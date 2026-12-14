@@ -1,8 +1,8 @@
-// Zombies « marionnettes » : chaque image (art/zombies) est une feuille découpée en grille, déformée par un petit
-// squelette (bassin, buste, tête, bras, jambes) animé par le code : marche, course, bras levés, attaque, chute.
-// La feuille se tourne toujours vers le joueur ; les mouvements avant / arrière se lisent par le raccourcissement.
+// Zombies en 3D : chaque image (art/zombies) est devenue un volume fermé (devant + dos, art/zombies/relief.py), le corps
+// et chaque bras à part, avec son relief (normal map), déformé par un petit squelette (bassin, buste, tête, bras, jambes)
+// animé par le code : marche, course, bras tendus ou levés, attaque, chute. Le zombie se tourne vers là où il va.
 import * as T from 'three';
-import { ZGEN, ZGRID, ZBONES } from './zgen.js';
+import { ZGEN, ZBONES } from './zgen.js';
 import { TEX } from '../core/assets.js';
 import { rand, clamp, lerp, ease } from '../core/util.js';
 
@@ -15,43 +15,65 @@ export const ZTYPES = {
   brute:    { h: 2.18, hp: 2.6,  speed: 0.8,  dmg: 1.7, weight: 0, brute: true },   // la brute : choisie à part (menace ≥ 2)
 };
 
-const [NX, NY] = ZGRID;
-const B = Object.fromEntries(ZBONES.map((n, i) => [n, i]));
-const ARM = new Set([B.shL, B.elL, B.shR, B.elR]);
 const SHARED = {};   // géométrie + matériau par type, partagés par tous les zombies de ce type
 
 function material(id) {
   const g = ZGEN[id];
-  const m = new T.MeshLambertMaterial({ map: TEX['z_' + id], alphaTest: 0.42, side: T.DoubleSide });
-  const eyeV = (1 - (g.j.head[1] + 0.02 * g.h) / g.h).toFixed(4);
+  const m = new T.MeshLambertMaterial({ map: TEX['z_' + id], normalMap: TEX['zn_' + id], normalScale: new T.Vector2(0.85, 0.85), alphaTest: 0.42 });
+  const eyeV = (1 - (g.j.head[1] + 0.02 * g.h) / g.h).toFixed(4), neckV = (1 - g.j.head[1] / g.h).toFixed(4);
+  const scalp = g.scalp.map((v) => Math.pow(v, 2.2).toFixed(4)).join(', ');   // couleur du crâne (en linéaire)
   m.onBeforeCompile = (s) => {
-    // les yeux rouges brillent dans le noir (pixels rouge vif dans le haut de la tête)
-    s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      float eyeG = smoothstep(0.30, 0.55, diffuseColor.r - max(diffuseColor.g, diffuseColor.b)) * smoothstep(0.45, 0.85, diffuseColor.r) * step(${eyeV}, vMapUv.y);
-      totalEmissiveRadiance += vec3(1.0, 0.12, 0.06) * eyeG * 2.5 + diffuseColor.rgb * 0.2;   // un peu de lumière propre : on les voit dans le noir`);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 zs;\nvarying vec2 vZs;')
+      .replace('#include <uv_vertex>', '#include <uv_vertex>\n  vZs = zs;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vZs;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+      if (vZs.x < 0.0) discard;   // hors de sa région (bras / corps) : l'avant et le dos s'y rejoignent
+      if (vZs.y > 0.5) {          // le dos : la même image, plus sombre ; derrière la tête, le crâne
+        float hd = smoothstep(${neckV}, ${neckV} + 0.02, vMapUv.y);
+        float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+        diffuseColor.rgb = mix(diffuseColor.rgb * 0.6, vec3(${scalp}) * (0.5 + lum * 1.4), hd * 0.88);
+      }`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+      // les yeux rouges brillent dans le noir (pixels rouge vif dans le haut de la tête, devant seulement)
+      float eyeG = (1.0 - vZs.y) * smoothstep(0.30, 0.55, diffuseColor.r - max(diffuseColor.g, diffuseColor.b)) * smoothstep(0.45, 0.85, diffuseColor.r) * step(${eyeV}, vMapUv.y);
+      totalEmissiveRadiance += vec3(1.0, 0.12, 0.06) * eyeG * 2.5 + diffuseColor.rgb * 0.13;   // un peu de lumière propre : on les voit dans le noir`);
   };
   return m;
 }
 
+const VB = 11;   // octets par point : colonne, rangée, z devant, z dos, distance au bord (0,1 mm), 2 os, poids
 function geometry(id, H) {
-  const g = ZGEN[id], s = H / g.h, cx = g.j.root[0];
-  const skin = Uint8Array.from(atob(g.skin), (c) => c.charCodeAt(0));
-  const n = NX * NY, pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), nor = new Float32Array(n * 3);
-  for (let r = 0; r < NY; r++) for (let c = 0; c < NX; c++) {
-    const k = r * NX + c, px = c / (NX - 1) * g.w, py = r / (NY - 1) * g.h;
-    const b0 = skin[k * 3], b1 = skin[k * 3 + 1], w0 = skin[k * 3 + 2] / 255;
-    const armW = (ARM.has(b0) ? w0 : 0) + (ARM.has(b1) ? 1 - w0 : 0);
-    pos.set([(px - cx) * s, (g.h - py) * s, armW * 0.035], k * 3);    // les bras un peu devant le corps
-    uv.set([c / (NX - 1), 1 - r / (NY - 1)], k * 2);
-    si.set([b0, b1, 0, 0], k * 4); sw.set([w0, 1 - w0, 0, 0], k * 4); nor.set([0, 0.42, 0.91], k * 3);   // un peu vers le haut : les néons du plafond l'éclairent
+  const g = ZGEN[id], s = H / g.h, cx = g.j.root[0], NX = g.nx, NY = g.ny;
+  const vb = Uint8Array.from(atob(g.v), (c) => c.charCodeAt(0)), dv = new DataView(vb.buffer), qb = Uint8Array.from(atob(g.q), (c) => c.charCodeAt(0));
+  const n = vb.length / VB;
+  const pos = new Float32Array(n * 6), uv = new Float32Array(n * 4), zs = new Float32Array(n * 4), si = new Uint16Array(n * 8), sw = new Float32Array(n * 8);
+  for (let k = 0; k < n; k++) {
+    const o = k * VB, c = vb[o], r = vb[o + 1], zf = dv.getInt16(o + 2, true) * 1e-4, zb = dv.getInt16(o + 4, true) * 1e-4, sd = dv.getInt16(o + 6, true) * 1e-4;
+    const x = (c / (NX - 1) * g.w - cx) * s, y = (g.h - r / (NY - 1) * g.h) * s, u = c / (NX - 1), v = 1 - r / (NY - 1);
+    const b0 = vb[o + 8], b1 = vb[o + 9], w0 = vb[o + 10] / 255;
+    for (const [m, z, side] of [[k, zf, 0], [n + k, zb, 1]]) {
+      pos.set([x, y, z], m * 3); uv.set([u, v], m * 2); zs.set([sd, side], m * 2);
+      si.set([b0, b1, 0, 0], m * 4); sw.set([w0, 1 - w0, 0, 0], m * 4);
+    }
   }
-  const idx = [];
-  for (let r = 0; r < NY - 1; r++) for (let c = 0; c < NX - 1; c++) { const a = r * NX + c, b = a + 1, d = a + NX, e = d + 1; idx.push(a, d, b, b, d, e); }
+  // carreaux de chaque région : devant (vers +z) et dos (sens inverse)
+  const idx = [], at = new Int32Array(NX * NY);
+  let vo = 0, qo = 0;
+  for (const [nv, nq] of g.cnt) {
+    at.fill(-1);
+    for (let k = vo; k < vo + nv; k++) at[vb[k * VB + 1] * NX + vb[k * VB]] = k;
+    for (let q = qo; q < qo + nq; q++) {
+      const c = qb[q * 2], r = qb[q * 2 + 1], a = at[r * NX + c], b = at[r * NX + c + 1], d = at[(r + 1) * NX + c], e = at[(r + 1) * NX + c + 1];
+      idx.push(a, d, b, b, d, e, n + a, n + b, n + d, n + b, n + e, n + d);
+    }
+    vo += nv; qo += nq;
+  }
   const geo = new T.BufferGeometry();
-  geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(nor, 3));
-  geo.setAttribute('uv', new T.BufferAttribute(uv, 2));
+  geo.setAttribute('position', new T.BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new T.BufferAttribute(uv, 2)); geo.setAttribute('zs', new T.BufferAttribute(zs, 2));
   geo.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new T.BufferAttribute(sw, 4));
   geo.setIndex(idx);
+  geo.computeVertexNormals();
   return geo;
 }
 
@@ -60,6 +82,7 @@ const PARENT = { root: null, pelvis: 'root', chest: 'pelvis', head: 'chest', shL
 export function initPuppets() {
   for (const id in ZTYPES) {
     const t = TEX['z_' + id]; t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.anisotropy = 4; t.needsUpdate = true;
+    const tn = TEX['zn_' + id]; tn.wrapS = tn.wrapT = T.ClampToEdgeWrapping; tn.anisotropy = 4; tn.needsUpdate = true;
     SHARED[id] = { geo: geometry(id, ZTYPES[id].h), mat: material(id) };
   }
 }
@@ -82,7 +105,6 @@ export class Puppet {
     for (const n of ZBONES) {
       const bone = new T.Bone(); bone.name = n;
       const p = at(n); if (PARENT[n]) p.sub(at(PARENT[n])); bone.position.copy(p);
-      if (n === 'shL' || n === 'elL' || n === 'shR' || n === 'elR') bone.position.z += 0.035 * (n[0] === 's' ? 1 : 0);
       this.b[n] = bone; bones.push(bone);
       if (PARENT[n]) this.b[PARENT[n]].add(bone);
     }
@@ -90,8 +112,8 @@ export class Puppet {
     const mesh = this.mesh = new T.SkinnedMesh(SHARED[id].geo, SHARED[id].mat);
     mesh.add(this.b.root); mesh.updateMatrixWorld(true); mesh.bind(new T.Skeleton(bones));
     mesh.boundingSphere = new T.Sphere(new T.Vector3(0, H * 0.5, 0), H * 0.95);
-    mesh.castShadow = false; mesh.receiveShadow = false;
-    // root (feuille tournée vers le joueur) → tilt (chute) → mesh
+    mesh.castShadow = true; mesh.receiveShadow = false;   // ombre portée par la lampe torche (qualité HAUTE)
+    // root (tourné vers où il va) → tilt (chute) → mesh
     this.root = new T.Group(); this.tilt = new T.Group(); this.root.add(this.tilt); this.tilt.add(mesh);
     this.root.scale.setScalar(scale);
     this.headOff = (g.j.head[1] - g.wr.nose[1]) * s * 1.15;
@@ -106,7 +128,7 @@ export class Puppet {
 
   headPos(out) { return this.b.head.localToWorld(out.set(0, this.headOff, 0.05)); }
 
-  /** v = vitesse au sol (m/s), run = course ; faceYaw = angle vers la caméra. */
+  /** v = vitesse au sol (m/s), run = course ; faceYaw = direction du zombie. */
   update(dt, v, run, faceYaw) {
     if (this.dbgV !== undefined) v = this.dbgV;
     const b = this.b, R = this.rest;
@@ -135,27 +157,31 @@ export class Puppet {
     b.hipL.rotation.x = -sn * hs; b.hipR.rotation.x = sn * hs;
     b.knL.rotation.x = Math.max(0, Math.sin(ph + 0.7)) * 0.85 * amp; b.knR.rotation.x = Math.max(0, -Math.sin(ph + 0.7)) * 0.85 * amp;
     b.hipL.rotation.z = 0.03 + sn * 0.04 * amp; b.hipR.rotation.z = -0.03 + sn * 0.04 * amp;
-    // bras : pendants (qui balancent), tendus vers le joueur, ou levés
-    const up = this.arms, rc = this.reach * (1 - up);
+    // bras : pendants (qui balancent), tendus devant lui vers sa proie, ou levés (quand il sort de la grille)
+    const up = this.arms, hi = this.rising ? up : 0, fw = this.rising ? 0 : Math.max(this.reach * 0.8, up);
     if (run) {
-      b.shL.rotation.set(sn * 0.9, 0, 0.32); b.shR.rotation.set(-sn * 0.9, 0, -0.32);
+      b.shL.rotation.set(sn * 0.9 - 0.25, 0, 0.32); b.shR.rotation.set(-sn * 0.9 - 0.25, 0, -0.32);
       b.elL.rotation.set(-1.1, 0, 0.2); b.elR.rotation.set(-1.1, 0, -0.2);
     } else {
-      const sw = 0.1 * amp;
-      b.shL.rotation.set(sn * sw - rc * 1.05, 0, lerp(0.06 + rc * 0.16, 2.15, up) + Math.sin(ph * 0.5) * 0.06);
-      b.shR.rotation.set(-sn * sw - rc * 1.05, 0, -lerp(0.06 + rc * 0.16, 2.05, up) - Math.sin(ph * 0.5 + 2) * 0.06);
-      b.elL.rotation.set(-0.2 - rc * 0.3, 0, lerp(0.05, 0.75 + Math.sin(ph * 1.3) * 0.2, up));
-      b.elR.rotation.set(-0.2 - rc * 0.3, 0, -lerp(0.05, 0.7 + Math.sin(ph * 1.3 + 1) * 0.2, up));
+      const sw = 0.12 * amp * (1 - fw * 0.7), wob = Math.sin(ph * 0.5) * 0.06;
+      // tendus : presque à l'horizontale, chacun à son rythme, les mains qui cherchent
+      b.shL.rotation.set(sn * sw - fw * (1.32 + Math.sin(ph * 0.9) * 0.1), 0, lerp(0.07 + fw * 0.06, 2.15, hi) + wob);
+      b.shR.rotation.set(-sn * sw - fw * (1.26 + Math.sin(ph * 0.9 + 1.3) * 0.1), 0, -lerp(0.07 + fw * 0.06, 2.05, hi) - wob);
+      b.elL.rotation.set(-0.18 - fw * (0.22 + Math.sin(ph * 1.3) * 0.12), 0, lerp(0.05, 0.75 + Math.sin(ph * 1.3) * 0.2, hi));
+      b.elR.rotation.set(-0.18 - fw * (0.22 + Math.sin(ph * 1.3 + 1) * 0.12), 0, -lerp(0.05, 0.7 + Math.sin(ph * 1.3 + 1) * 0.2, hi));
     }
-    // attaque : les deux bras montent puis s'abattent (coup au milieu du geste)
+    // respiration et balancement, même à l'arrêt
+    b.chest.rotation.x += Math.sin(this.ph * 0.35 + 1) * 0.025; b.chest.rotation.z += Math.sin(this.ph * 0.23) * 0.03;
+    // attaque : les bras montent devant lui, puis s'abattent sur le joueur (coup au milieu du geste)
     if (this.atkT >= 0) {
       const t = this.atkT / this.atkDur;
       const raise = t < 0.42 ? ease(t / 0.42) : 1 - ease(clamp((t - 0.42) / 0.2, 0, 1)) * 1.12;
       const k = Math.min(1, Math.min(t, 1 - t) * 8);
-      b.shL.rotation.z = lerp(b.shL.rotation.z, 0.2 + raise * 2.5, k); b.shR.rotation.z = lerp(b.shR.rotation.z, -0.2 - raise * 2.5, k);
-      b.shL.rotation.x = lerp(b.shL.rotation.x, -0.5, k); b.shR.rotation.x = lerp(b.shR.rotation.x, -0.5, k);
-      b.elL.rotation.z = lerp(b.elL.rotation.z, 0.5, k); b.elR.rotation.z = lerp(b.elR.rotation.z, -0.5, k);
-      b.chest.rotation.x += (t > 0.42 ? 0.35 : -0.1) * k; b.head.rotation.x += (t > 0.42 ? 0.3 : -0.25) * k;
+      b.shL.rotation.x = lerp(b.shL.rotation.x, -0.75 - raise * 1.85, k); b.shR.rotation.x = lerp(b.shR.rotation.x, -0.7 - raise * 1.85, k);
+      b.shL.rotation.z = lerp(b.shL.rotation.z, 0.25 + raise * 0.3, k); b.shR.rotation.z = lerp(b.shR.rotation.z, -0.25 - raise * 0.3, k);
+      b.elL.rotation.x = lerp(b.elL.rotation.x, -0.55 + raise * 0.3, k); b.elR.rotation.x = lerp(b.elR.rotation.x, -0.55 + raise * 0.3, k);
+      b.chest.rotation.x += (t > 0.42 ? 0.4 : -0.15) * k; b.head.rotation.x += (t > 0.42 ? 0.3 : -0.25) * k;
+      b.pelvis.position.z += (t > 0.42 ? 0.08 : -0.03) * k;    // il se jette en avant
     }
     // touché : le buste et la tête partent en arrière
     if (this.flinch > 0) { b.chest.rotation.x -= this.flinch * 0.5; b.head.rotation.x -= this.flinch * 0.6; b.chest.rotation.z += this.hitSide * this.flinch * 0.35; }

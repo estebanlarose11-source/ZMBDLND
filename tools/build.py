@@ -56,7 +56,7 @@ def build(models, textures, sprites, dev=False):
     cmd.append('--define:ZMB_TEST=' + ('false' if '--release' in sys.argv else 'true'))
     subprocess.run(cmd, check=True)
     mime = {'.glb': 'model/gltf-binary', '.webp': 'image/webp'}
-    want = [f'models/{m}.glb' for m in models] + [f'tex/{n}_{m}.webp' for n, maps in textures for m in maps] + [f'zombies/{z}.webp' for z in sprites]
+    want = [f'models/{m}.glb' for m in models] + [f'tex/{n}_{m}.webp' for n, maps in textures for m in maps] + [f'zombies/{z}{n}.webp' for z in sprites for n in ('', '-n')]
     files = {}
     for rel in want:
         p = A / rel

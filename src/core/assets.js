@@ -18,7 +18,7 @@ export const TEXTURES = [
   ['rusty_metal_grid', ['diff', 'nor', 'arm']],
 ];
 
-/** Les 5 zombies dessinés (images détourées par art/zombies) : TEX.z_<id>. */
+/** Les 5 zombies dessinés (images détourées par art/zombies) : TEX.z_<id>, et leur relief TEX.zn_<id>. */
 export const SPRITES = ['civil', 'femme', 'soldat', 'tactique', 'brute'];
 
 export const L = {};      // modèles chargés : L.zombie, L.gun_p38…
@@ -31,7 +31,7 @@ function bytes(u) {
 }
 
 export async function loadAll(onProgress) {
-  let done = 0; const total = MODELS.length + SPRITES.length + TEXTURES.reduce((n, t) => n + t[1].length, 0);
+  let done = 0; const total = MODELS.length + SPRITES.length * 2 + TEXTURES.reduce((n, t) => n + t[1].length, 0);
   const step = () => onProgress(++done / total);
   const jobs = [];
   for (const m of MODELS) {
@@ -48,6 +48,7 @@ export async function loadAll(onProgress) {
     }
   }
   for (const z of SPRITES) jobs.push(texL.loadAsync(url('zombies/' + z + '.webp')).then((t) => { TEX['z_' + z] = t; step(); }));
+  for (const z of SPRITES) jobs.push(texL.loadAsync(url('zombies/' + z + '-n.webp')).then((t) => { TEX['zn_' + z] = t; step(); }));   // relief (art/zombies/relief.py)
   await Promise.all(jobs);
 }
 

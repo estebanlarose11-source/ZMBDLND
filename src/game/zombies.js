@@ -1,4 +1,4 @@
-// Zombies : les 5 zombies dessinés (marionnettes animées, voir puppet.js), déplacement vers le joueur sur le champ de distances,
+// Zombies : les 5 zombies dessinés (en 3D, animés : voir puppet.js), déplacement vers le joueur sur le champ de distances,
 // séparation douce entre eux (ils forment un groupe lisible au lieu de se fondre en un seul point).
 import * as T from 'three';
 import { scene, camera } from '../core/engine.js';
@@ -58,9 +58,9 @@ export class Zombie {
     if (this.state === 'rise') {
       // il sort de la grille en grimpant, bras levés
       this.root.position.y = -this.pup.H * (1 - ease(this.t / 1.2));
-      this.pup.arms = 1; this.pup.update(dt, 0.6, false, this.face());
+      this.yaw = this.face(); this.pup.arms = 1; this.pup.rising = true; this.pup.update(dt, 0.6, false, this.yaw);
       if (Math.random() < 0.3) GORE.emit(this.x + rand(-0.4, 0.4), 0.1, this.z + rand(-0.4, 0.4), rand(-0.6, 0.6), rand(1, 2.5), rand(-0.6, 0.6), 0.6, 0.08, 0.05, [0.14, 0.13, 0.12], [0.1, 0.1, 0.09], 1, 9, 0.5);
-      if (this.t >= 1.35) { this.state = 'chase'; this.root.position.y = 0; }
+      if (this.t >= 1.35) { this.state = 'chase'; this.root.position.y = 0; this.pup.rising = false; this.pup.arms = 0; }
       return;
     }
     // où aller : tout droit si le joueur est proche et visible, sinon la case voisine la plus proche de lui
@@ -97,7 +97,12 @@ export class Zombie {
     this.groanT -= dt;
     if (this.groanT <= 0) { this.groanT = rand(2.5, 6.5); SND.groan(d, clamp((-dx * Math.cos(P.yaw) + dz * Math.sin(P.yaw)) / d, -1, 1) * -0.8, this.kind === 'run'); }
     this.root.position.set(this.x, 0, this.z);
-    this.pup.update(dt, Math.hypot(this.vx, this.vz), this.kind === 'run', this.face());
+    // il se tourne vers là où il marche ; de près (ou en frappant), vers le joueur
+    const spd = Math.hypot(this.vx, this.vz);
+    const want = this.state === 'attack' || d < 2.2 || spd < 0.15 ? Math.atan2(dx, dz) : Math.atan2(this.vx, this.vz);
+    let da = want - this.yaw; da = Math.atan2(Math.sin(da), Math.cos(da));
+    this.yaw += da * Math.min(1, dt * (this.kind === 'run' ? 9 : 6));
+    this.pup.update(dt, spd, this.kind === 'run', this.yaw);
     this.shadow.position.set(this.x, 0.015, this.z);
   }
   hit(pt) {
@@ -105,7 +110,7 @@ export class Zombie {
     if (this.hitCd > 0 || this.state !== 'chase') return;
     this.hitCd = 0.5;
     let side = 0;
-    if (pt) { const f = this.face(); side = clamp(((pt.x - this.x) * Math.cos(f) - (pt.z - this.z) * Math.sin(f)) * 3, -1, 1); }
+    if (pt) { const f = this.yaw; side = clamp(((pt.x - this.x) * Math.cos(f) - (pt.z - this.z) * Math.sin(f)) * 3, -1, 1); }
     this.pup.hit(side);
   }
   die(head) {

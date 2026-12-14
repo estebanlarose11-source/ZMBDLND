@@ -16,10 +16,15 @@ Textures Poly Haven : `python3 art/fetch.py` (dans art/src/, non versionné) si 
   laboratoire 1, portes payantes, postes d'armes 1940 (Mosin 400, Thompson 1000, M97 1500, StG 44 1800, BAR 2500),
   écran de fin avec stats.
 - Image éclaircie (plus de grain), réglage Luminosité dans la pause.
-- **Zombies = les 5 images du propriétaire** (`art/zombies/src/`) : détourées (`art/zombies/pose.py`, rembg + mediapipe),
-  transformées en marionnettes (`art/zombies/make.py` → `assets/zombies/*.webp` + `src/game/zgen.js`), animées par
-  `src/game/puppet.js` (marche, course, bras levés, attaque, chute, tête qui saute). Types dans `ZTYPES` (la brute
-  arrive quand la menace ≥ 2).
+- **Zombies = les 5 images du propriétaire** (`art/zombies/src/`), **en 3D depuis le 14 décembre 2026** (demande du
+  propriétaire : « trop plats, de vrais personnages ») : détourées (`art/zombies/pose.py`, rembg + mediapipe), textures
+  (`art/zombies/make.py` → `assets/zombies/<id>.webp`), puis **volumes** (`art/zombies/relief.py`, numpy + scipy →
+  `src/game/zgen.js` + relief `assets/zombies/<id>-n.webp`) : chaque image gonflée en volume fermé (devant + dos ; corps
+  et chaque bras à part ; épaisseur = distance au bord, tête et bottes plus épaisses ; dos = la même image plus sombre,
+  crâne derrière la tête), ≈ 10 000 triangles, 2 os par point. `src/game/puppet.js` les anime (marche, course, bras
+  tendus devant, bras levés en sortant de la grille, coup porté en avant, chute, tête qui saute) ; ils se tournent vers
+  là où ils marchent (vers le joueur de près) ; ombre portée par la lampe torche en qualité HAUTE. Contrôle :
+  `art/zombies/out/<id>-relief.png`. Types dans `ZTYPES` (la brute arrive quand la menace ≥ 2).
 - **Téléphone** : `src/core/touch.js` (stick gauche, glisser pour viser, boutons). Version en ligne privée publiée
   depuis `dist/web/` (les .glb sont rangés dans `models.js`).
 
