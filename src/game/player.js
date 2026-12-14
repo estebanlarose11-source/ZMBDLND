@@ -24,7 +24,7 @@ shadowCasters.push(torch);
 
 on('zombieAttack', (z) => {
   if (!P.alive || G.mode !== 'play') return;
-  P.hp -= D().damage; P.hurtT = G.time; P.shake = 0.35;
+  P.hp -= D().damage * (z.dmgK || 1); P.hurtT = G.time; P.shake = 0.35;
   P.hitDir = Math.atan2(z.x - P.x, z.z - P.z); P.hitDirT = 1;
   SND.hurt(); rumble(1, 0.6, 260);
   const p = camera.position;
@@ -53,7 +53,7 @@ export function updatePlayer(dt, I, interact) {
   // regard : sensibilité réduite en visant, au prorata du zoom (la visée garde la même vitesse à l'écran)
   const fov = HIP_FOV - P.ads * (w.zoom ? 38 : 16);
   const adsK = Math.tan(fov * Math.PI / 360) / Math.tan(HIP_FOV * Math.PI / 360);
-  const assist = dev.last === 'pad' && aimTarget(0.075) ? 0.55 : 1;
+  const assist = dev.last !== 'kb' && aimTarget(0.075) ? 0.55 : 1;
   const inv = settings.invert ? -1 : 1;
   P.yaw -= I.padLx * 3.2 * settings.sensPad * adsK * assist * dt;
   P.pitch -= I.padLy * 2.4 * settings.sensPad * adsK * assist * dt * inv;
@@ -86,7 +86,7 @@ export function updatePlayer(dt, I, interact) {
   P.hitDirT = Math.max(0, P.hitDirT - dt);
   // viser (petit coup de pouce vers la cible à la manette)
   P.ads = damp(P.ads, I.ads && !sprintOn && P.reload <= 0 && P.swap <= 0 && P.knife <= 0 ? 1 : 0, 14, dt);
-  if (I.ads && !P.adsWas && dev.last === 'pad') { const t = aimTarget(0.12); if (t) { P.yaw += angDiff(P.yaw, t.yaw) * 0.55; P.pitch += (t.pitch - P.pitch) * 0.55; } }
+  if (I.ads && !P.adsWas && dev.last !== 'kb') { const t = aimTarget(0.12); if (t) { P.yaw += angDiff(P.yaw, t.yaw) * 0.55; P.pitch += (t.pitch - P.pitch) * 0.55; } }
   P.adsWas = I.ads;
   // interactions, rechargement, armes
   const it = interact();

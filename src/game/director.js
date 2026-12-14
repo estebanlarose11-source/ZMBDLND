@@ -48,7 +48,7 @@ function zombieStats(c, m) {
   const u = Math.random();
   const kind = u < c.pRun ? 'run' : u < c.pRun + c.pJog * (1 - c.pRun) ? 'jog' : 'walk';
   const base = kind === 'run' ? rand(3.3, 4.0) : kind === 'jog' ? rand(2.1, 2.6) : rand(1.05, 1.5);
-  return { kind, speed: base * m.speed * (1 + Math.min(0.15, threat.level * 0.012)), hp: Math.round(c.hp * rand(0.88, 1.12)) };
+  return { kind, speed: base * m.speed * (1 + Math.min(0.15, threat.level * 0.012)), hp: Math.round(c.hp * rand(0.88, 1.12)), level: threat.level };
 }
 
 /** Choisit une brèche : zone ouverte, assez loin à pied, pas trop loin, et de préférence hors de vue du joueur. */

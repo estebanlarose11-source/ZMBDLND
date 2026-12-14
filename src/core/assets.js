@@ -8,7 +8,7 @@ const gltfL = new GLTFLoader();
 const texL = new T.TextureLoader();
 
 /** Ce que la partie utilise (tools/build.py n'intègre que ces fichiers-là). */
-export const MODELS = ['zombie', 'arms',
+export const MODELS = ['arms',
   'gun_p38', 'gun_mosin', 'gun_thompson', 'gun_trench', 'gun_stg44', 'gun_bar', 'gun_mg42', 'gun_dbl', 'gun_ppsh', 'gun_fulg', 'gun_knife',
   'p_barrel_01', 'p_barrel_03', 'p_metal_jerrycan_green', 'p_old_military_crate', 'p_wooden_crate_01', 'p_ammo_box', 'p_old_gas_mask'];
 /** Textures [nom, cartes] : diff = couleur, nor = relief, arm = occlusion / rugosité / métal. */
@@ -16,18 +16,26 @@ export const TEXTURES = [
   ['concrete_floor_worn_001', ['diff', 'nor', 'arm']], ['hangar_concrete_floor', ['diff', 'nor']], ['concrete_wall_006', ['diff', 'nor']],
   ['metal_plate', ['diff', 'nor', 'arm']], ['concrete_slab_wall', ['diff', 'nor']], ['painted_metal_shutter', ['diff', 'nor', 'arm']],
   ['rusty_metal_grid', ['diff', 'nor', 'arm']],
-  ['zombie_civil', ['col', 'arm']], ['zombie_soldier', ['col', 'arm']], ['zombie_worker', ['col', 'arm']],
 ];
+
+/** Les 5 zombies dessinés (images détourées par art/zombies) : TEX.z_<id>. */
+export const SPRITES = ['civil', 'femme', 'soldat', 'tactique', 'brute'];
 
 export const L = {};      // modèles chargés : L.zombie, L.gun_p38…
 export const TEX = {};    // textures : TEX['metal_plate_diff']…
 
+/** Octets d'un fichier : data: décodé sur place (certaines pages refusent fetch sur data:), sinon fetch. */
+function bytes(u) {
+  if (u.startsWith('data:')) { const b = atob(u.slice(u.indexOf(',') + 1)), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return Promise.resolve(a.buffer); }
+  return fetch(u).then((r) => { if (!r.ok) throw new Error(u); return r.arrayBuffer(); });
+}
+
 export async function loadAll(onProgress) {
-  let done = 0; const total = MODELS.length + TEXTURES.reduce((n, t) => n + t[1].length, 0);
+  let done = 0; const total = MODELS.length + SPRITES.length + TEXTURES.reduce((n, t) => n + t[1].length, 0);
   const step = () => onProgress(++done / total);
   const jobs = [];
   for (const m of MODELS) {
-    jobs.push(fetch(url('models/' + m + '.glb')).then((r) => { if (!r.ok) throw new Error(m); return r.arrayBuffer(); })
+    jobs.push(bytes(url('models/' + m + '.glb'))
       .then((b) => gltfL.parseAsync(b, '')).then((g) => { L[m] = g; step(); }));
   }
   for (const [name, maps] of TEXTURES) {
@@ -39,6 +47,7 @@ export async function loadAll(onProgress) {
       }));
     }
   }
+  for (const z of SPRITES) jobs.push(texL.loadAsync(url('zombies/' + z + '.webp')).then((t) => { TEX['z_' + z] = t; step(); }));
   await Promise.all(jobs);
 }
 

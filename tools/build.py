@@ -21,7 +21,8 @@ def manifest():
     a = js.index('export const MODELS'); models = re.findall(r"'(\w+)'", js[a:js.index('];', a)])
     b = js.index('export const TEXTURES'); tb = js[b:js.index('];\n', b)]
     textures = [(n, re.findall(r"'(\w+)'", maps)) for n, maps in re.findall(r"\['(\w+)', \[([^\]]*)\]\]", tb)]
-    return models, textures
+    c = js.index('export const SPRITES'); sprites = re.findall(r"'(\w+)'", js[c:js.index('];', c)])
+    return models, textures, sprites
 
 
 def prep(textures):
@@ -44,14 +45,14 @@ def prep(textures):
             Image.open(src).convert('RGB').resize((n, n), Image.LANCZOS).save(out, quality=84 if m == 'diff' else 90, method=6)
 
 
-def build(models, textures, dev=False):
+def build(models, textures, sprites, dev=False):
     js = ROOT / 'dist' / 'game.js'; js.parent.mkdir(exist_ok=True)
     cmd = [str(ROOT / 'node_modules' / '.bin' / 'esbuild'), str(ROOT / 'src' / 'main.js'), '--bundle', '--format=iife', '--target=es2022', '--outfile=' + str(js), '--log-level=warning']
     if not dev:
         cmd.append('--minify')
     subprocess.run(cmd, check=True)
     mime = {'.glb': 'model/gltf-binary', '.webp': 'image/webp'}
-    want = [f'models/{m}.glb' for m in models] + [f'tex/{n}_{m}.webp' for n, maps in textures for m in maps]
+    want = [f'models/{m}.glb' for m in models] + [f'tex/{n}_{m}.webp' for n, maps in textures for m in maps] + [f'zombies/{z}.webp' for z in sprites]
     files = {}
     for rel in want:
         p = A / rel
@@ -62,11 +63,18 @@ def build(models, textures, dev=False):
     html = shell.replace('<script>/*ASSETS*/</script>', '<script>' + assets + '</script>').replace('<script>/*GAME*/</script>', '<script>' + code + '</script>')
     out = ROOT / 'dist' / 'zmbland.html'
     out.write_text(html)
+    # version « web » : la page + ses fichiers à côté (pour la mettre en ligne, chaque fichier chargé à part)
+    web = ROOT / 'dist' / 'web'
+    if web.exists():
+        import shutil; shutil.rmtree(web)
+    for rel in want:
+        d = web / 'assets' / rel; d.parent.mkdir(parents=True, exist_ok=True); d.write_bytes((A / rel).read_bytes())
+    (web / 'index.html').write_text(shell.replace('<script>/*ASSETS*/</script>', '').replace('<script>/*GAME*/</script>', '<script>' + code + '</script>'))
     sizes = sorted(((len(v) * 3 // 4, k) for k, v in files.items()), reverse=True)
     print('→', out, f'{out.stat().st_size / 1e6:.1f} Mo', '· plus gros :', ', '.join(f'{k} {s / 1e6:.1f}' for s, k in sizes[:5]))
 
 
 if __name__ == '__main__':
-    mo, tx = manifest()
+    mo, tx, sp = manifest()
     prep(tx)
-    build(mo, tx, '--dev' in sys.argv)
+    build(mo, tx, sp, '--dev' in sys.argv)

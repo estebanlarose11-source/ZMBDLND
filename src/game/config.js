@@ -47,7 +47,7 @@ export const THREAT = {
 };
 
 /** Points gagnés. */
-export const POINTS = { start: 500, hit: 10, kill: 60, head: 100, knife: 130 };
+export const POINTS = { start: 500, hit: 10, kill: 60, head: 100, knife: 130, brute: 150 };
 
 /**
  * Armes (vrais modèles des années 40, modélisés dans Blender).

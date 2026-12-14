@@ -7,10 +7,11 @@ import { settings, saveSettings } from './core/settings.js';
 import { renderer, camera, view, QL, BASE_EXPOSURE, GRADE, vmRim, applyQuality, autoScale, render, scene } from './core/engine.js';
 import { loadAll, L } from './core/assets.js';
 import { I, poll, dev, hooks, lockPointer, unlockPointer } from './core/input.js';
+import { TOUCH, showTouch, touchUse, touchAds, goFull } from './core/touch.js';
 import * as SND from './core/audio.js';
 import { MODES } from './game/config.js';
 import { P, G, resetState, gun } from './game/state.js';
-import { initZombies, updateZombies, clearZombies } from './game/zombies.js';
+import { initZombies, updateZombies, clearZombies, Zombie } from './game/zombies.js';
 import { initWeapons, warmViewmodels, takeGun } from './game/weapons.js';
 import { updatePlayer, updateCamera } from './game/player.js';
 import { threat, resetDirector, updateDirector, spike } from './game/director.js';
@@ -40,30 +41,33 @@ async function main() {
   hooks.onUnlock = () => { if (G.mode === 'play') pause(); };
   hooks.onPad = () => message('MANETTE CONNECTÉE', '#8cff5c');
 
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  function kbDev() { if (!TOUCH) dev.last = 'kb'; }
   function startGame(diff = selMode) {
+    goFull(); touchAds(false);
     SND.init();
     settings.mode = diff; saveSettings();
     clearZombies(); clearFX(); resetShop();
     resetState(diff); resetDirector();
     camera.rotation.set(0, START.yaw, 0);
     G.mode = 'play';
-    show(null);
+    show(null); showTouch(true);
     if (dev.last === 'kb') lockPointer();
     SND.sting();
     message(MODES[diff].name, diff === 'hard' ? '#ff5a40' : '#e8e0c0');
   }
-  function pause() { if (G.mode !== 'play') return; G.mode = 'pause'; show('pause'); paintSettings(); unlockPointer(); }
-  function resume() { G.mode = 'play'; show(null); if (dev.last === 'kb') lockPointer(); }
-  function toTitle() { G.mode = 'title'; clearZombies(); show('title'); paintModes(selMode); unlockPointer(); }
-  on('playerDead', () => { G.mode = 'dead'; P.deadT = 0; G.win = false; emit('gameOver', { win: false }); });
+  function pause() { if (G.mode !== 'play') return; G.mode = 'pause'; show('pause'); showTouch(false); paintSettings(); unlockPointer(); }
+  function resume() { G.mode = 'play'; show(null); showTouch(true); if (dev.last === 'kb') lockPointer(); }
+  function toTitle() { showTouch(false); G.mode = 'title'; clearZombies(); show('title'); paintModes(selMode); unlockPointer(); }
+  on('playerDead', () => { showTouch(false); G.mode = 'dead'; P.deadT = 0; G.win = false; emit('gameOver', { win: false }); });
 
   // boutons de l'écran titre / pause / fin
-  for (const k of Object.keys(MODES)) $('m_' + k).addEventListener('click', () => { dev.last = 'kb'; selMode = k; paintModes(k); startGame(k); });
-  $('bAgain').addEventListener('click', () => { dev.last = 'kb'; startGame(G.diff); });
-  $('bMenu').addEventListener('click', () => { dev.last = 'kb'; toTitle(); });
-  $('bResume').addEventListener('click', () => { dev.last = 'kb'; resume(); });
-  $('bRestart').addEventListener('click', () => { dev.last = 'kb'; startGame(G.diff); });
-  $('bQuit').addEventListener('click', () => { dev.last = 'kb'; toTitle(); });
+  for (const k of Object.keys(MODES)) $('m_' + k).addEventListener('click', () => { kbDev(); selMode = k; paintModes(k); startGame(k); });
+  $('bAgain').addEventListener('click', () => { kbDev(); startGame(G.diff); });
+  $('bMenu').addEventListener('click', () => { kbDev(); toTitle(); });
+  $('bResume').addEventListener('click', () => { kbDev(); resume(); });
+  $('bRestart').addEventListener('click', () => { kbDev(); startGame(G.diff); });
+  $('bQuit').addEventListener('click', () => { kbDev(); toTitle(); });
   function setBright() { renderer.toneMappingExposure = BASE_EXPOSURE * (+settings.bright || 1); }
   setBright();
   function paintSettings() {
@@ -123,10 +127,11 @@ async function main() {
         if (z && z !== G.zone) { G.zone = z; emit('zoneEnter', z); }
         updateFlow(P.x, P.z);
         updateDirector(dt, P.x, P.z);
-      } else { P.deadT += Math.min(realDt, 0.25); if (P.deadT > 2.6) { G.mode = 'over'; showOver(); unlockPointer(); } }
+      } else { P.deadT += Math.min(realDt, 0.25); if (P.deadT > 2.6) { G.mode = 'over'; showTouch(false); showOver(); unlockPointer(); } }
       updateZombies(dt, G.mode === 'play');
       updateDoors(dt); updateStations(); updateFX(dt);
       updateCamera(dt);
+      touchUse(prompt);
       updateHUD(raw, prompt, DEBUG ? `${clock.fps} i/s · ${QL().name} ${Math.round(view.rScale * 100)}% · ${G.zombies.length}/${threat.maxActive} z · menace ${threat.level.toFixed(2)} · réapparition ${threat.respawnDelay.toFixed(1)} s · ${renderer.info.render.calls} dessins` : null);
     } else if (G.mode === 'title') attract(raw);
     else if (G.mode === 'pause' || G.mode === 'over') updateHUD(0, null, null);
@@ -156,6 +161,6 @@ async function main() {
     if (b.use) I.useP = true;
   }
   // outils d'essai : ?debug → window.__z
-  if (DEBUG) window.__z = { die: () => { P.hp = 0; P.alive = false; emit('playerDead'); }, T, L, scene, camera, renderer, P, G, I, threat, startGame, pause, takeGun, addPts, spike, openAll: () => DOORS.filter((d) => !d.locked && !d.open).forEach(openDoor), get mode() { return G.mode; }, view: (x, y, z, lx, ly, lz) => { G.mode = 'view'; show(null); H.hud.classList.add('hide'); camera.position.set(x, y, z); camera.lookAt(lx, ly, lz); } };
+  if (DEBUG) window.__z = { spawn: (type, d = 4, kind = 'walk', speed = 1.2, o = 0) => { const z = new Zombie(P.x - Math.sin(P.yaw) * d + Math.cos(P.yaw) * o, P.z - Math.cos(P.yaw) * d - Math.sin(P.yaw) * o, { kind, speed, hp: 99999, type }); z.t = 2; z.state = 'chase'; G.zombies.push(z); return G.zombies.length; }, die: () => { P.hp = 0; P.alive = false; emit('playerDead'); }, T, L, scene, camera, renderer, P, G, I, threat, startGame, pause, takeGun, addPts, spike, openAll: () => DOORS.filter((d) => !d.locked && !d.open).forEach(openDoor), get mode() { return G.mode; }, view: (x, y, z, lx, ly, lz) => { G.mode = 'view'; show(null); H.hud.classList.add('hide'); camera.position.set(x, y, z); camera.lookAt(lx, ly, lz); } };
 }
 main();

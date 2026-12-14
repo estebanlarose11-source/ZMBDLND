@@ -2,9 +2,11 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex">
 <title>ZMBLAND · La Brèche</title>
+<meta name="claude:search" content="Jeu de tir à la première personne en 3D : survivre aux zombies dans un complexe militaire souterrain envahi. On gagne des points en tirant, on achète des armes des années 1940 aux murs et on ouvre des portes vers d'autres secteurs. Couloirs de béton sombres éclairés au néon, menace qui monte en continu, jouable au clavier, à la manette ou au téléphone.">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;user-select:none;-webkit-user-select:none}
@@ -51,7 +53,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-f
 #hpbar i{display:block;height:100%;background:linear-gradient(90deg,#c21c12,#ff6b3a);width:100%}
 #fps{position:absolute;left:8px;top:6px;font:12px monospace;color:#8f8}
 #tip{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);font-size:14px;color:#cfc5ae;text-shadow:1px 1px 0 #000;opacity:.85}
-.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,rgba(10,4,4,.05),rgba(0,0,0,.65))}
+.ov{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,rgba(10,4,4,.05),rgba(0,0,0,.65))}
 .logo{font-size:min(150px,18vw);line-height:.9;color:#c0110d;letter-spacing:.06em;text-shadow:0 0 30px rgba(255,40,0,.45),6px 6px 0 #160000;position:relative}
 .logo:after{content:"";position:absolute;left:8%;right:8%;bottom:-14px;height:18px;background:repeating-linear-gradient(90deg,#8a0806 0 10px,transparent 10px 23px,#8a0806 23px 27px,transparent 27px 41px);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
 .sub{margin-top:26px;font-size:18px;letter-spacing:.35em;color:#d8c9a8;text-transform:uppercase}
@@ -94,6 +96,54 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-f
 #over td{padding:5px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
 #over td:first-child{color:#a89e88}
 #over small{color:#8f8670}
+
+/* ---------- téléphone ---------- */
+.tonly{display:none!important}
+body.touch .tonly{display:flex!important}
+body.touch .notouch{display:none!important}
+body.touch .mode p .k,body.touch .btn .k{display:none}
+#touch{position:fixed;inset:0;z-index:3;touch-action:none;-webkit-touch-callout:none}
+#tstick{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:opacity .15s}
+#tstick.on{opacity:1}#tstick.run{border-color:#e0b020}
+#tstick i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.35)}
+.tb{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(10,10,12,.38);color:#f2ead8;font-weight:800;font-size:13px;letter-spacing:.05em;text-shadow:1px 1px 0 #000}
+.tb.on{background:rgba(200,40,20,.55);border-color:#ff6040}
+.tb.fire{right:calc(26px + env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));width:92px;height:92px;font-size:17px;border-color:rgba(255,90,60,.7);background:rgba(120,14,8,.4)}
+.tb.ads{right:calc(132px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));width:62px;height:62px}
+.tb.ads.lock{background:rgba(224,176,32,.5);border-color:#e0b020}
+.tb.jump{right:calc(118px + env(safe-area-inset-right));bottom:calc(96px + env(safe-area-inset-bottom));width:54px;height:54px}
+.tb.reload{right:calc(40px + env(safe-area-inset-right));bottom:calc(134px + env(safe-area-inset-bottom));width:54px;height:54px;font-size:22px}
+.tb.swap{right:calc(26px + env(safe-area-inset-right));bottom:calc(200px + env(safe-area-inset-bottom));width:54px;height:54px;font-size:11px}
+.tb.knife{right:calc(92px + env(safe-area-inset-right));bottom:calc(164px + env(safe-area-inset-bottom));width:50px;height:50px;font-size:20px}
+.tb.use{left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:auto;height:44px;padding:0 22px;border-radius:22px;opacity:.35}
+.tb.use.ready{opacity:1;background:rgba(224,176,32,.55);border-color:#ffd84a;animation:blink 1s infinite}
+.tb.pause{right:calc(14px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:42px;height:42px;font-size:14px}
+body.touch #score{right:auto;left:50%;transform:translateX(-50%);bottom:auto;top:calc(6px + env(safe-area-inset-top));text-align:center}
+body.touch #pts{font-size:26px}
+body.touch #pops{right:auto;left:40px;bottom:-30px}
+body.touch #gun{right:calc(64px + env(safe-area-inset-right));bottom:auto;top:calc(8px + env(safe-area-inset-top))}
+body.touch #wname{font-size:11px}body.touch #ammo b{font-size:32px}body.touch #ammo span{font-size:16px}
+body.touch #thr{left:calc(14px + env(safe-area-inset-left));bottom:auto;top:calc(34px + env(safe-area-inset-top));width:190px}
+body.touch #thrLbl{font-size:11px}body.touch #thrSub{font-size:11px}
+body.touch #obj{left:calc(14px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));font-size:11px;max-width:40vw}
+body.touch #prompt{top:auto;bottom:calc(66px + env(safe-area-inset-bottom));font-size:14px;padding:6px 12px}
+body.touch #tip{display:none}
+body.touch #msg{font-size:36px}body.touch #zone{font-size:18px}
+body.touch #hpbar{bottom:calc(64px + env(safe-area-inset-bottom));width:160px;margin-left:-80px}
+body.touch .logo{font-size:min(90px,14vw)}
+body.touch .modes{margin-top:16px;gap:12px}
+body.touch .mode{width:min(290px,44vw);padding:12px 14px}
+body.touch .mode h3{font-size:24px}body.touch .mode p{font-size:12px}
+body.touch .sub{margin-top:10px;font-size:13px}
+body.touch .press{margin-top:14px;font-size:16px}
+body.touch .ctl{margin-top:14px;font-size:12px}
+body.touch .ov{justify-content:flex-start;padding:16px}
+body.touch #pause .logo{font-size:48px!important}
+body.touch .set{margin-top:10px;grid-template-columns:auto 160px 46px;font-size:13px;gap:6px 10px}
+body.touch #over h1{font-size:54px}body.touch #over table{font-size:14px}
+body.touch .btn{padding:10px 18px;font-size:15px}
+#turn{display:none}
+@media (orientation:portrait){body.touch #turn{display:flex;position:fixed;inset:0;z-index:20;align-items:center;justify-content:center;flex-direction:column;background:#000;color:#e8dcc0;font-size:20px;text-align:center;padding:30px}}
 </style>
 </head>
 <body>
@@ -118,12 +168,21 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-f
   <div class="logo big">ZMBLAND</div>
   <div class="sub">La brèche · complexe de confinement</div>
   <div class="modes">
-    <div class="mode" id="m_normal"><h3 class="big">NORMAL</h3><p>La menace monte doucement. Le temps d'explorer, d'acheter des armes et de viser l'extraction.</p><p style="margin-top:10px"><span class="k kb">1</span> · manette ◀</p></div>
-    <div class="mode" id="m_hard"><h3 class="big">COMPLIQUÉ</h3><p>La menace monte vite avec le temps et chaque zombie tué. Zombies plus rapides et plus coriaces, plus tôt.</p><p style="margin-top:10px"><span class="k kb">2</span> · manette ▶</p></div>
+    <div class="mode" id="m_normal"><h3 class="big">NORMAL</h3><p>La menace monte doucement. Le temps d'explorer, d'acheter des armes et de viser l'extraction.</p><p class="notouch" style="margin-top:10px"><span class="k kb">1</span> · manette ◀</p></div>
+    <div class="mode" id="m_hard"><h3 class="big">COMPLIQUÉ</h3><p>La menace monte vite avec le temps et chaque zombie tué. Zombies plus rapides et plus coriaces, plus tôt.</p><p class="notouch" style="margin-top:10px"><span class="k kb">2</span> · manette ▶</p></div>
   </div>
-  <div class="press">Clique sur un mode, ou <span class="k A">A</span> / <span class="k kb">Entrée</span> pour lancer</div>
-  <div class="sub" style="font-size:13px;opacity:.7;letter-spacing:.2em">Ça rame ? Mets le jeu en pause (Échap ou Menu) pour baisser la qualité graphique</div>
-  <div class="ctl">
+  <div class="press tonly">Touche un mode pour lancer · tiens le téléphone en largeur</div>
+  <div class="press notouch">Clique sur un mode, ou <span class="k A">A</span> / <span class="k kb">Entrée</span> pour lancer</div>
+  <div class="sub notouch" style="font-size:13px;opacity:.7;letter-spacing:.2em">Ça rame ? Mets le jeu en pause (Échap ou Menu) pour baisser la qualité graphique</div>
+  <div class="ctl tonly"><div><h4>TÉLÉPHONE</h4><table>
+      <tr><td>Pouce gauche</td><td>Bouger (pousse à fond vers le haut = sprint)</td></tr>
+      <tr><td>Glisser à droite</td><td>Regarder (aussi en tenant TIR)</td></tr>
+      <tr><td>TIR · VISER</td><td>Tirer · viser (VISER reste allumé)</td></tr>
+      <tr><td>ACTION</td><td>Acheter · ouvrir (s'allume quand c'est possible)</td></tr>
+      <tr><td>⟳ · ARME · 🔪</td><td>Recharger · changer d'arme · couteau</td></tr>
+      <tr><td>II</td><td>Pause et réglages</td></tr>
+    </table></div></div>
+  <div class="ctl notouch">
     <div><h4>MANETTE XBOX</h4><table>
       <tr><td>Stick gauche</td><td>Bouger · clic = sprint</td></tr>
       <tr><td>Stick droit</td><td>Regarder</td></tr>
@@ -150,14 +209,14 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-f
   <div class="logo big" style="font-size:80px">PAUSE</div>
   <div class="set">
     <span>Sensibilité manette</span><input type="range" id="sPad" min="0.3" max="2.5" step="0.05"><span id="vPad"></span>
-    <span>Sensibilité souris</span><input type="range" id="sMouse" min="0.2" max="3" step="0.05"><span id="vMouse"></span>
+    <span>Sensibilité souris / tactile</span><input type="range" id="sMouse" min="0.2" max="3" step="0.05"><span id="vMouse"></span>
     <span>Luminosité</span><input type="range" id="sBright" min="0.6" max="1.8" step="0.05"><span id="vBright"></span>
     <span>Volume</span><input type="range" id="sVol" min="0" max="1" step="0.05"><span id="vVol"></span>
     <span>Inverser l'axe vertical</span><input type="checkbox" id="sInv"><span></span>
     <span>Qualité graphique</span><button class="btn" id="bQ" style="padding:4px 10px;font-size:14px">Changer</button><span id="vQ"></span>
     <span>Ajuster tout seul si ça rame</span><input type="checkbox" id="sAuto"><span></span>
   </div>
-  <div style="margin-top:10px;font-size:13px;color:#aaa">Manette : croix ◀ ▶ = sensibilité · croix ▲ ▼ = qualité graphique</div>
+  <div class="notouch" style="margin-top:10px;font-size:13px;color:#aaa">Manette : croix ◀ ▶ = sensibilité · croix ▲ ▼ = qualité graphique</div>
   <div class="btns"><button class="btn" id="bResume"><span class="k A">A</span> Reprendre</button><button class="btn" id="bRestart"><span class="k Y">Y</span> Recommencer</button><button class="btn" id="bQuit">Menu</button></div>
 </div>
 <div id="over" class="ov hide">
@@ -165,6 +224,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-f
   <table id="oStats"></table>
   <div class="btns"><button class="btn" id="bAgain"><span class="k A">A</span> Rejouer</button><button class="btn" id="bMenu"><span class="k B">B</span> Changer de mode</button></div>
 </div>
+<div id="turn"><div style="font-size:60px">📱↻</div><div>Tourne ton téléphone<br>en largeur pour jouer</div></div>
 <div id="load"><div class="big" style="font-size:64px;color:#a10b0b;letter-spacing:.08em">ZMBLAND</div><div style="width:280px;height:4px;margin-top:18px;background:#1a0a08;border-radius:2px;overflow:hidden"><i id="loadbar" style="display:block;height:100%;width:0;background:#b0180f;transition:width .2s"></i></div><div style="margin-top:12px;font-size:13px;color:#7a6a5a;letter-spacing:.3em">CHARGEMENT</div></div>
 <script>/*ASSETS*/</script>
 <script>/*GAME*/</script>

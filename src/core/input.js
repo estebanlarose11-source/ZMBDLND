@@ -1,9 +1,11 @@
 // Entrées : clavier (codes physiques : ZQSD en AZERTY = WASD en QWERTY), souris, manette Xbox.
 // Chaque image, poll() remplit I (état) ; les champs en …P sont « vient d'être appuyé ».
 import { canvas } from './engine.js';
+import { TOUCH, T as TT, initTouch } from './touch.js';
 
 export const I = {};
-export const dev = { last: 'kb' };          // 'kb' ou 'pad' : pour afficher les bonnes touches
+export const dev = { last: TOUCH ? 'touch' : 'kb' };   // 'kb', 'pad' ou 'touch' : pour afficher les bonnes touches
+initTouch(() => { dev.last = 'touch'; });
 export const hooks = { playing: () => false, onUnlock: () => {}, onPad: () => {} };
 
 const keys = {}, kbEdge = {};
@@ -19,6 +21,7 @@ addEventListener('keyup', (e) => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseL = mouseR = false; });
 addEventListener('mousemove', (e) => { if (locked) { mdx += e.movementX; mdy += e.movementY; dev.last = 'kb'; } });
 canvas.addEventListener('mousedown', (e) => {
+  if (TOUCH) return;
   dev.last = 'kb';
   if (hooks.playing() && !locked) { lockPointer(); return; }
   if (e.button === 0) { mouseL = true; kbEdge.Mouse0 = true; } if (e.button === 2) mouseR = true;
@@ -55,23 +58,25 @@ export function poll() {
     lx = Math.sign(rx) * rx * rx; ly = Math.sign(ry) * ry * ry;      // courbe : précis au centre, rapide au bord
     if (sx || sy || rx || ry || pad.buttons.some((x) => x.pressed)) dev.last = 'pad';
   }
+  if (TT.mx || TT.mz) { mx = TT.mx; mz = TT.mz; }
   const ml = Math.hypot(mx, mz); if (ml > 1) { mx /= ml; mz /= ml; }
+  const te = TT.edges;
   Object.assign(I, {
-    mx, mz, padLx: lx, padLy: ly, mouseX: mdx, mouseY: mdy,
-    fire: mouseL || bv(7) > 0.3, fireP: ke('Mouse0') || (bv(7) > 0.3 && !padPrev.rt),
-    ads: mouseR || bv(6) > 0.3 || !!I.adsForce,
-    jumpP: ke('Space') || be(0),
-    useP: ke('KeyE') || ke('KeyF'), xP: be(2), reloadP: ke('KeyR'),
-    swapP: be(3) || ke('Digit1') || ke('Digit2') || wheel !== 0, swapTo: ke('Digit1') ? 0 : ke('Digit2') ? 1 : -1,
-    knifeP: be(1) || be(5) || be(11) || ke('KeyV'),
-    sprintP: be(10), sprintK: k('ShiftLeft') || k('ShiftRight'),
-    pauseP: be(9) || be(8) || ke('KeyP') || ke('Escape'),
+    mx, mz, padLx: lx, padLy: ly, mouseX: mdx + TT.lx * 1.7, mouseY: mdy + TT.ly * 1.7,
+    fire: mouseL || bv(7) > 0.3 || TT.fire || !!te.fireTap, fireP: ke('Mouse0') || (bv(7) > 0.3 && !padPrev.rt) || (TT.fire && !TT.fireWas) || !!te.fireTap,
+    ads: mouseR || bv(6) > 0.3 || !!I.adsForce || TT.ads,
+    jumpP: ke('Space') || be(0) || !!te.jump,
+    useP: ke('KeyE') || ke('KeyF') || !!te.use, xP: be(2), reloadP: ke('KeyR') || !!te.reload,
+    swapP: be(3) || ke('Digit1') || ke('Digit2') || wheel !== 0 || !!te.swap, swapTo: ke('Digit1') ? 0 : ke('Digit2') ? 1 : -1,
+    knifeP: be(1) || be(5) || be(11) || ke('KeyV') || !!te.knife,
+    sprintP: be(10), sprintK: k('ShiftLeft') || k('ShiftRight') || TT.sprint,
+    pauseP: be(9) || be(8) || ke('KeyP') || ke('Escape') || !!te.pause,
     // menus
     aP: be(0) || ke('Enter') || ke('Space'), bP: be(1), yP: be(3),
     left: be(14) || ke('ArrowLeft') || ke('KeyA'), right: be(15) || ke('ArrowRight') || ke('KeyD'),
     up: be(12), down: be(13), one: ke('Digit1') || ke('Numpad1'), two: ke('Digit2') || ke('Numpad2'),
   });
-  mdx = mdy = 0; wheel = 0;
+  mdx = mdy = 0; wheel = 0; TT.lx = TT.ly = 0; TT.fireWas = TT.fire; for (const e in te) delete te[e];
   if (pad) { for (let i = 0; i < pad.buttons.length; i++) padPrev[i] = b(i); padPrev.rt = bv(7) > 0.3; }
   for (const c in kbEdge) delete kbEdge[c];
 }

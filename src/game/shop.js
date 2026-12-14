@@ -15,7 +15,7 @@ import { openDoorCells, closeDoorCells, invalidateNav } from '../world/grid.js';
 // ------------------------------------------------------------------ points
 export function addPts(n) { P.points += n; emit('points', n); }
 on('hit', () => addPts(POINTS.hit));
-on('kill', ({ head, how }) => addPts(how === 'knife' ? POINTS.knife : head ? POINTS.head : POINTS.kill));
+on('kill', ({ z, head, how }) => addPts((how === 'knife' ? POINTS.knife : head ? POINTS.head : POINTS.kill) + (z.type === 'brute' ? POINTS.brute : 0)));
 
 function pay(cost) {
   if (P.points < cost) { SND.deny(); emit('message', { text: 'PAS ASSEZ DE POINTS', color: '#ff6450' }); return false; }
@@ -66,7 +66,7 @@ export function resetShop() {
 }
 
 // ------------------------------------------------------------------ que peut-on utiliser ici ?
-const KEY = () => (dev.last === 'pad' ? '<span class="k X">X</span>' : '<span class="k kb">E</span>');
+const KEY = () => (dev.last === 'pad' ? '<span class="k X">X</span>' : dev.last === 'touch' ? '<span class="k kb">ACTION</span>' : '<span class="k kb">E</span>');
 export function nearInteract() {
   for (const d of DOORS) {
     if (d.open) continue;

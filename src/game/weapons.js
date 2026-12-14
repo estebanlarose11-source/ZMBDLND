@@ -170,7 +170,7 @@ export function damageZombie(z, dmg, head, how, pt) {
     z.die(head); G.kills++; if (head) G.heads++;
     rumble(0.3, 0.3, 80);
     emit('kill', { z, head, how });
-  } else { z.hit(); emit('hit', { z, head, how }); }
+  } else { z.hit(pt); emit('hit', { z, head, how }); }
 }
 function impact(p, d) {
   for (let i = 0; i < 6; i++) SPARK.emit(p.x, p.y, p.z, -d.x * rand(1, 4) + rand(-1.5, 1.5), rand(0.5, 3), -d.z * rand(1, 4) + rand(-1.5, 1.5), rand(0.12, 0.3), 0.05, 0.02, [1, 0.8, 0.4], [1, 0.4, 0.1], 1, 9, 0);
