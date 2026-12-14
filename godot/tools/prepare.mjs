@@ -18,7 +18,7 @@ const ZTYPES = {
   civil:    { h: 1.80, hp: 1.0,  speed: 1.0,  dmg: 1.0, weight: 3 },
   femme:    { h: 1.70, hp: 0.9,  speed: 1.08, dmg: 0.9, weight: 2.4 },
   soldat:   { h: 1.82, hp: 1.1,  speed: 1.0,  dmg: 1.0, weight: 2.6 },
-  tactique: { h: 1.86, hp: 1.35, speed: 0.95, dmg: 1.1, weight: 1.8 },
+  hazmat:   { h: 1.8,  hp: 1.6,  speed: 0.62, dmg: 1.2, weight: 1.8, slow: true },   // modèle 3D Sketchfab (zombie.gd, MODELS)
   brute:    { h: 2.18, hp: 2.6,  speed: 0.8,  dmg: 1.7, weight: 0, brute: true },
 };
 

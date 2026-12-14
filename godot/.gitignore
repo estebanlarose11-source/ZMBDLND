@@ -6,3 +6,5 @@ build/
 shot*.png
 assets/sfx/
 assets/decals/
+assets/zombies3d/*.png
+assets/zombies3d/*.png.import

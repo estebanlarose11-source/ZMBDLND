@@ -464,6 +464,8 @@ func _build_title() -> void:
 	_ctl_table(ctl, "CLAVIER · SOURIS", [["Z Q S D / flèches", "Bouger"], ["Souris", "Viser · clic gauche tirer · droit viser"], ["Maj", "Sprint"], ["Espace", "Sauter"], ["R / E", "Recharger / acheter · ouvrir"], ["1 2 / molette", "Changer d'arme"], ["V", "Couteau"], ["Échap", "Pause"]])
 	_gap(v, 18)
 	_label(v, "VERSION DÉMO · PC · N° %d du %s" % [G.BUILD, G.BUILD_DATE], _ls("inter_s", 13, Color(0.85, 0.8, 0.7, 0.45), 0), HORIZONTAL_ALIGNMENT_CENTER)
+	# licence CC BY des modèles 3D : nommer leurs auteurs
+	_label(v, "Zombies « soldat » : Peter_D · « combinaison » : LxNazarov (Sketchfab, CC BY 4.0) · décors : Poly Haven, ambientCG (CC0)", _ls("inter_s", 11, Color(0.85, 0.8, 0.7, 0.3), 0), HORIZONTAL_ALIGNMENT_CENTER)
 	_check_update(v)
 
 # ------------------------------------------------------------------ nouvelle version en ligne ?

@@ -104,6 +104,15 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
   occupées (collisions et trajets des zombies).
 - **Arme en main** : acier brossé et bois verni (vernis + reflets étirés), peau des mains avec diffusion sous la surface,
   étincelles au bout du canon, ombres de l'éclair du tir (HAUTE, ULTRA).
+- **Zombies en vrai modèle 3D animé** (demande du propriétaire du 14 décembre 2026, version n° 4) : `MODELS` de
+  `scripts/zombie.gd`, fichiers `assets/zombies3d/` (versionné ; images tirées à l'import non versionnées) (Sketchfab, CC BY 4.0, crédits dans `CREDITS.md` et en bas de
+  l'écran titre). **B = « soldat »** (Peter_D : marche, course, coup, mort) à la place de l'ancien soldat ; **C =
+  « hazmat »**, combinaison jaune (LxNazarov : marche, repos, morsure ; pas d'animation de mort : il bascule d'un bloc)
+  à la place du « tactique » : lent (`slow` : ne court jamais), PV ×1,6, coups ×1,2. Animations jouées à la main
+  (`_animate_model`, `ap.advance`) à la vitesse de ses pas (`walk_v` / `run_v`), marche du hazmat remise sur place
+  (dérive du bassin retirée, `_model_info`), coup à 0,6 s (`ATK_AT`), tête = prolongement du cou (`head_pos`), tête
+  arrachée = os de la tête à l'échelle 0. BASSE : animation 1 image sur 2 au-delà de 14 m. Essai : `--only=z3d`.
+  Clé Sketchfab : secret « Clé API Sketchfab » de l'environnement (mot `Token` devant la clé).
 - Mode Démo, triches et raccourcis : comme la version web (carte MODE DÉMO, touche 3). F3 = images par seconde.
 - **Partage** : envoyer `ZMBLAND-demo-installation.exe` au propriétaire ; il le met sur Google Drive (« toute personne
   disposant du lien »). Windows SmartScreen prévient (fichier non signé) : « Informations complémentaires » → « Exécuter
@@ -112,8 +121,8 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
 ## Ensuite (à faire, après accord du propriétaire)
 L'histoire jusqu'à la fin, étape par étape, est proposée dans `HISTOIRE.md` (radio, feuillets, secteur technique et
 turbine, carrière, confinement et le Colosse, détonateur, extraction). Attendre sa validation avant de construire.
-Zombies : 9 modèles Sketchfab (CC-BY) repérés ; il faut une clé d'accès Sketchfab (secret de l'environnement) pour les
-télécharger.
+Zombies : 9 modèles Sketchfab (CC-BY) repérés (planche A à I) ; le propriétaire a choisi B et C (faits, version n° 4).
+Les autres types (civil, femme, brute) restent les anciens (images du propriétaire en relief).
 
 ## Règles du propriétaire
 Tout en français. Tout original (noms, carte, sons ; jamais de noms ou objets d'un autre jeu). Armes 1940 réelles.

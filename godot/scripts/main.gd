@@ -339,11 +339,11 @@ func _goto(k: String) -> void:
 	var P = G.player
 	P.x = g[0]; P.z = g[1]; P.yaw = g[2]; P.pitch = 0.0; P.vx = 0.0; P.vz = 0.0
 
-func spawn_front(d: float, side: float, kind := "walk", speed := 0.9) -> Zombie:
+func spawn_front(d: float, side: float, kind := "walk", speed := 0.9, type := "") -> Zombie:
 	var P = G.player
 	var x: float = P.x - sin(P.yaw) * d + cos(P.yaw) * side
 	var z: float = P.z - cos(P.yaw) * d - sin(P.yaw) * side
-	var zb: Zombie = G.director.spawn(x, z, {"kind": kind, "speed": speed, "hp": 400, "level": G.director.level})
+	var zb: Zombie = G.director.spawn(x, z, {"kind": kind, "speed": speed, "hp": 400, "level": G.director.level, "type": type})
 	zb.t = 2.0
 	zb.state = "chase"
 	return zb
@@ -527,6 +527,25 @@ func _tour() -> void:
 		await _snap("tir", 1)
 		force_fire = false
 		clear_zombies()
+	if only.contains("z3d"):           # zombies en modèle 3D : marche, coup, mort (pas dans les captures normales)
+		G.cheat.noz = true
+		G.cheat.god = true
+		P.yaw = 0.0
+		P.x = 9.5; P.z = 12.0; P.pitch = -0.05
+		_open_doors()
+		G.weapons.take_gun("thompson")
+		var zs := []
+		zs.append(spawn_front(4.2, -0.9, "walk", 1.2, "soldat"))
+		zs.append(spawn_front(4.6, 0.9, "walk", 0.8, "hazmat"))
+		await _snap("z3d_marche", 60)
+		for zb in zs:
+			zb.x = P.x - sin(P.yaw) * 1.6 + cos(P.yaw) * (-0.6 if zb.type == "soldat" else 0.6)
+			zb.z = P.z - cos(P.yaw) * 1.6
+		await _snap("z3d_coup", 28)
+		for zb in zs:
+			zb.die(zb.type == "hazmat")
+		await _snap("z3d_mort", 45)
+		clear_zombies()
 	if _want(only, "labo"):
 		_open_doors()
 		_goto("labo")
@@ -554,8 +573,11 @@ func _tour() -> void:
 		for v in [["sas", [9.5, 12.0, 0.0]], ["labo", GOTO.labo], ["plan", GOTO.plan]]:
 			P.x = v[1][0]; P.z = v[1][1]; P.yaw = v[1][2]; P.pitch = 0.0
 			clear_zombies()
+			var ty := ["soldat", "hazmat", "civil", "soldat", "hazmat"]
+			var k := 0
 			for s in [[4.5, -0.8], [6.5, 1.2], [8.5, -1.5], [10.0, 0.5], [12.0, -1.0]]:
-				spawn_front(s[0], s[1], "walk", 0.35)
+				spawn_front(s[0], s[1], "walk", 0.35, ty[k])
+				k += 1
 			for i in 20:
 				await get_tree().process_frame
 			var t0 := Time.get_ticks_usec()

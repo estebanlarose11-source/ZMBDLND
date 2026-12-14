@@ -10,9 +10,25 @@ const PARENT := {"root": "", "pelvis": "root", "chest": "pelvis", "head": "chest
 static var SHARED := {}
 
 # ------------------------------------------------------------------ maillage partagé par type
+## Zombies en vrai modèle 3D animé (Sketchfab, licence CC-BY : crédits dans REPRENDRE.md et l'écran des crédits).
+## walk_v / run_v = vitesse (m/s) à laquelle l'animation ne glisse pas ; atk_from = début du geste joué,
+## atk_speed = vitesse du geste (le coup visible tombe vers 0,6 s, comme ATK_AT).
+const MODELS := {
+	"soldat": {"file": "res://assets/zombies3d/soldat.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.9,
+		"run": "zombie_02_Run", "run_v": 1.6, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.85,
+		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.26},
+	"hazmat": {"file": "res://assets/zombies3d/hazmat.glb", "idle": "Zombie_Idle", "walk": "Zombie_Walk_Root", "walk_v": 0.45,
+		"run": "", "run_v": 1.0, "attack": "Zombie_Skill", "atk_from": 0.55, "atk_speed": 1.6, "death": "", "death_from": 0.0, "death_speed": 1.0, "r": 0.3},
+}
+const ATK_AT := 0.6        # modèles 3D : le coup porte à 0,6 s (geste plus ample)
+const ATK_3D := 1.15
+
 static func build_shared() -> void:
 	var sh: Shader = load("res://shaders/zombie.gdshader")
 	for id in G.D.ZTYPES:
+		if MODELS.has(id):
+			SHARED[id] = _model_info(id)
+			continue
 		var info := _info(id)
 		var m := ShaderMaterial.new()
 		m.shader = sh
@@ -41,6 +57,65 @@ static func _info(id: String) -> Dictionary:
 		rest[n] = p
 	return {"rest": rest, "head_off": (g.j.head[1] - g.wr.nose[1]) * s * 1.15,
 		"body_r": maxf(0.24, (g.j.shL[0] - g.j.shR[0]) * s * 0.42), "neck_y": (g.h - g.j.head[1]) * s, "H": H}
+
+static func _chain(root: Node, n: Node) -> Transform3D:
+	var t := Transform3D()
+	var cur: Node = n
+	while cur and cur != root.get_parent():
+		if cur is Node3D: t = (cur as Node3D).transform * t
+		cur = cur.get_parent()
+	return t
+
+static func _bone(sk: Skeleton3D, part: String) -> int:
+	for b in sk.get_bone_count():
+		var nm := sk.get_bone_name(b)
+		if nm.contains(part) and not nm.contains("Top"): return b
+	return -1
+
+## Modèle 3D : boucles des animations, marche sur place (le bassin n'avance plus), taille ramenée à celle du type.
+static func _model_info(id: String) -> Dictionary:
+	var M: Dictionary = MODELS[id]
+	var ps: PackedScene = load(M.file)
+	var root: Node3D = ps.instantiate()
+	var sk: Skeleton3D = root.find_children("*", "Skeleton3D", true, false)[0]
+	var ap: AnimationPlayer = root.find_children("*", "AnimationPlayer", true, false)[0]
+	for k in ["idle", "walk", "run"]:
+		if M[k] != "":
+			var an := ap.get_animation(M[k])
+			an.loop_mode = Animation.LOOP_LINEAR
+			# l'animation avance d'elle-même (bassin qui part devant) : on retire la dérive, le jeu déplace le zombie
+			for tr in an.get_track_count():
+				if an.track_get_type(tr) != Animation.TYPE_POSITION_3D or not str(an.track_get_path(tr)).contains("Hips"):
+					continue
+				var nk := an.track_get_key_count(tr)
+				if nk < 2: continue
+				var a: Vector3 = an.track_get_key_value(tr, 0)
+				var drift: Vector3 = an.track_get_key_value(tr, nk - 1) - a
+				if Vector2(drift.x, drift.z).length() < 5.0: continue
+				for i in nk:
+					var v: Vector3 = an.track_get_key_value(tr, i)
+					var f := an.track_get_key_time(tr, i) / an.length
+					an.track_set_key_value(tr, i, Vector3(v.x - drift.x * f, v.y, v.z - drift.z * f))
+	# un peu moins clairs que sur Sketchfab : ils se fondent dans la pénombre du complexe comme les autres
+	for m in root.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
+			if mat:
+				mat.albedo_color = Color(0.8, 0.8, 0.8)
+	var head := _bone(sk, "Head")
+	var neck := _bone(sk, "Neck")
+	# hauteur debout : la tête dans la 1re image de l'animation de repos
+	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	ap.play(M.idle)
+	ap.seek(0.0, true)
+	var st := _chain(root, sk)
+	var head_y := (st * sk.get_bone_global_pose(head)).origin.y
+	var neck_y := (st * sk.get_bone_global_pose(neck)).origin.y
+	root.free()
+	var H: float = G.D.ZTYPES[id].h
+	var k := H / (head_y + 0.17)
+	return {"scene": ps, "k": k, "H": H, "head": head, "neck": neck, "body_r": M.r, "neck_y": neck_y * k,
+		"head_off": 0.1 * k, "rest": {}}
 
 static func _geometry(id: String, H: float) -> ArrayMesh:
 	var g: Dictionary = G.D.ZGEN[id]
@@ -194,6 +269,13 @@ var atk_dur := ATK
 var p_flinch := 0.0
 var hit_side := 0.0
 var rising := false
+# modèle 3D animé (MODELS)
+var ap: AnimationPlayer
+var model: Node3D
+var cur_anim := ""
+var anim_acc := 0.0
+var atk_at := 0.42
+var atk_len := ATK
 
 func setup(px: float, pz: float, stats: Dictionary) -> void:
 	var brutes := 0
@@ -209,6 +291,10 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	dmg_k = Z.dmg
 	hp = round(stats.hp * Z.hp); max_hp = hp
 	speed = stats.speed * Z.speed
+	if Z.get("slow", false):
+		# combinaison étanche : il ne court jamais, il avance lentement mais encaisse
+		kind = "walk"
+		speed = minf(speed, randf_range(1.05, 1.5) * Z.speed)
 	groan_t = randf_range(0.5, 4.0)
 	var info: Dictionary = SHARED[type]
 	scale_k = randf_range(0.95, 1.05)
@@ -219,22 +305,10 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	rest = info.rest
 	# root (tourné vers où il va) → tilt (chute) → squelette + maillage
 	tilt = Node3D.new(); add_child(tilt)
-	skel = Skeleton3D.new(); tilt.add_child(skel)
-	for n in G.D.ZBONES:
-		var b := skel.add_bone(n)
-		bi[n] = b
-		if PARENT[n] != "":
-			skel.set_bone_parent(b, bi[PARENT[n]])
-		skel.set_bone_rest(b, Transform3D(Basis(), rest[n]))
-	skel.reset_bone_poses()
-	mi = MeshInstance3D.new()
-	mi.mesh = info.mesh
-	mi.material_override = info.mat
-	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	mi.layers = 4          # calque à part : ni les taches du décor ni les sondes de reflets ne les touchent
-	skel.add_child(mi)
-	mi.skeleton = NodePath("..")
-	mi.custom_aabb = AABB(Vector3(-1.2, -0.2, -1.2), Vector3(2.4, H + 0.6, 2.4))
+	if info.has("scene"):
+		_setup_model(info)
+	else:
+		_setup_puppet(info)
 	scale = Vector3.ONE * scale_k
 	voice = AudioStreamPlayer3D.new()
 	voice.position.y = 1.5
@@ -252,6 +326,46 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	G.fx.rise_dust(Vector3(x, 0, z))
 	Sfx.play3d("vent", Vector3(x, 0.3, z), -2.0)
 
+func _setup_model(info: Dictionary) -> void:
+	model = info.scene.instantiate()
+	model.scale = Vector3.ONE * info.k
+	tilt.add_child(model)
+	skel = model.find_children("*", "Skeleton3D", true, false)[0]
+	ap = model.find_children("*", "AnimationPlayer", true, false)[0]
+	ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	bi = {"head": info.head, "neck": info.neck}
+	head_off = info.head_off
+	for m in model.find_children("*", "MeshInstance3D", true, false):
+		m.layers = 4
+		m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		# boîte de visibilité large (bras levés, chute) : dans les unités du modèle (centimètres, millimètres…)
+		var u: float = _chain(model, m).basis.get_scale().x * info.k
+		m.custom_aabb = AABB(Vector3(-1.3, -0.3, -1.3) / u, Vector3(2.6, H + 0.8, 2.6) / u)
+		if mi == null: mi = m
+	atk_at = ATK_AT
+	atk_len = ATK_3D
+	ap.play(MODELS[type].idle)
+	ap.seek(randf() * ap.current_animation_length, true)
+	cur_anim = MODELS[type].idle
+
+func _setup_puppet(info: Dictionary) -> void:
+	skel = Skeleton3D.new(); tilt.add_child(skel)
+	for n in G.D.ZBONES:
+		var b := skel.add_bone(n)
+		bi[n] = b
+		if PARENT[n] != "":
+			skel.set_bone_parent(b, bi[PARENT[n]])
+		skel.set_bone_rest(b, Transform3D(Basis(), rest[n]))
+	skel.reset_bone_poses()
+	mi = MeshInstance3D.new()
+	mi.mesh = info.mesh
+	mi.material_override = info.mat
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	mi.layers = 4          # calque à part : ni les taches du décor ni les sondes de reflets ne les touchent
+	skel.add_child(mi)
+	mi.skeleton = NodePath("..")
+	mi.custom_aabb = AABB(Vector3(-1.2, -0.2, -1.2), Vector3(2.4, H + 0.6, 2.4))
+
 var active: bool:
 	get: return not dead and state != "rise"
 
@@ -259,6 +373,11 @@ func face() -> float:
 	return atan2(G.camera.global_position.x - x, G.camera.global_position.z - z)
 
 func head_pos() -> Vector3:
+	if ap != null:
+		# centre du crâne : dans le prolongement du cou, un peu au-dessus de l'os de la tête
+		var h := skel.global_transform * skel.get_bone_global_pose(bi.head).origin
+		var n := skel.global_transform * skel.get_bone_global_pose(bi.neck).origin
+		return h + (h - n).normalized() * head_off * scale_k
 	var gp := skel.get_bone_global_pose(bi.head)
 	return skel.global_transform * (gp * Vector3(0, head_off, 0.05))
 
@@ -319,14 +438,14 @@ func tick(dt: float, playing: bool) -> void:
 	if playing:
 		var extra := 0.15 if type == "brute" else 0.0
 		if state == "chase" and d < 1.25 + extra:
-			state = "attack"; atk = 0.0; atk_hit = false; atk_t = 0.0; atk_dur = ATK
+			state = "attack"; atk = 0.0; atk_hit = false; atk_t = 0.0; atk_dur = atk_len
 			Sfx.play3d_on(voice, "zatk")
 		if state == "attack":
 			atk += dt
-			if not atk_hit and atk > 0.42:
+			if not atk_hit and atk > atk_at:
 				atk_hit = true
 				if d < 1.55 + extra * 1.3: P.zombie_attack(self)
-			if atk > ATK: state = "chase"
+			if atk > atk_len: state = "chase"
 	elif state == "attack":
 		state = "chase"
 	if atk_t >= 0.0:
@@ -405,7 +524,57 @@ func remove() -> void:
 func _q(rx: float, ry: float, rz: float) -> Quaternion:
 	return Quaternion(Vector3.RIGHT, rx) * Quaternion(Vector3.UP, ry) * Quaternion(Vector3.BACK, rz)
 
+## Modèle 3D : l'animation qui va avec ce qu'il fait, à la vitesse de ses pas.
+func _animate_model(dt: float, v: float, run: bool) -> void:
+	var M: Dictionary = MODELS[type]
+	if dead_t < 0.0:
+		rotation.y = yaw
+	p_flinch = maxf(0.0, p_flinch - dt * 5.0)
+	var want: String = M.idle
+	var spd := 1.0
+	if dead_t >= 0.0:
+		dead_t += dt
+		if M.death != "":
+			want = M.death; spd = M.death_speed
+		else:
+			# pas d'animation de mort : il bascule d'un bloc, les jambes lâchent
+			want = M.idle; spd = 0.25
+			var f := clampf(dead_t * fall_k / 0.75, 0.0, 1.0)
+			tilt.rotation.x = fall_dir * f * f * 1.52
+			tilt.position.y = -0.12 * f
+	elif atk_t >= 0.0:
+		want = M.attack; spd = M.atk_speed
+	elif not rising and v > 0.12:
+		if (run or v > 1.7) and M.run != "":
+			want = M.run; spd = clampf(v / M.run_v, 0.7, 2.3)
+		else:
+			want = M.walk; spd = clampf(v / M.walk_v, 0.6, 2.2)
+	if want != cur_anim:
+		var to_hit: bool = want == M.attack or want == M.death
+		ap.play(want, 0.1 if to_hit else 0.3)
+		if want == M.attack:
+			ap.seek(M.atk_from, false)
+		elif want == M.death:
+			ap.seek(M.death_from, false)
+		cur_anim = want
+	ap.speed_scale = spd
+	# touché : il part en arrière d'un bloc
+	if dead_t < 0.0:
+		tilt.rotation.x = -p_flinch * 0.16
+		tilt.rotation.z = hit_side * p_flinch * 0.12
+	# BASSE : les zombies loin de toi bougent un peu moins souvent (le processeur respire)
+	anim_acc += dt
+	if int(G.settings.quality) == 0 and anim_acc < 0.05 and dead_t < 0.0:
+		var c: Vector3 = G.camera.global_position
+		if (x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) > 14.0 * 14.0:
+			return
+	ap.advance(anim_acc)
+	anim_acc = 0.0
+
 func animate(dt: float, v: float, run: bool) -> void:
+	if ap != null:
+		_animate_model(dt, v, run)
+		return
 	if dead_t < 0.0:
 		rotation.y = yaw
 	var stride := 1.25 if run else 0.62
