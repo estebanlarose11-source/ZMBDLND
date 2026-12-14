@@ -463,7 +463,56 @@ func _build_title() -> void:
 	_ctl_table(ctl, "MANETTE", [["Stick gauche", "Bouger · clic = sprint"], ["Stick droit", "Viser"], ["LT / RT", "Viser / tirer"], ["A", "Sauter"], ["X", "Recharger · acheter · ouvrir"], ["Y", "Changer d'arme"], ["B / RB", "Couteau"], ["Start", "Pause"]])
 	_ctl_table(ctl, "CLAVIER · SOURIS", [["Z Q S D / flèches", "Bouger"], ["Souris", "Viser · clic gauche tirer · droit viser"], ["Maj", "Sprint"], ["Espace", "Sauter"], ["R / E", "Recharger / acheter · ouvrir"], ["1 2 / molette", "Changer d'arme"], ["V", "Couteau"], ["Échap", "Pause"]])
 	_gap(v, 18)
-	_label(v, "VERSION DÉMO · PC", _ls("inter_s", 13, Color(0.85, 0.8, 0.7, 0.45), 0), HORIZONTAL_ALIGNMENT_CENTER)
+	_label(v, "VERSION DÉMO · PC · N° %d du %s" % [G.BUILD, G.BUILD_DATE], _ls("inter_s", 13, Color(0.85, 0.8, 0.7, 0.45), 0), HORIZONTAL_ALIGNMENT_CENTER)
+	_check_update(v)
+
+# ------------------------------------------------------------------ nouvelle version en ligne ?
+var _upd_req: HTTPRequest
+var _upd_box: Control
+var _upd_url := ""
+
+## Lit telechargement/version.json sur GitHub ; si un installateur plus récent existe, un bouton apparaît sur
+## l'écran titre et ouvre son téléchargement dans le navigateur. Sans Internet : rien ne s'affiche.
+func _check_update(parent: Control) -> void:
+	_gap(parent, 8)
+	var row := _center(parent)
+	row.visible = false
+	_upd_box = row
+	_upd_req = HTTPRequest.new()
+	_upd_req.timeout = 15.0
+	_upd_req.use_threads = true
+	add_child(_upd_req)
+	_upd_req.request_completed.connect(_update_answer)
+	_ask_update.call_deferred()
+
+func _ask_update() -> void:
+	var err := _upd_req.request(G.UPDATE_URL + "?t=%d" % int(Time.get_unix_time_from_system()))
+	if err != OK:
+		_upd_req.queue_free()
+
+func _update_answer(result: int, code: int, _h: PackedStringArray, body: PackedByteArray) -> void:
+	_upd_req.queue_free()
+	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
+		return
+	var d: Variant = JSON.parse_string(body.get_string_from_utf8())
+	if not d is Dictionary or int(d.get("build", 0)) <= G.BUILD or str(d.get("url", "")) == "":
+		return
+	_upd_url = str(d.url)
+	var b := Button.new()
+	b.text = "  NOUVELLE VERSION DISPONIBLE (%s) · CLIQUE POUR LA TÉLÉCHARGER  " % str(d.get("date", ""))
+	b.add_theme_font_size_override("font_size", 20)
+	b.add_theme_color_override("font_color", Color("#101408"))
+	b.add_theme_color_override("font_hover_color", Color("#101408"))
+	var n := _box(Color("#8cff5c"), Color("#d8ffc0"), 2, 8)
+	var h: StyleBoxFlat = n.duplicate()
+	h.bg_color = Color("#b4ff8c")
+	b.add_theme_stylebox_override("normal", n)
+	b.add_theme_stylebox_override("hover", h)
+	b.add_theme_stylebox_override("focus", h)
+	b.add_theme_stylebox_override("pressed", h)
+	b.pressed.connect(func(): OS.shell_open(_upd_url))
+	_upd_box.add_child(b)
+	_upd_box.visible = true
 
 
 func _ctl_table(parent: Control, title: String, rows: Array) -> void:
