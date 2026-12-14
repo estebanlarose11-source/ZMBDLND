@@ -31,7 +31,7 @@ const R = mulberry(20081111);           // la carte est toujours la même
 const sr = (a, b) => a + R() * (b - a);
 
 // ---------------------------------------------------------------- réglages
-const settings = Object.assign({ sensPad: 1, sensMouse: 1, vol: 0.8, invert: false },
+const settings = Object.assign({ sensPad: 1, sensMouse: 1, vol: 0.8, invert: false, q: 0, auto: true },
   (() => { try { return JSON.parse(localStorage.getItem('zmbland_settings') || '{}'); } catch (e) { return {}; } })());
 const saveSettings = () => { try { localStorage.setItem('zmbland_settings', JSON.stringify(settings)); } catch (e) {} };
 // ---------------------------------------------------------------- textures dessinées
@@ -71,10 +71,22 @@ TX.planks = ctex(256, 128, (g, w, h) => {
 // ---------------------------------------------------------------- rendu
 const canvas = $('c');
 const renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
-const PR = Math.min(window.devicePixelRatio || 1, Q.has('hd') ? 2 : 1.25);
+// qualité : 0 bas (PC portable), 1 moyen, 2 haut ; la définition baisse toute seule si les images/s tombent
+const QUAL = [
+  { name: 'BASSE',   scale: 0.7,  max: 0.85, msaa: 0, bloom: false, grass: 5000,  fern: 90,  shadow: 1024, soft: false, fireShadow: false },
+  { name: 'MOYENNE', scale: 0.85, max: 1,    msaa: 0, bloom: true,  grass: 13000, fern: 180, shadow: 1536, soft: false, fireShadow: false },
+  { name: 'HAUTE',   scale: 1,    max: 1,    msaa: 4, bloom: true,  grass: 30000, fern: 260, shadow: 2048, soft: true,  fireShadow: true },
+];
+if (Q.has('hd')) settings.q = 2;
+settings.q = clamp(+settings.q || 0, 0, 2);
+const QL = () => QUAL[settings.q];
+const BASE_PR = Math.min(window.devicePixelRatio || 1, Q.has('hd') ? 2 : 1.25);
+let rScale = QL().scale;
+const GRASS = { im: null, n: 0, ferns: [] }, FIRE_SH = { l: null };
+let PR = BASE_PR * rScale;
 renderer.setPixelRatio(PR);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.shadowMap.type = QL().soft ? T.PCFSoftShadowMap : T.PCFShadowMap;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.3;
 renderer.outputColorSpace = T.SRGBColorSpace;
@@ -95,7 +107,7 @@ const vmFire = new T.PointLight(0xff7a2a, 0, 3, 1.5); vmFire.position.set(-0.4, 
 const vmMuzzle = new T.PointLight(0xffa850, 0, 2.5, 1.2); vmMuzzle.position.set(0.05, -0.02, -0.9); vmScene.add(vmMuzzle);
 
 // effets d'image : lumières qui bavent, vignette, grain, étalonnage « nuit froide, feux chauds »
-const rt = new T.WebGLRenderTarget(4, 4, { type: Q.has('rt8') ? T.UnsignedByteType : T.HalfFloatType, samples: Q.has('nomsaa') ? 0 : 4 });
+const rt = new T.WebGLRenderTarget(4, 4, { type: Q.has('rt8') ? T.UnsignedByteType : T.HalfFloatType, samples: Q.has('nomsaa') ? 0 : QL().msaa });
 const composer = new EffectComposer(renderer, rt);
 const passScene = new RenderPass(scene, camera);
 const passVM = new RenderPass(vmScene, vmCam); passVM.clear = false; passVM.clearDepth = true;
@@ -188,7 +200,7 @@ const ENV_K = 0.6;
 function envK(o, k = ENV_K) { o.traverse((m) => { if (m.material) for (const x of [].concat(m.material)) if ('envMapIntensity' in x) x.envMapIntensity = k; }); }
 const moon = new T.DirectionalLight(0xa8bcff, 1.9);
 moon.castShadow = true;
-moon.shadow.mapSize.set(2048, 2048);
+moon.shadow.mapSize.set(QL().shadow, QL().shadow);
 Object.assign(moon.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 1, far: 220 });
 moon.shadow.bias = -0.0003; moon.shadow.normalBias = 0.035; moon.shadow.radius = 2.5;
 scene.add(moon, moon.target);
@@ -596,7 +608,7 @@ const WIND = { value: 0 };
       transformed.z += sin(wind * 1.3 + ip.z * 0.31) * 0.06 * k;`);
   };
   gm.alphaToCoverage = true;
-  const N = Q.has('lowgrass') ? 9000 : 30000, im = new T.InstancedMesh(tuft, gm, N);
+  const N = 30000, im = new T.InstancedMesh(tuft, gm, N);
   const m4 = new T.Matrix4(), qq = new T.Quaternion(), v = new T.Vector3(), s = new T.Vector3(), c = new T.Color();
   let n = 0;
   for (let i = 0; i < N * 6 && n < N; i++) {
@@ -609,7 +621,7 @@ const WIND = { value: 0 };
     im.setColorAt(n, c.setHSL(sr(0.14, 0.24), sr(0.2, 0.4), sr(0.5, 0.72)));
     n++;
   }
-  im.count = n; im.receiveShadow = true; scene.add(im);
+  im.count = n; im.receiveShadow = true; scene.add(im); GRASS.im = im; GRASS.n = n;
   // fougères
   const fern = []; PR_('fern_02').traverse((o2) => { if (o2.isMesh) fern.push(o2); });
   for (const p of fern) {
@@ -620,7 +632,7 @@ const WIND = { value: 0 };
       const kk = sr(0.6, 1.1); qq.setFromAxisAngle(v.set(0, 1, 0), R() * 6.28);
       p.updateMatrixWorld(true); m4.compose(v.set(x, heightAt(x, z), z), qq, s.set(kk, kk, kk)).multiply(p.matrixWorld); fm.setMatrixAt(k2++, m4);
     }
-    fm.count = k2; fm.receiveShadow = true; envK(fm); scene.add(fm);
+    fm.count = k2; fm.receiveShadow = true; envK(fm); scene.add(fm); GRASS.ferns.push([fm, k2]);
   }
 }
 
@@ -628,7 +640,7 @@ const WIND = { value: 0 };
 const FIRES = [];
 function addFire(x, y, z, r, s, rate, light) {
   const f = { x, y, z, r, s, rate, acc: 0, ph: R() * 10, base: light || 0, light: null };
-  if (light) { f.light = new T.PointLight(0xff7428, light, 18 * s + 6, 1.6); f.light.position.set(x, y + 0.8 * s, z); scene.add(f.light); if (FIRES.length === 0) { f.light.castShadow = true; f.light.shadow.mapSize.set(512, 512); f.light.shadow.bias = -0.002; } }
+  if (light) { f.light = new T.PointLight(0xff7428, light, 18 * s + 6, 1.6); f.light.position.set(x, y + 0.8 * s, z); scene.add(f.light); if (FIRES.length === 0) { f.light.castShadow = QL().fireShadow; FIRE_SH.l = f.light; f.light.shadow.mapSize.set(512, 512); f.light.shadow.bias = -0.002; } }
   FIRES.push(f); return f;
 }
 addFire(3.5, heightAt(3.5, 6.5) + 0.2, 6.5, 0.35, 1, 55, 22);
@@ -1080,7 +1092,7 @@ function pollInput() {
     knifeP: be(1) || be(5) || be(11) || ke('KeyV'),
     sprintP: be(10), sprintK: k('ShiftLeft') || k('ShiftRight'),
     pauseP: be(9) || be(8) || ke('KeyP') || ke('Escape'),
-    yP: be(3), bP: be(1), left: be(14), right: be(15),
+    yP: be(3), bP: be(1), left: be(14), right: be(15), up: be(12), down: be(13),
   });
   mdx = mdy = 0; wheel = 0;
   if (pad) { for (let i = 0; i < pad.buttons.length; i++) padPrev[i] = b(i); padPrev.rt = bv(7) > 0.3; }
@@ -1652,7 +1664,10 @@ function paintSettings() {
   $('sMouse').value = settings.sensMouse; $('vMouse').textContent = (+settings.sensMouse).toFixed(2);
   $('sVol').value = settings.vol; $('vVol').textContent = Math.round(settings.vol * 100) + '%';
   $('sInv').checked = !!settings.invert;
+  $('vQ').textContent = QL().name; $('sAuto').checked = !!settings.auto;
 }
+$('bQ').addEventListener('click', () => { settings.q = (settings.q + 1) % 3; saveSettings(); applyQuality(); paintSettings(); });
+$('sAuto').addEventListener('change', (e) => { settings.auto = e.target.checked; if (!settings.auto) { rScale = QL().scale; resize(); } saveSettings(); });
 for (const [id, key] of [['sPad', 'sensPad'], ['sMouse', 'sensMouse'], ['sVol', 'vol']]) $(id).addEventListener('input', (e) => { settings[key] = +e.target.value; if (key === 'vol') SND.vol(settings.vol); saveSettings(); paintSettings(); });
 $('sInv').addEventListener('change', (e) => { settings.invert = e.target.checked; saveSettings(); });
 
@@ -1675,15 +1690,51 @@ buildNav();
 const clock = { last: performance.now(), fps: 0, n: 0, acc: 0 };
 function resize() {
   const w = innerWidth, h = innerHeight;
-  renderer.setSize(w, h, false); composer.setSize(w, h); composer.setPixelRatio(PR);
+  PR = BASE_PR * rScale;
+  renderer.setPixelRatio(PR); renderer.setSize(w, h, false); composer.setPixelRatio(PR); composer.setSize(w, h);
   bloom.resolution.set(w * PR / 2, h * PR / 2);
   camera.aspect = vmCam.aspect = w / h; camera.updateProjectionMatrix(); vmCam.updateProjectionMatrix();
 }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize);
+function applyQuality(first) {
+  const q = QL();
+  if (Q.has('lowgrass')) q.grass = Math.min(q.grass, 5000);
+  if (GRASS.im) GRASS.im.count = Math.min(GRASS.n, q.grass);
+  for (const [fm, k] of GRASS.ferns) fm.count = Math.min(k, q.fern);
+  bloom.enabled = q.bloom && !Q.has('nobloom');
+  if (!first) {
+    rScale = q.scale;
+    if (moon.shadow.mapSize.x !== q.shadow) { moon.shadow.mapSize.set(q.shadow, q.shadow); if (moon.shadow.map) { moon.shadow.map.dispose(); moon.shadow.map = null; } }
+    const st = q.soft ? T.PCFSoftShadowMap : T.PCFShadowMap;
+    const fs = q.fireShadow && FIRE_SH.l;
+    if (renderer.shadowMap.type !== st || (FIRE_SH.l && FIRE_SH.l.castShadow !== !!fs)) {
+      renderer.shadowMap.type = st; if (FIRE_SH.l) FIRE_SH.l.castShadow = !!fs;
+      scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
+    }
+    const ms = Q.has('nomsaa') ? 0 : q.msaa;
+    for (const t of [composer.renderTarget1, composer.renderTarget2]) if (t.samples !== ms) { t.samples = ms; t.dispose(); }
+  }
+  resize();
+}
+applyQuality(true);
+// définition automatique : moins de 40 images/s → l'image est calculée un peu plus petite
+const AUTO = { t: 0, n: 0, cool: 4 };
+const SHF = { n: 0 }; renderer.shadowMap.autoUpdate = false;
+function autoScale(raw) {
+  if (!settings.auto || mode !== 'play') { AUTO.t = AUTO.n = 0; return; }
+  AUTO.t += raw; AUTO.n++; AUTO.cool -= raw;
+  if (AUTO.t < 1.5) return;
+  const fps = AUTO.n / AUTO.t; AUTO.t = AUTO.n = 0;
+  if (AUTO.cool > 0) return;
+  const q = QL();
+  if (fps < 40 && rScale > 0.45) { rScale = Math.max(0.45, rScale - (fps < 25 ? 0.15 : 0.08)); resize(); AUTO.cool = 1.5; }
+  else if (fps > 58 && rScale < q.max) { rScale = Math.min(q.max, rScale + 0.05); resize(); AUTO.cool = 3; }
+}
 function frame(now) {
   requestAnimationFrame(frame);
-  const raw = Math.min(0.05, (now - clock.last) / 1000); clock.last = now;
-  clock.acc += raw; clock.n++; if (clock.acc > 0.5) { clock.fps = Math.round(clock.n / clock.acc); clock.n = 0; clock.acc = 0; }
+  const realDt = (now - clock.last) / 1000, raw = Math.min(0.05, realDt); clock.last = now;
+  autoScale(Math.min(realDt, 0.5));
+  clock.acc += realDt; clock.n++; if (clock.acc > 0.5) { clock.fps = Math.round(clock.n / clock.acc); clock.n = 0; clock.acc = 0; }
   pollInput();
   // menus à la manette
   if (mode === 'title' && I.aP) startGame();
@@ -1691,6 +1742,7 @@ function frame(now) {
   else if (mode === 'pause') {
     if (I.aP || I.bP || I.pauseP) resumeGame();
     else if (I.yP) startGame();
+    else if (I.up || I.down) { settings.q = clamp(settings.q + (I.up ? 1 : -1), 0, 2); saveSettings(); applyQuality(); paintSettings(); }
     else if (I.left || I.right) { settings.sensPad = clamp(+settings.sensPad + (I.right ? 0.1 : -0.1), 0.3, 2.5); saveSettings(); paintSettings(); }
   } else if (mode === 'play' && I.pauseP) pauseGame();
   const dt = raw * timeScale;
@@ -1729,9 +1781,11 @@ function frame(now) {
   GRADE.uniforms.hurt.value = mode === 'title' ? 0 : clamp((100 - P.hp) / 80, 0, 1);
   GRADE.uniforms.vig.value = mode === 'title' ? 1.2 : 1 + P.ads * 0.25;
   passGrade.uniforms.time.value = GRADE.uniforms.time.value; passGrade.uniforms.hurt.value = GRADE.uniforms.hurt.value; passGrade.uniforms.vig.value = GRADE.uniforms.vig.value;
+  SHF.n++; renderer.shadowMap.needsUpdate = SHF.n % (settings.q === 0 ? 3 : settings.q === 1 ? 2 : 1) === 0;
   if (NOPOST) { renderer.autoClear = true; renderer.render(scene, camera); if (passVM.enabled) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(vmScene, vmCam); } }
   else composer.render(raw);
-  if (DEBUG) setText(H.fps, 'fps', clock.fps + ' i/s · ' + G.zombies.length + ' z · ' + renderer.info.render.calls + ' dessins');
+  renderer.shadowMap.needsUpdate = false;
+  if (DEBUG) setText(H.fps, 'fps', clock.fps + ' i/s · ' + QL().name + ' ' + Math.round(rScale * 100) + '% · ' + G.zombies.length + ' z · ' + renderer.info.render.calls + ' dessins');
 }
 placeBox(0);
 H.load.classList.add('hide');
