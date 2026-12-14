@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ZMBLAND</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hide{display:none!important}
+.big{font-family:Impact,Haettenschweiler,"Arial Narrow Bold","Franklin Gothic Bold",sans-serif;letter-spacing:.02em}
+#hud{position:fixed;inset:0;pointer-events:none}
+#dmg{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at center,rgba(120,0,0,0) 35%,rgba(140,0,0,.55) 75%,rgba(90,0,0,.95) 100%);transition:opacity .15s}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .6s}
+#cross{position:absolute;left:50%;top:50%;width:0;height:0;--s:10px;transition:opacity .15s}
+#cross i{position:absolute;background:rgba(255,255,255,.9);box-shadow:0 0 2px #000}
+#cross i:nth-child(1){width:2px;height:9px;left:-1px;top:calc(-9px - var(--s))}
+#cross i:nth-child(2){width:2px;height:9px;left:-1px;top:var(--s)}
+#cross i:nth-child(3){height:2px;width:9px;top:-1px;left:calc(-9px - var(--s))}
+#cross i:nth-child(4){height:2px;width:9px;top:-1px;left:var(--s)}
+#hit{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0}
+#hit i{position:absolute;width:12px;height:2px;background:#fff;left:-6px;top:-1px;box-shadow:0 0 2px #000}
+#hit i:nth-child(1){transform:rotate(45deg) translateX(-11px)}#hit i:nth-child(2){transform:rotate(45deg) translateX(11px)}
+#hit i:nth-child(3){transform:rotate(-45deg) translateX(-11px)}#hit i:nth-child(4){transform:rotate(-45deg) translateX(11px)}
+#hit.kill i{background:#ff3b2f}
+#round{position:absolute;left:34px;bottom:18px;font-size:110px;line-height:1;color:#a10b0b;text-shadow:0 0 18px rgba(255,20,0,.35),4px 4px 0 #1a0000;transition:color 1.2s,text-shadow 1.2s}
+#round.flash{color:#fff;text-shadow:0 0 30px #fff}
+#round small{display:block;font-size:20px;color:#c9b9a0;letter-spacing:.3em;text-shadow:2px 2px 0 #000}
+#score{position:absolute;right:42px;bottom:128px;text-align:right}
+#pts{font-size:38px;color:#f3ead2;text-shadow:2px 2px 0 #000,0 0 10px rgba(0,0,0,.8)}
+#pops{position:absolute;right:0;bottom:44px;width:160px;height:0}
+.pop{position:absolute;right:0;bottom:0;font-size:24px;font-weight:700;text-shadow:2px 2px 0 #000;animation:pop .9s ease-out forwards}
+@keyframes pop{0%{transform:translate(0,0);opacity:1}100%{transform:translate(-30px,-70px);opacity:0}}
+#gun{position:absolute;right:42px;bottom:30px;text-align:right}
+#wname{font-size:16px;letter-spacing:.18em;color:#cfc5ae;text-transform:uppercase;text-shadow:1px 1px 0 #000}
+#ammo b{font-size:52px;color:#fff;text-shadow:2px 2px 0 #000}
+#ammo b.low{color:#ff4030}
+#ammo span{font-size:26px;color:#cfc5ae;margin-left:6px;text-shadow:2px 2px 0 #000}
+#prompt{position:absolute;left:50%;top:64%;transform:translateX(-50%);padding:8px 18px;border-radius:6px;background:rgba(0,0,0,.55);font-size:19px;color:#f1ead6;white-space:nowrap;text-shadow:1px 1px 0 #000}
+#prompt:empty{display:none}
+#prompt em{font-style:normal;color:#ffd84a}
+#prompt .no{color:#ff6450}
+.k{display:inline-block;min-width:28px;height:28px;line-height:28px;padding:0 7px;margin:0 4px;border-radius:14px;text-align:center;font-weight:800;font-size:15px;color:#fff;background:#555;box-shadow:inset 0 -2px 0 rgba(0,0,0,.4);vertical-align:1px}
+.k.A{background:#3f9e17}.k.B{background:#c9261d}.k.X{background:#1f78d1}.k.Y{background:#d49b00}
+.k.kb{border-radius:5px;background:#e6e1d6;color:#222}
+#msg{position:absolute;left:0;right:0;top:20%;text-align:center;font-size:58px;opacity:0;text-shadow:3px 3px 0 #000,0 0 24px rgba(0,0,0,.8)}
+#msg.show{animation:msg 2.6s ease-out forwards}
+@keyframes msg{0%{opacity:0;transform:scale(1.4)}10%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}
+#pups{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;gap:12px}
+#pups div{padding:6px 12px;border-radius:20px;background:rgba(20,60,10,.75);border:2px solid #8cff5c;color:#d9ffc8;font-weight:800;font-size:15px}
+#hpbar{position:absolute;left:50%;bottom:92px;width:220px;height:6px;margin-left:-110px;border-radius:3px;background:rgba(0,0,0,.5);overflow:hidden;opacity:0;transition:opacity .4s}
+#hpbar i{display:block;height:100%;background:linear-gradient(90deg,#c21c12,#ff6b3a);width:100%}
+#fps{position:absolute;left:8px;top:6px;font:12px monospace;color:#8f8}
+#tip{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:14px;color:#cfc5ae;text-shadow:1px 1px 0 #000;opacity:.85}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,rgba(10,4,4,.05),rgba(0,0,0,.65))}
+.logo{font-size:min(150px,18vw);line-height:.9;color:#c0110d;letter-spacing:.06em;text-shadow:0 0 30px rgba(255,40,0,.45),6px 6px 0 #160000;position:relative}
+.logo:after{content:"";position:absolute;left:8%;right:8%;bottom:-14px;height:18px;background:repeating-linear-gradient(90deg,#8a0806 0 10px,transparent 10px 23px,#8a0806 23px 27px,transparent 27px 41px);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
+.sub{margin-top:26px;font-size:18px;letter-spacing:.35em;color:#d8c9a8;text-transform:uppercase}
+.press{margin-top:38px;font-size:24px;color:#fff;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.35}}
+.ctl{margin-top:34px;display:flex;gap:40px;flex-wrap:wrap;justify-content:center;font-size:14px;color:#cfc5ae;text-align:left}
+.ctl table{border-collapse:collapse}.ctl td{padding:3px 10px 3px 0}.ctl h4{margin:0 0 6px;color:#fff;letter-spacing:.15em;font-size:13px}
+.btns{margin-top:26px;display:flex;gap:14px;justify-content:center}
+.btn{pointer-events:auto;cursor:pointer;border:2px solid #a8160f;background:rgba(80,6,4,.6);color:#fff;padding:12px 26px;font-size:18px;border-radius:6px;font-weight:700;letter-spacing:.08em}
+.btn:hover{background:#a8160f}
+.set{margin-top:22px;display:grid;grid-template-columns:auto 220px 50px;gap:10px 14px;align-items:center;font-size:15px;color:#ddd;text-align:left}
+.set input{pointer-events:auto}
+#over h1{font-size:90px;margin:0;color:#b10d0a;text-shadow:5px 5px 0 #160000}
+#over p{font-size:22px;color:#e8dcc0;margin:10px 0}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s}
+#load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;font-size:22px;color:#a10b0b;z-index:9}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" class="hide">
+  <div id="dmg"></div>
+  <div id="flash"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="hit"><i></i><i></i><i></i><i></i></div>
+  <div id="round" class="big"></div>
+  <div id="score" class="big"><div id="pops"></div><div id="pts">500</div></div>
+  <div id="gun"><div id="wname"></div><div id="ammo" class="big"><b id="mag">8</b><span id="res">/ 80</span></div></div>
+  <div id="hpbar"><i></i></div>
+  <div id="prompt"></div>
+  <div id="msg" class="big"></div>
+  <div id="pups"></div>
+  <div id="tip"></div>
+  <div id="fps"></div>
+</div>
+<div id="title" class="ov">
+  <div class="logo big">ZMBLAND</div>
+  <div class="sub">Survie · manche par manche</div>
+  <div class="sub" style="font-size:14px;opacity:.75">Ça rame ? Mets le jeu en pause (Échap ou Menu) pour changer la qualité graphique</div>
+  <div class="press" id="press">Appuie sur <span class="k A">A</span> ou clique pour jouer</div>
+  <div class="ctl">
+    <div><h4>MANETTE XBOX</h4><table>
+      <tr><td>Stick gauche</td><td>Bouger · clic = sprint</td></tr>
+      <tr><td>Stick droit</td><td>Viser</td></tr>
+      <tr><td>LT / RT</td><td>Viser / Tirer</td></tr>
+      <tr><td><span class="k A">A</span></td><td>Sauter</td></tr>
+      <tr><td><span class="k X">X</span></td><td>Recharger · acheter · boîte</td></tr>
+      <tr><td><span class="k Y">Y</span></td><td>Changer d'arme</td></tr>
+      <tr><td><span class="k B">B</span> / RB</td><td>Couteau</td></tr>
+      <tr><td>Menu</td><td>Pause</td></tr>
+    </table></div>
+    <div><h4>CLAVIER + SOURIS</h4><table>
+      <tr><td><span class="k kb">Z Q S D</span></td><td>Bouger (ou flèches)</td></tr>
+      <tr><td>Souris</td><td>Viser · clic gauche tirer · droit viser</td></tr>
+      <tr><td><span class="k kb">Maj</span></td><td>Sprint</td></tr>
+      <tr><td><span class="k kb">Espace</span></td><td>Sauter</td></tr>
+      <tr><td><span class="k kb">R</span> / <span class="k kb">E</span></td><td>Recharger / acheter · boîte</td></tr>
+      <tr><td><span class="k kb">V</span></td><td>Couteau</td></tr>
+      <tr><td>Molette · 1 · 2</td><td>Changer d'arme</td></tr>
+      <tr><td><span class="k kb">Échap</span></td><td>Pause</td></tr>
+    </table></div>
+  </div>
+</div>
+<div id="pause" class="ov hide">
+  <div class="logo big" style="font-size:80px">PAUSE</div>
+  <div class="set">
+    <span>Sensibilité manette</span><input type="range" id="sPad" min="0.3" max="2.5" step="0.05"><span id="vPad"></span>
+    <span>Sensibilité souris</span><input type="range" id="sMouse" min="0.2" max="3" step="0.05"><span id="vMouse"></span>
+    <span>Volume</span><input type="range" id="sVol" min="0" max="1" step="0.05"><span id="vVol"></span>
+    <span>Inverser l'axe vertical</span><input type="checkbox" id="sInv"><span></span>
+    <span>Qualité graphique</span><button class="btn" id="bQ" style="padding:4px 10px;font-size:14px">Changer</button><span id="vQ"></span>
+    <span>Ajuster tout seul si ça rame</span><input type="checkbox" id="sAuto"><span></span>
+  </div>
+  <div style="margin-top:10px;font-size:13px;color:#aaa">Manette : croix ◀ ▶ = sensibilité · croix ▲ ▼ = qualité graphique</div>
+  <div class="btns"><button class="btn" id="bResume"><span class="k A">A</span> Reprendre</button><button class="btn" id="bRestart"><span class="k Y">Y</span> Recommencer</button></div>
+</div>
+<div id="over" class="ov hide">
+  <h1 class="big">TU ES MORT</h1>
+  <p id="oRound"></p>
+  <p id="oStats" style="font-size:17px;color:#bcae90"></p>
+  <div class="btns"><button class="btn" id="bAgain"><span class="k A">A</span> Rejouer</button></div>
+</div>
+<div id="fade"></div>
+<div id="load"><div class="big" style="font-size:64px;color:#a10b0b;letter-spacing:.08em">ZMBLAND</div><div style="width:280px;height:4px;margin-top:18px;background:#1a0a08;border-radius:2px;overflow:hidden"><i id="loadbar" style="display:block;height:100%;width:0;background:#b0180f;transition:width .2s"></i></div><div style="margin-top:12px;font-size:13px;color:#7a6a5a;letter-spacing:.3em">CHARGEMENT</div></div>
+<script>/*ASSETS*/</script>
+<script>/*GAME*/</script>
+</body>
+</html>

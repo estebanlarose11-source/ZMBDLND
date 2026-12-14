@@ -20,6 +20,9 @@ TEXTURES = {
     # arbres
     'pine_bark': '1k', 'bark_brown_02': '1k',
     # armes et zombies
+    # complexe scientifique (ZMBLAND : la brèche)
+    'concrete_floor_worn_001': '1k', 'concrete_wall_006': '1k', 'metal_plate': '1k', 'concrete_slab_wall': '1k',
+    'painted_metal_shutter': '1k', 'rusty_metal_grid': '1k', 'hangar_concrete_floor': '1k',
     'fine_grained_wood': '1k', 'rusty_metal_02': '1k', 'denim_fabric': '1k', 'fabric_leather_02': '1k',
 }
 HDRI = 'kloppenheim_02'

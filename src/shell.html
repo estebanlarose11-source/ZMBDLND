@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>ZMBLAND</title>
+<title>ZMBLAND · La Brèche</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;user-select:none;-webkit-user-select:none}
@@ -25,9 +25,6 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-f
 #hit i:nth-child(1){transform:rotate(45deg) translateX(-11px)}#hit i:nth-child(2){transform:rotate(45deg) translateX(11px)}
 #hit i:nth-child(3){transform:rotate(-45deg) translateX(-11px)}#hit i:nth-child(4){transform:rotate(-45deg) translateX(11px)}
 #hit.kill i{background:#ff3b2f}
-#round{position:absolute;left:34px;bottom:18px;font-size:110px;line-height:1;color:#a10b0b;text-shadow:0 0 18px rgba(255,20,0,.35),4px 4px 0 #1a0000;transition:color 1.2s,text-shadow 1.2s}
-#round.flash{color:#fff;text-shadow:0 0 30px #fff}
-#round small{display:block;font-size:20px;color:#c9b9a0;letter-spacing:.3em;text-shadow:2px 2px 0 #000}
 #score{position:absolute;right:42px;bottom:128px;text-align:right}
 #pts{font-size:38px;color:#f3ead2;text-shadow:2px 2px 0 #000,0 0 10px rgba(0,0,0,.8)}
 #pops{position:absolute;right:0;bottom:44px;width:160px;height:0}
@@ -53,7 +50,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-f
 #hpbar{position:absolute;left:50%;bottom:92px;width:220px;height:6px;margin-left:-110px;border-radius:3px;background:rgba(0,0,0,.5);overflow:hidden;opacity:0;transition:opacity .4s}
 #hpbar i{display:block;height:100%;background:linear-gradient(90deg,#c21c12,#ff6b3a);width:100%}
 #fps{position:absolute;left:8px;top:6px;font:12px monospace;color:#8f8}
-#tip{position:absolute;left:50%;top:14px;transform:translateX(-50%);font-size:14px;color:#cfc5ae;text-shadow:1px 1px 0 #000;opacity:.85}
+#tip{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);font-size:14px;color:#cfc5ae;text-shadow:1px 1px 0 #000;opacity:.85}
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,rgba(10,4,4,.05),rgba(0,0,0,.65))}
 .logo{font-size:min(150px,18vw);line-height:.9;color:#c0110d;letter-spacing:.06em;text-shadow:0 0 30px rgba(255,40,0,.45),6px 6px 0 #160000;position:relative}
 .logo:after{content:"";position:absolute;left:8%;right:8%;bottom:-14px;height:18px;background:repeating-linear-gradient(90deg,#8a0806 0 10px,transparent 10px 23px,#8a0806 23px 27px,transparent 27px 41px);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
@@ -71,47 +68,78 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-f
 #over p{font-size:22px;color:#e8dcc0;margin:10px 0}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s}
 #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#000;font-size:22px;color:#a10b0b;z-index:9}
+
+#thr{position:absolute;left:34px;bottom:28px;width:300px}
+#thrLbl{font-size:15px;letter-spacing:.22em;font-weight:800;text-shadow:1px 1px 0 #000;margin-bottom:6px}
+#thrBar{height:8px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.12);border-radius:4px;overflow:hidden}
+#thrFill{height:100%;width:2%;border-radius:4px;transition:width .5s,background .5s}
+#thr.alarm #thrBar{box-shadow:0 0 14px rgba(255,40,20,.8);animation:al .6s infinite alternate}
+@keyframes al{to{border-color:#ff4a3a}}
+#thrSub{margin-top:7px;font-size:14px;color:#c9c2b0;text-shadow:1px 1px 0 #000;display:flex;gap:16px}
+#clock{font-family:Consolas,monospace;color:#e8e2d0}
+#obj{position:absolute;left:34px;top:24px;font-size:15px;color:#e6dfc8;letter-spacing:.06em;text-shadow:1px 1px 0 #000;padding-left:12px;border-left:3px solid #e0b020}
+#zone{position:absolute;left:0;right:0;top:12%;text-align:center;font-size:30px;letter-spacing:.3em;color:#d9e2ea;opacity:0;text-shadow:2px 2px 0 #000}
+#zone.show{animation:zn 4s ease-out forwards}
+@keyframes zn{0%{opacity:0;letter-spacing:.6em}12%{opacity:1;letter-spacing:.3em}80%{opacity:1}100%{opacity:0}}
+#hdir{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0;transition:opacity .2s}
+#hdir:before{content:"";position:absolute;left:-46px;top:-150px;width:92px;height:40px;background:radial-gradient(ellipse at 50% 100%,rgba(255,30,10,.85),rgba(255,30,10,0) 70%)}
+.modes{margin-top:36px;display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
+.mode{pointer-events:auto;cursor:pointer;width:300px;padding:20px 22px;border:2px solid rgba(255,255,255,.15);background:rgba(10,12,14,.72);border-radius:8px;text-align:left;transition:transform .15s,border-color .15s}
+.mode:hover,.mode.sel{border-color:#e0b020;transform:translateY(-3px)}
+.mode h3{margin:0 0 8px;font-size:34px;color:#f0e8d0}
+#m_hard h3{color:#ff5a40}
+.mode p{margin:0;font-size:14px;line-height:1.45;color:#c9c2b0}
+.mode .k{margin-left:0}
+#over table{margin:18px auto 0;border-collapse:collapse;font-size:18px;color:#e8dcc0;text-align:left}
+#over td{padding:5px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+#over td:first-child{color:#a89e88}
+#over small{color:#8f8670}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="hud" class="hide">
   <div id="dmg"></div>
-  <div id="flash"></div>
+  <div id="hdir"></div>
   <div id="cross"><i></i><i></i><i></i><i></i></div>
   <div id="hit"><i></i><i></i><i></i><i></i></div>
-  <div id="round" class="big"></div>
+  <div id="obj"></div>
+  <div id="zone" class="big"></div>
+  <div id="thr"><div id="thrLbl">MENACE · FAIBLE</div><div id="thrBar"><div id="thrFill"></div></div><div id="thrSub"><span id="clock">00:00</span><span id="kills">0 éliminés</span></div></div>
   <div id="score" class="big"><div id="pops"></div><div id="pts">500</div></div>
-  <div id="gun"><div id="wname"></div><div id="ammo" class="big"><b id="mag">8</b><span id="res">/ 80</span></div></div>
+  <div id="gun"><div id="wname"></div><div id="ammo" class="big"><b id="mag">8</b><span id="res">/ 64</span></div></div>
   <div id="hpbar"><i></i></div>
   <div id="prompt"></div>
   <div id="msg" class="big"></div>
-  <div id="pups"></div>
   <div id="tip"></div>
   <div id="fps"></div>
 </div>
 <div id="title" class="ov">
   <div class="logo big">ZMBLAND</div>
-  <div class="sub">Survie · manche par manche</div>
-  <div class="sub" style="font-size:14px;opacity:.75">Ça rame ? Mets le jeu en pause (Échap ou Menu) pour changer la qualité graphique</div>
-  <div class="press" id="press">Appuie sur <span class="k A">A</span> ou clique pour jouer</div>
+  <div class="sub">La brèche · complexe de confinement</div>
+  <div class="modes">
+    <div class="mode" id="m_normal"><h3 class="big">NORMAL</h3><p>La menace monte doucement. Le temps d'explorer, d'acheter des armes et de viser l'extraction.</p><p style="margin-top:10px"><span class="k kb">1</span> · manette ◀</p></div>
+    <div class="mode" id="m_hard"><h3 class="big">COMPLIQUÉ</h3><p>La menace monte vite avec le temps et chaque zombie tué. Zombies plus rapides et plus coriaces, plus tôt.</p><p style="margin-top:10px"><span class="k kb">2</span> · manette ▶</p></div>
+  </div>
+  <div class="press">Clique sur un mode, ou <span class="k A">A</span> / <span class="k kb">Entrée</span> pour lancer</div>
+  <div class="sub" style="font-size:13px;opacity:.7;letter-spacing:.2em">Ça rame ? Mets le jeu en pause (Échap ou Menu) pour baisser la qualité graphique</div>
   <div class="ctl">
     <div><h4>MANETTE XBOX</h4><table>
       <tr><td>Stick gauche</td><td>Bouger · clic = sprint</td></tr>
-      <tr><td>Stick droit</td><td>Viser</td></tr>
+      <tr><td>Stick droit</td><td>Regarder</td></tr>
       <tr><td>LT / RT</td><td>Viser / Tirer</td></tr>
       <tr><td><span class="k A">A</span></td><td>Sauter</td></tr>
-      <tr><td><span class="k X">X</span></td><td>Recharger · acheter · boîte</td></tr>
+      <tr><td><span class="k X">X</span></td><td>Recharger · acheter · ouvrir</td></tr>
       <tr><td><span class="k Y">Y</span></td><td>Changer d'arme</td></tr>
       <tr><td><span class="k B">B</span> / RB</td><td>Couteau</td></tr>
       <tr><td>Menu</td><td>Pause</td></tr>
     </table></div>
     <div><h4>CLAVIER + SOURIS</h4><table>
       <tr><td><span class="k kb">Z Q S D</span></td><td>Bouger (ou flèches)</td></tr>
-      <tr><td>Souris</td><td>Viser · clic gauche tirer · droit viser</td></tr>
+      <tr><td>Souris</td><td>Regarder · clic gauche tirer · droit viser</td></tr>
       <tr><td><span class="k kb">Maj</span></td><td>Sprint</td></tr>
       <tr><td><span class="k kb">Espace</span></td><td>Sauter</td></tr>
-      <tr><td><span class="k kb">R</span> / <span class="k kb">E</span></td><td>Recharger / acheter · boîte</td></tr>
+      <tr><td><span class="k kb">R</span> / <span class="k kb">E</span></td><td>Recharger / acheter · ouvrir</td></tr>
       <tr><td><span class="k kb">V</span></td><td>Couteau</td></tr>
       <tr><td>Molette · 1 · 2</td><td>Changer d'arme</td></tr>
       <tr><td><span class="k kb">Échap</span></td><td>Pause</td></tr>
@@ -129,15 +157,13 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-f
     <span>Ajuster tout seul si ça rame</span><input type="checkbox" id="sAuto"><span></span>
   </div>
   <div style="margin-top:10px;font-size:13px;color:#aaa">Manette : croix ◀ ▶ = sensibilité · croix ▲ ▼ = qualité graphique</div>
-  <div class="btns"><button class="btn" id="bResume"><span class="k A">A</span> Reprendre</button><button class="btn" id="bRestart"><span class="k Y">Y</span> Recommencer</button></div>
+  <div class="btns"><button class="btn" id="bResume"><span class="k A">A</span> Reprendre</button><button class="btn" id="bRestart"><span class="k Y">Y</span> Recommencer</button><button class="btn" id="bQuit">Menu</button></div>
 </div>
 <div id="over" class="ov hide">
-  <h1 class="big">TU ES MORT</h1>
-  <p id="oRound"></p>
-  <p id="oStats" style="font-size:17px;color:#bcae90"></p>
-  <div class="btns"><button class="btn" id="bAgain"><span class="k A">A</span> Rejouer</button></div>
+  <h1 class="big" id="oTitle">TU ES MORT</h1>
+  <table id="oStats"></table>
+  <div class="btns"><button class="btn" id="bAgain"><span class="k A">A</span> Rejouer</button><button class="btn" id="bMenu"><span class="k B">B</span> Changer de mode</button></div>
 </div>
-<div id="fade"></div>
 <div id="load"><div class="big" style="font-size:64px;color:#a10b0b;letter-spacing:.08em">ZMBLAND</div><div style="width:280px;height:4px;margin-top:18px;background:#1a0a08;border-radius:2px;overflow:hidden"><i id="loadbar" style="display:block;height:100%;width:0;background:#b0180f;transition:width .2s"></i></div><div style="margin-top:12px;font-size:13px;color:#7a6a5a;letter-spacing:.3em">CHARGEMENT</div></div>
 <script>/*ASSETS*/</script>
 <script>/*GAME*/</script>

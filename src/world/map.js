@@ -1,0 +1,316 @@
+// Construction du décor à partir du plan (layout.js) : sols, murs, plafonds, néons, portes, obstacles, brèches.
+// Éclairage : la lumière des néons est calculée une fois au chargement et rangée dans chaque sommet
+// (« précalculée », gratuite ensuite) ; seules les 4 lampes les plus proches sont de vraies lumières.
+import * as T from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { scene } from '../core/engine.js';
+import { L, TEX, ctex, texRep } from '../core/assets.js';
+import { mulberry, clamp } from '../core/util.js';
+import { ROOMS, DOORS, OBSTACLES, SPAWNS } from './layout.js';
+import { OX, OZ, NX, NZ, idx, cellAt, solidH, ceil, doorOf, WALL, buildGrid, rayT } from './grid.js';
+
+const R = mulberry(4242);     // le décor est toujours le même
+
+// ------------------------------------------------------------------ matériaux
+/** Ajoute la lumière précalculée (attribut « bake ») à un matériau standard. */
+function baked(m) {
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 bake; varying vec3 vBake;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBake = bake;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vBake;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vBake;');
+  };
+  m.customProgramCacheKey = () => 'baked';
+  return m;
+}
+function std(name, o = {}) {
+  const m = new T.MeshStandardMaterial({ map: TEX[name + '_diff'], normalMap: TEX[name + '_nor'], roughness: o.rough ?? 0.9, metalness: o.metal ?? 0, envMapIntensity: o.env ?? 0.25 });
+  if (TEX[name + '_arm']) { m.roughnessMap = TEX[name + '_arm']; if (o.metal) m.metalnessMap = TEX[name + '_arm']; m.roughness = 1; }
+  if (o.color) m.color.setHex(o.color);
+  m.normalScale.set(o.ns ?? 1, o.ns ?? 1);
+  return m;
+}
+export const MAT = {};
+function makeMaterials() {
+  MAT.beton = baked(std('concrete_floor_worn_001'));
+  MAT.hangar = baked(std('hangar_concrete_floor', { color: 0xb8bcc0 }));
+  MAT.wall = baked(std('concrete_wall_006', { color: 0xc8c8c0 }));
+  MAT.wallLow = baked(std('metal_plate', { metal: 1, color: 0x7f8a86, env: 0.5 }));
+  MAT.ceil = baked(std('concrete_slab_wall', { color: 0x8a8a88 }));
+  MAT.door = std('painted_metal_shutter', { metal: 1, color: 0xb0aa98, env: 0.4 });
+  MAT.metal = std('metal_plate', { metal: 1, color: 0x9aa0a0, env: 0.6 });
+  MAT.darkMetal = std('metal_plate', { metal: 1, color: 0x5a6064, env: 0.5 });
+  MAT.painted = std('painted_metal_shutter', { metal: 1, color: 0x6c7a72, env: 0.4 });
+  MAT.grate = std('rusty_metal_grid', { metal: 1, env: 0.4 });
+}
+
+// ------------------------------------------------------------------ éclairage précalculé
+export const LAMPS = [];   // { x, y, z, col:[r,g,b], I, red, broken, flick, along }
+function placeLamps() {
+  for (const room of ROOMS) {
+    if (!room.lamps) continue;
+    const [x0, z0, x1, z1] = room.r, sp = room.lamps.sp, w = x1 - x0, d = z1 - z0;
+    const nx = Math.max(1, Math.round(w / sp)), nz = Math.max(1, Math.round(d / sp));
+    for (let a = 0; a < nx; a++) for (let b = 0; b < nz; b++) {
+      const x = x0 + (a + 0.5) * w / nx, z = z0 + (b + 0.5) * d / nz;
+      if (solidH[cellAt(x, z)] >= WALL) continue;
+      const u = R();
+      const broken = u < room.lamps.broken, red = !broken && R() < room.lamps.red;
+      LAMPS.push({ x, y: room.ceil - 0.06, z, along: w >= d ? 'x' : 'z', broken, red, flick: !broken && R() < 0.18,
+        col: red ? [1, 0.12, 0.06] : [0.86, 0.92, 1], I: broken ? 0 : red ? 1.3 : 1.25 });
+    }
+  }
+}
+const _o = { x: 0, y: 0, z: 0 }, _d = { x: 0, y: 0, z: 0 };
+function bakeAt(x, y, z, nx, ny, nz, out) {
+  let r = 0.018, g = 0.02, b = 0.026;                     // lumière ambiante très faible (couloirs sombres)
+  for (const l of LAMPS) {
+    if (!l.I) continue;
+    const dx = l.x - x, dy = l.y - y, dz = l.z - z, d2 = dx * dx + dy * dy + dz * dz;
+    if (d2 > 220) continue;
+    const d = Math.sqrt(d2), cosN = (dx * nx + dy * ny + dz * nz) / d;
+    if (cosN <= 0) continue;
+    _o.x = x + nx * 0.06; _o.y = y + ny * 0.06; _o.z = z + nz * 0.06;
+    const dd = Math.hypot(l.x - _o.x, l.y - 0.12 - _o.y, l.z - _o.z);
+    _d.x = (l.x - _o.x) / dd; _d.y = (l.y - 0.12 - _o.y) / dd; _d.z = (l.z - _o.z) / dd;
+    if (rayT(_o, _d, dd) < dd - 0.05) continue;            // un mur ou un obstacle cache le néon
+    const emit = 0.3 + 0.7 * clamp(dy / d, 0, 1);         // un néon éclaire surtout vers le bas
+    const k = l.I * cosN * emit / (1 + d2 * 0.32) * clamp((15 - d) / 4, 0, 1);
+    r += l.col[0] * k; g += l.col[1] * k; b += l.col[2] * k;
+  }
+  out[0] = r; out[1] = g; out[2] = b;
+}
+
+// ------------------------------------------------------------------ géométrie
+class Bucket {
+  constructor() { this.p = []; this.n = []; this.uv = []; this.bk = []; this.ix = []; }
+  /** Quadrilatère a-b-c-d (sens inverse des aiguilles vu de devant), normale n, coordonnées de texture en mètres / s. */
+  quad(a, b, c, d, n, s = 2, ao = [1, 1, 1, 1]) {
+    const base = this.p.length / 3, pts = [a, b, c, d], tmp = [0, 0, 0];
+    for (let k = 0; k < 4; k++) {
+      const p = pts[k]; this.p.push(p[0], p[1], p[2]); this.n.push(n[0], n[1], n[2]);
+      // texture : projetée selon la face (en mètres)
+      if (Math.abs(n[1]) > 0.5) this.uv.push(p[0] / s, p[2] / s); else if (Math.abs(n[0]) > 0.5) this.uv.push(p[2] / s, p[1] / s); else this.uv.push(p[0] / s, p[1] / s);
+      bakeAt(p[0], p[1], p[2], n[0], n[1], n[2], tmp);
+      this.bk.push(tmp[0] * ao[k], tmp[1] * ao[k], tmp[2] * ao[k]);
+    }
+    this.ix.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  mesh(mat) {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2)); g.setAttribute('bake', new T.Float32BufferAttribute(this.bk, 3));
+    g.setIndex(this.ix);
+    const m = new T.Mesh(g, mat); m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m);
+    return m;
+  }
+}
+const isFloorLike = (c) => c >= 0 && ceil[c] > 0;                // sol, obstacle ou porte
+const isRoomWall = (c) => c < 0 || (ceil[c] === 0);
+/** Assombrit les coins (occlusion) : nombre de murs autour d'un point de la grille. */
+function cornerAO(x, z) { let n = 0; for (const [a, b] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) if (isRoomWall(cellAt(x + a, z + b))) n++; return 1 - n * 0.16; }
+
+function buildShell() {
+  const B = { beton: new Bucket(), hangar: new Bucket(), wall: new Bucket(), wallLow: new Bucket(), ceil: new Bucket() };
+  const roomOf = (x, z) => ROOMS.find((r) => x >= r.r[0] && x < r.r[2] && z >= r.r[1] && z < r.r[3]);
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+    const c = idx(i, j); if (!isFloorLike(c)) continue;
+    const x = OX + i, z = OZ + j, h = ceil[c];
+    const room = roomOf(x + 0.5, z + 0.5);
+    const fb = B[room ? room.floor : 'beton'];
+    fb.quad([x, 0, z + 1], [x + 1, 0, z + 1], [x + 1, 0, z], [x, 0, z], [0, 1, 0], 2, [cornerAO(x, z + 1), cornerAO(x + 1, z + 1), cornerAO(x + 1, z), cornerAO(x, z)]);
+    B.ceil.quad([x, h, z], [x + 1, h, z], [x + 1, h, z + 1], [x, h, z + 1], [0, -1, 0], 3);
+    // murs : une face là où la case voisine n'est pas une pièce ; marche de plafond entre deux hauteurs
+    const sides = [[-1, 0, [1, 0, 0], [[x, z + 1], [x, z]]], [1, 0, [-1, 0, 0], [[x + 1, z], [x + 1, z + 1]]], [0, -1, [0, 0, 1], [[x, z], [x + 1, z]]], [0, 1, [0, 0, -1], [[x + 1, z + 1], [x, z + 1]]]];
+    for (const [di, dj, n, [[ax, az], [bx, bz]]] of sides) {
+      const nc = idx(i + di, j + dj);
+      if (isRoomWall(nc)) {
+        const ys = [0, 1.1, 1.1 + (h - 1.1) * 0.5, h];
+        for (let k = 0; k < 3; k++) {
+          const y0 = ys[k], y1 = ys[k + 1], ao0 = k === 0 ? 0.7 : 1, ao1 = k === 2 ? 0.8 : 1;
+          (k === 0 ? B.wallLow : B.wall).quad([ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az], n, 2, [ao0, ao0, ao1, ao1]);
+        }
+      } else if (ceil[nc] < h - 0.01) {
+        const y0 = ceil[nc];
+        B.wall.quad([ax, y0, az], [bx, y0, bz], [bx, h, bz], [ax, h, az], n, 2);
+      }
+    }
+  }
+  B.beton.mesh(MAT.beton); B.hangar.mesh(MAT.hangar); B.wall.mesh(MAT.wall); B.wallLow.mesh(MAT.wallLow); B.ceil.mesh(MAT.ceil);
+}
+
+// néons : un seul appel de dessin pour tous
+let lampMesh = null;
+function buildFixtures() {
+  const geo = new T.BoxGeometry(1.3, 0.07, 0.22);
+  const mat = new T.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
+  lampMesh = new T.InstancedMesh(geo, mat, LAMPS.length);
+  const m = new T.Matrix4(), q = new T.Quaternion(), s = new T.Vector3(1, 1, 1), up = new T.Vector3(0, 1, 0);
+  LAMPS.forEach((l, i) => {
+    q.setFromAxisAngle(up, l.along === 'x' ? 0 : Math.PI / 2);
+    m.compose(new T.Vector3(l.x, l.y, l.z), q, s); lampMesh.setMatrixAt(i, m);
+    lampMesh.setColorAt(i, lampColor(l, 1));
+  });
+  lampMesh.instanceColor.needsUpdate = true;
+  scene.add(lampMesh);
+  // boîtier métallique au-dessus
+  const housing = new T.InstancedMesh(new T.BoxGeometry(1.42, 0.05, 0.32), MAT.darkMetal, LAMPS.length);
+  LAMPS.forEach((l, i) => { q.setFromAxisAngle(up, l.along === 'x' ? 0 : Math.PI / 2); m.compose(new T.Vector3(l.x, l.y + 0.045, l.z), q, s); housing.setMatrixAt(i, m); });
+  scene.add(housing);
+}
+const _c = new T.Color();
+function lampColor(l, k) { return l.broken ? _c.setRGB(0.04, 0.04, 0.045) : _c.setRGB(l.col[0] * 2.4 * k, l.col[1] * 2.4 * k, l.col[2] * 2.4 * k); }
+
+// 4 vraies lumières, placées sur les néons les plus proches (le nombre ne change jamais : pas de recompilation)
+const POOL = [];
+function buildPool() { for (let i = 0; i < 4; i++) { const p = new T.PointLight(0xffffff, 0, 9, 2); scene.add(p); POOL.push(p); } }
+let poolT = 0;
+export function updateLights(dt, px, pz, time) {
+  // néons qui clignotent
+  for (let i = 0; i < LAMPS.length; i++) {
+    const l = LAMPS[i]; if (!l.flick) continue;
+    const on = Math.sin(time * 13 + i * 7) + Math.sin(time * 3.1 + i) > -0.6 ? 1 : 0.08;
+    if (on !== l.on) { l.on = on; lampMesh.setColorAt(i, lampColor(l, on)); lampMesh.instanceColor.needsUpdate = true; }
+  }
+  poolT -= dt;
+  if (poolT <= 0) {
+    poolT = 0.25;
+    const near = LAMPS.filter((l) => l.I > 0).map((l) => [l, (l.x - px) ** 2 + (l.z - pz) ** 2]).sort((a, b) => a[1] - b[1]).slice(0, POOL.length);
+    POOL.forEach((p, i) => { p.userData.l = near[i] ? near[i][0] : null; if (p.userData.l) p.position.set(p.userData.l.x, p.userData.l.y - 0.25, p.userData.l.z); });
+  }
+  for (const p of POOL) {
+    const l = p.userData.l; if (!l) { p.intensity = 0; continue; }
+    p.color.setRGB(l.col[0], l.col[1], l.col[2]); p.intensity = l.I * 2.2 * (l.flick ? l.on ?? 1 : 1);
+  }
+}
+
+// ------------------------------------------------------------------ portes blindées
+function doorSign(d) {
+  return ctex(512, 256, (g) => {
+    g.fillStyle = '#16181a'; g.fillRect(0, 0, 512, 256);
+    // bandes jaunes et noires
+    g.save(); g.beginPath(); g.rect(0, 0, 512, 46); g.rect(0, 210, 512, 46); g.clip();
+    for (let x = -60; x < 560; x += 46) { g.fillStyle = '#e0b020'; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 23, 0); g.lineTo(x + 23 - 46, 256); g.lineTo(x - 46, 256); g.fill(); }
+    g.restore();
+    g.textAlign = 'center'; g.font = 'bold 44px Impact,Arial Narrow,sans-serif';
+    g.fillStyle = d.locked ? '#ff5a4a' : '#e8e4d8'; g.fillText(d.label, 256, 112);
+    g.font = 'bold 36px Impact,sans-serif';
+    g.fillStyle = d.locked ? '#ff8a7a' : '#ffd84a'; g.fillText(d.locked ? (d.sealed ? 'CONDAMNÉE' : 'ACCÈS VERROUILLÉ') : 'OUVRIR · ' + d.cost + ' POINTS', 256, 170);
+  });
+}
+function buildDoors() {
+  for (const d of DOORS) {
+    const [x0, z0, x1, z1] = d.r, w = x1 - x0, dep = z1 - z0, alongX = w >= dep;
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, width = alongX ? w : dep, h = d.h;
+    const g = new T.Group(); g.position.set(cx, 0, cz); if (!alongX) g.rotation.y = Math.PI / 2; scene.add(g);
+    const slab = new T.Mesh(new T.BoxGeometry(width, h, 0.28), MAT.door);
+    slab.material = MAT.door.clone(); slab.material.map = texRep(TEX.painted_metal_shutter_diff, width / 2, h / 2); slab.material.normalMap = texRep(TEX.painted_metal_shutter_nor, width / 2, h / 2);
+    slab.position.y = h / 2; slab.castShadow = true; g.add(slab);
+    const sign = doorSign(d);
+    for (const s of [1, -1]) {
+      const p = new T.Mesh(new T.PlaneGeometry(Math.min(1.9, width * 0.9), Math.min(0.95, width * 0.45)), new T.MeshStandardMaterial({ map: sign, emissive: 0xffffff, emissiveMap: sign, emissiveIntensity: 0.55, roughness: 0.6 }));
+      p.position.set(0, 1.55, s * 0.15); if (s < 0) p.rotation.y = Math.PI; slab.add(p); p.position.y -= h / 2;
+      const led = new T.Mesh(new T.BoxGeometry(0.3, 0.1, 0.06), new T.MeshBasicMaterial({ color: d.locked ? 0xff2010 : 0xffb020, toneMapped: false }));
+      led.position.set(0, h - 0.18, s * 0.17); g.add(led); d['led' + s] = led;
+    }
+    // cadre
+    for (const sx of [-1, 1]) { const f = new T.Mesh(new T.BoxGeometry(0.16, h, 0.5), MAT.darkMetal); f.position.set(sx * (width / 2 - 0.08), h / 2, 0); g.add(f); }
+    const top = new T.Mesh(new T.BoxGeometry(width, 0.18, 0.5), MAT.darkMetal); top.position.y = h - 0.09; g.add(top);
+    d.mesh = { g, slab, center: { x: cx, z: cz }, alongX, width };
+    d.open = false; d.anim = 0;
+  }
+}
+export function updateDoors(dt) {
+  for (const d of DOORS) {
+    if (!d.open || d.anim >= 1) continue;
+    d.anim = Math.min(1, d.anim + dt / 1.6);
+    const k = d.anim * d.anim * (3 - 2 * d.anim);
+    d.mesh.slab.position.y = d.h / 2 + k * (d.h - 0.2);
+    if (d.anim >= 1) d.mesh.slab.visible = false;
+  }
+}
+
+// ------------------------------------------------------------------ obstacles et accessoires
+function fit(src, sx, sy, sz) {   // copie d'un modèle, mise à l'échelle pour tenir dans sx × sy × sz, posée au sol
+  const o = src.clone(true);
+  const b = new T.Box3().setFromObject(o), s = new T.Vector3(); b.getSize(s);
+  const k = Math.min(sx / s.x, sy / s.y, sz / s.z);
+  o.scale.multiplyScalar(k);
+  const b2 = new T.Box3().setFromObject(o), c = new T.Vector3(); b2.getCenter(c);
+  const g = new T.Group(); o.position.set(-c.x, -b2.min.y, -c.z); g.add(o);
+  g.traverse((m) => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; if (m.material) m.material.envMapIntensity = 0.3; } });
+  return g;
+}
+const PR = (k) => L['p_' + k].scene;
+function buildObstacles() {
+  for (const o of OBSTACLES) {
+    const [x0, z0, x1, z1] = o.r, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0;
+    const g = new T.Group(); g.position.set(cx, 0, cz); scene.add(g);
+    const ry = R() * 0.3 - 0.15;
+    if (o.kind === 'crate') { const m = fit(PR('old_military_crate'), 0.95, o.h, 0.95); m.rotation.y = ry; g.add(m); }
+    else if (o.kind === 'crate2') { const m = fit(PR('wooden_crate_01'), 0.95, o.h, 0.95); m.rotation.y = ry; g.add(m); }
+    else if (o.kind === 'barrel') { const m = fit(PR(R() < 0.5 ? 'barrel_01' : 'barrel_03'), 0.8, o.h, 0.8); m.rotation.y = R() * 6; g.add(m); }
+    else if (o.kind === 'crates') {
+      for (let k = 0; k < w * d; k++) { const m = fit(PR('old_military_crate'), 0.95, 0.6, 0.95); m.position.set(-w / 2 + 0.5 + (k % w), 0, -d / 2 + 0.5 + Math.floor(k / w)); m.rotation.y = R() * 0.4; g.add(m); }
+      const top = fit(PR('wooden_crate_01'), 0.8, 0.6, 0.8); top.position.y = 0.6; top.rotation.y = 0.5; g.add(top);
+    } else if (o.kind === 'desk' || o.kind === 'bench') {
+      const top = new T.Mesh(new T.BoxGeometry(w - 0.08, 0.08, d - 0.08), o.kind === 'bench' ? MAT.metal : MAT.metal); top.position.y = o.h - 0.04; g.add(top);
+      const body = new T.Mesh(new T.BoxGeometry(w - 0.2, o.h - 0.1, d - 0.25), MAT.painted); body.position.y = (o.h - 0.1) / 2; g.add(body);
+      for (const m of [top, body]) { m.castShadow = true; m.receiveShadow = true; }
+      // objets posés dessus
+      const n = Math.floor(w / 2.5);
+      for (let k = 0; k < n; k++) {
+        const kind = ['ammo_box', 'old_gas_mask', 'metal_jerrycan_green'][Math.floor(R() * 3)];
+        const m = fit(PR(kind), 0.45, 0.35, 0.35); m.position.set(-w / 2 + 1 + k * 2.5 + R() * 0.6, o.h, (R() - 0.5) * 0.2); m.rotation.y = R() * 6; g.add(m);
+      }
+    } else if (o.kind === 'shelf') {
+      for (const y of [0.05, 0.8, 1.55, 2.15]) { const s = new T.Mesh(new T.BoxGeometry(w - 0.1, 0.05, d - 0.15), MAT.metal); s.position.y = y; g.add(s); s.receiveShadow = true; }
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const p = new T.Mesh(new T.BoxGeometry(0.06, 2.2, 0.06), MAT.darkMetal); p.position.set(sx * (w / 2 - 0.1), 1.1, sz * (d / 2 - 0.1)); g.add(p); }
+      for (const y of [0.08, 0.83, 1.58]) for (let k = 0; k < w; k++) {
+        if (R() < 0.35) continue;
+        const kind = ['wooden_crate_01', 'ammo_box', 'metal_jerrycan_green', 'old_military_crate'][Math.floor(R() * 4)];
+        const m = fit(PR(kind), 0.7, 0.62, 0.7); m.position.set(-w / 2 + 0.5 + k, y, 0); m.rotation.y = (R() - 0.5) * 0.6; g.add(m);
+      }
+    }
+  }
+}
+
+// brèches : grille au sol (les zombies en sortent) et gaines techniques au plafond des couloirs
+function buildSpawnsAndPipes() {
+  const hole = new T.MeshBasicMaterial({ color: 0x020202 });
+  for (const s of SPAWNS) {
+    const x = s.x + 0.5, z = s.z + 0.5;
+    const h = new T.Mesh(new T.PlaneGeometry(1.1, 1.1), hole); h.rotation.x = -Math.PI / 2; h.position.set(x, 0.006, z); scene.add(h);
+    const gm = new T.Mesh(new T.BoxGeometry(1.2, 0.04, 1.2), MAT.grate); gm.position.set(x, 0.02, z); gm.rotation.y = R() * 0.2; gm.receiveShadow = true; scene.add(gm);
+    s.mesh = gm;
+  }
+  const geos = [];
+  for (const room of ROOMS) {
+    const [x0, z0, x1, z1] = room.r, w = x1 - x0, d = z1 - z0;
+    if (room.ceil > 3.7 || Math.max(w, d) < 6) continue;
+    for (let k = 0; k < 2; k++) {
+      const r = k ? 0.09 : 0.16, len = Math.max(w, d) - 0.2;
+      const g = new T.CylinderGeometry(r, r, len, 10); g.rotateZ(Math.PI / 2);
+      if (d > w) g.rotateY(Math.PI / 2);
+      const off = 0.35 + k * 0.4;
+      g.translate(w >= d ? (x0 + x1) / 2 : x0 + off, room.ceil - 0.28 - k * 0.12, w >= d ? z0 + off : (z0 + z1) / 2);
+      geos.push(g);
+    }
+  }
+  if (geos.length) { const m = new T.Mesh(mergeGeometries(geos), MAT.darkMetal); m.castShadow = false; scene.add(m); }
+  // taches de sang déjà là (l'accident a eu lieu…)
+}
+
+export function buildMap() {
+  buildGrid();
+  makeMaterials();
+  placeLamps();
+  buildShell();
+  buildFixtures();
+  buildPool();
+  buildDoors();
+  buildObstacles();
+  buildSpawnsAndPipes();
+  scene.add(new T.HemisphereLight(0x8a96a8, 0x1a1612, 0.22));    // lumière d'appoint pour les personnages
+}
+export { doorOf };
