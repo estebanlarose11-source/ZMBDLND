@@ -48,6 +48,8 @@ export const THREAT = {
 
 /** Points gagnés. */
 export const POINTS = { start: 500, hit: 10, kill: 60, head: 100, knife: 130, brute: 150 };
+/** Mode test : points de départ, et de nouveau ce total dès qu'il passe sous TEST_LOW. */
+export const TEST_PTS = 1000000, TEST_LOW = 100000;
 
 /**
  * Armes (vrais modèles des années 40, modélisés dans Blender).

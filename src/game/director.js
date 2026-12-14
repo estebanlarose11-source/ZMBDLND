@@ -6,6 +6,7 @@
 // Garde-fous : plafond de zombies actifs, délai de réapparition minimum, jamais d'apparition près du joueur
 // ni sous ses yeux, petites différences d'un zombie à l'autre.
 import { rand, clamp, pick } from '../core/util.js';
+import { tOn } from '../core/settings.js';
 import { on, emit } from '../core/events.js';
 import * as SND from '../core/audio.js';
 import { camera } from '../core/engine.js';
@@ -81,6 +82,7 @@ export function updateDirector(dt, px, pz) {
   SND.tension(threat.level / 10);
 
   threat.cooldown -= dt;
+  if (tOn('tNoZ')) return;            // mode test : balade sans zombies
   if (threat.cooldown > 0) return;
   const alive = aliveCount();
   if (alive >= c.maxActive) { threat.cooldown = 0.25; return; }

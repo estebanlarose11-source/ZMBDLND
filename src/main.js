@@ -3,13 +3,13 @@
 import * as T from 'three';
 import { $, clamp, DEBUG } from './core/util.js';
 import { on, emit } from './core/events.js';
-import { settings, saveSettings } from './core/settings.js';
+import { settings, saveSettings, TEST } from './core/settings.js';
 import { renderer, camera, view, QL, BASE_EXPOSURE, GRADE, vmRim, applyQuality, autoScale, render, scene } from './core/engine.js';
 import { loadAll, L } from './core/assets.js';
 import { I, poll, dev, hooks, lockPointer, unlockPointer } from './core/input.js';
 import { TOUCH, showTouch, touchUse, touchAds, goFull } from './core/touch.js';
 import * as SND from './core/audio.js';
-import { MODES } from './game/config.js';
+import { MODES, TEST_PTS } from './game/config.js';
 import { P, G, resetState, gun } from './game/state.js';
 import { initZombies, updateZombies, clearZombies, Zombie } from './game/zombies.js';
 import { initWeapons, warmViewmodels, takeGun } from './game/weapons.js';
@@ -77,7 +77,18 @@ async function main() {
     $('sVol').value = settings.vol; $('vVol').textContent = Math.round(settings.vol * 100) + '%';
     $('sInv').checked = !!settings.invert;
     $('vQ').textContent = QL().name; $('sAuto').checked = !!settings.auto;
+    for (const k of ['tPts', 'tGod', 'tNoZ']) $(k).checked = !!settings[k];
+    const on = [settings.tPts && 'points illimités', settings.tGod && 'invincible', settings.tNoZ && 'sans zombies'].filter(Boolean);
+    $('tTag').textContent = 'MODE TEST · ' + (on.length ? on.join(' · ') : 'tout est normal') + ' · à changer dans la pause';
   }
+  // mode test (version de test seulement) : réglé dans la pause, appliqué tout de suite
+  document.body.classList.toggle('zt', TEST);
+  for (const k of ['tPts', 'tGod', 'tNoZ']) $(k).addEventListener('change', (e) => {
+    settings[k] = e.target.checked; saveSettings(); paintSettings();
+    if (k === 'tPts' && settings.tPts && G.mode !== 'title') P.points = Math.max(P.points, TEST_PTS);
+    if (k === 'tNoZ' && settings.tNoZ) clearZombies();
+  });
+  paintSettings();
   $('bQ').addEventListener('click', () => { settings.q = (settings.q + 1) % 3; saveSettings(); applyQuality(); paintSettings(); });
   $('sAuto').addEventListener('change', (e) => { settings.auto = e.target.checked; if (!settings.auto) applyQuality(); saveSettings(); });
   for (const [id, key] of [['sPad', 'sensPad'], ['sMouse', 'sensMouse'], ['sVol', 'vol'], ['sBright', 'bright']]) $(id).addEventListener('input', (e) => { settings[key] = +e.target.value; if (key === 'vol') SND.setVolume(settings.vol); setBright(); saveSettings(); paintSettings(); });

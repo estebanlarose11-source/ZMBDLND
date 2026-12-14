@@ -3,6 +3,7 @@
 
     python3 tools/build.py          (prépare les textures qui manquent dans assets/, puis assemble)
     python3 tools/build.py --dev    (sans minifier)
+    python3 tools/build.py --release  (sans le mode test : points illimités, invincible, sans zombies)
 
 Seuls les fichiers listés dans src/core/assets.js (MODELS, TEXTURES) sont intégrés.
 L'ancienne version (le paysage) est dans legacy/.
@@ -50,6 +51,9 @@ def build(models, textures, sprites, dev=False):
     cmd = [str(ROOT / 'node_modules' / '.bin' / 'esbuild'), str(ROOT / 'src' / 'main.js'), '--bundle', '--format=iife', '--target=es2022', '--outfile=' + str(js), '--log-level=warning']
     if not dev:
         cmd.append('--minify')
+    # mode test (points illimités, invincible, sans zombies, réglés dans la pause) : dans la version de test,
+    # pas dans une version publique (--release)
+    cmd.append('--define:ZMB_TEST=' + ('false' if '--release' in sys.argv else 'true'))
     subprocess.run(cmd, check=True)
     mime = {'.glb': 'model/gltf-binary', '.webp': 'image/webp'}
     want = [f'models/{m}.glb' for m in models] + [f'tex/{n}_{m}.webp' for n, maps in textures for m in maps] + [f'zombies/{z}.webp' for z in sprites]

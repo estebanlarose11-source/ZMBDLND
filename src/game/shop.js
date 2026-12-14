@@ -5,7 +5,8 @@ import { ctex } from '../core/assets.js';
 import { on, emit } from '../core/events.js';
 import { dev } from '../core/input.js';
 import * as SND from '../core/audio.js';
-import { POINTS, WEAPONS } from './config.js';
+import { POINTS, WEAPONS, TEST_PTS, TEST_LOW } from './config.js';
+import { tOn } from '../core/settings.js';
 import { P, G } from './state.js';
 import { takeGun, gunInstance } from './weapons.js';
 import { spike } from './director.js';
@@ -18,6 +19,7 @@ on('hit', () => addPts(POINTS.hit));
 on('kill', ({ z, head, how }) => addPts((how === 'knife' ? POINTS.knife : head ? POINTS.head : POINTS.kill) + (z.type === 'brute' ? POINTS.brute : 0)));
 
 function pay(cost) {
+  if (tOn('tPts') && P.points - cost < TEST_LOW) P.points = TEST_PTS + cost;   // mode test : points illimités
   if (P.points < cost) { SND.deny(); emit('message', { text: 'PAS ASSEZ DE POINTS', color: '#ff6450' }); return false; }
   addPts(-cost); return true;
 }

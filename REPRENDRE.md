@@ -23,6 +23,15 @@ Textures Poly Haven : `python3 art/fetch.py` (dans art/src/, non versionné) si 
 - **Téléphone** : `src/core/touch.js` (stick gauche, glisser pour viser, boutons). Version en ligne privée publiée
   depuis `dist/web/` (les .glb sont rangés dans `models.js`).
 
+- **Mode test** (demande du propriétaire du 14 décembre 2026 : « argent presque illimité sur le lien de test, ouvrir les
+  portes sans jouer, je me balade ») : dans la pause, cases **Points illimités** (1 000 000, remis à 1 000 000 dès qu'un
+  achat ferait passer sous 100 000 : `TEST_PTS` / `TEST_LOW`), **Invincible** (le coup se voit, la santé ne baisse pas),
+  **Sans zombies (balade)** ; rappel vert sur l'écran titre. Par défaut : points illimités + invincible (`settings.js`).
+  Seulement dans la version de test : `tools/build.py` pose `ZMB_TEST` ; **`python3 tools/build.py --release`** = sans
+  le mode test (pour une version publique un jour).
+- **Lien de test** = l'artifact privé « ZMBLAND · La Brèche » (claude.ai), mis à jour depuis `dist/web/` (seul
+  `index.html` change d'habitude ; `models.js` et `assets/` restent).
+
 ## Étape 2 (à faire, après accord du propriétaire)
 Ouvrir les secteurs verrouillés (technique, extérieur, confinement), boîte mystère difficile d'accès (arme
 puissante au hasard), objectif au fond du complexe (pic de menace), zone d'extraction + victoire.

@@ -92,6 +92,10 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-f
 #m_hard h3{color:#ff5a40}
 .mode p{margin:0;font-size:14px;line-height:1.45;color:#c9c2b0}
 .mode .k{margin-left:0}
+.ztest{display:none!important}
+body.zt span.ztest,body.zt input.ztest{display:inline-block!important}body.zt div.ztest{display:block!important}
+.set .tt{color:#8cff5c;font-weight:800;letter-spacing:.2em;margin-top:6px}
+.ztag{margin-top:18px;padding:8px 16px;border:2px solid #8cff5c;border-radius:6px;background:rgba(20,60,10,.6);color:#d8ffc8;font-size:15px;font-weight:700;letter-spacing:.04em}
 #over table{margin:18px auto 0;border-collapse:collapse;font-size:18px;color:#e8dcc0;text-align:left}
 #over td{padding:5px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
 #over td:first-child{color:#a89e88}
@@ -171,6 +175,7 @@ body.touch .btn{padding:10px 18px;font-size:15px}
     <div class="mode" id="m_normal"><h3 class="big">NORMAL</h3><p>La menace monte doucement. Le temps d'explorer, d'acheter des armes et de viser l'extraction.</p><p class="notouch" style="margin-top:10px"><span class="k kb">1</span> · manette ◀</p></div>
     <div class="mode" id="m_hard"><h3 class="big">COMPLIQUÉ</h3><p>La menace monte vite avec le temps et chaque zombie tué. Zombies plus rapides et plus coriaces, plus tôt.</p><p class="notouch" style="margin-top:10px"><span class="k kb">2</span> · manette ▶</p></div>
   </div>
+  <div class="ztest ztag" id="tTag"></div>
   <div class="press tonly">Touche un mode pour lancer · tiens le téléphone en largeur</div>
   <div class="press notouch">Clique sur un mode, ou <span class="k A">A</span> / <span class="k kb">Entrée</span> pour lancer</div>
   <div class="sub notouch" style="font-size:13px;opacity:.7;letter-spacing:.2em">Ça rame ? Mets le jeu en pause (Échap ou Menu) pour baisser la qualité graphique</div>
@@ -215,6 +220,10 @@ body.touch .btn{padding:10px 18px;font-size:15px}
     <span>Inverser l'axe vertical</span><input type="checkbox" id="sInv"><span></span>
     <span>Qualité graphique</span><button class="btn" id="bQ" style="padding:4px 10px;font-size:14px">Changer</button><span id="vQ"></span>
     <span>Ajuster tout seul si ça rame</span><input type="checkbox" id="sAuto"><span></span>
+    <span class="ztest tt">MODE TEST</span><span class="ztest"></span><span class="ztest"></span>
+    <span class="ztest">Points illimités</span><input class="ztest" type="checkbox" id="tPts"><span class="ztest"></span>
+    <span class="ztest">Invincible</span><input class="ztest" type="checkbox" id="tGod"><span class="ztest"></span>
+    <span class="ztest">Sans zombies (balade)</span><input class="ztest" type="checkbox" id="tNoZ"><span class="ztest"></span>
   </div>
   <div class="notouch" style="margin-top:10px;font-size:13px;color:#aaa">Manette : croix ◀ ▶ = sensibilité · croix ▲ ▼ = qualité graphique</div>
   <div class="btns"><button class="btn" id="bResume"><span class="k A">A</span> Reprendre</button><button class="btn" id="bRestart"><span class="k Y">Y</span> Recommencer</button><button class="btn" id="bQuit">Menu</button></div>

@@ -4,7 +4,7 @@ import { camera, vmCam, vmRim, shadowCasters } from '../core/engine.js';
 import { clamp, lerp, damp, ease, rand, angDiff } from '../core/util.js';
 import { on, emit } from '../core/events.js';
 import { dev, rumble } from '../core/input.js';
-import { settings } from '../core/settings.js';
+import { settings, tOn } from '../core/settings.js';
 import * as SND from '../core/audio.js';
 import { WEAPONS } from './config.js';
 import { P, G, D, gun } from './state.js';
@@ -24,7 +24,8 @@ shadowCasters.push(torch);
 
 on('zombieAttack', (z) => {
   if (!P.alive || G.mode !== 'play') return;
-  P.hp -= D().damage * (z.dmgK || 1); P.hurtT = G.time; P.shake = 0.35;
+  if (!tOn('tGod')) P.hp -= D().damage * (z.dmgK || 1);   // mode test : invincible (le coup se voit et s'entend quand même)
+  P.hurtT = G.time; P.shake = 0.35;
   P.hitDir = Math.atan2(z.x - P.x, z.z - P.z); P.hitDirT = 1;
   SND.hurt(); rumble(1, 0.6, 260);
   const p = camera.position;
