@@ -82,7 +82,7 @@ export function updateDirector(dt, px, pz) {
   SND.tension(threat.level / 10);
 
   threat.cooldown -= dt;
-  if (tOn('tNoZ')) return;            // mode test : balade sans zombies
+  if (tOn('noz')) return;            // mode test : balade sans zombies
   if (threat.cooldown > 0) return;
   const alive = aliveCount();
   if (alive >= c.maxActive) { threat.cooldown = 0.25; return; }

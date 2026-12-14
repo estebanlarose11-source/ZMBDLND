@@ -14,7 +14,7 @@ const out = process.argv[2] || '/tmp/zmbp';
   const vp = p.viewportSize(); console.log('écran', vp);
   await p.waitForTimeout(1500);
   await p.screenshot({ path: out + '_titre.png' });
-  await p.tap('#m_normal');
+  await p.tap('#' + (process.env.MODE || 'm_normal'));
   await p.waitForTimeout(2500);
   const cdp = await ctx.newCDPSession(p);
   const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y, id]) => ({ x, y, id })) });

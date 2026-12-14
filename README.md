@@ -31,6 +31,8 @@ en base64 dedans : s'ouvre en double-clic, sans serveur). Modèles faits dans Bl
 | | `zombies.js` | IA : sortie des grilles, champ de flux, séparation douce, anti-blocage |
 | | `weapons.js` | tir (cadence planifiée, dispersion en disque, recul qui revient), rechargement, couteau |
 | | `player.js`, `shop.js`, `state.js` | joueur, points / portes / postes d'armes, état de la partie |
+| | `quest.js` | les 3 pièces cachées, l'inventaire, le mur du plan, le courant, les distributeurs de sérums |
+| | `mystery.js` | la caisse mystère de la salle forte et Le Souffleur |
 | `ui/` | `hud.js` | HUD, menus, écran de fin |
 | `fx/` | `particles.js` | étincelles, fumée, sang, impacts |
 
@@ -45,6 +47,7 @@ puis retombent. Les zombies sortent loin du joueur (13 à 48 m de marche), de pr
 
 ## Essais
 
-`?debug` (images/s, menace, `window.__z` : `startGame`, `openAll`, `die`, `bot`…), `?nomsaa`.
+`?debug` (images/s, menace, `window.__z` : `startGame`, `startDemo`, `openAll`, `giveItems`, `powerNow`, `openSecretNow`,
+`goTo('labo' | 'plan' | 'forte')`, `use`, `fire`, `spawn`, `die`, `bot`…), `?nomsaa`.
 `node tools/play.js <sortie> start wait:5000 shot:nom …` (Playwright, voir l'en-tête du script).
 L.ancienne version (campagne de nuit) est gardée dans `legacy/` pour mémoire (son code seulement : ses modèles et textures ont été retirés pour alléger le projet).

@@ -39,6 +39,11 @@ function osc(t, dur, o = {}) {
 const GUN = { pistol: [2600, 0.18, 150, 0.6], smg: [2300, 0.13, 120, 0.45], shotgun: [1400, 0.5, 75, 0.85], rifle: [1700, 0.55, 85, 0.85], mg: [2000, 0.14, 105, 0.45], ar: [2100, 0.2, 110, 0.55] };
 export function shot(kind) {
   if (!ok()) return; const t = ctx.currentTime;
+  if (kind === 'wind') {   // Le Souffleur : coup sourd, puis bourrasque qui part au loin
+    osc(t, 0.6, { f: 95, f2: 28, g: 0.9, a: 0.004 }); nz(t, 0.12, { f: 900, f2: 200, g: 0.7, a: 0.001 });
+    nz(t, 0.9, { f: 380, f2: 2600, type: 'bandpass', q: 0.9, g: 0.55, a: 0.02 }); nz(t + 0.1, 1.3, { f: 1800, f2: 300, type: 'bandpass', q: 0.7, g: 0.25, a: 0.08 });
+    return;
+  }
   if (kind === 'zap') { osc(t, 0.4, { f: 1900, f2: 110, type: 'sawtooth', g: 0.22 }); osc(t, 0.25, { f: 700, f2: 2600, type: 'square', g: 0.07 }); nz(t, 0.3, { f: 3800, type: 'bandpass', q: 2, g: 0.3 }); osc(t, 0.5, { f: 70, f2: 35, g: 0.4 }); return; }
   const [f, d, b, g] = GUN[kind] || GUN.pistol;
   nz(t, d, { f, f2: 280, g, a: 0.001 });
@@ -71,6 +76,36 @@ export function heart() { if (!ok()) return; const t = ctx.currentTime; osc(t, 0
 export function buy() { if (!ok()) return; const t = ctx.currentTime; for (let i = 0; i < 5; i++) osc(t + i * 0.05, 0.3, { f: rand(1800, 3400), type: 'triangle', g: 0.1 }); nz(t, 0.08, { f: 4000, type: 'highpass', g: 0.2 }); }
 export function deny() { if (!ok()) return; const t = ctx.currentTime; osc(t, 0.14, { f: 150, type: 'square', g: 0.1 }); osc(t + 0.17, 0.2, { f: 120, type: 'square', g: 0.1 }); }
 export function knife() { if (!ok()) return; nz(ctx.currentTime, 0.16, { f: 800, f2: 4000, type: 'bandpass', q: 1.5, g: 0.35 }); }
+export function pickup() {   // pièce ramassée : petit carillon
+  if (!ok()) return; const t = ctx.currentTime;
+  [784, 988, 1319].forEach((f, i) => osc(t + i * 0.07, 0.5, { f, type: 'triangle', g: 0.12 }));
+  nz(t, 0.08, { f: 2500, type: 'bandpass', q: 2, g: 0.15 });
+}
+export function clunk() {    // pièce posée dans son emplacement
+  if (!ok()) return; const t = ctx.currentTime;
+  nz(t, 0.12, { f: 600, g: 0.7, a: 0.001 }); osc(t, 0.25, { f: 160, f2: 60, type: 'square', g: 0.15 }); osc(t + 0.05, 0.4, { f: 1200, type: 'triangle', g: 0.06 });
+}
+export function power() {    // le courant revient : générateur qui démarre, relais, bourdonnement
+  if (!ok()) return; const t = ctx.currentTime;
+  osc(t, 2.6, { f: 18, f2: 100, type: 'sawtooth', g: 0.22, a: 0.3 }); nz(t, 2.6, { f: 120, f2: 900, type: 'bandpass', q: 1.5, g: 0.25, a: 0.3 });
+  for (let i = 0; i < 7; i++) nz(t + 0.5 + i * rand(0.15, 0.35), 0.05, { f: 2200, type: 'bandpass', q: 3, g: 0.35 });
+  nz(t + 2.4, 0.5, { f: 260, g: 0.8, a: 0.002 }); osc(t + 2.4, 1.6, { f: 100, type: 'sawtooth', g: 0.08, a: 0.05 });
+}
+export function drink() {    // sérum : on décapsule, on boit, ça monte
+  if (!ok()) return; const t = ctx.currentTime;
+  nz(t, 0.06, { f: 3000, type: 'bandpass', q: 3, g: 0.3 });
+  for (let i = 0; i < 4; i++) nz(t + 0.2 + i * 0.18, 0.12, { f: 500, f2: 300, type: 'bandpass', q: 2, g: 0.25 });
+  osc(t + 0.9, 0.8, { f: 220, f2: 880, type: 'triangle', g: 0.12, a: 0.05 });
+}
+/** Caisse mystère : le couvercle se lève, petite boîte à musique qui tourne (dur s), puis l'arme sort. */
+export function boxRoll(dur) {
+  if (!ok()) return; const t = ctx.currentTime;
+  nz(t, 0.4, { f: 400, f2: 1200, type: 'bandpass', q: 2, g: 0.3 });
+  const notes = [523, 659, 784, 659, 587, 740, 880, 740, 523, 659, 784, 1047];
+  let u = 0.1, i = 0;
+  while (u < dur) { const f = notes[i % notes.length]; osc(t + u, 0.35, { f, type: 'triangle', g: 0.07 }); osc(t + u, 0.25, { f: f * 2.01, type: 'sine', g: 0.025 }); u += 0.09 + (u / dur) * 0.22; i++; }
+  osc(t + dur, 0.9, { f: 392, type: 'triangle', g: 0.12 }); osc(t + dur, 0.9, { f: 523, type: 'triangle', g: 0.1 }); osc(t + dur, 0.9, { f: 659, type: 'triangle', g: 0.08 });
+}
 export function door() {   // porte blindée qui se lève : moteur + chocs
   if (!ok()) return; const t = ctx.currentTime;
   osc(t, 1.6, { f: 55, f2: 80, type: 'sawtooth', g: 0.12, a: 0.1 });

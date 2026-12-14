@@ -23,18 +23,32 @@ Textures Poly Haven : `python3 art/fetch.py` (dans art/src/, non versionné) si 
 - **Téléphone** : `src/core/touch.js` (stick gauche, glisser pour viser, boutons). Version en ligne privée publiée
   depuis `dist/web/` (les .glb sont rangés dans `models.js`).
 
-- **Mode test** (demande du propriétaire du 14 décembre 2026 : « argent presque illimité sur le lien de test, ouvrir les
-  portes sans jouer, je me balade ») : dans la pause, cases **Points illimités** (1 000 000, remis à 1 000 000 dès qu'un
-  achat ferait passer sous 100 000 : `TEST_PTS` / `TEST_LOW`), **Invincible** (le coup se voit, la santé ne baisse pas),
-  **Sans zombies (balade)** ; rappel vert sur l'écran titre. Par défaut : points illimités + invincible (`settings.js`).
-  Seulement dans la version de test : `tools/build.py` pose `ZMB_TEST` ; **`python3 tools/build.py --release`** = sans
-  le mode test (pour une version publique un jour).
+- **Mode Démo / Test** (demandes du propriétaire du 14 décembre 2026) : 3e carte **MODE DÉMO** sur l'écran titre (touche 3) :
+  80 000 points (remis à 80 000 dès qu'un achat ferait passer sous 10 000 : `TEST_PTS` / `TEST_LOW`), invincible, sans
+  zombies, pièces repérées (rayon vert) ; Normal et Compliqué = partie normale. Pause : les 4 cases (`CHEAT` dans
+  `settings.js`, `tOn()`) + raccourcis (ouvrir les portes, donner les 3 pièces, rétablir le courant, aller au labo / salle
+  du plan / salle forte, un zombie devant moi, Le Souffleur en main). Seulement dans la version de test : `tools/build.py`
+  pose `ZMB_TEST` ; **`python3 tools/build.py --release`** = sans (pour une version publique un jour).
+- **Secteur C** (même demande, « étape par étape ») : au nord du labo **4 portes** à 1 000 (COULOIR A à D, `p1`…`p4` de
+  `layout.js`) ; seul **C** mène plus loin (couloir coudé → **salle du plan**), A, B, D = culs-de-sac (gravats). Dans les
+  couloirs, **4 distributeurs de sérums** (`SERUMS`) : Vital (vie max 175, 2 500), Célérité (+25 % de vitesse, 2 000),
+  Dextérité (rechargement ×2, 3 000), Frénésie (+30 % de cadence, 2 500) : **éteints tant que le courant n'est pas là**.
+  Le secteur C est sans courant : veilleuses rouges (éclairage cuit 2 fois, `bake` / `bake2`, mélangés par `POWER.value`).
+- **Quête des 3 pièces** (`src/game/quest.js`) : le fusible, la lampe à vide, la bobine, cachés dès le début, chacun à
+  une place tirée parmi ses cachettes (`ITEMS`, une dans un cul-de-sac). Inventaire en haut à droite (`#inv`, sérums bus
+  dessous). Les poser sur le **mur « plan du complexe »** de la salle du plan (`PLAN_WALL`, 3 emplacements) → le courant
+  revient (néons qui clignotent, distributeurs allumés), puis un pan de mur descend : **porte secrète** `s1` (invisible
+  avant, `secret: true`) → **salle forte**.
+- **Caisse mystère** (`src/game/mystery.js`, salle forte, 950 points, `BOX_POOL`) : les armes défilent 3,8 s, puis
+  9 s pour la prendre. Armes puissantes, et **Le Souffleur** (rare, 2 chances sur 78 : `souffleur` de `config.js`,
+  modèle fait en code `makeSouffleur`) : bourrasque en cône (16 m), chaque zombie touché est tué et projeté (`fling`
+  dans `zombies.js`, il rebondit sur les murs), 3 coups par chargeur, 15 en réserve.
 - **Lien de test** = l'artifact privé « ZMBLAND · La Brèche » (claude.ai), mis à jour depuis `dist/web/` (seul
   `index.html` change d'habitude ; `models.js` et `assets/` restent).
 
-## Étape 2 (à faire, après accord du propriétaire)
-Ouvrir les secteurs verrouillés (technique, extérieur, confinement), boîte mystère difficile d'accès (arme
-puissante au hasard), objectif au fond du complexe (pic de menace), zone d'extraction + victoire.
+## Ensuite (à faire, après accord du propriétaire)
+Ouvrir les secteurs verrouillés (technique, extérieur, confinement), objectif au fond du complexe (pic de menace),
+zone d'extraction + victoire.
 
 ## Règles du propriétaire
 Tout en français. Tout original (noms, carte, sons ; jamais de noms ou objets d'un autre jeu). Armes 1940 réelles.

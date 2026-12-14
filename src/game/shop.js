@@ -18,8 +18,8 @@ export function addPts(n) { P.points += n; emit('points', n); }
 on('hit', () => addPts(POINTS.hit));
 on('kill', ({ z, head, how }) => addPts((how === 'knife' ? POINTS.knife : head ? POINTS.head : POINTS.kill) + (z.type === 'brute' ? POINTS.brute : 0)));
 
-function pay(cost) {
-  if (tOn('tPts') && P.points - cost < TEST_LOW) P.points = TEST_PTS + cost;   // mode test : points illimités
+export function pay(cost) {
+  if (tOn('pts') && P.points - cost < TEST_LOW) P.points = TEST_PTS + cost;   // mode test : points illimités
   if (P.points < cost) { SND.deny(); emit('message', { text: 'PAS ASSEZ DE POINTS', color: '#ff6450' }); return false; }
   addPts(-cost); return true;
 }
@@ -68,16 +68,16 @@ export function resetShop() {
 }
 
 // ------------------------------------------------------------------ que peut-on utiliser ici ?
-const KEY = () => (dev.last === 'pad' ? '<span class="k X">X</span>' : dev.last === 'touch' ? '<span class="k kb">ACTION</span>' : '<span class="k kb">E</span>');
+export const KEY = () => (dev.last === 'pad' ? '<span class="k X">X</span>' : dev.last === 'touch' ? '<span class="k kb">ACTION</span>' : '<span class="k kb">E</span>');
 export function nearInteract() {
   for (const d of DOORS) {
-    if (d.open) continue;
+    if (d.open || (d.secret && !d.shown)) continue;
     const c = d.mesh.center, half = d.mesh.width / 2 + 0.6;
     const along = d.mesh.alongX ? Math.abs(P.x - c.x) : Math.abs(P.z - c.z), across = d.mesh.alongX ? Math.abs(P.z - c.z) : Math.abs(P.x - c.x);
     if (along > half || across > 1.9) continue;
     if (d.locked) return { text: () => `<span class="no">${d.sealed ? 'Sortie condamnée' : 'Accès verrouillé'}</span> · ${d.label}`, use: () => SND.deny() };
     return {
-      text: () => `${KEY()} Ouvrir · ${d.label} <em>[${d.cost}]</em>` + (P.points < d.cost ? ' <span class="no">· pas assez</span>' : ''),
+      text: () => `${KEY()} Ouvrir · ${d.label}` + (d.cost ? ` <em>[${d.cost}]</em>` : '') + (P.points < d.cost ? ' <span class="no">· pas assez</span>' : ''),
       use: () => { if (pay(d.cost)) openDoor(d); },
     };
   }

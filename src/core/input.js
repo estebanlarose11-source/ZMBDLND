@@ -74,7 +74,7 @@ export function poll() {
     // menus
     aP: be(0) || ke('Enter') || ke('Space'), bP: be(1), yP: be(3),
     left: be(14) || ke('ArrowLeft') || ke('KeyA'), right: be(15) || ke('ArrowRight') || ke('KeyD'),
-    up: be(12), down: be(13), one: ke('Digit1') || ke('Numpad1'), two: ke('Digit2') || ke('Numpad2'),
+    up: be(12), down: be(13), one: ke('Digit1') || ke('Numpad1'), two: ke('Digit2') || ke('Numpad2'), three: ke('Digit3') || ke('Numpad3'),
   });
   mdx = mdy = 0; wheel = 0; TT.lx = TT.ly = 0; TT.fireWas = TT.fire; for (const e in te) delete te[e];
   if (pad) { for (let i = 0; i < pad.buttons.length; i++) padPrev[i] = b(i); padPrev.rt = bv(7) > 0.3; }

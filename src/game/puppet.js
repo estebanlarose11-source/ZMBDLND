@@ -162,7 +162,7 @@ export class Puppet {
     // mort : il tombe (en arrière le plus souvent), les membres lâchent
     if (this.deadT >= 0) {
       this.deadT += dt;
-      const f = clamp(this.deadT / 0.75, 0, 1), fall = f * f;
+      const f = clamp(this.deadT * (this.fallK || 1) / 0.75, 0, 1), fall = f * f;
       this.tilt.rotation.x = this.fallDir * fall * 1.52;
       this.tilt.position.y = Math.sin(fall * Math.PI) * 0.05;
       b.knL.rotation.x = 0.9 * f; b.knR.rotation.x = 0.6 * f; b.hipL.rotation.x = -0.5 * f;
@@ -175,6 +175,8 @@ export class Puppet {
   stepAttack(dt) { if (this.atkT >= 0) { this.atkT += dt; if (this.atkT >= this.atkDur) this.atkT = -1; } }
   hit(side) { this.flinch = 1; this.hitSide = side; }
   die() { this.deadT = 0; this.atkT = -1; }
+  /** Soufflé : il part en arrière, bras en l'air, et tombe plus vite. */
+  fling() { this.fallDir = -1; this.fallK = 2; this.flung = 1; }
   pop() { this.b.head.scale.setScalar(0.001); }
   get headless() { return this.b.head.scale.x < 0.5; }
 }

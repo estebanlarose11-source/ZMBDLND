@@ -5,7 +5,8 @@ import * as SND from '../core/audio.js';
 import { WEAPONS, MODES } from '../game/config.js';
 import { P, G, gun } from '../game/state.js';
 import { threat, threatLabel } from '../game/director.js';
-import { ZONES } from '../world/layout.js';
+import { ZONES, ITEMS } from '../world/layout.js';
+import { Q } from '../game/quest.js';
 
 export const H = {};
 ['hud', 'pts', 'pops', 'wname', 'mag', 'res', 'prompt', 'msg', 'cross', 'hit', 'dmg', 'fps', 'hpbar', 'tip', 'title', 'pause', 'over', 'load',
@@ -41,8 +42,8 @@ export function updateHUD(dt, prompt, fps) {
   H.cross.style.setProperty('--s', (4 + spread * 650) + 'px');
   H.cross.style.opacity = P.ads > 0.5 || P.sprinting || P.reload > 0 ? 0 : 1;
   hitT -= dt; H.hit.style.opacity = hitT > 0 ? 1 : 0;
-  H.dmg.style.opacity = clamp((100 - P.hp) / 75, 0, 1) * (G.mode === 'dead' ? 1.4 : 1);
-  H.hpbar.style.opacity = P.hp < 99 ? 1 : 0; H.hpbar.firstChild.style.width = P.hp + '%';
+  H.dmg.style.opacity = clamp((1 - P.hp / P.hpMax) / 0.75, 0, 1) * (G.mode === 'dead' ? 1.4 : 1);
+  H.hpbar.style.opacity = P.hp < P.hpMax - 1 ? 1 : 0; H.hpbar.firstChild.style.width = (P.hp / P.hpMax * 100) + '%';
   // d'où vient le coup
   H.hdir.style.opacity = P.hitDirT; H.hdir.style.transform = `rotate(${(-(P.hitDir - P.yaw + Math.PI)) * 180 / Math.PI}deg)`;
   // menace : jauge continue (pas de manches)
@@ -54,11 +55,16 @@ export function updateHUD(dt, prompt, fps) {
   setText(H.kills, 'kl', G.kills + ' éliminés');
   setHTML(H.prompt, 'prompt', prompt ? prompt.text() : '');
   let obj = 'OBJECTIF · Explorer le complexe et s\'équiper';
+  const found = ITEMS.filter((it) => Q.it[it.id] && Q.it[it.id].st !== 'cachee').length;
   if (!ZONES.galeries.open) obj = 'OBJECTIF · Ouvrir la porte des galeries (750 points)';
   else if (!ZONES.labo.open) obj = 'OBJECTIF · Atteindre le laboratoire 1';
+  else if (!ZONES.plan.open) obj = 'OBJECTIF · Trouver le bon couloir · 4 portes au nord du labo';
+  else if (Q.power === 0) obj = `OBJECTIF · Poser les 3 pièces sur le plan (salle du plan) · ${found}/3 trouvées`;
+  else if (!ZONES.forte.open) obj = 'OBJECTIF · Le courant est revenu : passer la porte secrète de la salle du plan';
+  else obj = 'OBJECTIF · Tenter la caisse mystère de la salle forte';
   setText(H.obj, 'obj', obj);
   let tip = '';
-  if (G.time < 14) tip = 'Tire sur les zombies pour gagner des points · achète des armes aux postes du mur';
+  if (G.time < 16) tip = 'Tire sur les zombies pour gagner des points · 3 pièces sont cachées dans le complexe : trouve-les';
   setText(H.tip, 'tip', tip);
   zoneT -= dt;
   if (fps != null) setText(H.fps, 'fps', fps);

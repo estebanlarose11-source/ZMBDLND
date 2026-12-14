@@ -53,7 +53,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-f
 #hpbar i{display:block;height:100%;background:linear-gradient(90deg,#c21c12,#ff6b3a);width:100%}
 #fps{position:absolute;left:8px;top:6px;font:12px monospace;color:#8f8}
 #tip{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);font-size:14px;color:#cfc5ae;text-shadow:1px 1px 0 #000;opacity:.85}
-.ov{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,rgba(10,4,4,.05),rgba(0,0,0,.65))}
+.ov{position:fixed;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;padding:24px;background:radial-gradient(ellipse at center,rgba(10,4,4,.05),rgba(0,0,0,.65))}
 .logo{font-size:min(150px,18vw);line-height:.9;color:#c0110d;letter-spacing:.06em;text-shadow:0 0 30px rgba(255,40,0,.45),6px 6px 0 #160000;position:relative}
 .logo:after{content:"";position:absolute;left:8%;right:8%;bottom:-14px;height:18px;background:repeating-linear-gradient(90deg,#8a0806 0 10px,transparent 10px 23px,#8a0806 23px 27px,transparent 27px 41px);-webkit-mask:linear-gradient(#000,transparent);mask:linear-gradient(#000,transparent)}
 .sub{margin-top:26px;font-size:18px;letter-spacing:.35em;color:#d8c9a8;text-transform:uppercase}
@@ -85,8 +85,8 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-f
 @keyframes zn{0%{opacity:0;letter-spacing:.6em}12%{opacity:1;letter-spacing:.3em}80%{opacity:1}100%{opacity:0}}
 #hdir{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0;transition:opacity .2s}
 #hdir:before{content:"";position:absolute;left:-46px;top:-150px;width:92px;height:40px;background:radial-gradient(ellipse at 50% 100%,rgba(255,30,10,.85),rgba(255,30,10,0) 70%)}
-.modes{margin-top:36px;display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
-.mode{pointer-events:auto;cursor:pointer;width:300px;padding:20px 22px;border:2px solid rgba(255,255,255,.15);background:rgba(10,12,14,.72);border-radius:8px;text-align:left;transition:transform .15s,border-color .15s}
+.modes{margin-top:30px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.mode{pointer-events:auto;cursor:pointer;width:min(290px,29vw);padding:18px 20px;border:2px solid rgba(255,255,255,.15);background:rgba(10,12,14,.72);border-radius:8px;text-align:left;transition:transform .15s,border-color .15s}
 .mode:hover,.mode.sel{border-color:#e0b020;transform:translateY(-3px)}
 .mode h3{margin:0 0 8px;font-size:34px;color:#f0e8d0}
 #m_hard h3{color:#ff5a40}
@@ -95,7 +95,21 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:#eee;font-f
 .ztest{display:none!important}
 body.zt span.ztest,body.zt input.ztest{display:inline-block!important}body.zt div.ztest{display:block!important}
 .set .tt{color:#8cff5c;font-weight:800;letter-spacing:.2em;margin-top:6px}
-.ztag{margin-top:18px;padding:8px 16px;border:2px solid #8cff5c;border-radius:6px;background:rgba(20,60,10,.6);color:#d8ffc8;font-size:15px;font-weight:700;letter-spacing:.04em}
+body.zt div.tbtns{display:flex!important}
+.tbtns{margin-top:12px;flex-wrap:wrap;gap:8px;justify-content:center;max-width:760px}
+.tbtns .btn{padding:7px 12px;font-size:14px;border-color:#4c8a2c;background:rgba(20,60,10,.6)}
+.mode.demo{border-color:rgba(140,255,92,.4)}#m_demo h3{color:#8cff5c}
+#inv{position:absolute;right:24px;top:20px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#inv .ih{font-size:13px;letter-spacing:.22em;font-weight:800;color:#e0d6bc;text-shadow:1px 1px 0 #000}
+#inv .ih b{color:#ffd84a}
+#inv .is{display:flex;gap:8px}
+#inv .it{width:64px;padding:4px 2px 3px;border-radius:8px;border:2px solid rgba(255,255,255,.15);background:rgba(0,0,0,.45);text-align:center;opacity:.6}
+#inv .it img{width:44px;height:44px;display:block;margin:0 auto;filter:grayscale(1) brightness(.4)}
+#inv .it span{display:block;font-size:10px;color:#cfc5ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#inv .it.i-got{opacity:1;border-color:#ffd84a;background:rgba(60,45,5,.6)}#inv .it.i-got img,#inv .it.i-set img{filter:none}
+#inv .it.i-set{opacity:1;border-color:#8cff5c;background:rgba(20,60,10,.6)}
+#perks{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:230px}
+#perks i{font-style:normal;font-size:11px;font-weight:800;padding:3px 8px;border-radius:10px;border:2px solid var(--c);color:#fff;background:rgba(0,0,0,.55);box-shadow:0 0 8px var(--c)}
 #over table{margin:18px auto 0;border-collapse:collapse;font-size:18px;color:#e8dcc0;text-align:left}
 #over td{padding:5px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
 #over td:first-child{color:#a89e88}
@@ -136,7 +150,11 @@ body.touch #msg{font-size:36px}body.touch #zone{font-size:18px}
 body.touch #hpbar{bottom:calc(64px + env(safe-area-inset-bottom));width:160px;margin-left:-80px}
 body.touch .logo{font-size:min(90px,14vw)}
 body.touch .modes{margin-top:16px;gap:12px}
-body.touch .mode{width:min(290px,44vw);padding:12px 14px}
+body.touch .mode{width:min(260px,30vw);padding:10px 12px}
+body.touch #inv{right:auto;left:50%;transform:translateX(-50%);top:calc(38px + env(safe-area-inset-top));flex-direction:row;align-items:center;gap:5px}
+body.touch #inv .is{gap:4px}body.touch #inv .it{width:38px;padding:2px}body.touch #inv .it img{width:28px;height:28px}body.touch #inv .it span{display:none}
+body.touch #inv .ih{font-size:10px;letter-spacing:.1em}body.touch #perks i{font-size:9px;padding:2px 5px}
+body.touch .tbtns .btn{padding:6px 9px;font-size:12px}
 body.touch .mode h3{font-size:24px}body.touch .mode p{font-size:12px}
 body.touch .sub{margin-top:10px;font-size:13px}
 body.touch .press{margin-top:14px;font-size:16px}
@@ -174,8 +192,8 @@ body.touch .btn{padding:10px 18px;font-size:15px}
   <div class="modes">
     <div class="mode" id="m_normal"><h3 class="big">NORMAL</h3><p>La menace monte doucement. Le temps d'explorer, d'acheter des armes et de viser l'extraction.</p><p class="notouch" style="margin-top:10px"><span class="k kb">1</span> · manette ◀</p></div>
     <div class="mode" id="m_hard"><h3 class="big">COMPLIQUÉ</h3><p>La menace monte vite avec le temps et chaque zombie tué. Zombies plus rapides et plus coriaces, plus tôt.</p><p class="notouch" style="margin-top:10px"><span class="k kb">2</span> · manette ▶</p></div>
+    <div class="mode ztest demo" id="m_demo"><h3 class="big">MODE DÉMO</h3><p>Pour visiter et essayer les nouveautés : 80 000 points (qui reviennent tout seuls), invincible, sans zombies, pièces repérées. Tout se change dans la pause.</p><p class="notouch" style="margin-top:10px"><span class="k kb">3</span></p></div>
   </div>
-  <div class="ztest ztag" id="tTag"></div>
   <div class="press tonly">Touche un mode pour lancer · tiens le téléphone en largeur</div>
   <div class="press notouch">Clique sur un mode, ou <span class="k A">A</span> / <span class="k kb">Entrée</span> pour lancer</div>
   <div class="sub notouch" style="font-size:13px;opacity:.7;letter-spacing:.2em">Ça rame ? Mets le jeu en pause (Échap ou Menu) pour baisser la qualité graphique</div>
@@ -212,6 +230,11 @@ body.touch .btn{padding:10px 18px;font-size:15px}
 </div>
 <div id="pause" class="ov hide">
   <div class="logo big" style="font-size:80px">PAUSE</div>
+  <div class="ztest tbtns" title="Mode test : raccourcis">
+    <button class="btn" id="bTDoors">Ouvrir les portes</button><button class="btn" id="bTItems">Donner les 3 pièces</button><button class="btn" id="bTPower">Rétablir le courant</button>
+    <button class="btn" id="bTLabo">Aller : labo</button><button class="btn" id="bTPlan">Aller : salle du plan</button><button class="btn" id="bTForte">Aller : salle forte</button>
+    <button class="btn" id="bTZed">Un zombie devant moi</button><button class="btn" id="bTWind">Le Souffleur en main</button>
+  </div>
   <div class="set">
     <span>Sensibilité manette</span><input type="range" id="sPad" min="0.3" max="2.5" step="0.05"><span id="vPad"></span>
     <span>Sensibilité souris / tactile</span><input type="range" id="sMouse" min="0.2" max="3" step="0.05"><span id="vMouse"></span>
@@ -221,9 +244,10 @@ body.touch .btn{padding:10px 18px;font-size:15px}
     <span>Qualité graphique</span><button class="btn" id="bQ" style="padding:4px 10px;font-size:14px">Changer</button><span id="vQ"></span>
     <span>Ajuster tout seul si ça rame</span><input type="checkbox" id="sAuto"><span></span>
     <span class="ztest tt">MODE TEST</span><span class="ztest"></span><span class="ztest"></span>
-    <span class="ztest">Points illimités</span><input class="ztest" type="checkbox" id="tPts"><span class="ztest"></span>
+    <span class="ztest">Points illimités (80 000)</span><input class="ztest" type="checkbox" id="tPts"><span class="ztest"></span>
     <span class="ztest">Invincible</span><input class="ztest" type="checkbox" id="tGod"><span class="ztest"></span>
     <span class="ztest">Sans zombies (balade)</span><input class="ztest" type="checkbox" id="tNoZ"><span class="ztest"></span>
+    <span class="ztest">Repérer les 3 pièces</span><input class="ztest" type="checkbox" id="tSee"><span class="ztest"></span>
   </div>
   <div class="notouch" style="margin-top:10px;font-size:13px;color:#aaa">Manette : croix ◀ ▶ = sensibilité · croix ▲ ▼ = qualité graphique</div>
   <div class="btns"><button class="btn" id="bResume"><span class="k A">A</span> Reprendre</button><button class="btn" id="bRestart"><span class="k Y">Y</span> Recommencer</button><button class="btn" id="bQuit">Menu</button></div>

@@ -24,7 +24,7 @@ shadowCasters.push(torch);
 
 on('zombieAttack', (z) => {
   if (!P.alive || G.mode !== 'play') return;
-  if (!tOn('tGod')) P.hp -= D().damage * (z.dmgK || 1);   // mode test : invincible (le coup se voit et s'entend quand même)
+  if (!tOn('god')) P.hp -= D().damage * (z.dmgK || 1);   // mode test : invincible (le coup se voit et s'entend quand même)
   P.hurtT = G.time; P.shake = 0.35;
   P.hitDir = Math.atan2(z.x - P.x, z.z - P.z); P.hitDirT = 1;
   SND.hurt(); rumble(1, 0.6, 260);
@@ -68,7 +68,7 @@ export function updatePlayer(dt, I, interact) {
   if (I.mz <= 0.3) P.sprint = false;
   P.sprinting = sprintOn;
   // déplacement
-  const spd = sprintOn ? 6.4 : 4.2 * (1 - P.ads * 0.42);
+  const spd = (sprintOn ? 6.4 : 4.2 * (1 - P.ads * 0.42)) * (P.spdK || 1);   // Sérum Célérité : +25 %
   const tx = (right.x * I.mx + fwd.x * I.mz) * spd, tz = (right.z * I.mx + fwd.z * I.mz) * spd;
   const acc = P.onGround ? 14 : 3;
   P.vx = damp(P.vx, tx, acc, dt); P.vz = damp(P.vz, tz, acc, dt);
@@ -82,7 +82,7 @@ export function updatePlayer(dt, I, interact) {
   P.bob += dt * Math.hypot(P.vx, P.vz) * (sprintOn ? 1.55 : 1.9);
   // santé : remonte après quelques secondes sans coup
   const m = D();
-  if (G.time - P.hurtT > m.regenDelay) P.hp = Math.min(100, P.hp + m.regen * dt);
+  if (G.time - P.hurtT > m.regenDelay) P.hp = Math.min(P.hpMax, P.hp + m.regen * dt);
   if (P.hp < 50) { P.heartT -= dt; if (P.heartT <= 0) { P.heartT = 0.9; SND.heart(); } }
   P.hitDirT = Math.max(0, P.hitDirT - dt);
   // viser (petit coup de pouce vers la cible à la manette)

@@ -48,8 +48,8 @@ export const THREAT = {
 
 /** Points gagnés. */
 export const POINTS = { start: 500, hit: 10, kill: 60, head: 100, knife: 130, brute: 150 };
-/** Mode test : points de départ, et de nouveau ce total dès qu'il passe sous TEST_LOW. */
-export const TEST_PTS = 1000000, TEST_LOW = 100000;
+/** Mode test / Démo : points de départ, et de nouveau ce total dès qu'un achat ferait passer sous TEST_LOW. */
+export const TEST_PTS = 80000, TEST_LOW = 10000;
 
 /**
  * Armes (vrais modèles des années 40, modélisés dans Blender).
@@ -69,6 +69,12 @@ export const WEAPONS = {
   dbl:      { name: 'Fusil double canon', snd: 'shotgun', auto: 0, rpm: 320,  dmg: 62,   head: 1.5, mag: 2,   res: 60,  rel: 2.2, spr: 0.09,  ads: 0.07,  rec: 0.09,  pen: 1, range: 6, pel: 10 },
   ppsh:     { name: 'PPSh-41',            snd: 'smg',     auto: 1, rpm: 1000, dmg: 40,   head: 2.5, mag: 71,  res: 284, rel: 2.9, spr: 0.036, ads: 0.014, rec: 0.008, pen: 1, range: 20 },
   fulg:     { name: 'Le Fulgurant',       snd: 'zap',     auto: 0, rpm: 190,  dmg: 1600, head: 1,   mag: 20,  res: 160, rel: 2.4, spr: 0.004, ads: 0.002, rec: 0.035, pen: 1, range: 99, splash: 2.8, sdmg: 700 },
+  // l'arme rare de la caisse mystère (demande du propriétaire du 14 décembre 2026) : une bourrasque qui projette les
+  // zombies en arrière et les tue d'un coup, dans un cône devant soi (blast = portée en m, cone = cos du demi-angle)
+  souffleur: { name: 'Le Souffleur',      snd: 'wind',    auto: 0, rpm: 70,   dmg: 0,    head: 1,   mag: 3,   res: 15,  rel: 3.0, spr: 0,     ads: 0,     rec: 0.1,   pen: 99, range: 16, blast: 16, cone: 0.8, fg: 1 },
 };
+/** Caisse mystère : prix et chances de chaque arme (le Souffleur ≈ 1 fois sur 40). */
+export const BOX_COST = 950;
+export const BOX_POOL = [['thompson', 10], ['trench', 10], ['stg44', 10], ['bar', 9], ['mosin', 6], ['mg42', 9], ['dbl', 8], ['ppsh', 9], ['fulg', 5], ['souffleur', 2]];
 export const START_WEAPON = 'p38';
 export const MAX_GUNS = 2;

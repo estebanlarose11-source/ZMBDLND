@@ -48,8 +48,9 @@ export class Zombie {
   update(dt, playing) {
     this.t += dt; this.hitCd -= dt;
     if (this.state === 'dead') {
+      if (this.fly) this.flying(dt);
       this.pup.update(dt, 0, false, 0);
-      if (this.t > 4) this.root.position.y -= dt * 0.4;
+      if (this.t > 4 && !this.fly) this.root.position.y -= dt * 0.4;
       if (this.t > 5.5) this.remove();
       return;
     }
@@ -115,6 +116,24 @@ export class Zombie {
       for (let i = 0; i < 40; i++) GORE.emit(p.x, p.y, p.z, rand(-2.5, 2.5), rand(0, 4), rand(-2.5, 2.5), rand(0.5, 1), rand(0.05, 0.13), 0.04, [0.35, 0.015, 0.01], [0.18, 0.01, 0.01], 1, 9.8, 0.4);
     }
     decal(this.x + rand(-0.4, 0.4), this.z + rand(-0.4, 0.4), rand(1.2, 2.2));
+  }
+  /** Projeté par Le Souffleur (déjà mort) : il vole en arrière, tape les murs, retombe et glisse. */
+  fling(vx, vy, vz) { this.fly = { vx, vy, vz, y: 0, wall: false }; this.pup.fling(); }
+  flying(dt) {
+    const f = this.fly, tx = this.x + f.vx * dt, tz = this.z + f.vz * dt;
+    this.x = tx; this.z = tz; collide(this, 0.3);
+    if (Math.abs(this.x - tx) + Math.abs(this.z - tz) > 1e-4) {            // un mur : il s'écrase et rebondit un peu
+      const sp = Math.hypot(f.vx, f.vz);
+      if (!f.wall && sp > 4) { f.wall = true; for (let i = 0; i < 24; i++) GORE.emit(this.x, f.y + 1, this.z, rand(-2, 2), rand(-1, 2), rand(-2, 2), rand(0.4, 0.8), rand(0.05, 0.12), 0.04, [0.4, 0.02, 0.02], [0.2, 0.01, 0.01], 1, 9.8, 0.5); }
+      f.vx *= -0.2; f.vz *= -0.2;
+    }
+    f.y += f.vy * dt; f.vy -= 22 * dt;
+    if (f.y <= 0) {
+      f.y = 0;
+      if (f.vy < -4) { f.vy *= -0.25; f.vx *= 0.6; f.vz *= 0.6; for (let i = 0; i < 6; i++) SMOKE.emit(this.x, 0.15, this.z, rand(-1, 1), rand(0.2, 0.8), rand(-1, 1), rand(0.8, 1.4), 0.3, 1, [0.3, 0.3, 0.3], [0.18, 0.18, 0.18], 0.5, 0, 1); }
+      else { f.vy = 0; f.vx *= Math.exp(-6 * dt); f.vz *= Math.exp(-6 * dt); if (Math.hypot(f.vx, f.vz) < 0.2) { this.fly = null; decal(this.x, this.z, rand(1.2, 2)); } }
+    } else { f.vx *= Math.exp(-0.4 * dt); f.vz *= Math.exp(-0.4 * dt); }
+    this.root.position.set(this.x, f.y, this.z); this.shadow.position.set(this.x, 0.015, this.z);
   }
   remove() { scene.remove(this.root); scene.remove(this.shadow); this.gone = true; }
 }

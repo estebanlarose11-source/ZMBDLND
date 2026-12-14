@@ -10,7 +10,7 @@ import * as SND from '../core/audio.js';
 import { WEAPONS, MAX_GUNS } from './config.js';
 import { P, G, gun } from './state.js';
 import { zHit } from './zombies.js';
-import { rayT, collide } from '../world/grid.js';
+import { rayT, collide, lineOfSight } from '../world/grid.js';
 import { SPARK, SMOKE, GORE, LINES } from '../fx/particles.js';
 import { scene } from '../core/engine.js';
 
@@ -67,7 +67,7 @@ export function warmViewmodels() { for (const id in W) vmModel(id); }
 export function startReload() {
   const g = gun(), w = W[g.id];
   if (P.reload > 0 || P.swap > 0 || g.mag >= w.mag || g.res <= 0) return;
-  P.reload = P.relDur = w.rel; P.sprint = false; SND.reload(w.rel);
+  P.reload = P.relDur = w.rel * (P.relK || 1); P.sprint = false; SND.reload(P.relDur);
 }
 export function swapTo(to) {
   if (P.guns.length < 2 || P.swap > 0 || P.knife > 0) return;
@@ -98,7 +98,7 @@ export function updateWeapon(dt, I, fwd) {
   if (P.reload > 0) { P.reload -= dt; if (P.reload <= 0) { const n = Math.min(w.mag - g.mag, g.res); g.mag += n; g.res -= n; } }
   if (P.knife > 0) { P.knife -= dt; if (!P.knifeHit && P.knife < 0.3) { P.knifeHit = true; knifeStrike(fwd); } }
   const busy = P.swap > 0 || P.reload > 0 || P.knife > 0;
-  const interval = 60 / w.rpm, now = G.time;
+  const interval = 60 / (w.rpm * (P.rofK || 1)), now = G.time;
   const want = w.auto ? I.fire : I.fireP;
   if (busy || !want) { if (P.nextShot < now) P.nextShot = now; return; }
   if (g.mag <= 0) { if (I.fireP) { if (g.res > 0) startReload(); else SND.click(); } return; }
@@ -109,8 +109,11 @@ export function updateWeapon(dt, I, fwd) {
 }
 
 const _o = new T.Vector3(), _d = new T.Vector3(), _e = new T.Vector3(), _m = new T.Vector3(), _base = new T.Vector3(), _rgt = new T.Vector3(), _up = new T.Vector3();
+/** Essais (?debug) : un tir de l'arme en main. */
+export function fireNow() { const g = gun(); if (g && g.mag > 0) fire(W[g.id], g); }
 function fire(w, g) {
   g.mag--; P.sprint = false;
+  if (w.blast) { blast(w); return; }
   const moving = Math.hypot(P.vx, P.vz) > 1;
   const spread = lerp(w.spr, w.ads, P.ads) * (moving ? 1.35 : 1) * (P.onGround ? 1 : 2) + P.spreadBoost;
   _o.copy(camera.position);
@@ -143,6 +146,56 @@ function fire(w, g) {
   rumble(w.pel || w.zoom ? 0.6 : 0.25, w.auto ? 0.4 : 0.5, w.auto ? 60 : 110);
   emit('shot', w);
 }
+// ------------------------------------------------------------------ Le Souffleur : bourrasque en cône
+const RINGS = [];
+function ring() {
+  let r = RINGS.find((x) => x.t >= x.dur);
+  if (!r) {
+    const m = new T.Mesh(new T.RingGeometry(0.55, 1, 40), new T.MeshBasicMaterial({ color: 0xcfeeff, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, toneMapped: false }));
+    scene.add(m); r = { m, t: 0, dur: 0.45, v: new T.Vector3() }; RINGS.push(r);
+  }
+  return r;
+}
+function blast(w) {
+  const o = camera.position, cp = Math.cos(P.pitch);
+  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), dir = new T.Vector3(fx * cp, Math.sin(P.pitch), fz * cp);
+  // tous les zombies dans le cône (et en vue) : tués d'un coup et projetés en arrière, plus fort de près
+  for (const z of G.zombies) {
+    if (z.dead) continue;
+    const dx = z.x - o.x, dz = z.z - o.z, d = Math.hypot(dx, dz);
+    if (d > w.blast || d < 1e-3) continue;
+    if ((dx * fx + dz * fz) / d < (d < 2.2 ? 0.25 : w.cone)) continue;
+    if (!lineOfSight(o.x, 1.2, o.z, z.x, 1.2, z.z)) continue;
+    const k = 1 - d / w.blast;
+    damageZombie(z, 1e7, false, 'wind', new T.Vector3(z.x, 1.2, z.z));
+    z.fling(dx / d * (7 + 13 * k), 3 + 5 * k, dz / d * (7 + 13 * k));
+  }
+  // effets : anneaux qui partent, poussière, souffle ; la caméra encaisse
+  const m = _m.copy(o).addScaledVector(dir, 0.9);
+  for (let i = 0; i < 3; i++) {
+    const r = ring(); r.t = -i * 0.07; r.m.position.copy(m); r.m.lookAt(o); r.v.copy(dir).multiplyScalar(17 + i * 4); r.m.scale.setScalar(0.3); r.m.material.opacity = 0;
+  }
+  for (let i = 0; i < 70; i++) {
+    const a = Math.random() * 6.283, s = Math.random() * 0.45, sp = rand(9, 20);
+    _d.copy(dir).addScaledVector(_rgt.set(Math.cos(P.yaw), 0, -Math.sin(P.yaw)), Math.cos(a) * s).addScaledVector(_up.set(0, 1, 0), Math.sin(a) * s * 0.6).normalize();
+    SMOKE.emit(m.x, m.y - 0.1, m.z, _d.x * sp, _d.y * sp, _d.z * sp, rand(0.35, 0.7), rand(0.2, 0.4), rand(1.2, 2.4), [0.75, 0.82, 0.88], [0.5, 0.55, 0.6], 0.32, 0, 3.2);
+  }
+  for (let i = 0; i < 24; i++) SPARK.emit(m.x, m.y, m.z, dir.x * rand(6, 14) + rand(-2, 2), dir.y * 8 + rand(-1, 2), dir.z * rand(6, 14) + rand(-2, 2), rand(0.2, 0.45), 0.05, 0.01, [0.7, 0.95, 1], [0.3, 0.6, 1], 1, 3, 1);
+  P.recoil += w.rec; P.vx -= fx * 3; P.vz -= fz * 3; P.shake = Math.max(P.shake, 0.22);
+  VM.kick = 1; VM.kickR = rand(-1, 1);
+  SND.shot('wind'); rumble(1, 0.8, 320);
+  emit('shot', w);
+}
+function updateRings(dt) {
+  for (const r of RINGS) {
+    if (r.t >= r.dur) continue;
+    r.t += dt; if (r.t < 0) continue;
+    const k = r.t / r.dur;
+    r.m.position.addScaledVector(r.v, dt); r.m.scale.setScalar(0.4 + k * 4.5); r.m.material.opacity = (1 - k) * 0.35;
+    if (r.t >= r.dur) r.m.material.opacity = 0;
+  }
+}
+
 function shootRay(o, d, w, acc) {
   const maxT = rayT(o, d, 150);
   const hits = [];
@@ -206,6 +259,7 @@ function knifeStrike(fwd) {
 
 // ------------------------------------------------------------------ arme en main (position, balancement, recul, flash)
 export function updateViewmodel(dt, bobX, bobY) {
+  updateRings(dt);
   const w = W[gun().id], m = vmModel(gun().id);
   if (VM.cur !== m) { if (VM.cur) VM.cur.g.visible = false; VM.cur = m; m.g.visible = true; }
   VM.kick = Math.max(0, VM.kick - dt * 9);
@@ -230,7 +284,7 @@ export function updateViewmodel(dt, bobX, bobY) {
   if (P.knife > 0) { const k = 1 - P.knife / 0.5, s = Math.sin(k * Math.PI); kg.position.set(0.14 - s * 0.12, -0.14 + s * 0.05, -0.28 - s * 0.22); kg.rotation.set(-0.3 + s * 0.3, 0.4 - s * 0.6, -0.5 + s * 0.8); }
   VM.flashT -= dt;
   const on = VM.flashT > 0;
-  m.fl.visible = on; m.fl2.visible = on && !w.splash;
+  m.fl.visible = on && !w.blast; m.fl2.visible = on && !w.splash && !w.blast;
   if (on) { m.fl.rotation.z = Math.random() * 6.28; m.fl.scale.setScalar(rand(0.8, 1.4) * (w.pel ? 1.5 : 1)); m.fl.material.color.setHex(w.splash ? 0x7ff6ff : 0xffd0a0); }
   muzzleLight.intensity = Math.max(0, muzzleLight.intensity - dt * 900);
   vmMuzzle.intensity = Math.max(0, vmMuzzle.intensity - dt * 120);

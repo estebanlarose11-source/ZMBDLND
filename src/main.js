@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { $, clamp, DEBUG } from './core/util.js';
 import { on, emit } from './core/events.js';
-import { settings, saveSettings, TEST } from './core/settings.js';
+import { settings, saveSettings, TEST, CHEAT } from './core/settings.js';
 import { renderer, camera, view, QL, BASE_EXPOSURE, GRADE, vmRim, applyQuality, autoScale, render, scene } from './core/engine.js';
 import { loadAll, L } from './core/assets.js';
 import { I, poll, dev, hooks, lockPointer, unlockPointer } from './core/input.js';
@@ -12,11 +12,13 @@ import * as SND from './core/audio.js';
 import { MODES, TEST_PTS } from './game/config.js';
 import { P, G, resetState, gun } from './game/state.js';
 import { initZombies, updateZombies, clearZombies, Zombie } from './game/zombies.js';
-import { initWeapons, warmViewmodels, takeGun } from './game/weapons.js';
+import { initWeapons, warmViewmodels, takeGun, fireNow } from './game/weapons.js';
 import { updatePlayer, updateCamera } from './game/player.js';
 import { threat, resetDirector, updateDirector, spike } from './game/director.js';
 import { buildStations, nearInteract, updateStations, resetShop, addPts, openDoor } from './game/shop.js';
 import { buildMap, updateLights, updateDoors } from './world/map.js';
+import { buildQuest, resetQuest, questInteract, updateQuest, giveItems, powerNow, openSecretNow, questState, Q } from './game/quest.js';
+import { buildBox, resetBox, boxInteract, updateBox, makeSouffleur, boxState } from './game/mystery.js';
 import { updateFlow, zoneOf, cellAt } from './world/grid.js';
 import { updateFX, clearFX, fxScale } from './fx/particles.js';
 import { H, updateHUD, show, paintModes, showOver, message } from './ui/hud.js';
@@ -29,8 +31,11 @@ async function main() {
   catch (e) { H.load.innerHTML = 'Erreur de chargement : ' + e.message; throw e; }
   buildMap();
   initZombies();
+  makeSouffleur();
   initWeapons();
   buildStations();
+  buildQuest();
+  buildBox();
   warmViewmodels();
   applyQuality(true);
   resetState(settings.mode in MODES ? settings.mode : 'normal');
@@ -43,18 +48,21 @@ async function main() {
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   function kbDev() { if (!TOUCH) dev.last = 'kb'; }
-  function startGame(diff = selMode) {
+  /** demo = mode Démo (version de test) : 80 000 points illimités, invincible, sans zombies, pièces repérées. */
+  function startGame(diff = selMode, demo = false) {
     goFull(); touchAds(false);
     SND.init();
-    settings.mode = diff; saveSettings();
+    if (!demo) { settings.mode = diff; saveSettings(); }
+    Object.assign(CHEAT, { pts: demo, god: demo, noz: demo, see: demo });
     clearZombies(); clearFX(); resetShop();
-    resetState(diff); resetDirector();
+    resetState(diff); resetDirector(); resetQuest(); resetBox();
+    G.demo = demo;
     camera.rotation.set(0, START.yaw, 0);
     G.mode = 'play';
     show(null); showTouch(true);
     if (dev.last === 'kb') lockPointer();
     SND.sting();
-    message(MODES[diff].name, diff === 'hard' ? '#ff5a40' : '#e8e0c0');
+    message(demo ? 'MODE DÉMO' : MODES[diff].name, demo ? '#8cff5c' : diff === 'hard' ? '#ff5a40' : '#e8e0c0');
   }
   function pause() { if (G.mode !== 'play') return; G.mode = 'pause'; show('pause'); showTouch(false); paintSettings(); unlockPointer(); }
   function resume() { G.mode = 'play'; show(null); showTouch(true); if (dev.last === 'kb') lockPointer(); }
@@ -63,10 +71,11 @@ async function main() {
 
   // boutons de l'écran titre / pause / fin
   for (const k of Object.keys(MODES)) $('m_' + k).addEventListener('click', () => { kbDev(); selMode = k; paintModes(k); startGame(k); });
-  $('bAgain').addEventListener('click', () => { kbDev(); startGame(G.diff); });
+  if (TEST) $('m_demo').addEventListener('click', () => { kbDev(); startGame('normal', true); });
+  $('bAgain').addEventListener('click', () => { kbDev(); startGame(G.diff, G.demo); });
   $('bMenu').addEventListener('click', () => { kbDev(); toTitle(); });
   $('bResume').addEventListener('click', () => { kbDev(); resume(); });
-  $('bRestart').addEventListener('click', () => { kbDev(); startGame(G.diff); });
+  $('bRestart').addEventListener('click', () => { kbDev(); startGame(G.diff, G.demo); });
   $('bQuit').addEventListener('click', () => { kbDev(); toTitle(); });
   function setBright() { renderer.toneMappingExposure = BASE_EXPOSURE * (+settings.bright || 1); }
   setBright();
@@ -77,17 +86,30 @@ async function main() {
     $('sVol').value = settings.vol; $('vVol').textContent = Math.round(settings.vol * 100) + '%';
     $('sInv').checked = !!settings.invert;
     $('vQ').textContent = QL().name; $('sAuto').checked = !!settings.auto;
-    for (const k of ['tPts', 'tGod', 'tNoZ']) $(k).checked = !!settings[k];
-    const on = [settings.tPts && 'points illimités', settings.tGod && 'invincible', settings.tNoZ && 'sans zombies'].filter(Boolean);
-    $('tTag').textContent = 'MODE TEST · ' + (on.length ? on.join(' · ') : 'tout est normal') + ' · à changer dans la pause';
+    for (const [id, k] of TCHK) $(id).checked = !!CHEAT[k];
   }
-  // mode test (version de test seulement) : réglé dans la pause, appliqué tout de suite
+  // mode test / démo (version de test seulement) : triches de la partie en cours, réglées dans la pause
+  const TCHK = [['tPts', 'pts'], ['tGod', 'god'], ['tNoZ', 'noz'], ['tSee', 'see']];
   document.body.classList.toggle('zt', TEST);
-  for (const k of ['tPts', 'tGod', 'tNoZ']) $(k).addEventListener('change', (e) => {
-    settings[k] = e.target.checked; saveSettings(); paintSettings();
-    if (k === 'tPts' && settings.tPts && G.mode !== 'title') P.points = Math.max(P.points, TEST_PTS);
-    if (k === 'tNoZ' && settings.tNoZ) clearZombies();
+  for (const [id, k] of TCHK) $(id).addEventListener('change', (e) => {
+    CHEAT[k] = e.target.checked;
+    if (k === 'pts' && CHEAT.pts && G.mode !== 'title') P.points = Math.max(P.points, TEST_PTS);
+    if (k === 'noz' && CHEAT.noz) clearZombies();
   });
+  const openDoors = () => DOORS.filter((d) => !d.locked && !d.open && (!d.secret || d.shown)).forEach(openDoor);
+  const GOTO = { labo: [47.5, -30, 0], plan: [54, -59, 0], forte: [39.5, -61, 0] };
+  const TBTN = {
+    bTDoors: () => openDoors(),
+    bTItems: () => giveItems(),
+    bTPower: () => powerNow(),
+    bTZed: () => { const z = new Zombie(P.x - Math.sin(P.yaw) * 5, P.z - Math.cos(P.yaw) * 5, { kind: 'walk', speed: 0.9, hp: 400, level: threat.level }); z.t = 2; z.state = 'chase'; G.zombies.push(z); },
+    bTWind: () => takeGun('souffleur'),
+    bTLabo: () => { openDoors(); goTo('labo'); },
+    bTPlan: () => { openDoors(); goTo('plan'); },
+    bTForte: () => { openDoors(); openSecretNow(); goTo('forte'); },
+  };
+  function goTo(k) { const [x, z, yaw] = GOTO[k]; P.x = x; P.z = z; P.yaw = yaw; P.pitch = 0; P.vx = P.vz = 0; resume(); }
+  for (const id in TBTN) $(id).addEventListener('click', (e) => { e.stopPropagation(); kbDev(); if (G.mode === 'pause') { TBTN[id](); if (G.mode === 'pause') resume(); } });
   paintSettings();
   $('bQ').addEventListener('click', () => { settings.q = (settings.q + 1) % 3; saveSettings(); applyQuality(); paintSettings(); });
   $('sAuto').addEventListener('change', (e) => { settings.auto = e.target.checked; if (!settings.auto) applyQuality(); saveSettings(); });
@@ -106,6 +128,9 @@ async function main() {
     if (Math.abs(camera.fov - 70) > 0.01) { camera.fov = 70; camera.updateProjectionMatrix(); }
   }
 
+  // ce qu'on peut utiliser devant soi : porte, poste d'arme, pièce, plan, sérum, caisse mystère
+  const interact = () => nearInteract() || questInteract() || boxInteract();
+
   // ------------------------------------------------------------------ boucle
   const clock = { last: performance.now(), fps: 0, n: 0, acc: 0 };
   function frame(now) {
@@ -119,11 +144,11 @@ async function main() {
     if (G.mode === 'title') {
       if (I.left || I.up) { selMode = 'normal'; paintModes(selMode); }
       if (I.right || I.down) { selMode = 'hard'; paintModes(selMode); }
-      if (I.one) startGame('normal'); else if (I.two) startGame('hard'); else if (I.aP) startGame(selMode);
-    } else if (G.mode === 'over') { if (I.aP) startGame(G.diff); else if (I.bP) toTitle(); }
+      if (I.one) startGame('normal'); else if (I.two) startGame('hard'); else if (I.three && TEST) startGame('normal', true); else if (I.aP) startGame(selMode);
+    } else if (G.mode === 'over') { if (I.aP) startGame(G.diff, G.demo); else if (I.bP) toTitle(); }
     else if (G.mode === 'pause') {
       if (I.aP || I.bP || I.pauseP) resume();
-      else if (I.yP) startGame(G.diff);
+      else if (I.yP) startGame(G.diff, G.demo);
       else if (I.up || I.down) { settings.q = clamp(settings.q + (I.up ? 1 : -1), 0, 2); saveSettings(); applyQuality(); paintSettings(); }
       else if (I.left || I.right) { settings.sensPad = clamp(+settings.sensPad + (I.right ? 0.1 : -0.1), 0.3, 2.5); saveSettings(); paintSettings(); }
     } else if (G.mode === 'play' && I.pauseP) pause();
@@ -133,14 +158,14 @@ async function main() {
     if (G.mode === 'play' || G.mode === 'dead') {
       G.time += G.mode === 'play' ? dt : 0;
       if (G.mode === 'play') {
-        prompt = updatePlayer(dt, I, nearInteract);
+        prompt = updatePlayer(dt, I, interact);
         const z = zoneOf[cellAt(P.x, P.z)];
         if (z && z !== G.zone) { G.zone = z; emit('zoneEnter', z); }
         updateFlow(P.x, P.z);
         updateDirector(dt, P.x, P.z);
       } else { P.deadT += Math.min(realDt, 0.25); if (P.deadT > 2.6) { G.mode = 'over'; showTouch(false); showOver(); unlockPointer(); } }
       updateZombies(dt, G.mode === 'play');
-      updateDoors(dt); updateStations(); updateFX(dt);
+      updateDoors(dt); updateStations(); updateQuest(dt, now / 1000); updateBox(dt, now / 1000); updateFX(dt);
       updateCamera(dt);
       touchUse(prompt);
       updateHUD(raw, prompt, DEBUG ? `${clock.fps} i/s · ${QL().name} ${Math.round(view.rScale * 100)}% · ${G.zombies.length}/${threat.maxActive} z · menace ${threat.level.toFixed(2)} · réapparition ${threat.respawnDelay.toFixed(1)} s · ${renderer.info.render.calls} dessins` : null);
@@ -150,7 +175,7 @@ async function main() {
     fxScale(innerHeight * view.PR / (2 * Math.tan(camera.fov * Math.PI / 360)));
     const u = GRADE.uniforms;
     u.time.value = now / 1000;
-    u.hurt.value = G.mode === 'title' ? 0 : clamp((100 - P.hp) / 80, 0, 1);
+    u.hurt.value = G.mode === 'title' ? 0 : clamp((1 - P.hp / P.hpMax) * 1.25, 0, 1);
     u.vig.value = G.mode === 'title' ? 1.2 : 1 + P.ads * 0.25;
     u.alarm.value = threat.alarmT > 0 ? (Math.sin(now / 1000 * 6.3) * 0.5 + 0.5) * Math.min(1, threat.alarmT / 2) : 0;
     render(raw, G.mode === 'play' || G.mode === 'dead' || G.mode === 'pause');
@@ -172,6 +197,6 @@ async function main() {
     if (b.use) I.useP = true;
   }
   // outils d'essai : ?debug → window.__z
-  if (DEBUG) window.__z = { spawn: (type, d = 4, kind = 'walk', speed = 1.2, o = 0) => { const z = new Zombie(P.x - Math.sin(P.yaw) * d + Math.cos(P.yaw) * o, P.z - Math.cos(P.yaw) * d - Math.sin(P.yaw) * o, { kind, speed, hp: 99999, type }); z.t = 2; z.state = 'chase'; G.zombies.push(z); return G.zombies.length; }, die: () => { P.hp = 0; P.alive = false; emit('playerDead'); }, T, L, scene, camera, renderer, P, G, I, threat, startGame, pause, takeGun, addPts, spike, openAll: () => DOORS.filter((d) => !d.locked && !d.open).forEach(openDoor), get mode() { return G.mode; }, view: (x, y, z, lx, ly, lz) => { G.mode = 'view'; show(null); H.hud.classList.add('hide'); camera.position.set(x, y, z); camera.lookAt(lx, ly, lz); } };
+  if (DEBUG) window.__z = { spawn: (type, d = 4, kind = 'walk', speed = 1.2, o = 0) => { const z = new Zombie(P.x - Math.sin(P.yaw) * d + Math.cos(P.yaw) * o, P.z - Math.cos(P.yaw) * d - Math.sin(P.yaw) * o, { kind, speed, hp: 99999, type }); z.t = 2; z.state = 'chase'; G.zombies.push(z); return G.zombies.length; }, die: () => { P.hp = 0; P.alive = false; emit('playerDead'); }, T, L, scene, camera, renderer, P, G, I, threat, startGame, pause, takeGun, addPts, spike, openAll: openDoors, giveItems, powerNow, openSecretNow, goTo: (k) => { G.mode = 'pause'; goTo(k); }, quest: questState, box: boxState, Q, CHEAT, startDemo: () => startGame('normal', true), use: () => { const it = interact(); if (it) it.use(); return !!it; }, fire: fireNow, get mode() { return G.mode; }, view: (x, y, z, lx, ly, lz) => { G.mode = 'view'; show(null); H.hud.classList.add('hide'); camera.position.set(x, y, z); camera.lookAt(lx, ly, lz); } };
 }
 main();
