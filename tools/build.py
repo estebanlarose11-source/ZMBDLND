@@ -67,9 +67,13 @@ def build(models, textures, sprites, dev=False):
     web = ROOT / 'dist' / 'web'
     if web.exists():
         import shutil; shutil.rmtree(web)
+    glb = {k: v for k, v in files.items() if k.endswith('.glb')}   # les .glb ne sont pas servis partout : rangés dans un .js
     for rel in want:
+        if rel in glb: continue
         d = web / 'assets' / rel; d.parent.mkdir(parents=True, exist_ok=True); d.write_bytes((A / rel).read_bytes())
-    (web / 'index.html').write_text(shell.replace('<script>/*ASSETS*/</script>', '').replace('<script>/*GAME*/</script>', '<script>' + code + '</script>'))
+    web.mkdir(parents=True, exist_ok=True)
+    (web / 'models.js').write_text('window.__ZMB_ASSETS=' + json.dumps(glb, separators=(',', ':')) + ';')
+    (web / 'index.html').write_text(shell.replace('<script>/*ASSETS*/</script>', '<script src="models.js"></script>').replace('<script>/*GAME*/</script>', '<script>' + code + '</script>'))
     sizes = sorted(((len(v) * 3 // 4, k) for k, v in files.items()), reverse=True)
     print('→', out, f'{out.stat().st_size / 1e6:.1f} Mo', '· plus gros :', ', '.join(f'{k} {s / 1e6:.1f}' for s, k in sizes[:5]))
 
