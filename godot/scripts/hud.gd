@@ -1,0 +1,933 @@
+extends CanvasLayer
+## Affichage en jeu (HUD) et écrans : chargement, titre (choix du mode), pause (réglages + mode démo), fin de partie.
+## Même contenu que src/ui/hud.js et src/shell.html de la version web. Tout est construit ici, en code.
+
+const OBJ_GOLD := Color("#e0b020")
+const CREAM := Color("#f3ead2")
+const SAND := Color("#cfc5ae")
+const RED := Color("#c0110d")
+const GREEN := Color("#8cff5c")
+
+var root: Control
+var hud: Control
+var screens := {}
+var cur_screen := ""
+
+# HUD
+var fx_rect: ColorRect
+var fx_mat: ShaderMaterial
+var cross: Cross
+var obj_l: Label
+var zone_l: Label
+var zone_fv: FontVariation
+var zone_t := 0.0
+var msg_l: Label
+var msg_t := 9.0
+var tip_l: Label
+var prompt_p: PanelContainer
+var prompt_r: RichTextLabel
+var prompt_last := ""
+var thr_l: Label
+var thr_fill: ColorRect
+var thr_bar: Panel
+var clock_l: Label
+var kills_l: Label
+var pts_l: Label
+var pops: Control
+var pop_list: Array = []
+var wname_l: Label
+var mag_l: Label
+var res_l: Label
+var hp_back: Panel
+var hp_fill: ColorRect
+var inv_h: Label
+var inv_slots := {}
+var perks_box: HBoxContainer
+var perks_shown := ""
+var fps_l: Label
+var show_fps := false
+var load_l: Label
+
+# écrans
+var mode_cards := {}
+var sel_mode := "normal"
+var set_rows := {}
+var over_title: Label
+var over_grid: GridContainer
+var demo_row: Control
+var q_btn: Button
+
+class Cross extends Control:
+	var s := 10.0
+	var a := 1.0
+	var hit_t := 0.0
+	var kill := false
+	func _draw() -> void:
+		var w := 2.0
+		var L := 10.0
+		if a > 0.01:
+			var c := Color(1, 1, 1, 0.92 * a)
+			var sh := Color(0, 0, 0, 0.55 * a)
+			for r in [Rect2(-w / 2, -s - L, w, L), Rect2(-w / 2, s, w, L), Rect2(-s - L, -w / 2, L, w), Rect2(s, -w / 2, L, w)]:
+				draw_rect(Rect2(r.position + Vector2(1, 1), r.size), sh)
+				draw_rect(r, c)
+			draw_rect(Rect2(-1, -1, 2, 2), Color(1, 1, 1, 0.6 * a))
+		if hit_t > 0.0:
+			var hc := Color("#ff3b2f") if kill else Color.WHITE
+			hc.a = clampf(hit_t / 0.1, 0.0, 1.0)
+			for d in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+				var n: Vector2 = d.normalized()
+				draw_line(n * 9.0 + Vector2(1, 1), n * 20.0 + Vector2(1, 1), Color(0, 0, 0, hc.a * 0.6), 2.5)
+				draw_line(n * 9.0, n * 20.0, hc, 2.5)
+
+
+# ------------------------------------------------------------------ outils
+func _font(n: String) -> Font:
+	return Paint.font(n)
+
+func _ls(font: String, size: int, col: Color, shadow := 2, outline := 0) -> LabelSettings:
+	var s := LabelSettings.new()
+	s.font = _font(font)
+	s.font_size = size
+	s.font_color = col
+	if shadow > 0:
+		s.shadow_color = Color(0, 0, 0, 0.85)
+		s.shadow_offset = Vector2(shadow, shadow)
+		s.shadow_size = 1
+	if outline > 0:
+		s.outline_size = outline
+		s.outline_color = Color(0, 0, 0, 0.6)
+	return s
+
+func _label(parent: Node, text: String, ls: LabelSettings, align := HORIZONTAL_ALIGNMENT_LEFT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.label_settings = ls
+	l.horizontal_alignment = align
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(l)
+	return l
+
+## place un contrôle par rapport à un point d'ancrage (fractions de l'écran) avec un décalage en pixels
+func _at(c: Control, ax: float, ay: float, x: float, y: float, w := 0.0, h := 0.0, gx := Control.GROW_DIRECTION_END, gy := Control.GROW_DIRECTION_END) -> void:
+	c.anchor_left = ax; c.anchor_right = ax; c.anchor_top = ay; c.anchor_bottom = ay
+	c.offset_left = x; c.offset_top = y; c.offset_right = x + w; c.offset_bottom = y + h
+	c.grow_horizontal = gx; c.grow_vertical = gy
+
+func _box(bg: Color, border := Color(0, 0, 0, 0), bw := 0, radius := 6) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = bg
+	s.border_color = border
+	s.set_border_width_all(bw)
+	s.set_corner_radius_all(radius)
+	s.anti_aliasing = true
+	return s
+
+func _full(c: Control) -> void:
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.offset_left = 0; c.offset_top = 0; c.offset_right = 0; c.offset_bottom = 0
+
+
+# ------------------------------------------------------------------ construction
+func _ready() -> void:
+	layer = 10
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	root = Control.new()
+	_full(root)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var th := Theme.new()
+	th.default_font = _font("inter")
+	th.default_font_size = 18
+	root.theme = th
+	add_child(root)
+	_build_hud()
+	_build_title()
+	_build_pause()
+	_build_over()
+	_build_load()
+	G.message.connect(_on_message)
+	G.points.connect(_on_points)
+	G.hit.connect(_on_hit)
+	G.kill.connect(_on_kill)
+	G.spike.connect(_on_spike)
+	G.zone_enter.connect(_on_zone)
+	G.gun_taken.connect(_on_gun)
+	show_fps = "--fps" in OS.get_cmdline_user_args()
+
+
+func _build_hud() -> void:
+	hud = Control.new()
+	_full(hud)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(hud)
+	# voile plein écran : vignette, blessure, alarme, direction du coup
+	fx_rect = ColorRect.new()
+	_full(fx_rect)
+	fx_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fx_mat = ShaderMaterial.new()
+	fx_mat.shader = load("res://shaders/hud_fx.gdshader")
+	fx_rect.material = fx_mat
+	hud.add_child(fx_rect)
+	cross = Cross.new()
+	_at(cross, 0.5, 0.5, 0, 0)
+	cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(cross)
+	# objectif (en haut à gauche, liseré doré)
+	var ob := HBoxContainer.new()
+	_at(ob, 0, 0, 36, 26, 1100, 30)
+	ob.add_theme_constant_override("separation", 12)
+	ob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(ob)
+	var bar := ColorRect.new()
+	bar.color = OBJ_GOLD
+	bar.custom_minimum_size = Vector2(4, 28)
+	ob.add_child(bar)
+	obj_l = _label(ob, "", _ls("inter_s", 21, Color("#e6dfc8")))
+	# inventaire (en haut à droite)
+	var inv := VBoxContainer.new()
+	_at(inv, 1, 0, -420, 22, 396, 200, Control.GROW_DIRECTION_BEGIN)
+	inv.alignment = BoxContainer.ALIGNMENT_BEGIN
+	inv.add_theme_constant_override("separation", 8)
+	inv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(inv)
+	inv_h = _label(inv, "PIÈCES DU PLAN · 0/3", _ls("inter_k", 15, Color("#e0d6bc")), HORIZONTAL_ALIGNMENT_RIGHT)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 10)
+	inv.add_child(row)
+	for one in G.D.ITEMS:
+		var p := PanelContainer.new()
+		p.custom_minimum_size = Vector2(84, 96)
+		p.add_theme_stylebox_override("panel", _box(Color(0, 0, 0, 0.45), Color(1, 1, 1, 0.15), 2, 9))
+		row.add_child(p)
+		var v := VBoxContainer.new()
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		v.add_theme_constant_override("separation", 2)
+		p.add_child(v)
+		var tr := TextureRect.new()
+		tr.custom_minimum_size = Vector2(62, 62)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		v.add_child(tr)
+		var nm: String = one.name
+		var short := nm.replace("Le ", "").replace("La ", "").replace("la ", "")
+		var l := _label(v, short, _ls("inter_s", 12, SAND, 1), HORIZONTAL_ALIGNMENT_CENTER)
+		l.clip_text = true
+		l.custom_minimum_size = Vector2(78, 0)
+		inv_slots[one.id] = {"p": p, "tex": tr, "l": l, "st": ""}
+	perks_box = HBoxContainer.new()
+	perks_box.alignment = BoxContainer.ALIGNMENT_END
+	perks_box.add_theme_constant_override("separation", 6)
+	inv.add_child(perks_box)
+	# menace (en bas à gauche)
+	var thr := VBoxContainer.new()
+	_at(thr, 0, 1, 36, -112, 340, 90)
+	thr.add_theme_constant_override("separation", 7)
+	thr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(thr)
+	thr_l = _label(thr, "MENACE · FAIBLE", _ls("inter_k", 17, Color("#7fd36a")))
+	thr_bar = Panel.new()
+	thr_bar.custom_minimum_size = Vector2(330, 10)
+	thr_bar.add_theme_stylebox_override("panel", _box(Color(0, 0, 0, 0.55), Color(1, 1, 1, 0.12), 1, 5))
+	thr.add_child(thr_bar)
+	thr_fill = ColorRect.new()
+	thr_fill.position = Vector2(1, 1)
+	thr_fill.size = Vector2(6, 8)
+	thr_bar.add_child(thr_fill)
+	var sub := HBoxContainer.new()
+	sub.add_theme_constant_override("separation", 18)
+	thr.add_child(sub)
+	clock_l = _label(sub, "00:00", _ls("inter_b", 17, Color("#e8e2d0")))
+	kills_l = _label(sub, "0 éliminés", _ls("inter", 17, Color("#c9c2b0")))
+	# points (en bas à droite) et arme
+	pts_l = _label(hud, "500", _ls("bebas", 50, CREAM, 3), HORIZONTAL_ALIGNMENT_RIGHT)
+	_at(pts_l, 1, 1, -460, -200, 420, 56, Control.GROW_DIRECTION_BEGIN)
+	pops = Control.new()
+	_at(pops, 1, 1, -44, -200, 0, 0)
+	pops.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(pops)
+	wname_l = _label(hud, "", _ls("inter_b", 17, SAND, 1), HORIZONTAL_ALIGNMENT_RIGHT)
+	_at(wname_l, 1, 1, -560, -128, 520, 24, Control.GROW_DIRECTION_BEGIN)
+	var am := HBoxContainer.new()
+	_at(am, 1, 1, -560, -104, 520, 80, Control.GROW_DIRECTION_BEGIN)
+	am.alignment = BoxContainer.ALIGNMENT_END
+	am.add_theme_constant_override("separation", 10)
+	am.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(am)
+	mag_l = _label(am, "8", _ls("bebas", 74, Color.WHITE, 3))
+	res_l = _label(am, "/ 64", _ls("bebas", 36, SAND, 2))
+	res_l.size_flags_vertical = Control.SIZE_SHRINK_END
+	res_l.custom_minimum_size = Vector2(0, 62)
+	res_l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	# vie
+	hp_back = Panel.new()
+	_at(hp_back, 0.5, 1, -130, -98, 260, 8)
+	hp_back.add_theme_stylebox_override("panel", _box(Color(0, 0, 0, 0.5), Color(0, 0, 0, 0), 0, 4))
+	hp_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(hp_back)
+	hp_fill = ColorRect.new()
+	hp_fill.color = Color("#e2401f")
+	hp_fill.size = Vector2(260, 8)
+	hp_back.add_child(hp_fill)
+	# texte d'action (porte, achat…)
+	prompt_p = PanelContainer.new()
+	var ps := _box(Color(0, 0, 0, 0.58), Color(1, 1, 1, 0.07), 1, 8)
+	ps.content_margin_left = 20; ps.content_margin_right = 20; ps.content_margin_top = 9; ps.content_margin_bottom = 9
+	prompt_p.add_theme_stylebox_override("panel", ps)
+	_at(prompt_p, 0.5, 0.645, 0, 0, 0, 0, Control.GROW_DIRECTION_BOTH)
+	prompt_p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(prompt_p)
+	prompt_r = RichTextLabel.new()
+	prompt_r.bbcode_enabled = true
+	prompt_r.fit_content = true
+	prompt_r.autowrap_mode = TextServer.AUTOWRAP_OFF
+	prompt_r.scroll_active = false
+	prompt_r.add_theme_font_override("normal_font", _font("inter_s"))
+	prompt_r.add_theme_font_override("bold_font", _font("inter_k"))
+	prompt_r.add_theme_font_size_override("normal_font_size", 22)
+	prompt_r.add_theme_font_size_override("bold_font_size", 20)
+	prompt_r.add_theme_color_override("default_color", Color("#f1ead6"))
+	prompt_r.add_theme_constant_override("shadow_offset_x", 1)
+	prompt_r.add_theme_constant_override("shadow_offset_y", 1)
+	prompt_r.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	prompt_r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prompt_p.add_child(prompt_r)
+	prompt_p.visible = false
+	# message en grand, bannière de zone, conseil
+	msg_l = _label(hud, "", _ls("bebas", 84, CREAM, 4), HORIZONTAL_ALIGNMENT_CENTER)
+	_at(msg_l, 0, 0.2, 0, -50, 0, 100)
+	msg_l.anchor_right = 1.0
+	msg_l.modulate.a = 0.0
+	zone_fv = FontVariation.new()
+	zone_fv.base_font = _font("bebas")
+	var zs := _ls("bebas", 42, Color("#d9e2ea"), 2)
+	zs.font = zone_fv
+	zone_l = _label(hud, "", zs, HORIZONTAL_ALIGNMENT_CENTER)
+	_at(zone_l, 0, 0.115, 0, -25, 0, 50)
+	zone_l.anchor_right = 1.0
+	zone_l.modulate.a = 0.0
+	tip_l = _label(hud, "", _ls("inter", 17, SAND, 1), HORIZONTAL_ALIGNMENT_CENTER)
+	_at(tip_l, 0, 1, 0, -142, 0, 24)
+	tip_l.anchor_right = 1.0
+	fps_l = _label(hud, "", _ls("inter_b", 14, Color("#88ff88"), 1))
+	_at(fps_l, 0, 0, 10, 4, 900, 20)
+
+
+func _cover_bg(parent: Control, dark: float) -> void:
+	var bg := ColorRect.new()
+	_full(bg)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/menu_bg.gdshader")
+	m.set_shader_parameter("dark", dark)
+	bg.material = m
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(bg)
+
+
+func _screen(nm: String, dark: float) -> VBoxContainer:
+	var s := Control.new()
+	_full(s)
+	s.mouse_filter = Control.MOUSE_FILTER_STOP
+	s.visible = false
+	root.add_child(s)
+	_cover_bg(s, dark)
+	var v := VBoxContainer.new()
+	_full(v)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", 0)
+	s.add_child(v)
+	screens[nm] = s
+	return v
+
+
+func _logo(parent: Control, text: String, size: int) -> void:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(0, size * 0.92)
+	parent.add_child(c)
+	var ls := LabelSettings.new()
+	ls.font = _font("bebas")
+	ls.font_size = size
+	ls.font_color = RED
+	ls.shadow_color = Color("#160000")
+	ls.shadow_offset = Vector2(7, 7)
+	ls.outline_size = 0
+	var glow := _ls("bebas", size, Color(1.0, 0.16, 0.0, 0.32), 0)
+	glow.outline_size = int(size * 0.12)
+	glow.outline_color = Color(1.0, 0.12, 0.0, 0.12)
+	var g := _label(c, text, glow, HORIZONTAL_ALIGNMENT_CENTER)
+	_full(g)
+	var l := _label(c, text, ls, HORIZONTAL_ALIGNMENT_CENTER)
+	_full(l)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	g.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+
+func _gap(parent: Control, h: float) -> void:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(0, h)
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(c)
+
+
+func _center(parent: Control) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	parent.add_child(h)
+	return h
+
+
+func _btn(parent: Control, text: String, cb: Callable, green := false) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_ALL
+	b.add_theme_font_override("font", _font("inter_k"))
+	b.add_theme_font_size_override("font_size", 19 if not green else 16)
+	var base := Color("#4c8a2c") if green else Color("#a8160f")
+	var bgc := Color(0.08, 0.24, 0.04, 0.6) if green else Color(0.31, 0.02, 0.02, 0.6)
+	var n := _box(bgc, base, 2, 6)
+	n.content_margin_left = 26 if not green else 14; n.content_margin_right = n.content_margin_left
+	n.content_margin_top = 12 if not green else 8; n.content_margin_bottom = n.content_margin_top
+	var h: StyleBoxFlat = n.duplicate()
+	h.bg_color = base
+	var f: StyleBoxFlat = h.duplicate()
+	f.border_color = Color("#ffd84a")
+	b.add_theme_stylebox_override("normal", n)
+	b.add_theme_stylebox_override("hover", h)
+	b.add_theme_stylebox_override("pressed", h)
+	b.add_theme_stylebox_override("focus", f)
+	b.add_theme_stylebox_override("hover_pressed", h)
+	b.add_theme_color_override("font_color", Color.WHITE)
+	b.add_theme_color_override("font_hover_color", Color.WHITE)
+	b.add_theme_color_override("font_focus_color", Color.WHITE)
+	b.pressed.connect(cb)
+	b.pressed.connect(_click)
+	b.focus_entered.connect(_hover)
+	parent.add_child(b)
+	return b
+
+func _click() -> void:
+	Sfx.play("ui_ok", -4.0)
+
+func _hover() -> void:
+	Sfx.play("ui_move", -10.0)
+
+
+func _build_title() -> void:
+	var v := _screen("title", 0.55)
+	_logo(v, "ZMBLAND", 190)
+	_gap(v, 4)
+	_label(v, "LA BRÈCHE  ·  COMPLEXE DE CONFINEMENT", _ls("inter_s", 20, Color("#d8c9a8")), HORIZONTAL_ALIGNMENT_CENTER)
+	_gap(v, 40)
+	var row := _center(v)
+	row.add_theme_constant_override("separation", 22)
+	for k in ["normal", "hard", "demo"]:
+		var nm: String = "MODE DÉMO" if k == "demo" else G.MODES[k].name
+		var desc: String = "Pour visiter : 80 000 points qui reviennent tout seuls, invincible, sans zombies, pièces repérées. Tout se change dans la pause." if k == "demo" else G.MODES[k].desc
+		var keyt: String = {"normal": "1", "hard": "2", "demo": "3"}[k]
+		var col := GREEN if k == "demo" else (Color("#ff5a40") if k == "hard" else Color("#f0e8d0"))
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(340, 236)
+		b.focus_mode = Control.FOCUS_ALL
+		var bc := Color(0.55, 1.0, 0.36, 0.4) if k == "demo" else Color(1, 1, 1, 0.15)
+		var n := _box(Color(0.04, 0.047, 0.055, 0.78), bc, 2, 9)
+		var h: StyleBoxFlat = n.duplicate()
+		h.border_color = OBJ_GOLD
+		h.bg_color = Color(0.07, 0.07, 0.06, 0.88)
+		b.add_theme_stylebox_override("normal", n)
+		b.add_theme_stylebox_override("hover", h)
+		b.add_theme_stylebox_override("focus", h)
+		b.add_theme_stylebox_override("pressed", h)
+		b.add_theme_stylebox_override("hover_pressed", h)
+		row.add_child(b)
+		var inner := VBoxContainer.new()
+		_full(inner)
+		inner.offset_left = 22; inner.offset_right = -22; inner.offset_top = 18; inner.offset_bottom = -16
+		inner.add_theme_constant_override("separation", 8)
+		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(inner)
+		_label(inner, nm, _ls("bebas", 46, col, 2))
+		var d := _label(inner, desc, _ls("inter", 16, Color("#c9c2b0"), 1))
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		d.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_label(inner, "Touche " + keyt, _ls("inter_b", 14, Color("#8f8670"), 1))
+		b.pressed.connect(_pick_mode.bind(k))
+		b.focus_entered.connect(_focus_mode.bind(k))
+		b.mouse_entered.connect(_hover)
+		mode_cards[k] = b
+	_gap(v, 34)
+	var pr := _label(v, "Clique sur un mode · manette : ◀ ▶ puis A · clavier : 1, 2, 3", _ls("inter_s", 22, Color.WHITE, 2), HORIZONTAL_ALIGNMENT_CENTER)
+	pr.name = "press"
+	_gap(v, 30)
+	var ctl := _center(v)
+	ctl.add_theme_constant_override("separation", 70)
+	_ctl_table(ctl, "MANETTE", [["Stick gauche", "Bouger · clic = sprint"], ["Stick droit", "Viser"], ["LT / RT", "Viser / tirer"], ["A", "Sauter"], ["X", "Recharger · acheter · ouvrir"], ["Y", "Changer d'arme"], ["B / RB", "Couteau"], ["Start", "Pause"]])
+	_ctl_table(ctl, "CLAVIER · SOURIS", [["Z Q S D / flèches", "Bouger"], ["Souris", "Viser · clic gauche tirer · droit viser"], ["Maj", "Sprint"], ["Espace", "Sauter"], ["R / E", "Recharger / acheter · ouvrir"], ["1 2 / molette", "Changer d'arme"], ["V", "Couteau"], ["Échap", "Pause"]])
+	_gap(v, 18)
+	_label(v, "VERSION DÉMO · PC", _ls("inter_s", 13, Color(0.85, 0.8, 0.7, 0.45), 0), HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _ctl_table(parent: Control, title: String, rows: Array) -> void:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	parent.add_child(v)
+	_label(v, title, _ls("inter_k", 14, Color.WHITE, 1))
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 18)
+	g.add_theme_constant_override("v_separation", 3)
+	v.add_child(g)
+	for r in rows:
+		_label(g, r[0], _ls("inter_b", 15, Color("#e6e1d6"), 1))
+		_label(g, r[1], _ls("inter", 15, SAND, 1))
+
+
+func _pick_mode(k: String) -> void:
+	Sfx.play("ui_ok", -4.0)
+	if k == "demo":
+		G.main.start_game("normal", true)
+	else:
+		sel_mode = k
+		G.main.start_game(k, false)
+
+func _focus_mode(k: String) -> void:
+	sel_mode = k
+	_hover()
+
+
+# ------------------------------------------------------------------ pause
+func _build_pause() -> void:
+	var v := _screen("pause", 0.72)
+	_logo(v, "PAUSE", 96)
+	_gap(v, 18)
+	# mode démo : raccourcis
+	demo_row = VBoxContainer.new()
+	v.add_child(demo_row)
+	_label(demo_row, "MODE DÉMO · RACCOURCIS", _ls("inter_k", 15, GREEN, 1), HORIZONTAL_ALIGNMENT_CENTER)
+	_gap(demo_row, 8)
+	var r1 := _center(demo_row)
+	r1.add_theme_constant_override("separation", 8)
+	var r2 := _center(demo_row)
+	r2.add_theme_constant_override("separation", 8)
+	_gap(demo_row, 4)
+	for d in [["doors", "Ouvrir les portes", r1], ["items", "Donner les 3 pièces", r1], ["power", "Rétablir le courant", r1], ["wind", "Le Souffleur en main", r1],
+			["labo", "Aller : labo", r2], ["plan", "Aller : salle du plan", r2], ["forte", "Aller : salle forte", r2], ["zed", "Un zombie devant moi", r2]]:
+		_btn(d[2], d[1], _demo.bind(d[0]), true)
+	_gap(v, 14)
+	var g := GridContainer.new()
+	g.columns = 3
+	g.add_theme_constant_override("h_separation", 18)
+	g.add_theme_constant_override("v_separation", 8)
+	var gc := _center(v)
+	gc.add_child(g)
+	_slider(g, "sens_mouse", "Sensibilité souris", 0.2, 3.0, 0.05, "x")
+	_slider(g, "sens_pad", "Sensibilité manette", 0.3, 2.5, 0.05, "x")
+	_slider(g, "fov", "Champ de vision", 60.0, 100.0, 1.0, "°")
+	_slider(g, "bright", "Luminosité", 0.6, 1.8, 0.05, "%")
+	_slider(g, "vol", "Volume", 0.0, 1.0, 0.05, "%")
+	_slider(g, "music", "Musique et ambiance", 0.0, 1.0, 0.05, "%")
+	_check(g, "invert", "Inverser l'axe vertical", G.settings)
+	_check(g, "fullscreen", "Plein écran", G.settings)
+	_label(g, "Qualité graphique", _ls("inter_s", 17, Color("#dddddd"), 1))
+	q_btn = _btn(g, "HAUTE", _cycle_quality, true)
+	q_btn.custom_minimum_size = Vector2(240, 0)
+	_label(g, "", _ls("inter", 14, SAND))
+	for c in [["pts", "Points illimités (80 000)"], ["god", "Invincible"], ["noz", "Sans zombies (balade)"], ["see", "Repérer les 3 pièces"]]:
+		_check(g, c[0], c[1], G.cheat, true)
+	_gap(v, 18)
+	var b := _center(v)
+	b.add_theme_constant_override("separation", 14)
+	_btn(b, "Reprendre", _resume)
+	_btn(b, "Recommencer", _restart)
+	_btn(b, "Menu", _to_title)
+	_btn(b, "Quitter le jeu", _quit)
+
+
+func _slider(g: GridContainer, key: String, text: String, lo: float, hi: float, step: float, unit: String) -> void:
+	_label(g, text, _ls("inter_s", 17, Color("#dddddd"), 1))
+	var s := HSlider.new()
+	s.min_value = lo; s.max_value = hi; s.step = step
+	s.custom_minimum_size = Vector2(240, 24)
+	s.focus_mode = Control.FOCUS_ALL
+	s.value = float(G.settings[key])
+	g.add_child(s)
+	var l := _label(g, "", _ls("inter_b", 16, SAND, 1))
+	l.custom_minimum_size = Vector2(60, 0)
+	s.value_changed.connect(_on_slide.bind(key))
+	set_rows[key] = {"s": s, "l": l, "unit": unit}
+
+func _on_slide(val: float, key: String) -> void:
+	G.settings[key] = val
+	_paint_value(key)
+	G.save_settings()
+	G.main.apply_settings()
+
+func _paint_value(key: String) -> void:
+	var r: Dictionary = set_rows[key]
+	var val: float = G.settings[key]
+	if r.unit == "%":
+		r.l.text = "%d %%" % int(round(val * 100.0))
+	elif r.unit == "°":
+		r.l.text = "%d°" % int(val)
+	else:
+		r.l.text = "%.2f" % val
+
+func _check(g: GridContainer, key: String, text: String, target: Dictionary, green := false) -> void:
+	_label(g, text, _ls("inter_s", 17, GREEN if green else Color("#dddddd"), 1))
+	var c := CheckBox.new()
+	c.focus_mode = Control.FOCUS_ALL
+	c.button_pressed = bool(target[key])
+	c.toggled.connect(_on_check.bind(key, green))
+	g.add_child(c)
+	_label(g, "", _ls("inter", 14, SAND))
+	set_rows[key] = {"c": c, "green": green}
+
+func _on_check(on: bool, key: String, cheat: bool) -> void:
+	if cheat:
+		G.main.set_cheat(key, on)
+	else:
+		G.settings[key] = on
+		G.save_settings()
+		G.main.apply_settings()
+
+func _cycle_quality() -> void:
+	G.settings.quality = (int(G.settings.quality) + 1) % G.QUALITY_NAMES.size()
+	G.save_settings()
+	G.main.apply_settings()
+	paint_settings()
+
+func paint_settings() -> void:
+	for k in set_rows:
+		var r: Dictionary = set_rows[k]
+		if r.has("s"):
+			r.s.set_value_no_signal(float(G.settings[k]))
+			_paint_value(k)
+		elif r.has("c"):
+			r.c.set_pressed_no_signal(bool(G.cheat[k] if r.green else G.settings[k]))
+	q_btn.text = G.QUALITY_NAMES[int(G.settings.quality)]
+	demo_row.visible = G.demo
+
+func _demo(id: String) -> void:
+	G.main.demo_do(id)
+
+func _resume() -> void:
+	G.main.resume()
+
+func _restart() -> void:
+	G.main.start_game(G.diff, G.demo)
+
+func _to_title() -> void:
+	G.main.to_title()
+
+func _quit() -> void:
+	get_tree().quit()
+
+
+# ------------------------------------------------------------------ fin de partie
+func _build_over() -> void:
+	var v := _screen("over", 0.78)
+	over_title = _label(v, "TU ES MORT", _ls("bebas", 120, Color("#b10d0a"), 6), HORIZONTAL_ALIGNMENT_CENTER)
+	_gap(v, 18)
+	over_grid = GridContainer.new()
+	over_grid.columns = 2
+	over_grid.add_theme_constant_override("h_separation", 40)
+	over_grid.add_theme_constant_override("v_separation", 10)
+	_center(v).add_child(over_grid)
+	_gap(v, 30)
+	var b := _center(v)
+	b.add_theme_constant_override("separation", 14)
+	_btn(b, "Rejouer", _restart)
+	_btn(b, "Changer de mode", _to_title)
+
+
+func show_over() -> void:
+	over_title.text = "EXTRACTION RÉUSSIE" if G.win else "TU ES MORT"
+	over_title.label_settings.font_color = Color("#7fd36a") if G.win else Color("#b10d0a")
+	for c in over_grid.get_children():
+		c.queue_free()
+	var P = G.player
+	var guns: Array = []
+	for id in G.guns_got:
+		guns.append(G.WEAPONS[id].name)
+	var lv: float = G.director.level
+	var rows := [
+		["Mode", "DÉMO" if G.demo else G.MODES[G.diff].name],
+		["Temps survécu", G.fmt_time(G.time)],
+		["Zombies éliminés", "%d  (%d à la tête)" % [G.kills, G.heads]],
+		["Menace atteinte", "%s  (%.1f)" % [G.director.label_of(lv)[1], lv]],
+		["Armes obtenues", " · ".join(guns)],
+		["Points", num(P.points)],
+	]
+	for r in rows:
+		_label(over_grid, r[0], _ls("inter", 21, Color("#a89e88"), 1))
+		_label(over_grid, r[1], _ls("inter_b", 21, Color("#e8dcc0"), 1))
+	show_screen("over")
+
+
+func _build_load() -> void:
+	var s := Control.new()
+	_full(s)
+	root.add_child(s)
+	var bg := ColorRect.new()
+	bg.color = Color.BLACK
+	_full(bg)
+	s.add_child(bg)
+	var v := VBoxContainer.new()
+	_full(v)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	s.add_child(v)
+	_label(v, "ZMBLAND", _ls("bebas", 96, Color("#a10b0b"), 0), HORIZONTAL_ALIGNMENT_CENTER)
+	load_l = _label(v, "CHARGEMENT", _ls("inter_s", 16, Color("#7a6a5a"), 0), HORIZONTAL_ALIGNMENT_CENTER)
+	screens["load"] = s
+
+
+func show_screen(nm: String) -> void:
+	cur_screen = nm
+	for k in screens:
+		screens[k].visible = k == nm
+	hud.visible = nm == "" or nm == "pause"
+	if nm == "pause":
+		paint_settings()
+		_grab(screens.pause, "Reprendre")
+	elif nm == "title":
+		mode_cards[sel_mode].grab_focus.call_deferred()
+	elif nm == "over":
+		_grab(screens.over, "Rejouer")
+
+func _grab(s: Control, text: String) -> void:
+	for b in s.find_children("*", "Button", true, false):
+		if b.text == text:
+			b.grab_focus.call_deferred()
+			return
+
+
+# ------------------------------------------------------------------ icônes des pièces (rendu 3D une fois)
+func make_icons() -> void:
+	for one in G.D.ITEMS:
+		var vp := SubViewport.new()
+		vp.size = Vector2i(192, 192)
+		vp.own_world_3d = true
+		vp.transparent_bg = true
+		vp.msaa_3d = Viewport.MSAA_4X
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		G.main.add_child(vp)
+		var env := Environment.new()
+		env.background_mode = Environment.BG_CLEAR_COLOR
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color(0.5, 0.48, 0.45)
+		env.ambient_light_energy = 0.6
+		env.tonemap_mode = Environment.TONE_MAPPER_AGX
+		var we := WorldEnvironment.new()
+		we.environment = env
+		vp.add_child(we)
+		var m: Node3D = G.quest.item_model(one.id)
+		vp.add_child(m)
+		var cam := Camera3D.new()
+		cam.fov = 30
+		var c := Vector3(0, 0.065, 0)
+		cam.position = c + Vector3(0.22, 0.2, 0.34)
+		vp.add_child(cam)
+		cam.look_at_from_position(cam.position, c)
+		var l := DirectionalLight3D.new()
+		l.light_energy = 2.4
+		l.rotation = Vector3(-0.7, 0.6, 0)
+		vp.add_child(l)
+		var l2 := OmniLight3D.new()
+		l2.position = c + Vector3(-0.3, 0.1, -0.2)
+		l2.light_color = Color(1.0, 0.75, 0.45)
+		l2.light_energy = 1.5
+		l2.omni_range = 2.0
+		vp.add_child(l2)
+		_grab_icon.call_deferred(vp, one.id)
+
+func _grab_icon(vp: SubViewport, id: String) -> void:
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img := vp.get_texture().get_image()
+	inv_slots[id].tex.texture = ImageTexture.create_from_image(img)
+	vp.queue_free()
+
+
+static func num(n: int) -> String:
+	var s := str(absi(n))
+	var out := ""
+	while s.length() > 3:
+		out = "\u202f" + s.substr(s.length() - 3) + out
+		s = s.substr(0, s.length() - 3)
+	return ("-" if n < 0 else "") + s + out
+
+# ------------------------------------------------------------------ événements
+func _on_message(text: String, col: Color) -> void:
+	msg_l.text = text
+	msg_l.label_settings.font_color = col
+	msg_t = 0.0
+
+func _on_points(n: int) -> void:
+	var l := _label(pops, ("+" if n > 0 else "") + str(n), _ls("inter_k", 30, Color("#ffd84a") if n > 0 else Color("#ff5040"), 2), HORIZONTAL_ALIGNMENT_RIGHT)
+	l.size = Vector2(200, 40)
+	var off := randf_range(0.0, 50.0)
+	l.position = Vector2(-200 - off, -40)
+	pop_list.append({"l": l, "t": 0.0, "x": -200 - off})
+
+func _on_hit(_z, _h, _how) -> void:
+	cross.hit_t = 0.14
+	cross.kill = false
+	Sfx.play("tick", -12.0)
+
+func _on_kill(_z, _h, _how) -> void:
+	cross.hit_t = 0.2
+	cross.kill = true
+	Sfx.play("tick_kill", -8.0)
+
+func _on_spike(_a: float, reason: String) -> void:
+	_on_message("ALERTE · CONFINEMENT ROMPU" if reason == "porte" else ("ALERTE · LE COURANT ATTIRE LES MORTS" if reason == "courant" else "ALERTE"), Color("#ff5a40"))
+
+func _on_zone(z: String) -> void:
+	zone_l.text = G.D.ZONES[z].name
+	zone_t = 0.0
+
+func _on_gun(id: String) -> void:
+	_on_message(String(G.WEAPONS[id].name).to_upper(), Color("#e8e0c0"))
+
+
+# ------------------------------------------------------------------ chaque image
+func tick(dt: float, prompt) -> void:
+	var P = G.player
+	var g: Dictionary = P.gun()
+	var w: Dictionary = G.WEAPONS[g.id]
+	pts_l.text = num(P.points)
+	wname_l.text = String(w.name).to_upper()
+	mag_l.text = str(int(g.mag))
+	mag_l.label_settings.font_color = Color("#ff4030") if g.mag <= ceili(w.mag * 0.25) else Color.WHITE
+	res_l.text = "/ " + str(int(g.res))
+	var moving: bool = Vector2(P.vx, P.vz).length() > 1.0
+	var spread: float = lerpf(w.spr, w.ads, P.ads) * (1.35 if moving else 1.0) + P.spread_boost
+	cross.s = 4.0 + spread * 650.0
+	var hide_x: bool = P.ads > 0.5 or P.sprinting or P.reload > 0.0 or G.mode != "play"
+	cross.a = move_toward(cross.a, 0.0 if hide_x else 1.0, dt * 8.0)
+	cross.hit_t = maxf(0.0, cross.hit_t - dt)
+	cross.queue_redraw()
+	# vie
+	var hpk: float = P.hp / P.hp_max
+	hp_back.modulate.a = move_toward(hp_back.modulate.a, 1.0 if P.hp < P.hp_max - 1.0 else 0.0, dt * 2.5)
+	hp_fill.size.x = 260.0 * hpk
+	# voile
+	var hurt := clampf((1.0 - hpk) / 0.75, 0.0, 1.0) * (1.4 if G.mode == "dead" else 1.0)
+	fx_mat.set_shader_parameter("hurt", hurt)
+	fx_mat.set_shader_parameter("vig", 1.0 + P.ads * 0.35)
+	var alarm := 0.0
+	if G.director.alarm_t > 0.0:
+		alarm = (sin(G.time * 6.3) * 0.5 + 0.5) * minf(1.0, G.director.alarm_t / 2.0)
+	fx_mat.set_shader_parameter("alarm", alarm)
+	fx_mat.set_shader_parameter("hit_a", P.hit_dir_t)
+	fx_mat.set_shader_parameter("hit_ang", -(P.hit_dir - P.yaw + PI))
+	var vs := root.get_viewport_rect().size
+	fx_mat.set_shader_parameter("aspect", vs.x / vs.y)
+	# menace
+	var lv: float = G.director.level
+	var lab: Array = G.director.label_of(lv)
+	var col := Color(lab[2])
+	thr_l.text = "MENACE · " + lab[1]
+	thr_l.label_settings.font_color = col
+	thr_fill.color = col
+	thr_fill.size.x = lerpf(thr_fill.size.x, 328.0 * clampf(lv / 10.0, 0.02, 1.0), minf(1.0, dt * 4.0))
+	var al = G.director.alarm_t > 0.0
+	thr_bar.modulate = Color(1.6, 0.7, 0.6) if al and fmod(G.time, 0.6) < 0.3 else Color.WHITE
+	clock_l.text = G.fmt_time(G.time)
+	kills_l.text = "%d éliminés" % G.kills
+	# texte d'action
+	var ptxt := ""
+	if prompt != null and G.mode == "play":
+		ptxt = prompt.text.call()
+	if ptxt != prompt_last:
+		prompt_last = ptxt
+		prompt_r.text = ptxt
+		prompt_p.visible = ptxt != ""
+		prompt_p.reset_size()
+	# objectif
+	obj_l.text = _objective()
+	tip_l.text = "Tire sur les zombies pour gagner des points  ·  3 pièces sont cachées dans le complexe : trouve-les" if G.time < 16.0 and not G.demo else ""
+	_paint_inv()
+	# animations : message, zone, points
+	msg_t += dt
+	var mk := msg_t / 2.6
+	msg_l.modulate.a = 0.0 if mk >= 1.0 else (mk / 0.1 if mk < 0.1 else (1.0 if mk < 0.75 else 1.0 - (mk - 0.75) / 0.25))
+	var sc := 1.0 + maxf(0.0, 0.1 - mk) * 4.0
+	msg_l.pivot_offset = msg_l.size / 2.0
+	msg_l.scale = Vector2(sc, sc)
+	zone_t += dt
+	var zk := zone_t / 4.0
+	zone_l.modulate.a = 0.0 if zk >= 1.0 else (zk / 0.12 if zk < 0.12 else (1.0 if zk < 0.8 else 1.0 - (zk - 0.8) / 0.2))
+	zone_fv.spacing_glyph = int(lerpf(26.0, 12.0, clampf(zk / 0.12, 0.0, 1.0)))
+	var keep: Array = []
+	for p in pop_list:
+		p.t += dt
+		var k: float = p.t / 0.9
+		if k >= 1.0:
+			p.l.queue_free()
+			continue
+		p.l.position = Vector2(p.x - 30.0 * k, -40.0 - 70.0 * k)
+		p.l.modulate.a = 1.0 - k
+		keep.append(p)
+	pop_list = keep
+	if show_fps:
+		fps_l.text = "%d i/s · %d zombies · menace %.2f · %s" % [Engine.get_frames_per_second(), G.zombies.size(), lv, G.QUALITY_NAMES[int(G.settings.quality)]]
+	else:
+		fps_l.text = ""
+
+
+func _objective() -> String:
+	var Z: Dictionary = G.shop.zones
+	if not Z.get("galeries", false):
+		return "OBJECTIF · Ouvrir la porte des galeries (750 points)"
+	if not Z.get("labo", false):
+		return "OBJECTIF · Atteindre le laboratoire 1"
+	if not Z.get("plan", false):
+		return "OBJECTIF · Trouver le bon couloir · 4 portes au nord du labo"
+	if G.quest.power == 0:
+		return "OBJECTIF · Poser les 3 pièces sur le plan (salle du plan) · %d/3 trouvées" % G.quest.found()
+	if not Z.get("forte", false):
+		return "OBJECTIF · Le courant est revenu : passer la porte secrète de la salle du plan"
+	return "OBJECTIF · Tenter la caisse mystère de la salle forte"
+
+
+func _paint_inv() -> void:
+	var n := 0
+	for one in G.D.ITEMS:
+		var st: String = G.quest.it[one.id].st
+		var s: Dictionary = inv_slots[one.id]
+		if st != "cachee":
+			n += 1
+		if st == s.st:
+			continue
+		s.st = st
+		var sb: StyleBoxFlat = s.p.get_theme_stylebox("panel")
+		if st == "cachee":
+			sb.border_color = Color(1, 1, 1, 0.15); sb.bg_color = Color(0, 0, 0, 0.45)
+			s.tex.modulate = Color(0.25, 0.25, 0.25, 0.8); s.l.modulate.a = 0.6
+		elif st == "portee":
+			sb.border_color = Color("#ffd84a"); sb.bg_color = Color(0.24, 0.18, 0.02, 0.6)
+			s.tex.modulate = Color.WHITE; s.l.modulate.a = 1.0
+		else:
+			sb.border_color = GREEN; sb.bg_color = Color(0.08, 0.24, 0.04, 0.6)
+			s.tex.modulate = Color.WHITE; s.l.modulate.a = 1.0
+	var placed: int = G.quest.placed()
+	inv_h.text = ("PLAN · %d/3 POSÉES" % placed) if placed > 0 else ("PIÈCES DU PLAN · %d/3" % n)
+	var pk := ",".join(G.player.perks)
+	if pk != perks_shown:
+		perks_shown = pk
+		for c in perks_box.get_children():
+			c.queue_free()
+		for s in G.D.SERUMS:
+			if s.id in G.player.perks:
+				var p := PanelContainer.new()
+				var sb := _box(Color(0, 0, 0, 0.55), Color(s.color), 2, 11)
+				sb.content_margin_left = 9; sb.content_margin_right = 9; sb.content_margin_top = 3; sb.content_margin_bottom = 3
+				sb.shadow_color = Color(s.color, 0.5)
+				sb.shadow_size = 6
+				p.add_theme_stylebox_override("panel", sb)
+				perks_box.add_child(p)
+				_label(p, String(s.name).replace("Sérum ", "").to_upper(), _ls("inter_k", 12, Color.WHITE, 1))
+
+
+func set_loading(text: String) -> void:
+	load_l.text = text

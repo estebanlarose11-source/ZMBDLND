@@ -1,0 +1,276 @@
+extends Node3D
+## Le joueur : regard, déplacement (marche, sprint, saut), santé, caméra (balancement, secousses) et lampe torche.
+## Même comportement que src/game/player.js du jeu web.
+
+const HIP_FOV := 75.0
+
+var x := 0.0
+var z := 0.0
+var y := 0.0
+var vx := 0.0
+var vy := 0.0
+var vz := 0.0
+var yaw := 0.0
+var pitch := 0.0
+var recoil := 0.0
+var hp := 100.0
+var hp_max := 100.0
+var hurt_t := -99.0
+var alive := true
+var points := 500
+var spd_k := 1.0
+var rel_k := 1.0
+var rof_k := 1.0
+var perks: Array = []
+var guns: Array = []
+var cur := 0
+var ads := 0.0
+var ads_was := false
+var sprint := false
+var sprinting := false
+var next_shot := 0.0
+var reload := 0.0
+var rel_dur := 0.0
+var swap := 0.0
+var swap_to := -1
+var knife := 0.0
+var knife_hit := false
+var bob := 0.0
+var shake := 0.0
+var spread_boost := 0.0
+var heart_t := 0.0
+var on_ground := true
+var dead_t := 0.0
+var hit_dir := 0.0
+var hit_dir_t := 0.0
+var step_t := 0.0
+var fwd := Vector3.FORWARD
+var right := Vector3.RIGHT
+
+var cam: Camera3D
+var torch: SpotLight3D
+var torch_fill: OmniLight3D
+var vm_key: DirectionalLight3D
+var vm_rim: DirectionalLight3D
+
+func _ready() -> void:
+	cam = G.camera
+	# lampe torche : un vrai projecteur avec ombres et rayon dans la poussière
+	torch = SpotLight3D.new()
+	torch.light_color = Color(1.0, 0.93, 0.82)
+	torch.light_energy = 6.5
+	torch.spot_range = 30.0
+	torch.spot_angle = 27.0
+	torch.spot_angle_attenuation = 1.6
+	torch.spot_attenuation = 1.2
+	torch.shadow_enabled = true
+	torch.shadow_bias = 0.03
+	torch.shadow_normal_bias = 1.0
+	torch.light_size = 0.04
+	torch.light_volumetric_fog_energy = 0.55
+	torch.position = Vector3(0.16, -0.12, 0.05)
+	torch.rotation = Vector3(0.02, 0.02, 0)
+	torch.light_projector = _torch_cookie()
+	torch.light_cull_mask = 0xFFFFF & ~2          # pas sur l'arme en main (calque 2) : elle est collée à la lampe
+	cam.add_child(torch)
+	# éclairage de l'arme en main seulement (calque 2) : une lumière douce du dessus, comme sur la version web
+	vm_key = DirectionalLight3D.new()
+	vm_key.light_color = Color(0.87, 0.91, 1.0)
+	vm_key.light_energy = 0.55
+	vm_key.light_cull_mask = 2
+	vm_key.shadow_enabled = false
+	vm_key.light_volumetric_fog_energy = 0.0
+	vm_key.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	cam.add_child(vm_key)
+	vm_key.look_at_from_position(Vector3(-0.6, 1.0, 0.5), Vector3.ZERO)
+	vm_rim = DirectionalLight3D.new()
+	vm_rim.light_color = Color(1.0, 0.25, 0.19)
+	vm_rim.light_energy = 0.0
+	vm_rim.light_cull_mask = 2
+	vm_rim.light_volumetric_fog_energy = 0.0
+	cam.add_child(vm_rim)
+	vm_rim.look_at_from_position(Vector3(0.8, 0.2, -1.0), Vector3.ZERO)
+	# un peu de lumière douce autour de soi (les mains et l'arme ne sont jamais tout noirs)
+	torch_fill = OmniLight3D.new()
+	torch_fill.light_color = Color(0.85, 0.9, 1.0)
+	torch_fill.light_energy = 0.08
+	torch_fill.omni_range = 2.4
+	torch_fill.light_volumetric_fog_energy = 0.0
+	torch_fill.light_specular = 0.2
+	torch_fill.position = Vector3(0, 0.1, 0)
+	cam.add_child(torch_fill)
+
+## Tache de lumière de la lampe : centre fort, anneau, bord doux (comme une vraie lampe à réflecteur).
+func _torch_cookie() -> ImageTexture:
+	var n := 256
+	var img := Image.create(n, n, false, Image.FORMAT_RGB8)
+	for j in n:
+		for i in n:
+			var dx := (i - n / 2.0) / (n / 2.0)
+			var dy := (j - n / 2.0) / (n / 2.0)
+			var r := sqrt(dx * dx + dy * dy)
+			var v := 0.55 + 0.45 * exp(-r * r * 9.0)
+			v += 0.12 * exp(-pow((r - 0.62) * 9.0, 2.0))
+			v *= clampf((1.0 - r) * 3.0, 0.0, 1.0)
+			v *= 1.0 + (sin(atan2(dy, dx) * 7.0 + r * 20.0) * 0.03)
+			img.set_pixel(i, j, Color(v, v * 0.98, v * 0.95))
+	return ImageTexture.create_from_image(img)
+
+func reset(diff: String) -> void:
+	var st: Dictionary = G.D.START
+	x = st.x; z = st.z; y = 0.0; vx = 0.0; vy = 0.0; vz = 0.0; yaw = st.yaw; pitch = 0.0; recoil = 0.0
+	hp = 100.0; hp_max = 100.0; hurt_t = -99.0; alive = true
+	points = G.D.TEST_PTS if G.t_on("pts") else G.POINTS.start
+	spd_k = 1.0; rel_k = 1.0; rof_k = 1.0; perks = []
+	var sw: String = G.D.START_WEAPON
+	guns = [{"id": sw, "mag": G.WEAPONS[sw].mag, "res": G.WEAPONS[sw].res}]
+	cur = 0
+	ads = 0.0; sprint = false; sprinting = false; next_shot = 0.0; reload = 0.0; rel_dur = 0.0; swap = 0.0; swap_to = -1
+	knife = 0.0; knife_hit = false; bob = 0.0; shake = 0.0; spread_boost = 0.0; heart_t = 0.0; on_ground = true
+	dead_t = 0.0; hit_dir = 0.0; hit_dir_t = 0.0
+
+func gun() -> Dictionary:
+	return guns[cur]
+
+func zombie_attack(zb) -> void:
+	if not alive or G.mode != "play": return
+	if not G.t_on("god"):
+		hp -= G.md().damage * zb.dmg_k
+	hurt_t = G.time; shake = 0.35
+	hit_dir = atan2(zb.x - x, zb.z - z); hit_dir_t = 1.0
+	Sfx.play("hurt", -2.0)
+	Sfx.play3d("zhit", Vector3(zb.x, 1.4, zb.z), 0.0)
+	rumble(1.0, 0.6, 0.26)
+	var p := cam.global_position
+	G.fx.blood_burst(p + fwd * 0.6 + Vector3(0, -0.2, 0), 10, 1.2)
+	G.player_hurt.emit(zb)
+	if hp <= 0.0:
+		hp = 0.0; alive = false
+		G.player_dead.emit()
+
+func rumble(weak: float, strong: float, dur: float) -> void:
+	if G.inp.dev == "pad":
+		Input.start_joy_vibration(0, weak, strong, dur)
+
+## Cible la plus proche du centre de l'écran (petite aide à la visée à la manette seulement).
+func aim_target(max_ang: float) -> Variant:
+	var o := cam.global_position
+	var best = null
+	var ba := max_ang
+	var cp := cos(pitch)
+	var d0 := Vector3(-sin(yaw) * cp, sin(pitch), -cos(yaw) * cp)
+	for zb in G.zombies:
+		if not zb.active: continue
+		var v := Vector3(zb.x - o.x, 1.15 - o.y, zb.z - o.z)
+		var d := v.length()
+		if d > 35.0: continue
+		var a := acos(clampf(v.dot(d0) / d, -1.0, 1.0))
+		if a < ba and Grid.line_of_sight(o, Vector3(zb.x, 1.15, zb.z)):
+			ba = a
+			best = {"z": zb, "yaw": atan2(-v.x, -v.z), "pitch": asin(v.y / d)}
+	return best
+
+func tick(dt: float, I, interact: Callable) -> Variant:
+	var W: Dictionary = G.WEAPONS[gun().id]
+	var S: Dictionary = G.settings
+	var fov := HIP_FOV - ads * (38.0 if W.get("zoom", 0) else 16.0)
+	var ads_k := tan(deg_to_rad(fov) / 2.0) / tan(deg_to_rad(HIP_FOV) / 2.0)
+	var assist := 0.55 if (I.dev == "pad" and aim_target(0.075) != null) else 1.0
+	var inv := -1.0 if S.invert else 1.0
+	yaw -= I.pad_lx * 3.2 * S.sens_pad * ads_k * assist * dt
+	pitch -= I.pad_ly * 2.4 * S.sens_pad * ads_k * assist * dt * inv
+	yaw -= I.mouse_x * 0.0022 * S.sens_mouse * ads_k
+	pitch -= I.mouse_y * 0.0022 * S.sens_mouse * ads_k * inv
+	pitch = clampf(pitch, -1.5, 1.5)
+	fwd = Vector3(-sin(yaw), 0, -cos(yaw)); right = Vector3(cos(yaw), 0, -sin(yaw))
+	# sprint (clic du stick = bascule, Maj = maintenu)
+	if I.sprint_p and I.mz > 0.3: sprint = not sprint
+	var sprint_on: bool = (sprint or I.sprint_k) and I.mz > 0.3 and ads < 0.2 and not I.fire
+	if I.mz <= 0.3: sprint = false
+	sprinting = sprint_on
+	# déplacement
+	var spd := (6.4 if sprint_on else 4.2 * (1.0 - ads * 0.42)) * spd_k
+	var tx: float = (right.x * I.mx + fwd.x * I.mz) * spd
+	var tz: float = (right.z * I.mx + fwd.z * I.mz) * spd
+	var acc := 14.0 if on_ground else 3.0
+	vx = G.damp(vx, tx, acc, dt); vz = G.damp(vz, tz, acc, dt)
+	x += vx * dt; z += vz * dt
+	for zb in G.zombies:
+		if not zb.active: continue
+		var dx: float = x - zb.x
+		var dz: float = z - zb.z
+		var d := sqrt(dx * dx + dz * dz)
+		if d < 0.62 and d > 1e-4:
+			x = zb.x + dx / d * 0.62; z = zb.z + dz / d * 0.62
+	var c := Grid.collide(Vector2(x, z), 0.36)
+	x = c.x; z = c.y
+	# saut
+	if I.jump_p and on_ground:
+		vy = 5.4; on_ground = false
+		Sfx.play("jump", -14.0)
+	vy -= 17.0 * dt; y += vy * dt
+	if y <= 0.0:
+		if not on_ground:
+			if vy < -4.0: shake = maxf(shake, 0.08)
+			Sfx.play("land", -8.0)
+		y = 0.0; vy = 0.0; on_ground = true
+	var hs := sqrt(vx * vx + vz * vz)
+	var was := bob
+	bob += dt * hs * (1.55 if sprint_on else 1.9)
+	# un pas à chaque demi-balancement
+	if on_ground and hs > 0.8 and floor(was / PI) != floor(bob / PI):
+		Sfx.play("step", -16.0 + (4.0 if sprint_on else 0.0) - ads * 4.0)
+	# santé : remonte après quelques secondes sans coup
+	var m := G.md()
+	if G.time - hurt_t > m.regenDelay:
+		hp = minf(hp_max, hp + m.regen * dt)
+	if hp < 50.0:
+		heart_t -= dt
+		if heart_t <= 0.0:
+			heart_t = 0.9
+			Sfx.play("heart", -6.0)
+	hit_dir_t = maxf(0.0, hit_dir_t - dt)
+	# viser (petit coup de pouce vers la cible à la manette)
+	var can_ads: bool = I.ads and not sprint_on and reload <= 0.0 and swap <= 0.0 and knife <= 0.0
+	ads = G.damp(ads, 1.0 if can_ads else 0.0, 14.0, dt)
+	if I.ads and not ads_was:
+		Sfx.play("ads", -18.0)
+		if I.dev == "pad":
+			var t = aim_target(0.12)
+			if t != null:
+				yaw += G.ang_diff(yaw, t.yaw) * 0.55; pitch += (t.pitch - pitch) * 0.55
+	ads_was = I.ads
+	# interactions, rechargement, armes
+	var it = interact.call()
+	if I.use_p or I.x_p:
+		if it != null: it.use.call()
+		elif I.x_p: G.weapons.start_reload()
+	if I.reload_p: G.weapons.start_reload()
+	if I.swap_p: G.weapons.swap_to_idx(I.swap_to)
+	if I.knife_p: G.weapons.knife_start()
+	G.weapons.tick(dt, I, fwd)
+	# le recul revient tout seul
+	recoil = G.damp(recoil, 0.0, 7.0, dt)
+	spread_boost = maxf(0.0, spread_boost - dt * 0.12)
+	return it
+
+func update_camera(dt: float) -> void:
+	var bob_y := absf(sin(bob)) * 0.045 * (1.0 if on_ground else 0.0)
+	var bob_x := cos(bob) * 0.025
+	shake = maxf(0.0, shake - dt)
+	var sh := shake * 0.12
+	cam.position = Vector3(x + right.x * bob_x * 0.3 + randf_range(-sh, sh), 1.62 + y + bob_y * 0.4 + randf_range(-sh, sh), z + right.z * bob_x * 0.3)
+	var roll := (vx * right.x + vz * right.z) * -0.004
+	if G.mode == "dead":
+		var k := G.smooth(dead_t / 1.5)
+		cam.position.y = lerpf(y + 1.62, y + 0.35, k)
+		cam.rotation = Vector3(pitch + k * 0.6, yaw, k * 0.9)
+	else:
+		cam.rotation = Vector3(pitch + recoil, yaw, roll)
+	var W: Dictionary = G.weapons.update_viewmodel(dt, bob_x, bob_y)
+	var fov := HIP_FOV - ads * (38.0 if W.get("zoom", 0) else 16.0)
+	cam.fov = fov * G.settings.fov / HIP_FOV
+	# alarme : lueur rouge sur l'arme
+	vm_rim.light_energy = 1.1 * minf(1.0, G.director.alarm_t / 2.0)
+	# la lampe suit le regard avec un petit retard (plus vivant)
+	torch.rotation.x = G.damp(torch.rotation.x, 0.02 - recoil * 0.5, 10.0, dt)

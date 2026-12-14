@@ -1,0 +1,518 @@
+class_name Zombie
+extends Node3D
+## Un zombie : un des 5 personnages du propriétaire (images devenues volumes fermés par art/zombies/relief.py, données
+## dans data/game.json ZGEN), déformé par un petit squelette animé ici (marche, course, bras tendus, attaque, chute).
+## Même comportement que src/game/zombies.js + puppet.js du jeu web.
+
+const ATK := 0.95   # durée d'un coup (s) ; le coup porte à 0,42 s
+const PARENT := {"root": "", "pelvis": "root", "chest": "pelvis", "head": "chest", "shL": "chest", "elL": "shL", "shR": "chest",
+	"elR": "shR", "hipL": "pelvis", "knL": "hipL", "hipR": "pelvis", "knR": "hipR"}
+static var SHARED := {}
+
+# ------------------------------------------------------------------ maillage partagé par type
+static func build_shared() -> void:
+	var sh: Shader = load("res://shaders/zombie.gdshader")
+	for id in G.D.ZTYPES:
+		var info := _info(id)
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		m.set_shader_parameter("albedo_tex", load("res://assets/game/zombies/%s.webp" % id))
+		m.set_shader_parameter("normal_tex", load("res://assets/game/zombies/%s-n.webp" % id))
+		var g: Dictionary = G.D.ZGEN[id]
+		var sc: Array = g.scalp
+		m.set_shader_parameter("scalp", Color(sc[0], sc[1], sc[2]))
+		m.set_shader_parameter("neck_v", g.j.head[1] / g.h)
+		m.set_shader_parameter("eye_v", (g.j.head[1] + 0.02 * g.h) / g.h)
+		info.mat = m
+		info.mesh = _geometry(id, float(G.D.ZTYPES[id].h))
+		SHARED[id] = info
+
+static func _info(id: String) -> Dictionary:
+	var g: Dictionary = G.D.ZGEN[id]
+	var H: float = G.D.ZTYPES[id].h
+	var s: float = H / g.h
+	var cx: float = g.j.root[0]
+	var at := func(n: String) -> Vector3: return Vector3((g.j[n][0] - cx) * s, (g.h - g.j[n][1]) * s, 0.0)
+	var rest := {}
+	for n in G.D.ZBONES:
+		var p: Vector3 = at.call(n)
+		if PARENT[n] != "":
+			p -= at.call(PARENT[n])
+		rest[n] = p
+	return {"rest": rest, "head_off": (g.j.head[1] - g.wr.nose[1]) * s * 1.15,
+		"body_r": maxf(0.24, (g.j.shL[0] - g.j.shR[0]) * s * 0.42), "neck_y": (g.h - g.j.head[1]) * s, "H": H}
+
+static func _geometry(id: String, H: float) -> ArrayMesh:
+	var g: Dictionary = G.D.ZGEN[id]
+	var s := H / float(g.h)
+	var cx: float = g.j.root[0]
+	var NX: int = g.nx
+	var NY: int = g.ny
+	var vb := Marshalls.base64_to_raw(g.v)
+	var qb := Marshalls.base64_to_raw(g.q)
+	var n := vb.size() / 11
+	var pos := PackedVector3Array(); pos.resize(n * 2)
+	var uv := PackedVector2Array(); uv.resize(n * 2)
+	var uv2 := PackedVector2Array(); uv2.resize(n * 2)
+	var bones := PackedInt32Array(); bones.resize(n * 8)
+	var wts := PackedFloat32Array(); wts.resize(n * 8)
+	var cols := PackedInt32Array(); cols.resize(n)
+	var rows := PackedInt32Array(); rows.resize(n)
+	for k in n:
+		var o := k * 11
+		var c := vb[o]
+		var r := vb[o + 1]
+		var zf := vb.decode_s16(o + 2) * 1e-4
+		var zb := vb.decode_s16(o + 4) * 1e-4
+		var sd := vb.decode_s16(o + 6) * 1e-4
+		var x = (float(c) / (NX - 1) * g.w - cx) * s
+		var y = (g.h - float(r) / (NY - 1) * g.h) * s
+		var u := float(c) / (NX - 1)
+		var v := float(r) / (NY - 1)
+		cols[k] = c; rows[k] = r
+		var w0 := vb[o + 10] / 255.0
+		for side in 2:
+			var m := k + side * n
+			pos[m] = Vector3(x, y, zf if side == 0 else zb)
+			uv[m] = Vector2(u, v)
+			uv2[m] = Vector2(sd, float(side))
+			bones[m * 4] = vb[o + 8]; bones[m * 4 + 1] = vb[o + 9]; bones[m * 4 + 2] = 0; bones[m * 4 + 3] = 0
+			wts[m * 4] = w0; wts[m * 4 + 1] = 1.0 - w0; wts[m * 4 + 2] = 0.0; wts[m * 4 + 3] = 0.0
+	# carreaux de chaque région : devant (vers +z) et dos
+	var tris := PackedInt32Array()      # dans le sens du jeu web (inverse des aiguilles)
+	var at := PackedInt32Array(); at.resize(NX * NY)
+	var vo := 0
+	var qo := 0
+	for cnt in g.cnt:
+		var nv: int = cnt[0]
+		var nq: int = cnt[1]
+		at.fill(-1)
+		for k in range(vo, vo + nv):
+			at[rows[k] * NX + cols[k]] = k
+		for q in range(qo, qo + nq):
+			var c: int = qb[q * 2]
+			var r: int = qb[q * 2 + 1]
+			var a := at[r * NX + c]
+			var b := at[r * NX + c + 1]
+			var d := at[(r + 1) * NX + c]
+			var e := at[(r + 1) * NX + c + 1]
+			tris.append_array([a, d, b, b, d, e, n + a, n + b, n + d, n + b, n + e, n + d])
+		vo += nv; qo += nq
+	var nrm := PackedVector3Array(); nrm.resize(n * 2)
+	for t in range(0, tris.size(), 3):
+		var p0 := pos[tris[t]]
+		var fn := (pos[tris[t + 1]] - p0).cross(pos[tris[t + 2]] - p0)
+		nrm[tris[t]] += fn; nrm[tris[t + 1]] += fn; nrm[tris[t + 2]] += fn
+	var tan := PackedFloat32Array(); tan.resize(n * 2 * 4)
+	for m in n * 2:
+		var nn := nrm[m].normalized()
+		if nn.length_squared() < 0.5:
+			nn = Vector3(0, 0, 1) if m < n else Vector3(0, 0, -1)
+		nrm[m] = nn
+		var t3 := (Vector3.RIGHT - nn * nn.x).normalized()
+		tan[m * 4] = t3.x; tan[m * 4 + 1] = t3.y; tan[m * 4 + 2] = t3.z
+		tan[m * 4 + 3] = 1.0 if nn.cross(t3).y >= 0.0 else -1.0
+	var idx := PackedInt32Array(); idx.resize(tris.size())
+	for t in range(0, tris.size(), 3):      # Godot : sens des aiguilles d'une montre
+		idx[t] = tris[t]; idx[t + 1] = tris[t + 2]; idx[t + 2] = tris[t + 1]
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = pos
+	arr[Mesh.ARRAY_NORMAL] = nrm
+	arr[Mesh.ARRAY_TANGENT] = tan
+	arr[Mesh.ARRAY_TEX_UV] = uv
+	arr[Mesh.ARRAY_TEX_UV2] = uv2
+	arr[Mesh.ARRAY_BONES] = bones
+	arr[Mesh.ARRAY_WEIGHTS] = wts
+	arr[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return mesh
+
+static func pick_type(level: float, brutes: int) -> String:
+	if level >= 2.0 and brutes < 1 + int(level / 5.0) and randf() < minf(0.14, 0.04 + level * 0.012):
+		return "brute"
+	var tot := 0.0
+	for k in G.D.ZTYPES: tot += G.D.ZTYPES[k].weight
+	var u := randf() * tot
+	for k in G.D.ZTYPES:
+		u -= G.D.ZTYPES[k].weight
+		if u < 0.0: return k
+	return "civil"
+
+# ------------------------------------------------------------------ un zombie
+var type := "civil"
+var kind := "walk"
+var x := 0.0
+var z := 0.0
+var vx := 0.0
+var vz := 0.0
+var yaw := 0.0
+var state := "rise"
+var t := 0.0
+var atk := 0.0
+var atk_hit := false
+var flinch := 0.0
+var hit_cd := 0.0
+var groan_t := 0.0
+var dead := false
+var gone := false
+var hp := 100.0
+var max_hp := 100.0
+var speed := 1.0
+var dmg_k := 1.0
+var stuck_t := 0.0
+var last_d := 1e9
+var sep_x := 0.0
+var sep_z := 0.0
+var fly = null
+var body_r := 0.3
+var body_h := 1.5
+var H := 1.8
+var scale_k := 1.0
+# marionnette
+var skel: Skeleton3D
+var tilt: Node3D
+var mi: MeshInstance3D
+var voice: AudioStreamPlayer3D
+var bi := {}
+var rest := {}
+var head_off := 0.0
+var ph := 0.0
+var arms := 0.0
+var arms_t := 0.0
+var arms_want := 0.0
+var limp := 0.0
+var tilt_head := 0.0
+var lean := 0.0
+var reach := 0.0
+var fall_dir := -1.0
+var fall_k := 1.0
+var dead_t := -1.0
+var atk_t := -1.0
+var atk_dur := ATK
+var p_flinch := 0.0
+var hit_side := 0.0
+var rising := false
+
+func setup(px: float, pz: float, stats: Dictionary) -> void:
+	var brutes := 0
+	for o in G.zombies:
+		if not o.dead and o.type == "brute": brutes += 1
+	type = stats.get("type", "")
+	if type == "":
+		type = pick_type(stats.get("level", 0.0), brutes)
+	var Z: Dictionary = G.D.ZTYPES[type]
+	kind = "jog" if (Z.get("brute", false) and stats.kind == "run") else stats.kind
+	x = px; z = pz
+	yaw = atan2(G.player.x - x, G.player.z - z)
+	dmg_k = Z.dmg
+	hp = round(stats.hp * Z.hp); max_hp = hp
+	speed = stats.speed * Z.speed
+	groan_t = randf_range(0.5, 4.0)
+	var info: Dictionary = SHARED[type]
+	scale_k = randf_range(0.95, 1.05)
+	H = info.H * scale_k
+	body_r = info.body_r * scale_k
+	body_h = info.neck_y * scale_k
+	head_off = info.head_off
+	rest = info.rest
+	# root (tourné vers où il va) → tilt (chute) → squelette + maillage
+	tilt = Node3D.new(); add_child(tilt)
+	skel = Skeleton3D.new(); tilt.add_child(skel)
+	for n in G.D.ZBONES:
+		var b := skel.add_bone(n)
+		bi[n] = b
+		if PARENT[n] != "":
+			skel.set_bone_parent(b, bi[PARENT[n]])
+		skel.set_bone_rest(b, Transform3D(Basis(), rest[n]))
+	skel.reset_bone_poses()
+	mi = MeshInstance3D.new()
+	mi.mesh = info.mesh
+	mi.material_override = info.mat
+	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	skel.add_child(mi)
+	mi.skeleton = NodePath("..")
+	mi.custom_aabb = AABB(Vector3(-1.2, -0.2, -1.2), Vector3(2.4, H + 0.6, 2.4))
+	scale = Vector3.ONE * scale_k
+	voice = AudioStreamPlayer3D.new()
+	voice.position.y = 1.5
+	voice.bus = "SFX"
+	voice.unit_size = 4.0
+	voice.max_distance = 40.0
+	voice.attenuation_filter_cutoff_hz = 6000.0
+	add_child(voice)
+	# allure propre à chacun
+	ph = randf_range(0, 6.28); arms_t = randf_range(1, 5); arms_want = 1.0 if randf() < 0.35 else 0.0
+	limp = randf_range(-0.25, 0.25); tilt_head = randf_range(-0.25, 0.25); lean = randf_range(0.05, 0.22)
+	reach = randf_range(0.4, 1.0) if randf() < 0.5 else 0.0
+	fall_dir = -1.0 if randf() < 0.6 else 1.0
+	position = Vector3(x, -H, z)
+	G.fx.rise_dust(Vector3(x, 0, z))
+	Sfx.play3d("vent", Vector3(x, 0.3, z), -2.0)
+
+var active: bool:
+	get: return not dead and state != "rise"
+
+func face() -> float:
+	return atan2(G.camera.global_position.x - x, G.camera.global_position.z - z)
+
+func head_pos() -> Vector3:
+	var gp := skel.get_bone_global_pose(bi.head)
+	return skel.global_transform * (gp * Vector3(0, head_off, 0.05))
+
+func tick(dt: float, playing: bool) -> void:
+	t += dt; hit_cd -= dt
+	var P = G.player
+	if state == "dead":
+		if fly != null: flying(dt)
+		animate(dt, 0.0, false)
+		if t > 4.0 and fly == null: position.y -= dt * 0.4
+		if t > 5.5: remove()
+		return
+	var dx: float = P.x - x
+	var dz: float = P.z - z
+	var d := maxf(sqrt(dx * dx + dz * dz), 1e-4)
+	if state == "rise":
+		# il sort de la grille en grimpant, bras levés
+		position = Vector3(x, -H * (1.0 - G.smooth(t / 1.2)), z)
+		yaw = face(); arms = 1.0; rising = true
+		animate(dt, 0.6, false)
+		if randf() < 0.25: G.fx.dirt(Vector3(x + randf_range(-0.4, 0.4), 0.1, z + randf_range(-0.4, 0.4)))
+		if t >= 1.35:
+			state = "chase"; position.y = 0.0; rising = false; arms = 0.0
+		return
+	# où aller : tout droit si le joueur est proche et visible, sinon la case voisine la plus proche de lui
+	var tx: float = P.x
+	var tz: float = P.z
+	var direct := d < 3.5 or (d < 9.0 and Grid.line_of_sight(Vector3(x, 1.2, z), Vector3(P.x, 1.2, P.z)))
+	if not direct:
+		var n = Grid.next_step(x, z)
+		if n != null: tx = n.x; tz = n.y
+	var ux := tx - x
+	var uz := tz - z
+	var ul := maxf(sqrt(ux * ux + uz * uz), 1e-6)
+	ux /= ul; uz /= ul
+	ux += sep_x * 1.4; uz += sep_z * 1.4
+	var ul2 := maxf(sqrt(ux * ux + uz * uz), 1e-6)
+	ux /= ul2; uz /= ul2
+	var sp := speed * (0.35 if flinch > 0.0 else 1.0)
+	if state == "attack": sp *= 0.2
+	if not playing and d < 2.5: sp = 0.0
+	vx = G.damp(vx, ux * sp, 6.0, dt); vz = G.damp(vz, uz * sp, 6.0, dt)
+	x += vx * dt; z += vz * dt
+	var c := Grid.collide(Vector2(x, z), 0.3)
+	x = c.x; z = c.y
+	var rch := 0.85 if type == "brute" else 0.72
+	if playing and d < rch:
+		x = P.x - dx / d * rch; z = P.z - dz / d * rch
+	# bloqué ? (progrès < 0,5 m en 2,5 s) → petit pas de côté
+	stuck_t += dt
+	if stuck_t > 2.5:
+		if last_d - d < 0.5 and d > 2.0:
+			x += randf_range(-0.4, 0.4); z += randf_range(-0.4, 0.4)
+			c = Grid.collide(Vector2(x, z), 0.3); x = c.x; z = c.y
+		stuck_t = 0.0; last_d = d
+	flinch -= dt
+	# attaque : bras levés puis abattus, coup donné au milieu du geste
+	if playing:
+		var extra := 0.15 if type == "brute" else 0.0
+		if state == "chase" and d < 1.25 + extra:
+			state = "attack"; atk = 0.0; atk_hit = false; atk_t = 0.0; atk_dur = ATK
+			Sfx.play3d_on(voice, "zatk")
+		if state == "attack":
+			atk += dt
+			if not atk_hit and atk > 0.42:
+				atk_hit = true
+				if d < 1.55 + extra * 1.3: P.zombie_attack(self)
+			if atk > ATK: state = "chase"
+	elif state == "attack":
+		state = "chase"
+	if atk_t >= 0.0:
+		atk_t += dt
+		if atk_t >= atk_dur: atk_t = -1.0
+	# grognements
+	groan_t -= dt
+	if groan_t <= 0.0:
+		groan_t = randf_range(2.5, 6.5)
+		if state != "attack": Sfx.play3d_on(voice, "zrun" if kind == "run" else "groan")
+	position = Vector3(x, 0, z)
+	# il se tourne vers là où il marche ; de près (ou en frappant), vers le joueur
+	var spd := sqrt(vx * vx + vz * vz)
+	var want := atan2(dx, dz) if (state == "attack" or d < 2.2 or spd < 0.15) else atan2(vx, vz)
+	yaw += wrapf(want - yaw, -PI, PI) * minf(1.0, dt * (9.0 if kind == "run" else 6.0))
+	animate(dt, spd, kind == "run")
+
+func hit(pt: Vector3) -> void:
+	flinch = 0.16
+	if hit_cd > 0.0 or state != "chase": return
+	hit_cd = 0.5
+	hit_side = clampf(((pt.x - x) * cos(yaw) - (pt.z - z) * sin(yaw)) * 3.0, -1.0, 1.0)
+	p_flinch = 1.0
+
+func die(head: bool) -> void:
+	state = "dead"; dead = true; t = 0.0
+	dead_t = 0.0; atk_t = -1.0
+	Sfx.play3d("zdie", Vector3(x, 1.2, z), -3.0)
+	if head:
+		var p := head_pos()
+		skel.set_bone_pose_scale(bi.head, Vector3.ONE * 0.001)
+		G.fx.blood_burst(p, 40, 1.6)
+	G.fx.blood_pool(Vector3(x + randf_range(-0.4, 0.4), 0, z + randf_range(-0.4, 0.4)), randf_range(1.2, 2.2))
+
+var headless: bool:
+	get: return skel.get_bone_pose_scale(bi.head).x < 0.5
+
+## Projeté par Le Souffleur (déjà mort) : il vole en arrière, tape les murs, retombe et glisse.
+func fling(fvx: float, fvy: float, fvz: float) -> void:
+	fly = {"vx": fvx, "vy": fvy, "vz": fvz, "y": 0.0, "wall": false}
+	fall_dir = -1.0; fall_k = 2.0
+
+func flying(dt: float) -> void:
+	var f: Dictionary = fly
+	var tx: float = x + f.vx * dt
+	var tz: float = z + f.vz * dt
+	var c := Grid.collide(Vector2(tx, tz), 0.3)
+	x = c.x; z = c.y
+	if absf(x - tx) + absf(z - tz) > 1e-4:
+		var sp := sqrt(f.vx * f.vx + f.vz * f.vz)
+		if not f.wall and sp > 4.0:
+			f.wall = true
+			G.fx.blood_burst(Vector3(x, f.y + 1.0, z), 24, 1.4)
+			Sfx.play3d("thud", Vector3(x, 1.0, z), 0.0)
+		f.vx *= -0.2; f.vz *= -0.2
+	f.y += f.vy * dt; f.vy -= 22.0 * dt
+	if f.y <= 0.0:
+		f.y = 0.0
+		if f.vy < -4.0:
+			f.vy *= -0.25; f.vx *= 0.6; f.vz *= 0.6
+			G.fx.dust(Vector3(x, 0.15, z), 6)
+		else:
+			f.vy = 0.0; f.vx *= exp(-6.0 * dt); f.vz *= exp(-6.0 * dt)
+			if sqrt(f.vx * f.vx + f.vz * f.vz) < 0.2:
+				fly = null
+				G.fx.blood_pool(Vector3(x, 0, z), randf_range(1.2, 2.0))
+	else:
+		f.vx *= exp(-0.4 * dt); f.vz *= exp(-0.4 * dt)
+	position = Vector3(x, f.y, z)
+
+func remove() -> void:
+	gone = true
+	queue_free()
+
+# ------------------------------------------------------------------ animation (port de Puppet.update)
+func _q(rx: float, ry: float, rz: float) -> Quaternion:
+	return Quaternion(Vector3.RIGHT, rx) * Quaternion(Vector3.UP, ry) * Quaternion(Vector3.BACK, rz)
+
+func animate(dt: float, v: float, run: bool) -> void:
+	if dead_t < 0.0:
+		rotation.y = yaw
+	var stride := 1.25 if run else 0.62
+	ph += dt * (v / stride) * PI * 0.95 + dt * 0.4
+	var sn := sin(ph)
+	var amp := clampf(v / (3.2 if run else 1.1), 0.0, 1.5 if run else 1.15)
+	arms_t -= dt
+	if arms_t <= 0.0:
+		arms_want = 0.0 if arms_want > 0.0 else (1.0 if randf() < 0.55 else 0.0)
+		arms_t = randf_range(1.2, 3.0) if arms_want > 0.0 else randf_range(2.0, 6.0)
+	arms += ((0.0 if run else arms_want) - arms) * minf(1.0, dt * 3.5)
+	p_flinch = maxf(0.0, p_flinch - dt * 5.0)
+	var R := {}       # [position, rx, ry, rz] par os
+	for n in G.D.ZBONES:
+		R[n] = [rest[n], 0.0, 0.0, 0.0]
+	var pel: Vector3 = rest.pelvis
+	pel.y += absf(sn) * 0.035 * amp - 0.02 * amp
+	R.pelvis = [pel, 0.0, 0.0, sn * 0.06 * amp + limp * 0.12]
+	var ch := [lean + (0.18 if run else 0.0), sn * 0.12 * amp, -sn * 0.07 * amp - limp * 0.1]
+	var hd := [0.1 + sin(ph * 0.7) * 0.06, 0.0, tilt_head + sin(ph * 0.5 + 1.0) * 0.1]
+	var hs := 0.42 * amp
+	R.hipL = [rest.hipL, -sn * hs, 0.0, 0.03 + sn * 0.04 * amp]
+	R.hipR = [rest.hipR, sn * hs, 0.0, -0.03 + sn * 0.04 * amp]
+	R.knL = [rest.knL, maxf(0.0, sin(ph + 0.7)) * 0.85 * amp, 0.0, 0.0]
+	R.knR = [rest.knR, maxf(0.0, -sin(ph + 0.7)) * 0.85 * amp, 0.0, 0.0]
+	var up := arms
+	var hi := up if rising else 0.0
+	var fw := 0.0 if rising else maxf(reach * 0.8, up)
+	var shL: Array; var shR: Array; var elL: Array; var elR: Array
+	if run:
+		shL = [sn * 0.9 - 0.25, 0.0, 0.32]; shR = [-sn * 0.9 - 0.25, 0.0, -0.32]
+		elL = [-1.1, 0.0, 0.2]; elR = [-1.1, 0.0, -0.2]
+	else:
+		var sw := 0.12 * amp * (1.0 - fw * 0.7)
+		var wob := sin(ph * 0.5) * 0.06
+		shL = [sn * sw - fw * (1.32 + sin(ph * 0.9) * 0.1), 0.0, lerpf(0.07 + fw * 0.06, 2.15, hi) + wob]
+		shR = [-sn * sw - fw * (1.26 + sin(ph * 0.9 + 1.3) * 0.1), 0.0, -lerpf(0.07 + fw * 0.06, 2.05, hi) - wob]
+		elL = [-0.18 - fw * (0.22 + sin(ph * 1.3) * 0.12), 0.0, lerpf(0.05, 0.75 + sin(ph * 1.3) * 0.2, hi)]
+		elR = [-0.18 - fw * (0.22 + sin(ph * 1.3 + 1.0) * 0.12), 0.0, -lerpf(0.05, 0.7 + sin(ph * 1.3 + 1.0) * 0.2, hi)]
+	# respiration et balancement, même à l'arrêt
+	ch[0] += sin(ph * 0.35 + 1.0) * 0.025; ch[2] += sin(ph * 0.23) * 0.03
+	# attaque : les bras montent devant lui, puis s'abattent (coup au milieu du geste)
+	if atk_t >= 0.0:
+		var tt := atk_t / atk_dur
+		var raise := G.smooth(tt / 0.42) if tt < 0.42 else 1.0 - G.smooth(clampf((tt - 0.42) / 0.2, 0.0, 1.0)) * 1.12
+		var k := minf(1.0, minf(tt, 1.0 - tt) * 8.0)
+		shL[0] = lerpf(shL[0], -0.75 - raise * 1.85, k); shR[0] = lerpf(shR[0], -0.7 - raise * 1.85, k)
+		shL[2] = lerpf(shL[2], 0.25 + raise * 0.3, k); shR[2] = lerpf(shR[2], -0.25 - raise * 0.3, k)
+		elL[0] = lerpf(elL[0], -0.55 + raise * 0.3, k); elR[0] = lerpf(elR[0], -0.55 + raise * 0.3, k)
+		ch[0] += (0.4 if tt > 0.42 else -0.15) * k; hd[0] += (0.3 if tt > 0.42 else -0.25) * k
+		pel.z += (0.08 if tt > 0.42 else -0.03) * k
+		R.pelvis[0] = pel
+	# touché : le buste et la tête partent en arrière
+	if p_flinch > 0.0:
+		ch[0] -= p_flinch * 0.5; hd[0] -= p_flinch * 0.6; ch[2] += hit_side * p_flinch * 0.35
+	# mort : il tombe (en arrière le plus souvent), les membres lâchent
+	if dead_t >= 0.0:
+		dead_t += dt
+		var f := clampf(dead_t * fall_k / 0.75, 0.0, 1.0)
+		var fall := f * f
+		tilt.rotation.x = fall_dir * fall * 1.52
+		tilt.position.y = sin(fall * PI) * 0.05
+		R.knL[1] = 0.9 * f; R.knR[1] = 0.6 * f; R.hipL[1] = -0.5 * f
+		shL = [0.0, 0.0, lerpf(shL[2], 1.9, f)]; shR = [0.0, 0.0, lerpf(shR[2], -1.5, f)]
+		ch = [0.0, 0.0, limp * f]; hd = [-0.3 * f, 0.0, tilt_head + 0.4 * f]
+		if dead_t > 0.75 and dead_t < 0.95:
+			tilt.position.y = sin((dead_t - 0.75) / 0.2 * PI) * 0.04
+	R.chest = [rest.chest, ch[0], ch[1], ch[2]]
+	R.head = [rest.head, hd[0], hd[1], hd[2]]
+	R.shL = [rest.shL, shL[0], shL[1], shL[2]]; R.shR = [rest.shR, shR[0], shR[1], shR[2]]
+	R.elL = [rest.elL, elL[0], elL[1], elL[2]]; R.elR = [rest.elR, elR[0], elR[1], elR[2]]
+	for n in R:
+		var e: Array = R[n]
+		var b: int = bi[n]
+		skel.set_bone_pose_position(b, e[0])
+		skel.set_bone_pose_rotation(b, _q(e[1], e[2], e[3]))
+
+# ------------------------------------------------------------------ le rayon (o, d) touche-t-il ce zombie ?
+## Tête = sphère sur l'os de la tête, corps = cylindre. Renvoie {t, head} ou null.
+func ray_hit(o: Vector3, d: Vector3) -> Variant:
+	var tb := INF
+	var px := o.x - x
+	var pz := o.z - z
+	var a := d.x * d.x + d.z * d.z
+	var r := body_r
+	if a > 1e-9:
+		var b := 2.0 * (px * d.x + pz * d.z)
+		var c := px * px + pz * pz - r * r
+		var disc := b * b - 4.0 * a * c
+		if disc >= 0.0:
+			var s := sqrt(disc)
+			for tt in [(-b - s) / (2.0 * a), (-b + s) / (2.0 * a)]:
+				if tt > 0.0:
+					var y: float = o.y + d.y * tt - position.y
+					if y > 0.0 and y < body_h:
+						tb = tt
+						break
+	var th := INF
+	if not headless:
+		var h := head_pos()
+		var hv := o - h
+		var rr := 0.24 if type == "brute" else 0.19
+		var b2 := hv.dot(d)
+		var c2 := hv.dot(hv) - rr * rr
+		var disc2 := b2 * b2 - c2
+		if disc2 >= 0.0:
+			var tt2 := -b2 - sqrt(disc2)
+			if tt2 > 0.0: th = tt2
+	if th == INF and tb == INF:
+		return null
+	return {"t": th, "head": true} if th <= tb else {"t": tb, "head": false}

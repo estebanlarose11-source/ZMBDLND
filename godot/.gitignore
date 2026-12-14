@@ -1,0 +1,7 @@
+.godot/
+assets/ph/
+assets/game/
+build/
+*.tmp
+shot*.png
+assets/sfx/

@@ -1,0 +1,474 @@
+extends Node3D
+## ZMBLAND · LA BRÈCHE — version PC (Godot). Relie les modules : construction, écran titre, boucle de jeu, pause,
+## fin de partie, réglages (qualité graphique), mode démo. Même déroulé que src/main.js.
+##
+## Captures d'essai : godot --path . -- --tour=chemin/prefixe [--only=titre,sas,...]   (images, puis quitte)
+
+const BASE_EXPOSURE := 0.95
+const GOTO := {"labo": [47.5, -30.0, 0.0], "plan": [54.0, -59.0, 0.0], "forte": [39.5, -61.0, 0.0]}
+const CELL := 1.5
+const SEP_R := 0.95
+const GREEN := Color("#8cff5c")
+
+var env: Environment
+var cam: Camera3D
+var zroot: Node3D
+var hud
+var interact_cb: Callable
+var attract_a := 0.0
+var tour := ""
+var fixed_dt := 0.0
+var ready_done := false
+var force_fire := false
+var _f3 := false
+
+
+func _ready() -> void:
+	G.main = self
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--tour="):
+			tour = a.substr(7)
+			fixed_dt = 1.0 / 30.0
+		if a.begins_with("--quality="):      # raccourci « PC léger » : qualité imposée au lancement
+			G.settings.quality = clampi(int(a.substr(10)), 0, 3)
+	hud = preload("res://scripts/hud.gd").new()
+	G.hud = hud
+	add_child(hud)
+	hud.show_screen("load")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_build()
+	ready_done = true
+	to_title()
+	if tour != "":
+		_tour()
+
+
+func _build() -> void:
+	Grid.build()
+	var we := WorldEnvironment.new()
+	env = make_env()
+	we.environment = env
+	add_child(we)
+	G.world_env = we
+	cam = Camera3D.new()
+	cam.fov = 75
+	cam.near = 0.03
+	cam.far = 200
+	add_child(cam)
+	cam.current = true
+	G.camera = cam
+	G.level = preload("res://scripts/level.gd").new()
+	add_child(G.level)
+	G.level.build()
+	zroot = Node3D.new()
+	zroot.name = "Zombies"
+	add_child(zroot)
+	G.inp = preload("res://scripts/inp.gd").new()
+	add_child(G.inp)
+	G.fx = preload("res://scripts/fx.gd").new()
+	add_child(G.fx)
+	G.player = preload("res://scripts/player.gd").new()
+	add_child(G.player)
+	G.director = preload("res://scripts/director.gd").new()
+	add_child(G.director)
+	G.shop = preload("res://scripts/shop.gd").new()
+	add_child(G.shop)
+	G.quest = preload("res://scripts/quest.gd").new()
+	add_child(G.quest)
+	G.box = preload("res://scripts/mystery.gd").new()
+	add_child(G.box)
+	G.weapons = preload("res://scripts/weapons.gd").new()
+	add_child(G.weapons)
+	Zombie.build_shared()
+	G.shop.build_stations()
+	G.quest.build()
+	G.box.build()
+	G.weapons.warm()
+	hud.make_icons()
+	G.player.reset(G.settings.mode if G.MODES.has(G.settings.mode) else "normal")
+	G.shop.reset()
+	G.quest.reset()
+	G.box.reset()
+	G.director.reset()
+	interact_cb = _interact
+	apply_settings()
+
+
+# ------------------------------------------------------------------ rendu : ambiance et qualité
+func make_env() -> Environment:
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.01, 0.012, 0.015)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.35, 0.4, 0.48)
+	e.ambient_light_energy = 0.025
+	e.tonemap_mode = Environment.TONE_MAPPER_AGX
+	e.tonemap_exposure = BASE_EXPOSURE
+	e.tonemap_white = 6.0
+	e.ssao_enabled = true
+	e.ssao_radius = 1.1
+	e.ssao_intensity = 2.2
+	e.ssil_enabled = true
+	e.sdfgi_enabled = true
+	e.sdfgi_use_occlusion = true
+	e.sdfgi_min_cell_size = 0.15
+	e.sdfgi_bounce_feedback = 0.4
+	e.sdfgi_energy = 0.7
+	e.glow_enabled = true
+	e.glow_intensity = 0.7
+	e.glow_bloom = 0.06
+	e.glow_hdr_threshold = 1.2
+	e.volumetric_fog_enabled = true
+	e.volumetric_fog_density = 0.014
+	e.volumetric_fog_albedo = Color(0.8, 0.82, 0.86)
+	e.volumetric_fog_anisotropy = 0.45
+	e.volumetric_fog_length = 40.0
+	e.volumetric_fog_gi_inject = 0.12
+	e.adjustment_enabled = true
+	e.adjustment_contrast = 1.12
+	e.adjustment_saturation = 0.9
+	return e
+
+
+## BASSE (PC portable sans carte graphique) · MOYENNE · HAUTE · ULTRA (grosse carte graphique)
+func apply_settings() -> void:
+	var q: int = clampi(int(G.settings.quality), 0, 3)
+	var vp := get_viewport()
+	env.sdfgi_enabled = q >= 2
+	env.ssil_enabled = q >= 3
+	env.ssao_enabled = q >= 1
+	env.ssr_enabled = q >= 3
+	env.ssr_max_steps = 48
+	env.ssr_fade_in = 0.15
+	env.ssr_depth_tolerance = 0.3
+	env.volumetric_fog_enabled = q >= 1
+	env.ambient_light_energy = 0.025 if q >= 2 else 0.06
+	env.tonemap_exposure = BASE_EXPOSURE * float(G.settings.bright)
+	G.level.shadow_lights = [0, 3, 7, 12][q]
+	G.level._pool_t = 0.0
+	G.player.torch.light_volumetric_fog_energy = 0.55 if q >= 1 else 0.0
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if q >= 2 else Viewport.SCALING_3D_MODE_FSR
+	vp.scaling_3d_scale = [0.6, 0.77, 0.87, 1.0][q]
+	vp.use_taa = q == 1
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q <= 1 else Viewport.SCREEN_SPACE_AA_DISABLED
+	RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q])
+	var fv: int = [64, 64, 96, 128][q]
+	RenderingServer.environment_set_volumetric_fog_volume_size(fv, fv)
+	RenderingServer.environment_set_ssao_quality([RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, RenderingServer.ENV_SSAO_QUALITY_LOW, RenderingServer.ENV_SSAO_QUALITY_MEDIUM, RenderingServer.ENV_SSAO_QUALITY_HIGH][q], true, 0.5, 2, 50, 300)
+	var fs: bool = G.settings.fullscreen
+	if tour == "" and DisplayServer.get_name() != "headless":
+		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if fs else DisplayServer.WINDOW_MODE_WINDOWED
+		if DisplayServer.window_get_mode() != want:
+			DisplayServer.window_set_mode(want)
+	Sfx.apply_volumes()
+
+
+# ------------------------------------------------------------------ états de la partie
+## demo = mode Démo : 80 000 points illimités, invincible, sans zombies, pièces repérées.
+func start_game(diff: String, demo: bool) -> void:
+	if not demo:
+		G.settings.mode = diff
+		G.save_settings()
+	G.cheat = {"pts": demo, "god": demo, "noz": demo, "see": demo}
+	clear_zombies()
+	G.fx.clear()
+	G.shop.reset()
+	G.diff = diff
+	G.demo = demo
+	G.time = 0.0
+	G.kills = 0
+	G.heads = 0
+	G.win = false
+	G.zone = ""
+	G.guns_got = [G.D.START_WEAPON]
+	G.player.reset(diff)
+	G.director.reset()
+	G.quest.reset()
+	G.box.reset()
+	G.weapons.vm_model(G.D.START_WEAPON)
+	G.mode = "play"
+	hud.show_screen("")
+	Sfx.music("")
+	Sfx.stop_all()
+	Sfx.play("sting", -6.0)
+	_capture(true)
+	G.say("MODE DÉMO" if demo else G.MODES[diff].name, GREEN if demo else (Color("#ff5a40") if diff == "hard" else Color("#e8e0c0")))
+
+func pause() -> void:
+	if G.mode != "play":
+		return
+	G.mode = "pause"
+	hud.show_screen("pause")
+	_capture(false)
+
+func resume() -> void:
+	if G.mode != "pause":
+		return
+	G.mode = "play"
+	hud.show_screen("")
+	_capture(true)
+
+func to_title() -> void:
+	G.mode = "title"
+	clear_zombies()
+	G.fx.clear()
+	hud.show_screen("title")
+	Sfx.music("title")
+	_capture(false)
+
+func _capture(on: bool) -> void:
+	if tour != "":
+		return
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if on else Input.MOUSE_MODE_VISIBLE
+
+func _on_dead() -> void:
+	G.mode = "dead"
+	G.player.dead_t = 0.0
+	G.win = false
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and ready_done and tour == "":
+		pause()
+
+func set_cheat(k: String, on: bool) -> void:
+	G.cheat[k] = on
+	if k == "pts" and on and G.mode != "title":
+		G.player.points = maxi(G.player.points, G.D.TEST_PTS)
+	if k == "noz" and on:
+		clear_zombies()
+
+func demo_do(id: String) -> void:
+	match id:
+		"doors":
+			_open_doors()
+		"items":
+			G.quest.give_items()
+		"power":
+			G.quest.power_now()
+		"wind":
+			G.weapons.take_gun("souffleur")
+		"zed":
+			spawn_front(5.0, 0.0)
+		"labo", "plan":
+			_open_doors()
+			_goto(id)
+		"forte":
+			_open_doors()
+			G.quest.open_secret_now()
+			_goto(id)
+	if G.mode == "pause":
+		resume()
+
+func _open_doors() -> void:
+	for d in G.D.DOORS:
+		if not d.get("locked", false) and not d.open and (not d.get("secret", false) or d.get("shown", false)):
+			G.shop.open_door(d)
+
+func _goto(k: String) -> void:
+	var g: Array = GOTO[k]
+	var P = G.player
+	P.x = g[0]; P.z = g[1]; P.yaw = g[2]; P.pitch = 0.0; P.vx = 0.0; P.vz = 0.0
+
+func spawn_front(d: float, side: float, kind := "walk", speed := 0.9) -> Zombie:
+	var P = G.player
+	var x: float = P.x - sin(P.yaw) * d + cos(P.yaw) * side
+	var z: float = P.z - cos(P.yaw) * d - sin(P.yaw) * side
+	var zb: Zombie = G.director.spawn(x, z, {"kind": kind, "speed": speed, "hp": 400, "level": G.director.level})
+	zb.t = 2.0
+	zb.state = "chase"
+	return zb
+
+func clear_zombies() -> void:
+	for zb in G.zombies:
+		zb.remove()
+		zb.queue_free()
+	G.zombies.clear()
+
+func _interact() -> Variant:
+	var it = G.shop.near_interact()
+	if it == null:
+		it = G.quest.interact()
+	if it == null:
+		it = G.box.interact()
+	return it
+
+
+# ------------------------------------------------------------------ zombies : ils s'écartent les uns des autres
+func separate() -> void:
+	var cells := {}
+	for zb in G.zombies:
+		zb.sep_x = 0.0; zb.sep_z = 0.0
+		if not zb.active:
+			continue
+		var k := Vector2i(floori(zb.x / CELL), floori(zb.z / CELL))
+		if not cells.has(k):
+			cells[k] = []
+		cells[k].append(zb)
+	for a in G.zombies:
+		if not a.active:
+			continue
+		var ci := floori(a.x / CELL)
+		var cj := floori(a.z / CELL)
+		for di in [-1, 0, 1]:
+			for dj in [-1, 0, 1]:
+				var l = cells.get(Vector2i(ci + di, cj + dj))
+				if l == null:
+					continue
+				for b in l:
+					if b == a:
+						continue
+					var dx: float = a.x - b.x
+					var dz: float = a.z - b.z
+					var d2 := dx * dx + dz * dz
+					if d2 >= SEP_R * SEP_R or d2 < 1e-8:
+						continue
+					var d := sqrt(d2)
+					var k2 := (SEP_R - d) / SEP_R
+					a.sep_x += dx / d * k2; a.sep_z += dz / d * k2
+					if d < 0.55:
+						var push := (0.55 - d) * 0.25
+						a.x += dx / d * push; a.z += dz / d * push
+
+
+# ------------------------------------------------------------------ écran titre : la caméra flotte dans le sas
+func attract(dt: float) -> void:
+	attract_a += dt * 0.08
+	cam.position = Vector3(9.0 + sin(attract_a) * 4.0, 2.1 + sin(attract_a * 1.3) * 0.2, 12.5)
+	cam.rotation = Vector3(-0.08, sin(attract_a * 0.7) * 0.5, 0)
+	cam.fov = 70.0
+
+
+# ------------------------------------------------------------------ boucle
+func _process(delta: float) -> void:
+	if not ready_done:
+		return
+	var raw := fixed_dt if fixed_dt > 0.0 else minf(0.05, delta)
+	var now := Time.get_ticks_msec() / 1000.0
+	var I = G.inp
+	I.poll()
+	if force_fire:
+		I.fire = true
+		I.fire_p = true
+	var f3 := Input.is_physical_key_pressed(KEY_F3)
+	if f3 and not _f3:
+		hud.show_fps = not hud.show_fps
+	_f3 = f3
+	match G.mode:
+		"title":
+			if I.one:
+				start_game("normal", false)
+			elif I.two:
+				start_game("hard", false)
+			elif I.three:
+				start_game("normal", true)
+		"over":
+			if I.b_p:
+				to_title()
+		"pause":
+			if I.pause_p or I.b_p:
+				resume()
+		"play":
+			if I.pause_p:
+				pause()
+	var dt := raw * 0.4 if G.mode == "dead" else raw
+	var prompt = null
+	if G.mode == "play" or G.mode == "dead":
+		var P = G.player
+		if G.mode == "play":
+			G.time += dt
+			prompt = P.tick(dt, I, interact_cb)
+			var z := Grid.zone_at(P.x, P.z)
+			if z != "" and z != G.zone:
+				G.zone = z
+				G.zone_enter.emit(z)
+			Grid.update_flow(P.x, P.z)
+			G.director.tick(dt, P.x, P.z)
+			if not P.alive:
+				_on_dead()
+		else:
+			P.dead_t += minf(delta, 0.25) if fixed_dt == 0.0 else raw
+			if P.dead_t > 2.6:
+				G.mode = "over"
+				hud.show_over()
+				_capture(false)
+		separate()
+		var playing: bool = G.mode == "play"
+		for zb in G.zombies:
+			zb.tick(dt, playing)
+		for i in range(G.zombies.size() - 1, -1, -1):
+			if G.zombies[i].gone:
+				G.zombies[i].queue_free()
+				G.zombies.remove_at(i)
+		G.level.update_doors(dt)
+		G.shop.update_stations()
+		G.quest.tick(dt, now)
+		G.box.tick(dt, now)
+		G.fx.tick(dt)
+		P.update_camera(dt)
+		hud.tick(raw, prompt)
+	elif G.mode == "title":
+		attract(raw)
+	elif G.mode == "pause" or G.mode == "over":
+		hud.tick(0.0, null)
+	G.level.update_lights(raw, cam.global_position, now)
+
+
+# ------------------------------------------------------------------ captures d'essai (--tour=prefixe)
+func _snap(nm: String, frames: int) -> void:
+	for i in frames:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var img := get_viewport().get_texture().get_image()
+	img.save_png(tour + "_" + nm + ".png")
+	print("capture ", nm, " ", Engine.get_frames_per_second(), " i/s")
+
+func _want(only: String, k: String) -> bool:
+	return only == "" or k in only.split(",")
+
+func _tour() -> void:
+	var only := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--only="):
+			only = a.substr(7)
+	var P = G.player
+	if _want(only, "titre"):
+		await _snap("titre", 40)
+	start_game("normal", true)
+	if _want(only, "sas"):
+		await _snap("sas", 40)
+	if _want(only, "zombies"):
+		G.cheat.noz = true
+		P.yaw = 0.0
+		P.x = 9.5; P.z = 12.0
+		_open_doors()
+		G.weapons.take_gun("thompson")
+		for s in [[4.5, -0.8], [6.5, 1.2], [8.5, -1.5]]:
+			spawn_front(s[0], s[1], "walk", 0.35)
+		await _snap("zombies", 50)
+		force_fire = true
+		for i in 3:
+			await get_tree().process_frame
+		await _snap("tir", 1)
+		force_fire = false
+		clear_zombies()
+	if _want(only, "labo"):
+		_open_doors()
+		_goto("labo")
+		await _snap("labo", 40)
+	if _want(only, "plan"):
+		_open_doors()
+		G.quest.give_items()
+		_goto("plan")
+		await _snap("plan", 40)
+		G.quest.power_now()
+		await _snap("plan_courant", 50)
+	if _want(only, "forte"):
+		_open_doors()
+		G.quest.open_secret_now()
+		_goto("forte")
+		await _snap("forte", 40)
+	if _want(only, "pause"):
+		pause()
+		await _snap("pause", 10)
+	get_tree().quit()

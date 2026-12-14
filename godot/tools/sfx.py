@@ -1,0 +1,920 @@
+#!/usr/bin/env python3
+"""Fabrique tous les sons du jeu (aucun enregistrement d'un autre jeu : tout est synthétisé ici, numpy + scipy).
+
+Armes : chaque tir est fait de couches, comme un vrai bruitage de film :
+  - le claquement supersonique de la balle (onde en N) pour les fusils et pistolets-mitrailleurs rapides,
+  - le souffle de la bouche du canon (bruit très court, très fort, saturé),
+  - le « boum » grave (une sinusoïde qui plonge), le corps (bruit grave qui s'éteint),
+  - la mécanique de l'arme (culasse, glissière, pompe : petits chocs de métal aux fréquences propres),
+  - la réverbération d'un bunker en béton (réponse impulsionnelle fabriquée : premières réflexions, queue
+    qui s'éteint plus vite dans les aigus) et deux échos de couloir.
+4 versions par arme (jamais deux tirs identiques).
+Zombies : voix fabriquées (source glottique irrégulière + formants qui glissent + raclement), grognements, cris,
+attaques, râles. Pas, impacts, douilles, portes, courant, caisse mystère, ambiance du bunker, musique du titre.
+
+    python3 godot/tools/sfx.py          → godot/assets/sfx/*.wav (+ .ogg pour les boucles)
+"""
+import os
+import subprocess
+import wave
+
+import numpy as np
+import scipy.signal as ss
+
+SR = 48000
+OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'sfx')
+os.makedirs(OUT, exist_ok=True)
+R = np.random.default_rng(1940)
+
+
+# ------------------------------------------------------------------ outils
+def N(d):
+    return int(round(d * SR))
+
+
+def tt(n):
+    return np.arange(n) / SR
+
+
+def noise(n, rng=None):
+    return (rng or R).standard_normal(n)
+
+
+def sos(kind, f, order=2):
+    if kind == 'band':
+        return ss.butter(order, f, btype='band', fs=SR, output='sos')
+    return ss.butter(order, f, btype=kind, fs=SR, output='sos')
+
+
+def lp(x, f, o=2):
+    return ss.sosfilt(sos('low', min(f, SR * 0.45), o), x)
+
+
+def hp(x, f, o=2):
+    return ss.sosfilt(sos('high', f, o), x)
+
+
+def bp(x, lo, hi, o=2):
+    return ss.sosfilt(sos('band', [lo, min(hi, SR * 0.45)], o), x)
+
+
+def peaking(x, f, q, db):
+    a = 10 ** (db / 40)
+    w = 2 * np.pi * f / SR
+    al = np.sin(w) / (2 * q)
+    b = [1 + al * a, -2 * np.cos(w), 1 - al * a]
+    d = [1 + al / a, -2 * np.cos(w), 1 - al / a]
+    return ss.lfilter(b, d, x)
+
+
+def shelf_low(x, f, db):
+    a = 10 ** (db / 40)
+    w = 2 * np.pi * f / SR
+    s = 1.0
+    al = np.sin(w) / 2 * np.sqrt((a + 1 / a) * (1 / s - 1) + 2)
+    c = np.cos(w)
+    b = [a * ((a + 1) - (a - 1) * c + 2 * np.sqrt(a) * al), 2 * a * ((a - 1) - (a + 1) * c), a * ((a + 1) - (a - 1) * c - 2 * np.sqrt(a) * al)]
+    d = [(a + 1) + (a - 1) * c + 2 * np.sqrt(a) * al, -2 * ((a - 1) + (a + 1) * c), (a + 1) + (a - 1) * c - 2 * np.sqrt(a) * al]
+    return ss.lfilter(b, d, x)
+
+
+def sat(x, drive):
+    return np.tanh(x * drive) / np.tanh(drive)
+
+
+def env(n, a, d, shape=1.0):
+    """Attaque linéaire de a secondes, puis décroissance exponentielle (constante d)."""
+    t = tt(n)
+    e = np.exp(-np.maximum(t - a, 0) / d) ** shape
+    if a > 0:
+        e = np.where(t < a, t / a, e)
+    return e
+
+
+def place(buf, x, at):
+    i = N(at)
+    if i >= len(buf):
+        return buf
+    m = min(len(x), len(buf) - i)
+    buf[i:i + m] += x[:m]
+    return buf
+
+
+def fade(x, fin=0.002, fout=0.02):
+    x = x.copy()
+    a, b = N(fin), N(fout)
+    if a:
+        x[:a] *= np.linspace(0, 1, a)
+    if b:
+        x[-b:] *= np.linspace(1, 0, b) ** 2
+    return x
+
+
+def smooth_noise(n, rate, rng=None):
+    """Bruit lent (variations douces à environ `rate` Hz)."""
+    k = max(2, int(n / SR * rate) + 2)
+    pts = (rng or R).standard_normal(k)
+    return np.interp(np.linspace(0, k - 1, n), np.arange(k), pts)
+
+
+def modal(n, freqs, decays, amps, rng=None):
+    """Choc de métal : somme de sinusoïdes amorties aux fréquences propres (non harmoniques)."""
+    t = tt(n)
+    x = np.zeros(n)
+    for f, d, a in zip(freqs, decays, amps):
+        ph = (rng or R).uniform(0, 2 * np.pi)
+        x += a * np.sin(2 * np.pi * f * t + ph) * np.exp(-t / d)
+    return x
+
+
+def click(n, f0, decay, rng=None, ratios=(1, 1.71, 2.43, 3.13, 4.37, 5.66)):
+    rng = rng or R
+    fs = [f0 * r * rng.uniform(0.97, 1.03) for r in ratios]
+    ds = [decay * rng.uniform(0.6, 1.2) / (1 + i * 0.35) for i in range(len(ratios))]
+    am = [rng.uniform(0.4, 1.0) / (1 + i * 0.25) for i in range(len(ratios))]
+    x = modal(n, fs, ds, am, rng)
+    x += hp(noise(n, rng), 2500) * env(n, 0.0002, 0.0015) * 0.8
+    return x
+
+
+def norm(x, peak=0.95):
+    m = np.max(np.abs(x)) + 1e-12
+    return x * (peak / m)
+
+
+# ------------------------------------------------------------------ réverbération du bunker
+def ir_bunker(rt60=1.3, length=None, er_gain=0.7, seed=7, small=False):
+    rng = np.random.default_rng(seed)
+    length = length or rt60 * 1.25
+    n = N(length)
+    t = tt(n)
+    chans = []
+    for ch in range(2):
+        w = rng.standard_normal(n)
+        lo = lp(w, 400)
+        mi = bp(w, 400, 3000)
+        hi = hp(w, 3000)
+        late = (lo * np.exp(-6.91 * t / (rt60 * 1.2)) + mi * np.exp(-6.91 * t / rt60) * 0.8
+                + hi * np.exp(-6.91 * t / (rt60 * 0.38)) * 0.55)
+        late *= 1 - np.exp(-t / (0.006 if small else 0.014))
+        er = np.zeros(n)
+        taps = 8 if small else 14
+        for k in range(taps):
+            d = rng.uniform(0.003, 0.018 if small else 0.048)
+            g = rng.uniform(0.25, 1.0) * (1 - d / 0.06) * (1 if rng.random() < 0.5 else -1)
+            i = N(d)
+            if i < n:
+                er[i] += g
+        er = lp(er, 6000)
+        # échos des couloirs (béton) : deux retours plus loin, plus sourds
+        if not small:
+            for d, g in ((0.085 + ch * 0.011, 0.35), (0.165 + ch * 0.017, 0.2), (0.26 + ch * 0.009, 0.1)):
+                i = N(d)
+                if i < n:
+                    er[i] += g
+            er = er + lp(er, 2500) * 0.0
+        x = er * er_gain + late * 0.08
+        chans.append(x)
+    ir = np.stack(chans)
+    ir /= np.sqrt(np.sum(ir ** 2) / 2)
+    return ir
+
+
+IR_BIG = ir_bunker(1.6, seed=11)
+IR_MID = ir_bunker(1.1, seed=12)
+IR_SMALL = ir_bunker(0.55, seed=13, small=True)
+IR_ROOM = ir_bunker(0.35, seed=14, small=True)
+
+
+def verb(dry, ir, wet, dur=None, width=1.0, pre_lp=9000):
+    """Sec au centre + réverbération stéréo. Renvoie (2, n)."""
+    n = len(dry) + ir.shape[1]
+    if dur:
+        n = N(dur)
+    src = lp(dry, pre_lp)
+    w = np.stack([ss.fftconvolve(src, ir[c])[:n] for c in range(2)])
+    out = np.zeros((2, n))
+    m = min(len(dry), n)
+    d = 0.00025 * width
+    out[0, :m] += dry[:m]
+    sh = N(d)
+    out[1, sh:m] += dry[:m - sh] if sh else dry[:m]
+    out += w * wet
+    out[:, -N(0.08):] *= np.linspace(1, 0, N(0.08)) ** 2
+    return out
+
+
+# ------------------------------------------------------------------ écriture
+def write(name, x, peak=0.95):
+    x = np.asarray(x, dtype=np.float64)
+    x = norm(x, peak)
+    path = os.path.join(OUT, name + '.wav')
+    if x.ndim == 1:
+        data = (np.clip(x, -1, 1) * 32767).astype('<i2').tobytes()
+        ch = 1
+    else:
+        data = (np.clip(x.T, -1, 1) * 32767).astype('<i2').tobytes()
+        ch = 2
+    with wave.open(path, 'wb') as w:
+        w.setnchannels(ch)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes(data)
+    return path
+
+
+def write_ogg(name, x, peak=0.9):
+    p = write(name, x, peak)
+    o = os.path.join(OUT, name + '.ogg')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', p, '-c:a', 'libvorbis', '-q:a', '6', o], check=True)
+    os.remove(p)
+
+
+# ------------------------------------------------------------------ armes
+def n_wave(n, dur, rng):
+    """Claquement de la balle qui passe le mur du son : onde en N très courte."""
+    m = max(4, N(dur))
+    w = np.linspace(1, -1, m)
+    x = np.zeros(n)
+    x[:m] = w
+    x = hp(x, 700)
+    return x
+
+
+def mech_action(n, kind, rng):
+    """Bruit de la mécanique juste après le tir."""
+    x = np.zeros(n)
+    if kind == 'slide':          # glissière du pistolet : recule et revient
+        place(x, click(N(0.05), 2600, 0.012, rng), 0.0)
+        place(x, click(N(0.06), 1900, 0.018, rng) * 0.9, 0.018)
+    elif kind == 'bolt_light':   # culasse légère (pistolet-mitrailleur rapide)
+        place(x, click(N(0.04), 2300, 0.01, rng), 0.0)
+        place(x, click(N(0.04), 1700, 0.012, rng) * 0.6, 0.011)
+    elif kind == 'bolt_heavy':   # culasse lourde
+        place(x, click(N(0.06), 1400, 0.02, rng) * 1.1, 0.0)
+        place(x, click(N(0.06), 1100, 0.025, rng) * 0.8, 0.02)
+    elif kind == 'mg':           # culasse et bande de la mitrailleuse
+        place(x, click(N(0.03), 2100, 0.008, rng), 0.0)
+        place(x, click(N(0.03), 3100, 0.006, rng) * 0.5, 0.006)
+    return x
+
+
+def bolt_cycle(rng):
+    """Fusil à verrou : lever, tirer, pousser, abaisser (environ 0,45 s)."""
+    n = N(0.6)
+    x = np.zeros(n)
+    place(x, click(N(0.05), 1600, 0.014, rng) * 0.8, 0.0)
+    s = bp(noise(N(0.12), rng), 1200, 5000) * env(N(0.12), 0.02, 0.05) * 0.35
+    place(x, s, 0.06)
+    place(x, click(N(0.05), 2200, 0.012, rng) * 0.6, 0.17)
+    place(x, bp(noise(N(0.1), rng), 1000, 4500) * env(N(0.1), 0.015, 0.04) * 0.3, 0.24)
+    place(x, click(N(0.07), 1300, 0.02, rng) * 1.0, 0.33)
+    place(x, click(N(0.05), 1800, 0.016, rng) * 0.7, 0.4)
+    return x
+
+
+def pump_cycle(rng):
+    n = N(0.5)
+    x = np.zeros(n)
+    sc = bp(noise(N(0.09), rng), 700, 3500) * env(N(0.09), 0.01, 0.04) * 0.5
+    place(x, sc, 0.0)
+    place(x, click(N(0.07), 900, 0.025, rng) * 1.1, 0.08)
+    place(x, sc * 0.8, 0.17)
+    place(x, click(N(0.08), 1200, 0.03, rng) * 1.3, 0.25)
+    return x
+
+
+def gunshot(p, seed):
+    rng = np.random.default_rng(seed)
+    j = lambda v, k=0.06: v * rng.uniform(1 - k, 1 + k)
+    n = N(p['len'])
+    t = tt(n)
+    dry = np.zeros(n)
+    # souffle de la bouche du canon : bruit, attaque immédiate, très court
+    bl = noise(n, rng) * env(n, 0.00015, j(p['blast']))
+    bl = peaking(bl, j(p['blast_f']), 0.8, 6) + hp(bl, 4000) * 0.4
+    dry += bl * p['blast_amp']
+    # claquement supersonique
+    if p.get('nw'):
+        dry += n_wave(n, j(p['nw']), rng) * p.get('nw_amp', 1.6)
+    # boum grave : sinusoïde qui plonge
+    f = p['f1'] + (j(p['f0']) - p['f1']) * np.exp(-t / 0.025)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    boom = (np.sin(ph) + 0.25 * np.sin(2 * ph)) * env(n, 0.0008, j(p['boom'], 0.1))
+    dry += boom * p['boom_amp']
+    # corps : bruit grave qui s'éteint
+    body = lp(noise(n, rng), j(p['body_lp'])) * env(n, 0.0005, j(p['body'], 0.1))
+    dry += body * p['body_amp']
+    # résonance du métal de l'arme
+    dry += bp(noise(n, rng), p.get('ring', 2400) * 0.85, p.get('ring', 2400) * 1.15) * env(n, 0.0003, 0.006) * 0.6
+    dry = sat(dry * p.get('gain', 1.0), p['drive'])
+    dry = shelf_low(dry, 120, p.get('sub', 4))
+    # mécanique
+    if p.get('mech'):
+        dry += mech_action(n, p['mech'], rng) * p.get('mech_amp', 0.12)
+    out = verb(dry, p.get('ir', IR_MID), p['wet'], dur=p['len'])
+    if p.get('cycle'):
+        c = p['cycle'](rng) * p.get('cycle_amp', 0.18)
+        cc = verb(c, IR_SMALL, 0.25, dur=len(c) / SR)
+        for ch in range(2):
+            place(out[ch], cc[ch], p['cycle_at'])
+    return out
+
+
+GUNS = {
+    'p38': dict(len=1.2, blast=0.0035, blast_f=2200, blast_amp=1.0, nw=0.00022, nw_amp=1.1, f0=230, f1=70, boom=0.03, boom_amp=0.9,
+                body_lp=2600, body=0.028, body_amp=0.9, drive=2.6, mech='slide', mech_amp=0.16, wet=0.42, ir=IR_MID, ring=3000),
+    'ppsh': dict(len=0.85, blast=0.0028, blast_f=2600, blast_amp=1.0, nw=0.00025, nw_amp=1.3, f0=190, f1=65, boom=0.028, boom_amp=0.85,
+                 body_lp=3000, body=0.024, body_amp=0.8, drive=3.0, mech='bolt_light', mech_amp=0.13, wet=0.3, ir=IR_MID, ring=3300),
+    'thompson': dict(len=0.95, blast=0.005, blast_f=1500, blast_amp=1.0, f0=155, f1=52, boom=0.05, boom_amp=1.2,
+                     body_lp=1700, body=0.045, body_amp=1.1, drive=3.2, mech='bolt_heavy', mech_amp=0.14, wet=0.32, ir=IR_MID, ring=1900, sub=6),
+    'stg44': dict(len=1.05, blast=0.0035, blast_f=2000, blast_amp=1.0, nw=0.00035, nw_amp=1.5, f0=165, f1=55, boom=0.045, boom_amp=1.1,
+                  body_lp=2600, body=0.04, body_amp=1.0, drive=3.2, mech='bolt_heavy', mech_amp=0.11, wet=0.33, ir=IR_MID, ring=2500),
+    'bar': dict(len=1.4, blast=0.0042, blast_f=1800, blast_amp=1.0, nw=0.00045, nw_amp=1.8, f0=125, f1=45, boom=0.06, boom_amp=1.3,
+                body_lp=2300, body=0.06, body_amp=1.1, drive=3.6, mech='bolt_heavy', mech_amp=0.12, wet=0.36, ir=IR_BIG, ring=2100, sub=6),
+    'mg42': dict(len=0.8, blast=0.003, blast_f=2400, blast_amp=1.0, nw=0.0004, nw_amp=1.7, f0=145, f1=50, boom=0.033, boom_amp=1.1,
+                 body_lp=3300, body=0.028, body_amp=1.0, drive=4.2, mech='mg', mech_amp=0.12, wet=0.27, ir=IR_MID, ring=2800),
+    'mosin': dict(len=2.3, blast=0.005, blast_f=1600, blast_amp=1.0, nw=0.0005, nw_amp=2.0, f0=105, f1=38, boom=0.09, boom_amp=1.4,
+                  body_lp=2100, body=0.09, body_amp=1.2, drive=4.0, wet=0.45, ir=IR_BIG, ring=1700, sub=7,
+                  cycle=bolt_cycle, cycle_at=0.5, cycle_amp=0.2),
+    'trench': dict(len=1.9, blast=0.008, blast_f=1100, blast_amp=1.1, f0=92, f1=34, boom=0.1, boom_amp=1.5,
+                   body_lp=1500, body=0.085, body_amp=1.3, drive=4.2, wet=0.42, ir=IR_BIG, ring=1300, sub=8,
+                   cycle=pump_cycle, cycle_at=0.42, cycle_amp=0.22),
+    'dbl': dict(len=1.9, blast=0.009, blast_f=1000, blast_amp=1.1, f0=86, f1=32, boom=0.11, boom_amp=1.6,
+                body_lp=1400, body=0.095, body_amp=1.35, drive=4.4, wet=0.44, ir=IR_BIG, ring=1200, sub=8),
+}
+LEVEL = {'p38': 0.82, 'ppsh': 0.8, 'thompson': 0.86, 'stg44': 0.9, 'bar': 0.95, 'mg42': 0.92, 'mosin': 0.97, 'trench': 0.97,
+         'dbl': 0.97, 'fulg': 0.85, 'souffleur': 0.9}
+
+
+def fulgurant(seed):
+    """Le Fulgurant : décharge électrique (sifflement qui plonge, crépitement, coup de tonnerre sourd)."""
+    rng = np.random.default_rng(seed)
+    n = N(1.4)
+    t = tt(n)
+    f = 1900 * np.exp(-t / 0.08) + 110
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    saw = 2 * ((ph / (2 * np.pi)) % 1) - 1
+    x = lp(saw, 6000) * env(n, 0.001, 0.12) * 0.5
+    f2 = 700 * np.exp(t / 0.12)
+    f2 = np.minimum(f2, 3000)
+    sq = np.sign(np.sin(2 * np.pi * np.cumsum(f2) / SR)) * env(n, 0.001, 0.07) * 0.15
+    cr = np.zeros(n)
+    for k in range(120):
+        at = abs(rng.normal(0, 0.12))
+        place(cr, hp(noise(N(0.004), rng), 2000) * rng.uniform(0.2, 1) * np.exp(-at / 0.2), at)
+    th = lp(noise(n, rng), 160) * env(n, 0.005, 0.25) * 2.5
+    th += np.sin(2 * np.pi * (70 * np.exp(-t / 0.2) + 35) * t) * env(n, 0.002, 0.2) * 0.9
+    dry = sat(x + sq + cr * 0.7 + th, 2.0)
+    return verb(dry, IR_BIG, 0.4, dur=1.4)
+
+
+def souffleur(seed):
+    """Le Souffleur : coup sourd de la turbine, puis bourrasque qui part au loin dans les couloirs."""
+    rng = np.random.default_rng(seed)
+    n = N(2.4)
+    t = tt(n)
+    th = np.sin(2 * np.pi * np.cumsum(95 * np.exp(-t / 0.15) + 28) / SR) * env(n, 0.003, 0.25) * 1.4
+    puff = lp(noise(n, rng), 900) * env(n, 0.001, 0.06) * 1.2
+    gust = noise(n, rng)
+    # bourrasque : bande de bruit qui monte puis redescend (le vent qui file)
+    out = np.zeros(n)
+    blk = 512
+    zi = None
+    for i in range(0, n, blk):
+        k = t[i]
+        fc = 380 + 2600 * (1 - np.exp(-k / 0.25)) * np.exp(-max(k - 0.35, 0) / 0.6)
+        b, a = ss.iirpeak(min(fc, 20000), 1.2, fs=SR)
+        if zi is None:
+            zi = ss.lfilter_zi(b, a) * 0
+        y, zi = ss.lfilter(b, a, gust[i:i + blk], zi=zi)
+        out[i:i + blk] = y
+    out *= env(n, 0.03, 0.55) * 1.6
+    hiss = hp(noise(n, rng), 3000) * env(n, 0.01, 0.3) * 0.25
+    clank = click(N(0.1), 900, 0.04, rng) * 0.5
+    dry = sat(th + puff + out + hiss, 1.6)
+    place(dry, clank, 0.0)
+    return verb(dry, IR_BIG, 0.5, dur=2.4)
+
+
+# ------------------------------------------------------------------ rechargements et mécanique
+def scrape(d, lo, hi, a, dd, rng):
+    n = N(d)
+    return bp(noise(n, rng), lo, hi) * env(n, a, dd)
+
+
+def small_room(x, wet=0.22):
+    return verb(x, IR_SMALL, wet, dur=len(x) / SR + 0.4)
+
+
+def make_reloads():
+    rng = np.random.default_rng(3)
+    for k in range(3):
+        n = N(0.25)
+        x = np.zeros(n)
+        place(x, click(N(0.05), 2100, 0.012, rng) * 0.8, 0.0)
+        place(x, scrape(0.12, 1500, 5000, 0.01, 0.04, rng) * 0.5, 0.02)
+        write(f'mag_out_{k}', small_room(x))
+        x = np.zeros(n)
+        place(x, scrape(0.06, 1200, 4500, 0.005, 0.02, rng) * 0.4, 0.0)
+        place(x, lp(noise(N(0.04), rng), 400) * env(N(0.04), 0.0005, 0.01) * 0.8, 0.05)
+        place(x, click(N(0.06), 1500, 0.018, rng) * 1.0, 0.05)
+        place(x, click(N(0.04), 2600, 0.01, rng) * 0.5, 0.062)
+        write(f'mag_in_{k}', small_room(x))
+    # pistolet : glissière
+    for k in range(2):
+        x = np.zeros(N(0.3))
+        place(x, scrape(0.07, 1500, 5000, 0.02, 0.03, rng) * 0.5, 0.0)
+        place(x, click(N(0.06), 2000, 0.02, rng), 0.08)
+        place(x, click(N(0.05), 2800, 0.012, rng) * 0.6, 0.095)
+        write(f'slide_{k}', small_room(x))
+    # pistolet-mitrailleur : levier d'armement
+    for k in range(2):
+        x = np.zeros(N(0.35))
+        place(x, scrape(0.1, 1000, 4000, 0.03, 0.04, rng) * 0.5, 0.0)
+        place(x, click(N(0.05), 1500, 0.015, rng) * 0.8, 0.1)
+        place(x, click(N(0.07), 1200, 0.025, rng) * 1.1, 0.18)
+        write(f'charge_{k}', small_room(x))
+    write('bolt', small_room(bolt_cycle(rng)))
+    write('pump', small_room(pump_cycle(rng)))
+    for k in range(3):    # cartouche de fusil à pompe
+        x = np.zeros(N(0.2))
+        place(x, scrape(0.06, 600, 3000, 0.01, 0.025, rng) * 0.6, 0.0)
+        place(x, click(N(0.05), 1100, 0.02, rng) * 0.9, 0.055)
+        write(f'shell_{k}', small_room(x))
+    # mitrailleuse : capot, bande, capot
+    x = np.zeros(N(1.0))
+    place(x, click(N(0.1), 800, 0.04, rng) * 1.2, 0.0)
+    for i in range(14):
+        place(x, click(N(0.02), rng.uniform(2500, 4000), 0.006, rng) * rng.uniform(0.2, 0.5), 0.25 + i * 0.025 + rng.uniform(0, 0.01))
+    place(x, click(N(0.12), 700, 0.05, rng) * 1.4, 0.7)
+    write('belt', small_room(x))
+    # Fulgurant : il se recharge en sifflant
+    n = N(0.9)
+    t = tt(n)
+    x = np.sin(2 * np.pi * np.cumsum(300 + 2200 * t / 0.9) / SR) * env(n, 0.3, 0.4) * 0.3
+    x += bp(noise(n, rng), 3000, 8000) * env(n, 0.2, 0.3) * 0.15
+    place(x, click(N(0.06), 1800, 0.02, rng), 0.85)
+    write('zap_charge', small_room(x))
+    # Souffleur : il se remet en pression
+    n = N(1.2)
+    x = hp(noise(n, rng), 2500) * env(n, 0.1, 0.35) * 0.4
+    x += np.sin(2 * np.pi * np.cumsum(60 + 120 * tt(n)) / SR) * env(n, 0.2, 0.5) * 0.3
+    place(x, click(N(0.1), 700, 0.04, rng), 0.0)
+    place(x, click(N(0.1), 1000, 0.04, rng), 1.0)
+    write('wind_charge', small_room(x))
+    # détente à vide
+    x = click(N(0.08), 3200, 0.008, rng) * 0.6
+    write('dry', small_room(x, 0.15))
+    # changer d'arme, viser : tissu et métal
+    for k in range(2):
+        x = np.zeros(N(0.45))
+        place(x, bp(noise(N(0.25), rng), 400, 3500) * env(N(0.25), 0.06, 0.07) * 0.35, 0.0)
+        place(x, click(N(0.06), 1600, 0.02, rng) * 0.6, 0.2)
+        write(f'swap_{k}', small_room(x))
+    x = bp(noise(N(0.2), rng), 500, 3000) * env(N(0.2), 0.04, 0.05) * 0.4
+    write('ads', small_room(x, 0.1))
+
+
+# ------------------------------------------------------------------ corps, pas, impacts
+def make_foley():
+    rng = np.random.default_rng(5)
+    for k in range(8):           # pas sur le béton : talon, puis la pointe et un peu de gravier
+        x = np.zeros(N(0.3))
+        heel = lp(noise(N(0.05), rng), 900) * env(N(0.05), 0.001, 0.012) * 0.9
+        heel += np.sin(2 * np.pi * rng.uniform(80, 110) * tt(N(0.05))) * env(N(0.05), 0.001, 0.015) * 0.5
+        place(x, heel, 0.0)
+        toe = bp(noise(N(0.05), rng), 1500, 7000) * env(N(0.05), 0.001, 0.008) * 0.5
+        place(x, toe, rng.uniform(0.05, 0.08))
+        for i in range(6):
+            place(x, hp(noise(N(0.003), rng), 4000) * rng.uniform(0.05, 0.2), rng.uniform(0.0, 0.12))
+        write(f'step_{k}', small_room(x, 0.12))
+    x = np.zeros(N(0.4))
+    place(x, lp(noise(N(0.1), rng), 300) * env(N(0.1), 0.002, 0.03) * 1.2, 0.0)
+    place(x, bp(noise(N(0.15), rng), 1000, 6000) * env(N(0.15), 0.002, 0.02) * 0.4, 0.01)
+    write('land', small_room(x, 0.15))
+    x = bp(noise(N(0.25), rng), 400, 2500) * env(N(0.25), 0.02, 0.05) * 0.5
+    write('jump', small_room(x, 0.1))
+    for k in range(4):           # chair touchée : coup mou et mouillé
+        n = N(0.3)
+        x = lp(noise(n, rng), 700) * env(n, 0.0005, 0.025) * 1.0
+        x += np.sin(2 * np.pi * rng.uniform(100, 150) * tt(n)) * env(n, 0.0005, 0.03) * 0.6
+        sq = bp(noise(n, rng), 600, 2500) * env(n, 0.005, 0.04) * (0.6 + 0.4 * np.sin(2 * np.pi * 40 * tt(n))) * 0.35
+        write(f'flesh_{k}', small_room(sat(x + sq, 1.5), 0.15))
+    for k in range(3):           # tir à la tête : craquement d'os et éclaboussure
+        n = N(0.45)
+        x = lp(noise(n, rng), 900) * env(n, 0.0005, 0.03) * 1.0
+        for i in range(5):
+            place(x, hp(noise(N(0.004), rng), 1500) * rng.uniform(0.4, 1.0), rng.uniform(0.0, 0.03))
+        sp = bp(noise(n, rng), 800, 4000) * env(n, 0.01, 0.08) * 0.4
+        place(x, sp, 0.02)
+        write(f'flesh_head_{k}', small_room(sat(x, 1.6), 0.15))
+    for k in range(2):           # couteau : lame qui fend l'air
+        n = N(0.3)
+        g = noise(n, rng)
+        y = np.zeros(n)
+        zi = None
+        for i in range(0, n, 256):
+            fc = 700 + 3800 * min(1, i / n * 2.2)
+            b, a = ss.iirpeak(fc, 2.0, fs=SR)
+            if zi is None:
+                zi = np.zeros(2)
+            yy, zi = ss.lfilter(b, a, g[i:i + 256], zi=zi)
+            y[i:i + 256] = yy
+        write(f'knife_{k}', small_room(y * env(n, 0.06, 0.06), 0.12))
+    for k in range(2):           # couteau dans la chair
+        n = N(0.35)
+        x = lp(noise(n, rng), 1200) * env(n, 0.001, 0.04) * 0.9
+        x += bp(noise(n, rng), 1500, 5000) * env(n, 0.001, 0.01) * 0.4
+        place(x, bp(noise(N(0.2), rng), 400, 1800) * env(N(0.2), 0.02, 0.05) * 0.5, 0.04)
+        write(f'stab_{k}', small_room(sat(x, 1.5), 0.15))
+    for k in range(5):           # balle dans le béton : claquement, éclats, poussière
+        n = N(0.5)
+        x = hp(noise(n, rng), 1800) * env(n, 0.0002, 0.003) * 1.2
+        x += bp(noise(n, rng), 300, 1500) * env(n, 0.0005, 0.012) * 0.6
+        for i in range(25):
+            at = abs(rng.normal(0.02, 0.05))
+            place(x, bp(noise(N(0.004), rng), 2000, 9000) * rng.uniform(0.05, 0.3) * np.exp(-at / 0.08), at)
+        x += hp(noise(n, rng), 5000) * env(n, 0.01, 0.07) * 0.08
+        write(f'hit_wall_{k}', verb(x, IR_MID, 0.25, dur=0.9))
+    for k in range(3):           # ricochet : sifflement qui plonge
+        n = N(0.7)
+        t = tt(n)
+        f0 = rng.uniform(2400, 3600)
+        f = f0 * np.exp(-t / rng.uniform(0.4, 0.7))
+        x = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.005, 0.15) * 0.5
+        x += bp(noise(n, rng), 2000, 6000) * env(n, 0.001, 0.06) * 0.3
+        x[:N(0.004)] += hp(noise(N(0.004), rng), 2000)
+        write(f'ric_{k}', verb(x, IR_MID, 0.3, dur=1.1))
+    for k in range(4):           # douille qui tombe sur le béton
+        n = N(0.5)
+        x = np.zeros(n)
+        at = 0.0
+        g = 1.0
+        for b in range(rng.integers(2, 4)):
+            place(x, modal(N(0.15), [rng.uniform(4000, 5200), rng.uniform(6500, 7800), rng.uniform(9000, 11000)], [0.05, 0.03, 0.02], [1, 0.6, 0.4], rng) * g, at)
+            at += rng.uniform(0.07, 0.15) * g
+            g *= 0.5
+        write(f'casing_{k}', small_room(x, 0.12))
+    # coup reçu par le joueur
+    for k in range(3):
+        n = N(0.45)
+        x = lp(noise(n, rng), 500) * env(n, 0.001, 0.05) * 1.2
+        v = voice(0.3, [(0, 150), (0.3, 110)], [(0, 'uh'), (0.3, 'uh')], growl=0.1, breath=0.5, rng=rng, fry=0.0)
+        v = norm(v, 1.0) * env(len(v), 0.01, 0.1)
+        place(x, sat(v, 2) * 0.5, 0.01)
+        write(f'hurt_{k}', small_room(sat(x, 1.4), 0.12))
+    # griffe du zombie qui frappe
+    for k in range(3):
+        n = N(0.4)
+        x = bp(noise(n, rng), 600, 3000) * env(n, 0.03, 0.03) * 0.4
+        place(x, lp(noise(N(0.1), rng), 800) * env(N(0.1), 0.001, 0.02) * 1.0, 0.05)
+        write(f'zhit_{k}', small_room(sat(x, 1.4), 0.15))
+    # coeur
+    n = N(0.6)
+    x = np.zeros(n)
+    for at, g in ((0.0, 1.0), (0.2, 0.7)):
+        b = lp(noise(N(0.15), rng), 90) * env(N(0.15), 0.01, 0.04) + np.sin(2 * np.pi * 50 * tt(N(0.15))) * env(N(0.15), 0.01, 0.05)
+        place(x, b * g, at)
+    write('heart', x)
+    # corps qui s'écrase sur un mur (Le Souffleur)
+    for k in range(2):
+        n = N(0.7)
+        x = lp(noise(n, rng), 300) * env(n, 0.001, 0.08) * 1.4
+        x += np.sin(2 * np.pi * 60 * tt(n)) * env(n, 0.001, 0.1)
+        x += bp(noise(n, rng), 800, 3000) * env(n, 0.005, 0.05) * 0.3
+        write(f'thud_{k}', verb(sat(x, 1.8), IR_MID, 0.3, dur=1.0))
+    # grille d'aération arrachée (un zombie sort)
+    for k in range(3):
+        n = N(1.0)
+        x = np.zeros(n)
+        for i in range(10):
+            at = rng.uniform(0, 0.6)
+            place(x, click(N(0.08), rng.uniform(500, 1400), 0.03, rng) * rng.uniform(0.3, 1.0), at)
+        x += lp(noise(n, rng), 200) * env(n, 0.05, 0.3) * 0.6
+        write(f'vent_{k}', verb(x, IR_MID, 0.3, dur=1.4))
+
+
+# ------------------------------------------------------------------ voix
+FORM = {'uh': (560, 1050, 2450), 'aa': (760, 1180, 2550), 'oh': (470, 820, 2400), 'oo': (360, 760, 2300),
+        'eh': (580, 1700, 2500), 'ee': (330, 2100, 2800), 'ah': (850, 1300, 2600)}
+
+
+def voice(d, f0pts, vowels, growl=0.5, breath=0.3, rng=None, fry=0.3, jit=0.04):
+    """Voix fabriquée : source glottique (impulsions irrégulières) → 3 formants qui glissent."""
+    rng = rng or R
+    n = N(d)
+    t = tt(n)
+    f0 = np.interp(t, [a for a, _ in f0pts], [b for _, b in f0pts])
+    f0 = f0 * (1 + jit * smooth_noise(n, 18, rng) + 0.02 * smooth_noise(n, 5, rng))
+    ph = np.cumsum(f0) / SR
+    g = ph % 1.0
+    # impulsion de Rosenberg dérivée (riche en harmoniques)
+    op = 0.6
+    pulse = np.where(g < op, 0.5 * (1 - np.cos(np.pi * g / op)), np.cos(np.pi * (g - op) / (2 * (1 - op))))
+    src = np.diff(pulse, prepend=pulse[0]) * SR / np.maximum(f0, 30) * 0.15
+    # raclement : une impulsion sur deux plus faible (doublement de période), à-coups de friture vocale
+    half = (np.floor(ph) % 2)
+    src *= 1 - growl * 0.6 * half
+    src *= 1 + fry * np.clip(smooth_noise(n, 35, rng), -1, 1)
+    src += noise(n, rng) * breath * (0.4 + 0.6 * np.abs(smooth_noise(n, 8, rng)))
+    # formants qui glissent d'une voyelle à l'autre
+    vt = [a for a, _ in vowels]
+    F = [np.interp(t, vt, [FORM[v][k] for _, v in vowels]) for k in range(3)]
+    out = np.zeros(n)
+    blk = 256
+    zis = [np.zeros(2) for _ in range(3)]
+    for i in range(0, n, blk):
+        seg = src[i:i + blk]
+        acc = np.zeros(len(seg))
+        for k, (bw, gk) in enumerate(((90, 1.0), (120, 0.6), (180, 0.3))):
+            fc = F[k][i]
+            b, a = ss.iirpeak(fc, fc / bw, fs=SR)
+            y, zis[k] = ss.lfilter(b, a, seg, zi=zis[k])
+            acc += y * gk
+        out[i:i + blk] = acc
+    out += lp(src, 300) * 0.25            # poitrine
+    return out
+
+
+def zvoice(kind, rng):
+    if kind == 'groan':
+        d = rng.uniform(0.9, 1.7)
+        f = rng.uniform(62, 98)
+        vs = [(0, rng.choice(['oo', 'uh', 'oh'])), (d * 0.4, rng.choice(['aa', 'uh', 'ah'])), (d, rng.choice(['oh', 'uh', 'oo']))]
+        x = voice(d, [(0, f * 0.9), (d * 0.3, f * 1.15), (d, f * 0.7)], vs, growl=0.7, breath=0.45, rng=rng, fry=0.6, jit=0.08)
+        x *= env(len(x), 0.15, d * 0.45) * (0.7 + 0.3 * np.abs(smooth_noise(len(x), 6, rng)))
+        x = sat(x * 2.0, 2.2)
+    elif kind == 'run':
+        d = rng.uniform(0.6, 1.0)
+        f = rng.uniform(260, 420)
+        x = voice(d, [(0, f * 0.8), (0.12, f * 1.2), (d, f * 0.75)], [(0, 'eh'), (0.15, 'ah'), (d, 'aa')], growl=0.5, breath=1.3, rng=rng, fry=0.5, jit=0.09)
+        x *= env(len(x), 0.04, d * 0.4)
+        x = sat(x * 3.0, 3.0)
+    elif kind == 'atk':
+        d = rng.uniform(0.45, 0.7)
+        f = rng.uniform(110, 170)
+        x = voice(d, [(0, f), (0.1, f * 1.4), (d, f * 0.8)], [(0, 'uh'), (0.08, 'aa'), (d, 'ah')], growl=0.9, breath=0.9, rng=rng, fry=0.8, jit=0.1)
+        x *= env(len(x), 0.02, d * 0.35)
+        x = sat(x * 3.5, 3.0)
+    else:  # die : râle qui gargouille et s'éteint
+        d = rng.uniform(1.0, 1.5)
+        f = rng.uniform(85, 120)
+        x = voice(d, [(0, f * 1.3), (d, f * 0.45)], [(0, 'aa'), (d * 0.5, 'oh'), (d, 'oo')], growl=0.8, breath=0.7, rng=rng, fry=0.9, jit=0.12)
+        x *= env(len(x), 0.01, d * 0.35)
+        gur = 1 + 0.6 * np.sin(2 * np.pi * np.cumsum(14 + 10 * smooth_noise(len(x), 4, rng)) / SR)
+        x = sat(x * gur * 2.0, 2.5)
+    x = hp(x, 70)
+    return x
+
+
+def make_zombies():
+    rng = np.random.default_rng(13)
+    for kind, nm, k in (('groan', 'groan', 10), ('run', 'zrun', 5), ('atk', 'zatk', 5), ('die', 'zdie', 5)):
+        for i in range(k):
+            write(f'{nm}_{i}', zvoice(kind, rng), 0.9)
+
+
+# ------------------------------------------------------------------ décor, interface
+def make_world():
+    rng = np.random.default_rng(21)
+    # porte blindée : moteur, chaîne, gros choc à la fin
+    n = N(2.6)
+    t = tt(n)
+    mot = np.sin(2 * np.pi * np.cumsum(55 + 25 * np.minimum(t / 1.5, 1)) / SR)
+    mot = sat(mot * 2, 2) * env(n, 0.1, 2.0) * (t < 1.6) * 0.35
+    mot += bp(noise(n, rng), 300, 900) * env(n, 0.1, 1.5) * (t < 1.6) * 0.4
+    ch = np.zeros(n)
+    for i in range(40):
+        place(ch, click(N(0.03), rng.uniform(1500, 3000), 0.01, rng) * rng.uniform(0.1, 0.3), rng.uniform(0.1, 1.5))
+    end = click(N(0.6), 300, 0.25, rng, ratios=(1, 1.52, 2.27, 3.1)) * 1.5 + lp(noise(N(0.6), rng), 200) * env(N(0.6), 0.001, 0.1) * 2
+    x = mot + ch
+    place(x, end, 1.55)
+    write('door', verb(sat(x, 1.4), IR_BIG, 0.45, dur=3.0))
+    # pan de mur qui descend : béton qui frotte, grondement, choc
+    n = N(3.2)
+    t = tt(n)
+    gr = lp(noise(n, rng), 500) * (0.6 + 0.4 * np.abs(smooth_noise(n, 25, rng))) * env(n, 0.2, 3.0) * (t < 2.5)
+    gr += lp(noise(n, rng), 80) * env(n, 0.3, 2.0) * 1.2 * (t < 2.5)
+    end = lp(noise(N(0.6), rng), 150) * env(N(0.6), 0.001, 0.15) * 2.5
+    place(gr, end, 2.45)
+    for i in range(30):
+        place(gr, bp(noise(N(0.01), rng), 1000, 5000) * rng.uniform(0.05, 0.2), rng.uniform(0, 2.6))
+    write('wall_slide', verb(sat(gr, 1.5), IR_BIG, 0.4, dur=3.6))
+    # le courant revient : générateur qui démarre, relais, bourdonnement
+    n = N(3.6)
+    t = tt(n)
+    f = 18 + 82 * np.minimum(t / 2.4, 1) ** 1.5
+    gen = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.3
+    gen = lp(gen, 900) * env(n, 0.3, 3.0)
+    gen += bp(noise(n, rng), 120, 900) * env(n, 0.3, 2.0) * 0.3
+    for i in range(9):
+        place(gen, click(N(0.05), 2000, 0.01, rng) * 0.6, 0.5 + i * rng.uniform(0.15, 0.3))
+    place(gen, lp(noise(N(0.5), rng), 260) * env(N(0.5), 0.002, 0.1) * 1.5, 2.4)
+    hum = (np.sin(2 * np.pi * 100 * t) + 0.5 * np.sin(2 * np.pi * 200 * t) + 0.2 * np.sin(2 * np.pi * 300 * t)) * 0.15 * (t > 2.4) * env(n, 2.4, 1.0)
+    write('power', verb(sat(gen + hum, 1.3), IR_BIG, 0.35, dur=4.0))
+    for k in range(3):
+        x = click(N(0.06), rng.uniform(1800, 2600), 0.01, rng) * 0.8
+        write(f'relay_{k}', small_room(x))
+    # pièce posée sur le plan
+    x = click(N(0.3), 600, 0.08, rng, ratios=(1, 1.6, 2.3, 3.4)) + lp(noise(N(0.3), rng), 600) * env(N(0.3), 0.001, 0.02)
+    place(x, modal(N(0.6), [1200, 1800], [0.3, 0.2], [0.2, 0.1], rng), 0.05)
+    write('clunk', verb(x, IR_MID, 0.3, dur=1.0))
+    # pièce ramassée : petit carillon
+    n = N(1.2)
+    x = np.zeros(n)
+    for i, f in enumerate((784, 988, 1319)):
+        place(x, bell(f, 0.9, rng) * 0.5, i * 0.07)
+    x += bp(noise(n, rng), 2000, 6000) * env(n, 0.005, 0.03) * 0.15
+    write('pickup', verb(x, IR_SMALL, 0.3, dur=1.4))
+    # achat : mécanisme + accord brillant
+    n = N(1.2)
+    x = click(n, 1100, 0.04, rng) * 0.5
+    for i, f in enumerate((1047, 1319, 1568, 2093)):
+        place(x, bell(f, 0.8, rng) * 0.3, 0.03 + i * 0.03)
+    write('buy', verb(x, IR_SMALL, 0.3, dur=1.4))
+    # refus : buzzer
+    n = N(0.45)
+    t = tt(n)
+    x = np.sign(np.sin(2 * np.pi * np.where(t < 0.16, 150, 120) * t)) * ((t < 0.14) | ((t > 0.17) & (t < 0.38)))
+    write('deny', small_room(lp(x, 1500) * 0.4, 0.1))
+    # sérum : on décapsule, on boit, ça monte
+    n = N(1.8)
+    t = tt(n)
+    x = np.zeros(n)
+    place(x, click(N(0.06), 3000, 0.01, rng) * 0.6, 0.0)
+    for i in range(4):
+        g = lp(noise(N(0.14), rng), 500) * env(N(0.14), 0.02, 0.04) * 0.7
+        place(x, g, 0.2 + i * 0.18)
+    rise = np.sin(2 * np.pi * np.cumsum(220 * 4 ** np.clip((t - 0.9) / 0.8, 0, 1)) / SR) * env(n, 0.95, 0.4) * (t > 0.9) * 0.25
+    x += rise
+    write('drink', verb(x, IR_SMALL, 0.3, dur=2.0))
+    # caisse mystère : couvercle, boîte à musique qui tourne de plus en plus lentement, accord final
+    dur = 3.8
+    n = N(dur + 2.0)
+    x = np.zeros(n)
+    place(x, scrape(0.4, 400, 1500, 0.05, 0.15, rng) * 0.4, 0.0)
+    notes = [523, 659, 784, 659, 587, 740, 880, 740, 523, 659, 784, 1047]
+    u, i = 0.1, 0
+    while u < dur:
+        place(x, bell(notes[i % len(notes)], 0.6, rng) * 0.35, u)
+        place(x, click(N(0.02), 4000, 0.003, rng) * 0.05, u)
+        u += 0.09 + (u / dur) * 0.22
+        i += 1
+    for f in (392, 523, 659, 1047):
+        place(x, bell(f, 1.6, rng) * 0.35, dur)
+    place(x, hp(noise(N(1.5), rng), 5000) * env(N(1.5), 0.05, 0.4) * 0.08, dur)
+    write('box', verb(x, IR_MID, 0.35, dur=dur + 2.0))
+    # alarme : sirène à deux tons
+    n = N(3.2)
+    t = tt(n)
+    f = np.zeros(n)
+    for k in range(3):
+        m = (t >= k * 0.9) & (t < k * 0.9 + 0.7)
+        f[m] = 620 - 180 * (t[m] - k * 0.9) / 0.7
+    on = (f > 0).astype(float)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    sir = (np.sign(np.sin(ph)) * 0.6 + 0.4 * (2 * ((ph / (2 * np.pi)) % 1) - 1)) * lp(on, 60)
+    sir = lp(sir, 2500)
+    sir += np.sin(2 * np.pi * np.cumsum(70 * np.exp(-t / 0.4) + 32) / SR) * env(n, 0.01, 0.4) * 0.8
+    write('alarm', verb(sir * 0.6, IR_BIG, 0.5, dur=3.8))
+    # début de partie : accord sombre qui monte, coup grave
+    n = N(5.0)
+    t = tt(n)
+    x = np.zeros(n)
+    for f in (73.4, 110, 146.8, 174.6):
+        for det in (-0.004, 0.004):
+            ph = 2 * np.pi * f * (1 + det) * t
+            x += (2 * ((ph / (2 * np.pi)) % 1) - 1)
+    cut = 180 + 1200 * np.sin(np.pi * np.clip(t / 4.2, 0, 1))
+    y = np.zeros(n)
+    zi = np.zeros(2)
+    for i in range(0, n, 512):
+        b, a = ss.butter(2, cut[i], fs=SR)
+        yy, zi = ss.lfilter(b, a, x[i:i + 512], zi=zi)
+        y[i:i + 512] = yy
+    y *= env(n, 0.9, 1.6) * 0.15
+    y += np.sin(2 * np.pi * np.cumsum(90 * np.exp(-t / 0.3) + 28) / SR) * env(n, 0.01, 0.5) * 0.9
+    y += lp(noise(n, rng), 220) * env(n, 0.01, 0.4) * 0.6
+    write('sting', verb(y, IR_BIG, 0.4, dur=5.0))
+    # interface
+    write('tick', click(N(0.05), 1900, 0.01, rng) * 0.5)
+    write('tick_kill', modal(N(0.12), [900, 1800], [0.03, 0.02], [1, 0.4], rng))
+    write('ui_move', click(N(0.05), 2500, 0.008, rng) * 0.4)
+    write('ui_ok', verb(bell(880, 0.4, rng) * 0.5 + click(N(0.9), 1200, 0.02, rng) * 0.3, IR_SMALL, 0.2, dur=1.0))
+
+
+def bell(f, d, rng):
+    n = N(d + 0.5)
+    return modal(n, [f, f * 2.01, f * 3.98, f * 5.4], [d * 0.6, d * 0.3, d * 0.15, d * 0.08], [1, 0.35, 0.12, 0.05], rng)
+
+
+# ------------------------------------------------------------------ boucles : ambiance du bunker, tension, musique du titre
+def loopify(x, xf=2.0):
+    """Boucle sans coupure : la fin se fond dans le début."""
+    k = N(xf)
+    if x.ndim == 1:
+        x = x[None]
+    head = x[:, :k]
+    body = x[:, k:].copy()
+    body[:, -k:] = body[:, -k:] * np.linspace(1, 0, k) + head * np.linspace(0, 1, k)
+    return body
+
+
+def make_loops():
+    rng = np.random.default_rng(33)
+    d = 42.0
+    n = N(d)
+    t = tt(n)
+    ch = []
+    for c in range(2):
+        rum = lp(noise(n, rng), 70) * 1.2 * (0.8 + 0.2 * smooth_noise(n, 0.2, rng))
+        ven = bp(noise(n, rng), 180, 700) * 0.25 * (0.7 + 0.3 * smooth_noise(n, 0.15, rng))
+        air = bp(noise(n, rng), 1500, 4000) * 0.02
+        ch.append(rum + ven + air)
+    x = np.stack(ch)
+    hum = (np.sin(2 * np.pi * 50 * t) + 0.6 * np.sin(2 * np.pi * 100 * t + 1) + 0.25 * np.sin(2 * np.pi * 150 * t + 2)) * 0.035
+    x += hum
+    # loin dans le complexe : coups de métal, grincements, gouttes
+    ev = np.zeros(n)
+    for i in range(14):
+        at = rng.uniform(1, d - 4)
+        k = rng.integers(0, 3)
+        if k == 0:
+            e = click(N(1.2), rng.uniform(180, 400), 0.35, rng, ratios=(1, 1.47, 2.09, 2.83)) * 0.25
+        elif k == 1:
+            m = N(rng.uniform(0.8, 1.6))
+            tm = tt(m)
+            f0 = rng.uniform(300, 700)
+            e = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 0.3 * smooth_noise(m, 3, rng))) / SR) * env(m, 0.2, 0.4) * 0.05
+            e += bp(noise(m, rng), f0, f0 * 2) * env(m, 0.2, 0.4) * 0.05
+        else:
+            e = modal(N(0.4), [rng.uniform(1500, 3000)], [0.05], [0.1], rng)
+        place(ev, lp(e, 3000), at)
+    w = verb(ev, IR_BIG, 1.0, dur=d)
+    x += w * 0.6
+    write_ogg('amb_bunker', loopify(x))
+    # tension : battement grave qui pulse (son volume suit la menace)
+    d = 16.0
+    n = N(d)
+    t = tt(n)
+    pul = np.zeros(n)
+    for k in range(int(d / 0.9)):
+        b = lp(noise(N(0.4), rng), 80) * env(N(0.4), 0.02, 0.1) + np.sin(2 * np.pi * 45 * tt(N(0.4))) * env(N(0.4), 0.02, 0.12)
+        place(pul, b, k * 0.9)
+    dr = sum(np.sin(2 * np.pi * f * t + rng.uniform(0, 6)) for f in (55, 55.4, 82.5, 110.3)) * 0.12
+    dr *= 0.6 + 0.4 * np.sin(2 * np.pi * t / 8.0) ** 2
+    hi = bp(noise(n, rng), 2500, 5000) * 0.015 * (0.5 + 0.5 * np.sin(2 * np.pi * t / 4.0))
+    x = np.stack([pul + dr + hi, pul + dr * 0.95 + hi])
+    write_ogg('tension', loopify(x, 1.0))
+    # musique du titre : nappe sombre, notes graves lointaines
+    d = 48.0
+    n = N(d)
+    t = tt(n)
+    chords = [(55, 82.4, 110, 130.8), (49, 73.4, 98, 116.5), (43.6, 65.4, 87.3, 130.8), (46.2, 69.3, 92.5, 110)]
+    pad = np.zeros((2, n))
+    seg = d / len(chords)
+    for i, chd in enumerate(chords):
+        a = N(i * seg)
+        m = N(seg + 4)
+        tm = tt(m)
+        e = np.sin(np.pi * np.clip(tm / (seg + 4), 0, 1)) ** 1.5
+        for c in range(2):
+            s = np.zeros(m)
+            for f in chd:
+                for det in (-0.003, 0.0, 0.003):
+                    ph = 2 * np.pi * f * (1 + det + c * 0.001) * tm + rng.uniform(0, 6)
+                    s += 2 * ((ph / (2 * np.pi)) % 1) - 1
+            s = lp(s, 500 + 300 * np.sin(i)) * e * 0.05
+            end = min(n, a + m)
+            pad[c, a:end] += s[:end - a]
+            if a + m > n:
+                pad[c, :a + m - n] += s[end - a:]
+    mel = np.zeros(n)
+    notes = [220, 196, 174.6, 164.8, 196, 146.8]
+    for k in range(10):
+        place(mel, bell(notes[k % len(notes)] * 2, 2.5, rng) * 0.25, 2 + k * 4.6 + rng.uniform(0, 0.4))
+    w = verb(mel, IR_BIG, 1.2, dur=d)
+    x = pad + w * 0.5
+    x += np.stack([lp(noise(n, rng), 60), lp(noise(n, rng), 60)]) * 0.3
+    write_ogg('title', loopify(x, 3.0))
+
+
+def make_guns():
+    for g, p in GUNS.items():
+        for k in range(4):
+            x = gunshot(p, 100 + k * 17 + hash(g) % 1000)
+            write(f'shot_{g}_{k}', x, 0.97 * LEVEL[g])
+    for k in range(3):
+        write(f'shot_fulg_{k}', fulgurant(500 + k), 0.97 * LEVEL['fulg'])
+    for k in range(2):
+        write(f'shot_souffleur_{k}', souffleur(600 + k), 0.97 * LEVEL['souffleur'])
+
+
+if __name__ == '__main__':
+    import sys
+    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops']
+    for k in only:
+        print('…', k, flush=True)
+        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops}[k]()
+    print('ok', len(os.listdir(OUT)), 'fichiers')

@@ -1,0 +1,157 @@
+extends Node
+## Entrées : clavier (touches physiques : ZQSD en AZERTY = WASD en QWERTY), souris, manette (Xbox ou autre).
+## poll() est appelé au début de chaque image ; les champs en *_p sont « vient d'être appuyé ».
+
+var dev := "kb"                   # dernier appareil utilisé : kb | pad (pour afficher les bonnes touches)
+var mx := 0.0
+var mz := 0.0
+var pad_lx := 0.0
+var pad_ly := 0.0
+var mouse_x := 0.0
+var mouse_y := 0.0
+var fire := false
+var fire_p := false
+var ads := false
+var jump_p := false
+var use_p := false
+var x_p := false
+var reload_p := false
+var swap_p := false
+var swap_to := -1
+var knife_p := false
+var sprint_p := false
+var sprint_k := false
+var pause_p := false
+var a_p := false
+var b_p := false
+var y_p := false
+var left := false
+var right := false
+var up := false
+var down := false
+var one := false
+var two := false
+var three := false
+var any_p := false
+
+var _mdx := 0.0
+var _mdy := 0.0
+var _wheel := 0
+var _mouse_l_edge := false
+var _kprev := {}
+var _pprev := {}
+var _pad := -1
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Input.joy_connection_changed.connect(_on_joy)
+
+func _on_joy(_id: int, on: bool) -> void:
+	if on:
+		dev = "pad"
+		G.say("MANETTE CONNECTÉE", Color("#8cff5c"))
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion:
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			var r: Vector2 = e.screen_relative
+			_mdx += r.x; _mdy += r.y
+			dev = "kb"
+	elif e is InputEventMouseButton:
+		dev = "kb"
+		if e.pressed:
+			if e.button_index == MOUSE_BUTTON_LEFT: _mouse_l_edge = true
+			elif e.button_index == MOUSE_BUTTON_WHEEL_UP: _wheel -= 1
+			elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: _wheel += 1
+	elif e is InputEventKey and e.pressed:
+		dev = "kb"
+	elif e is InputEventJoypadButton and e.pressed:
+		dev = "pad"
+
+func _k(code: Key) -> bool:
+	return Input.is_physical_key_pressed(code)
+
+func _ke(code: Key) -> bool:
+	var now := Input.is_physical_key_pressed(code)
+	var was: bool = _kprev.get(code, false)
+	_kprev[code] = now
+	return now and not was
+
+func _b(i: JoyButton) -> bool:
+	return _pad >= 0 and Input.is_joy_button_pressed(_pad, i)
+
+func _be(i: int) -> bool:
+	var now := _pad >= 0 and Input.is_joy_button_pressed(_pad, i)
+	var was: bool = _pprev.get(i, false)
+	_pprev[i] = now
+	return now and not was
+
+func _ax(i: JoyAxis) -> float:
+	return Input.get_joy_axis(_pad, i) if _pad >= 0 else 0.0
+
+static func _dz(v: float, d := 0.14) -> float:
+	return 0.0 if absf(v) < d else signf(v) * (absf(v) - d) / (1.0 - d)
+
+var _trig_prev := false
+func poll() -> void:
+	var pads := Input.get_connected_joypads()
+	_pad = pads[0] if pads.size() > 0 else -1
+	# clavier (front montant calculé ici : marche même si la fenêtre perd une image)
+	var kw := _ke(KEY_W); var ks := _ke(KEY_S); var ka := _ke(KEY_A); var kd := _ke(KEY_D)
+	var kup := _ke(KEY_UP); var kdn := _ke(KEY_DOWN); var klt := _ke(KEY_LEFT); var krt := _ke(KEY_RIGHT)
+	var kspace := _ke(KEY_SPACE); var ke := _ke(KEY_E); var kf := _ke(KEY_F); var kr := _ke(KEY_R)
+	var k1 := _ke(KEY_1); var k2 := _ke(KEY_2); var k3 := _ke(KEY_3); var kv := _ke(KEY_V)
+	var kp := _ke(KEY_P); var kesc := _ke(KEY_ESCAPE); var kent := _ke(KEY_ENTER) or _ke(KEY_KP_ENTER)
+	var kshift := _ke(KEY_SHIFT)
+	var kq := _ke(KEY_Q)
+	mx = (1.0 if _k(KEY_D) or _k(KEY_RIGHT) else 0.0) - (1.0 if _k(KEY_A) or _k(KEY_LEFT) else 0.0)
+	mz = (1.0 if _k(KEY_W) or _k(KEY_UP) else 0.0) - (1.0 if _k(KEY_S) or _k(KEY_DOWN) else 0.0)
+	pad_lx = 0.0; pad_ly = 0.0
+	var pa := _be(JOY_BUTTON_A); var pb := _be(JOY_BUTTON_B); var px := _be(JOY_BUTTON_X); var py := _be(JOY_BUTTON_Y)
+	var pstart := _be(JOY_BUTTON_START); var pback := _be(JOY_BUTTON_BACK)
+	var pls := _be(JOY_BUTTON_LEFT_STICK); var prs := _be(JOY_BUTTON_RIGHT_STICK); var prb := _be(JOY_BUTTON_RIGHT_SHOULDER)
+	var pdu := _be(JOY_BUTTON_DPAD_UP); var pdd := _be(JOY_BUTTON_DPAD_DOWN); var pdl := _be(JOY_BUTTON_DPAD_LEFT); var pdr := _be(JOY_BUTTON_DPAD_RIGHT)
+	var rt := 0.0; var lt := 0.0
+	if _pad >= 0:
+		var sx := _dz(_ax(JOY_AXIS_LEFT_X)); var sy := _dz(_ax(JOY_AXIS_LEFT_Y))
+		if sx != 0.0 or sy != 0.0:
+			mx = sx; mz = -sy
+		var rx := _dz(_ax(JOY_AXIS_RIGHT_X), 0.12); var ry := _dz(_ax(JOY_AXIS_RIGHT_Y), 0.12)
+		pad_lx = signf(rx) * rx * rx; pad_ly = signf(ry) * ry * ry    # courbe : précis au centre, rapide au bord
+		rt = _ax(JOY_AXIS_TRIGGER_RIGHT); lt = _ax(JOY_AXIS_TRIGGER_LEFT)
+		if sx != 0.0 or sy != 0.0 or rx != 0.0 or ry != 0.0 or rt > 0.3 or lt > 0.3 or pa or pb or px or py:
+			dev = "pad"
+	var l := mx
+	var ml := sqrt(mx * mx + mz * mz)
+	if ml > 1.0:
+		mx /= ml; mz /= ml
+	mouse_x = _mdx; mouse_y = _mdy; _mdx = 0.0; _mdy = 0.0
+	var mouse_l := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var trig := rt > 0.35
+	fire = mouse_l or trig
+	fire_p = (_mouse_l_edge and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or (trig and not _trig_prev)
+	_trig_prev = trig
+	_mouse_l_edge = false
+	ads = (Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or lt > 0.35
+	jump_p = kspace or pa
+	use_p = ke or kf
+	x_p = px
+	reload_p = kr
+	swap_to = -1
+	swap_p = py or _wheel != 0 or k1 or k2
+	if k1: swap_to = 0
+	elif k2: swap_to = 1
+	_wheel = 0
+	knife_p = kv or pb or prb or prs
+	sprint_p = pls
+	sprint_k = _k(KEY_SHIFT)
+	pause_p = kp or kesc or pstart or pback
+	a_p = kent or kspace or pa
+	b_p = kesc or pb
+	y_p = py
+	left = klt or ka or pdl
+	right = krt or kd or pdr
+	up = kup or kw or pdu
+	down = kdn or ks or pdd
+	one = k1; two = k2; three = k3
+	any_p = a_p or b_p or px or py or kspace or ke or kshift or kq or l != 0.0
