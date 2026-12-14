@@ -231,6 +231,7 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	mi.mesh = info.mesh
 	mi.material_override = info.mat
 	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	mi.layers = 4          # calque à part : ni les taches du décor ni les sondes de reflets ne les touchent
 	skel.add_child(mi)
 	mi.skeleton = NodePath("..")
 	mi.custom_aabb = AABB(Vector3(-1.2, -0.2, -1.2), Vector3(2.4, H + 0.6, 2.4))

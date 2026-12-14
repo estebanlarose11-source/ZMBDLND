@@ -123,8 +123,22 @@ func gun_instance(id: String, hands: bool) -> Dictionary:
 				if mat is BaseMaterial3D:
 					var mm: BaseMaterial3D = mat.duplicate()
 					_vm_flags(mm)
-					if String(m.name).begins_with("glow"):
+					var nm := String(m.name)
+					if nm.begins_with("glow"):
 						mm.emission_energy_multiplier = 4.0
+					elif nm.begins_with("arm"):
+						# peau : la lumière passe un peu sous la surface (doigts moins « plastique »)
+						mm.subsurf_scatter_enabled = true
+						mm.subsurf_scatter_strength = 0.35
+						mm.subsurf_scatter_skin_mode = true
+					else:
+						# arme : acier brossé (reflets étirés) et bois verni (vernis brillant par-dessus)
+						mm.roughness *= 0.85
+						mm.clearcoat_enabled = true
+						mm.clearcoat = 0.35
+						mm.clearcoat_roughness = 0.25
+						mm.anisotropy_enabled = true
+						mm.anisotropy = 0.3
 					m.set_surface_override_material(s, mm)
 		else:
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -272,7 +286,12 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 	muzzle_light.global_position = mz
 	muzzle_light.light_energy = 6.0 if w.get("splash", 0) else 9.0
 	muzzle_light.light_color = Color("#5cf2ff") if w.get("splash", 0) else Color(1.0, 0.69, 0.38)
-	if not w.get("splash", 0): G.fx.muzzle_smoke(mz, base, pel > 1)
+	if not w.get("splash", 0):
+		G.fx.muzzle_smoke(mz, base, pel > 1)
+		# étincelles de poudre qui jaillissent du canon
+		for i in (8 if pel > 1 else 5):
+			var sv := (base + rgt * randf_range(-0.3, 0.3) + up * randf_range(-0.25, 0.3)).normalized() * randf_range(5.0, 12.0)
+			G.fx.spark(mz + base * 0.06, sv, randf_range(0.05, 0.13), 0.022, Color(1.0, 0.86, 0.55, 1), Color(1.0, 0.42, 0.12, 1), 2.0)
 	if not w.get("splash", 0) and g.id != "trench" and g.id != "dbl" and g.id != "mosin":
 		G.fx.casing(mz - base * 0.45 + rgt * 0.1, rgt * randf_range(1.6, 2.4) + Vector3(0, randf_range(1.4, 2.0), 0) + base * -0.4)
 	Sfx.shot(g.id)

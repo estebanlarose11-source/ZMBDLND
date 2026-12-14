@@ -4,7 +4,7 @@ extends Node3D
 ##
 ## Captures d'essai : godot --path . -- --tour=chemin/prefixe [--only=titre,sas,...]   (images, puis quitte)
 
-const BASE_EXPOSURE := 0.95
+const BASE_EXPOSURE := 1.15
 const GOTO := {"labo": [47.5, -30.0, 0.0], "plan": [54.0, -59.0, 0.0], "forte": [39.5, -61.0, 0.0]}
 const CELL := 1.5
 const SEP_R := 0.95
@@ -102,33 +102,84 @@ func make_env() -> Environment:
 	e.background_color = Color(0.01, 0.012, 0.015)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.35, 0.4, 0.48)
-	e.ambient_light_energy = 0.025
-	e.tonemap_mode = Environment.TONE_MAPPER_AGX
+	e.ambient_light_energy = 0.035
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
 	e.tonemap_exposure = BASE_EXPOSURE
 	e.tonemap_white = 6.0
+	# reflets : la photo d'un sous-sol en ruine (Poly Haven), seulement pour les reflets ; le fond reste noir
+	var hdr := "res://assets/ph/hdri/debris_basement_corridor.hdr"
+	if ResourceLoader.exists(hdr):
+		var sm := PanoramaSkyMaterial.new()
+		sm.panorama = load(hdr)
+		sm.energy_multiplier = 0.35
+		var sky := Sky.new()
+		sky.sky_material = sm
+		sky.radiance_size = Sky.RADIANCE_SIZE_256
+		sky.process_mode = Sky.PROCESS_MODE_QUALITY
+		e.sky = sky
+		e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	e.ssao_enabled = true
-	e.ssao_radius = 1.1
-	e.ssao_intensity = 2.2
+	e.ssao_radius = 1.2
+	e.ssao_intensity = 1.8
+	e.ssao_detail = 0.6
 	e.ssil_enabled = true
 	e.sdfgi_enabled = true
 	e.sdfgi_use_occlusion = true
 	e.sdfgi_min_cell_size = 0.15
 	e.sdfgi_bounce_feedback = 0.4
-	e.sdfgi_energy = 0.7
+	e.sdfgi_energy = 0.9
+	# halo doux autour des néons et du projecteur (niveaux larges, peu d'intensité)
 	e.glow_enabled = true
-	e.glow_intensity = 0.7
-	e.glow_bloom = 0.06
-	e.glow_hdr_threshold = 1.2
+	e.glow_intensity = 0.45
+	e.glow_strength = 1.0
+	e.glow_bloom = 0.03
+	e.glow_hdr_threshold = 1.05
+	e.glow_blend_mode = Environment.GLOW_BLEND_MODE_SCREEN
+	for k in 7:
+		e.set_glow_level(k, [0.0, 0.0, 0.7, 0.6, 0.5, 0.3, 0.0][k])
+	e.ssr_max_steps = 56
+	e.ssr_fade_in = 0.15
+	e.ssr_fade_out = 2.0
+	e.ssr_depth_tolerance = 0.25
 	e.volumetric_fog_enabled = true
-	e.volumetric_fog_density = 0.014
+	e.volumetric_fog_density = 0.017
 	e.volumetric_fog_albedo = Color(0.8, 0.82, 0.86)
 	e.volumetric_fog_anisotropy = 0.45
 	e.volumetric_fog_length = 40.0
 	e.volumetric_fog_gi_inject = 0.12
 	e.adjustment_enabled = true
-	e.adjustment_contrast = 1.12
-	e.adjustment_saturation = 0.9
+	e.adjustment_contrast = 1.08
+	e.adjustment_saturation = 0.92
+	e.adjustment_color_correction = grade_lut()
 	return e
+
+
+## Étalonnage (table 32³) : ombres froides, bleutées ; hautes lumières chaudes ; peau et sang gardent leur teinte.
+func grade_lut() -> ImageTexture3D:
+	var N := 32
+	var imgs: Array[Image] = []
+	for b in N:
+		var data := PackedByteArray()
+		data.resize(N * N * 3)
+		var i := 0
+		for g in N:
+			for r in N:
+				var c := Vector3(r, g, b) / float(N - 1)
+				var L := c.dot(Vector3(0.2126, 0.7152, 0.0722))
+				var sh := (1.0 - L) * (1.0 - L) * (1.0 - L)
+				var hi := L * L
+				c += Vector3(-0.018, 0.004, 0.05) * sh * 0.9
+				c += Vector3(0.045, 0.016, -0.035) * hi
+				# léger relèvement des noirs vers le bleu-vert (pas de noir bouché)
+				c += Vector3(0.0, 0.006, 0.012) * (1.0 - smoothstep(0.0, 0.12, L))
+				data[i] = clampi(roundi(c.x * 255.0), 0, 255)
+				data[i + 1] = clampi(roundi(c.y * 255.0), 0, 255)
+				data[i + 2] = clampi(roundi(c.z * 255.0), 0, 255)
+				i += 3
+		imgs.append(Image.create_from_data(N, N, false, Image.FORMAT_RGB8, data))
+	var t := ImageTexture3D.new()
+	t.create(Image.FORMAT_RGB8, N, N, N, false, imgs)
+	return t
 
 
 ## BASSE (PC portable sans carte graphique) · MOYENNE · HAUTE · ULTRA (grosse carte graphique)
@@ -138,28 +189,30 @@ func apply_settings() -> void:
 	env.sdfgi_enabled = q >= 2
 	env.ssil_enabled = q >= 3
 	env.ssao_enabled = q >= 1
-	env.ssr_enabled = q >= 3
-	env.ssr_max_steps = 48
-	env.ssr_fade_in = 0.15
-	env.ssr_depth_tolerance = 0.3
+	env.ssr_enabled = q >= 2
 	env.volumetric_fog_enabled = q >= 1
 	## « PC léger » (OpenGL) : ni éclairage indirect ni brouillard en volume, on compense pour que les murs ne soient pas noirs
 	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	env.ambient_light_energy = 0.16 if gl else (0.025 if q >= 2 else 0.06)
+	env.ambient_light_energy = 0.16 if gl else (0.035 if q >= 2 else 0.06)
 	env.tonemap_exposure = BASE_EXPOSURE * float(G.settings.bright) * (1.3 if gl else 1.0)
-	G.level.shadow_lights = [0, 3, 7, 12][q]
+	G.level.shadow_lights = [0, 4, 8, 14][q]
+	G.level.set_quality(q)
 	G.level._pool_t = 0.0
 	G.player.torch.light_volumetric_fog_energy = 0.55 if q >= 1 else 0.0
+	G.weapons.muzzle_light.shadow_enabled = q >= 2 and not gl
 	if gl:
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 		vp.scaling_3d_scale = [0.75, 0.85, 1.0, 1.0][q]
 		vp.use_taa = false
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 	else:
+		# HAUTE : FSR 2 (anticrénelage temporel) ; ULTRA : image pleine + FSR 2 en anticrénelage + MSAA 4×
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if q >= 2 else Viewport.SCALING_3D_MODE_FSR
 		vp.scaling_3d_scale = [0.6, 0.77, 0.87, 1.0][q]
 		vp.use_taa = q == 1
+		vp.msaa_3d = Viewport.MSAA_4X if q >= 3 else Viewport.MSAA_DISABLED
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q <= 1 else Viewport.SCREEN_SPACE_AA_DISABLED
+		vp.use_debanding = q >= 2
 	RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q])
 	var fv: int = [64, 64, 96, 128][q]
 	RenderingServer.environment_set_volumetric_fog_volume_size(fv, fv)
@@ -445,6 +498,12 @@ func _tour() -> void:
 	start_game("normal", true)
 	if _want(only, "sas"):
 		await _snap("sas", 40)
+	if _want(only, "sas2"):
+		P.x = 9.0; P.z = 7.6; P.yaw = PI; P.pitch = -0.06
+		await _snap("sas_sud", 40)
+		P.x = 12.5; P.z = 9.5; P.yaw = PI / 4; P.pitch = 0.12
+		await _snap("sas_coin", 30)
+		P.x = 9.5; P.z = 11.5; P.yaw = 0.0; P.pitch = 0.0
 	if _want(only, "zombies"):
 		G.cheat.noz = true
 		P.yaw = 0.0
@@ -470,7 +529,7 @@ func _tour() -> void:
 		_goto("plan")
 		await _snap("plan", 40)
 		G.quest.power_now()
-		await _snap("plan_courant", 50)
+		await _snap("plan_courant", 110)   # 1/30 s par image : 3,7 s, après le clignotement du retour du courant
 	if _want(only, "forte"):
 		_open_doors()
 		G.quest.open_secret_now()

@@ -12,6 +12,10 @@ var _pool_t := 0.0
 var shadow_lights := 8         # nombre de néons avec ombres (réglé par la qualité)
 var light_range_k := 1.0
 var _props := {}               # modèles Poly Haven déjà chargés
+var probes := []               # sondes de reflets (une par grande pièce)
+var decals := []               # décalcomanies du décor (humidité, fissures, saleté, sang)
+var flood: SpotLight3D         # projecteur de chantier du sas
+var _taken := {}               # cases déjà habillées à la main (le sas)
 
 # ------------------------------------------------------------------ matériaux
 func tex(name: String) -> Texture2D:
@@ -51,27 +55,100 @@ func pbr(name: String, o := {}) -> StandardMaterial3D:
 		m.uv1_scale = Vector3(o.uv, o.uv, o.uv)
 	return m
 
+## Murs, sols, plafonds : [texture Poly Haven, taille réelle en mètres (Poly Haven), mètres par UV du maillage, teinte, options]
+const SHELL := {
+	"f_sas": ["concrete_floor_worn_001", 3.0, 2.0, "#9a9a98", {}],
+	"f_gal": ["damaged_concrete_floor", 4.5, 2.0, "#a8a8a4", {}],
+	"f_labo": ["floor_tiles_06", 3.0, 2.0, "#ffffff", {}],
+	"f_hangar": ["hangar_concrete_floor", 2.0, 2.0, "#c4c6c8", {}],
+	"f_c": ["garage_floor", 1.89, 2.0, "#9c9c98", {}],
+	"wall": ["concrete_wall_006", 2.0, 2.0, "#d8d6cc", {}],
+	"wall_block": ["concrete_block_wall", 2.0, 2.0, "#cfcac0", {}],
+	"low": ["green_metal_rust", 1.0, 2.0, "#c6ccc2", {"metal": 1.0, "grime": 0.35}],
+	"low_tiles": ["dirty_tiles", 2.26, 1.0, "#ffffff", {"grime": 0.3}],
+	"ceil": ["concrete_slab_wall", 2.3, 3.0, "#9a9a96", {"macro": 0.15}],
+}
+var SURF: Shader
+var NOISE: ImageTexture
+var tex_hi := false          # textures 4K (qualité HAUTE et ULTRA)
+
+func noise_tex() -> ImageTexture:
+	var nz := FastNoiseLite.new()
+	nz.seed = 7
+	nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	nz.frequency = 0.012
+	nz.fractal_octaves = 4
+	var img := nz.get_seamless_image(512, 512)
+	img.convert(Image.FORMAT_L8)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+func shell_tex(name: String, hi: bool) -> Texture2D:
+	if hi:
+		var p := PH + "tex4k/" + name + ".jpg"
+		if ResourceLoader.exists(p):
+			return load(p)
+	return tex(name)
+
+func shell_mat(key: String) -> ShaderMaterial:
+	var d: Array = SHELL[key]
+	var o: Dictionary = d[4]
+	var m := ShaderMaterial.new()
+	m.shader = SURF
+	m.set_shader_parameter("tex_noise", NOISE)
+	m.set_shader_parameter("tint", Color(d[3]))
+	m.set_shader_parameter("uv_mul", float(d[2]) / float(d[1]))
+	m.set_shader_parameter("metal_k", o.get("metal", 0.0))
+	m.set_shader_parameter("grime_k", o.get("grime", 0.0))
+	m.set_shader_parameter("macro_k", o.get("macro", 0.3))
+	_shell_textures(m, d[0], tex_hi)
+	return m
+
+func _shell_textures(m: ShaderMaterial, name: String, hi: bool) -> void:
+	m.set_shader_parameter("tex_diff", shell_tex(name + "_diff", hi))
+	m.set_shader_parameter("tex_nor", shell_tex(name + "_nor", hi))
+	m.set_shader_parameter("tex_arm", shell_tex(name + "_arm", hi))
+
+## Qualité : textures 4K (HAUTE, ULTRA), double lecture anti-répétition (sauf BASSE), sondes de reflets, décalcomanies.
+func set_quality(q: int) -> void:
+	var hi := q >= 2
+	for k in SHELL:
+		var m: ShaderMaterial = MAT[k]
+		m.set_shader_parameter("anti_tile", 1.0 if q >= 1 else 0.0)
+		if hi != tex_hi:
+			_shell_textures(m, SHELL[k][0], hi)
+	tex_hi = hi
+	for p in probes:
+		p.visible = q >= 2
+	for dc in decals:
+		dc.visible = q >= 1 or dc.get_meta("keep", false)
+	if flood:
+		flood.shadow_enabled = q >= 1
+
 func make_materials() -> void:
-	MAT.f_sas = pbr("concrete_floor_worn_001", {"vcol": true, "color": "#9a9a98"})
-	MAT.f_gal = pbr("damaged_concrete_floor", {"vcol": true, "color": "#a8a8a4"})
-	MAT.f_labo = pbr("floor_tiles_06", {"vcol": true})
-	MAT.f_hangar = pbr("hangar_concrete_floor", {"vcol": true, "color": "#c4c6c8"})
-	MAT.f_c = pbr("garage_floor", {"vcol": true, "color": "#9c9c98"})
-	MAT.wall = pbr("concrete_wall_006", {"vcol": true, "color": "#d8d6cc"})
-	MAT.wall_block = pbr("concrete_block_wall", {"vcol": true, "color": "#cfcac0"})
-	MAT.low = pbr("green_metal_rust", {"vcol": true, "metal": 1.0, "color": "#c6ccc2"})
-	MAT.low_tiles = pbr("dirty_tiles", {"vcol": true})
-	MAT.ceil = pbr("concrete_slab_wall", {"vcol": true, "color": "#9a9a96"})
+	SURF = load("res://shaders/surface.gdshader")
+	NOISE = noise_tex()
+	tex_hi = int(G.settings.get("quality", 2)) >= 2
+	for k in SHELL:
+		MAT[k] = shell_mat(k)
 	MAT.trim = pbr("metal_plate", {"metal": 1.0, "color": "#6d7472"})
 	MAT.door = pbr("painted_metal_shutter", {"metal": 1.0, "color": "#b8b09a"})
 	MAT.metal = pbr("metal_plate", {"metal": 1.0, "color": "#a4aaaa"})
 	MAT.dark = pbr("metal_plate", {"metal": 1.0, "color": "#4c5256"})
 	MAT.painted = pbr("blue_metal_plate", {"metal": 1.0, "color": "#7f9488"})
+	# paillasses du labo : tôle peinte en vert d'atelier (peinture = pas de métal nu), texture plaquée à l'échelle réelle
+	for k in [["cab", "#e8ede4"], ["cab2", "#c4cbbf"]]:
+		var cm := pbr("green_metal_rust", {"color": k[1]})
+		cm.uv1_triplanar = true
+		cm.uv1_world_triplanar = true
+		cm.uv1_scale = Vector3(0.5, 0.5, 0.5)
+		MAT[k[0]] = cm
 	MAT.grate = pbr("rusty_metal_grid", {"metal": 1.0})
 	MAT.rubble = pbr("concrete_debris")
 	MAT.rubble2 = pbr("concrete_wall_006", {"color": "#8c8a84"})
 	for k in MAT:
-		MAT[k].resource_name = k
+		if MAT[k] is StandardMaterial3D:
+			MAT[k].resource_name = k
 	var hole := StandardMaterial3D.new()
 	hole.albedo_color = Color(0.01, 0.01, 0.01)
 	hole.roughness = 1.0
@@ -104,7 +181,10 @@ func build() -> void:
 	build_doors()
 	build_obstacles()
 	build_spawns_and_pipes()
+	build_sas()
 	build_dressing()
+	build_decals()
+	build_probes()
 
 func room_at(x: float, z: float) -> Variant:
 	for r in G.D.ROOMS:
@@ -124,6 +204,7 @@ func place_lamps() -> void:
 		var d: float = r[3] - r[1]
 		var nx := maxi(1, roundi(w / sp))
 		var nz := maxi(1, roundi(d / sp))
+		var first := LAMPS.size()
 		for a in nx:
 			for b in nz:
 				var x: float = r[0] + (a + 0.5) * w / nx
@@ -133,9 +214,11 @@ func place_lamps() -> void:
 				var u := rng.randf()
 				var broken: bool = u < room.lamps.broken
 				var red: bool = not broken and rng.randf() < room.lamps.red
+				# un néon sur deux presque éteint : des flaques de lumière et des zones d'ombre, pas un éclairage uniforme
+				var dim: bool = nx * nz >= 2 and (a + b) % 2 == 1 and not red
 				var l := {"pos": Vector3(x, room.ceil - 0.06, z), "along": "x" if w >= d else "z", "broken": broken, "red": red,
-					"flick": not broken and rng.randf() < 0.18, "col": Color(1.0, 0.16, 0.08) if red else Color(0.86, 0.93, 1.0),
-					"I": 0.0 if broken else (1.0 if red else 1.0), "pw": false, "on": 1.0, "zone": room.zone}
+					"flick": not broken and not dim and rng.randf() < 0.12, "col": Color(1.0, 0.16, 0.08) if red else Color(0.86, 0.93, 1.0),
+					"I": 0.0 if broken else (0.26 if dim else 1.0), "pw": false, "on": 1.0, "zone": room.zone, "dim": dim, "buzz": false}
 				if room.get("power", false):
 					# secteur C sans courant : un néon sur trois en veilleuse rouge, les autres éteints
 					l.pw = true; l.flick = false
@@ -145,6 +228,14 @@ func place_lamps() -> void:
 				else:
 					l.off_col = l.col; l.off_I = l.I
 				LAMPS.append(l)
+		# dans chaque pièce, un néon principal grésille un peu (intensité qui tremble, petites chutes)
+		var mains := []
+		for k in range(first, LAMPS.size()):
+			var lk: Dictionary = LAMPS[k]
+			if not lk.dim and not lk.broken and not lk.red and not lk.flick:
+				mains.append(lk)
+		if mains.size() >= 2:
+			mains[rng.randi() % mains.size()].buzz = true
 
 class Bucket:
 	var st := SurfaceTool.new()
@@ -339,8 +430,18 @@ func _apply_lamp(l: Dictionary) -> void:
 		return
 	L.visible = true
 	L.light_color = Color(c.r / I, c.g / I, c.b / I)
-	L.light_energy = I * (4.2 if not l.red and not (l.pw and power < 0.5) else 1.8) * light_range_k
+	L.light_energy = I * (5.2 if not l.red and not (l.pw and power < 0.5) else 1.8) * light_range_k
+	L.omni_range = 9.0 if l.dim else 11.5
 	var em := Color(c.r / I, c.g / I, c.b / I)
+	if l.buzz:
+		if not l.has("bmat"):
+			l.bmat = tube_mat(em, 5.0).duplicate()
+		l.bmat.emission = em
+		l.bmat.emission_energy_multiplier = 5.0 * I
+		l.base_e = L.light_energy
+		l.base_i = I
+		for t in l.tubes: t.material_override = l.bmat
+		return
 	for t in l.tubes: t.material_override = tube_mat(em, 5.0 * I)
 
 func _apply_lamps(all: bool) -> void:
@@ -350,8 +451,11 @@ func _apply_lamps(all: bool) -> void:
 
 func update_lights(dt: float, cam_pos: Vector3, t: float) -> void:
 	if power != _power_was:
+		var back := _power_was >= 0.0
 		_power_was = power
 		_apply_lamps(false)
+		if back:
+			refresh_probes()
 	# néons qui clignotent
 	for i in LAMPS.size():
 		var l: Dictionary = LAMPS[i]
@@ -361,14 +465,26 @@ func update_lights(dt: float, cam_pos: Vector3, t: float) -> void:
 		if on != l.on:
 			l.on = on
 			_apply_lamp(l)
-	# ombres : seulement les néons les plus proches (le reste éclaire sans ombre)
+	# néons qui grésillent : petite vibration permanente et, de temps en temps, une chute brève
+	for i in LAMPS.size():
+		var l: Dictionary = LAMPS[i]
+		if not l.buzz or not l.has("base_e") or not l.light.visible:
+			continue
+		var k := 0.93 + 0.04 * sin(t * 50.0 + i) + 0.03 * sin(t * 31.7 + i * 3.0)
+		if sin(t * 0.83 + i * 5.1) > 0.985 or sin(t * 1.37 + i * 2.3) > 0.993:
+			k = 0.25 + 0.2 * absf(sin(t * 90.0))
+		l.light.light_energy = l.base_e * k
+		l.bmat.emission_energy_multiplier = 5.0 * k * l.base_i
+	# ombres : seulement les néons principaux les plus proches (le reste éclaire sans ombre)
 	_pool_t -= dt
 	if _pool_t <= 0.0:
 		_pool_t = 0.3
 		var near := []
 		for l in LAMPS:
-			if l.light.visible:
+			if l.light.visible and not l.dim:
 				near.append([l, l.pos.distance_squared_to(cam_pos)])
+			elif l.light.shadow_enabled:
+				l.light.shadow_enabled = false
 		near.sort_custom(func(a, b): return a[1] < b[1])
 		for k in near.size():
 			var L: OmniLight3D = near[k][0].light
@@ -607,14 +723,14 @@ func build_obstacles() -> void:
 			"desk", "bench":
 				var lab: bool = o.kind == "bench"
 				var tp := plate(w - 0.06, 0.06, d - 0.06, MAT.metal); tp.position.y = h - 0.03; g.add_child(tp)
-				var body := plate(w - 0.22, h - 0.1, d - 0.26, MAT.painted); body.position.y = (h - 0.1) / 2; g.add_child(body)
+				var body := plate(w - 0.22, h - 0.1, d - 0.26, MAT.cab if lab else MAT.painted); body.position.y = (h - 0.1) / 2; g.add_child(body)
 				# tiroirs / portes du meuble
 				var along := w >= d
 				var L := w if along else d
 				for k in int(L / 0.8):
 					var pos := -L / 2 + 0.4 + k * 0.8 + 0.05
 					for s in [1, -1]:
-						var dr := plate(0.68 if along else 0.02, h - 0.3, 0.02 if along else 0.68, MAT.dark)
+						var dr := plate(0.68 if along else 0.02, h - 0.3, 0.02 if along else 0.68, MAT.cab2 if lab else MAT.dark)
 						dr.position = Vector3(pos if along else s * (w / 2 - 0.12), (h - 0.1) / 2, s * (d / 2 - 0.12) if along else pos)
 						g.add_child(dr)
 				# objets posés dessus
@@ -755,7 +871,7 @@ func build_dressing() -> void:
 	var n_wall := 0
 	var n_floor := 0
 	for s in spots:
-		if used.has(s.c) or near_door.call(s.x, s.z):
+		if used.has(s.c) or _taken.has(s.c) or near_door.call(s.x, s.z):
 			continue
 		var ry := atan2(s.n.x, s.n.z)
 		if n_wall < 70 and rng.randf() < 0.22:
@@ -783,3 +899,399 @@ func _roomy(x: float, z: float) -> bool:
 	var r = room_at(x, z)
 	if r == null: return false
 	return minf(r.r[2] - r.r[0], r.r[3] - r.r[1]) >= 5.0
+
+# ------------------------------------------------------------------ sondes de reflets
+## Une sonde par pièce assez grande : les sols, le métal et l'arme reflètent la pièce où l'on est (projection en boîte).
+func build_probes() -> void:
+	var q := int(G.settings.get("quality", 2))
+	for room in G.D.ROOMS:
+		var r: Array = room.r
+		var w: float = r[2] - r[0]
+		var d: float = r[3] - r[1]
+		var h: float = room.ceil
+		if w * d < 16.0:
+			continue
+		var p := ReflectionProbe.new()
+		p.size = Vector3(w + 0.4, h + 0.3, d + 0.4)
+		p.position = Vector3((r[0] + r[2]) * 0.5, h * 0.5, (r[1] + r[3]) * 0.5)
+		p.origin_offset = Vector3(0, minf(1.7, h - 0.4) - h * 0.5, 0)
+		p.box_projection = true
+		p.interior = true
+		p.enable_shadows = true
+		p.update_mode = ReflectionProbe.UPDATE_ONCE
+		p.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
+		p.cull_mask = 1
+		p.max_distance = maxf(w, d) + 2.0
+		p.blend_distance = 0.8
+		p.mesh_lod_threshold = 2.0
+		p.visible = q >= 2
+		add_child(p)
+		probes.append(p)
+
+## Le courant revient : les sondes refont leur image (petite modification qui les marque à refaire).
+func refresh_probes() -> void:
+	for p in probes:
+		p.max_distance += 0.01 if int(p.max_distance * 100.0) % 2 == 0 else -0.01
+
+# ------------------------------------------------------------------ décalcomanies : humidité, fissures, saleté, sang
+var _dtex := {}
+func dtex(name: String) -> Texture2D:
+	if not _dtex.has(name):
+		var p := "res://assets/decals/%s.png" % name
+		_dtex[name] = load(p) if ResourceLoader.exists(p) else null
+	return _dtex[name]
+
+## Décalcomanie posée sur une surface de normale n (vers la pièce) : w × h mètres, tournée de rot autour de n.
+func decal(name: String, pos: Vector3, n: Vector3, w: float, h: float, rot := 0.0, col := Color.WHITE, keep := false) -> Decal:
+	var t := dtex(name)
+	if t == null:
+		return null
+	var d := Decal.new()
+	d.texture_albedo = t
+	var nt := dtex(name + "_nor")
+	if nt:
+		d.texture_normal = nt
+	d.size = Vector3(w, 0.5, h)
+	var z := Vector3.DOWN if absf(n.y) < 0.5 else Vector3.BACK
+	var bas := Basis(n.cross(z), n, z)
+	if rot != 0.0:
+		bas = bas.rotated(n, rot)
+	d.transform = Transform3D(bas, pos)
+	d.modulate = col
+	d.upper_fade = 0.3
+	d.lower_fade = 0.3
+	d.normal_fade = 0.35
+	d.cull_mask = 1
+	d.distance_fade_enabled = true
+	d.distance_fade_begin = 30.0
+	d.distance_fade_length = 8.0
+	d.set_meta("keep", keep)
+	d.visible = keep or int(G.settings.get("quality", 2)) >= 1
+	add_child(d)
+	decals.append(d)
+	return d
+
+## Sur un mur : x, z = case de sol devant le mur, n = normale du mur, y = hauteur du centre.
+func wall_decal(name: String, x: float, z: float, n: Vector3, y: float, w: float, h: float, rot := 0.0, col := Color.WHITE, keep := false) -> Decal:
+	var p := Vector3(x, y, z) - n * 0.48
+	return decal(name, p, n, w, h, rot, col, keep)
+
+func floor_decal(name: String, x: float, z: float, s: float, rot := 0.0, col := Color.WHITE, keep := false) -> Decal:
+	return decal(name, Vector3(x, 0.0, z), Vector3.UP, s, s, rot, col, keep)
+
+func _shuffle(a: Array) -> void:
+	for i in range(a.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp = a[i]; a[i] = a[j]; a[j] = tmp
+
+## Partout ailleurs que dans le sas (habillé à la main) : coulures d'humidité sous le plafond, fissures, saleté au pied
+## des murs, coulures de rouille, traces de sang ; au sol : rapiéçages, saleté, sang, suie autour des brèches.
+func build_decals() -> void:
+	var spots := wall_spots()
+	_shuffle(spots)
+	var nw := 0
+	for s in spots:
+		if nw >= 240:
+			break
+		var room = room_at(s.x, s.z)
+		if room == null or room.zone == "sas":
+			continue
+		var h: float = Grid.ceil[s.c]
+		var u := rng.randf()
+		var tint := Color.from_hsv(0.0, 0.0, rng.randf_range(0.75, 1.0))
+		if u < 0.07:
+			var w := rng.randf_range(1.8, 2.8)
+			wall_decal("leak_%d" % (rng.randi() % 3), s.x, s.z, s.n, h - w * 0.25 + 0.02, w, w * 0.5, 0.0, tint)
+		elif u < 0.11:
+			var w := rng.randf_range(0.9, 1.6)
+			wall_decal("crack_%d" % (rng.randi() % 3), s.x, s.z, s.n, rng.randf_range(1.4, h - 0.9), w, w, rng.randf() * TAU, tint)
+		elif u < 0.17:
+			wall_decal("dirt_%d" % (rng.randi() % 2), s.x, s.z, s.n, 0.3, rng.randf_range(1.6, 2.4), 1.3, 0.0, tint)
+		elif u < 0.20:
+			wall_decal("rust_drip", s.x + rng.randf_range(-0.3, 0.3) * absf(s.n.z), s.z + rng.randf_range(-0.3, 0.3) * absf(s.n.x), s.n, 1.75, 0.28, 1.1)
+		elif u < 0.225:
+			var w := rng.randf_range(0.8, 1.2)
+			wall_decal("blood_wall_%d" % (rng.randi() % 3), s.x, s.z, s.n, rng.randf_range(1.0, 1.5), w, w, 0.0, Color.WHITE, true)
+		else:
+			continue
+		nw += 1
+	# sol
+	var cells := []
+	for j in Grid.NZ:
+		for i in Grid.NX:
+			var c := Grid.idx(i, j)
+			if Grid.walkable(c) and Grid.door_of[c] == null:
+				cells.append(Vector2(Grid.OX + i + 0.5, Grid.OZ + j + 0.5))
+	_shuffle(cells)
+	var nf := 0
+	for v in cells:
+		if nf >= 130:
+			break
+		var room = room_at(v.x, v.y)
+		if room == null or room.zone == "sas":
+			continue
+		var u := rng.randf()
+		var x: float = v.x + rng.randf_range(-0.3, 0.3)
+		var z: float = v.y + rng.randf_range(-0.3, 0.3)
+		if u < 0.035:
+			floor_decal("floor_patch", x, z, rng.randf_range(1.0, 1.8), rng.randf() * TAU, Color.from_hsv(0.0, 0.0, rng.randf_range(0.8, 1.0)))
+		elif u < 0.065:
+			floor_decal("dirt_%d" % (rng.randi() % 2), x, z, rng.randf_range(1.5, 2.6), rng.randf() * TAU)
+		elif u < 0.075:
+			floor_decal("blood_floor_%d" % (rng.randi() % 2), x, z, rng.randf_range(1.0, 1.8), rng.randf() * TAU, Color.WHITE, true)
+		else:
+			continue
+		nf += 1
+	# brèches : suie et sang séché autour de la grille d'où sortent les zombies
+	for s in G.D.SPAWNS:
+		var room = room_at(s.x + 0.5, s.z + 0.5)
+		if room != null and room.zone == "sas":
+			continue
+		floor_decal("soot_0", s.x + 0.5, s.z + 0.5, 2.6, rng.randf() * TAU, Color(1, 1, 1, 0.8))
+		if rng.randf() < 0.5:
+			floor_decal("blood_floor_%d" % (rng.randi() % 2), s.x + 0.5 + rng.randf_range(-0.8, 0.8), s.z + 0.5 + rng.randf_range(-0.8, 0.8), 1.2, rng.randf() * TAU, Color.WHITE, true)
+
+# ------------------------------------------------------------------ le sas d'entrée, habillé à la main
+var _kit := {}
+## Le maillage d'une pièce d'un modèle en kit (câbles, gaines…), dans son propre repère.
+func kit_mesh(name: String, part: String) -> Mesh:
+	var key := name + "/" + part
+	if not _kit.has(key):
+		var o := prop(name)
+		var mi := o.find_child(part, true, false) as MeshInstance3D
+		if mi == null:
+			mi = o.find_child(part + "*", true, false) as MeshInstance3D
+		_kit[key] = mi.mesh if mi else null
+		o.free()
+	return _kit[key]
+
+## Pose une pièce de kit : bas = axes X, Y, Z du maillage dans le monde ; k = couleur plus sombre (1 = d'origine),
+## metal = part de métal gardée (les gaines trop brillantes sous les néons).
+func kit_at(name: String, part: String, bas: Basis, pos: Vector3, k := 1.0, metal := 1.0) -> MeshInstance3D:
+	var m := kit_mesh(name, part)
+	if m == null:
+		return null
+	var mi := MeshInstance3D.new()
+	mi.mesh = m
+	mi.transform = Transform3D(bas, pos)
+	if k != 1.0 or metal != 1.0:
+		for s in m.get_surface_count():
+			mi.set_surface_override_material(s, _dulled(m.surface_get_material(s), k, metal))
+	add_child(mi)
+	return mi
+
+var _dull := {}
+func _dulled(src: Material, k: float, metal: float) -> Material:
+	if not (src is BaseMaterial3D):
+		return src
+	var key := "%d/%.2f/%.2f" % [src.get_instance_id(), k, metal]
+	if not _dull.has(key):
+		var mm: BaseMaterial3D = src.duplicate()
+		mm.albedo_color = mm.albedo_color * Color(k, k, k)
+		mm.metallic = mm.metallic * metal
+		_dull[key] = mm
+	return _dull[key]
+
+## Groupe de pièces d'un kit (noms qui commencent par pre), posé au sol et centré.
+func kit_group(name: String, pre: String) -> Node3D:
+	var o := prop(name)
+	var g := Node3D.new()
+	var parts := o.find_children(pre + "*", "MeshInstance3D", true, false)
+	for mi in parts:
+		var t := _rel(o, mi)
+		mi.owner = null
+		mi.get_parent().remove_child(mi)
+		mi.transform = t
+		g.add_child(mi)
+	o.free()
+	var bb := aabb_of(g)
+	var off := Vector3(bb.get_center().x, bb.position.y, bb.get_center().z)
+	for c in g.get_children():
+		c.position -= off
+	return g
+
+var _retex_mats := {}
+## Remplace l'image (couleurs) d'un modèle par une des nôtres, en gardant son relief et sa rugosité.
+func retex(n: Node3D, img: String) -> void:
+	var t := dtex(img)
+	if t == null:
+		return
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		for k in (mi as MeshInstance3D).mesh.get_surface_count():
+			var src = (mi as MeshInstance3D).get_active_material(k)
+			if not (src is BaseMaterial3D):
+				continue
+			var key := img + str(src.get_instance_id())
+			if not _retex_mats.has(key):
+				var mm: BaseMaterial3D = src.duplicate()
+				mm.albedo_texture = t
+				_retex_mats[key] = mm
+			(mi as MeshInstance3D).set_surface_override_material(k, _retex_mats[key])
+
+## Cases occupées : obstacle de hauteur h (le joueur et les zombies contournent), pas d'autre habillage dessus.
+func block(x0: float, z0: float, x1: float, z1: float, h: float) -> void:
+	for j in range(floori(z0), ceili(z1)):
+		for i in range(floori(x0), ceili(x1)):
+			var c := Grid.cell_at(i + 0.5, j + 0.5)
+			if c < 0:
+				continue
+			_taken[c] = true
+			if h > 0.0 and Grid.solid[c] < h:
+				Grid.solid[c] = h
+
+## Câble électrique le long d'un mur (n = normale du mur, t = sens du câble), de a sur une longueur L, attaches régulières.
+func cable_run(a: Vector3, t: Vector3, n: Vector3, L: float, double := true) -> void:
+	# câbles sous gaine épaisse (×2,2) : à 4 m de haut, les fins câbles du kit ne se voyaient plus
+	var part := "cable_double_alt_long" if double else "cable_straight_long"
+	var seg := 1.83
+	var th := 2.2
+	var k := 0
+	while k * seg < L - 0.05:
+		var ln := minf(seg, L - k * seg)
+		var p := a + t * (k * seg)
+		kit_at("modular_electric_cables", part, Basis(n * th, t * (ln / 0.61), n.cross(t) * th), p, 0.45)
+		kit_at("modular_electric_cables", "cable_double_mount" if double else "cable_mount", Basis(n * th, t * th, n.cross(t) * th), p + t * 0.3, 0.55)
+		k += 1
+
+## Rien n'est laissé au hasard ici : c'est la première pièce que le joueur voit. Barrières en béton devant la sortie condamnée,
+## projecteur de chantier, sacs de ciment, bidons rouillés, poubelle, pneus, chariot, câbles et gaine d'aération, caméra.
+func build_sas() -> void:
+	var sas = null
+	for r in G.D.ROOMS:
+		if r.zone == "sas":
+			sas = r
+			break
+	if sas == null:
+		return
+	var R: Array = sas.r
+	var x0: float = R[0]
+	var z0: float = R[1]
+	var x1: float = R[2]
+	var z1: float = R[3]
+	var H: float = sas.ceil
+	# barrières en béton devant la sortie condamnée (sud)
+	var bx := [x0 + 6.85, x0 + 8.4, x0 + 9.95, x0 + 11.35]
+	var bry := [0.08, -0.03, 0.05, -0.32]
+	for k in 4:
+		var b := fit("concrete_road_barrier", 1.55, 0.83, 0.64)
+		add_at(b, Vector3(bx[k], 0, z1 - 0.55 - (0.12 if k == 3 else 0.0)), bry[k])
+	block(x0 + 6, z1 - 1, x0 + 12, z1, 0.83)
+	# masse et pied-de-biche abandonnés au pied des barrières
+	var sl := prop("sledgehammer_01")
+	add_at(sl, Vector3(x0 + 7.6, 0.105, z1 - 1.25), 0.0)
+	sl.rotation = Vector3(0.0, 0.35, PI / 2 + 0.09)
+	var cb := prop("crowbar_01")
+	add_at(cb, Vector3(x0 + 10.9, 0.025, z1 - 1.2), 0.0)
+	cb.rotation = Vector3(0.0, -0.9, PI / 2)
+	# projecteur de chantier sur pied, braqué vers le centre du sas (ombres longues)
+	var fl := kit_group("flood_lights", "flood_lights_standing_double_a")
+	var fpos := Vector3(x0 + 13.2, 0, z1 - 0.75)
+	var target := Vector3(x0 + 8.0, 0.4, z0 + 6.0)
+	var fd := (target - fpos)
+	add_at(fl, fpos, atan2(fd.x, fd.z))
+	var glass := StandardMaterial3D.new()
+	glass.albedo_color = Color(0.9, 0.85, 0.7)
+	glass.emission_enabled = true
+	glass.emission = Color(1.0, 0.88, 0.7)
+	glass.emission_energy_multiplier = 9.0
+	for mi in fl.find_children("*light_0*", "MeshInstance3D", true, false):
+		if (mi as MeshInstance3D).mesh.get_surface_count() > 1:
+			(mi as MeshInstance3D).set_surface_override_material(1, glass)
+	flood = SpotLight3D.new()
+	var lp := fpos + Vector3(0, 1.58, 0) + Vector3(fd.x, 0, fd.z).normalized() * 0.16
+	flood.transform = Transform3D(Basis.looking_at(target - lp, Vector3.UP), lp)
+	flood.light_color = Color(1.0, 0.9, 0.74)
+	flood.light_energy = 7.0
+	flood.spot_range = 16.0
+	flood.spot_angle = 34.0
+	flood.spot_angle_attenuation = 1.6
+	flood.spot_attenuation = 1.2
+	flood.shadow_enabled = int(G.settings.get("quality", 2)) >= 1
+	flood.shadow_blur = 1.5
+	flood.light_volumetric_fog_energy = 1.6
+	add_child(flood)
+	block(fpos.x - 0.5, fpos.z - 0.4, fpos.x + 0.5, fpos.z + 0.4, 1.6)
+	# chariot de stockage le long du mur sud, à gauche des barrières
+	add_at(fit("industrial_storage_cart", 1.6, 1.38, 1.1), Vector3(x0 + 4.6, 0, z1 - 0.62), PI + 0.04)
+	block(x0 + 3.8, z1 - 0.95, x0 + 5.4, z1, 1.38)
+	# sacs de ciment empilés contre le mur ouest
+	var bags := [[0.0, 0.0, 0.0, 0.1], [0.5, 0.0, 0.0, -0.06], [0.25, 0.18, 0.02, 0.2], [0.0, 0.0, 0.75, 0.04], [0.5, 0.0, 0.75, -0.12], [0.25, 0.18, 0.72, -0.08], [0.25, 0.36, 0.38, 0.5]]
+	for bg in bags:
+		var m := fit("cement_bag", 0.46, 0.18, 0.7)
+		retex(m, "sac_ciment")
+		add_at(m, Vector3(x0 + 0.33 + bg[0], bg[1], z0 + 4.15 + bg[2]), bg[3])
+	block(x0, z0 + 3.8, x0 + 1, z0 + 5.6, 0.55)
+	# caisses en plastique entre la porte des galeries et la borne
+	for k in 3:
+		var m := fit("plastic_crate_02", 0.51, 0.25, 0.41)
+		add_at(m, Vector3(x0 + 12.27 + (0.52 if k == 1 else 0.0) + (0.25 if k == 2 else 0.0), 0.25 if k == 2 else 0.0, z0 + 0.32), [0.02, -0.05, 0.3][k])
+	block(x0 + 12, z0, x0 + 13.1, z0 + 1, 0.5)
+	# poubelle rouillée et sac au bout du bureau
+	add_at(kit_group("metal_trash_can", "metal_trash_can_rust"), Vector3(x0 + 5.35, 0, z0 + 5.45), 0.6)
+	add_at(fit("trashbag", 0.53, 0.57, 0.46), Vector3(x0 + 5.2, 0, z0 + 6.35), 1.1)
+	block(x0 + 5, z0 + 5, x0 + 6, z0 + 7, 0.9)
+	# jerricanes et boîtes de conserve rouillées
+	add_at(fit("metal_jerrycan", 0.35, 0.46, 0.17), Vector3(x0 + 4.35, 0, z0 + 2.25), 0.4)
+	add_at(fit("metal_jerrycan", 0.35, 0.46, 0.17), Vector3(x0 + 4.75, 0, z0 + 2.6), -0.25)
+	for c in [[3.4, 7.9], [7.3, 9.1], [12.7, 8.2], [12.9, 8.35]]:
+		add_at(fit("can_rusted", 0.12, 0.15, 0.12), Vector3(x0 + c[0], 0, z0 + c[1]), rng.randf() * TAU)
+	# pneus empilés contre les caisses de l'est
+	for k in 2:
+		var ty := prop("old_tyre")
+		add_at(ty, Vector3(x0 + 14.45 + k * 0.05, 0.08 + k * 0.16, z0 + 10.4 - k * 0.04), 0.0)
+		ty.rotation = Vector3(PI / 2, 0.0, rng.randf() * TAU)
+	block(x0 + 14, z0 + 10, x0 + 15, z0 + 11, 0.4)
+	# extincteur au pied du mur, à gauche de la porte des galeries
+	add_at(fit("korean_fire_extinguisher_01", 0.28, 0.66, 0.37), Vector3(x0 + 7.1, 0, z0 + 0.25), PI + 0.3)
+	# caméra de surveillance dans le coin nord-ouest, tournée vers la pièce
+	var cam := prop("security_camera_01")
+	add_at(cam, Vector3(x0 + 0.2, H - 0.75, z0 + 0.2), 0.0)
+	cam.rotation = Vector3(-0.35, atan2(-1.0, -1.0), 0.0)
+	# gaine d'aération sous le plafond, le long du mur nord (finit par une grille), suspentes
+	var dy := H - 0.56
+	var dz := z0 + 0.36
+	var dbas := Basis(Vector3(0, 0, -1), Vector3.UP, Vector3(1, 0, 0))
+	for k in 7:
+		kit_at("modular_airduct_rectangular_01", "modular_airduct_rectangular_01_tripple_01", dbas, Vector3(x0 + k * 1.8, dy, dz), 0.62, 0.55)
+		kit_at("modular_airduct_rectangular_01", "modular_airduct_rectangular_01_brace_wire_01", dbas, Vector3(x0 + k * 1.8 + 0.9, dy, dz), 0.7, 0.6)
+	kit_at("modular_airduct_rectangular_01", "modular_airduct_rectangular_01_vent_02", dbas, Vector3(x0 + 7 * 1.8, dy, dz), 0.62, 0.55)
+	# câbles électriques : mur nord sous la gaine, mur ouest, descente vers la borne
+	cable_run(Vector3(x0 + 0.02, H - 1.02, z0 + 0.0), Vector3(1, 0, 0), Vector3(0, 0, 1), 17.9)
+	cable_run(Vector3(x0 + 0.0, H - 1.1, z0 + 0.4), Vector3(0, 0, 1), Vector3(1, 0, 0), 13.2)
+	cable_run(Vector3(x0 + 13.4, H - 1.02, z0 + 0.0), Vector3(0, -1, 0), Vector3(0, 0, 1), H - 2.4, false)
+	cable_run(Vector3(x0 + 0.0, H - 1.1, z0 + 9.6), Vector3(0, -1, 0), Vector3(1, 0, 0), H - 2.6, false)
+	kit_at("modular_electric_cables", "cable_box_4way", Basis(Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)), Vector3(x0 + 0.0, 1.35, z0 + 9.6))
+	kit_at("modular_electric_cables", "cable_box_3way", Basis(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0)), Vector3(x0 + 13.4, 1.2, z0 + 0.0))
+	# décalcomanies posées à la main
+	var N := Vector3(0, 0, 1)
+	var S := Vector3(0, 0, -1)
+	var W := Vector3(1, 0, 0)
+	var E := Vector3(-1, 0, 0)
+	wall_decal("leak_0", x0 + 3.5, z0 + 0.5, N, H - 0.6, 2.6, 1.3, 0.0, Color(0.9, 0.9, 0.9), true)
+	wall_decal("leak_2", x0 + 16.2, z0 + 0.5, N, H - 0.55, 2.2, 1.1, 0.0, Color.WHITE, true)
+	wall_decal("leak_1", x1 - 0.5, z0 + 11.0, E, H - 0.6, 2.8, 1.4, 0.0, Color(0.85, 0.85, 0.85), true)
+	wall_decal("leak_2", x0 + 0.5, z0 + 2.0, W, H - 0.55, 2.4, 1.2, 0.0, Color.WHITE, true)
+	wall_decal("crack_1", x0 + 0.5, z0 + 11.2, W, 2.3, 1.5, 1.5, 0.6, Color.WHITE, true)
+	wall_decal("crack_0", x0 + 14.2, z1 - 0.5, S, 2.0, 1.3, 1.3, 2.1, Color.WHITE, true)
+	wall_decal("crack_2", x1 - 0.5, z0 + 2.2, E, 2.6, 1.2, 1.2, 0.3, Color.WHITE, true)
+	wall_decal("blood_wall_1", x0 + 11.3, z0 + 0.5, N, 1.35, 1.0, 1.0, 0.0, Color.WHITE, true)
+	wall_decal("blood_wall_2", x1 - 0.5, z0 + 9.2, E, 1.2, 0.9, 0.9, 0.0, Color(0.85, 0.85, 0.85), true)
+	wall_decal("rust_drip", x0 + 5.6, z0 + 0.5, N, 2.0, 0.3, 1.2, 0.0, Color.WHITE, true)
+	wall_decal("rust_drip", x0 + 15.3, z0 + 0.5, N, 2.1, 0.26, 1.0, 0.0, Color.WHITE, true)
+	wall_decal("soot_0", x0 + 9.0, z1 - 0.5, S, 2.4, 3.4, 3.4, 0.0, Color(1, 1, 1, 0.85), true)
+	for k in 6:
+		var sx: float = [1.6, 6.0, 12.2, 16.4, 9.0, 3.0][k]
+		wall_decal("dirt_%d" % (k % 2), x0 + sx, z0 + 0.5, N, 0.3, 2.4, 1.3, 0.0, Color.WHITE, true)
+	wall_decal("dirt_1", x0 + 0.5, z0 + 7.0, W, 0.3, 2.6, 1.3, 0.0, Color.WHITE, true)
+	wall_decal("dirt_0", x1 - 0.5, z0 + 3.5, E, 0.3, 2.6, 1.3, 0.0, Color.WHITE, true)
+	floor_decal("blood_floor_0", x0 + 7.6, z0 + 7.5, 1.7, 0.4, Color.WHITE, true)
+	floor_decal("blood_floor_1", x0 + 11.6, z0 + 1.6, 1.3, 2.0, Color.WHITE, true)
+	floor_decal("floor_patch", x0 + 9.3, z0 + 8.8, 1.6, 0.2, Color(0.9, 0.9, 0.9), true)
+	floor_decal("floor_patch", x0 + 3.8, z0 + 6.4, 1.3, 1.1, Color(0.85, 0.85, 0.85), true)
+	floor_decal("dirt_0", x0 + 13.0, z1 - 1.6, 2.6, 0.0, Color.WHITE, true)
+	floor_decal("dirt_1", x0 + 2.2, z0 + 11.8, 2.4, 0.7, Color.WHITE, true)
+	floor_decal("dirt_0", x0 + 9.0, z0 + 1.5, 2.8, 2.3, Color.WHITE, true)
+	for s in G.D.SPAWNS:
+		var room = room_at(s.x + 0.5, s.z + 0.5)
+		if room != null and room.zone == "sas":
+			floor_decal("soot_0", s.x + 0.5, s.z + 0.5, 2.4, rng.randf() * TAU, Color(1, 1, 1, 0.8), true)

@@ -76,7 +76,7 @@ func _ready() -> void:
 	# éclairage de l'arme en main seulement (calque 2) : une lumière douce du dessus, comme sur la version web
 	vm_key = DirectionalLight3D.new()
 	vm_key.light_color = Color(0.87, 0.91, 1.0)
-	vm_key.light_energy = 0.55
+	vm_key.light_energy = 0.85
 	vm_key.light_cull_mask = 2
 	vm_key.shadow_enabled = false
 	vm_key.light_volumetric_fog_energy = 0.0

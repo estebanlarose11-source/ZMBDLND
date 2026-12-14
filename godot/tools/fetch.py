@@ -3,9 +3,11 @@
 
     python3 godot/tools/fetch.py          # → godot/assets/ph/ (non versionné : on peut toujours le refaire)
 
-Textures 2K (couleur, relief, occlusion/rugosité/métal) et modèles 3D glTF 1K (lampes, tuyaux, meubles…).
+Textures 2K (couleur, relief, occlusion/rugosité/métal), et en 4K pour les murs, sols et plafonds (qualité HAUTE et
+ULTRA, dossier tex4k/), modèles 3D glTF 1K (lampes, tuyaux, meubles…), un ciel d'intérieur (HDRI) pour les reflets, et
+les coulures d'humidité / fissures d'ambientCG (ambientcg.com, CC0) pour les décalcomanies (dossier acg/).
 """
-import json, pathlib, urllib.request, sys, concurrent.futures as cf
+import json, pathlib, urllib.request, sys, zipfile, io, concurrent.futures as cf
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'assets' / 'ph'
@@ -26,7 +28,16 @@ MODELS = [
     'power_box_01', 'utility_box_01', 'security_light', 'wall_clock', 'clipboard', 'industrial_pastic_container',
     'old_military_crate', 'wooden_crate_01', 'ammo_box', 'Barrel_01', 'barrel_03', 'metal_jerrycan_green',
     'old_gas_mask', 'hand_truck', 'oil_tin', 'small_lpg_tank', 'binder_notebook', 'office_notepads',
+    # habillage du sas (décembre 2026)
+    'concrete_road_barrier', 'metal_jerrycan', 'cement_bag', 'old_tyre', 'plastic_crate_02', 'flood_lights',
+    'security_camera_01', 'korean_fire_extinguisher_01', 'can_rusted', 'trashbag', 'crowbar_01', 'sledgehammer_01',
+    'metal_trash_can', 'industrial_storage_cart', 'stick_grenade',
 ]
+# murs, sols, plafonds : aussi en 4K
+TEX4K = ['concrete_floor_worn_001', 'damaged_concrete_floor', 'floor_tiles_06', 'hangar_concrete_floor', 'garage_floor',
+         'concrete_wall_006', 'concrete_block_wall', 'green_metal_rust', 'dirty_tiles', 'concrete_slab_wall']
+HDRI = 'debris_basement_corridor'       # couloir de sous-sol, néons : les reflets des métaux
+ACG = ['Leaking001', 'Leaking003', 'Leaking005', 'Leaking006', 'AsphaltDamage001']
 
 
 def get(url, out):
@@ -43,12 +54,38 @@ def files(asset):
         return json.load(r)
 
 
-def texture(name):
+def texture(name, res='2k', sub='tex'):
     f = files(name)
     for key, short in (('Diffuse', 'diff'), ('nor_gl', 'nor'), ('arm', 'arm')):
         if key in f:
-            res = '2k' if '2k' in f[key] else '1k'
-            get(f[key][res]['jpg']['url'], OUT / 'tex' / f'{name}_{short}.jpg')
+            r = res if res in f[key] else '2k' if '2k' in f[key] else '1k'
+            get(f[key][r]['jpg']['url'], OUT / sub / f'{name}_{short}.jpg')
+    return name
+
+
+def texture4k(name):
+    return texture(name, '4k', 'tex4k') + ' (4K)'
+
+
+def hdri(name):
+    f = files(name)['hdri']
+    get(f['2k']['hdr']['url'], OUT / 'hdri' / f'{name}.hdr')
+    return name
+
+
+def acg(name):
+    """Décalcomanie ambientCG 1K : on garde la couleur et l'opacité."""
+    d = OUT / 'acg'
+    if (d / f'{name}_Color.jpg').exists():
+        return name
+    url = f'https://ambientcg.com/get?file={name}_1K-JPG.zip'
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180) as r:
+        z = zipfile.ZipFile(io.BytesIO(r.read()))
+    d.mkdir(parents=True, exist_ok=True)
+    for zn in z.namelist():
+        for kind in ('Color', 'Opacity', 'NormalGL'):
+            if zn.endswith(f'_{kind}.jpg'):
+                (d / f'{name}_{kind}.jpg').write_bytes(z.read(zn))
     return name
 
 
@@ -65,7 +102,7 @@ def model(name):
 
 def main():
     only = set(sys.argv[1:])
-    jobs = [(texture, n) for n in TEXTURES] + [(model, n) for n in MODELS]
+    jobs = [(texture, n) for n in TEXTURES] + [(model, n) for n in MODELS] + [(texture4k, n) for n in TEX4K] + [(hdri, HDRI)] + [(acg, n) for n in ACG]
     with cf.ThreadPoolExecutor(6) as ex:
         for r in ex.map(lambda j: j[0](j[1]) if not only or j[1] in only else None, jobs):
             if r:

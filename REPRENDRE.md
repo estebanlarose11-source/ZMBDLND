@@ -57,7 +57,8 @@ Demande du propriétaire : « tout le début du jeu » dans un vrai moteur graph
 Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, rendu Forward+ (Vulkan / DirectX 12).
 
     cd godot
-    python3 tools/fetch.py           # matériaux et décors Poly Haven (assets/ph/, non versionné)
+    python3 tools/fetch.py           # Poly Haven + ambientCG (assets/ph/, non versionné) : matériaux 2K et 4K, HDRI, décors
+    python3 tools/decals.py          # taches (humidité, fissures, saleté, sang) → assets/decals/ (non versionné)
     node tools/prepare.mjs           # armes, objets, zombies de la version web → assets/game/ (non versionné)
     python3 tools/sfx.py             # fabrique les 154 sons (assets/sfx/, non versionné ; numpy, scipy, ffmpeg)
     godot --headless --import && python3 tools/imports.py
@@ -72,14 +73,33 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
 - Fichiers : `scripts/level.gd` (le complexe), `player.gd`, `weapons.gd` (armes en main, sur leur propre calque 2 avec
   leurs lumières `vm_key` / `vm_rim`), `zombie.gd`, `director.gd` (menace), `shop.gd`, `quest.gd`, `mystery.gd`,
   `hud.gd` (HUD et menus), `sfx.gd` (sons : bus, réverbération, occlusion derrière les murs), `fx.gd`.
+- **Rendu « studio »** (demande du propriétaire du 14 décembre 2026) : ACES, SSAO 1,8, reflets SSR (HAUTE, ULTRA),
+  brouillard 0,017, halo doux (niveaux larges), étalonnage par table 3D `grade_lut()` (ombres bleutées, hautes lumières
+  chaudes), reflets de la photo HDRI `debris_basement_corridor` (Poly Haven, seulement pour les reflets), anticrénelage :
+  FSR 2 (HAUTE), image pleine + FSR 2 + MSAA 4× (ULTRA), limiteur de rugosité (`project.godot`).
+- **Murs, sols, plafonds** : `shaders/surface.gdshader` (2 lectures décalées mélangées par un bruit : plus de motif qui se
+  répète ; variations de teinte à grande échelle ; crasse au pied des murs). Échelle réelle de chaque texture dans `SHELL`
+  (`level.gd` : mètres de la photo). Textures 4K en HAUTE et ULTRA (`set_quality`).
+- **Néons** : un sur deux presque éteint (`dim`), un néon par pièce qui grésille (`buzz`), ombres sur les plus proches.
+  Une sonde de reflets par grande pièce (`build_probes`, HAUTE et ULTRA ; refaite quand le courant revient).
+- **Décalcomanies** (`build_decals`, `decal()`) : humidité sous le plafond, fissures (avec relief), saleté au pied des
+  murs, rouille, sang, rapiéçages ; zombies sur le calque 3 pour qu'elles ne les touchent pas.
+- **Le sas habillé à la main** (`build_sas`) : barrières en béton devant la sortie condamnée, projecteur de chantier
+  (vraie lumière avec ombres), sacs de ciment, chariot, poubelle, jerricanes, pneus, caméra, extincteur, gaine
+  d'aération et câbles (pièces des kits Poly Haven : `kit_mesh`, `kit_at`, `kit_group`). `block()` marque les cases
+  occupées (collisions et trajets des zombies).
+- **Arme en main** : acier brossé et bois verni (vernis + reflets étirés), peau des mains avec diffusion sous la surface,
+  étincelles au bout du canon, ombres de l'éclair du tir (HAUTE, ULTRA).
 - Mode Démo, triches et raccourcis : comme la version web (carte MODE DÉMO, touche 3). F3 = images par seconde.
 - **Partage** : envoyer `ZMBLAND-demo-installation.exe` au propriétaire ; il le met sur Google Drive (« toute personne
   disposant du lien »). Windows SmartScreen prévient (fichier non signé) : « Informations complémentaires » → « Exécuter
   quand même ».
 
 ## Ensuite (à faire, après accord du propriétaire)
-Ouvrir les secteurs verrouillés (technique, extérieur, confinement), objectif au fond du complexe (pic de menace),
-zone d'extraction + victoire.
+L'histoire jusqu'à la fin, étape par étape, est proposée dans `HISTOIRE.md` (radio, feuillets, secteur technique et
+turbine, carrière, confinement et le Colosse, détonateur, extraction). Attendre sa validation avant de construire.
+Zombies : 9 modèles Sketchfab (CC-BY) repérés ; il faut une clé d'accès Sketchfab (secret de l'environnement) pour les
+télécharger.
 
 ## Règles du propriétaire
 Tout en français. Tout original (noms, carte, sons ; jamais de noms ou objets d'un autre jeu). Armes 1940 réelles.
