@@ -63,11 +63,11 @@ function placeLamps() {
 }
 const _o = { x: 0, y: 0, z: 0 }, _d = { x: 0, y: 0, z: 0 };
 function bakeAt(x, y, z, nx, ny, nz, out) {
-  let r = 0.018, g = 0.02, b = 0.026;                     // lumière ambiante très faible (couloirs sombres)
+  let r = 0.075, g = 0.08, b = 0.09;                       // lumière ambiante : sombre mais on voit où on va
   for (const l of LAMPS) {
     if (!l.I) continue;
     const dx = l.x - x, dy = l.y - y, dz = l.z - z, d2 = dx * dx + dy * dy + dz * dz;
-    if (d2 > 220) continue;
+    if (d2 > 400) continue;
     const d = Math.sqrt(d2), cosN = (dx * nx + dy * ny + dz * nz) / d;
     if (cosN <= 0) continue;
     _o.x = x + nx * 0.06; _o.y = y + ny * 0.06; _o.z = z + nz * 0.06;
@@ -75,7 +75,7 @@ function bakeAt(x, y, z, nx, ny, nz, out) {
     _d.x = (l.x - _o.x) / dd; _d.y = (l.y - 0.12 - _o.y) / dd; _d.z = (l.z - _o.z) / dd;
     if (rayT(_o, _d, dd) < dd - 0.05) continue;            // un mur ou un obstacle cache le néon
     const emit = 0.3 + 0.7 * clamp(dy / d, 0, 1);         // un néon éclaire surtout vers le bas
-    const k = l.I * cosN * emit / (1 + d2 * 0.32) * clamp((15 - d) / 4, 0, 1);
+    const k = l.I * cosN * emit / (1 + d2 * 0.14) * clamp((20 - d) / 5, 0, 1);
     r += l.col[0] * k; g += l.col[1] * k; b += l.col[2] * k;
   }
   out[0] = r; out[1] = g; out[2] = b;
@@ -311,6 +311,6 @@ export function buildMap() {
   buildDoors();
   buildObstacles();
   buildSpawnsAndPipes();
-  scene.add(new T.HemisphereLight(0x8a96a8, 0x1a1612, 0.22));    // lumière d'appoint pour les personnages
+  scene.add(new T.HemisphereLight(0x8a96a8, 0x2a2620, 0.6));    // lumière d'appoint pour les personnages
 }
 export { doorOf };

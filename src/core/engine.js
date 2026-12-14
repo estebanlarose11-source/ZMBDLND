@@ -28,13 +28,14 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = T.PCFShadowMap;
 renderer.toneMapping = T.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
+export const BASE_EXPOSURE = 1.45;   // × la luminosité réglée par le joueur
 renderer.info.autoReset = false;   // compté sur toute l'image (plusieurs passes)
 renderer.outputColorSpace = T.SRGBColorSpace;
 
-export const FOG = new T.Color(0x07090c);
+export const FOG = new T.Color(0x161b22);
 export const scene = new T.Scene();
 scene.background = FOG.clone();
-scene.fog = new T.FogExp2(FOG.getHex(), 0.045);
+scene.fog = new T.FogExp2(FOG.getHex(), 0.02);
 export const camera = new T.PerspectiveCamera(75, 1, 0.05, 220);
 camera.rotation.order = 'YXZ';
 scene.add(camera);
@@ -62,7 +63,7 @@ const passScene = new RenderPass(scene, camera);
 export const passVM = new RenderPass(vmScene, vmCam); passVM.clear = false; passVM.clearDepth = true;
 export const bloom = new UnrealBloomPass(new T.Vector2(256, 256), 0.5, 0.45, 0.85);
 export const GRADE = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, hurt: { value: 0 }, vig: { value: 1 }, sat: { value: 0.82 }, alarm: { value: 0 } },
+  uniforms: { tDiffuse: { value: null }, time: { value: 0 }, hurt: { value: 0 }, vig: { value: 1 }, sat: { value: 0.95 }, alarm: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
   fragmentShader: `uniform sampler2D tDiffuse; uniform float time, hurt, vig, sat, alarm; varying vec2 vUv;
   float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
@@ -75,8 +76,7 @@ export const GRADE = new ShaderPass({
     c *= mix(vec3(0.9, 1.0, 1.08), vec3(1.04, 1.0, 0.94), smoothstep(0.05, 0.6, l));   // ombres froides, lumières un peu chaudes
     c = mix(c, c * vec3(1.5, 0.35, 0.3), hurt * smoothstep(0.08, 0.35, r2));
     c += vec3(0.08, 0.0, 0.0) * alarm * smoothstep(0.1, 0.5, r2);
-    c *= 1.0 - vig * smoothstep(0.12, 0.62, r2) * 0.75;
-    c += (h(vUv * 913.0 + fract(time) * 37.0) - 0.5) * 0.04;
+    c *= 1.0 - vig * smoothstep(0.2, 0.7, r2) * 0.4;
     gl_FragColor = vec4(c, 1.0);
   }`,
 });

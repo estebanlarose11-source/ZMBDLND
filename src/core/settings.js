@@ -3,7 +3,7 @@ import { clamp, Q } from './util.js';
 
 const KEY = 'zmbland_breche_settings';
 export const settings = Object.assign(
-  { sensPad: 1, sensMouse: 1, vol: 0.8, invert: false, q: 0, auto: true, mode: 'normal' },
+  { sensPad: 1, sensMouse: 1, vol: 0.8, bright: 1, invert: false, q: 0, auto: true, mode: 'normal' },
   (() => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } })(),
 );
 if (Q.has('hd')) settings.q = 2;

@@ -4,7 +4,7 @@ import * as T from 'three';
 import { $, clamp, DEBUG } from './core/util.js';
 import { on, emit } from './core/events.js';
 import { settings, saveSettings } from './core/settings.js';
-import { renderer, camera, view, QL, GRADE, vmRim, applyQuality, autoScale, render, scene } from './core/engine.js';
+import { renderer, camera, view, QL, BASE_EXPOSURE, GRADE, vmRim, applyQuality, autoScale, render, scene } from './core/engine.js';
 import { loadAll, L } from './core/assets.js';
 import { I, poll, dev, hooks, lockPointer, unlockPointer } from './core/input.js';
 import * as SND from './core/audio.js';
@@ -64,16 +64,19 @@ async function main() {
   $('bResume').addEventListener('click', () => { dev.last = 'kb'; resume(); });
   $('bRestart').addEventListener('click', () => { dev.last = 'kb'; startGame(G.diff); });
   $('bQuit').addEventListener('click', () => { dev.last = 'kb'; toTitle(); });
+  function setBright() { renderer.toneMappingExposure = BASE_EXPOSURE * (+settings.bright || 1); }
+  setBright();
   function paintSettings() {
     $('sPad').value = settings.sensPad; $('vPad').textContent = (+settings.sensPad).toFixed(2);
     $('sMouse').value = settings.sensMouse; $('vMouse').textContent = (+settings.sensMouse).toFixed(2);
+    $('sBright').value = settings.bright; $('vBright').textContent = Math.round(settings.bright * 100) + '%';
     $('sVol').value = settings.vol; $('vVol').textContent = Math.round(settings.vol * 100) + '%';
     $('sInv').checked = !!settings.invert;
     $('vQ').textContent = QL().name; $('sAuto').checked = !!settings.auto;
   }
   $('bQ').addEventListener('click', () => { settings.q = (settings.q + 1) % 3; saveSettings(); applyQuality(); paintSettings(); });
   $('sAuto').addEventListener('change', (e) => { settings.auto = e.target.checked; if (!settings.auto) applyQuality(); saveSettings(); });
-  for (const [id, key] of [['sPad', 'sensPad'], ['sMouse', 'sensMouse'], ['sVol', 'vol']]) $(id).addEventListener('input', (e) => { settings[key] = +e.target.value; if (key === 'vol') SND.setVolume(settings.vol); saveSettings(); paintSettings(); });
+  for (const [id, key] of [['sPad', 'sensPad'], ['sMouse', 'sensMouse'], ['sVol', 'vol'], ['sBright', 'bright']]) $(id).addEventListener('input', (e) => { settings[key] = +e.target.value; if (key === 'vol') SND.setVolume(settings.vol); setBright(); saveSettings(); paintSettings(); });
   $('sInv').addEventListener('change', (e) => { settings.invert = e.target.checked; saveSettings(); });
 
   // alarme : lueur rouge sur l'arme
