@@ -47,4 +47,4 @@ puis retombent. Les zombies sortent loin du joueur (13 à 48 m de marche), de pr
 
 `?debug` (images/s, menace, `window.__z` : `startGame`, `openAll`, `die`, `bot`…), `?nomsaa`.
 `node tools/play.js <sortie> start wait:5000 shot:nom …` (Playwright, voir l'en-tête du script).
-L'ancienne version (campagne de nuit) est gardée dans `legacy/`.
+L.ancienne version (campagne de nuit) est gardée dans `legacy/` pour mémoire (son code seulement : ses modèles et textures ont été retirés pour alléger le projet).
