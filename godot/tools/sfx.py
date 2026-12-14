@@ -900,6 +900,100 @@ def make_loops():
     write_ogg('title', loopify(x, 3.0))
 
 
+# ------------------------------------------------------------------ acte 2 : pluie, feu, turbine, vannes, grand portail, tonnerre
+def make_act2():
+    rng = np.random.default_rng(1944)
+    # pluie sur la ville : nappe de bruit filtrée (gouttes fines), gouttes plus grosses au hasard, gouttières
+    d = 30.0
+    n = N(d)
+    ch = []
+    for c in range(2):
+        base = bp(noise(n, rng), 900, 9000) * 0.22 * (0.85 + 0.15 * smooth_noise(n, 0.3, rng))
+        low = lp(noise(n, rng), 400) * 0.35 * (0.8 + 0.2 * smooth_noise(n, 0.2, rng))
+        drops = np.zeros(n)
+        for k in range(int(d * 260)):
+            at = rng.uniform(0, d - 0.05)
+            m = N(rng.uniform(0.004, 0.02))
+            f0 = rng.uniform(1500, 6000)
+            e = bp(noise(m, rng), f0 * 0.7, min(f0 * 1.6, 20000)) * env(m, 0.0005, m / SR * 0.5) * rng.uniform(0.05, 0.35)
+            place(drops, e, at)
+        gut = np.zeros(n)
+        for k in range(int(d * 3)):
+            at = rng.uniform(0, d - 0.3)
+            f0 = rng.uniform(500, 1300)
+            m = N(0.12)
+            e = np.sin(2 * np.pi * np.cumsum(np.linspace(f0, f0 * 1.6, m)) / SR) * env(m, 0.002, 0.05) * 0.08
+            place(gut, e, at)
+        ch.append(base + low + drops + verb(gut, IR_MID, 0.6, dur=d)[c] * 0.5)
+    write_ogg('amb_rain', loopify(np.stack(ch), 2.0), 0.85)
+    # feu de bidon : grondement des flammes et crépitements
+    d = 9.0
+    n = N(d)
+    roar = lp(noise(n, rng), 300) * (0.7 + 0.3 * smooth_noise(n, 2.0, rng)) * 0.8
+    roar += bp(noise(n, rng), 300, 1500) * 0.12 * (0.6 + 0.4 * smooth_noise(n, 4.0, rng))
+    cr = np.zeros(n)
+    for k in range(int(d * 22)):
+        at = rng.uniform(0, d - 0.05)
+        m = N(rng.uniform(0.002, 0.012))
+        e = hp(noise(m, rng), 1500) * env(m, 0.0002, m / SR * 0.4) * rng.uniform(0.1, 0.8)
+        place(cr, e, at)
+    write_ogg('fire', loopify(roar + cr, 1.0), 0.8)
+    # turbine : grondement, sifflement des pales, harmoniques (le jeu monte la hauteur avec la pression)
+    d = 12.0
+    n = N(d)
+    t = tt(n)
+    f = 46.0
+    hum = sum(a * np.sin(2 * np.pi * f * k * t + rng.uniform(0, 6)) for k, a in ((1, 0.5), (2, 0.35), (3, 0.2), (4, 0.12), (6, 0.06)))
+    whine = np.sin(2 * np.pi * 1100 * t + 0.4 * np.sin(2 * np.pi * 0.5 * t)) * 0.035 + np.sin(2 * np.pi * 1660 * t) * 0.02
+    air = bp(noise(n, rng), 200, 2400) * 0.25 * (0.8 + 0.2 * np.sin(2 * np.pi * f / 8 * t))
+    rum = lp(noise(n, rng), 90) * 0.8
+    x = (hum * 0.5 + whine + air + rum)
+    w = verb(x, IR_BIG, 0.5, dur=d)
+    write_ogg('turbine', loopify(w, 1.5), 0.85)
+    # vanne : volant qui grince, puis la vapeur qui siffle
+    for v in range(2):
+        r2 = np.random.default_rng(70 + v)
+        d = 2.6
+        n = N(d)
+        sq = np.zeros(n)
+        for k in range(4):
+            m = N(r2.uniform(0.18, 0.3))
+            f0 = r2.uniform(500, 900)
+            e = np.sin(2 * np.pi * np.cumsum(f0 * (1 + 0.15 * smooth_noise(m, 20, r2))) / SR)
+            e = sat(e * 2.0, 1.5) * env(m, 0.03, 0.08) * 0.25
+            e += click(m, r2.uniform(250, 400), 0.08, r2) * 0.4
+            place(sq, e, k * 0.28)
+        st = hp(noise(n, r2), 2500) * np.clip((tt(n) - 1.0) / 0.2, 0, 1) * np.exp(-np.clip(tt(n) - 1.2, 0, None) * 1.5) * 0.35
+        write(f'valve_{v}', verb(sq + st, IR_MID, 0.35, dur=d), 0.9)
+    # grand portail : moteur, chaînes, raclement du métal, choc final
+    d = 6.5
+    n = N(d)
+    t = tt(n)
+    mot = (np.sin(2 * np.pi * 62 * t) * 0.3 + lp(noise(n, rng), 160) * 0.6) * np.clip(t / 0.4, 0, 1) * np.clip((5.2 - t) / 0.5, 0, 1)
+    chain = np.zeros(n)
+    for k in range(int(5.0 / 0.07)):
+        place(chain, click(N(0.12), rng.uniform(1800, 3200), 0.04, rng) * rng.uniform(0.1, 0.3), 0.3 + k * 0.07 + rng.uniform(0, 0.02))
+    scr = bp(noise(n, rng), 300, 1200) * 0.2 * (0.6 + 0.4 * smooth_noise(n, 3, rng)) * np.clip((5.0 - t) / 0.3, 0, 1)
+    bang = np.zeros(n)
+    place(bang, click(N(1.5), 110, 0.9, rng, ratios=(1, 1.39, 2.17, 2.9)), 5.2)
+    place(bang, lp(noise(N(0.6), rng), 120) * env(N(0.6), 0.002, 0.2) * 2.0, 5.2)
+    write('gate', verb(mot + chain + scr + bang, IR_BIG, 0.6, dur=d), 0.95)
+    # tonnerre au loin (2 versions)
+    for v in range(2):
+        r2 = np.random.default_rng(90 + v)
+        d = 7.0
+        n = N(d)
+        t = tt(n)
+        x = np.zeros(n)
+        for k in range(r2.integers(3, 6)):
+            at = r2.uniform(0.0, 1.8)
+            m = N(r2.uniform(2.5, 4.5))
+            e = lp(noise(m, r2), r2.uniform(120, 300)) * env(m, r2.uniform(0.02, 0.2), r2.uniform(0.8, 1.6)) * r2.uniform(0.5, 1.0)
+            place(x, e, at)
+        x += lp(noise(n, r2), 60) * np.exp(-t / 2.5) * 0.6
+        write(f'thunder_{v}', np.stack([x, np.roll(x, N(0.02))]), 0.9)
+
+
 def make_guns():
     for g, p in GUNS.items():
         for k in range(4):
@@ -913,8 +1007,8 @@ def make_guns():
 
 if __name__ == '__main__':
     import sys
-    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops']
+    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2']
     for k in only:
         print('…', k, flush=True)
-        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops}[k]()
+        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2}[k]()
     print('ok', len(os.listdir(OUT)), 'fichiers')

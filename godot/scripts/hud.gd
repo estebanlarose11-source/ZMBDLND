@@ -18,6 +18,17 @@ var fx_rect: ColorRect
 var fx_mat: ShaderMaterial
 var cross: Cross
 var obj_l: Label
+var obj_h: Label
+var obj_flash := 0.0
+var map_rect: ColorRect
+var map_mat: ShaderMaterial
+var map_over: Control
+var map_img: Image
+var map_tex: ImageTexture
+var map_dirty := true
+var sub_p: PanelContainer
+var sub_l: Label
+const MAP_PX := 210
 var zone_l: Label
 var zone_fv: FontVariation
 var zone_t := 0.0
@@ -56,6 +67,7 @@ var over_title: Label
 var over_grid: GridContainer
 var demo_row: Control
 var q_btn: Button
+var obj_list: VBoxContainer
 
 class Cross extends Control:
 	var s := 10.0
@@ -79,6 +91,47 @@ class Cross extends Control:
 				var n: Vector2 = d.normalized()
 				draw_line(n * 9.0 + Vector2(1, 1), n * 20.0 + Vector2(1, 1), Color(0, 0, 0, hc.a * 0.6), 2.5)
 				draw_line(n * 9.0, n * 20.0, hc, 2.5)
+
+
+## Ce qui se dessine par-dessus la mini-carte : le joueur, les zombies proches, le repère de l'objectif, le nord.
+class MapOver extends Control:
+	var zs: Array = []          # positions (pixels) des zombies
+	var obj = null              # position (pixels) du repère, ou null
+	var obj_out := false        # repère hors de la carte : flèche sur le bord
+	var north := Vector2.ZERO
+	var t := 0.0
+	var font: Font
+	func _draw() -> void:
+		var c := size / 2.0
+		var R := size.x / 2.0
+		for z in zs:
+			draw_circle(z, 4.6, Color(0, 0, 0, 0.6))
+			draw_circle(z, 3.4, Color("#ff3626"))
+		if obj != null:
+			var p: Vector2 = obj
+			var k := 0.5 + 0.5 * sin(t * 5.0)
+			var gold := Color("#ffc23a")
+			if obj_out:
+				var d: Vector2 = (p - c).normalized()
+				var tip := c + d * (R - 4.0)
+				var side := Vector2(-d.y, d.x)
+				var pts := PackedVector2Array([tip, tip - d * 15.0 + side * 9.0, tip - d * 15.0 - side * 9.0])
+				draw_colored_polygon(pts, Color(0, 0, 0, 0.6))
+				draw_colored_polygon(PackedVector2Array([tip - d * 1.5, tip - d * 13.5 + side * 7.0, tip - d * 13.5 - side * 7.0]), gold)
+			else:
+				draw_circle(p, 9.0 + k * 5.0, Color(1.0, 0.76, 0.23, 0.25 * (1.0 - k)))
+				var dm := PackedVector2Array([p + Vector2(0, -8), p + Vector2(8, 0), p + Vector2(0, 8), p + Vector2(-8, 0)])
+				draw_colored_polygon(dm, Color(0, 0, 0, 0.7))
+				draw_colored_polygon(PackedVector2Array([p + Vector2(0, -6), p + Vector2(6, 0), p + Vector2(0, 6), p + Vector2(-6, 0)]), gold)
+		# le joueur : une flèche blanche au centre, toujours vers le haut
+		var a := PackedVector2Array([c + Vector2(0, -10), c + Vector2(7, 7), c + Vector2(0, 3), c + Vector2(-7, 7)])
+		draw_colored_polygon(PackedVector2Array([a[0] + Vector2(1, 1), a[1] + Vector2(1, 1), a[2] + Vector2(1, 1), a[3] + Vector2(1, 1)]), Color(0, 0, 0, 0.6))
+		draw_colored_polygon(a, Color.WHITE)
+		# le nord, sur le bord
+		if font:
+			var n := c + north * (R - 13.0)
+			draw_circle(n, 10.0, Color(0, 0, 0, 0.65))
+			draw_string(font, n + Vector2(-5.5, 6.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#e8e0c8"))
 
 
 # ------------------------------------------------------------------ outils
@@ -152,6 +205,7 @@ func _ready() -> void:
 	G.spike.connect(_on_spike)
 	G.zone_enter.connect(_on_zone)
 	G.gun_taken.connect(_on_gun)
+	G.zone_opened.connect(func(_z): map_dirty = true)
 	show_fps = "--fps" in OS.get_cmdline_user_args()
 
 
@@ -172,17 +226,43 @@ func _build_hud() -> void:
 	_at(cross, 0.5, 0.5, 0, 0)
 	cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(cross)
-	# objectif (en haut à gauche, liseré doré)
-	var ob := HBoxContainer.new()
-	_at(ob, 0, 0, 36, 26, 1100, 30)
-	ob.add_theme_constant_override("separation", 12)
+	# mini-carte ronde (en haut à gauche) et objectif juste dessous
+	map_rect = ColorRect.new()
+	_at(map_rect, 0, 0, 30, 22, MAP_PX, MAP_PX)
+	map_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_mat = ShaderMaterial.new()
+	map_mat.shader = load("res://shaders/minimap.gdshader")
+	map_rect.material = map_mat
+	hud.add_child(map_rect)
+	map_over = MapOver.new()
+	_at(map_over, 0, 0, 30, 22, MAP_PX, MAP_PX)
+	map_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(map_over)
+	var ob := VBoxContainer.new()
+	_at(ob, 0, 0, 34, 30 + MAP_PX, 560, 90)
+	ob.add_theme_constant_override("separation", 2)
 	ob.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(ob)
-	var bar := ColorRect.new()
-	bar.color = OBJ_GOLD
-	bar.custom_minimum_size = Vector2(4, 28)
-	ob.add_child(bar)
-	obj_l = _label(ob, "", _ls("inter_s", 21, Color("#e6dfc8")))
+	obj_h = _label(ob, "OBJECTIF", _ls("inter_k", 17, Color("#f0a020"), 2))
+	obj_l = _label(ob, "", _ls("inter_s", 20, Color("#f1ead6"), 2))
+	obj_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	obj_l.custom_minimum_size = Vector2(540, 0)
+	# sous-titres de la radio (en bas, au milieu)
+	sub_p = PanelContainer.new()
+	var ss := _box(Color(0, 0, 0, 0.62), Color(0.95, 0.75, 0.3, 0.35), 1, 8)
+	ss.content_margin_left = 22; ss.content_margin_right = 22; ss.content_margin_top = 10; ss.content_margin_bottom = 12
+	sub_p.add_theme_stylebox_override("panel", ss)
+	_at(sub_p, 0.5, 1, -500, -300, 1000, 0)
+	sub_p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(sub_p)
+	var sv := VBoxContainer.new()
+	sv.add_theme_constant_override("separation", 4)
+	sub_p.add_child(sv)
+	_label(sv, "ROUSSEL · RADIO", _ls("inter_k", 14, Color("#f0b040"), 1))
+	sub_l = _label(sv, "", _ls("inter_s", 21, Color("#f3ead2"), 2))
+	sub_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub_l.custom_minimum_size = Vector2(956, 0)
+	sub_p.modulate.a = 0.0
 	# inventaire (en haut à droite)
 	var inv := VBoxContainer.new()
 	_at(inv, 1, 0, -420, 22, 396, 200, Control.GROW_DIRECTION_BEGIN)
@@ -465,7 +545,8 @@ func _build_title() -> void:
 	_gap(v, 18)
 	_label(v, "VERSION DÉMO · PC · N° %d du %s" % [G.BUILD, G.BUILD_DATE], _ls("inter_s", 13, Color(0.85, 0.8, 0.7, 0.45), 0), HORIZONTAL_ALIGNMENT_CENTER)
 	# licence CC BY des modèles 3D : nommer leurs auteurs
-	_label(v, "Zombies « soldat » : Peter_D · « combinaison » : LxNazarov (Sketchfab, CC BY 4.0) · décors : Poly Haven, ambientCG (CC0)", _ls("inter_s", 11, Color(0.85, 0.8, 0.7, 0.3), 0), HORIZONTAL_ALIGNMENT_CENTER)
+	_label(v, "Zombies « soldat » : Peter_D · « combinaison » : LxNazarov · ville : Riyan · épaves : kryik1023, roh3d, brzozaaa, BedoyaCamilo, Giallovero, BytesCrafter · barrages et débris : PieterSnauwaert, BlackMike, meerschaumdigital, 3dwalkabout, sousinho (Sketchfab, CC BY 4.0)", _ls("inter_s", 11, Color(0.85, 0.8, 0.7, 0.3), 0), HORIZONTAL_ALIGNMENT_CENTER)
+	_label(v, "Voix de la radio : « pierre », UPMC (Piper, CC BY-SA 4.0) · décors : Poly Haven, ambientCG (CC0) · détails : CREDITS.md", _ls("inter_s", 11, Color(0.85, 0.8, 0.7, 0.3), 0), HORIZONTAL_ALIGNMENT_CENTER)
 	_check_update(v)
 
 # ------------------------------------------------------------------ nouvelle version en ligne ?
@@ -547,9 +628,33 @@ func _focus_mode(k: String) -> void:
 
 # ------------------------------------------------------------------ pause
 func _build_pause() -> void:
-	var v := _screen("pause", 0.72)
-	_logo(v, "PAUSE", 96)
-	_gap(v, 18)
+	var v0 := _screen("pause", 0.72)
+	_logo(v0, "PAUSE", 96)
+	_gap(v0, 10)
+	# à gauche : la liste des objectifs ; à droite : réglages et boutons
+	var cols := _center(v0)
+	cols.add_theme_constant_override("separation", 46)
+	cols.alignment = BoxContainer.ALIGNMENT_CENTER
+	var op := PanelContainer.new()
+	var ob := _box(Color(0, 0, 0, 0.5), Color(0.95, 0.75, 0.3, 0.3), 1, 10)
+	ob.content_margin_left = 22; ob.content_margin_right = 22; ob.content_margin_top = 16; ob.content_margin_bottom = 16
+	op.add_theme_stylebox_override("panel", ob)
+	op.custom_minimum_size = Vector2(560, 0)
+	op.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	cols.add_child(op)
+	var ov := VBoxContainer.new()
+	ov.add_theme_constant_override("separation", 6)
+	op.add_child(ov)
+	_label(ov, "OBJECTIFS", _ls("bebas", 40, Color("#f0b040"), 2))
+	obj_list = VBoxContainer.new()
+	obj_list.add_theme_constant_override("separation", 5)
+	ov.add_child(obj_list)
+	_gap(ov, 8)
+	var rb := _btn(ov, "Réécouter la radio", func(): G.radio.replay(), true)
+	rb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	cols.add_child(v)
 	# mode démo : raccourcis
 	demo_row = VBoxContainer.new()
 	v.add_child(demo_row)
@@ -559,9 +664,12 @@ func _build_pause() -> void:
 	r1.add_theme_constant_override("separation", 8)
 	var r2 := _center(demo_row)
 	r2.add_theme_constant_override("separation", 8)
+	var r3 := _center(demo_row)
+	r3.add_theme_constant_override("separation", 8)
 	_gap(demo_row, 4)
 	for d in [["doors", "Ouvrir les portes", r1], ["items", "Donner les 3 pièces", r1], ["power", "Rétablir le courant", r1], ["wind", "Le Souffleur en main", r1],
-			["labo", "Aller : labo", r2], ["plan", "Aller : salle du plan", r2], ["forte", "Aller : salle forte", r2], ["zed", "Un zombie devant moi", r2]]:
+			["labo", "Aller : labo", r2], ["plan", "Aller : salle du plan", r2], ["forte", "Aller : salle forte", r2], ["zed", "Un zombie devant moi", r2],
+			["machines", "Acte 2 : salle des machines", r3], ["turbine", "Lancer la turbine", r3], ["ville", "Aller : la ville", r3], ["charges", "Donner les 3 charges", r3]]:
 		_btn(d[2], d[1], _demo.bind(d[0]), true)
 	_gap(v, 14)
 	var g := GridContainer.new()
@@ -676,6 +784,60 @@ func paint_settings() -> void:
 	q_btn.text = G.QUALITY_NAMES[int(G.settings.quality)]
 	demo_row.visible = G.demo
 
+## La liste de toutes les étapes de l'histoire : faites (vert), en cours (doré), à venir (gris).
+func paint_objectives() -> void:
+	for c in obj_list.get_children():
+		c.queue_free()
+	var act := 0
+	for i in G.radio.steps.size():
+		var st: Dictionary = G.radio.steps[i]
+		if st.act != act:
+			act = st.act
+			if act > 1: _gap(obj_list, 6)
+			_label(obj_list, "ACTE 1 · LA DESCENTE" if act == 1 else "ACTE 2 · LE FOND DU COMPLEXE", _ls("inter_k", 14, Color("#bfb49a"), 1))
+		var k: int = G.radio.step_state(i)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		obj_list.add_child(row)
+		var ic := TextureRect.new()
+		ic.texture = _step_icon(k)
+		ic.custom_minimum_size = Vector2(20, 20)
+		ic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		row.add_child(ic)
+		var col := Color("#8fd16f") if k == 2 else (Color("#ffd84a") if k == 1 else Color("#a29c8c"))
+		var txt: String = (st.obj.call() if k == 1 else st.t)
+		var l := _label(row, txt, _ls("inter_b" if k == 1 else "inter_s", 17 if k == 1 else 16, col, 1))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(480, 0)
+
+var _step_tex := {}
+func _step_icon(k: int) -> ImageTexture:
+	if _step_tex.has(k):
+		return _step_tex[k]
+	var n := 18
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var c := Color("#8fd16f") if k == 2 else (Color("#ffd84a") if k == 1 else Color("#77725f"))
+	for y in n:
+		for x in n:
+			var dx := x - n / 2.0 + 0.5
+			var dy := y - n / 2.0 + 0.5
+			var r := sqrt(dx * dx + dy * dy)
+			if k == 0:
+				if r < 7.5 and r > 5.5: img.set_pixel(x, y, c)
+			elif r < 7.5:
+				img.set_pixel(x, y, c)
+	if k == 2:          # coche sombre dans le rond vert
+		for p in [[5, 9], [6, 10], [7, 11], [8, 10], [9, 9], [10, 8], [11, 7], [12, 6]]:
+			img.set_pixel(p[0], p[1], Color(0.05, 0.12, 0.04)); img.set_pixel(p[0], p[1] - 1, Color(0.05, 0.12, 0.04))
+	elif k == 1:        # petit triangle sombre
+		for y in range(5, 13):
+			for x in range(6, 6 + (4 - absi(y - 9)) * 2):
+				img.set_pixel(x, y, Color(0.2, 0.14, 0.0))
+	_step_tex[k] = ImageTexture.create_from_image(img)
+	return _step_tex[k]
+
 func _demo(id: String) -> void:
 	G.main.demo_do(id)
 
@@ -757,6 +919,7 @@ func show_screen(nm: String) -> void:
 	hud.visible = nm == ""
 	if nm == "pause":
 		paint_settings()
+		paint_objectives()
 		_grab(screens.pause, "Reprendre")
 	elif nm == "title":
 		mode_cards[sel_mode].grab_focus.call_deferred()
@@ -914,8 +1077,30 @@ func tick(dt: float, prompt) -> void:
 		prompt_p.visible = ptxt != ""
 		prompt_p.reset_size()
 	# objectif
-	obj_l.text = _objective()
-	tip_l.text = "Tire sur les zombies pour gagner des points  ·  3 pièces sont cachées dans le complexe : trouve-les" if G.time < 16.0 and not G.demo else ""
+	var ot := _objective()
+	var tg = G.radio.target()
+	if tg != null:
+		var dist := Vector2(G.player.x, G.player.z).distance_to(tg)
+		if dist > 5.0: ot += "  ·  %d m" % int(dist)
+	obj_l.text = ot
+	obj_flash = maxf(0.0, obj_flash - dt)
+	if obj_flash > 0.0:
+		obj_h.text = "NOUVEL OBJECTIF"
+		obj_h.label_settings.font_color = Color("#ffd84a").lerp(Color("#f0a020"), 0.5 + 0.5 * sin(G.time * 9.0))
+	else:
+		obj_h.text = "OBJECTIF"
+		obj_h.label_settings.font_color = Color("#f0a020")
+	_paint_map(dt)
+	var st: String = G.radio.subtitle()
+	if st != "":
+		if sub_l.text != st:
+			sub_l.text = st
+			sub_p.reset_size()
+			sub_p.position.x = (root.size.x - sub_p.size.x) / 2.0
+		sub_p.modulate.a = move_toward(sub_p.modulate.a, 1.0, dt * 6.0)
+	else:
+		sub_p.modulate.a = move_toward(sub_p.modulate.a, 0.0, dt * 3.0)
+	tip_l.text = "Tire sur les zombies pour gagner des points  ·  l'objectif est en haut à gauche, sous la carte" if G.time < 16.0 and not G.demo and st == "" else ""
 	_paint_inv()
 	# animations : message, zone, points
 	msg_t += dt
@@ -946,18 +1131,91 @@ func tick(dt: float, prompt) -> void:
 
 
 func _objective() -> String:
-	var Z: Dictionary = G.shop.zones
-	if not Z.get("galeries", false):
-		return "OBJECTIF · Ouvrir la porte des galeries (750 points)"
-	if not Z.get("labo", false):
-		return "OBJECTIF · Atteindre le laboratoire 1"
-	if not Z.get("plan", false):
-		return "OBJECTIF · Trouver le bon couloir · 4 portes au nord du labo"
-	if G.quest.power == 0:
-		return "OBJECTIF · Poser les 3 pièces sur le plan (salle du plan) · %d/3 trouvées" % G.quest.found()
-	if not Z.get("forte", false):
-		return "OBJECTIF · Le courant est revenu : passer la porte secrète de la salle du plan"
-	return "OBJECTIF · Tenter la caisse mystère de la salle forte"
+	return G.radio.objective()
+
+
+## Nouvel objectif : le titre « NOUVEL OBJECTIF » clignote quelques secondes.
+func new_objective() -> void:
+	obj_flash = 4.5
+	Sfx.play("ui_ok", -8.0)
+
+
+## La grille vue de dessus (1 pixel = 1 case) : sol des zones ouvertes, sol encore fermé (plus sombre), obstacles,
+## portes fermées (orange), maisons de la ville. Refaite quand une porte s'ouvre.
+func refresh_map() -> void:
+	map_dirty = false
+	if map_img == null:
+		map_img = Image.create(Grid.NX, Grid.NZ, false, Image.FORMAT_RGBA8)
+	var open_floor := Color(0.6, 0.62, 0.64, 0.95)
+	var shut_floor := Color(0.3, 0.31, 0.33, 0.55)
+	var city_floor := Color(0.5, 0.53, 0.5, 0.95)
+	var house := Color(0.2, 0.21, 0.23, 0.98)
+	var obst := Color(0.36, 0.37, 0.39, 0.95)
+	var door := Color(0.95, 0.55, 0.12, 1.0)
+	var none := Color(0, 0, 0, 0)
+	for j in Grid.NZ:
+		for i in Grid.NX:
+			var c := j * Grid.NX + i
+			var z: String = Grid.zone_of[c]
+			var h: float = Grid.solid[c]
+			var col := none
+			if Grid.door_of[c] != null and h >= Grid.WALL:
+				col = door
+			elif z == "":
+				col = none
+			elif z == "ville":
+				col = house if h >= 1.2 else (obst if h >= 0.3 else city_floor)
+			elif h >= Grid.WALL:
+				col = none
+			elif h >= 0.3:
+				col = obst
+			else:
+				col = open_floor if G.shop.zone_open(z) else shut_floor
+			map_img.set_pixel(i, j, col)
+	if map_tex == null:
+		map_tex = ImageTexture.create_from_image(map_img)
+		map_mat.set_shader_parameter("map", map_tex)
+		map_mat.set_shader_parameter("origin", Vector2(Grid.OX, Grid.OZ))
+		map_mat.set_shader_parameter("size", Vector2(Grid.NX, Grid.NZ))
+	else:
+		map_tex.update(map_img)
+
+
+func _paint_map(dt: float) -> void:
+	if map_dirty: refresh_map()
+	var P = G.player
+	var outside: bool = G.zone == "ville"
+	var R := 46.0 if outside else 28.0
+	var cur_r: float = map_mat.get_shader_parameter("radius_m") if map_mat.get_shader_parameter("radius_m") != null else R
+	R = lerpf(cur_r, R, minf(1.0, dt * 2.0))
+	map_mat.set_shader_parameter("radius_m", R)
+	map_mat.set_shader_parameter("player", Vector2(P.x, P.z))
+	map_mat.set_shader_parameter("yaw", P.yaw)
+	var fwd := Vector2(-sin(P.yaw), -cos(P.yaw))
+	var right := Vector2(cos(P.yaw), -sin(P.yaw))
+	var half := MAP_PX / 2.0
+	var to_px := func(w: Vector2) -> Vector2:
+		var d := w - Vector2(P.x, P.z)
+		return Vector2(half + d.dot(right) / R * half, half - d.dot(fwd) / R * half)
+	var zs: Array = []
+	for zb in G.zombies:
+		if zb.dead: continue
+		var q: Vector2 = to_px.call(Vector2(zb.x, zb.z))
+		if q.distance_to(Vector2(half, half)) < half - 8.0: zs.append(q)
+	map_over.zs = zs
+	var tg = G.radio.target()
+	if tg != null:
+		var q: Vector2 = to_px.call(tg)
+		map_over.obj = q
+		map_over.obj_out = q.distance_to(Vector2(half, half)) > half - 12.0
+	else:
+		map_over.obj = null
+	# le nord (−z dans le monde) en pixels : direction de (0, −1)
+	var nd := Vector2(Vector2(0, -1).dot(right), -Vector2(0, -1).dot(fwd))
+	map_over.north = nd.normalized()
+	map_over.t = G.time
+	map_over.font = _font("inter_k")
+	map_over.queue_redraw()
 
 
 func _paint_inv() -> void:

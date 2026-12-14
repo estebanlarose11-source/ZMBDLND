@@ -31,18 +31,24 @@ Toi, tu es un éclaireur du génie envoyé seul pour savoir ce qui s'est passé.
    rallument, les sérums s'allument, et un pan de mur descend : une porte secrète.
 7. **La salle forte** : la caisse mystère (950 points) donne une arme au hasard, parfois **Le Souffleur**.
 
-## Acte 2 : le fond du complexe (à construire)
+## Acte 2 : le fond du complexe (étapes 8 à 10 dans le jeu depuis la version 5)
 
 8. **Le plan s'allume et montre la suite.** Roussel : « Le courant est revenu partout. La porte du secteur technique,
    dans le sas, doit s'ouvrir maintenant. » Retour vers le sas, menace qui monte d'un cran (les zombies affluent
    vers la lumière). Porte **SECTEUR TECHNIQUE** (2 000 points).
 9. **La salle des machines** (secteur D, technique). Turbines, générateur, tuyaux. Le monte-charge de secours n'a plus
    de force : il faut relancer la **grande turbine** en ouvrant 3 vannes dans la salle, puis **tenir 60 secondes**
-   pendant qu'elle monte en pression (pic de menace, alarme). La turbine tourne : le grand portail du secteur
-   extérieur s'ouvre.
-10. **La carrière** (secteur E, extérieur). Première fois dehors : une carrière à ciel ouvert, la nuit, la neige qui
-    tombe, des wagonnets, des projecteurs. Dans le **dépôt d'explosifs** (bunker), prendre les **3 charges de
-    démolition** (une par une, on n'en porte qu'une à la fois, ou les 3 si on a le sérum Vital : à décider).
+   pendant qu'elle monte en pression (pic de menace, gyrophares, aiguilles des manomètres qui montent). La turbine
+   tourne : le **grand portail** (au nord de la salle) s'ouvre, les lampadaires et les projecteurs de la ville
+   s'allument.
+10. **La ville** (dehors, demande du propriétaire : sa ville en 3D à la place de la carrière enneigée). Première fois
+    dehors : une petite ville abandonnée au pied du complexe, le soir, sous la pluie (rues mouillées qui reflètent
+    les lumières, bidons qui brûlent, fusées rouges, épaves écrasées ou brûlées, barrages de sacs de sable). L'armée
+    l'a bouclée (grillage « ZONE INTERDITE · QUARANTAINE ») ; les zombies sortent des bouches d'égout. Le **convoi du
+    génie** a été attaqué dans la grande rue : trouver les **3 charges de démolition** dans les épaves (la place
+    des 3 charges change à chaque partie, parmi 6 épaves : jeep, camion, carcasses du carrefour, berlines,
+    fourgon ; une petite lampe rouge clignote dessus). On porte les 3 à la fois. Puis **revenir à la salle des
+    machines** par le grand portail.
 11. **Le secteur de confinement** (secteur F). Une longue rampe descend vers **la Brèche** : une faille immense dans la
     roche, la brume qui brille, des cages vides, le bureau de la docteure Valcourt. Poser les 3 charges autour de la
     faille (rester 4 secondes sur chaque place). À la 3e : **menace CRITIQUE** et **le Colosse** sort de la Brèche (un
@@ -58,10 +64,12 @@ Toi, tu es un éclaireur du génie envoyé seul pour savoir ce qui s'est passé.
 
 ## Ce qui rendrait l'histoire plus vivante (proposé)
 
-- **La radio** : à chaque étape, un court message de Roussel écrit en bas de l'écran avec un grésillement (pas de voix
-  pour commencer), et l'objectif en haut à gauche qui change.
+- **La radio** (dans le jeu depuis la version 5) : à chaque étape, le lieutenant Roussel le dit **à voix haute, en
+  français** (voix de radio qui grésille, sous-titres en bas), l'objectif change en haut à gauche sous la
+  **mini-carte** (repère de l'endroit où aller, distance en mètres) ; si on traîne, il le rappelle. En **pause**, la
+  liste de **tous les objectifs** (faits, en cours, à venir) et un bouton « Réécouter la radio ».
 - **Les feuillets de la docteure Valcourt** : 8 pages de son journal, une par grand lieu (sas, galeries, labo,
-  couloirs, salle du plan, salle des machines, carrière, confinement). On les lit en les ramassant ; elles racontent
+  couloirs, salle du plan, salle des machines, la ville, confinement). On les lit en les ramassant ; elles racontent
   comment la Brèche a été ouverte. Les 8 trouvés : une récompense (par exemple 5 000 points).
 - **Le Colosse** n'apparaît qu'une fois, à l'étape 11 ; en mode Compliqué il revient une 2e fois pendant
   l'extraction.
@@ -70,5 +78,6 @@ Toi, tu es un éclaireur du génie envoyé seul pour savoir ce qui s'est passé.
 ## Ordre de construction proposé
 
 Une étape à la fois, chacune montrée au propriétaire avant la suivante : la radio et les feuillets (étapes 1 à 7
-déjà jouables) → secteur technique et turbine (8, 9) → carrière (10) → confinement, Colosse et détonateur (11, 12)
+déjà jouables) → secteur technique et turbine (8, 9) → la ville (10) (faits : version 5) → confinement, Colosse et
+détonateur (11, 12)
 → extraction et fin (13, 14).

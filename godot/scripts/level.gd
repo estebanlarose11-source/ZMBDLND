@@ -234,8 +234,8 @@ func place_lamps() -> void:
 				var broken: bool = u < room.lamps.broken
 				var red: bool = not broken and rng.randf() < room.lamps.red
 				# un néon sur deux presque éteint : des flaques de lumière et des zones d'ombre, pas un éclairage uniforme
-				var dim: bool = nx * nz >= 2 and (a + b) % 2 == 1 and not red
-				var l := {"pos": Vector3(x, room.ceil - 0.06, z), "along": "x" if w >= d else "z", "broken": broken, "red": red,
+				var dim: bool = nx * nz >= 2 and (a + b) % 2 == 1 and not red and room.lamps.get("dim", true)
+				var l := {"pos": Vector3(x, room.lamps.get("y", room.ceil - 0.06), z), "rk": room.lamps.get("k", 1.0), "along": "x" if w >= d else "z", "broken": broken, "red": red,
 					"flick": not broken and not dim and rng.randf() < 0.12, "col": Color(1.0, 0.16, 0.08) if red else Color(0.86, 0.93, 1.0),
 					"I": 0.0 if broken else (0.26 if dim else 1.0), "pw": false, "on": 1.0, "zone": room.zone, "dim": dim, "buzz": false}
 				if room.get("power", false):
@@ -303,7 +303,7 @@ func is_floor_like(c: int) -> bool:
 	return c >= 0 and Grid.ceil[c] > 0.0
 
 func is_room_wall(c: int) -> bool:
-	return c < 0 or Grid.ceil[c] == 0.0
+	return c < 0 or (Grid.ceil[c] == 0.0 and Grid.zone_of[c] != "ville")   # la ville (acte 2) : pas un mur
 
 ## Assombrit les coins (nombre de murs autour d'un point de la grille).
 func corner_ao(x: float, z: float) -> float:
@@ -319,7 +319,7 @@ func floor_mat_of(room) -> String:
 		"sas": return "f_sas"
 		"galeries": return "f_gal"
 		"labo": return "f_labo"
-		"plan", "forte": return "f_hangar"
+		"plan", "forte", "technique": return "f_hangar"
 	return "f_c"
 
 func wall_mats_of(room) -> Array:
@@ -367,7 +367,7 @@ func build_shell() -> void:
 					var size := Vector3(absf(b.x - a.x) + 0.024 * absf(n.z), 0.06, absf(b.y - a.y) + 0.024 * absf(n.x))
 					size.x = maxf(size.x, 0.024); size.z = maxf(size.z, 0.024)
 					B.trim.box(Vector3(m.x, 1.1, m.y), size, 63 - 32)
-				elif Grid.ceil[nc] < h - 0.01:
+				elif Grid.ceil[nc] < h - 0.01 and Grid.zone_of[nc] != "ville":
 					var y0b: float = Grid.ceil[nc]
 					B[wm[1]].quad(Vector3(a.x, y0b, a.y), Vector3(b.x, y0b, b.y), Vector3(b.x, h, b.y), Vector3(a.x, h, a.y), n, 2.0)
 	for k in B:
@@ -449,8 +449,8 @@ func _apply_lamp(l: Dictionary) -> void:
 		return
 	L.visible = true
 	L.light_color = Color(c.r / I, c.g / I, c.b / I)
-	L.light_energy = I * (5.2 if not l.red and not (l.pw and power < 0.5) else 1.8) * light_range_k
-	L.omni_range = 9.0 if l.dim else 11.5
+	L.light_energy = I * (5.2 if not l.red and not (l.pw and power < 0.5) else 1.8) * light_range_k * l.rk
+	L.omni_range = (9.0 if l.dim else 11.5) * l.rk
 	var em := Color(c.r / I, c.g / I, c.b / I)
 	if l.buzz:
 		if not l.has("bmat"):
@@ -569,7 +569,7 @@ func build_doors() -> void:
 			var pl := plate(pw, 0.62, 0.03, MAT.dark); pl.position = Vector3(0, 1.62 - h / 2.0, s * 0.13); slab.add_child(pl)
 			var t1 := label(d.label, 64, Color("#ff5a4a") if d.get("locked", false) else Color("#ece6d6"))
 			t1.position = Vector3(0, 1.72 - h / 2.0, s * 0.147); t1.rotation.y = 0.0 if s > 0 else PI; slab.add_child(t1)
-			var sub := "CONDAMNÉE" if d.get("sealed", false) else ("ACCÈS VERROUILLÉ" if d.get("locked", false) else ("OUVRIR · %d POINTS" % d.cost if d.cost > 0 else "ACCÈS LIBRE"))
+			var sub := "S'OUVRE AVEC LA TURBINE" if d.get("portal", false) else "CONDAMNÉE" if d.get("sealed", false) else ("ACCÈS VERROUILLÉ" if d.get("locked", false) else ("OUVRIR · %d POINTS" % d.cost if d.cost > 0 else "ACCÈS LIBRE"))
 			var t2 := label(sub, 46, Color("#ff8a7a") if d.get("locked", false) else Color("#ffd84a"))
 			t2.position = Vector3(0, 1.5 - h / 2.0, s * 0.147); t2.rotation.y = 0.0 if s > 0 else PI; slab.add_child(t2)
 			# voyant au-dessus
@@ -654,7 +654,7 @@ func update_doors(dt: float) -> void:
 			d.patch.visible = d.reveal < 1.0
 		if not d.open or d.anim >= 1.0:
 			continue
-		d.anim = minf(1.0, d.anim + dt / 1.6)
+		d.anim = minf(1.0, d.anim + dt / float(d.get("t_open", 1.6)))
 		var k2 := G.smooth(d.anim)
 		d.mesh.slab.position.y = d.h / 2.0 + k2 * (d.h - 0.2)
 		if d.anim >= 1.0:
@@ -846,7 +846,7 @@ func wall_spots() -> Array:
 	for j in Grid.NZ:
 		for i in Grid.NX:
 			var c := Grid.idx(i, j)
-			if not Grid.walkable(c) or Grid.door_of[c] != null:
+			if not Grid.walkable(c) or Grid.door_of[c] != null or Grid.zone_of[c] == "ville":
 				continue
 			for e in [[-1, 0], [1, 0], [0, -1], [0, 1]]:
 				var nc := Grid.idx(i + e[0], j + e[1])
@@ -1039,7 +1039,7 @@ func build_decals() -> void:
 	for j in Grid.NZ:
 		for i in Grid.NX:
 			var c := Grid.idx(i, j)
-			if Grid.walkable(c) and Grid.door_of[c] == null:
+			if Grid.walkable(c) and Grid.door_of[c] == null and Grid.zone_of[c] != "ville":
 				cells.append(Vector2(Grid.OX + i + 0.5, Grid.OZ + j + 0.5))
 	_shuffle(cells)
 	var nf := 0

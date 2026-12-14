@@ -311,6 +311,7 @@ func pick_item(id: String) -> void:
 	for one in G.D.ITEMS:
 		if one.id == id: nm = one.name
 	G.say(nm.to_upper() + " · %d/3" % found(), Color("#ffd84a"))
+	if found() < 3 and G.radio: G.radio.event("piece")
 
 func place_items() -> void:
 	for one in carried():

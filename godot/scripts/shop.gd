@@ -122,7 +122,13 @@ func near_interact() -> Variant:
 		var across: float = absf(P.z - c.y) if d.mesh.along_x else absf(P.x - c.x)
 		if along > half or across > 1.9: continue
 		if d.get("locked", false):
+			if d.get("portal", false):
+				return {"text": func(): return NO + "Le portail s'ouvrira quand la turbine tournera[/color] · " + d.label,
+					"use": func(): Sfx.play("deny", -6.0)}
 			return {"text": func(): return NO + ("Sortie condamnée" if d.get("sealed", false) else "Accès verrouillé") + "[/color] · " + d.label,
+				"use": func(): Sfx.play("deny", -6.0)}
+		if d.get("needs_power", false) and G.quest.power < 2:
+			return {"text": func(): return NO + "Pas de courant[/color] · " + d.label + " · rétablissez le courant d'abord",
 				"use": func(): Sfx.play("deny", -6.0)}
 		var cost: int = d.cost
 		return {"text": func(): return key() + "  Ouvrir · " + d.label + ((" " + EM + "[lb]%d[rb][/color]" % cost) if cost > 0 else "") + ((" " + NO + "· pas assez[/color]") if P.points < cost else ""),

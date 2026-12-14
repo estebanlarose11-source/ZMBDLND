@@ -1,0 +1,87 @@
+shader_type spatial;
+// La ville du propriétaire (« Low Poly City v2 », Riyan, CC BY 4.0), version « après la catastrophe, sous la pluie » :
+//  - hauteurs tassées en bas (trottoirs, pelouses) pour que le sol reste presque plat (même calcul que tools/ville.py) ;
+//  - rien au sud du mur du complexe (clip_z) ;
+//  - pelouses mortes, tout assombri et mouillé : routes qui brillent, flaques qui reflètent, gouttes qui tombent dedans.
+
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+uniform float clip_z = 17.0;
+uniform float wet = 1.0;
+uniform float rain = 1.0;
+uniform float detail = 1.0;     // relief fin des sols (0 en qualité BASSE)
+
+varying vec3 wpos;
+varying vec3 wnrm;
+
+void vertex() {
+	float y = VERTEX.y;
+	VERTEX.y = y < 0.06 ? y * 0.13 : y - 0.0522;
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+float n1(vec2 p) { return texture(noise_tex, p).r; }
+
+// petites ondes circulaires des gouttes dans les flaques
+vec2 ripples(vec2 p, float t) {
+	vec2 acc = vec2(0.0);
+	for (int k = 0; k < 2; k++) {
+		vec2 q = p * (1.7 + float(k) * 0.9) + float(k) * 7.31;
+		vec2 id = floor(q);
+		vec2 f = fract(q) - 0.5;
+		float h = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453);
+		float ph = fract(t * 0.9 + h);
+		vec2 o = vec2(fract(h * 13.7), fract(h * 71.3)) - 0.5;
+		vec2 d = f - o * 0.5;
+		float r = length(d);
+		float ring = sin((r - ph * 0.5) * 60.0) * smoothstep(0.5 * ph - 0.08, 0.5 * ph, r) * (1.0 - smoothstep(0.5 * ph, 0.5 * ph + 0.05, r));
+		acc += d / max(r, 1e-3) * ring * (1.0 - ph);
+	}
+	return acc;
+}
+
+void fragment() {
+	if (wpos.z < clip_z) discard;
+	vec3 c = texture(albedo_tex, UV).rgb;
+	float lum = dot(c, vec3(0.299, 0.587, 0.114));
+	// pelouses : herbe morte, brun-vert terne
+	float grass = clamp((c.g - max(c.r, c.b)) * 7.0, 0.0, 1.0);
+	c = mix(c, vec3(lum) * vec3(0.78, 0.76, 0.58), grass * 0.8);
+	// la ville a souffert : couleurs ternies, un peu de saleté qui varie
+	float dirt = n1(wpos.xz * 0.013) * 0.6 + n1(wpos.xz * 0.06) * 0.4;
+	c = mix(c, vec3(lum), 0.25) * mix(0.72, 1.0, dirt);
+	float up = smoothstep(0.75, 0.95, wnrm.y);
+	float ground = up * (1.0 - smoothstep(0.4, 1.2, wpos.y));
+	// murs : coulures de pluie, crasse en bas, traces de suie (la ville a brûlé par endroits)
+	float wall = 1.0 - smoothstep(0.25, 0.6, abs(wnrm.y));
+	float along = wpos.x * 0.8 + wpos.z * 0.8;
+	float streak = n1(vec2(along * 0.35, wpos.y * 0.025 + n1(vec2(along * 0.05, 0.3)) * 0.4));
+	float soot = smoothstep(0.55, 0.8, n1(wpos.xz * 0.02 + vec2(0.0, wpos.y * 0.03)));
+	float grime = 1.0 - smoothstep(0.0, 1.6, wpos.y);
+	c *= mix(1.0, mix(0.86, 0.6, streak) * mix(1.0, 0.7, grime) * mix(1.0, 0.45, soot), wall);
+	// flaques : sur le sol plat, pas sur l'herbe
+	float pn = n1(wpos.xz * 0.035) * 0.7 + n1(wpos.xz * 0.11) * 0.3;
+	float puddle = smoothstep(0.56, 0.6, pn) * ground * wet * (1.0 - grass);
+	float damp = wet * mix(0.55, 1.0, up);
+	c *= mix(1.0, 0.62, damp * (1.0 - grass * 0.5));
+	c *= mix(1.0, 0.55, puddle);
+	float rough = mix(0.88, mix(0.58, 0.4, ground), damp);
+	rough = mix(rough, 0.9, grass * 0.7);
+	ROUGHNESS = mix(rough, 0.03, puddle);
+	SPECULAR = mix(0.5, 0.65, damp);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// PC léger : sans reflets d'écran, tout le sol mouillé renvoyait le ciel et ressemblait à de la neige ;
+	// on garde le miroir des flaques mais le bitume reste sombre et mat.
+	c *= 0.82;
+	ROUGHNESS = mix(max(rough, 0.72), 0.12, puddle);
+	SPECULAR = mix(0.22, 0.45, puddle);
+#endif
+	ALBEDO = c;
+	METALLIC = 0.0;
+	// relief : grain du bitume, et les ondes de pluie dans les flaques
+	vec2 g = vec2(n1(wpos.xz * 0.9) - n1(wpos.xz * 0.9 + 0.37), n1(wpos.zx * 0.9) - n1(wpos.zx * 0.9 + 0.53)) * 0.22 * detail * ground * (1.0 - puddle);
+	g += ripples(wpos.xz, TIME) * 0.35 * puddle * rain * detail;
+	vec3 nw = normalize(wnrm + vec3(g.x, 0.0, g.y));
+	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
+}

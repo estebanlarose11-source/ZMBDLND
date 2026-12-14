@@ -17,7 +17,8 @@ UA = {'User-Agent': 'zmbland-godot-fetch'}
 TEXTURES = [
     'concrete_floor_worn_001', 'hangar_concrete_floor', 'damaged_concrete_floor', 'dirty_tiles', 'garage_floor',
     'concrete_wall_006', 'concrete_block_wall', 'concrete_slab_wall', 'green_metal_rust', 'metal_plate',
-    'painted_metal_shutter', 'rusty_metal_grid', 'concrete_debris', 'blue_metal_plate', 'floor_tiles_06'
+    'painted_metal_shutter', 'rusty_metal_grid', 'concrete_debris', 'blue_metal_plate', 'floor_tiles_06',
+    'rocky_terrain_02',
 ]
 MODELS = [
     'mounted_fluorescent_lights', 'industrial_caged_sconce', 'caged_hanging_light', 'modular_industrial_pipes_01',
@@ -32,11 +33,15 @@ MODELS = [
     'concrete_road_barrier', 'metal_jerrycan', 'cement_bag', 'old_tyre', 'plastic_crate_02', 'flood_lights',
     'security_camera_01', 'korean_fire_extinguisher_01', 'can_rusted', 'trashbag', 'crowbar_01', 'sledgehammer_01',
     'metal_trash_can', 'industrial_storage_cart', 'stick_grenade',
+    # acte 2 : la ville (décembre 2026)
+    'street_lamp_01', 'modular_chainlink_fence', 'fire_hydrant', 'concrete_road_barrier_02',
+    'water_manhole_cover', 'barrel_stove', 'utility_box_02', 'covered_car', 'rusted_wheel_rim_01',
 ]
 # murs, sols, plafonds : aussi en 4K
 TEX4K = ['concrete_floor_worn_001', 'damaged_concrete_floor', 'floor_tiles_06', 'hangar_concrete_floor', 'garage_floor',
          'concrete_wall_006', 'concrete_block_wall', 'green_metal_rust', 'dirty_tiles', 'concrete_slab_wall']
 HDRI = 'debris_basement_corridor'       # couloir de sous-sol, néons : les reflets des métaux
+HDRI_OUT = 'beach_parking'              # acte 2, dehors : ciel couvert du soir, brume (le ciel de la ville)
 ACG = ['Leaking001', 'Leaking003', 'Leaking005', 'Leaking006', 'AsphaltDamage001']
 
 
@@ -102,7 +107,7 @@ def model(name):
 
 def main():
     only = set(sys.argv[1:])
-    jobs = [(texture, n) for n in TEXTURES] + [(model, n) for n in MODELS] + [(texture4k, n) for n in TEX4K] + [(hdri, HDRI)] + [(acg, n) for n in ACG]
+    jobs = [(texture, n) for n in TEXTURES] + [(model, n) for n in MODELS] + [(texture4k, n) for n in TEX4K] + [(hdri, HDRI), (hdri, HDRI_OUT)] + [(acg, n) for n in ACG]
     with cf.ThreadPoolExecutor(6) as ex:
         for r in ex.map(lambda j: j[0](j[1]) if not only or j[1] in only else None, jobs):
             if r:

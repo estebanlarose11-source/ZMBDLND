@@ -5,7 +5,9 @@ extends Node3D
 ## Captures d'essai : godot --path . -- --tour=chemin/prefixe [--only=titre,sas,...]   (images, puis quitte)
 
 const BASE_EXPOSURE := 1.15
-const GOTO := {"labo": [47.5, -30.0, 0.0], "plan": [54.0, -59.0, 0.0], "forte": [39.5, -61.0, 0.0]}
+const GOTO := {"labo": [47.5, -30.0, 0.0], "plan": [54.0, -59.0, 0.0], "forte": [39.5, -61.0, 0.0],
+	"machines": [28.0, 13.5, 0.0], "ville": [28.0, 22.0, PI]}
+const Act2 := preload("res://scripts/act2.gd")
 const CELL := 1.5
 const SEP_R := 0.95
 const GREEN := Color("#8cff5c")
@@ -39,13 +41,19 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_build()
 	ready_done = true
+	if "--check" in OS.get_cmdline_user_args():
+		_check()
+		get_tree().quit()
+		return
 	to_title()
 	if tour != "":
 		_tour()
 
 
 func _build() -> void:
+	Act2.extend_data(G.D)        # acte 2 : salle des machines, grand portail, la ville
 	Grid.build()
+	Act2.stamp_city()
 	var we := WorldEnvironment.new()
 	env = make_env()
 	we.environment = env
@@ -61,6 +69,10 @@ func _build() -> void:
 	G.level = preload("res://scripts/level.gd").new()
 	add_child(G.level)
 	G.level.build()
+	G.act2 = Act2.new()
+	G.act2.name = "Acte2"
+	add_child(G.act2)
+	G.act2.build()
 	zroot = Node3D.new()
 	zroot.name = "Zombies"
 	add_child(zroot)
@@ -84,12 +96,16 @@ func _build() -> void:
 	G.shop.build_stations()
 	G.quest.build()
 	G.box.build()
+	G.radio = preload("res://scripts/radio.gd").new()
+	add_child(G.radio)
 	G.weapons.warm()
 	hud.make_icons()
 	G.player.reset(G.settings.mode if G.MODES.has(G.settings.mode) else "normal")
 	G.shop.reset()
 	G.quest.reset()
 	G.box.reset()
+	G.act2.reset()
+	G.radio.reset()
 	G.director.reset()
 	interact_cb = _interact
 	apply_settings()
@@ -231,6 +247,8 @@ func apply_settings() -> void:
 		# PC modeste : synchro adaptative (si l'image prend du retard, pas de chute brutale à 30 i/s, donc moins d'à-coups)
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ADAPTIVE if q <= 1 else DisplayServer.VSYNC_ENABLED)
 	Sfx.apply_volumes()
+	if G.act2:
+		G.act2.settings_changed()
 
 
 # ------------------------------------------------------------------ états de la partie
@@ -252,9 +270,13 @@ func start_game(diff: String, demo: bool) -> void:
 	G.zone = ""
 	G.guns_got = [G.D.START_WEAPON]
 	G.player.reset(diff)
+	Grid.flow_now(G.player.x, G.player.z)
 	G.director.reset()
 	G.quest.reset()
 	G.box.reset()
+	G.act2.reset()
+	G.radio.reset()
+	hud.map_dirty = true
 	G.weapons.vm_model(G.D.START_WEAPON)
 	G.mode = "play"
 	hud.show_screen("")
@@ -326,6 +348,23 @@ func demo_do(id: String) -> void:
 			_open_doors()
 			G.quest.open_secret_now()
 			_goto(id)
+		"machines":                  # acte 2 : courant rétabli, salle des machines
+			G.quest.power_now()
+			_open_doors()
+			_goto(id)
+		"turbine":
+			G.quest.power_now()
+			_open_doors()
+			G.act2.done_now()
+		"ville":
+			G.quest.power_now()
+			_open_doors()
+			G.act2.done_now()
+			_goto(id)
+		"charges":
+			G.act2.give_charges()
+	if id != "zed" and id != "wind" and G.radio:
+		G.radio.skip()
 	if G.mode == "pause":
 		resume()
 
@@ -338,6 +377,7 @@ func _goto(k: String) -> void:
 	var g: Array = GOTO[k]
 	var P = G.player
 	P.x = g[0]; P.z = g[1]; P.yaw = g[2]; P.pitch = 0.0; P.vx = 0.0; P.vz = 0.0
+	Grid.flow_now(P.x, P.z)
 
 func spawn_front(d: float, side: float, kind := "walk", speed := 0.9, type := "") -> Zombie:
 	var P = G.player
@@ -358,6 +398,8 @@ func _interact() -> Variant:
 	var it = G.shop.near_interact()
 	if it == null:
 		it = G.quest.interact()
+	if it == null:
+		it = G.act2.interact()
 	if it == null:
 		it = G.box.interact()
 	return it
@@ -472,6 +514,7 @@ func _process(delta: float) -> void:
 		G.level.update_doors(dt)
 		G.shop.update_stations()
 		G.quest.tick(dt, now)
+		G.act2.tick(dt, now)
 		G.box.tick(dt, now)
 		G.fx.tick(dt)
 		P.update_camera(dt)
@@ -483,6 +526,45 @@ func _process(delta: float) -> void:
 	G.level.update_lights(raw, cam.global_position, now)
 
 
+# ------------------------------------------------------------------ vérification (--check, sans image) : la ville est-elle praticable ?
+func _check() -> void:
+	G.quest.power_now()
+	_open_doors()
+	G.act2.done_now()
+	for d in G.D.DOORS:
+		if d.id == "portail" and not d.open: G.shop.open_door(d)
+	# toutes les cases qu'on atteint à pied depuis le sas
+	var seen := {}
+	var q := [Grid.cell_at(G.D.START.x, G.D.START.z)]
+	seen[q[0]] = true
+	var h := 0
+	while h < q.size():
+		var c: int = q[h]; h += 1
+		var i := c % Grid.NX
+		var j := c / Grid.NX
+		for e in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
+			var n := Grid.idx(i + e[0], j + e[1])
+			if n >= 0 and not seen.has(n) and Grid.walkable(n):
+				seen[n] = true
+				q.append(n)
+	var near := func(x: float, z: float) -> float:
+		var best := 99.0
+		for dz in range(-3, 4):
+			for dx in range(-3, 4):
+				var c := Grid.cell_at(x + dx, z + dz)
+				if c >= 0 and seen.has(c):
+					best = minf(best, Vector2(Grid.OX + c % Grid.NX + 0.5 - x, Grid.OZ + c / Grid.NX + 0.5 - z).length())
+		return best
+	print("CHECK cases atteintes : %d" % seen.size())
+	for sp in G.act2.CHARGE_SPOTS:
+		print("CHECK charge %s (%.1f, %.1f) : case libre à %.2f m" % [sp[2], sp[0], sp[1], near.call(sp[0], sp[1])])
+	for m in G.act2.MANHOLES:
+		print("CHECK égout (%d, %d) : %.2f m" % [m[0], m[1], near.call(m[0] + 0.5, m[1] + 0.5)])
+	for v in G.act2.valves:
+		print("CHECK vanne %d : %.2f m" % [v.at.x, near.call(v.at.x, v.at.y)])
+	print("CHECK ville : %.2f m · salle des machines : %.2f m" % [near.call(28.0, 22.0), near.call(28.0, 13.5)])
+
+
 # ------------------------------------------------------------------ captures d'essai (--tour=prefixe)
 func _snap(nm: String, frames: int) -> void:
 	for i in frames:
@@ -490,16 +572,21 @@ func _snap(nm: String, frames: int) -> void:
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(tour + "_" + nm + ".png")
-	print("capture ", nm, " ", Engine.get_frames_per_second(), " i/s")
+	print("capture ", nm, " ", Engine.get_frames_per_second(), " i/s · mémoire %d Mo · vidéo %d Mo · textures %d Mo" % [
+		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576,
+		Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576])
 
 func _want(only: String, k: String) -> bool:
 	return only == "" or k in only.split(",")
 
 func _tour() -> void:
 	var only := ""
+	var vues := ""                    # --vues=ville_portail,… : seulement ces vues de la ville (mémoire du rendu logiciel)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--only="):
 			only = a.substr(7)
+		if a.begins_with("--vues="):
+			vues = a.substr(7)
 	var P = G.player
 	if _want(only, "titre"):
 		await _snap("titre", 40)
@@ -562,6 +649,32 @@ func _tour() -> void:
 		G.quest.open_secret_now()
 		_goto("forte")
 		await _snap("forte", 40)
+	if _want(only, "machines"):          # acte 2 : la salle des machines, puis la turbine qui tourne
+		G.cheat.noz = true
+		demo_do("machines")
+		await _snap("machines", 30)
+		P.x = 22.2; P.z = 3.6; P.yaw = PI / 2 - 0.25; P.pitch = -0.05
+		await _snap("machines_vanne", 20)
+		G.act2.done_now()
+		P.x = 28.0; P.z = 14.0; P.yaw = 0.0; P.pitch = 0.1
+		await _snap("machines_turbine", 40)
+	if _want(only, "ville"):
+		G.cheat.noz = true
+		demo_do("ville")
+		for v in [["ville", [28.0, 22.0, PI, 0.0]], ["ville_convoi", [27.0, 33.0, PI + 0.15, -0.05]],
+				["ville_carrefour", [24.0, 79.0, -PI / 2 + 0.3, 0.0]], ["ville_portail", [30.0, 44.0, 0.15, 0.08]],
+				["ville_rue", [-26.0, 60.0, PI - 0.2, 0.0]]]:
+			if vues != "" and not (v[0] in vues.split(",")):
+				continue
+			P.x = v[1][0]; P.z = v[1][1]; P.yaw = v[1][2]; P.pitch = v[1][3]
+			var t0 := Time.get_ticks_usec()
+			Grid.flow_now(P.x, P.z)
+			var t1 := Time.get_ticks_usec()
+			Grid._nav_cell = -2
+			Grid.update_flow(P.x, P.z)
+			print("chemin des zombies : tout %.1f ms · une image %.2f ms" % [(t1 - t0) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0])
+			Grid.flow_now(P.x, P.z)
+			await _snap(v[0], 25)
 	if _want(only, "pause"):
 		pause()
 		await _snap("pause", 10)

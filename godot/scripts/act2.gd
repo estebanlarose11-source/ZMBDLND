@@ -1,0 +1,1394 @@
+extends Node3D
+## Acte 2 : le secteur technique et la ville (demande du propriétaire du 14 décembre 2026 : « on sort dehors, on est
+## dans la ville, pas dans la neige… des voitures écrasées, cassées… assez bien éclairci, qu'on voie bien »).
+##
+##  1. La porte SECTEUR TECHNIQUE du sas (2 000 points, seulement avec le courant) mène à la salle des machines.
+##  2. Ouvrir les 3 vannes rouges : la grande turbine démarre ; tenir 60 secondes pendant qu'elle monte en pression.
+##  3. Le grand portail s'ouvre sur la ville (le modèle du propriétaire) : soir de pluie, rues mouillées, épaves,
+##     bidons qui brûlent, barrages de l'armée. Trouver les 3 charges de démolition dans les épaves du convoi.
+##  4. Revenir à la salle des machines avec les charges (la suite, la descente vers la Brèche, viendra ensuite).
+##
+## Grille de la ville : data/ville.json (tools/ville.py). Ambiance du dehors : ciel, brume, pluie, lune (tick()).
+
+const ROOM := [19, -3, 37, 16]                # salle des machines
+const PORTAL := [25, 16, 31, 17]              # grand portail (face nord du complexe, sur la ville)
+const PLAY := [-38, 17, 94, 151]              # partie de la ville où l'on peut aller (le reste est bouclé)
+const TURB := [22, 4, 35, 9]                  # turbine + volant (obstacle)
+const HOLD := 60.0
+const S := 20.0
+const OXC := 29.0
+const OZC := 85.0
+## vannes : x, z, direction vers la salle
+const VALVES := [[19.3, 2.5, 1.0, 0.0], [28.0, -2.7, 0.0, 1.0], [36.7, 11.0, -1.0, 0.0]]
+## rues : axes nord-sud (x) et est-ouest (z), en mètres
+const ST_X := [-32.0, 28.0, 88.0]
+const ST_Z := [24.0, 84.0, 144.0]
+## bouches d'égout : les zombies sortent de là, dehors
+const MANHOLES := [[-32, 58], [-32, 118], [28, 112], [58, 84], [88, 46], [88, 120], [0, 144], [60, 144], [-6, 84], [10, 24], [70, 24]]
+## épaves où peuvent se trouver les charges : [x, z, nom de l'épave]
+const CHARGE_SPOTS := [[26.2, 41.5, "la jeep"], [32.3, 63.5, "le camion"], [23.6, 88.6, "les carcasses du carrefour"],
+	[-29.4, 53.0, "la berline bleue"], [85.6, 63.0, "la berline noire"], [55.0, 87.6, "le fourgon écrasé"]]
+const LAYER_OUT := 1024                      # ce qui est dehors (éclairé par la lune)
+
+var turbine := 0                  # 0 arrêtée, 1 monte en pression, 2 tourne
+var hold_t := 0.0
+var valves: Array = []            # {at: Vector2, n: Vector2, open, anim, wheel, lamp}
+var portal: Dictionary
+var city_seen := false
+var back_home := false
+var charges: Array = []           # {at: Vector2, name, found, node, lamp}
+var outside := 0.0                # 0 dedans → 1 dehors
+var _o_applied := -1.0
+var _sky_out := false
+var _spike_t := 0.0
+var _lamps_t := -1.0              # allumage des lampadaires (s depuis l'ouverture du portail)
+var rng := RandomNumberGenerator.new()
+
+var L: Node3D                     # level
+var M := {}                       # matériaux
+var flywheel: Node3D
+var needles: Array = []
+var beacons: Array = []
+var turb_snd: AudioStreamPlayer3D
+var rain_snd: AudioStreamPlayer
+var rain_nodes: Array = []
+var sun: DirectionalLight3D
+var sky_in: Sky
+var sky_out: Sky
+var street_lamps: Array = []      # {light, bulb, on, k}
+var fires: Array = []             # {light, base, ph}
+var flares: Array = []
+var floods: Array = []
+var steam: Array = []
+var city_root: Node3D
+var _base := {}                   # réglages de l'ambiance du dedans (pour le mélange)
+
+
+# ------------------------------------------------------------------ 1. données (avant Grid.build)
+static func extend_data(D: Dictionary) -> void:
+	D.ZONES["technique"] = {"name": "SECTEUR D · SALLE DES MACHINES", "open": false}
+	D.ZONES["ville"] = {"name": "DEHORS · LA VILLE", "open": false}
+	D.ROOMS.append({"zone": "technique", "r": ROOM, "ceil": 7.5, "lamps": {"sp": 5.5, "red": 0.0, "broken": 0.08, "y": 5.3, "k": 1.45, "dim": false}})
+	for d in D.DOORS:
+		if d.id == "l1":
+			d.erase("locked")
+			d["cost"] = 2000
+			d["zones"] = ["sas", "technique"]
+			d["needs_power"] = true
+	D.DOORS.append({"id": "portail", "r": PORTAL, "cost": 0, "locked": true, "portal": true, "hmax": 5.0, "t_open": 6.0,
+		"zones": ["technique", "ville"], "label": "GRAND PORTAIL"})
+	for o in [{"r": TURB, "h": 3.2, "kind": "turbine"}, {"r": [33, -3, 37, 1], "h": 3.0, "kind": "cage"},
+			{"r": [20, 12, 24, 13], "h": 1.05, "kind": "desk"}, {"r": [35, 14, 37, 16], "h": 1.2, "kind": "crates"},
+			{"r": [19, -3, 20, -1], "h": 1.0, "kind": "barrel"}]:
+		D.OBSTACLES.append(o)
+	for s in [[20, -2], [36, 2], [36, 15], [19, 15], [27, -3]]:
+		D.SPAWNS.append({"zone": "technique", "x": s[0], "z": s[1]})
+	for s in MANHOLES:
+		D.SPAWNS.append({"zone": "ville", "x": s[0], "z": s[1]})
+	D.STATIONS.append({"gun": "ppsh", "cost": 2000, "x": 19, "z": 11, "wall": "O"})
+	D.STATIONS.append({"gun": "mg42", "cost": 3000, "x": 38, "z": 17, "wall": "N"})
+	D.BOUNDS = {"x0": -76, "z0": D.BOUNDS.z0, "x1": 132, "z1": 192}
+
+
+# ------------------------------------------------------------------ 2. la ville dans la grille (après Grid.build)
+static func stamp_city() -> void:
+	var f := FileAccess.open("res://data/ville.json", FileAccess.READ)
+	if f == null:
+		return
+	var V: Dictionary = JSON.parse_string(f.get_as_text())
+	var h := Marshalls.base64_to_raw(V.h)
+	var nx := int(V.nx)
+	var x0 := int(V.x0)
+	var z0 := int(V.z0)
+	for j in int(V.nz):
+		for i in nx:
+			var c := Grid.cell_at(x0 + i + 0.5, z0 + j + 0.5)
+			if c < 0 or Grid.zone_of[c] != "":
+				continue
+			var hv := h[j * nx + i] / 10.0
+			Grid.zone_of[c] = "ville"
+			Grid.ceil[c] = 0.0
+			Grid.solid[c] = hv if hv >= 0.3 else 0.0
+	# le cordon de l'armée tout autour de la partie jouable (grillage et barrages)
+	for z in range(PLAY[1], PLAY[3]):
+		for x in [PLAY[0], PLAY[2] - 1]:
+			_fence_cell(x, z)
+	for x in range(PLAY[0], PLAY[2]):
+		_fence_cell(x, PLAY[3] - 1)
+
+static func _fence_cell(x: int, z: int) -> void:
+	var c := Grid.cell_at(x + 0.5, z + 0.5)
+	if c >= 0 and Grid.zone_of[c] == "ville":
+		Grid.solid[c] = maxf(Grid.solid[c], 2.2)
+
+
+# ------------------------------------------------------------------ 3. construction (après level.build)
+func build() -> void:
+	L = G.level
+	rng.seed = 1944
+	for d in G.D.DOORS:
+		if d.id == "portail":
+			portal = d
+	_materials()
+	_machine_room()
+	_outside_wall()
+	_city()
+	_props()
+	_lights()
+	_charges_build()
+	_weather()
+	Grid.invalidate_nav()
+	if G.hud: G.hud.map_dirty = true
+	sky_in = G.main.env.sky
+	sky_out = _make_sky()
+	turb_snd = AudioStreamPlayer3D.new()
+	turb_snd.position = Vector3(28, 2.5, 6.5)
+	turb_snd.bus = "SFX"
+	turb_snd.max_distance = 60.0
+	turb_snd.unit_size = 8.0
+	var ts = Sfx.pick("turbine")
+	if ts is AudioStreamOggVorbis:
+		ts.loop = true
+	turb_snd.stream = ts
+	add_child(turb_snd)
+	rain_snd = AudioStreamPlayer.new()
+	rain_snd.bus = "Amb"
+	var rs = Sfx.pick("amb_rain")
+	if rs is AudioStreamOggVorbis:
+		rs.loop = true
+	rain_snd.stream = rs
+	rain_snd.volume_db = -80.0
+	add_child(rain_snd)
+
+
+func _mat(col: Color, metal: float, rough: float, emis := Color.BLACK, e := 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.metallic = metal
+	m.roughness = rough
+	if e > 0.0:
+		m.emission_enabled = true
+		m.emission = emis
+		m.emission_energy_multiplier = e
+	return m
+
+func _materials() -> void:
+	M.machine = L.pbr("green_metal_rust", {"metal": 1.0, "color": "#a3b09c"})
+	M.machine.uv1_triplanar = true
+	M.machine.uv1_world_triplanar = true
+	M.machine.uv1_scale = Vector3(0.35, 0.35, 0.35)
+	M.red = L.pbr("painted_metal_shutter", {"metal": 1.0, "color": "#b0241c"})
+	M.red.uv1_triplanar = true
+	M.red.emission_enabled = true
+	M.red.emission = Color(0.6, 0.05, 0.02)
+	M.red.emission_energy_multiplier = 0.06
+	M.pipe = L.pbr("metal_plate", {"metal": 1.0, "color": "#5d6a6e"})
+	M.pipe.uv1_triplanar = true
+	M.concrete = L.pbr("concrete_wall_006", {"color": "#c9c5ba"})   # plus clair : le mur du complexe se voit de la rue
+	M.concrete.uv1_triplanar = true
+	M.concrete.uv1_world_triplanar = true
+	M.concrete.uv1_scale = Vector3(0.22, 0.22, 0.22)
+	M.hill = L.pbr("rocky_terrain_02", {"color": "#6f6a5c"})
+	M.hill.uv1_triplanar = true
+	M.hill.uv1_world_triplanar = true
+	M.hill.uv1_scale = Vector3(0.08, 0.08, 0.08)
+	M.olive = _mat(Color("#4b5236"), 0.1, 0.75)
+	M.strap = _mat(Color("#2a2620"), 0.0, 0.9)
+	M.gauge = _mat(Color("#e8e2cc"), 0.0, 0.5)
+	M.needle = _mat(Color("#c01810"), 0.2, 0.4, Color("#ff2010"), 0.6)
+	M.lamp_red = L.tube_mat(Color("#ff2a10"), 6.0)
+	M.lamp_green = L.tube_mat(Color("#30ff60"), 5.0)
+	M.lamp_off = L.tube_mat(Color(0.08, 0.08, 0.08), 0.0)
+	M.sodium = L.tube_mat(Color("#ffb050"), 7.0)
+	M.ground = L.pbr("concrete_floor_worn_001" if L.tex("concrete_floor_worn_001_diff") else "concrete_debris", {"color": "#3a3b3d"})
+	M.ground.uv1_triplanar = true
+	M.ground.uv1_world_triplanar = true
+	M.ground.uv1_scale = Vector3(0.15, 0.15, 0.15)
+
+
+func _mi(mesh: Mesh, mat: Material, pos := Vector3.ZERO, rot := Vector3.ZERO, parent: Node3D = null) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = mesh
+	m.material_override = mat
+	m.position = pos
+	m.rotation = rot
+	(parent if parent else self).add_child(m)
+	return m
+
+func _cyl(r0: float, r1: float, h: float, seg := 24) -> CylinderMesh:
+	var c := CylinderMesh.new()
+	c.top_radius = r0; c.bottom_radius = r1; c.height = h; c.radial_segments = seg; c.rings = 1
+	return c
+
+func _box(x: float, y: float, z: float) -> BoxMesh:
+	var b := BoxMesh.new()
+	b.size = Vector3(x, y, z)
+	return b
+
+func _label(text: String, size: int, col: Color, pos: Vector3, ry := 0.0, parent: Node3D = null) -> Label3D:
+	var t: Label3D = L.label(text, size, col)
+	t.position = pos
+	t.rotation.y = ry
+	(parent if parent else self).add_child(t)
+	return t
+
+
+# ------------------------------------------------------------------ la salle des machines
+func _machine_room() -> void:
+	var cx := (TURB[0] + TURB[2]) * 0.5 - 0.6
+	var cz := (TURB[1] + TURB[3]) * 0.5
+	var g := Node3D.new()
+	g.position = Vector3(cx, 0, cz)
+	add_child(g)
+	# socle en béton
+	_mi(_box(12.4, 0.5, 5.6), M.concrete, Vector3(0.6, 0.25, 0), Vector3.ZERO, g)
+	# corps de la turbine (axe est-ouest), frettes, carter de la volute
+	var body := _mi(_cyl(2.0, 2.0, 7.0, 32), M.machine, Vector3(0, 2.6, 0), Vector3(0, 0, PI / 2), g)
+	body.name = "turbine"
+	for x in [-3.4, -1.7, 0.0, 1.7, 3.4]:
+		_mi(_cyl(2.14, 2.14, 0.22, 32), M.pipe, Vector3(x, 2.6, 0), Vector3(0, 0, PI / 2), g)
+	_mi(_cyl(1.5, 2.0, 1.2, 32), M.machine, Vector3(-4.1, 2.6, 0), Vector3(0, 0, PI / 2), g)
+	_mi(_cyl(1.0, 1.0, 1.4, 24), M.pipe, Vector3(-5.0, 2.6, 0), Vector3(0, 0, PI / 2), g)
+	# pieds
+	for x in [-2.6, 2.6]:
+		for s in [-1, 1]:
+			_mi(_box(0.6, 1.0, 0.5), M.pipe, Vector3(x, 0.95, s * 1.35), Vector3.ZERO, g)
+	# conduite de vapeur qui monte au plafond
+	_mi(_cyl(0.7, 0.7, 4.0, 24), M.pipe, Vector3(-1.0, 5.4, 0), Vector3.ZERO, g)
+	_mi(_cyl(0.85, 0.85, 0.25, 24), M.pipe, Vector3(-1.0, 4.4, 0), Vector3.ZERO, g)
+	_mi(_cyl(0.85, 0.85, 0.25, 24), M.pipe, Vector3(-1.0, 7.3, 0), Vector3.ZERO, g)
+	# volant d'inertie au bout de l'arbre
+	_mi(_cyl(0.28, 0.28, 2.2, 16), M.pipe, Vector3(4.6, 2.6, 0), Vector3(0, 0, PI / 2), g)
+	flywheel = Node3D.new()
+	flywheel.position = Vector3(5.4, 2.6, 0)
+	g.add_child(flywheel)
+	var tor := TorusMesh.new()
+	tor.inner_radius = 1.85; tor.outer_radius = 2.3; tor.rings = 40; tor.ring_segments = 10
+	_mi(tor, M.red, Vector3.ZERO, Vector3(0, 0, PI / 2), flywheel)
+	for k in 6:
+		var sp := _mi(_box(0.2, 3.9, 0.22), M.pipe, Vector3.ZERO, Vector3(k * PI / 6.0, 0, 0), flywheel)
+		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	_mi(_cyl(0.55, 0.55, 0.5, 20), M.pipe, Vector3.ZERO, Vector3(0, 0, PI / 2), flywheel)
+	# tableau des manomètres (face au sud, vers l'entrée)
+	var pan := Node3D.new()
+	pan.position = Vector3(cx - 1.5, 0, cz + 3.6)
+	add_child(pan)
+	_mi(_box(3.2, 1.5, 0.2), M.pipe, Vector3(0, 1.45, 0), Vector3(-0.12, 0, 0), pan)
+	_mi(_box(0.25, 0.4, 0.25), M.pipe, Vector3(-1.2, 0.2, 0), Vector3.ZERO, pan)
+	_mi(_box(0.25, 0.4, 0.25), M.pipe, Vector3(1.2, 0.2, 0), Vector3.ZERO, pan)
+	_label("PRESSION DE LA TURBINE", 40, Color("#e8e0c8"), Vector3(0, 2.05, 0.12), 0.0, pan)
+	for k in 3:
+		var gx := -1.0 + k * 1.0
+		_mi(_cyl(0.36, 0.36, 0.06, 28), M.pipe, Vector3(gx, 1.35, 0.15), Vector3(PI / 2, 0, 0), pan)
+		_mi(_cyl(0.31, 0.31, 0.02, 28), M.gauge, Vector3(gx, 1.35, 0.19), Vector3(PI / 2, 0, 0), pan)
+		var nd := Node3D.new()
+		nd.position = Vector3(gx, 1.35, 0.21)
+		pan.add_child(nd)
+		_mi(_box(0.03, 0.27, 0.01), M.needle, Vector3(0, 0.11, 0), Vector3.ZERO, nd)
+		# zone rouge du cadran
+		_mi(_box(0.08, 0.05, 0.005), M.needle, Vector3(gx + 0.22, 1.5, 0.2), Vector3(0, 0, -0.8), pan)
+		needles.append(nd)
+	# gyrophares rouges (allumés pendant la montée en pression)
+	for p in [Vector3(cx - 3.0, 4.95, cz), Vector3(cx + 3.0, 4.95, cz), Vector3(28, 6.9, 15.4)]:
+		var b := Node3D.new()
+		b.position = p
+		add_child(b)
+		var bulb := _mi(_cyl(0.14, 0.17, 0.3, 12), M.lamp_off, Vector3.ZERO, Vector3.ZERO, b)
+		var sl := SpotLight3D.new()
+		sl.light_color = Color(1.0, 0.12, 0.05)
+		sl.light_energy = 0.0
+		sl.spot_range = 16.0
+		sl.spot_angle = 28.0
+		sl.rotation = Vector3(-0.35, 0, 0)
+		sl.light_volumetric_fog_energy = 2.0
+		sl.visible = false
+		b.add_child(sl)
+		beacons.append({"g": b, "bulb": bulb, "light": sl})
+	# les 3 vannes
+	for k in VALVES.size():
+		var v: Array = VALVES[k]
+		var at := Vector2(v[0], v[1])
+		var n := Vector2(v[2], v[3])
+		var vg := Node3D.new()
+		vg.position = Vector3(at.x, 0, at.y)
+		vg.rotation.y = atan2(n.x, n.y)
+		add_child(vg)
+		# conduite verticale le long du mur, coude, volant
+		_mi(_cyl(0.13, 0.13, 7.5, 14), M.pipe, Vector3(0, 3.75, -0.2), Vector3.ZERO, vg)
+		_mi(_cyl(0.13, 0.13, 0.7, 14), M.pipe, Vector3(0, 1.3, 0.12), Vector3(PI / 2, 0, 0), vg)
+		_mi(_cyl(0.2, 0.2, 0.18, 16), M.pipe, Vector3(0, 1.3, 0.25), Vector3(PI / 2, 0, 0), vg)
+		var wheel := Node3D.new()
+		wheel.position = Vector3(0, 1.3, 0.5)
+		vg.add_child(wheel)
+		var wt := TorusMesh.new()
+		wt.inner_radius = 0.26; wt.outer_radius = 0.32; wt.rings = 28; wt.ring_segments = 8
+		_mi(wt, M.red, Vector3.ZERO, Vector3(PI / 2, 0, 0), wheel)
+		for s in 3:
+			_mi(_box(0.04, 0.58, 0.04), M.red, Vector3.ZERO, Vector3(0, 0, s * PI / 3.0), wheel)
+		_mi(_cyl(0.06, 0.06, 0.12, 10), M.red, Vector3.ZERO, Vector3(PI / 2, 0, 0), wheel)
+		var lamp := _mi(_cyl(0.06, 0.06, 0.1, 10), M.lamp_red, Vector3(0.45, 1.85, 0.0), Vector3(PI / 2, 0, 0), vg)
+		# lampe de travail grillagée au-dessus de la vanne : on la voit de loin
+		_mi(_cyl(0.16, 0.22, 0.2, 14), M.pipe, Vector3(0, 2.75, 0.35), Vector3.ZERO, vg)
+		_mi(_cyl(0.11, 0.11, 0.1, 12), M.sodium, Vector3(0, 2.6, 0.35), Vector3.ZERO, vg)
+		_mi(_box(0.04, 0.04, 0.6), M.pipe, Vector3(0, 2.86, 0.05), Vector3.ZERO, vg)
+		var wl := OmniLight3D.new()
+		wl.position = Vector3(0, 2.45, 0.6)
+		wl.light_color = Color(1.0, 0.78, 0.52)
+		wl.light_energy = 1.6
+		wl.omni_range = 5.0
+		wl.omni_attenuation = 1.4
+		wl.light_volumetric_fog_energy = 0.8
+		vg.add_child(wl)
+		_label("VANNE %d" % (k + 1), 44, Color("#ffd84a"), Vector3(0, 2.05, 0.02), 0.0, vg)
+		valves.append({"at": at + n * 0.9, "n": n, "open": false, "anim": 0.0, "wheel": wheel, "lamp": lamp, "pos": Vector3(at.x, 1.3, at.y) + Vector3(n.x, 0, n.y) * 0.5})
+	# monte-charge de secours (coin nord-est) : cage grillagée, plateforme
+	var cage := Node3D.new()
+	cage.position = Vector3(35, 0, -1)
+	add_child(cage)
+	_mi(_box(4.0, 0.25, 4.0), M.pipe, Vector3(0, 0.12, 0), Vector3.ZERO, cage)
+	for p in [[-1.9, -1.9], [1.9, -1.9], [-1.9, 1.9], [1.9, 1.9]]:
+		_mi(_box(0.16, 7.5, 0.16), M.pipe, Vector3(p[0], 3.75, p[1]), Vector3.ZERO, cage)
+	for y in [1.1, 2.4, 3.6]:
+		for s in [-1, 1]:
+			_mi(_box(3.9, 0.06, 0.06), M.pipe, Vector3(0, y, s * 1.9), Vector3.ZERO, cage)
+			_mi(_box(0.06, 0.06, 3.9), M.pipe, Vector3(s * 1.9, y, 0), Vector3.ZERO, cage)
+	var grid: StandardMaterial3D = L.MAT.grate.duplicate()
+	grid.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	for s in [-1, 1]:
+		var w := _mi(_box(3.8, 3.4, 0.02), L.MAT.grate, Vector3(0, 2.0, s * 1.92), Vector3.ZERO, cage)
+		w.transparency = 0.0
+	_label("MONTE-CHARGE DE SECOURS", 46, Color("#ffd84a"), Vector3(-1.95, 4.2, 0.0), -PI / 2, cage)
+	_label("HORS SERVICE · PLUS DE FORCE", 34, Color("#ff7060"), Vector3(-1.95, 3.85, 0.0), -PI / 2, cage)
+	# habillage : compresseur, groupe électrogène, armoires
+	for e in [["old_military_compressor", Vector3(21.2, 0, -1.0), 1.6], ["portable_generator", Vector3(32.5, 0, 14.6), 1.3],
+			["power_box_01", Vector3(19.25, 1.6, 8.6), 0.9], ["utility_box_01", Vector3(36.75, 1.2, 6.0), 0.9],
+			["metal_tool_chest", Vector3(22.5, 0, 14.9), 1.1], ["propane_tank", Vector3(30.5, 0, -2.4), 1.2]]:
+		var m: Node3D = L.fit(e[0], e[2], e[2], e[2])
+		m.position = e[1]
+		if e[1].x > 36.0: m.rotation.y = -PI / 2
+		elif e[1].x < 19.5: m.rotation.y = PI / 2
+		add_child(m)
+	# néons de la salle suspendus à des tiges (le plafond est haut)
+	for l in L.LAMPS:
+		if l.zone != "technique": continue
+		for s in [-0.55, 0.55]:
+			var off := Vector3(s, 0, 0) if l.along == "x" else Vector3(0, 0, s)
+			var top: float = 7.5
+			_mi(_cyl(0.012, 0.012, top - l.pos.y, 6), M.pipe, l.pos + off + Vector3(0, (top - l.pos.y) * 0.5, 0))
+	# grosses conduites au plafond, d'un mur à l'autre
+	for z in [0.5, 12.5]:
+		_mi(_cyl(0.35, 0.35, 18.0, 16), M.pipe, Vector3(28, 6.6, z), Vector3(0, 0, PI / 2))
+	_mi(_cyl(0.25, 0.25, 19.0, 14), M.pipe, Vector3(36.2, 6.2, 6.5), Vector3(PI / 2, 0, 0))
+
+
+# ------------------------------------------------------------------ le mur du complexe, côté ville, et la colline
+func _wall_run(x0: float, x1: float, h: float, d: float, y: float, z: float, o: Node3D) -> void:
+	var n := maxi(1, ceili((x1 - x0) / 24.0))
+	var w := (x1 - x0) / n
+	for k in n:
+		_mi(_box(w, h, d), M.concrete, Vector3(x0 + w * (k + 0.5), y, z), Vector3.ZERO, o)
+
+func _outside_wall() -> void:
+	var o := Node3D.new()
+	o.name = "Dehors"
+	add_child(o)
+	var H := 9.0
+	# par morceaux de 24 m au plus : les lumières proches (lampes du portail, feux) éclairent bien leur morceau
+	# (en PC léger, chaque objet ne prend que ses 8 lumières les plus proches de son centre)
+	for seg in [[-210.0, PORTAL[0] - 0.0], [PORTAL[2] + 0.0, 270.0]]:
+		_wall_run(seg[0], seg[1], H, 1.0, H * 0.5, 16.5, o)
+	_mi(_box(PORTAL[2] - PORTAL[0], H - 5.0, 1.0), M.concrete, Vector3((PORTAL[0] + PORTAL[2]) * 0.5, 5.0 + (H - 5.0) * 0.5, 16.5), Vector3.ZERO, o)
+	# chaperon et contreforts
+	_wall_run(-210.0, 270.0, 0.5, 1.6, H + 0.25, 16.7, o)
+	var x := -200.0
+	while x < 262.0:
+		if absf(x - 28.0) > 6.0:
+			_mi(_box(1.2, H, 0.7), M.concrete, Vector3(x, H * 0.5, 17.3), Vector3.ZERO, o)
+			_solid_cell(int(x) - 1, 17, H)
+			_solid_cell(int(x), 17, H)
+		x += 12.0
+	# cadre du portail : acier, bandes de danger
+	for s in [-1, 1]:
+		var px: float = 28.0 + s * 3.25
+		_mi(_box(0.5, 5.4, 1.3), L.MAT.dark, Vector3(px, 2.7, 16.9), Vector3.ZERO, o)
+		_mi(_box(0.12, 4.8, 1.32), L.MAT.stripes, Vector3(28.0 + s * 3.05, 2.4, 16.9), Vector3.ZERO, o)
+	_mi(_box(7.0, 0.5, 1.3), L.MAT.dark, Vector3(28, 5.25, 16.9), Vector3.ZERO, o)
+	# inscription au-dessus du portail
+	_mi(_box(9.0, 1.4, 0.1), L.MAT.dark, Vector3(28, 6.9, 17.06), Vector3.ZERO, o)
+	_label("COMPLEXE DE LA COTE 412", 96, Color("#e8e0c8"), Vector3(28, 7.15, 17.13), 0.0, o)
+	_label("SECTEUR D · ACCÈS DES VÉHICULES", 56, Color("#ffb020"), Vector3(28, 6.55, 17.13), 0.0, o)
+	# la colline au-dessus du complexe
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var nx := 60
+	var nz := 16
+	var X0 := -220.0
+	var X1 := 280.0
+	var Z0 := -60.0
+	var Z1 := 16.5
+	var hgt := func(px: float, pz: float) -> float:
+		var t := (Z1 - pz) / (Z1 - Z0)
+		return H + 0.2 + t * 34.0 + sin(px * 0.031) * 4.0 * t + sin(px * 0.11 + pz * 0.07) * 1.4 * t + cos(pz * 0.13) * 0.8
+	for j in nz:
+		for i in nx:
+			var xs := [X0 + (X1 - X0) * i / nx, X0 + (X1 - X0) * (i + 1) / nx]
+			var zs := [Z1 - (Z1 - Z0) * j / nz, Z1 - (Z1 - Z0) * (j + 1) / nz]
+			var p00 := Vector3(xs[0], hgt.call(xs[0], zs[0]), zs[0])
+			var p10 := Vector3(xs[1], hgt.call(xs[1], zs[0]), zs[0])
+			var p01 := Vector3(xs[0], hgt.call(xs[0], zs[1]), zs[1])
+			var p11 := Vector3(xs[1], hgt.call(xs[1], zs[1]), zs[1])
+			for p in [p00, p11, p10, p00, p01, p11]:
+				st.add_vertex(p)
+	st.generate_normals()
+	var hill := _mi(st.commit(), M.hill, Vector3.ZERO, Vector3.ZERO, o)
+	hill.layers = 1 | LAYER_OUT
+	# un grand sol sous la ville (au-delà des bords du modèle)
+	var gp := PlaneMesh.new()
+	gp.size = Vector2(900, 700)
+	var gm := _mi(gp, M.ground, Vector3(30, -0.06, 260), Vector3.ZERO, o)
+	gm.layers = 1 | LAYER_OUT
+	for mi in o.find_children("*", "MeshInstance3D", true, false):
+		mi.layers = 1 | LAYER_OUT
+
+
+# ------------------------------------------------------------------ la ville du propriétaire
+func _city() -> void:
+	var ps: PackedScene = load("res://assets/ville/ville.glb")
+	if ps == null:
+		return
+	var src := ps.instantiate()
+	city_root = Node3D.new()
+	city_root.name = "Ville"
+	city_root.position = Vector3(OXC, 0, OZC)
+	city_root.scale = Vector3.ONE * S
+	add_child(city_root)
+	var sh: Shader = load("res://shaders/city.gdshader")
+	for mi in src.find_children("*", "MeshInstance3D", true, false):
+		var rel: Transform3D = L._rel(src, mi)
+		var mesh: Mesh = mi.mesh
+		for s in mesh.get_surface_count():
+			var sm: Material = mi.get_surface_override_material(s) if mi.get_surface_override_material(s) else mesh.surface_get_material(s)
+			var tex: Texture2D = null
+			if sm is BaseMaterial3D:
+				tex = sm.albedo_texture
+			var mat := ShaderMaterial.new()
+			mat.shader = sh
+			mat.set_shader_parameter("albedo_tex", tex)
+			mat.set_shader_parameter("noise_tex", L.NOISE)
+			# la ville en 16 morceaux (meilleur tri de ce qu'on voit, et peu de lumières par morceau en mode « PC léger »)
+			for chunk in _split(mesh, s, rel, 4):
+				var c := MeshInstance3D.new()
+				c.mesh = chunk
+				c.material_override = mat
+				c.layers = 1 | LAYER_OUT
+				city_root.add_child(c)
+	src.queue_free()
+
+## Coupe une surface en n × n morceaux selon x, z (sommets passés dans le repère de la ville).
+func _split(mesh: Mesh, s: int, rel: Transform3D, n: int) -> Array:
+	var a: Array = mesh.surface_get_arrays(s)
+	var V: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var N: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var U: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var I: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+	if I.is_empty():
+		I.resize(V.size())
+		for k in V.size(): I[k] = k
+	for k in V.size():
+		V[k] = rel * V[k]
+		if N.size() > 0: N[k] = (rel.basis * N[k]).normalized()
+	var lo := Vector2(-8.2, -8.2)
+	var span := 17.1
+	var parts := []
+	for k in n * n:
+		parts.append(PackedInt32Array())
+	for t in range(0, I.size(), 3):
+		var c := (V[I[t]] + V[I[t + 1]] + V[I[t + 2]]) / 3.0
+		var ci := clampi(int((c.x - lo.x) / span * n), 0, n - 1)
+		var cj := clampi(int((c.z - lo.y) / span * n), 0, n - 1)
+		var p: PackedInt32Array = parts[cj * n + ci]
+		p.append(I[t]); p.append(I[t + 1]); p.append(I[t + 2])
+		parts[cj * n + ci] = p
+	var out := []
+	for p in parts:
+		if p.is_empty():
+			continue
+		# sommets utilisés par ce morceau seulement
+		var remap := {}
+		var v2 := PackedVector3Array()
+		var n2 := PackedVector3Array()
+		var u2 := PackedVector2Array()
+		var i2 := PackedInt32Array()
+		for idx in p:
+			if not remap.has(idx):
+				remap[idx] = v2.size()
+				v2.append(V[idx])
+				if N.size() > 0: n2.append(N[idx])
+				if U.size() > 0: u2.append(U[idx])
+			i2.append(remap[idx])
+		var arr := []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = v2
+		if n2.size() > 0: arr[Mesh.ARRAY_NORMAL] = n2
+		if u2.size() > 0: arr[Mesh.ARRAY_TEX_UV] = u2
+		arr[Mesh.ARRAY_INDEX] = i2
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		# la ville est tassée en hauteur dans le shader : boîte un peu plus haute pour ne pas être coupée trop tôt
+		var bb := am.get_aabb()
+		am.custom_aabb = AABB(bb.position - Vector3(0, 0.1, 0), bb.size + Vector3(0, 0.2, 0))
+		out.append(am)
+	return out
+
+
+# ------------------------------------------------------------------ épaves, barrages, débris
+var _glb := {}
+func glb(name: String) -> Node3D:
+	if not _glb.has(name):
+		var p := "res://assets/ville/%s.glb" % name
+		_glb[name] = load(p) if ResourceLoader.exists(p) else null
+	var ps: PackedScene = _glb[name]
+	return ps.instantiate() if ps else Node3D.new()
+
+## Un modèle posé au sol, centré, mis à la longueur voulue (plus grande dimension horizontale).
+func put(name: String, length: float, x: float, z: float, ry := 0.0, tilt := Vector3.ZERO, sink := 0.0) -> Node3D:
+	var o: Node3D = glb(name) if ResourceLoader.exists("res://assets/ville/%s.glb" % name) else L.prop(name)
+	var bb: AABB = L.aabb_of(o)
+	# longueur négative = hauteur voulue (lampadaires)
+	var k := length / maxf(0.001, maxf(bb.size.x, bb.size.z)) if length > 0.0 else -length / maxf(0.001, bb.size.y)
+	var g := Node3D.new()
+	g.add_child(o)
+	o.scale = Vector3.ONE * k
+	var c := bb.get_center() * k
+	o.position = Vector3(-c.x, -bb.position.y * k - sink, -c.z)
+	g.position = Vector3(x, 0, z)
+	g.rotation = Vector3(tilt.x, ry, tilt.z)
+	add_child(g)
+	for mi in g.find_children("*", "MeshInstance3D", true, false):
+		mi.layers = 1 | LAYER_OUT
+	if BLOCK.has(name):
+		_solid(g, BLOCK[name])
+	return g
+
+## Ce qui bloque le passage dans la ville (marge retirée de l'emprise, en m) : épaves, barrages, bidons…
+## Les papiers, plaques d'égout, pneus et bouches d'incendie ne bloquent pas.
+const BLOCK := {"jeep": 0.15, "camion": 0.15, "carcasses": 0.3, "berline_bleue": 0.15, "berline_noire": 0.15, "fourgon": 0.15,
+	"epave": 0.15, "covered_car": 0.15, "sacs": 0.1, "treteau": 0.1, "gravats": 0.35, "briques": 0.3,
+	"concrete_road_barrier": 0.05, "concrete_road_barrier_02": 0.05, "barrel_stove": 0.0, "metal_trash_can": 0.0,
+	"utility_box_02": 0.0, "street_lamp_01": 0.0}
+
+## Marque dans la grille les cases sous un objet posé (rectangle tourné de son emprise) ; un petit objet prend sa case.
+func _solid(g: Node3D, shrink: float) -> void:
+	var bb: AABB = L.aabb_of(g)
+	var h := clampf(bb.size.y, 0.4, 3.0)
+	var inv := g.global_transform.affine_inverse()
+	var r := maxf(bb.size.x, bb.size.z) * 0.75 + 1.0
+	var p0 := g.global_position
+	var n := 0
+	for z in range(floori(p0.z - r), ceili(p0.z + r)):
+		for x in range(floori(p0.x - r), ceili(p0.x + r)):
+			var q := inv * Vector3(x + 0.5, 0.0, z + 0.5)
+			if q.x < bb.position.x + shrink or q.x > bb.end.x - shrink or q.z < bb.position.z + shrink or q.z > bb.end.z - shrink:
+				continue
+			n += _solid_cell(x, z, h)
+	if n == 0:
+		_solid_cell(floori(p0.x), floori(p0.z), h)
+
+func _solid_cell(x: int, z: int, h: float) -> int:
+	var c := Grid.cell_at(x + 0.5, z + 0.5)
+	if c < 0 or Grid.zone_of[c] != "ville":
+		return 0
+	Grid.solid[c] = maxf(Grid.solid[c], h)
+	return 1
+
+func _props() -> void:
+	# le convoi du génie, sur la grande rue qui part du portail
+	put("jeep", 3.4, 25.4, 40.0, 0.5, Vector3(0, 0, 0.05))
+	put("camion", 6.2, 31.0, 61.0, -0.35)
+	_soak(put("carcasses", 9.0, 27.0, 86.0, 0.8), 0.55)   # tôles brûlées, pas blanches sous la pluie
+	put("berline_bleue", 5.2, -29.8, 50.0, 0.12)
+	put("berline_noire", 5.6, 86.5, 60.0, PI - 0.2)
+	put("fourgon", 5.0, 55.5, 85.5, PI / 2 + 0.35)
+	put("epave", 4.6, 4.0, 22.5, PI / 2 - 0.2)
+	put("berline_bleue", 5.2, 74.0, 141.0, PI / 2 + 0.3, Vector3(0, 0, 0.08))
+	put("epave", 4.6, -24.0, 146.5, -PI / 2 + 0.15)
+	put("berline_noire", 5.6, 31.5, 124.0, 0.25)
+	# cordon de l'armée : grillage tout autour, et barrages là où les rues continuent
+	_fence()
+	for b in [[PLAY[0] - 2.5, 24.0, PI / 2], [PLAY[0] - 2.5, 84.0, PI / 2], [PLAY[0] - 2.5, 144.0, PI / 2],
+			[PLAY[2] + 2.5, 24.0, PI / 2], [PLAY[2] + 2.5, 84.0, PI / 2], [PLAY[2] + 2.5, 144.0, PI / 2],
+			[-32.0, PLAY[3] + 2.5, 0.0], [28.0, PLAY[3] + 2.5, 0.0], [88.0, PLAY[3] + 2.5, 0.0]]:
+		_roadblock(b[0], b[1], b[2])
+	# gravats, briques, papiers sur la chaussée
+	for k in 26:
+		var sx: float = ST_X[rng.randi() % 3] + rng.randf_range(-4.0, 4.0)
+		var sz: float = rng.randf_range(30.0, 145.0)
+		if rng.randf() < 0.5:
+			var t := sx; sx = rng.randf_range(-30.0, 86.0); sz = ST_Z[rng.randi() % 3] + rng.randf_range(-4.0, 4.0)
+		var kind: String = ["gravats", "briques", "papiers", "papiers"][k % 4]
+		if not _free(sx, sz, 2.0): continue
+		var dn := put(kind, rng.randf_range(1.6, 2.8) if kind != "papiers" else rng.randf_range(1.2, 1.8), sx, sz, rng.randf() * TAU)
+		if kind == "papiers": _soak(dn, 0.38)          # papiers trempés, salis : pas des feuilles blanches qui brillent
+	# fissures et taches sur le bitume
+	for k in 40:
+		var sx: float = ST_X[k % 3] + rng.randf_range(-4.5, 4.5)
+		var sz: float = rng.randf_range(24.0, 146.0)
+		if k % 2 == 0:
+			sx = rng.randf_range(-34.0, 90.0); sz = ST_Z[k % 3] + rng.randf_range(-4.5, 4.5)
+		var nm: String = ["crack_0", "crack_1", "crack_2", "dirt_0", "dirt_1", "soot_0", "blood_floor_0", "floor_patch"][rng.randi() % 8]
+		L.floor_decal(nm, sx, sz, rng.randf_range(1.6, 3.5), rng.randf() * TAU, Color(0.8, 0.8, 0.8))
+	# poubelles, bouches d'incendie, pneus
+	for e in [["metal_trash_can", 20.0, 30.5], ["fire_hydrant", 34.5, 47.0], ["old_tyre", 29.5, 57.0], ["metal_trash_can", -26.5, 78.0],
+			["fire_hydrant", 82.5, 91.0], ["trashbag", 33.8, 92.0], ["trashbag", -27.0, 96.0], ["old_tyre", 61.0, 81.0],
+			["utility_box_02", 21.5, 77.5], ["covered_car", 50.0, 140.5], ["rusted_wheel_rim_01", 24.0, 66.0]]:
+		var sz := 1.0
+		match e[0]:
+			"covered_car": sz = 4.6
+			"utility_box_02": sz = 1.2
+			"old_tyre": sz = 0.8
+			"trashbag": sz = 0.9
+			"metal_trash_can": sz = 0.75
+			"fire_hydrant": sz = 0.5
+			"rusted_wheel_rim_01": sz = 0.6
+		put(e[0], sz, e[1], e[2], rng.randf() * TAU if e[0] != "covered_car" else PI / 2)
+	# plaques d'égout (les brèches de dehors) : couvercle poussé de côté, trou noir
+	for m in MANHOLES:
+		var hole := MeshInstance3D.new()
+		var cm := _cyl(0.55, 0.55, 0.02, 20)
+		hole.mesh = cm
+		hole.material_override = L.MAT.hole
+		hole.position = Vector3(m[0] + 0.5, 0.005, m[1] + 0.5)
+		add_child(hole)
+		put("water_manhole_cover", 1.15, m[0] + 1.2, m[1] + 0.9, rng.randf() * TAU, Vector3(0.0, 0, 0.0), 0.0)
+
+func _free(x: float, z: float, r: float) -> bool:
+	for dx in [-r, 0.0, r]:
+		for dz in [-r, 0.0, r]:
+			var c := Grid.cell_at(x + dx, z + dz)
+			if c < 0 or Grid.solid[c] >= 0.3:
+				return false
+	for m in MANHOLES:
+		if Vector2(x - m[0], z - m[1]).length() < 3.0: return false
+	return true
+
+func _fence() -> void:
+	var ps: PackedScene = null
+	var p: String = L.PH + "models/modular_chainlink_fence/modular_chainlink_fence.gltf"
+	if ResourceLoader.exists(p):
+		ps = load(p)
+	var post := _box(0.1, 2.6, 0.1)
+	var wire := _mat(Color(0.42, 0.44, 0.45), 0.8, 0.5)
+	var mesh_tex := _chain_tex()
+	var cm := StandardMaterial3D.new()
+	cm.albedo_texture = mesh_tex
+	cm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	cm.alpha_scissor_threshold = 0.4
+	cm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cm.metallic = 0.7
+	cm.roughness = 0.45
+	cm.uv1_scale = Vector3(1.0, 1.0, 1.0)
+	var lines := [[Vector2(PLAY[0] + 0.5, PLAY[1] + 0.6), Vector2(PLAY[0] + 0.5, PLAY[3] - 0.5)],
+		[Vector2(PLAY[2] - 0.5, PLAY[1] + 0.6), Vector2(PLAY[2] - 0.5, PLAY[3] - 0.5)],
+		[Vector2(PLAY[0] + 0.5, PLAY[3] - 0.5), Vector2(PLAY[2] - 0.5, PLAY[3] - 0.5)]]
+	var posts := MultiMesh.new()
+	posts.transform_format = MultiMesh.TRANSFORM_3D
+	posts.mesh = post
+	var xf := []
+	var panels := []
+	for ln in lines:
+		var a: Vector2 = ln[0]
+		var b: Vector2 = ln[1]
+		var n := int(ceil(a.distance_to(b) / 3.0))
+		for k in n:
+			var p0 := a.lerp(b, float(k) / n)
+			var p1 := a.lerp(b, float(k + 1) / n)
+			var mid := (p0 + p1) * 0.5
+			var c := Grid.cell_at(mid.x, mid.y)
+			if c >= 0 and Grid.solid[c] >= 3.0:
+				continue          # une maison : pas de grillage au travers
+			xf.append(Transform3D(Basis(), Vector3(p0.x, 1.3, p0.y)))
+			panels.append([p0, p1])
+	posts.instance_count = xf.size()
+	for k in xf.size():
+		posts.set_instance_transform(k, xf[k])
+	var pm := MultiMeshInstance3D.new()
+	pm.multimesh = posts
+	pm.material_override = wire
+	pm.layers = 1 | LAYER_OUT
+	add_child(pm)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wires := SurfaceTool.new()
+	wires.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for pp in panels:
+		var a: Vector2 = pp[0]
+		var b: Vector2 = pp[1]
+		var len := a.distance_to(b)
+		var q := [Vector3(a.x, 0.05, a.y), Vector3(b.x, 0.05, b.y), Vector3(b.x, 2.4, b.y), Vector3(a.x, 2.4, a.y)]
+		var uv := [Vector2(0, 2.4), Vector2(len, 2.4), Vector2(len, 0), Vector2(0, 0)]
+		var nrm := Vector3(b.y - a.y, 0, a.x - b.x).normalized()
+		for i in [0, 1, 2, 0, 2, 3]:
+			st.set_normal(nrm); st.set_uv(uv[i]); st.add_vertex(q[i])
+		# fil barbelé en haut (deux fils tendus)
+		for y in [2.5, 2.62]:
+			var o := Vector3(0, 0.012, 0)
+			var A := Vector3(a.x, y, a.y)
+			var B := Vector3(b.x, y, b.y)
+			for i in [[A - o, B - o, B + o], [A - o, B + o, A + o]]:
+				for v in i:
+					wires.set_normal(Vector3.UP); wires.add_vertex(v)
+	var fm := MeshInstance3D.new()
+	fm.mesh = st.commit()
+	fm.material_override = cm
+	fm.layers = 1 | LAYER_OUT
+	add_child(fm)
+	var wm := MeshInstance3D.new()
+	wm.mesh = wires.commit()
+	var wmat := wire.duplicate()
+	wmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	wm.material_override = wmat
+	wm.layers = 1 | LAYER_OUT
+	add_child(wm)
+	# panneaux de l'armée sur le grillage
+	for s in [[PLAY[0] + 0.62, 60.0, PI / 2], [PLAY[2] - 0.62, 110.0, -PI / 2], [10.0, PLAY[3] - 0.62, PI], [60.0, PLAY[3] - 0.62, PI]]:
+		var g := Node3D.new()
+		g.position = Vector3(s[0], 1.5, s[1])
+		g.rotation.y = s[2]
+		add_child(g)
+		var pl := _mi(_box(1.6, 0.8, 0.03), _mat(Color("#d8d0b0"), 0.2, 0.7), Vector3.ZERO, Vector3.ZERO, g)
+		pl.layers = 1 | LAYER_OUT
+		_label("ZONE INTERDITE", 42, Color("#b01810"), Vector3(0, 0.12, 0.02), 0.0, g)
+		_label("QUARANTAINE · ARMÉE", 30, Color("#202020"), Vector3(0, -0.14, 0.02), 0.0, g)
+
+## Texture de grillage (losanges de fil), transparente entre les fils.
+func _chain_tex() -> ImageTexture:
+	var n := 128
+	var img := Image.create(n, n, true, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in n:
+		for x in n:
+			var u := float(x) / n * 4.0
+			var v := float(y) / n * 4.0
+			var d1 := absf(fposmod(u + v, 1.0) - 0.5)
+			var d2 := absf(fposmod(u - v, 1.0) - 0.5)
+			var w := minf(0.5 - d1, 0.5 - d2)
+			if w < 0.06:
+				var k := 0.55 + 0.45 * (1.0 - w / 0.06)
+				img.set_pixel(x, y, Color(0.55 * k, 0.57 * k, 0.58 * k, 1.0))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+## Barrage de l'armée en travers d'une rue : sacs de sable, blocs de béton, tréteaux, épave.
+func _roadblock(x: float, z: float, ry: float) -> void:
+	var g := Node3D.new()
+	g.position = Vector3(x, 0, z)
+	g.rotation.y = ry
+	add_child(g)
+	var side := Vector3(cos(ry), 0, -sin(ry))
+	for k in 4:
+		var off := (k - 1.5) * 2.7
+		put("concrete_road_barrier", 2.4, x + side.x * off, z + side.z * off, ry + rng.randf_range(-0.12, 0.12))
+	put("sacs", 4.2, x - sin(ry) * 1.6 + side.x * 3.0, z - cos(ry) * 1.6 + side.z * 3.0, ry + PI)
+	put("sacs", 4.2, x - sin(ry) * 1.6 - side.x * 3.0, z - cos(ry) * 1.6 - side.z * 3.0, ry + PI)
+	put("treteau", 1.7, x + sin(ry) * 1.6 + side.x * rng.randf_range(-2.0, 2.0), z + cos(ry) * 1.6 + side.z * rng.randf_range(-2.0, 2.0), ry + rng.randf_range(-0.3, 0.3))
+	if rng.randf() < 0.5:
+		put(["epave", "berline_noire", "carcasses"][rng.randi() % 3], 5.0, x - sin(ry) * 6.0, z - cos(ry) * 6.0, ry + PI / 2 + rng.randf_range(-0.4, 0.4))
+
+
+# ------------------------------------------------------------------ lumières du dehors : lampadaires, feux, fusées, projecteurs
+func _lights() -> void:
+	# lampadaires le long des rues (lumière orangée au sodium)
+	var spots := []
+	for sx in ST_X:
+		var z := 34.0
+		while z < 146.0:
+			spots.append([sx + 6.2, z, -PI / 2])
+			spots.append([sx - 6.2, z + 15.0, PI / 2])
+			z += 30.0
+	for sz in ST_Z:
+		var x := -22.0
+		while x < 84.0:
+			if absf(x - 28.0) > 10.0:
+				spots.append([x, sz + 6.2, PI])
+			x += 32.0
+	var k := 0
+	for s in spots:
+		var c := Grid.cell_at(s[0], s[1])
+		if c < 0 or Grid.solid[c] >= 0.3 or s[0] < PLAY[0] + 1 or s[0] > PLAY[2] - 1 or s[1] > PLAY[3] - 1:
+			continue
+		var lamp := put("street_lamp_01", -rng.randf_range(4.3, 4.8), s[0], s[1], s[2] + (0.0 if k % 2 == 0 else PI))
+		var bb: AABB = L.aabb_of(lamp)
+		var h: float = bb.size.y if bb.size.y > 1.0 else 6.0
+		var head := lamp.global_position + Vector3(0, h * 0.97, 0) + Vector3(-sin(s[2]), 0, -cos(s[2])) * 0.0
+		var broken := k % 5 == 3
+		var Lt := OmniLight3D.new()
+		Lt.position = head - Vector3(0, 0.4, 0)
+		Lt.light_color = Color(1.0, 0.68, 0.36)
+		Lt.light_energy = 0.0
+		Lt.omni_range = 17.0
+		Lt.omni_attenuation = 1.3
+		Lt.light_volumetric_fog_energy = 1.6
+		Lt.light_specular = 0.8
+		Lt.distance_fade_enabled = true
+		Lt.distance_fade_begin = 70.0
+		Lt.distance_fade_length = 15.0
+		Lt.visible = false
+		add_child(Lt)
+		var bulb := _mi(SphereMesh.new(), M.lamp_off, head - Vector3(0, 0.15, 0))
+		bulb.scale = Vector3.ONE * 0.28
+		bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		street_lamps.append({"light": Lt, "bulb": bulb, "broken": broken, "flick": k % 7 == 2, "on": 0.0, "delay": rng.randf_range(0.0, 2.5)})
+		k += 1
+	# bidons qui brûlent et épaves en feu
+	var fire_sh: Shader = load("res://shaders/fire.gdshader")
+	var smoke_tex := _soft_tex()
+	for f in [[20.5, 31.0, true], [36.5, 70.0, true], [-25.0, 88.0, true], [68.0, 89.5, true], [4.0, 139.0, true], [83.0, 138.5, true],
+			[29.0, 87.0, false], [32.0, 59.5, false], [-20.0, 26.0, true], [50.0, 27.5, true]]:
+		var pos := Vector3(f[0], 0, f[1])
+		var top := 0.95
+		if f[2]:
+			var b := put("barrel_stove", 0.75, f[0], f[1], rng.randf() * TAU)
+			var bb: AABB = L.aabb_of(b)
+			top = clampf(bb.size.y, 0.6, 1.3)
+		else:
+			top = 0.6
+		var q := QuadMesh.new()
+		q.size = Vector2(0.9 if f[2] else 1.8, 1.5 if f[2] else 2.4)
+		q.center_offset = Vector3(0, q.size.y * 0.5, 0)
+		var fm := ShaderMaterial.new()
+		fm.shader = fire_sh
+		fm.set_shader_parameter("noise_tex", L.NOISE)
+		fm.set_shader_parameter("seed", rng.randf() * 10.0)
+		for i in 2:
+			var fl := _mi(q, fm, pos + Vector3(rng.randf_range(-0.12, 0.12), top - 0.1, rng.randf_range(-0.12, 0.12)))
+			fl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			fl.scale = Vector3.ONE * (1.0 if i == 0 else 0.7)
+		var Lt := OmniLight3D.new()
+		Lt.position = pos + Vector3(0, top + 0.6, 0)
+		Lt.light_color = Color(1.0, 0.45, 0.15)
+		Lt.omni_range = 11.0 if f[2] else 14.0
+		Lt.omni_attenuation = 1.5
+		Lt.light_energy = 2.2
+		Lt.light_volumetric_fog_energy = 1.2
+		Lt.shadow_enabled = false
+		Lt.distance_fade_enabled = true
+		Lt.distance_fade_begin = 60.0
+		Lt.distance_fade_length = 12.0
+		add_child(Lt)
+		var sm := _smoke(smoke_tex, f[2])
+		sm.position = pos + Vector3(0, top + 0.9, 0)
+		add_child(sm)
+		var snd := AudioStreamPlayer3D.new()
+		snd.stream = _loop_stream("fire")
+		snd.bus = "SFX"
+		snd.max_distance = 18.0
+		snd.unit_size = 2.5
+		snd.volume_db = -8.0
+		snd.position = pos + Vector3(0, 1, 0)
+		snd.autoplay = false
+		add_child(snd)
+		fires.append({"light": Lt, "base": Lt.light_energy, "ph": rng.randf() * 10.0, "snd": snd, "smoke": sm})
+	# fusées de détresse rouges sur la chaussée, près du convoi (rouge vif dans la brume)
+	for f in [[26.5, 47.5], [33.5, 54.0], [23.0, 79.0]]:
+		var p := Vector3(f[0], 0.08, f[1])
+		var stick := _mi(_cyl(0.03, 0.03, 0.3, 8), M.lamp_red, p, Vector3(PI / 2, rng.randf() * TAU, 0))
+		stick.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var Lt := OmniLight3D.new()
+		Lt.position = p + Vector3(0, 0.3, 0)
+		Lt.light_color = Color(1.0, 0.1, 0.06)
+		Lt.light_energy = 2.4
+		Lt.omni_range = 7.0
+		Lt.light_volumetric_fog_energy = 2.5
+		add_child(Lt)
+		var sm := _smoke(smoke_tex, true, Color(0.55, 0.2, 0.2, 0.35))
+		sm.position = p + Vector3(0, 0.2, 0)
+		add_child(sm)
+		flares.append({"light": Lt, "ph": rng.randf() * 10.0})
+	# projecteurs au-dessus du portail : éclairent la rue (allumés avec la turbine)
+	for s in [-1, 1]:
+		var fl := put("flood_lights", 1.0, 28.0 + s * 5.5, 17.3, PI)
+		fl.position.y = 8.2
+		var sp := SpotLight3D.new()
+		sp.position = Vector3(28.0 + s * 5.5, 8.4, 17.8)
+		sp.rotation = Vector3(-0.42, PI + s * 0.18, 0)
+		sp.light_color = Color(0.9, 0.95, 1.0)
+		sp.light_energy = 0.0
+		sp.spot_range = 55.0
+		sp.spot_angle = 34.0
+		sp.spot_attenuation = 0.8
+		sp.light_volumetric_fog_energy = 1.4
+		sp.visible = false
+		add_child(sp)
+		floods.append(sp)
+	# deux lampes de chantier éclairent le mur et le portail depuis la rue (on voit d'où l'on vient)
+	for s in [-1, 1]:
+		var bulb := _mi(_box(0.5, 0.22, 0.3), M.sodium, Vector3(28.0 + s * 4.4, 6.3, 17.95), Vector3(0.3, 0, 0), self)
+		bulb.layers = 1 | LAYER_OUT
+		var wl := OmniLight3D.new()
+		wl.position = Vector3(28.0 + s * 4.4, 6.0, 18.6)
+		wl.light_color = Color(1.0, 0.8, 0.55)
+		wl.light_energy = 1.8
+		wl.omni_range = 12.0
+		wl.omni_attenuation = 0.9
+		wl.light_volumetric_fog_energy = 0.6
+		add_child(wl)
+
+func _loop_stream(n: String) -> AudioStream:
+	var s = Sfx.pick(n)
+	if s is AudioStreamOggVorbis:
+		s.loop = true
+	return s
+
+## Petite tache ronde et douce (fumée, vapeur).
+func _soft_tex() -> GradientTexture2D:
+	var gt := GradientTexture2D.new()
+	var gr := Gradient.new()
+	gr.set_color(0, Color(1, 1, 1, 1))
+	gr.set_color(1, Color(1, 1, 1, 0))
+	gt.gradient = gr
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(0.5, 0.0)
+	gt.width = 64
+	gt.height = 64
+	return gt
+
+func _smoke(tex: Texture2D, small: bool, col := Color(0.16, 0.16, 0.17, 0.55)) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1, 1)
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.albedo_color = col
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+	m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	q.material = m
+	p.mesh = q
+	p.amount = 10 if small else 16
+	p.lifetime = 4.5
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.25
+	p.direction = Vector3(0, 1, 0)
+	p.spread = 12.0
+	p.initial_velocity_min = 0.6
+	p.initial_velocity_max = 1.1
+	p.gravity = Vector3(0.25, 0.35, 0.1)
+	p.scale_amount_min = 0.6 if small else 1.0
+	p.scale_amount_max = 1.2 if small else 2.0
+	var sc := Curve.new()
+	sc.add_point(Vector2(0, 0.5)); sc.add_point(Vector2(1, 3.0))
+	p.scale_amount_curve = sc
+	var gr := Gradient.new()
+	gr.set_color(0, Color(1, 1, 1, 0.0))
+	gr.add_point(0.15, Color(1, 1, 1, 1.0))
+	gr.set_color(gr.get_point_count() - 1, Color(1, 1, 1, 0.0))
+	p.color_ramp = gr
+	p.local_coords = false
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return p
+
+
+# ------------------------------------------------------------------ les charges de démolition
+func _charges_build() -> void:
+	for s in CHARGE_SPOTS:
+		var g := Node3D.new()
+		g.position = Vector3(s[0], 0, s[1])
+		g.rotation.y = rng.randf() * TAU
+		add_child(g)
+		var body := _mi(_box(0.46, 0.28, 0.32), M.olive, Vector3(0, 0.14, 0), Vector3.ZERO, g)
+		body.layers = 1 | LAYER_OUT
+		for x in [-0.13, 0.13]:
+			_mi(_box(0.04, 0.3, 0.34), M.strap, Vector3(x, 0.14, 0), Vector3.ZERO, g)
+		_mi(_box(0.12, 0.06, 0.1), L.MAT.dark, Vector3(0.0, 0.3, 0.0), Vector3.ZERO, g)
+		var lamp := _mi(SphereMesh.new(), M.lamp_red, Vector3(0.04, 0.35, 0.0), Vector3.ZERO, g)
+		lamp.scale = Vector3.ONE * 0.05
+		var lt := OmniLight3D.new()
+		lt.position = Vector3(0, 0.6, 0)
+		lt.light_color = Color(1.0, 0.2, 0.1)
+		lt.omni_range = 3.0
+		lt.light_energy = 1.2
+		g.add_child(lt)
+		var t := _label("CHARGE · GÉNIE", 28, Color("#d8d0a0"), Vector3(0, 0.15, 0.165), 0.0, g)
+		t.layers = 1 | LAYER_OUT
+		charges.append({"at": Vector2(s[0], s[1]), "name": s[2], "found": false, "node": g, "lamp": lamp, "light": lt, "used": false})
+
+
+# ------------------------------------------------------------------ pluie, ciel, lune
+func _weather() -> void:
+	var sh: Shader = load("res://shaders/rain.gdshader")
+	for r in [[5.0, 0.0, 260.0, 0.2], [11.0, 3.7, 420.0, 0.17], [22.0, 8.1, 640.0, 0.14]]:
+		var c := CylinderMesh.new()
+		c.top_radius = r[0]; c.bottom_radius = r[0]; c.height = 22.0
+		c.cap_top = false; c.cap_bottom = false
+		c.radial_segments = 24; c.rings = 1
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		m.set_shader_parameter("seed", r[1])
+		m.set_shader_parameter("cols", r[2])
+		m.set_shader_parameter("tint", Color(0.74, 0.8, 0.9, r[3]))
+		var mi := _mi(c, m)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visible = false
+		mi.extra_cull_margin = 30.0
+		rain_nodes.append(mi)
+	sun = DirectionalLight3D.new()
+	sun.rotation = Vector3(-0.62, -2.4, 0)
+	sun.light_color = Color(0.78, 0.84, 1.0)
+	sun.light_energy = 0.0
+	sun.light_cull_mask = LAYER_OUT | 4 | 2
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = 70.0
+	sun.light_angular_distance = 1.5
+	sun.light_volumetric_fog_energy = 0.4
+	sun.visible = false
+	add_child(sun)
+
+func _make_sky() -> Sky:
+	var hdr := "res://assets/ph/hdri/beach_parking.hdr"
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/sky_out.gdshader")
+	if ResourceLoader.exists(hdr):
+		sm.set_shader_parameter("pano", load(hdr))
+	# ciel plus sombre et plus bleu (l'heure bleue) : les flaques reflètent un ciel sombre et les lumières chaudes
+	# (PC léger : le même ciel ressortait trop bleu et trop clair, on le calme)
+	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	sm.set_shader_parameter("energy", 0.6 if not gl else 0.45)
+	sm.set_shader_parameter("tint", Vector3(0.58, 0.7, 1.0) if not gl else Vector3(0.7, 0.76, 0.92))
+	sm.set_shader_parameter("haze", Color(0.2, 0.235, 0.3))
+	var sky := Sky.new()
+	sky.sky_material = sm
+	sky.radiance_size = Sky.RADIANCE_SIZE_256
+	sky.process_mode = Sky.PROCESS_MODE_QUALITY
+	return sky
+
+
+# ------------------------------------------------------------------ partie : remise à zéro, ce qu'on peut utiliser
+func reset() -> void:
+	turbine = 0
+	hold_t = 0.0
+	city_seen = false
+	back_home = false
+	_spike_t = 0.0
+	_lamps_t = -1.0
+	for v in valves:
+		v.open = false
+		v.anim = 0.0
+		v.wheel.rotation.z = 0.0
+		v.lamp.material_override = M.lamp_red
+	# 3 charges sur les 6 épaves possibles (pas toujours les mêmes)
+	var order := range(charges.size())
+	order.shuffle()
+	for k in charges.size():
+		var c: Dictionary = charges[k]
+		c.found = false
+		c.used = order.find(k) < 3
+		c.node.visible = c.used
+	for l in street_lamps:
+		l.on = 0.0
+		l.light.visible = false
+		l.bulb.material_override = M.lamp_off
+	for f in floods:
+		f.visible = false
+		f.light_energy = 0.0
+	for b in beacons:
+		b.light.visible = false
+		b.bulb.material_override = M.lamp_off
+	if turb_snd: turb_snd.stop()
+	for f in fires:
+		f.snd.stop()
+	_o_applied = -1.0
+
+func valves_open() -> int:
+	var n := 0
+	for v in valves:
+		if v.open: n += 1
+	return n
+
+func turbine_left() -> float:
+	return maxf(0.0, HOLD - hold_t)
+
+func charges_found() -> int:
+	var n := 0
+	for c in charges:
+		if c.used and c.found: n += 1
+	return n
+
+## Repères pour la radio et la mini-carte
+func near_valve() -> Variant:
+	return _nearest(valves.filter(func(v): return not v.open).map(func(v): return v.at))
+
+func near_charge() -> Variant:
+	return _nearest(charges.filter(func(c): return c.used and not c.found).map(func(c): return c.at))
+
+func turbine_at() -> Variant:
+	return Vector2(26.5, 10.5)
+
+func portal_at() -> Variant:
+	return Vector2(28.0, 18.5 if Grid.zone_at(G.player.x, G.player.z) != "ville" else 15.0)
+
+func _nearest(pts: Array) -> Variant:
+	var best = null
+	var bd := 1e9
+	for p in pts:
+		var d: float = Vector2(G.player.x, G.player.z).distance_to(p)
+		if d < bd:
+			bd = d; best = p
+	return best
+
+func interact() -> Variant:
+	var P = G.player
+	var me := Vector2(P.x, P.z)
+	var k = G.shop.key()
+	for v in valves:
+		if v.open or me.distance_to(v.at) > 1.7: continue
+		return {"text": func(): return k + "  Ouvrir la vanne rouge · %d/3" % (valves_open() + 1), "use": _open_valve.bind(v)}
+	for c in charges:
+		if not c.used or c.found or me.distance_to(c.at) > 1.8: continue
+		return {"text": func(): return k + "  Prendre la charge de démolition", "use": _take_charge.bind(c)}
+	return null
+
+func _open_valve(v: Dictionary) -> void:
+	if v.open: return
+	v.open = true
+	v.anim = 0.001
+	Sfx.play3d("valve", v.pos, 0.0)
+	for i in 6:
+		G.fx.smoke(v.pos + Vector3(0, 0.3, 0), Vector3(v.n.x * randf_range(0.6, 1.6), randf_range(0.6, 1.4), v.n.y * randf_range(0.6, 1.6)), randf_range(1.0, 1.8), 0.15, 0.9, Color(0.86, 0.88, 0.9, 0.45))
+	G.player.rumble(0.3, 0.2, 0.2)
+	if valves_open() == 3:
+		_turbine_start()
+	else:
+		G.say("VANNE · %d/3" % valves_open(), Color("#ffd84a"))
+
+func _take_charge(c: Dictionary) -> void:
+	c.found = true
+	c.node.visible = false
+	Sfx.play("pickup", -2.0)
+	G.player.rumble(0.3, 0.2, 0.15)
+	var n := charges_found()
+	G.say("CHARGE DE DÉMOLITION · %d/3" % n, Color("#ffd84a"))
+	if n < 3:
+		G.radio.event("charge")
+
+func _turbine_start() -> void:
+	turbine = 1
+	hold_t = 0.0
+	_spike_t = 10.0
+	G.say("LA TURBINE DÉMARRE · TENEZ 60 SECONDES", Color("#ff6450"))
+	G.director.spike(2.5, "turbine")
+	if turb_snd and turb_snd.stream:
+		turb_snd.pitch_scale = 0.5
+		turb_snd.volume_db = -14.0
+		turb_snd.play()
+	for b in beacons:
+		b.light.visible = true
+		b.light.light_energy = 3.0
+		b.bulb.material_override = M.lamp_red
+
+func _turbine_done() -> void:
+	turbine = 2
+	G.say("PRESSION OK · LE GRAND PORTAIL S'OUVRE", Color("#8cff5c"))
+	Sfx.play3d("gate", Vector3(28, 2.5, 16.5), 4.0)
+	G.shop.open_door(portal)
+	_lamps_t = 0.0
+	for b in beacons:
+		b.light.visible = false
+		b.bulb.material_override = M.lamp_green
+
+## Démo : tout de suite (vannes ouvertes, turbine lancée, portail ouvert).
+func done_now() -> void:
+	for v in valves:
+		v.open = true; v.anim = 1.0
+		v.lamp.material_override = M.lamp_green
+	if turbine < 2:
+		turbine = 1
+		if turb_snd and turb_snd.stream: turb_snd.play()
+		_turbine_done()
+		portal.anim = 0.99
+		_lamps_t = 30.0
+
+## Assombrit et mouille un modèle (copie de ses matériaux).
+func _soak(n: Node3D, k: float) -> void:
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count():
+			var m = mi.get_active_material(s)
+			if m is BaseMaterial3D:
+				var c: BaseMaterial3D = m.duplicate()
+				c.albedo_color = c.albedo_color * Color(k, k, k * 0.95, 1.0)
+				c.roughness = minf(c.roughness, 0.55)
+				mi.set_surface_override_material(s, c)
+
+func give_charges() -> void:
+	for c in charges:
+		if c.used and not c.found:
+			c.found = true
+			c.node.visible = false
+
+
+# ------------------------------------------------------------------ chaque image
+func tick(dt: float, t: float) -> void:
+	var P = G.player
+	var zone := Grid.zone_at(P.x, P.z)
+	# vannes : le volant tourne deux tours, la lampe passe au vert
+	for v in valves:
+		if v.anim > 0.0 and v.anim < 1.0:
+			v.anim = minf(1.0, v.anim + dt / 1.4)
+			v.wheel.rotation.z = -G.smooth(v.anim) * TAU * 2.0
+			if v.anim >= 1.0:
+				v.lamp.material_override = M.lamp_green
+	# turbine : montée en pression, pics de menace, aiguilles, gyrophares
+	var p := 0.0
+	if turbine == 1:
+		hold_t += dt
+		p = clampf(hold_t / HOLD, 0.0, 1.0)
+		_spike_t -= dt
+		if _spike_t <= 0.0:
+			_spike_t = 12.0
+			G.director.spike(1.0, "pression")
+		if turb_snd:
+			turb_snd.pitch_scale = lerpf(0.5, 1.0, p)
+			turb_snd.volume_db = lerpf(-14.0, -3.0, p)
+		for b in beacons:
+			b.g.rotation.y += dt * 5.0
+		if hold_t >= HOLD:
+			_turbine_done()
+	elif turbine == 2:
+		p = 1.0
+		if turb_snd and not turb_snd.playing and turb_snd.stream:
+			turb_snd.play()
+		if turb_snd:
+			turb_snd.pitch_scale = 1.0
+			turb_snd.volume_db = -5.0
+	if flywheel:
+		var spin := 0.0 if turbine == 0 else (lerpf(0.4, 6.0, p * p) if turbine == 1 else 6.0)
+		flywheel.rotation.x += spin * dt
+	for k in needles.size():
+		var jit := sin(t * (9.0 + k * 3.0)) * 0.04 * p
+		needles[k].rotation.z = lerpf(2.1, -1.0 - k * 0.12, p) + jit
+	# l'histoire : dehors pour la première fois, retour avec les charges
+	if zone == "ville" and turbine == 2:
+		city_seen = true
+	if charges_found() >= 3 and zone == "technique":
+		back_home = true
+	# lampadaires et projecteurs qui s'allument quand le portail s'ouvre
+	if _lamps_t >= 0.0:
+		_lamps_t += dt
+		for l in street_lamps:
+			if l.broken: continue
+			var k2 := clampf((_lamps_t - 1.0 - l.delay) / 1.2, 0.0, 1.0)
+			var on := k2
+			if k2 > 0.0 and k2 < 1.0 and sin(t * 37.0 + l.delay * 10.0) > 0.2: on = 0.0
+			if l.flick and sin(t * 11.0 + l.delay * 7.0) + sin(t * 2.3 + l.delay) > 1.2: on *= 0.15
+			if absf(on - l.on) > 0.01:
+				l.on = on
+				l.light.visible = on > 0.02
+				l.light.light_energy = 2.6 * on
+				l.bulb.material_override = M.sodium if on > 0.3 else M.lamp_off
+		for f in floods:
+			var on2 := clampf((_lamps_t - 0.4) / 0.8, 0.0, 1.0)
+			f.visible = on2 > 0.0
+			f.light_energy = 2.2 * on2
+	# feux : flamme qui vacille
+	var near_out := outside > 0.01 or (turbine == 2)
+	for f in fires:
+		if near_out:
+			var fl: float = 0.75 + 0.2 * sin(t * 13.0 + f.ph) + 0.12 * sin(t * 27.0 + f.ph * 2.0) + 0.08 * sin(t * 51.0 + f.ph)
+			f.light.light_energy = f.base * fl
+			if not f.snd.playing: f.snd.play()
+		elif f.snd.playing:
+			f.snd.stop()
+		f.light.visible = near_out
+		f.smoke.emitting = near_out
+	for f in flares:
+		f.light.light_energy = 2.0 + 0.8 * sin(t * 23.0 + f.ph) + 0.4 * sin(t * 61.0 + f.ph)
+		f.light.visible = near_out
+	# charges : la petite lampe rouge clignote
+	for c in charges:
+		if c.used and not c.found:
+			var on3 := fmod(t + c.at.x * 0.1, 1.2) < 0.18
+			c.lamp.visible = on3
+			c.light.light_energy = 1.4 if on3 else 0.15
+	_ambience(dt, P, zone)
+
+
+## Mélange dedans / dehors : ciel, lumière ambiante, brume, pluie, lune, exposition.
+func _ambience(dt: float, P, zone: String) -> void:
+	var want := 0.0
+	if zone == "ville":
+		want = 1.0
+	elif zone == "technique" and portal.get("open", false):
+		want = clampf((P.z - 8.0) / 8.0, 0.0, 1.0) * 0.55
+	elif zone == "" and portal.get("open", false) and P.z > 15.5 and absf(P.x - 28.0) < 3.5:
+		want = 0.7
+	outside = G.damp(outside, want, 3.0, dt) if absf(outside - want) > 0.002 else want
+	var o := outside
+	var e: Environment = G.main.env
+	var q := int(G.settings.quality)
+	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	# pluie : autour de la caméra
+	var cp: Vector3 = G.camera.global_position
+	var cc := Grid.cell_at(cp.x, cp.z)
+	var open_air: bool = zone == "ville" or (cc >= 0 and Grid.ceil[cc] == 0.0)
+	for k in rain_nodes.size():
+		var r: MeshInstance3D = rain_nodes[k]
+		r.visible = o > 0.05 and open_air and (k == 0 or q >= 1 or k == 1)
+		r.position = Vector3(cp.x, cp.y + 6.0, cp.z)
+		r.material_override.set_shader_parameter("amount", o)
+	if rain_snd and rain_snd.stream:
+		var rv := -80.0 if o < 0.02 or G.mode == "title" else lerpf(-30.0, -9.0, o)
+		rain_snd.volume_db = rv
+		if rv > -79.0 and not rain_snd.playing: rain_snd.play()
+		elif rv <= -79.0 and rain_snd.playing: rain_snd.stop()
+	if absf(o - _o_applied) < 0.01 and not (o == 0.0 and _o_applied != 0.0):
+		return
+	if _base.is_empty() or _o_applied < 0.0:
+		_base = {"amb_c": e.ambient_light_color, "amb_e": e.ambient_light_energy, "exp": e.tonemap_exposure,
+			"vf": e.volumetric_fog_density, "vf_alb": e.volumetric_fog_albedo, "glow": e.glow_intensity}
+	_o_applied = o
+	var out := o > 0.02
+	if out != _sky_out:
+		_sky_out = out
+		e.sky = sky_out if out else sky_in
+		e.background_mode = Environment.BG_SKY if out else Environment.BG_COLOR
+		# PC léger : lumière d'ambiance d'une couleur fixe (celle tirée du ciel y était trop bleue)
+		e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if out and not gl else Environment.AMBIENT_SOURCE_COLOR
+		e.fog_enabled = out
+		sun.visible = out
+	if out:
+		e.ambient_light_sky_contribution = 1.0
+		e.ambient_light_color = Color(0.5, 0.56, 0.68) if not gl else _base.amb_c.lerp(Color(0.56, 0.6, 0.68), o)
+		e.ambient_light_energy = lerpf(0.25, 1.6, o) if not gl else lerpf(_base.amb_e, 1.15, o)
+		e.fog_mode = Environment.FOG_MODE_DEPTH
+		e.fog_light_color = Color(0.27, 0.31, 0.39)
+		e.fog_light_energy = 1.0
+		e.fog_depth_begin = 25.0
+		e.fog_depth_end = 240.0
+		e.fog_depth_curve = 1.6
+		e.fog_density = 0.85 * o
+		e.fog_sky_affect = 0.55
+		e.fog_sun_scatter = 0.08
+		sun.light_energy = 0.55 * o
+		sun.shadow_enabled = q >= 1 and not gl
+		e.tonemap_exposure = lerpf(_base.exp, _base.exp * (1.05 if not gl else 1.0), o)
+	else:
+		e.ambient_light_color = _base.amb_c
+		e.ambient_light_energy = _base.amb_e
+		e.tonemap_exposure = _base.exp
+	e.volumetric_fog_density = lerpf(_base.vf, 0.006, o)
+	e.volumetric_fog_albedo = _base.vf_alb.lerp(Color(0.62, 0.66, 0.74), o)
+
+## Les réglages de l'ambiance du dedans ont changé (qualité, luminosité) : on les reprend.
+func settings_changed() -> void:
+	_base = {}
+	_o_applied = -1.0
+	_sky_out = false
+	var e: Environment = G.main.env
+	e.sky = sky_in
+	e.background_mode = Environment.BG_COLOR
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.fog_enabled = false
+	if sun: sun.visible = false

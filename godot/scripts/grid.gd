@@ -55,7 +55,7 @@ func build() -> void:
 			for n in [cell_at(x - 0.5, z + 0.5), cell_at(x + 1.5, z + 0.5), cell_at(x + 0.5, z - 0.5), cell_at(x + 0.5, z + 1.5)]:
 				if n >= 0 and ceil[n] > 0.0:
 					h = minf(h, ceil[n])
-		d["h"] = minf(3.0, h)
+		d["h"] = minf(d.get("hmax", 3.0), h)
 		for e in cells(d.r):
 			door_of[e[0]] = d
 			ceil[e[0]] = 3.4 if h == 9.0 else h
@@ -170,37 +170,88 @@ func line_of_sight(a: Vector3, b: Vector3) -> bool:
 	return ray_t(a, v / L, L) >= L - 0.05
 
 # ------------------------------------------------------------------ chemin des zombies (champ de distances)
+## Avec la ville (≈ 55 000 cases), le champ est calculé petit à petit (BUDGET cases par image) jusqu'à MAXD, dans un
+## 2e tableau, puis échangé quand il est fini : jamais d'à-coup. Plus loin, les zombies marchent droit vers le joueur.
+const MAXD := 650                      # 65 m de marche
+const BUDGET := 1400
+var _work := PackedInt32Array()
+var _mask := PackedByteArray()         # pas permis depuis chaque case (8 bits, ordre de N8)
+var _off := PackedInt32Array()
+var _w := PackedInt32Array()
+var _mask_ok := false
+var _building := false
+var _qh := 0
+var _qt := 0
+
 func invalidate_nav() -> void:
 	_nav_cell = -2
+	_mask_ok = false
+	_building = false
 
-func update_flow(px: float, pz: float) -> void:
+func _build_mask() -> void:
+	_mask.resize(NX * NZ)
+	_off.resize(8); _w.resize(8)
+	for k in 8:
+		_off[k] = N8[k][1] * NX + N8[k][0]
+		_w[k] = N8[k][2]
+	for j in NZ:
+		for i in NX:
+			var c := j * NX + i
+			var m := 0
+			if solid[c] < 0.3:
+				for k in 8:
+					var di: int = N8[k][0]
+					var dj: int = N8[k][1]
+					if not walkable(idx(i + di, j + dj)): continue
+					if di != 0 and dj != 0 and (not walkable(idx(i + di, j)) or not walkable(idx(i, j + dj))): continue
+					m |= 1 << k
+			_mask[c] = m
+	_mask_ok = true
+
+func update_flow(px: float, pz: float, budget := BUDGET) -> void:
 	var start := cell_at(px, pz)
-	if start == _nav_cell or start < 0:
+	if start < 0:
 		return
-	_nav_cell = start
-	dist.fill(-1)
-	dist[start] = 0
-	var qh := 0
-	var qt := 0
-	_queue[qt] = start; qt += 1
+	if not _mask_ok:
+		_build_mask()
+	if not _building:
+		if start == _nav_cell:
+			return
+		_nav_cell = start
+		if _work.size() != NX * NZ: _work.resize(NX * NZ)
+		_work.fill(-1)
+		_work[start] = 0
+		_qh = 0; _qt = 0
+		_queue[_qt] = start; _qt += 1
+		_building = true
 	var ql := _queue.size()
-	while qh < qt:
-		var c := _queue[qh]; qh += 1
-		var i := c % NX
-		var j := c / NX
-		var dc := dist[c]
-		for e in N8:
-			var di: int = e[0]
-			var dj: int = e[1]
-			var n := idx(i + di, j + dj)
-			if n < 0 or not walkable(n):
-				continue
-			if di != 0 and dj != 0 and (not walkable(idx(i + di, j)) or not walkable(idx(i, j + dj))):
-				continue
-			var nd: int = dc + e[2]
-			if (dist[n] < 0 or nd < dist[n]) and qt < ql:
-				dist[n] = nd
-				_queue[qt] = n; qt += 1
+	var n_done := 0
+	while _qh < _qt and n_done < budget:
+		var c := _queue[_qh]; _qh += 1
+		n_done += 1
+		var m := _mask[c]
+		if m == 0: continue
+		var dc := _work[c]
+		for k in 8:
+			if m & (1 << k) == 0: continue
+			var nd := dc + _w[k]
+			if nd > MAXD: continue
+			var n := c + _off[k]
+			var o := _work[n]
+			if (o < 0 or nd < o) and _qt < ql:
+				_work[n] = nd
+				_queue[_qt] = n; _qt += 1
+	if _qh >= _qt:
+		var t := dist
+		dist = _work
+		_work = t
+		_building = false
+
+## Tout le champ d'un coup (début de partie, téléportation de la démo).
+func flow_now(px: float, pz: float) -> void:
+	_building = false
+	_nav_cell = -2
+	update_flow(px, pz, 1 << 30)
 
 ## Centre de la case voisine qui rapproche le plus du joueur (null si aucune).
 func next_step(x: float, z: float) -> Variant:

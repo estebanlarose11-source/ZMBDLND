@@ -118,9 +118,49 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
   disposant du lien »). Windows SmartScreen prévient (fichier non signé) : « Informations complémentaires » → « Exécuter
   quand même ».
 
+- **Acte 2 : salle des machines et la ville** (demandes du propriétaire du 14 décembre 2026, version n° 5) :
+  `godot/scripts/act2.gd` (tout l'acte : `extend_data` ajoute zones, salle, portail, obstacles, brèches, postes PPSh
+  2 000 / MG 42 3 000 avant `Grid.build()` ; `stamp_city` met la ville dans la grille ; `build` construit le reste).
+  Porte `l1` du sas = **SECTEUR TECHNIQUE** (2 000, `needs_power` : seulement avec le courant). **Salle des machines**
+  `ROOM` [19,-3,37,16] (plafond 7,5 m, néons suspendus) : turbine + volant, 3 vannes rouges (`VALVES`, volant qui
+  tourne, vapeur), manomètres, gyrophares, monte-charge « hors service ». 3 vannes → **tenir 60 s** (`HOLD`, pic de
+  menace toutes les 12 s) → **grand portail** (porte `portail`, 6 m, `hmax` 5 m, s'ouvre en 6 s `t_open`).
+  **La ville** = le GLB du propriétaire (`assets/ville/ville.glb`, « Low Poly City v2 », Riyan, CC BY) ×20, posée au
+  nord du complexe (`S`, `OXC`, `OZC`), coupée en 16 morceaux, `shaders/city.gdshader` (hauteurs tassées comme
+  `tools/ville.py`, pelouses mortes, murs salis, sol mouillé, flaques avec ondes de pluie). Grille de la ville :
+  `python3 tools/ville.py` (trimesh) → `data/ville.json` (hauteur de chaque case, en base64 : les maisons sont des
+  obstacles hauts, on tire par-dessus les voitures). Partie jouable `PLAY`, bouclée par un grillage (« ZONE INTERDITE ·
+  QUARANTAINE ») et 9 barrages. Épaves et débris Sketchfab (`assets/ville/*.glb`, allégés par gltf-transform, CC BY :
+  `CREDITS.md`) ; Poly Haven : lampadaires, bidons qui brûlent, barrières, plaques d'égout (brèches `MANHOLES`).
+  Ambiance du dehors (`_ambience`, mélange dedans / dehors) : ciel `shaders/sky_out.gdshader` (HDRI `beach_parking`,
+  heure bleue), lune (`sun`, calque 1024 = dehors), brume, pluie (`shaders/rain.gdshader`, 3 cylindres autour de la
+  caméra), son de pluie, feux (`shaders/fire.gdshader` + fumée), fusées rouges, lampadaires et projecteurs qui
+  s'allument quand le portail s'ouvre. **3 charges de démolition** tirées au hasard parmi 6 épaves (`CHARGE_SPOTS`),
+  on porte les 3, puis retour à la salle des machines. La suite (Brèche, Colosse, détonateur, extraction) = acte 2
+  partie 2.
+- **Radio parlée et objectifs** (même demande : « qu'on entende la petite voix à la radio, en français ») :
+  `godot/scripts/radio.gd` (les étapes `_steps()`, objectif, cible pour la mini-carte, rappels `RAPPEL_1` /
+  `RAPPEL_N`, file de messages, bus audio « Radio » qui baisse le reste) ; phrases : `python3 godot/tools/radio.py`
+  (voix Piper « pierre », fr_FR-upmc-medium, CC BY-SA, + filtre radio ffmpeg) → `assets/radio/*.ogg` +
+  `data/radio.json`. HUD : **mini-carte ronde** en haut à gauche (`shaders/minimap.gdshader`, `refresh_map`), objectif
+  dessous (distance en m), sous-titres « ROUSSEL · RADIO » ; pause : liste **OBJECTIFS** (`paint_objectives`) +
+  « Réécouter la radio ». Démo : raccourcis acte 2 (salle des machines, lancer la turbine, aller dans la ville,
+  donner les 3 charges). Essais : `--only=machines,ville` (`--vues=ville_portail,…` = seulement ces vues : le rendu
+  logiciel d'ici manque de mémoire après 3 vues en HAUTE). **Vérification sans image** : `godot --headless --path . --
+  --check` (`_check` de `main.gd`) : cases atteintes à pied depuis le départ, distance de chaque charge, plaque d'égout
+  et vanne à la case libre la plus proche (doit rester < 1,5 m). Épaves, sacs, gravats, barrages, bidons, lampadaires
+  bloquent le passage (`BLOCK` + `_solid` d'`act2.gd` : emprise tournée de l'objet dans la grille), contreforts du mur
+  aussi. PC léger dehors : ciel plus calme, lumière d'ambiance de couleur fixe, bitume sombre et mat
+  (`#if CURRENT_RENDERER == RENDERER_COMPATIBILITY` dans `city.gdshader` : sans reflets d'écran le sol ressemblait à de
+  la neige). Mémoire vidéo dans la ville : ≈ 3,1 Go en HAUTE, ≈ 1 Go en PC léger.
+- **Chemin des zombies** avec la ville (≈ 55 000 cases) : `grid.gd` calcule le champ petit à petit (`BUDGET` cases par
+  image, jusqu'à `MAXD` = 65 m, double tableau échangé à la fin) ; au-delà, ils marchent droit vers le joueur.
+
 ## Ensuite (à faire, après accord du propriétaire)
 L'histoire jusqu'à la fin, étape par étape, est proposée dans `HISTOIRE.md` (radio, feuillets, secteur technique et
-turbine, carrière, confinement et le Colosse, détonateur, extraction). Attendre sa validation avant de construire.
+turbine, la ville, confinement et le Colosse, détonateur, extraction). Faits : radio, turbine, la ville (version 5).
+Prochaine étape proposée : la descente vers la Brèche (confinement, Colosse, détonateur). Puis (v6) les bras et
+animations du pack M4 (BarcodeGames, CC BY) sur nos armes de 1944. Attendre sa validation avant de construire.
 Zombies : 9 modèles Sketchfab (CC-BY) repérés (planche A à I) ; le propriétaire a choisi B et C (faits, version n° 4).
 Les autres types (civil, femme, brute) restent les anciens (images du propriétaire en relief).
 

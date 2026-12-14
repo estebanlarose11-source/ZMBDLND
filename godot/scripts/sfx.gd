@@ -20,6 +20,7 @@ var tens: AudioStreamPlayer
 var mus: AudioStreamPlayer
 var tens_k := 0.0
 var music_on := ""
+var duck := 0.0          # 0 → 1 quand la radio parle : musique, ambiance et bruits baissent un peu
 
 
 func _ready() -> void:
@@ -58,7 +59,7 @@ func _buses() -> void:
 	var lim := AudioEffectHardLimiter.new()
 	lim.ceiling_db = -0.5
 	AudioServer.add_bus_effect(0, lim)
-	for b in [["SFX", -2.0], ["Armes", 0.0], ["Voix", -1.0], ["Amb", -6.0], ["Musique", -8.0], ["UI", -6.0]]:
+	for b in [["SFX", -2.0], ["Armes", 0.0], ["Voix", -1.0], ["Amb", -6.0], ["Musique", -8.0], ["UI", -6.0], ["Radio", 1.0]]:
 		var i := AudioServer.bus_count
 		AudioServer.add_bus(i)
 		AudioServer.set_bus_name(i, b[0])
@@ -263,18 +264,18 @@ func _process(dt: float) -> void:
 		queue = keep
 	# ambiance : fond du bunker + battement de la menace
 	var playing: bool = G.mode == "play" or G.mode == "pause" or G.mode == "dead"
-	var amb_t := -12.0 if playing else -80.0
+	var amb_t := (-12.0 - duck * 5.0) if playing else -80.0
 	var t_t := -80.0
 	if playing:
 		t_t = lerp(-34.0, -6.0, clamp(tens_k, 0.0, 1.0))
-	var mus_t := -4.0 if music_on != "" else -80.0
+	var mus_t := (-4.0 - duck * 10.0) if music_on != "" else -80.0
 	amb.volume_db = move_toward(amb.volume_db, amb_t, dt * 30.0)
 	tens.volume_db = move_toward(tens.volume_db, t_t, dt * 12.0)
 	mus.volume_db = move_toward(mus.volume_db, mus_t, dt * 25.0)
 	_run(amb)
 	_run(tens)
 	_run(mus)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), -12.0 if G.mode == "pause" else -2.0)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), -12.0 if G.mode == "pause" else -2.0 - duck * 3.0)
 
 
 func _run(a: AudioStreamPlayer) -> void:
