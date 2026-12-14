@@ -62,7 +62,7 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     node tools/prepare.mjs           # armes, objets, zombies de la version web → assets/game/ (non versionné)
     python3 tools/sfx.py             # fabrique les 154 sons (assets/sfx/, non versionné ; numpy, scipy, ffmpeg)
     godot --headless --import && python3 tools/imports.py
-    sh tools/windows.sh              # → ../build/ZMBLAND-demo-installation.exe (installateur NSIS, ≈ 380 Mo)
+    sh tools/windows.sh              # → ../build/ZMBLAND-demo-installation.exe (installateur NSIS, ≈ 330 Mo)
 
 - **Captures** (pas de carte graphique ici, ≈ 1 image/s) : `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path .
   --resolution 1920x1080 -- --tour=/chemin/prefixe [--only=titre,sas,zombies,labo,plan,forte,pause]`.
@@ -80,9 +80,10 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
 - **Murs, sols, plafonds** : `shaders/surface.gdshader` (2 lectures décalées mélangées par un bruit : plus de motif qui se
   répète ; variations de teinte à grande échelle ; crasse au pied des murs). Échelle réelle de chaque texture dans `SHELL`
   (`level.gd` : mètres de la photo). Textures 4K en HAUTE et ULTRA (`set_quality`).
-  L'installateur doit rester sous 400 Mo (limite d'envoi au propriétaire) : `export_presets.cfg` n'emporte en 4K que
-  la couleur et le relief des 4 surfaces les plus visibles (sols du sas, du labo, du hangar, murs) ; le reste
-  retombe tout seul en 2K (`shell_tex`).
+  L'installateur doit rester bien sous 400 Mo (limite d'envoi au propriétaire, comptée en millions d'octets) :
+  `export_presets.cfg` n'emporte en 4K que la couleur des 4 surfaces les plus visibles (sols du sas, du labo, du
+  hangar, murs) ; relief et rugosité retombent tout seuls en 2K (`shell_tex`), et `tools/imports.py` met le relief des
+  petits objets (moins de 0,9 m) en 512 px.
 - **Néons** : un sur deux presque éteint (`dim`), un néon par pièce qui grésille (`buzz`), ombres sur les plus proches.
   Une sonde de reflets par grande pièce (`build_probes`, HAUTE et ULTRA ; refaite quand le courant revient).
 - **Décalcomanies** (`build_decals`, `decal()`) : humidité sous le plafond, fissures (avec relief), saleté au pied des
