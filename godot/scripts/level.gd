@@ -15,6 +15,7 @@ var _props := {}               # modèles Poly Haven déjà chargés
 var probes := []               # sondes de reflets (une par grande pièce)
 var decals := []               # décalcomanies du décor (humidité, fissures, saleté, sang)
 var flood: SpotLight3D         # projecteur de chantier du sas
+var _small := []               # petits objets du décor : [MeshInstance3D, distance max en BASSE]
 var _taken := {}               # cases déjà habillées à la main (le sas)
 
 # ------------------------------------------------------------------ matériaux
@@ -124,6 +125,24 @@ func set_quality(q: int) -> void:
 		dc.visible = q >= 1 or dc.get_meta("keep", false)
 	if flood:
 		flood.shadow_enabled = q >= 1
+	# BASSE : les petits objets du décor ne sont plus dessinés au loin (beaucoup moins d'appels de dessin)
+	if _small.is_empty() and is_inside_tree():
+		for mi in find_children("*", "MeshInstance3D", true, false):
+			if not (mi.mesh is ArrayMesh):
+				continue          # formes faites par le jeu (néons, portes, murs) : toujours visibles
+			var sz: Vector3 = mi.get_aabb().size * mi.global_transform.basis.get_scale()
+			var m := maxf(sz.x, maxf(sz.y, sz.z))
+			if m < 1.6:
+				_small.append([mi, 13.0 if m < 0.6 else 22.0])
+	for e in _small:
+		var mi: MeshInstance3D = e[0]
+		if is_instance_valid(mi):
+			mi.visibility_range_end = e[1] if q == 0 else 0.0
+	# BASSE : les néons lointains s'éteignent plus tôt (moins de lumières à calculer par pixel)
+	for l in LAMPS:
+		if l.has("light"):
+			l.light.distance_fade_begin = 28.0 if q == 0 else 34.0
+			l.light.distance_fade_length = 6.0 if q == 0 else 8.0
 
 func make_materials() -> void:
 	SURF = load("res://shaders/surface.gdshader")

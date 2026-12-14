@@ -193,16 +193,22 @@ func apply_settings() -> void:
 	env.volumetric_fog_enabled = q >= 1
 	## « PC léger » (OpenGL) : ni éclairage indirect ni brouillard en volume, on compense pour que les murs ne soient pas noirs
 	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	env.ambient_light_energy = 0.16 if gl else (0.035 if q >= 2 else 0.06)
-	env.tonemap_exposure = BASE_EXPOSURE * float(G.settings.bright) * (1.3 if gl else 1.0)
+	# BASSE et « PC léger » un peu plus lumineux (demande du propriétaire : sans éclairage indirect, c'était sombre)
+	env.ambient_light_energy = 0.23 if gl else (0.035 if q >= 2 else (0.06 if q == 1 else 0.08))
+	env.tonemap_exposure = BASE_EXPOSURE * float(G.settings.bright) * (1.42 if gl else (1.1 if q == 0 else 1.0))
 	G.level.shadow_lights = [0, 4, 8, 14][q]
 	G.level.set_quality(q)
 	G.level._pool_t = 0.0
 	G.player.torch.light_volumetric_fog_energy = 0.55 if q >= 1 else 0.0
+	# BASSE : la lampe torche n'a plus d'ombres (une passe de moins pour tout ce qu'elle éclaire)
+	G.player.torch.shadow_enabled = q >= 1
 	G.weapons.muzzle_light.shadow_enabled = q >= 2 and not gl
+	# BASSE : modèles simplifiés plus tôt au loin, filtrage des textures allégé
+	vp.mesh_lod_threshold = [5.0, 2.0, 1.0, 1.0][q]
+	vp.anisotropic_filtering_level = [Viewport.ANISOTROPY_2X, Viewport.ANISOTROPY_4X, Viewport.ANISOTROPY_8X, Viewport.ANISOTROPY_8X][q]
 	if gl:
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-		vp.scaling_3d_scale = [0.75, 0.85, 1.0, 1.0][q]
+		vp.scaling_3d_scale = [0.7, 0.85, 1.0, 1.0][q]
 		vp.use_taa = false
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 	else:
@@ -222,6 +228,8 @@ func apply_settings() -> void:
 		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if fs else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != want:
 			DisplayServer.window_set_mode(want)
+		# PC modeste : synchro adaptative (si l'image prend du retard, pas de chute brutale à 30 i/s, donc moins d'à-coups)
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ADAPTIVE if q <= 1 else DisplayServer.VSYNC_ENABLED)
 	Sfx.apply_volumes()
 
 
@@ -538,4 +546,24 @@ func _tour() -> void:
 	if _want(only, "pause"):
 		pause()
 		await _snap("pause", 10)
+	if only.contains("bench"):        # mesure : temps réel par image à 3 endroits (pas dans les captures normales)
+		G.cheat.noz = true
+		_open_doors()
+		G.quest.give_items()
+		G.quest.power_now()
+		for v in [["sas", [9.5, 12.0, 0.0]], ["labo", GOTO.labo], ["plan", GOTO.plan]]:
+			P.x = v[1][0]; P.z = v[1][1]; P.yaw = v[1][2]; P.pitch = 0.0
+			clear_zombies()
+			for s in [[4.5, -0.8], [6.5, 1.2], [8.5, -1.5], [10.0, 0.5], [12.0, -1.0]]:
+				spawn_front(s[0], s[1], "walk", 0.35)
+			for i in 20:
+				await get_tree().process_frame
+			var t0 := Time.get_ticks_usec()
+			var n := 40
+			for i in n:
+				await get_tree().process_frame
+			var ms := (Time.get_ticks_usec() - t0) / 1000.0 / n
+			print("BENCH %s %.1f ms/image · %d appels · %d triangles" % [v[0], ms,
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	get_tree().quit()

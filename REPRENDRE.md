@@ -77,6 +77,12 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
   SDFGI / SSIL, ombres des néons, brouillard en volume, reflets, résolution FSR). `--quality=N` la force.
 - **« ZMBLAND (PC léger) »** (2e raccourci de l'installateur) = `--rendering-method gl_compatibility -- --quality=0`
   (OpenGL, pour les PC sans carte graphique ; lumière ambiante et exposition relevées pour compenser).
+- **BASSE plus fluide et plus lumineuse** (demande du propriétaire du 14 décembre 2026, version n° 3) : lampe torche sans
+  ombre, petits objets du décor plus dessinés au-delà de 13 m (< 0,6 m) ou 22 m (< 1,6 m) (`_small`, `set_quality`),
+  modèles simplifiés plus tôt (`mesh_lod_threshold` 5), néons éteints au-delà de 28 m, filtrage 2×, synchro adaptative
+  (BASSE, MOYENNE), image 0,7 en PC léger ; ambiance 0,23 et exposition ×1,42 en PC léger (0,08 et ×1,1 en BASSE).
+  Mesure : `--only=bench` (3 endroits, ms par image, appels de dessin, triangles) ; PC léger 1080p ici (processeur
+  seul) : sas 445 → 248 ms, labo 375 → 254, salle du plan 392 → 270 ; appels du sas 1 871 → 852, triangles 748 k → 206 k.
 - Fichiers : `scripts/level.gd` (le complexe), `player.gd`, `weapons.gd` (armes en main, sur leur propre calque 2 avec
   leurs lumières `vm_key` / `vm_rim`), `zombie.gd`, `director.gd` (menace), `shop.gd`, `quest.gd`, `mystery.gd`,
   `hud.gd` (HUD et menus), `sfx.gd` (sons : bus, réverbération, occlusion derrière les murs), `fx.gd`.
