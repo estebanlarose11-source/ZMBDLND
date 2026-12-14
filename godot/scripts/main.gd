@@ -143,15 +143,23 @@ func apply_settings() -> void:
 	env.ssr_fade_in = 0.15
 	env.ssr_depth_tolerance = 0.3
 	env.volumetric_fog_enabled = q >= 1
-	env.ambient_light_energy = 0.025 if q >= 2 else 0.06
-	env.tonemap_exposure = BASE_EXPOSURE * float(G.settings.bright)
+	## « PC léger » (OpenGL) : ni éclairage indirect ni brouillard en volume, on compense pour que les murs ne soient pas noirs
+	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	env.ambient_light_energy = 0.16 if gl else (0.025 if q >= 2 else 0.06)
+	env.tonemap_exposure = BASE_EXPOSURE * float(G.settings.bright) * (1.3 if gl else 1.0)
 	G.level.shadow_lights = [0, 3, 7, 12][q]
 	G.level._pool_t = 0.0
 	G.player.torch.light_volumetric_fog_energy = 0.55 if q >= 1 else 0.0
-	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if q >= 2 else Viewport.SCALING_3D_MODE_FSR
-	vp.scaling_3d_scale = [0.6, 0.77, 0.87, 1.0][q]
-	vp.use_taa = q == 1
-	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q <= 1 else Viewport.SCREEN_SPACE_AA_DISABLED
+	if gl:
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+		vp.scaling_3d_scale = [0.75, 0.85, 1.0, 1.0][q]
+		vp.use_taa = false
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	else:
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if q >= 2 else Viewport.SCALING_3D_MODE_FSR
+		vp.scaling_3d_scale = [0.6, 0.77, 0.87, 1.0][q]
+		vp.use_taa = q == 1
+		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q <= 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 	RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q])
 	var fv: int = [64, 64, 96, 128][q]
 	RenderingServer.environment_set_volumetric_fog_volume_size(fv, fv)

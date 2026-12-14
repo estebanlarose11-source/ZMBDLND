@@ -575,11 +575,30 @@ func _check(g: GridContainer, key: String, text: String, target: Dictionary, gre
 	_label(g, text, _ls("inter_s", 17, GREEN if green else Color("#dddddd"), 1))
 	var c := CheckBox.new()
 	c.focus_mode = Control.FOCUS_ALL
+	c.add_theme_icon_override("checked", _cb_icon(true))
+	c.add_theme_icon_override("unchecked", _cb_icon(false))
 	c.button_pressed = bool(target[key])
 	c.toggled.connect(_on_check.bind(key, green))
 	g.add_child(c)
 	_label(g, "", _ls("inter", 14, SAND))
 	set_rows[key] = {"c": c, "green": green}
+
+var _cb_tex := {}
+func _cb_icon(on: bool) -> ImageTexture:
+	if _cb_tex.has(on):
+		return _cb_tex[on]
+	var n := 26
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0.45))
+	var edge := Color("#e0d6bc")
+	for i in n:
+		for k in 2:
+			img.set_pixel(i, k, edge); img.set_pixel(i, n - 1 - k, edge)
+			img.set_pixel(k, i, edge); img.set_pixel(n - 1 - k, i, edge)
+	if on:
+		img.fill_rect(Rect2i(6, 6, n - 12, n - 12), GREEN)
+	_cb_tex[on] = ImageTexture.create_from_image(img)
+	return _cb_tex[on]
 
 func _on_check(on: bool, key: String, cheat: bool) -> void:
 	if cheat:
@@ -684,7 +703,7 @@ func show_screen(nm: String) -> void:
 	cur_screen = nm
 	for k in screens:
 		screens[k].visible = k == nm
-	hud.visible = nm == "" or nm == "pause"
+	hud.visible = nm == ""
 	if nm == "pause":
 		paint_settings()
 		_grab(screens.pause, "Reprendre")

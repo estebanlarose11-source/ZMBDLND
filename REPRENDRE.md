@@ -51,6 +51,32 @@ Textures Poly Haven : `python3 art/fetch.py` (dans art/src/, non versionné) si 
 - **Lien de test** = l'artifact privé « ZMBLAND · La Brèche » (claude.ai), mis à jour depuis `dist/web/` (seul
   `index.html` change d'habitude ; `models.js` et `assets/` restent).
 
+## Version PC (Godot 4.8), depuis le 14 décembre 2026
+Demande du propriétaire : « tout le début du jeu » dans un vrai moteur graphique, avec de bien meilleurs sons, en
+**application Windows à installer**, partagée seulement par un lien privé (sur aucune plateforme), en mode démo.
+Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, rendu Forward+ (Vulkan / DirectX 12).
+
+    cd godot
+    python3 tools/fetch.py           # matériaux et décors Poly Haven (assets/ph/, non versionné)
+    node tools/prepare.mjs           # armes, objets, zombies de la version web → assets/game/ (non versionné)
+    python3 tools/sfx.py             # fabrique les 154 sons (assets/sfx/, non versionné ; numpy, scipy, ffmpeg)
+    godot --headless --import && python3 tools/imports.py
+    sh tools/windows.sh              # → ../build/ZMBLAND-demo-installation.exe (installateur NSIS, ≈ 280 Mo)
+
+- **Captures** (pas de carte graphique ici, ≈ 1 image/s) : `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path .
+  --resolution 1920x1080 -- --tour=/chemin/prefixe [--only=titre,sas,zombies,labo,plan,forte,pause]`.
+- **Qualité** (pause) : BASSE · MOYENNE · HAUTE · ULTRA (`apply_settings` de `scripts/main.gd` : éclairage indirect
+  SDFGI / SSIL, ombres des néons, brouillard en volume, reflets, résolution FSR). `--quality=N` la force.
+- **« ZMBLAND (PC léger) »** (2e raccourci de l'installateur) = `--rendering-method gl_compatibility -- --quality=0`
+  (OpenGL, pour les PC sans carte graphique ; lumière ambiante et exposition relevées pour compenser).
+- Fichiers : `scripts/level.gd` (le complexe), `player.gd`, `weapons.gd` (armes en main, sur leur propre calque 2 avec
+  leurs lumières `vm_key` / `vm_rim`), `zombie.gd`, `director.gd` (menace), `shop.gd`, `quest.gd`, `mystery.gd`,
+  `hud.gd` (HUD et menus), `sfx.gd` (sons : bus, réverbération, occlusion derrière les murs), `fx.gd`.
+- Mode Démo, triches et raccourcis : comme la version web (carte MODE DÉMO, touche 3). F3 = images par seconde.
+- **Partage** : envoyer `ZMBLAND-demo-installation.exe` au propriétaire ; il le met sur Google Drive (« toute personne
+  disposant du lien »). Windows SmartScreen prévient (fichier non signé) : « Informations complémentaires » → « Exécuter
+  quand même ».
+
 ## Ensuite (à faire, après accord du propriétaire)
 Ouvrir les secteurs verrouillés (technique, extérieur, confinement), objectif au fond du complexe (pic de menace),
 zone d'extraction + victoire.

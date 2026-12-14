@@ -271,6 +271,6 @@ func update_camera(dt: float) -> void:
 	var fov := HIP_FOV - ads * (38.0 if W.get("zoom", 0) else 16.0)
 	cam.fov = fov * G.settings.fov / HIP_FOV
 	# alarme : lueur rouge sur l'arme
-	vm_rim.light_energy = 1.1 * minf(1.0, G.director.alarm_t / 2.0)
+	vm_rim.light_energy = 0.55 * minf(1.0, G.director.alarm_t / 2.0)
 	# la lampe suit le regard avec un petit retard (plus vivant)
 	torch.rotation.x = G.damp(torch.rotation.x, 0.02 - recoil * 0.5, 10.0, dt)
