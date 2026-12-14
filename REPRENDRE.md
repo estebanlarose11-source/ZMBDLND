@@ -63,6 +63,10 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     python3 tools/sfx.py             # fabrique les 154 sons (assets/sfx/, non versionné ; numpy, scipy, ffmpeg)
     godot --headless --import && python3 tools/imports.py
     sh tools/windows.sh              # → ../build/ZMBLAND-demo-installation.exe (installateur NSIS, ≈ 330 Mo)
+    # puis le mettre en ligne : cp ../build/ZMBLAND-demo-installation.exe ../telechargement/ZMBLAND-installation-windows.exe
+    # (Git LFS, hôte lfs.github.com autorisé dans l'environnement) ; le propriétaire le télécharge depuis
+    # https://github.com/estebanlarose11-source/ZMBDLND/raw/main/telechargement/ZMBLAND-installation-windows.exe
+    # (son appli Claude n'ouvre pas les .exe envoyés dans la conversation ; GitHub refuse les « Releases » depuis Claude)
 
 - **Captures** (pas de carte graphique ici, ≈ 1 image/s) : `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path .
   --resolution 1920x1080 -- --tour=/chemin/prefixe [--only=titre,sas,zombies,labo,plan,forte,pause]`.
