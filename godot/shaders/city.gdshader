@@ -2,7 +2,9 @@ shader_type spatial;
 // La ville du propriétaire (« Low Poly City v2 », Riyan, CC BY 4.0), version « après la catastrophe, sous la pluie » :
 //  - hauteurs tassées en bas (trottoirs, pelouses) pour que le sol reste presque plat (même calcul que tools/ville.py) ;
 //  - rien au sud du mur du complexe (clip_z) ;
-//  - pelouses mortes, tout assombri et mouillé : routes qui brillent, flaques qui reflètent, gouttes qui tombent dedans.
+//  - pelouses mortes, tout assombri et mouillé : routes qui brillent, flaques qui reflètent, gouttes qui tombent dedans ;
+//  - 2026 : la ville a été évacuée en hâte, des lumières sont restées allumées derrière les vitres (une sur trois environ),
+//    quelques télés oubliées qui scintillent en bleu ; elles s'allument avec le courant (lights_on).
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
@@ -10,6 +12,9 @@ uniform float clip_z = 17.0;
 uniform float wet = 1.0;
 uniform float rain = 1.0;
 uniform float detail = 1.0;     // relief fin des sols (0 en qualité BASSE)
+// vitres (tools/ville_textures.py) : r = vitre, g = numéro de la fenêtre × r
+uniform sampler2D win_tex : filter_linear_mipmap, repeat_enable;
+uniform float lights_on = 0.0;
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -50,16 +55,18 @@ void fragment() {
 	c = mix(c, vec3(lum) * vec3(0.78, 0.76, 0.58), grass * 0.8);
 	// la ville a souffert : couleurs ternies, un peu de saleté qui varie
 	float dirt = n1(wpos.xz * 0.013) * 0.6 + n1(wpos.xz * 0.06) * 0.4;
-	c = mix(c, vec3(lum), 0.25) * mix(0.72, 1.0, dirt);
+	float wall0 = 1.0 - smoothstep(0.25, 0.6, abs(wnrm.y));   // murs : enduits récents, couleurs un peu gardées
+	c = mix(c, vec3(lum), 0.25 - 0.13 * wall0) * mix(0.72, 1.0, dirt);
 	float up = smoothstep(0.75, 0.95, wnrm.y);
 	float ground = up * (1.0 - smoothstep(0.4, 1.2, wpos.y));
 	// murs : coulures de pluie, crasse en bas, traces de suie (la ville a brûlé par endroits)
 	float wall = 1.0 - smoothstep(0.25, 0.6, abs(wnrm.y));
 	float along = wpos.x * 0.8 + wpos.z * 0.8;
-	float streak = n1(vec2(along * 0.35, wpos.y * 0.025 + n1(vec2(along * 0.05, 0.3)) * 0.4));
+	// (traînées larges : plus fines, on aurait dit des planches de bois)
+	float streak = n1(vec2(along * 0.11, wpos.y * 0.02 + n1(vec2(along * 0.03, 0.3)) * 0.4));
 	float soot = smoothstep(0.55, 0.8, n1(wpos.xz * 0.02 + vec2(0.0, wpos.y * 0.03)));
 	float grime = 1.0 - smoothstep(0.0, 1.6, wpos.y);
-	c *= mix(1.0, mix(0.86, 0.6, streak) * mix(1.0, 0.7, grime) * mix(1.0, 0.45, soot), wall);
+	c *= mix(1.0, mix(0.97, 0.76, streak) * mix(1.0, 0.72, grime) * mix(1.0, 0.5, soot), wall);
 	// flaques : sur le sol plat, pas sur l'herbe
 	float pn = n1(wpos.xz * 0.035) * 0.7 + n1(wpos.xz * 0.11) * 0.3;
 	float puddle = smoothstep(0.56, 0.6, pn) * ground * wet * (1.0 - grass);
@@ -68,6 +75,21 @@ void fragment() {
 	c *= mix(1.0, 0.55, puddle);
 	float rough = mix(0.88, mix(0.58, 0.4, ground), damp);
 	rough = mix(rough, 0.9, grass * 0.7);
+	// vitres : verre lisse qui reflète, et une sur trois allumée de l'intérieur
+	vec2 wv = texture(win_tex, UV).rg;
+	float wm = clamp(wv.r * 1.6 - 0.25, 0.0, 1.0) * wall;
+	vec3 glow = vec3(0.0);
+	if (wm > 0.0) {
+		float id = wv.g / max(wv.r, 0.02);
+		float hh = fract(sin(dot(floor(wpos.xz / 23.0), vec2(41.3, 289.1)) + id * 91.7) * 43758.5453);
+		float lit = step(hh, 0.34) * step(hh / 0.34, lights_on);
+		float tv = step(0.86, fract(hh * 17.3));
+		vec3 col = mix(vec3(1.0, 0.62, 0.32), vec3(0.45, 0.62, 1.0), tv);
+		float fl = mix(1.0, 0.55 + 0.45 * sin(TIME * 6.0 + hh * 40.0) * sin(TIME * 2.1 + hh * 9.0), tv);
+		glow = col * (0.3 + lum * 1.4) * lit * fl * wm * mix(1.0, 1.9, fract(hh * 5.1));
+		c = mix(c, c * 0.5, wm);
+		rough = mix(rough, 0.06, wm);
+	}
 	ROUGHNESS = mix(rough, 0.03, puddle);
 	SPECULAR = mix(0.5, 0.65, damp);
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
@@ -78,6 +100,7 @@ void fragment() {
 	SPECULAR = mix(0.22, 0.45, puddle);
 #endif
 	ALBEDO = c;
+	EMISSION = glow;
 	METALLIC = 0.0;
 	// relief : grain du bitume, et les ondes de pluie dans les flaques
 	vec2 g = vec2(n1(wpos.xz * 0.9) - n1(wpos.xz * 0.9 + 0.37), n1(wpos.zx * 0.9) - n1(wpos.zx * 0.9 + 0.53)) * 0.22 * detail * ground * (1.0 - puddle);

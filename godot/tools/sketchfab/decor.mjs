@@ -23,8 +23,7 @@ const PACKS = [
     berline: 'Sedan Body', suv: 'SUV Body', citadine: 'Hatchback Body', pickup: 'Pickup Body', monospace: 'minivan body',
     familiale: 'Wagon Body', compacte: 'Compact Body', tout_terrain: 'Offroad Body', coupe: 'Coupe Body' }, 1024, true],
   ['ville', '8ff2a13f30914932a70c7950cfa58465', {          // Generic civil service vehicles pack, comrade1280
-    police: 'police_sedan', ambulance: 'ambulance', pompiers: 'fire_truck', bus: 'citybus', taxi: 'taxi',
-    depanneuse: 'towtruck', utilitaire: 'postvan' }, 1024, false],
+    police: 'police_sedan', ambulance: 'ambulance', pompiers: 'fire_truck', bus: 'citybus', taxi: 'taxi' }, 1024, false],
   ['ville', 'ad16f7085cb047b494997cf9efed5059', {          // Free Burned Police Cars, kryik1023
     police_brulee: 'Object004', police_retournee: 'Object005' }, 1024, false],
   ['labo', '62f6779cb7e448b19aaf58544c3c7218', { baie_serveurs: null }, 1024, false],        // Server Rack, Spellkaze

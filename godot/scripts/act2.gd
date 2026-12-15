@@ -26,8 +26,8 @@ const ST_Z := [24.0, 84.0, 144.0]
 ## bouches d'égout : les zombies sortent de là, dehors
 const MANHOLES := [[-32, 58], [-32, 118], [28, 112], [58, 84], [88, 46], [88, 120], [0, 144], [60, 144], [-6, 84], [10, 24], [70, 24]]
 ## épaves où peuvent se trouver les charges : [x, z, nom de l'épave]
-const CHARGE_SPOTS := [[26.2, 41.5, "la jeep"], [32.3, 63.5, "le camion"], [23.6, 88.6, "les carcasses du carrefour"],
-	[-29.4, 53.0, "la berline bleue"], [85.6, 63.0, "la berline noire"], [55.0, 87.6, "le fourgon écrasé"]]
+const CHARGE_SPOTS := [[26.8, 39.2, "la voiture de police"], [29.2, 60.35, "l'ambulance"], [23.6, 88.6, "les carcasses du carrefour"],
+	[-29.4, 53.0, "la voiture bleue"], [85.6, 63.0, "le 4×4 noir"], [53.2, 88.2, "le camion de pompiers"]]
 const LAYER_OUT := 1024                      # ce qui est dehors (éclairé par la lune)
 
 var turbine := 0                  # 0 arrêtée, 1 monte en pression, 2 tourne
@@ -59,8 +59,11 @@ var street_lamps: Array = []      # {light, bulb, on, k}
 var fires: Array = []             # {light, base, ph}
 var flares: Array = []
 var floods: Array = []
+var gyros: Array = []             # {light, blue_only} : gyrophares des véhicules de secours (vraies lumières, peu nombreuses)
 var steam: Array = []
 var city_root: Node3D
+var city_mats: Array = []         # matériaux de la ville (fenêtres qui s'allument avec le courant)
+var _win_on := -1.0               # fenêtres allumées dans la ville (0 → 1, une à une)
 var _base := {}                   # réglages de l'ambiance du dedans (pour le mélange)
 
 
@@ -133,6 +136,7 @@ func build() -> void:
 	_machine_room()
 	_outside_wall()
 	_city()
+	_skyline()
 	_props()
 	_lights()
 	_charges_build()
@@ -200,6 +204,11 @@ func _materials() -> void:
 	M.lamp_green = L.tube_mat(Color("#30ff60"), 5.0)
 	M.lamp_off = L.tube_mat(Color(0.08, 0.08, 0.08), 0.0)
 	M.sodium = L.tube_mat(Color("#ffb050"), 7.0)
+	M.led = L.tube_mat(Color("#e6efff"), 8.0)          # lampadaires LED (blanc froid) : la ville de 2026
+	# gyrophares (leur éclat change à chaque image : matériaux à part, pas ceux partagés de tube_mat)
+	M.gyro_r = _mat(Color(0.5, 0.06, 0.05), 0.0, 0.3, Color("#ff1a12"), 0.4)
+	M.gyro_b = _mat(Color(0.06, 0.1, 0.5), 0.0, 0.3, Color("#1a4dff"), 0.4)
+	M.gyro_c = _mat(Color(0.06, 0.1, 0.5), 0.0, 0.3, Color("#2a5cff"), 0.4)
 	M.ground = L.pbr("concrete_floor_worn_001" if L.tex("concrete_floor_worn_001_diff") else "concrete_debris", {"color": "#3a3b3d"})
 	M.ground.uv1_triplanar = true
 	M.ground.uv1_world_triplanar = true
@@ -475,6 +484,8 @@ func _city() -> void:
 			mat.shader = sh
 			mat.set_shader_parameter("albedo_tex", tex)
 			mat.set_shader_parameter("noise_tex", L.NOISE)
+			mat.set_shader_parameter("win_tex", load("res://assets/ville_fr/fenetres.png"))
+			city_mats.append(mat)
 			# la ville en 16 morceaux (meilleur tri de ce qu'on voit, et peu de lumières par morceau en mode « PC léger »)
 			for chunk in _split(mesh, s, rel, 4):
 				var c := MeshInstance3D.new()
@@ -483,6 +494,57 @@ func _city() -> void:
 				c.layers = 1 | LAYER_OUT
 				city_root.add_child(c)
 	src.queue_free()
+
+## Les tours du quartier d'affaires, au loin dans la brume, derrière les pavillons (la ville de 2026) : au-delà de la ville
+## du propriétaire, hors de portée. Une boîte par tour (façade ambientCG à l'échelle, fenêtres allumées), antennes, feux rouges.
+## [x, z, largeur, profondeur, hauteur, façade, rotation]
+const TOWERS := [[-30.0, 292.0, 26.0, 26.0, 72.0, 2, 0.1], [6.0, 318.0, 30.0, 24.0, 112.0, 4, 0.0], [42.0, 288.0, 24.0, 24.0, 64.0, 1, -0.2],
+	[74.0, 312.0, 34.0, 28.0, 94.0, 5, 0.05], [108.0, 296.0, 22.0, 22.0, 58.0, 2, 0.3], [142.0, 322.0, 28.0, 28.0, 82.0, 4, 0.0],
+	[252.0, 72.0, 26.0, 30.0, 66.0, 5, 0.0], [266.0, 122.0, 30.0, 26.0, 98.0, 1, 0.15], [248.0, 172.0, 24.0, 24.0, 54.0, 2, 0.0],
+	[-184.0, 82.0, 26.0, 26.0, 70.0, 4, -0.1], [-176.0, 136.0, 30.0, 30.0, 90.0, 5, 0.0], [-194.0, 188.0, 22.0, 22.0, 60.0, 1, 0.2]]
+## façade : [texture, baies par tuile, vitre dans sa case (x0, x1, y0, y1)] (mesurées sur les images)
+const FACADES := {1: ["Facade021A", 16.0, Vector4(0.23, 0.77, 0.06, 0.94)], 2: ["Facade022A", 12.0, Vector4(0.165, 0.84, 0.17, 0.83)],
+	4: ["Facade024A", 8.0, Vector4(0.25, 0.74, 0.235, 0.765)], 5: ["Facade025A", 12.0, Vector4(0.165, 0.84, 0.18, 0.81)]}
+
+func _skyline() -> void:
+	var sh: Shader = load("res://shaders/tower.gdshader")
+	var mats := {}
+	M.sky_red = _mat(Color(0.5, 0.05, 0.03), 0.0, 0.4, Color("#ff1808"), 12.0)
+	var k := 0
+	for t in TOWERS:
+		var f: Array = FACADES[t[5]]
+		var key := "%d_%d" % [t[5], k % 3]
+		if not mats.has(key):
+			var m := ShaderMaterial.new()
+			m.shader = sh
+			m.set_shader_parameter("fac", L.tex(f[0] + "_diff"))
+			m.set_shader_parameter("grid", Vector2(f[1], 12.0))
+			m.set_shader_parameter("win", f[2])
+			m.set_shader_parameter("seed", float(k % 3) * 3.7 + t[5])
+			mats[key] = m
+		var g := Node3D.new()
+		g.position = Vector3(t[0], 0.0, t[1])
+		g.rotation.y = t[6]
+		add_child(g)
+		var b := _mi(_box(t[2], t[4], t[3]), mats[key], Vector3(0, t[4] * 0.5, 0), Vector3.ZERO, g)
+		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		b.layers = 1 | LAYER_OUT
+		# couronnement : édicule technique, antenne, feux rouges aux coins
+		var cap := _mi(_box(t[2] * 0.5, 4.0, t[3] * 0.45), L.MAT.dark, Vector3(0, t[4] + 2.0, 0), Vector3.ZERO, g)
+		cap.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cap.layers = 1 | LAYER_OUT
+		if t[4] > 80.0:
+			var ant := _mi(_cyl(0.25, 0.4, 18.0, 8), L.MAT.dark, Vector3(0, t[4] + 13.0, 0), Vector3.ZERO, g)
+			ant.layers = 1 | LAYER_OUT
+			var top := _mi(SphereMesh.new(), M.sky_red, Vector3(0, t[4] + 22.4, 0), Vector3.ZERO, g)
+			top.scale = Vector3.ONE * 1.6
+			top.layers = 1 | LAYER_OUT
+		for c in [Vector2(-1, -1), Vector2(1, 1)]:
+			var lamp := _mi(SphereMesh.new(), M.sky_red, Vector3(c.x * t[2] * 0.47, t[4] + 0.6, c.y * t[3] * 0.47), Vector3.ZERO, g)
+			lamp.scale = Vector3.ONE * 1.3
+			lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			lamp.layers = 1 | LAYER_OUT
+		k += 1
 
 ## Coupe une surface en n × n morceaux selon x, z (sommets passés dans le repère de la ville).
 func _split(mesh: Mesh, s: int, rel: Transform3D, n: int) -> Array:
@@ -547,8 +609,29 @@ func glb(name: String) -> Node3D:
 	if not _glb.has(name):
 		var p := "res://assets/ville/%s.glb" % name
 		_glb[name] = load(p) if ResourceLoader.exists(p) else null
+		if _glb[name] and VILLE_TEX.has(name):
+			L._retex(_glb[name], VILLE_TEX[name], "res://assets/ville_fr/")
 	var ps: PackedScene = _glb[name]
-	return ps.instantiate() if ps else Node3D.new()
+	var n: Node3D = ps.instantiate() if ps else Node3D.new()
+	if VEH_YAW.has(name):
+		# rangé de travers dans sa scène d'origine : on le tourne pour que sa longueur soit sur +Z
+		var w := Node3D.new()
+		w.add_child(n)
+		n.rotation.y = deg_to_rad(VEH_YAW[name])
+		return w
+	return n
+
+## Véhicules de 2026 (packs Sketchfab de Comrade1280 et Renafox), posés de biais dans leurs scènes : angle qui met leur longueur
+## sur +Z (rectangle le plus serré autour des sommets, mesuré une fois).
+const VEH_YAW := {"police": -39.9, "ambulance": -70.1, "pompiers": -144.95, "coupe": -107.9, "suv": -104.75, "taxi": -141.95,
+	"familiale": -39.35, "police_brulee": -14.1, "police_retournee": -0.9, "citadine": -36.75, "compacte": -147.5,
+	"pickup": 0.0, "berline": 1.6, "tout_terrain": -72.1, "monospace": -73.35, "bus": -181.15}
+## Inscriptions refaites en français (tools/ville_textures.py) : police « 17 », « SAPEURS-POMPIERS », girouette du bus.
+const VILLE_TEX := {"police": [["police_4.webp", "police_4_fr.webp", ""]], "pompiers": [["pompiers_4.webp", "pompiers_4_fr.webp", ""]],
+	"bus": [["bus_4.webp", "bus_4_fr.webp", ""]]}
+## Rampe de gyrophares de chaque véhicule (repère du modèle à sa taille d'origine) : [centre, largeur, longueur du modèle].
+const GYRO := {"police": [Vector3(0, 1.56, 0.30), 1.08, 5.17], "ambulance": [Vector3(0, 2.52, 1.05), 0.9, 6.9],
+	"pompiers": [Vector3(0, 2.92, -2.48), 1.12, 8.35]}
 
 ## Un modèle posé au sol, centré, mis à la longueur voulue (plus grande dimension horizontale).
 func put(name: String, length: float, x: float, z: float, ry := 0.0, tilt := Vector3.ZERO, sink := 0.0) -> Node3D:
@@ -572,8 +655,9 @@ func put(name: String, length: float, x: float, z: float, ry := 0.0, tilt := Vec
 
 ## Ce qui bloque le passage dans la ville (marge retirée de l'emprise, en m) : épaves, barrages, bidons…
 ## Les papiers, plaques d'égout, pneus et bouches d'incendie ne bloquent pas.
-const BLOCK := {"jeep": 0.15, "camion": 0.15, "carcasses": 0.3, "berline_bleue": 0.15, "berline_noire": 0.15, "fourgon": 0.15,
-	"epave": 0.15, "covered_car": 0.15, "sacs": 0.1, "treteau": 0.1, "gravats": 0.35, "briques": 0.3,
+const BLOCK := {"carcasses": 0.3, "covered_car": 0.15, "police": 0.15, "ambulance": 0.15, "pompiers": 0.15, "coupe": 0.15, "suv": 0.15,
+	"taxi": 0.15, "familiale": 0.15, "police_brulee": 0.15, "police_retournee": 0.15, "citadine": 0.15, "compacte": 0.15,
+	"pickup": 0.15, "berline": 0.15, "tout_terrain": 0.15, "monospace": 0.15, "bus": 0.2, "sacs": 0.1, "treteau": 0.1, "gravats": 0.35, "briques": 0.3,
 	"concrete_road_barrier": 0.05, "concrete_road_barrier_02": 0.05, "barrel_stove": 0.0, "metal_trash_can": 0.0,
 	"utility_box_02": 0.0, "street_lamp_01": 0.0}
 
@@ -602,17 +686,24 @@ func _solid_cell(x: int, z: int, h: float) -> int:
 	return 1
 
 func _props() -> void:
-	# le convoi du génie, sur la grande rue qui part du portail
-	put("jeep", 3.4, 25.4, 40.0, 0.5, Vector3(0, 0, 0.05))
-	put("camion", 6.2, 31.0, 61.0, -0.35)
+	# le convoi qui évacuait la ville (police en tête, ambulance, pompiers), attaqué sur la grande rue qui part du portail ;
+	# les gyrophares tournent encore. Carrosseries ternies et mouillées (_soak) : des véhicules neufs brilleraient sous la pluie.
+	_gyro(_wet(put("police", 5.0, 25.4, 40.0, 0.5, Vector3(0, 0, 0.03))), "police", true)
+	_gyro(_wet(put("ambulance", 6.4, 31.0, 61.0, -0.35)), "ambulance", true)
 	_soak(put("carcasses", 9.0, 27.0, 86.0, 0.8), 0.55)   # tôles brûlées, pas blanches sous la pluie
-	put("berline_bleue", 5.2, -29.8, 50.0, 0.12)
-	put("berline_noire", 5.6, 86.5, 60.0, PI - 0.2)
-	put("fourgon", 5.0, 55.5, 85.5, PI / 2 + 0.35)
-	put("epave", 4.6, 4.0, 22.5, PI / 2 - 0.2)
-	put("berline_bleue", 5.2, 74.0, 141.0, PI / 2 + 0.3, Vector3(0, 0, 0.08))
-	put("epave", 4.6, -24.0, 146.5, -PI / 2 + 0.15)
-	put("berline_noire", 5.6, 31.5, 124.0, 0.25)
+	_wet(put("coupe", 4.3, -29.8, 50.0, 0.12))
+	_wet(put("suv", 4.7, 86.5, 60.0, PI - 0.2))
+	_gyro(_wet(put("pompiers", 7.4, 53.5, 86.0, PI / 2 + 0.35)), "pompiers", true)
+	put("police_retournee", 5.0, 4.0, 22.5, PI / 2 - 0.2)
+	_wet(put("taxi", 4.9, 74.0, 141.0, PI / 2 + 0.3, Vector3(0, 0, 0.04)))
+	put("police_brulee", 5.0, -24.0, 146.5, -PI / 2 + 0.15)
+	_wet(put("familiale", 4.5, 31.5, 124.0, 0.25))
+	# voitures abandonnées au bord des trottoirs, et un bus de ligne en travers de la rue
+	for c in [["citadine", 4.0, -28.0, 70.0, 0.05], ["compacte", 3.4, -28.4, 104.0, PI + 0.1], ["pickup", 5.2, 32.5, 108.0, -0.15],
+			["berline", 4.4, 68.0, 79.6, PI / 2 + 0.08], ["tout_terrain", 4.0, 84.0, 100.0, PI - 0.1],
+			["monospace", 4.6, 10.0, 147.5, -PI / 2 + 0.06], ["bus", 10.0, -12.0, 22.0, PI / 2 + 0.2]]:
+		if _free(c[2], c[3], 1.5):
+			_wet(put(c[0], c[1], c[2], c[3], c[4]))
 	# cordon de l'armée : grillage tout autour, et barrages là où les rues continuent
 	_fence()
 	for b in [[PLAY[0] - 2.5, 24.0, PI / 2], [PLAY[0] - 2.5, 84.0, PI / 2], [PLAY[0] - 2.5, 144.0, PI / 2],
@@ -660,6 +751,41 @@ func _props() -> void:
 		hole.position = Vector3(m[0] + 0.5, 0.005, m[1] + 0.5)
 		add_child(hole)
 		put("water_manhole_cover", 1.15, m[0] + 1.2, m[1] + 0.9, rng.randf() * TAU, Vector3(0.0, 0, 0.0), 0.0)
+
+## Carrosserie ternie et mouillée par la pluie (renvoie le véhicule).
+func _wet(g: Node3D) -> Node3D:
+	_soak(g, 0.78)
+	return g
+
+## Rampe de gyrophares qui clignote sur un véhicule de secours (deux pavés lumineux par-dessus ceux du modèle) :
+## police rouge et bleu, ambulance et pompiers bleus (comme en France). « real » = une vraie lumière qui balaie la rue (3 au plus).
+func _gyro(g: Node3D, name: String, real: bool) -> void:
+	var d: Array = GYRO[name]
+	var k: float = (g.get_child(0) as Node3D).scale.x
+	var at: Vector3 = d[0] * k
+	var w: float = d[1] * k
+	var two := name == "police"
+	for s in [-1, 1]:
+		var m: Material = (M.gyro_r if s < 0 else M.gyro_b) if two else M.gyro_c
+		var b := _mi(_box(w * 0.47, 0.1, 0.22), m, at + Vector3(s * w * 0.255, 0.0, 0.0), Vector3.ZERO, g)
+		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		b.layers = 1 | LAYER_OUT
+	if real:
+		var o := OmniLight3D.new()
+		o.position = at + Vector3(0, 0.3, 0)
+		o.light_color = Color(0.16, 0.32, 1.0)
+		o.light_energy = 0.0
+		o.omni_range = 12.0
+		o.omni_attenuation = 1.3
+		o.light_volumetric_fog_energy = 2.2
+		o.light_specular = 1.0
+		o.shadow_enabled = false
+		o.distance_fade_enabled = true
+		o.distance_fade_begin = 60.0
+		o.distance_fade_length = 12.0
+		o.visible = false
+		g.add_child(o)
+		gyros.append({"light": o, "two": two})
 
 func _free(x: float, z: float, r: float) -> bool:
 	for dx in [-r, 0.0, r]:
@@ -792,12 +918,15 @@ func _roadblock(x: float, z: float, ry: float) -> void:
 	put("sacs", 4.2, x - sin(ry) * 1.6 - side.x * 3.0, z - cos(ry) * 1.6 - side.z * 3.0, ry + PI)
 	put("treteau", 1.7, x + sin(ry) * 1.6 + side.x * rng.randf_range(-2.0, 2.0), z + cos(ry) * 1.6 + side.z * rng.randf_range(-2.0, 2.0), ry + rng.randf_range(-0.3, 0.3))
 	if rng.randf() < 0.5:
-		put(["epave", "berline_noire", "carcasses"][rng.randi() % 3], 5.0, x - sin(ry) * 6.0, z - cos(ry) * 6.0, ry + PI / 2 + rng.randf_range(-0.4, 0.4))
+		var v: String = ["police", "police_brulee", "carcasses"][rng.randi() % 3]
+		var w := put(v, 5.0, x - sin(ry) * 6.0, z - cos(ry) * 6.0, ry + PI / 2 + rng.randf_range(-0.4, 0.4))
+		if v == "police":
+			_gyro(_wet(w), v, false)        # rampe qui clignote, sans vraie lumière (PC léger)
 
 
 # ------------------------------------------------------------------ lumières du dehors : lampadaires, feux, fusées, projecteurs
 func _lights() -> void:
-	# lampadaires le long des rues (lumière orangée au sodium)
+	# lampadaires le long des rues (LED blanches, quelques vieux au sodium)
 	var spots := []
 	for sx in ST_X:
 		var z := 34.0
@@ -821,9 +950,10 @@ func _lights() -> void:
 		var h: float = bb.size.y if bb.size.y > 1.0 else 6.0
 		var head := lamp.global_position + Vector3(0, h * 0.97, 0) + Vector3(-sin(s[2]), 0, -cos(s[2])) * 0.0
 		var broken := k % 5 == 3
+		var led := k % 3 != 1                  # la ville est passée aux LED ; il reste quelques vieux lampadaires orange
 		var Lt := OmniLight3D.new()
 		Lt.position = head - Vector3(0, 0.4, 0)
-		Lt.light_color = Color(1.0, 0.68, 0.36)
+		Lt.light_color = Color(0.86, 0.92, 1.0) if led else Color(1.0, 0.68, 0.36)
 		Lt.light_energy = 0.0
 		Lt.omni_range = 17.0
 		Lt.omni_attenuation = 1.3
@@ -837,13 +967,14 @@ func _lights() -> void:
 		var bulb := _mi(SphereMesh.new(), M.lamp_off, head - Vector3(0, 0.15, 0))
 		bulb.scale = Vector3.ONE * 0.28
 		bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		street_lamps.append({"light": Lt, "bulb": bulb, "broken": broken, "flick": k % 7 == 2, "on": 0.0, "delay": rng.randf_range(0.0, 2.5)})
+		street_lamps.append({"light": Lt, "bulb": bulb, "broken": broken, "flick": k % 7 == 2, "on": 0.0, "delay": rng.randf_range(0.0, 2.5),
+			"mat": M.led if led else M.sodium})
 		k += 1
 	# bidons qui brûlent et épaves en feu
 	var fire_sh: Shader = load("res://shaders/fire.gdshader")
 	var smoke_tex := _soft_tex()
 	for f in [[20.5, 31.0, true], [36.5, 70.0, true], [-25.0, 88.0, true], [68.0, 89.5, true], [4.0, 139.0, true], [83.0, 138.5, true],
-			[29.0, 87.0, false], [32.0, 59.5, false], [-20.0, 26.0, true], [50.0, 27.5, true]]:
+			[29.0, 87.0, false], [34.0, 58.0, false], [-20.0, 26.0, true], [50.0, 27.5, true]]:
 		var pos := Vector3(f[0], 0, f[1])
 		var top := 0.95
 		if f[2]:
@@ -1094,6 +1225,7 @@ func reset() -> void:
 	for f in floods:
 		f.visible = false
 		f.light_energy = 0.0
+	_windows(0.0)
 	for b in beacons:
 		b.light.visible = false
 		b.bulb.material_override = M.lamp_off
@@ -1101,6 +1233,14 @@ func reset() -> void:
 	for f in fires:
 		f.snd.stop()
 	_o_applied = -1.0
+
+## Fenêtres de la ville : elles s'allument une à une avec le courant (0 → 1).
+func _windows(v: float) -> void:
+	if absf(v - _win_on) < 0.005:
+		return
+	_win_on = v
+	for cm in city_mats:
+		cm.set_shader_parameter("lights_on", v)
 
 func valves_open() -> int:
 	var n := 0
@@ -1287,7 +1427,8 @@ func tick(dt: float, t: float) -> void:
 				l.on = on
 				l.light.visible = on > 0.02
 				l.light.light_energy = 2.6 * on
-				l.bulb.material_override = M.sodium if on > 0.3 else M.lamp_off
+				l.bulb.material_override = l.mat if on > 0.3 else M.lamp_off
+		_windows(clampf((_lamps_t - 1.5) / 3.0, 0.0, 1.0))
 		for f in floods:
 			var on2 := clampf((_lamps_t - 0.4) / 0.8, 0.0, 1.0)
 			f.visible = on2 > 0.0
@@ -1306,6 +1447,25 @@ func tick(dt: float, t: float) -> void:
 	for f in flares:
 		f.light.light_energy = 2.0 + 0.8 * sin(t * 23.0 + f.ph) + 0.4 * sin(t * 61.0 + f.ph)
 		f.light.visible = near_out
+	# gyrophares : police rouge puis bleu en double éclat, ambulance et pompiers bleus ; feux rouges des tours (lents)
+	if near_out:
+		M.sky_red.emission_energy_multiplier = 14.0 if fposmod(t * 0.55, 1.0) < 0.5 else 1.0
+		var ph := fposmod(t * 1.7, 1.0)
+		var red := ph < 0.5 and fposmod(ph, 0.25) < 0.13
+		var blue := ph >= 0.5 and fposmod(ph, 0.25) < 0.13
+		var b2 := fposmod(t * 2.6 + 0.37, 1.0) < 0.22
+		M.gyro_r.emission_energy_multiplier = 9.0 if red else 0.35
+		M.gyro_b.emission_energy_multiplier = 10.0 if blue else 0.35
+		M.gyro_c.emission_energy_multiplier = 10.0 if b2 else 0.35
+		for gy in gyros:
+			var on: bool = (red or blue) if gy.two else b2
+			gy.light.visible = on
+			if on:
+				gy.light.light_color = Color(1.0, 0.12, 0.08) if (gy.two and red) else Color(0.16, 0.32, 1.0)
+				gy.light.light_energy = 3.2
+	else:
+		for gy in gyros:
+			gy.light.visible = false
 	# charges : la petite lampe rouge clignote
 	for c in charges:
 		if c.used and not c.found:
@@ -1353,6 +1513,7 @@ func _ambience(dt: float, P, zone: String) -> void:
 	if out != _sky_out:
 		_sky_out = out
 		e.sky = sky_out if out else sky_in
+		G.camera.far = 380.0 if out else 200.0      # dehors : on voit les tours du quartier d'affaires au loin
 		e.background_mode = Environment.BG_SKY if out else Environment.BG_COLOR
 		# PC léger : lumière d'ambiance d'une couleur fixe (celle tirée du ciel y était trop bleue)
 		e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if out and not gl else Environment.AMBIENT_SOURCE_COLOR

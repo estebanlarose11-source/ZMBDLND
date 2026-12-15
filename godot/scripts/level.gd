@@ -714,7 +714,7 @@ const LABO_TEX := {
 }
 
 ## Les matériaux d'un modèle importé sont partagés par toutes ses copies : on les change une seule fois au chargement.
-func _retex(ps: PackedScene, rules: Array) -> void:
+func _retex(ps: PackedScene, rules: Array, dir := "res://assets/labo_fr/") -> void:
 	var n := ps.instantiate()
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		var mesh: Mesh = mi.mesh
@@ -724,10 +724,10 @@ func _retex(ps: PackedScene, rules: Array) -> void:
 				continue
 			for r in rules:
 				if m.albedo_texture.resource_path.get_file() == r[0]:
-					m.albedo_texture = load("res://assets/labo_fr/" + r[1])
+					m.albedo_texture = load(dir + r[1])
 					if r[2] != "":
 						m.emission_enabled = true
-						m.emission_texture = load("res://assets/labo_fr/" + r[2])
+						m.emission_texture = load(dir + r[2])
 						m.emission = Color(1, 1, 1)
 						m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 						m.emission_energy_multiplier = 1.6

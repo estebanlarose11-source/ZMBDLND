@@ -722,13 +722,17 @@ func _tour() -> void:
 	if _want(only, "pause"):
 		pause()
 		await _snap("pause", 10)
-	if only.contains("bench"):        # mesure : temps réel par image à 3 endroits (pas dans les captures normales)
+	if only.contains("bench"):        # mesure : temps réel par image à 5 endroits (pas dans les captures normales)
 		G.cheat.noz = true
 		_open_doors()
 		G.quest.give_items()
 		G.quest.power_now()
-		for v in [["sas", [9.5, 12.0, 0.0]], ["labo", GOTO.labo], ["plan", GOTO.plan]]:
+		for v in [["sas", [9.5, 12.0, 0.0]], ["labo", GOTO.labo], ["plan", GOTO.plan],
+				["ville", [28.0, 22.0, PI]], ["carrefour", [24.0, 79.0, -PI / 2 + 0.3]]]:
+			if v[0] == "ville":
+				demo_do("ville")        # dehors : la scène la plus lourde (immeubles, voitures, pluie)
 			P.x = v[1][0]; P.z = v[1][1]; P.yaw = v[1][2]; P.pitch = 0.0
+			Grid.flow_now(P.x, P.z)
 			clear_zombies()
 			var ty := ["soldat", "hazmat", "civil", "soldat", "hazmat"]
 			var k := 0
