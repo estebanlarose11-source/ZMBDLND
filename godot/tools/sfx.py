@@ -902,32 +902,9 @@ def make_loops():
     write_ogg('title', loopify(x, 3.0))
 
 
-# ------------------------------------------------------------------ acte 2 : pluie, feu, turbine, vannes, grand portail, tonnerre
+# ------------------------------------------------------------------ acte 2 : feu, turbine, vannes, grand portail, tonnerre
 def make_act2():
     rng = np.random.default_rng(1944)
-    # pluie sur la ville : nappe de bruit filtrée (gouttes fines), gouttes plus grosses au hasard, gouttières
-    d = 30.0
-    n = N(d)
-    ch = []
-    for c in range(2):
-        base = bp(noise(n, rng), 900, 9000) * 0.22 * (0.85 + 0.15 * smooth_noise(n, 0.3, rng))
-        low = lp(noise(n, rng), 400) * 0.35 * (0.8 + 0.2 * smooth_noise(n, 0.2, rng))
-        drops = np.zeros(n)
-        for k in range(int(d * 260)):
-            at = rng.uniform(0, d - 0.05)
-            m = N(rng.uniform(0.004, 0.02))
-            f0 = rng.uniform(1500, 6000)
-            e = bp(noise(m, rng), f0 * 0.7, min(f0 * 1.6, 20000)) * env(m, 0.0005, m / SR * 0.5) * rng.uniform(0.05, 0.35)
-            place(drops, e, at)
-        gut = np.zeros(n)
-        for k in range(int(d * 3)):
-            at = rng.uniform(0, d - 0.3)
-            f0 = rng.uniform(500, 1300)
-            m = N(0.12)
-            e = np.sin(2 * np.pi * np.cumsum(np.linspace(f0, f0 * 1.6, m)) / SR) * env(m, 0.002, 0.05) * 0.08
-            place(gut, e, at)
-        ch.append(base + low + drops + verb(gut, IR_MID, 0.6, dur=d)[c] * 0.5)
-    write_ogg('amb_rain', loopify(np.stack(ch), 2.0), 0.85)
     # feu de bidon : grondement des flammes et crépitements
     d = 9.0
     n = N(d)
@@ -1007,10 +984,59 @@ def make_guns():
         write(f'shot_souffleur_{k}', souffleur(600 + k), 0.97 * LEVEL['souffleur'])
 
 
+# ------------------------------------------------------------------ acte 2 en plein jour : le vent dans la vallée
+def make_wind():
+    """Le dehors en plein jour (15 décembre 2026) : vent par rafales, sapins qui bruissent, un sifflement par moments,
+    des corbeaux au loin avec l'écho de la vallée. Remplace la pluie."""
+    rng = np.random.default_rng(2026)
+    d = 40.0
+    n = N(d)
+    gust_c = np.clip(0.55 + 0.45 * smooth_noise(n, 0.09, rng) + 0.15 * smooth_noise(n, 0.5, rng), 0.12, 1.3)
+    ch = []
+    for c in range(2):
+        g = np.clip(gust_c + 0.08 * smooth_noise(n, 0.3, rng), 0.1, 1.4)
+        low = lp(noise(n, rng), 170) * 0.55 * g
+        mid = bp(noise(n, rng), 260, 1100) * 0.22 * g ** 1.6
+        f = 640 + 160 * smooth_noise(n, 0.05, rng)
+        whistle = np.zeros(n)
+        seg = N(0.5)
+        for a in range(0, n, seg):
+            b = min(n, a + seg + N(0.05))
+            fc = float(f[a])
+            whistle[a:b] += bp(noise(b - a, rng), fc, fc * 1.05) * np.hanning(b - a)
+        whistle *= 0.06 * np.clip(g - 0.7, 0.0, None) ** 1.5 * 3.0
+        rustle = bp(noise(n, rng), 2400, 9000) * 0.075 * g ** 2.2 * (0.7 + 0.3 * smooth_noise(n, 3.0, rng))
+        ch.append(low + mid + whistle + rustle)
+    x = np.stack(ch)
+    # corbeaux au loin : « croa » rauque (dent de scie + souffle, formants), écho de la vallée
+    birds = np.zeros(n)
+    for at in (6.5, 21.0, 33.5):
+        t0 = at
+        for k in range(int(rng.integers(2, 4))):
+            m = N(rng.uniform(0.22, 0.3))
+            t = np.arange(m) / SR
+            f0 = np.linspace(rng.uniform(430, 470), rng.uniform(340, 380), m)
+            ph = np.cumsum(f0) / SR
+            saw = 2.0 * (ph % 1.0) - 1.0
+            v = saw * 0.6 + noise(m, rng) * 0.5
+            v = bp(v, 700, 2400) + bp(v, 1300, 1700) * 0.6
+            v *= env(m, 0.015, m / SR * 0.6) * (1.0 + 0.4 * np.sin(2 * np.pi * 28 * t))
+            place(birds, v * 0.05, t0)
+            t0 += rng.uniform(0.42, 0.6)
+    birds = lp(birds, 3200)
+    echo = np.zeros(n)
+    sh = N(0.38)
+    echo[sh:] = birds[:-sh] * 0.28
+    birds = birds + lp(echo, 1800)
+    x += np.stack([birds * 0.8, birds])
+    write_ogg('amb_wind', loopify(x, 3.0), 0.8)
+
+
+
 if __name__ == '__main__':
     import sys
-    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2']
+    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind']
     for k in only:
         print('…', k, flush=True)
-        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2}[k]()
+        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind}[k]()
     print('ok', len(os.listdir(OUT)), 'fichiers')

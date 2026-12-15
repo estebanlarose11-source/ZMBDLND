@@ -4,11 +4,12 @@ extends Node3D
 ##
 ##  1. La porte SECTEUR TECHNIQUE du sas (2 000 points, seulement avec le courant) mène à la salle des machines.
 ##  2. Ouvrir les 3 vannes rouges : la grande turbine démarre ; tenir 60 secondes pendant qu'elle monte en pression.
-##  3. Le grand portail s'ouvre sur la ville (le modèle du propriétaire) : soir de pluie, rues mouillées, épaves,
-##     bidons qui brûlent, barrages de l'armée. Trouver les 3 charges de démolition dans les véhicules du convoi.
+##  3. Le grand portail s'ouvre sur la ville (le modèle du propriétaire) : en plein jour, soleil bas et brume dorée,
+##     une vallée de forêts de sapins et de montagnes tout autour (nature.gd), épaves, bidons qui brûlent, fumées,
+##     barrages de l'armée. Trouver les 3 charges de démolition dans les véhicules du convoi.
 ##  4. Revenir à la salle des machines avec les charges (la suite, la descente vers la Brèche, viendra ensuite).
 ##
-## Grille de la ville : data/ville.json (tools/ville.py). Ambiance du dehors : ciel, brume, pluie, lune (tick()).
+## Grille de la ville : data/ville.json (tools/ville.py). Ambiance du dehors : ciel, soleil, brume, vent (tick()).
 
 const ROOM := [19, -3, 37, 16]                # salle des machines
 const PORTAL := [25, 16, 31, 17]              # grand portail (face nord du complexe, sur la ville)
@@ -28,7 +29,7 @@ const MANHOLES := [[-32, 58], [-32, 118], [28, 112], [58, 84], [88, 46], [88, 12
 ## véhicules du convoi où peuvent se trouver les charges : [x, z, nom du véhicule]
 const CHARGE_SPOTS := [[26.8, 39.2, "la voiture de police"], [29.2, 60.35, "l'ambulance"], [23.6, 88.6, "les carcasses du carrefour"],
 	[-29.4, 53.0, "le coupé"], [85.6, 63.0, "le SUV"], [53.2, 88.2, "le camion de pompiers"]]
-const LAYER_OUT := 1024                      # ce qui est dehors (éclairé par la lune)
+const LAYER_OUT := 1024                      # ce qui est dehors (éclairé par le soleil)
 
 var turbine := 0                  # 0 arrêtée, 1 monte en pression, 2 tourne
 var hold_t := 0.0
@@ -50,8 +51,8 @@ var flywheel: Node3D
 var needles: Array = []
 var beacons: Array = []
 var turb_snd: AudioStreamPlayer3D
-var rain_snd: AudioStreamPlayer
-var rain_nodes: Array = []
+var wind_snd: AudioStreamPlayer
+var nature: Node3D                # la vallée : terrain, forêts, montagnes (nature.gd)
 var sun: DirectionalLight3D
 var sky_in: Sky
 var sky_out: Sky
@@ -135,6 +136,14 @@ func build() -> void:
 	_materials()
 	_machine_room()
 	_outside_wall()
+	nature = preload("res://scripts/nature.gd").new()
+	nature.name = "Nature"
+	add_child(nature)
+	nature.build(L, int(G.settings.quality))
+	nature.visible = false
+	# des incendies au loin : sur les collines, au fond de la vallée (contre-jour)
+	for f in [[250.0, 900.0, 1.8, 30.0], [-520.0, 560.0, 1.4, 22.0], [760.0, 260.0, 1.2, 18.0]]:
+		_smoke_column(Vector3(f[0], nature.h_at(f[0], f[1]) + 4.0, f[1]), f[2], f[3])
 	_city()
 	_skyline()
 	_props()
@@ -155,14 +164,14 @@ func build() -> void:
 		ts.loop = true
 	turb_snd.stream = ts
 	add_child(turb_snd)
-	rain_snd = AudioStreamPlayer.new()
-	rain_snd.bus = "Amb"
-	var rs = Sfx.pick("amb_rain")
-	if rs is AudioStreamOggVorbis:
-		rs.loop = true
-	rain_snd.stream = rs
-	rain_snd.volume_db = -80.0
-	add_child(rain_snd)
+	wind_snd = AudioStreamPlayer.new()
+	wind_snd.bus = "Amb"
+	var ws = Sfx.pick("amb_wind")
+	if ws is AudioStreamOggVorbis:
+		ws.loop = true
+	wind_snd.stream = ws
+	wind_snd.volume_db = -80.0
+	add_child(wind_snd)
 
 
 func _mat(col: Color, metal: float, rough: float, emis := Color.BLACK, e := 0.0) -> StandardMaterial3D:
@@ -192,10 +201,6 @@ func _materials() -> void:
 	M.concrete.uv1_triplanar = true
 	M.concrete.uv1_world_triplanar = true
 	M.concrete.uv1_scale = Vector3(0.22, 0.22, 0.22)
-	M.hill = L.pbr("rocky_terrain_02", {"color": "#6f6a5c"})
-	M.hill.uv1_triplanar = true
-	M.hill.uv1_world_triplanar = true
-	M.hill.uv1_scale = Vector3(0.08, 0.08, 0.08)
 	M.olive = _mat(Color("#4b5236"), 0.1, 0.75)
 	M.strap = _mat(Color("#2a2620"), 0.0, 0.9)
 	M.gauge = _mat(Color("#e8e2cc"), 0.0, 0.5)
@@ -426,35 +431,11 @@ func _outside_wall() -> void:
 	_mi(_box(9.0, 1.4, 0.1), L.MAT.dark, Vector3(28, 6.9, 17.06), Vector3.ZERO, o)
 	_label("COMPLEXE DE LA COTE 412", 96, Color("#e8e0c8"), Vector3(28, 7.15, 17.13), 0.0, o)
 	_label("SECTEUR D · ACCÈS DES VÉHICULES", 56, Color("#ffb020"), Vector3(28, 6.55, 17.13), 0.0, o)
-	# la colline au-dessus du complexe
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var nx := 60
-	var nz := 16
-	var X0 := -220.0
-	var X1 := 280.0
-	var Z0 := -60.0
-	var Z1 := 16.5
-	var hgt := func(px: float, pz: float) -> float:
-		var t := (Z1 - pz) / (Z1 - Z0)
-		return H + 0.2 + t * 34.0 + sin(px * 0.031) * 4.0 * t + sin(px * 0.11 + pz * 0.07) * 1.4 * t + cos(pz * 0.13) * 0.8
-	for j in nz:
-		for i in nx:
-			var xs := [X0 + (X1 - X0) * i / nx, X0 + (X1 - X0) * (i + 1) / nx]
-			var zs := [Z1 - (Z1 - Z0) * j / nz, Z1 - (Z1 - Z0) * (j + 1) / nz]
-			var p00 := Vector3(xs[0], hgt.call(xs[0], zs[0]), zs[0])
-			var p10 := Vector3(xs[1], hgt.call(xs[1], zs[0]), zs[0])
-			var p01 := Vector3(xs[0], hgt.call(xs[0], zs[1]), zs[1])
-			var p11 := Vector3(xs[1], hgt.call(xs[1], zs[1]), zs[1])
-			for p in [p00, p11, p10, p00, p01, p11]:
-				st.add_vertex(p)
-	st.generate_normals()
-	var hill := _mi(st.commit(), M.hill, Vector3.ZERO, Vector3.ZERO, o)
-	hill.layers = 1 | LAYER_OUT
-	# un grand sol sous la ville (au-delà des bords du modèle)
+	# la colline au-dessus du complexe et toute la vallée : nature.gd
+	# un sol plat sous la ville (au-delà des bords du modèle) ; le terrain de la vallée le rejoint à ses bords
 	var gp := PlaneMesh.new()
-	gp.size = Vector2(900, 700)
-	var gm := _mi(gp, M.ground, Vector3(30, -0.06, 260), Vector3.ZERO, o)
+	gp.size = Vector2(419.0, 383.5)
+	var gm := _mi(gp, M.ground, Vector3(30.0, -0.06, 207.75), Vector3.ZERO, o)
 	gm.layers = 1 | LAYER_OUT
 	for mi in o.find_children("*", "MeshInstance3D", true, false):
 		mi.layers = 1 | LAYER_OUT
@@ -495,39 +476,39 @@ func _city() -> void:
 				city_root.add_child(c)
 	src.queue_free()
 
-## Les tours du quartier d'affaires, au loin dans la brume, derrière les pavillons (la ville de 2026) : au-delà de la ville
-## du propriétaire, hors de portée. Une boîte par tour (façade ambientCG à l'échelle, fenêtres allumées), antennes, feux rouges.
-## [x, z, largeur, profondeur, hauteur, façade, rotation]
-const TOWERS := [[-30.0, 292.0, 26.0, 26.0, 72.0, 2, 0.1], [6.0, 318.0, 30.0, 24.0, 112.0, 4, 0.0], [42.0, 288.0, 24.0, 24.0, 64.0, 1, -0.2],
-	[74.0, 312.0, 34.0, 28.0, 94.0, 5, 0.05], [108.0, 296.0, 22.0, 22.0, 58.0, 2, 0.3], [142.0, 322.0, 28.0, 28.0, 82.0, 4, 0.0],
-	[252.0, 72.0, 26.0, 30.0, 66.0, 5, 0.0], [266.0, 122.0, 30.0, 26.0, 98.0, 1, 0.15], [248.0, 172.0, 24.0, 24.0, 54.0, 2, 0.0],
-	[-184.0, 82.0, 26.0, 26.0, 70.0, 4, -0.1], [-176.0, 136.0, 30.0, 30.0, 90.0, 5, 0.0], [-194.0, 188.0, 22.0, 22.0, 60.0, 1, 0.2]]
+## Les tours du quartier d'affaires, au fond de la ville, derrière les pavillons (la ville de 2026) : au-delà de la ville
+## du propriétaire, hors de portée. Une boîte par tour (façade ambientCG à l'échelle, vitres brisées), antennes, feux rouges ;
+## deux tours brûlent encore (fumée qui monte haut dans le ciel, poussée par le vent).
+## [x, z, largeur, profondeur, hauteur, façade, rotation, hauteur de l'incendie (0 = pas de feu)]
+const TOWERS := [[-30.0, 292.0, 26.0, 26.0, 72.0, 2, 0.1, 0.0], [6.0, 318.0, 30.0, 24.0, 112.0, 4, 0.0, 74.0], [42.0, 288.0, 24.0, 24.0, 64.0, 1, -0.2, 0.0],
+	[74.0, 312.0, 34.0, 28.0, 94.0, 5, 0.05, 0.0], [108.0, 296.0, 22.0, 22.0, 58.0, 2, 0.3, 30.0], [142.0, 322.0, 28.0, 28.0, 82.0, 4, 0.0, 0.0]]
 ## façade : [texture, baies par tuile, vitre dans sa case (x0, x1, y0, y1)] (mesurées sur les images)
 const FACADES := {1: ["Facade021A", 16.0, Vector4(0.23, 0.77, 0.06, 0.94)], 2: ["Facade022A", 12.0, Vector4(0.165, 0.84, 0.17, 0.83)],
 	4: ["Facade024A", 8.0, Vector4(0.25, 0.74, 0.235, 0.765)], 5: ["Facade025A", 12.0, Vector4(0.165, 0.84, 0.18, 0.81)]}
 
 func _skyline() -> void:
 	var sh: Shader = load("res://shaders/tower.gdshader")
-	var mats := {}
 	M.sky_red = _mat(Color(0.5, 0.05, 0.03), 0.0, 0.4, Color("#ff1808"), 12.0)
 	var k := 0
 	for t in TOWERS:
 		var f: Array = FACADES[t[5]]
-		var key := "%d_%d" % [t[5], k % 3]
-		if not mats.has(key):
-			var m := ShaderMaterial.new()
-			m.shader = sh
-			m.set_shader_parameter("fac", L.tex(f[0] + "_diff"))
-			m.set_shader_parameter("grid", Vector2(f[1], 12.0))
-			m.set_shader_parameter("win", f[2])
-			m.set_shader_parameter("seed", float(k % 3) * 3.7 + t[5])
-			mats[key] = m
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		m.set_shader_parameter("fac", L.tex(f[0] + "_diff"))
+		m.set_shader_parameter("grid", Vector2(f[1], 12.0))
+		m.set_shader_parameter("win", f[2])
+		m.set_shader_parameter("seed", float(k % 3) * 3.7 + t[5])
+		m.set_shader_parameter("broken", 0.04 + 0.05 * float(k % 3))
+		m.set_shader_parameter("fire", 1.0 if t[7] > 0.0 else 0.0)
+		m.set_shader_parameter("fire_y", t[7])
 		var g := Node3D.new()
 		g.position = Vector3(t[0], 0.0, t[1])
 		g.rotation.y = t[6]
 		add_child(g)
-		var b := _mi(_box(t[2], t[4], t[3]), mats[key], Vector3(0, t[4] * 0.5, 0), Vector3.ZERO, g)
+		var b := _mi(_box(t[2], t[4], t[3]), m, Vector3(0, t[4] * 0.5, 0), Vector3.ZERO, g)
 		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if t[7] > 0.0:
+			_smoke_column(Vector3(t[0], t[7] + 2.0, t[1]), 1.0, t[2] * 0.5)
 		b.layers = 1 | LAYER_OUT
 		# couronnement : édicule technique, antenne, feux rouges aux coins
 		var cap := _mi(_box(t[2] * 0.5, 4.0, t[3] * 0.45), L.MAT.dark, Vector3(0, t[4] + 2.0, 0), Vector3.ZERO, g)
@@ -687,10 +668,10 @@ func _solid_cell(x: int, z: int, h: float) -> int:
 
 func _props() -> void:
 	# le convoi qui évacuait la ville (police en tête, ambulance, pompiers), attaqué sur la grande rue qui part du portail ;
-	# les gyrophares tournent encore. Carrosseries ternies et mouillées (_soak) : des véhicules neufs brilleraient sous la pluie.
+	# les gyrophares tournent encore. Carrosseries ternies et poussiéreuses (_soak) : abandonnées depuis des semaines.
 	_gyro(_wet(put("police", 5.0, 25.4, 40.0, 0.5, Vector3(0, 0, 0.03))), "police", true)
 	_gyro(_wet(put("ambulance", 6.4, 31.0, 61.0, -0.35)), "ambulance", true)
-	_soak(put("carcasses", 9.0, 27.0, 86.0, 0.8), 0.55)   # tôles brûlées, pas blanches sous la pluie
+	_soak(put("carcasses", 9.0, 27.0, 86.0, 0.8), 0.55)   # tôles brûlées : sombres
 	_wet(put("coupe", 4.3, -29.8, 50.0, 0.12))
 	_wet(put("suv", 4.7, 86.5, 60.0, PI - 0.2))
 	_gyro(_wet(put("pompiers", 7.4, 53.5, 86.0, PI / 2 + 0.35)), "pompiers", true)
@@ -719,7 +700,7 @@ func _props() -> void:
 		var kind: String = ["gravats", "briques", "papiers", "papiers"][k % 4]
 		if not _free(sx, sz, 2.0): continue
 		var dn := put(kind, rng.randf_range(1.6, 2.8) if kind != "papiers" else rng.randf_range(1.2, 1.8), sx, sz, rng.randf() * TAU)
-		if kind == "papiers": _soak(dn, 0.38)          # papiers trempés, salis : pas des feuilles blanches qui brillent
+		if kind == "papiers": _soak(dn, 0.5)           # papiers salis : pas des feuilles blanches qui brillent
 	# fissures et taches sur le bitume
 	for k in 40:
 		var sx: float = ST_X[k % 3] + rng.randf_range(-4.5, 4.5)
@@ -752,9 +733,9 @@ func _props() -> void:
 		add_child(hole)
 		put("water_manhole_cover", 1.15, m[0] + 1.2, m[1] + 0.9, rng.randf() * TAU, Vector3(0.0, 0, 0.0), 0.0)
 
-## Carrosserie ternie et mouillée par la pluie (renvoie le véhicule).
+## Carrosserie ternie et couverte de poussière (abandonnée depuis des semaines ; renvoie le véhicule).
 func _wet(g: Node3D) -> Node3D:
-	_soak(g, 0.78)
+	_soak(g, 0.8)
 	return g
 
 ## Rampe de gyrophares qui clignote sur un véhicule de secours (deux pavés lumineux par-dessus ceux du modèle) :
@@ -1121,6 +1102,78 @@ func _smoke(tex: Texture2D, small: bool, col := Color(0.16, 0.16, 0.17, 0.55)) -
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return p
 
+## Grande colonne de fumée au loin (tour qui brûle, incendie dans la forêt) : de gros nuages éclairés par le soleil,
+## poussés par le vent vers l'est, qui montent à 200 m et plus. k = taille.
+var _col_mat: StandardMaterial3D
+func _smoke_column(pos: Vector3, k: float, r0: float) -> void:
+	if _col_mat == null:
+		_col_mat = StandardMaterial3D.new()
+		_col_mat.albedo_texture = _puff_tex()
+		_col_mat.albedo_color = Color(0.32, 0.3, 0.29, 0.85)
+		_col_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_col_mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		_col_mat.vertex_color_use_as_albedo = true
+		_col_mat.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
+		_col_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		_col_mat.disable_receive_shadows = true
+		_col_mat.proximity_fade_enabled = false
+	var p := CPUParticles3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(1, 1)
+	q.material = _col_mat
+	p.mesh = q
+	p.amount = int(48 * k)
+	p.lifetime = 46.0
+	p.preprocess = 46.0
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = r0
+	p.direction = Vector3(0, 1, 0)
+	p.spread = 8.0
+	p.initial_velocity_min = 5.0 * k
+	p.initial_velocity_max = 7.5 * k
+	p.gravity = Vector3(1.1, -0.05, -0.25) * k
+	p.damping_min = 0.04
+	p.damping_max = 0.08
+	p.angle_min = 0.0
+	p.angle_max = 360.0
+	p.angular_velocity_min = -4.0
+	p.angular_velocity_max = 4.0
+	p.scale_amount_min = 12.0 * k
+	p.scale_amount_max = 20.0 * k
+	var sc := Curve.new()
+	sc.max_value = 6.0
+	sc.add_point(Vector2(0, 0.6)); sc.add_point(Vector2(0.4, 2.6)); sc.add_point(Vector2(1, 5.5))
+	p.scale_amount_curve = sc
+	var gr := Gradient.new()
+	gr.set_color(0, Color(0.45, 0.3, 0.22, 0.0))
+	gr.add_point(0.04, Color(0.42, 0.38, 0.36, 1.0))
+	gr.add_point(0.5, Color(0.8, 0.78, 0.76, 0.75))
+	gr.set_color(gr.get_point_count() - 1, Color(1.0, 0.98, 0.96, 0.0))
+	p.color_ramp = gr
+	p.local_coords = false
+	p.position = pos
+	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.layers = 1 | LAYER_OUT
+	add_child(p)
+
+## Bouffée de fumée irrégulière (bords effilochés), pour les grandes colonnes.
+func _puff_tex() -> ImageTexture:
+	var n := 128
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var fn := FastNoiseLite.new()
+	fn.seed = 7
+	fn.frequency = 0.045
+	fn.fractal_octaves = 4
+	for j in n:
+		for i in n:
+			var d := Vector2(i - n * 0.5 + 0.5, j - n * 0.5 + 0.5).length() / (n * 0.5)
+			var v := 0.5 + 0.5 * fn.get_noise_2d(i, j)
+			var a := clampf((1.0 - d) * 1.6 - 0.2 + (v - 0.5) * 1.1, 0.0, 1.0)
+			var sh := 0.78 + 0.22 * v
+			img.set_pixel(i, j, Color(sh, sh, sh, a * a))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
 
 # ------------------------------------------------------------------ les charges de démolition
 func _charges_build() -> void:
@@ -1147,49 +1200,42 @@ func _charges_build() -> void:
 		charges.append({"at": Vector2(s[0], s[1]), "name": s[2], "found": false, "node": g, "lamp": lamp, "light": lt, "used": false})
 
 
-# ------------------------------------------------------------------ pluie, ciel, lune
+# ------------------------------------------------------------------ soleil et ciel
+## Le soleil de fin d'après-midi : bas (11°), devant à gauche quand on sort du complexe (contre-jour, longues ombres).
+const SUN_DIR := Vector3(0.3987, 0.1908, 0.897)
+## la photo du ciel tournée pour que son soleil soit dans la même direction (son soleil : u = 0,6162 de la photo)
+const SKY_ROT := -0.3172
+
 func _weather() -> void:
-	var sh: Shader = load("res://shaders/rain.gdshader")
-	for r in [[5.0, 0.0, 260.0, 0.2], [11.0, 3.7, 420.0, 0.17], [22.0, 8.1, 640.0, 0.14]]:
-		var c := CylinderMesh.new()
-		c.top_radius = r[0]; c.bottom_radius = r[0]; c.height = 22.0
-		c.cap_top = false; c.cap_bottom = false
-		c.radial_segments = 24; c.rings = 1
-		var m := ShaderMaterial.new()
-		m.shader = sh
-		m.set_shader_parameter("seed", r[1])
-		m.set_shader_parameter("cols", r[2])
-		m.set_shader_parameter("tint", Color(0.74, 0.8, 0.9, r[3]))
-		var mi := _mi(c, m)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mi.visible = false
-		mi.extra_cull_margin = 30.0
-		rain_nodes.append(mi)
 	sun = DirectionalLight3D.new()
-	sun.rotation = Vector3(-0.62, -2.4, 0)
-	sun.light_color = Color(0.78, 0.84, 1.0)
+	sun.basis = Basis.looking_at(-SUN_DIR, Vector3.UP)
+	sun.light_color = Color(1.0, 0.84, 0.64)
 	sun.light_energy = 0.0
 	sun.light_cull_mask = LAYER_OUT | 4 | 2
 	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 70.0
-	sun.light_angular_distance = 1.5
-	sun.light_volumetric_fog_energy = 0.4
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = 160.0
+	sun.directional_shadow_split_1 = 0.06
+	sun.directional_shadow_split_2 = 0.18
+	sun.directional_shadow_split_3 = 0.45
+	sun.directional_shadow_blend_splits = true
+	sun.shadow_bias = 0.04
+	sun.shadow_normal_bias = 1.2
+	sun.light_angular_distance = 0.8
+	sun.light_volumetric_fog_energy = 0.7
 	sun.visible = false
 	add_child(sun)
 
 func _make_sky() -> Sky:
-	var hdr := "res://assets/ph/hdri/beach_parking.hdr"
+	var hdr := "res://assets/ph/hdri/kiara_7_late-afternoon.hdr"
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://shaders/sky_out.gdshader")
 	if ResourceLoader.exists(hdr):
 		sm.set_shader_parameter("pano", load(hdr))
-	# ciel plus sombre et plus bleu (l'heure bleue) : les flaques reflètent un ciel sombre et les lumières chaudes
-	# (PC léger : le même ciel ressortait trop bleu et trop clair, on le calme)
+	sm.set_shader_parameter("rot", SKY_ROT)
 	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	sm.set_shader_parameter("energy", 0.6 if not gl else 0.45)
-	sm.set_shader_parameter("tint", Vector3(0.58, 0.7, 1.0) if not gl else Vector3(0.7, 0.76, 0.92))
-	sm.set_shader_parameter("haze", Color(0.2, 0.235, 0.3))
+	sm.set_shader_parameter("energy", 2.6 if not gl else 2.2)
+	sm.set_shader_parameter("tint", Vector3(1.0, 0.97, 0.93))
 	var sky := Sky.new()
 	sky.sky_material = sm
 	sky.radiance_size = Sky.RADIANCE_SIZE_256
@@ -1351,15 +1397,18 @@ func done_now() -> void:
 		portal.anim = 0.99
 		_lamps_t = 30.0
 
-## Assombrit et mouille un modèle (copie de ses matériaux).
+## Ternit et couvre de poussière un modèle (copie de ses matériaux).
 func _soak(n: Node3D, k: float) -> void:
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		for s in mi.mesh.get_surface_count():
 			var m = mi.get_active_material(s)
 			if m is BaseMaterial3D:
 				var c: BaseMaterial3D = m.duplicate()
-				c.albedo_color = c.albedo_color * Color(k, k, k * 0.95, 1.0)
-				c.roughness = minf(c.roughness, 0.55)
+				# ternie, et une pellicule de poussière ocre (les vitres et la peinture ne brillent plus comme du neuf)
+				var a := c.albedo_color.a
+				c.albedo_color = (c.albedo_color * k).lerp(Color(0.5, 0.45, 0.37), 0.12)
+				c.albedo_color.a = a
+				c.roughness = clampf(c.roughness + 0.18, 0.45, 0.95)
 				mi.set_surface_override_material(s, c)
 
 func give_charges() -> void:
@@ -1475,7 +1524,7 @@ func tick(dt: float, t: float) -> void:
 	_ambience(dt, P, zone)
 
 
-## Mélange dedans / dehors : ciel, lumière ambiante, brume, pluie, lune, exposition.
+## Mélange dedans / dehors : ciel, lumière ambiante, brume, soleil, vent, exposition.
 func _ambience(dt: float, P, zone: String) -> void:
 	var want := 0.0
 	if zone == "ville":
@@ -1489,65 +1538,71 @@ func _ambience(dt: float, P, zone: String) -> void:
 	var e: Environment = G.main.env
 	var q := int(G.settings.quality)
 	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	# pluie : autour de la caméra
-	var cp: Vector3 = G.camera.global_position
-	var cc := Grid.cell_at(cp.x, cp.z)
-	var open_air: bool = zone == "ville" or (cc >= 0 and Grid.ceil[cc] == 0.0)
-	for k in rain_nodes.size():
-		var r: MeshInstance3D = rain_nodes[k]
-		r.visible = o > 0.05 and open_air and (k == 0 or q >= 1 or k == 1)
-		r.position = Vector3(cp.x, cp.y + 6.0, cp.z)
-		r.material_override.set_shader_parameter("amount", o)
-	if rain_snd and rain_snd.stream:
-		var rv := -80.0 if o < 0.02 or G.mode == "title" else lerpf(-30.0, -9.0, o)
-		rain_snd.volume_db = rv
-		if rv > -79.0 and not rain_snd.playing: rain_snd.play()
-		elif rv <= -79.0 and rain_snd.playing: rain_snd.stop()
+	if wind_snd and wind_snd.stream:
+		var wv := -80.0 if o < 0.02 or G.mode == "title" else lerpf(-32.0, -13.0, o)
+		wind_snd.volume_db = wv
+		if wv > -79.0 and not wind_snd.playing: wind_snd.play()
+		elif wv <= -79.0 and wind_snd.playing: wind_snd.stop()
 	if absf(o - _o_applied) < 0.01 and not (o == 0.0 and _o_applied != 0.0):
 		return
 	if _base.is_empty() or _o_applied < 0.0:
 		_base = {"amb_c": e.ambient_light_color, "amb_e": e.ambient_light_energy, "exp": e.tonemap_exposure,
-			"vf": e.volumetric_fog_density, "vf_alb": e.volumetric_fog_albedo, "glow": e.glow_intensity}
+			"vf": e.volumetric_fog_density, "vf_alb": e.volumetric_fog_albedo, "glow": e.glow_intensity,
+			"vf_len": e.volumetric_fog_length, "vf_ani": e.volumetric_fog_anisotropy, "vf_amb": e.volumetric_fog_ambient_inject}
 	_o_applied = o
 	var out := o > 0.02
 	if out != _sky_out:
 		_sky_out = out
 		e.sky = sky_out if out else sky_in
-		G.camera.far = 380.0 if out else 200.0      # dehors : on voit les tours du quartier d'affaires au loin
+		G.camera.far = 3200.0 if out else 200.0     # dehors : les montagnes au fond de la vallée
 		e.background_mode = Environment.BG_SKY if out else Environment.BG_COLOR
-		# PC léger : lumière d'ambiance d'une couleur fixe (celle tirée du ciel y était trop bleue)
-		e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if out and not gl else Environment.AMBIENT_SOURCE_COLOR
+		e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if out else Environment.AMBIENT_SOURCE_COLOR
+		e.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 		e.fog_enabled = out
 		sun.visible = out
+		nature.visible = out
+		e.volumetric_fog_length = 140.0 if out else _base.vf_len
+		e.volumetric_fog_anisotropy = 0.55 if out else _base.vf_ani
+		e.volumetric_fog_ambient_inject = 0.1 if out else _base.vf_amb
 	if out:
-		e.ambient_light_sky_contribution = 1.0
-		e.ambient_light_color = Color(0.5, 0.56, 0.68) if not gl else _base.amb_c.lerp(Color(0.56, 0.6, 0.68), o)
-		e.ambient_light_energy = lerpf(0.25, 1.6, o) if not gl else lerpf(_base.amb_e, 1.15, o)
+		# fin d'après-midi : soleil doré, ombres remplies par le bleu du ciel, brume chaude qui monte au loin
+		# (le bleu du ciel seul rendait les ombres violettes : on le mélange à un gris chaud, la lumière renvoyée par le sol)
+		e.ambient_light_sky_contribution = 0.6
+		e.ambient_light_color = Color(0.6, 0.58, 0.53)
+		e.ambient_light_energy = lerpf(0.3, 1.0, o)
 		e.fog_mode = Environment.FOG_MODE_DEPTH
-		e.fog_light_color = Color(0.27, 0.31, 0.39)
+		e.fog_light_color = Color(0.66, 0.7, 0.76)
 		e.fog_light_energy = 1.0
-		e.fog_depth_begin = 25.0
-		e.fog_depth_end = 240.0
-		e.fog_depth_curve = 1.6
-		e.fog_density = 0.85 * o
-		e.fog_sky_affect = 0.55
-		e.fog_sun_scatter = 0.08
-		sun.light_energy = 0.55 * o
-		sun.shadow_enabled = q >= 1 and not gl
-		e.tonemap_exposure = lerpf(_base.exp, _base.exp * (1.05 if not gl else 1.0), o)
+		e.fog_depth_begin = 40.0
+		e.fog_depth_end = 3000.0
+		e.fog_depth_curve = 0.6
+		e.fog_density = 0.86 * o
+		e.fog_aerial_perspective = 0.5
+		e.fog_sky_affect = 0.0
+		e.fog_sun_scatter = 0.12
+		sun.light_energy = 2.3 * o
+		sun.shadow_enabled = q >= 1 or not gl
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if q >= 2 and not gl else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		sun.directional_shadow_max_distance = 160.0 if q >= 2 else 90.0
+		e.tonemap_exposure = lerpf(_base.exp, _base.exp * (0.78 if not gl else 0.72), o)
 	else:
 		e.ambient_light_color = _base.amb_c
 		e.ambient_light_energy = _base.amb_e
 		e.tonemap_exposure = _base.exp
-	e.volumetric_fog_density = lerpf(_base.vf, 0.006, o)
-	e.volumetric_fog_albedo = _base.vf_alb.lerp(Color(0.62, 0.66, 0.74), o)
+	e.volumetric_fog_density = lerpf(_base.vf, 0.0016, o)
+	e.volumetric_fog_albedo = _base.vf_alb.lerp(Color(0.92, 0.86, 0.78), o)
 
 ## Les réglages de l'ambiance du dedans ont changé (qualité, luminosité) : on les reprend.
 func settings_changed() -> void:
+	var e: Environment = G.main.env
+	if _sky_out and _base.has("vf_len"):
+		e.volumetric_fog_length = _base.vf_len
+		e.volumetric_fog_anisotropy = _base.vf_ani
+		e.volumetric_fog_ambient_inject = _base.vf_amb
 	_base = {}
 	_o_applied = -1.0
 	_sky_out = false
-	var e: Environment = G.main.env
+	if nature: nature.visible = false
 	e.sky = sky_in
 	e.background_mode = Environment.BG_COLOR
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR

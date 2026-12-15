@@ -27,7 +27,7 @@ const MODELS := {
 		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.26},
 	"brute": {"file": "res://assets/zombies3d/brute.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 1.08,
 		"run": "zombie_02_Run", "run_v": 1.9, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.6,
-		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 1.7, "r": 0.34, "tint": Color(0.5, 0.36, 0.34)},
+		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 1.7, "r": 0.34, "tint": Color(0.74, 0.74, 0.72)},
 	"soldat": {"file": "res://assets/zombies3d/soldat.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.9,
 		"run": "zombie_02_Run", "run_v": 1.6, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.85,
 		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.26},
@@ -117,7 +117,7 @@ static func _model_info(id: String) -> Dictionary:
 		for i in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
 			if mat:
-				mat.albedo_color = M.get("tint", Color(0.8, 0.8, 0.8))   # la brute (écorché) : chair sombre, pas rouge vif
+				mat.albedo_color = M.get("tint", Color(0.8, 0.8, 0.8))   # la brute : peau de cadavre (tools/blender/zombies/peau.py)
 	var head := _bone(sk, "Head")
 	var neck := _bone(sk, "Neck")
 	# hauteur debout : la tête dans la 1re image de l'animation de repos

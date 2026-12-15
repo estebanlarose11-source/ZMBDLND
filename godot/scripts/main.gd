@@ -63,6 +63,7 @@ func _ready() -> void:
 func _build() -> void:
 	Act2.extend_data(G.D)        # acte 2 : salle des machines, grand portail, la ville
 	Grid.build()
+	_ml("Grid.build")
 	Act2.stamp_city()
 	var we := WorldEnvironment.new()
 	env = make_env()
@@ -79,10 +80,12 @@ func _build() -> void:
 	G.level = preload("res://scripts/level.gd").new()
 	add_child(G.level)
 	G.level.build()
+	_ml("G.level.build")
 	G.act2 = Act2.new()
 	G.act2.name = "Acte2"
 	add_child(G.act2)
 	G.act2.build()
+	_ml("G.act2.build")
 	zroot = Node3D.new()
 	zroot.name = "Zombies"
 	add_child(zroot)
@@ -103,18 +106,26 @@ func _build() -> void:
 	G.weapons = preload("res://scripts/weapons.gd").new()
 	add_child(G.weapons)
 	Zombie.build_shared()
+	_ml("Zombie.build_shared")
 	G.shop.build_stations()
+	_ml("G.shop.build_stations")
 	G.quest.build()
+	_ml("G.quest.build")
 	G.box.build()
+	_ml("G.box.build")
 	G.radio = preload("res://scripts/radio.gd").new()
 	add_child(G.radio)
 	G.weapons.warm()
+	_ml("G.weapons.warm")
 	hud.make_icons()
+	_ml("hud.make_icons")
 	G.player.reset(G.settings.mode if G.MODES.has(G.settings.mode) else "normal")
+	_ml("G.player.reset")
 	G.shop.reset()
 	G.quest.reset()
 	G.box.reset()
 	G.act2.reset()
+	_ml("G.act2.reset")
 	G.radio.reset()
 	G.director.reset()
 	interact_cb = _interact
@@ -461,7 +472,24 @@ func attract(dt: float) -> void:
 
 
 # ------------------------------------------------------------------ boucle
+var _memlog_t := 0.0
+## essais de mémoire (ZMB_MEMLOG=1) : où part la mémoire pendant la construction
+func _ml(what: String) -> void:
+	if OS.has_environment("ZMB_MEMLOG"):
+		print("BUILD %-22s %6d ms  stat %d Mo  vid %d Mo  tex %d Mo" % [what, Time.get_ticks_msec(), OS.get_static_memory_usage() / 1048576,
+			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576])
 func _process(delta: float) -> void:
+	# essais de mémoire (ZMB_MEMLOG=1) : mémoire, vidéo, textures, tampons, pipelines compilés, chaque seconde
+	if OS.has_environment("ZMB_MEMLOG"):
+		_memlog_t += delta
+		if _memlog_t >= 1.0:
+			_memlog_t = 0.0
+			print("MEM t=%d stat %d vid %d tex %d buf %d | pipe mesh %d surf %d draw %d spec %d | img %d" % [Time.get_ticks_msec() / 1000,
+				Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576,
+				Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576,
+				Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_MESH), Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SURFACE),
+				Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_DRAW), Performance.get_monitor(Performance.PIPELINE_COMPILATIONS_SPECIALIZATION),
+				Engine.get_frames_drawn()])
 	if not ready_done:
 		return
 	var raw := fixed_dt if fixed_dt > 0.0 else minf(0.05, delta)
@@ -757,7 +785,7 @@ func _tour() -> void:
 		for v in [["sas", [9.5, 12.0, 0.0]], ["labo", GOTO.labo], ["plan", GOTO.plan],
 				["ville", [28.0, 22.0, PI]], ["carrefour", [24.0, 79.0, -PI / 2 + 0.3]]]:
 			if v[0] == "ville":
-				demo_do("ville")        # dehors : la scène la plus lourde (immeubles, voitures, pluie)
+				demo_do("ville")        # dehors : la scène la plus lourde (forêts, immeubles, voitures)
 			P.x = v[1][0]; P.z = v[1][1]; P.yaw = v[1][2]; P.pitch = 0.0
 			Grid.flow_now(P.x, P.z)
 			clear_zombies()

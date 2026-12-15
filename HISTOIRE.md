@@ -45,9 +45,10 @@ le poste de commandement en surface : le **lieutenant Roussel**. Les zombies sor
    tourne : le **grand portail** (au nord de la salle) s'ouvre, les lampadaires et les projecteurs de la ville
    s'allument.
 10. **La ville** (dehors, demande du propriétaire : sa ville en 3D à la place de la carrière enneigée). Première fois
-    dehors : une petite ville d'aujourd'hui abandonnée au pied du complexe, le soir, sous la pluie (rues mouillées qui
-    reflètent les lumières, lampadaires LED, fenêtres des maisons qui s'allument, tours de bureaux au loin, bidons qui
-    brûlent, fusées rouges, voitures abandonnées ou brûlées, barrages de sacs de sable). L'armée l'a bouclée (grillage
+    dehors : une petite ville d'aujourd'hui abandonnée au fond d'une vallée, au pied du complexe, en fin d'après-midi
+    (soleil bas et brume dorée, forêts de sapins sur les collines, montagnes au loin, tours de bureaux qui brûlent encore,
+    grandes fumées d'incendies, bidons qui brûlent, fusées rouges, voitures abandonnées ou brûlées, barrages de sacs
+    de sable). L'armée l'a bouclée (grillage
     « ZONE INTERDITE · QUARANTAINE ») ; les zombies sortent des bouches d'égout. Le **convoi d'évacuation** (police,
     ambulance, pompiers, gyrophares qui tournent encore) a été attaqué dans la grande rue ; les démineurs de l'armée y
     avaient mis **3 charges de démolition** : les trouver dans les véhicules (la place des 3 charges change à chaque

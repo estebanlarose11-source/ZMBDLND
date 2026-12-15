@@ -16,6 +16,13 @@ for imp in ROOT.glob('assets/**/*.import'):
         continue
     if src == 'fenetres.png':      # masque des vitres de la ville : numéros cachés dans les couleurs, doit rester exact
         continue
+    if src == 'pelouse.png':       # carte des pelouses (lue par nature.gd) : exacte, sans mipmaps
+        n = re.sub(r'^compress/mode=.*$', 'compress/mode=0', t, flags=re.M)
+        n = re.sub(r'^mipmaps/generate=.*$', 'mipmaps/generate=false', n, flags=re.M)
+        if n != t:
+            imp.write_text(n)
+            changed += 1
+        continue
     want = {
         'compress/mode': '2',
         'mipmaps/generate': 'true',
@@ -24,6 +31,11 @@ for imp in ROOT.glob('assets/**/*.import'):
         'compress/normal_map': '1' if re.search(r'(_nor|-n)\b|_nor_|_normal', src) else '0',
     }
     want['process/size_limit'] = '0'   # pleine taille partout (installateur ≈ 620 Mo, mis en ligne sur GitHub)
+    if re.search(r'loin_col|herbe_col|TreeAtlas_baseColor|BranchMat_diffuse|fern_02|shrub_03', src):
+        # aiguilles des sapins (transparence découpée) : les petites versions gardent autant d'aiguilles (sinon les
+        # arbres maigrissent et deviennent transparents au loin)
+        want['mipmaps/preserve_alpha_test_coverage'] = 'true'
+        want['mipmaps/alpha_test_threshold'] = '0.42'
     n = t
     for k, v in want.items():
         n = re.sub(rf'^{re.escape(k)}=.*$', f'{k}={v}', n, flags=re.M)

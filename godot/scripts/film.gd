@@ -316,7 +316,7 @@ func shot_machines() -> void:
 	turn = 2.0
 	await _wait(1.1)
 
-## Dehors : la ville de 2026 sous la pluie, le convoi, ils arrivent par la rue.
+## Dehors : la ville de 2026 en plein jour, le convoi, ils arrivent par la rue.
 func shot_ville() -> void:
 	_game()
 	G.quest.open_secret_now()
@@ -413,7 +413,7 @@ func photo(nm: String) -> void:
 			aim = true; aim_low = 0.6
 			await _wait(0.6)
 			await _snap("photo_machines")
-		"ville":                    # la ville sous la pluie, la voiture de police, ils arrivent par la rue
+		"ville":                    # la ville au soleil, la voiture de police, ils arrivent par la rue
 			_game()
 			G.quest.open_secret_now()
 			G.main.demo_do("ville")

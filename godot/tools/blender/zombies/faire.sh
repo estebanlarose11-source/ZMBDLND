@@ -20,4 +20,7 @@ for z in "civil  f40dda49b8b94f2faedf58679f676763 1.78" \
   $BL $D/squelette.py -- $W/dl/$1/scene.gltf $1 $3 $W
   $BL $D/export.py -- $W/$1.blend assets/zombies3d/$1.glb 40000
 done
+# textures sorties par Godot à l'import : la brute passe d'écorché rouge vif à cadavre gris (après le 1er import)
+godot --headless --import >/dev/null 2>&1 || true
+python3 $D/peau.py assets/zombies3d/brute_male_zbrush_baseColor.webp
 # contrôle en images : $BL $D/controle.py -- $W/civil.blend /tmp/ctl "repos:0,zombie_02_Walk:8,zombie_02_Attack:30"

@@ -1,16 +1,17 @@
 shader_type spatial;
-// La ville du propriétaire (« Low Poly City v2 », Riyan, CC BY 4.0), version « après la catastrophe, sous la pluie » :
+// La ville du propriétaire (« Low Poly City v2 », Riyan, CC BY 4.0), version « après la catastrophe », en plein jour
+// (15 décembre 2026 ; la pluie reste possible : wet, rain) :
 //  - hauteurs tassées en bas (trottoirs, pelouses) pour que le sol reste presque plat (même calcul que tools/ville.py) ;
 //  - rien au sud du mur du complexe (clip_z) ;
-//  - pelouses mortes, tout assombri et mouillé : routes qui brillent, flaques qui reflètent, gouttes qui tombent dedans ;
+//  - pelouses jaunies, poussière, suie ; (sous la pluie : routes qui brillent, flaques, gouttes qui tombent dedans) ;
 //  - 2026 : la ville a été évacuée en hâte, des lumières sont restées allumées derrière les vitres (une sur trois environ),
 //    quelques télés oubliées qui scintillent en bleu ; elles s'allument avec le courant (lights_on).
 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform float clip_z = 17.0;
-uniform float wet = 1.0;
-uniform float rain = 1.0;
+uniform float wet = 0.0;
+uniform float rain = 0.0;
 uniform float detail = 1.0;     // relief fin des sols (0 en qualité BASSE)
 // vitres (tools/ville_textures.py) : r = vitre, g = numéro de la fenêtre × r
 uniform sampler2D win_tex : filter_linear_mipmap, repeat_enable;
@@ -50,15 +51,18 @@ void fragment() {
 	if (wpos.z < clip_z) discard;
 	vec3 c = texture(albedo_tex, UV).rgb;
 	float lum = dot(c, vec3(0.299, 0.587, 0.114));
-	// pelouses : herbe morte, brun-vert terne
+	// pelouses : plus tondues depuis des semaines, herbe jaunie par le soleil (par plaques)
 	float grass = clamp((c.g - max(c.r, c.b)) * 7.0, 0.0, 1.0);
-	c = mix(c, vec3(lum) * vec3(0.78, 0.76, 0.58), grass * 0.8);
+	float dry = 0.55 + 0.45 * n1(wpos.xz * 0.05);
+	c = mix(c, mix(vec3(lum) * vec3(0.9, 0.95, 0.55) * 1.05, vec3(lum) * vec3(1.15, 0.98, 0.6) * 1.2, dry), grass * 0.85);
 	// la ville a souffert : couleurs ternies, un peu de saleté qui varie
 	float dirt = n1(wpos.xz * 0.013) * 0.6 + n1(wpos.xz * 0.06) * 0.4;
 	float wall0 = 1.0 - smoothstep(0.25, 0.6, abs(wnrm.y));   // murs : enduits récents, couleurs un peu gardées
 	c = mix(c, vec3(lum), 0.25 - 0.13 * wall0) * mix(0.72, 1.0, dirt);
 	float up = smoothstep(0.75, 0.95, wnrm.y);
 	float ground = up * (1.0 - smoothstep(0.4, 1.2, wpos.y));
+	// poussière ocre sur le sol (plus marquée le long des bords, là où le vent l'amasse)
+	c = mix(c, c * vec3(1.06, 1.0, 0.88) + vec3(0.025, 0.02, 0.01), ground * (1.0 - grass) * (1.0 - wet) * (0.4 + 0.6 * n1(wpos.xz * 0.21)));
 	// murs : coulures de pluie, crasse en bas, traces de suie (la ville a brûlé par endroits)
 	float wall = 1.0 - smoothstep(0.25, 0.6, abs(wnrm.y));
 	float along = wpos.x * 0.8 + wpos.z * 0.8;
@@ -95,7 +99,7 @@ void fragment() {
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	// PC léger : sans reflets d'écran, tout le sol mouillé renvoyait le ciel et ressemblait à de la neige ;
 	// on garde le miroir des flaques mais le bitume reste sombre et mat.
-	c *= 0.82;
+	c *= mix(1.0, 0.82, wet);
 	ROUGHNESS = mix(max(rough, 0.72), 0.12, puddle);
 	SPECULAR = mix(0.22, 0.45, puddle);
 #endif

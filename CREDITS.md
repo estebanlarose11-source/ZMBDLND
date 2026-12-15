@@ -26,8 +26,8 @@
 
 ## La ville de l'acte 2 et ses épaves (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
-Tous sur Sketchfab ; textures réduites, modèles allégés pour le jeu (`godot/assets/ville/`) ; la ville est assombrie,
-salie et mouillée par le jeu (pelouses mortes, flaques, suie) ; ses fenêtres s'allument à la nuit
+Tous sur Sketchfab ; textures réduites, modèles allégés pour le jeu (`godot/assets/ville/`) ; la ville est salie par
+le jeu (pelouses jaunies, poussière, suie) ; des fenêtres s'allument avec le courant
 (carte des vitres faite par `godot/tools/ville_textures.py`).
 
 - **Low Poly City v2** par Riyan, https://sketchfab.com/3d-models/low-poly-city-v2-9c06dab22dfa4292b5d6390a5148dda4
@@ -38,6 +38,18 @@ salie et mouillée par le jeu (pelouses mortes, flaques, suie) ; ses fenêtres s
 - **Rubble Pile** par meerschaumdigital, https://sketchfab.com/models/0e6f85da3433468db226866bd43a43e7 → les gravats (`gravats.glb`).
 - **Brick Pile** par 3dwalkabout, https://sketchfab.com/models/a61ea99ff8da40c8998741afb8a57a84 → les briques (`briques.glb`).
 - **Paper debris** par sousinho, https://sketchfab.com/models/457624d2526744d8890d50d811ef45d7 → les papiers par terre (`papiers.glb`).
+
+## Forêts et rochers de la vallée (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
+
+Tous sur Sketchfab ; chaque arbre réuni en un seul objet, tronc allégé, textures en WebP, et une image de face de chaque
+sapin pour les forêts au loin (`godot/tools/blender/nature/arbres.py`, `loin.py`) → `godot/assets/nature/`.
+
+- **Pine Tree [Game-ready]** par Oskar « K1TT3N » Adamczyk (https://sketchfab.com/K1TT3N),
+  https://sketchfab.com/3d-models/pine-tree-game-ready-dc3fbd9205cf4027a4455d1f415e0478 → le grand sapin (`sapin.glb`).
+- **Coniferous Forest Assets Pack** par Dari (https://sketchfab.com/dariiiii),
+  https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd
+  → sapins, pins, jeunes sapins, arbres morts, tronc couché et rochers moussus (`sapin2`, `pin`, `sapin_noble`, `mort`,
+  `mort2`, `tronc`, `rocher`, `rocher2`).
 
 ## Armes en main de 2026 : bras, armes et animations (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
@@ -96,5 +108,8 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
 
 ## Décors, textures et éclairage (CC0)
 
-- Poly Haven (https://polyhaven.com) : textures, modèles du décor, photo HDRI.
+- Poly Haven (https://polyhaven.com) : textures, modèles du décor, photos HDRI (dont le ciel de l'acte 2,
+  « Kiara 7 late afternoon » ; le sol de la vallée : grass_ground, forrest_ground_03, rocky_terrain_03, aerial_grass_rock ;
+  ce qui pousse au sol : grass_medium_01 et 02 (herbes hautes), fern_02 (fougères), shrub_03 (buissons),
+  dry_branches_medium_01 (branches mortes), tree_stump_01 (souches), allégés par `godot/tools/blender/nature/sol.py`).
 - ambientCG (https://ambientcg.com) : textures, décalcomanies et façades des tours de bureaux au loin (Facade021A, 022A, 024A, 025A).

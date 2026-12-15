@@ -102,8 +102,8 @@ func _ready() -> void:
 	knife_m = gun_instance("knife", true)
 	knife_m.g.visible = false
 	G.camera.add_child(knife_m.g)
-	for id in PACKS:
-		ResourceLoader.load_threaded_request(_pack_path(id))
+	# (plus de chargement des armes en tâche de fond : en rendu Vulkan, il se bloquait avec le chargement des zombies
+	#  et le jeu restait figé au démarrage ; les armes se chargent une par image pendant l'écran titre, _process)
 
 static func _pack_path(id: String) -> String:
 	return "res://assets/armes/%s.glb" % id
@@ -111,8 +111,7 @@ static func _pack_path(id: String) -> String:
 ## Arme d'un pack sans les bras (poste d'achat, caisse mystère) ou avec (arme en main).
 func _pack_instance(id: String, hands: bool) -> Dictionary:
 	var cfg: Dictionary = PACKS[id]
-	var res: PackedScene = ResourceLoader.load_threaded_get(_pack_path(id)) if ResourceLoader.load_threaded_get_status(_pack_path(id)) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE else load(_pack_path(id))
-	if res == null: res = load(_pack_path(id))
+	var res: PackedScene = load(_pack_path(id))
 	var sc: Node3D = res.instantiate()
 	var k: float = cfg.k
 	var g := Node3D.new()
@@ -413,8 +412,6 @@ func warm() -> void:
 func _process(_dt: float) -> void:
 	if _warm_q.is_empty(): return
 	var id: String = _warm_q[0]
-	if PACKS.has(id) and ResourceLoader.load_threaded_get_status(_pack_path(id)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		return
 	_warm_q.pop_front()
 	vm_model(id)
 

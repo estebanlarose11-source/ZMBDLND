@@ -19,6 +19,8 @@ TEXTURES = [
     'concrete_wall_006', 'concrete_block_wall', 'concrete_slab_wall', 'green_metal_rust', 'metal_plate',
     'painted_metal_shutter', 'rusty_metal_grid', 'concrete_debris', 'blue_metal_plate', 'floor_tiles_06',
     'rocky_terrain_02',
+    # acte 2 en plein jour (décembre 2026) : sol des collines, sous-bois de pins, herbe sèche, roche des montagnes
+    'forrest_ground_03', 'grass_ground', 'aerial_grass_rock', 'rocky_terrain_03', 'aerial_rocks_02',
 ]
 MODELS = [
     'mounted_fluorescent_lights', 'industrial_caged_sconce', 'caged_hanging_light', 'modular_industrial_pipes_01',
@@ -41,7 +43,7 @@ MODELS = [
 TEX4K = ['concrete_floor_worn_001', 'damaged_concrete_floor', 'floor_tiles_06', 'hangar_concrete_floor', 'garage_floor',
          'concrete_wall_006', 'concrete_block_wall', 'green_metal_rust', 'dirty_tiles', 'concrete_slab_wall']
 HDRI = 'debris_basement_corridor'       # couloir de sous-sol, néons : les reflets des métaux
-HDRI_OUT = 'beach_parking'              # acte 2, dehors : ciel couvert du soir, brume (le ciel de la ville)
+HDRI_OUT = 'kiara_7_late-afternoon'    # acte 2, dehors : ciel clair de fin d'après-midi (2K suffit : ciel lisse, le soleil est dessiné)
 ACG = ['Leaking001', 'Leaking003', 'Leaking005', 'Leaking006', 'AsphaltDamage001']
 # 2026 : textures récentes d'ambientCG (CC0), rangées comme celles de Poly Haven (_diff, _nor, _arm)
 ACG_TEX = ['PaintedPlaster017', 'Concrete034', 'Concrete046', 'Concrete048', 'MetalPlates017A', 'Metal009', 'Tiles133A',
