@@ -62,6 +62,8 @@ var settings := {
 	"quality": 2, "fullscreen": true, "fov": 75.0, "mode": "normal",
 }
 const QUALITY_NAMES := ["BASSE", "MOYENNE", "HAUTE", "ULTRA"]
+const ITEMS_2026 := {"fusible": ["Le fusible haute tension", "fusible HT"], "lampe": ["La carte de commande", "carte"],
+	"bobine": ["La batterie de secours", "batterie"]}
 
 func _ready() -> void:
 	var f := FileAccess.open("res://data/game.json", FileAccess.READ)
@@ -73,6 +75,11 @@ func _ready() -> void:
 	D.BOX_POOL = a.BOX_POOL
 	for s in D.STATIONS:
 		s.gun = a.STATIONS.get(s.gun, s.gun)
+	# les 3 pièces du secteur C en 2026 (le jeu web garde ses pièces de 1944) : nom, nom court du HUD
+	for it in D.ITEMS:
+		if ITEMS_2026.has(it.id):
+			it.name = ITEMS_2026[it.id][0]
+			it["short"] = ITEMS_2026[it.id][1]
 	WEAPONS = D.WEAPONS
 	MODES = D.MODES
 	THREAT = D.THREAT

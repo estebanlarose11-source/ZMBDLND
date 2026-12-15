@@ -5,29 +5,31 @@ dans le jeu ; les étapes 8 à 14 sont à construire, une à la fois.
 
 ## Le contexte
 
-Hiver 1944. Sous la cote 412, une colline perdue dans la forêt, l'armée a creusé un complexe secret : le **complexe de
-confinement**. Tout au fond, les ouvriers ont ouvert par accident une faille dans la roche, **la Brèche**. Il en monte
-une brume froide qui relève les morts. Le Laboratoire 1, dirigé par la **docteure Irène Valcourt**, a voulu l'étudier
+Hiver 2026 (le jeu se passe aujourd'hui : demande du propriétaire du 15 décembre 2026, plus de 1944). Sous la cote 412,
+une colline perdue dans la forêt, un ancien abri de l'armée est devenu un centre de recherche secret : le **complexe de
+confinement**. En creusant un nouveau puits, les foreurs ont ouvert par accident une faille dans la roche, **la Brèche**.
+Il en monte une brume froide qui relève les morts. Le Laboratoire 1, dirigé par la **docteure Irène Valcourt**, a voulu l'étudier
 (les sérums des distributeurs viennent de là). Il y a trois jours, le complexe s'est tu.
 
-Toi, tu es un éclaireur du génie envoyé seul pour savoir ce qui s'est passé. À la radio, depuis la surface : le
-**lieutenant Roussel**. Les zombies sortent des grilles au sol, reliées par les gaines d'aération jusqu'à la Brèche.
+Toi, tu es un éclaireur des forces spéciales envoyé seul pour savoir ce qui s'est passé. À la radio numérique, depuis
+le poste de commandement en surface : le **lieutenant Roussel**. Les zombies sortent des grilles au sol, reliées par les gaines d'aération jusqu'à la Brèche.
 
 ## Acte 1 : la descente (déjà dans le jeu)
 
 1. **Le sas d'entrée** (secteur A). Le monte-charge t'a déposé ; derrière toi, la sortie s'effondre : SORTIE
    CONDAMNÉE, barrières en béton. Roussel : « La seule autre issue, c'est le monte-charge de secours, tout au fond. »
-   Tu n'as que ton pistolet Walther P38. Tu tues les premiers zombies (ils sortent des 4 grilles) pour gagner des
-   points ; armes au mur : fusil Mosin (400) et mitraillette Thompson (1 000). La porte SECTEUR TECHNIQUE, à droite, est fermée : pas de courant.
-2. **Les galeries de service** : porte GALERIES DE SERVICE (750 points). Au mur : fusil à pompe M97 (1 500) et
-   StG 44 (1 800).
-3. **Le laboratoire 1** (secteur B) : porte LABORATOIRE 1 (1 250 points). Au mur : le BAR (2 500).
+   Tu n'as que ton pistolet Springfield XD. Tu tues les premiers zombies (ils sortent des 4 grilles) pour gagner des
+   points ; armes au mur : fusil de précision (400) et pistolet-mitrailleur MPA 30 SST (1 000). La porte SECTEUR TECHNIQUE, à droite, est fermée : pas de courant.
+2. **Les galeries de service** : porte GALERIES DE SERVICE (750 points). Au mur : fusil à pompe Benelli M4 (1 500) et
+   fusil d'assaut M4A1 (1 800).
+3. **Le laboratoire 1** (secteur B), un labo d'aujourd'hui (plâtre blanc, carrelage, réglettes LED, baies de serveurs,
+   écrans) : porte LABORATOIRE 1 (1 250 points). Au mur : l'AK-74M (2 500).
 4. **Les 4 couloirs** (secteur C) : au nord du labo, COULOIR A, B, C, D (1 000 points chacun). Seul le **C** mène plus
    loin ; A, B et D finissent sur des éboulements. Dans les couloirs : les 4 distributeurs de sérums (Vital,
    Célérité, Dextérité, Frénésie), **éteints** : le secteur C n'a plus de courant (veilleuses rouges).
-5. **Les 3 pièces** : le fusible, la lampe à vide et la bobine sont cachés quelque part (une place tirée au hasard à
+5. **Les 3 pièces** : le fusible haute tension, la carte de commande et la batterie de secours sont cachés quelque part (une place tirée au hasard à
    chaque partie, parfois au fond d'un cul-de-sac). Inventaire en haut à droite.
-6. **La salle du plan** : poser les 3 pièces sur le mur « plan du complexe ». **Le courant revient** : les néons se
+6. **La salle du plan** : brancher les 3 pièces sur le panneau « plan d'intervention » (l'armoire électrique du secteur C). **Le courant revient** : les néons se
    rallument, les sérums s'allument, et un pan de mur descend : une porte secrète.
 7. **La salle forte** : la caisse mystère (950 points) donne une arme au hasard, parfois **Le Souffleur**.
 
@@ -38,16 +40,19 @@ Toi, tu es un éclaireur du génie envoyé seul pour savoir ce qui s'est passé.
    vers la lumière). Porte **SECTEUR TECHNIQUE** (2 000 points).
 9. **La salle des machines** (secteur D, technique). Turbines, générateur, tuyaux. Le monte-charge de secours n'a plus
    de force : il faut relancer la **grande turbine** en ouvrant 3 vannes dans la salle, puis **tenir 60 secondes**
-   pendant qu'elle monte en pression (pic de menace, gyrophares, aiguilles des manomètres qui montent). La turbine
+   pendant qu'elle monte en pression (pic de menace, gyrophares, aiguilles des manomètres qui montent). Au mur : le
+   CZ Scorpion (2 000) et la minigun M134 (3 000). La turbine
    tourne : le **grand portail** (au nord de la salle) s'ouvre, les lampadaires et les projecteurs de la ville
    s'allument.
 10. **La ville** (dehors, demande du propriétaire : sa ville en 3D à la place de la carrière enneigée). Première fois
-    dehors : une petite ville abandonnée au pied du complexe, le soir, sous la pluie (rues mouillées qui reflètent
-    les lumières, bidons qui brûlent, fusées rouges, épaves écrasées ou brûlées, barrages de sacs de sable). L'armée
-    l'a bouclée (grillage « ZONE INTERDITE · QUARANTAINE ») ; les zombies sortent des bouches d'égout. Le **convoi du
-    génie** a été attaqué dans la grande rue : trouver les **3 charges de démolition** dans les épaves (la place
-    des 3 charges change à chaque partie, parmi 6 épaves : jeep, camion, carcasses du carrefour, berlines,
-    fourgon ; une petite lampe rouge clignote dessus). On porte les 3 à la fois. Puis **revenir à la salle des
+    dehors : une petite ville d'aujourd'hui abandonnée au pied du complexe, le soir, sous la pluie (rues mouillées qui
+    reflètent les lumières, lampadaires LED, fenêtres des maisons qui s'allument, tours de bureaux au loin, bidons qui
+    brûlent, fusées rouges, voitures abandonnées ou brûlées, barrages de sacs de sable). L'armée l'a bouclée (grillage
+    « ZONE INTERDITE · QUARANTAINE ») ; les zombies sortent des bouches d'égout. Le **convoi d'évacuation** (police,
+    ambulance, pompiers, gyrophares qui tournent encore) a été attaqué dans la grande rue ; les démineurs de l'armée y
+    avaient mis **3 charges de démolition** : les trouver dans les véhicules (la place des 3 charges change à chaque
+    partie, parmi 6 : voiture de police, ambulance, carcasses du carrefour, coupé, SUV, camion de pompiers ; une petite
+    lampe rouge clignote dessus). On porte les 3 à la fois. Puis **revenir à la salle des
     machines** par le grand portail.
 11. **Le secteur de confinement** (secteur F). Une longue rampe descend vers **la Brèche** : une faille immense dans la
     roche, la brume qui brille, des cages vides, le bureau de la docteure Valcourt. Poser les 3 charges autour de la
@@ -65,7 +70,7 @@ Toi, tu es un éclaireur du génie envoyé seul pour savoir ce qui s'est passé.
 ## Ce qui rendrait l'histoire plus vivante (proposé)
 
 - **La radio** (dans le jeu depuis la version 5) : à chaque étape, le lieutenant Roussel le dit **à voix haute, en
-  français** (voix de radio qui grésille, sous-titres en bas), l'objectif change en haut à gauche sous la
+  français** (voix de radio numérique avec son double bip, sous-titres en bas), l'objectif change en haut à gauche sous la
   **mini-carte** (repère de l'endroit où aller, distance en mètres) ; si on traîne, il le rappelle. En **pause**, la
   liste de **tous les objectifs** (faits, en cours, à venir) et un bouton « Réécouter la radio ».
 - **Les feuillets de la docteure Valcourt** : 8 pages de son journal, une par grand lieu (sas, galeries, labo,

@@ -5,7 +5,7 @@ extends Node3D
 ##  1. La porte SECTEUR TECHNIQUE du sas (2 000 points, seulement avec le courant) mène à la salle des machines.
 ##  2. Ouvrir les 3 vannes rouges : la grande turbine démarre ; tenir 60 secondes pendant qu'elle monte en pression.
 ##  3. Le grand portail s'ouvre sur la ville (le modèle du propriétaire) : soir de pluie, rues mouillées, épaves,
-##     bidons qui brûlent, barrages de l'armée. Trouver les 3 charges de démolition dans les épaves du convoi.
+##     bidons qui brûlent, barrages de l'armée. Trouver les 3 charges de démolition dans les véhicules du convoi.
 ##  4. Revenir à la salle des machines avec les charges (la suite, la descente vers la Brèche, viendra ensuite).
 ##
 ## Grille de la ville : data/ville.json (tools/ville.py). Ambiance du dehors : ciel, brume, pluie, lune (tick()).
@@ -25,9 +25,9 @@ const ST_X := [-32.0, 28.0, 88.0]
 const ST_Z := [24.0, 84.0, 144.0]
 ## bouches d'égout : les zombies sortent de là, dehors
 const MANHOLES := [[-32, 58], [-32, 118], [28, 112], [58, 84], [88, 46], [88, 120], [0, 144], [60, 144], [-6, 84], [10, 24], [70, 24]]
-## épaves où peuvent se trouver les charges : [x, z, nom de l'épave]
+## véhicules du convoi où peuvent se trouver les charges : [x, z, nom du véhicule]
 const CHARGE_SPOTS := [[26.8, 39.2, "la voiture de police"], [29.2, 60.35, "l'ambulance"], [23.6, 88.6, "les carcasses du carrefour"],
-	[-29.4, 53.0, "la voiture bleue"], [85.6, 63.0, "le 4×4 noir"], [53.2, 88.2, "le camion de pompiers"]]
+	[-29.4, 53.0, "le coupé"], [85.6, 63.0, "le SUV"], [53.2, 88.2, "le camion de pompiers"]]
 const LAYER_OUT := 1024                      # ce qui est dehors (éclairé par la lune)
 
 var turbine := 0                  # 0 arrêtée, 1 monte en pression, 2 tourne
@@ -1142,7 +1142,7 @@ func _charges_build() -> void:
 		lt.omni_range = 3.0
 		lt.light_energy = 1.2
 		g.add_child(lt)
-		var t := _label("CHARGE · GÉNIE", 28, Color("#d8d0a0"), Vector3(0, 0.15, 0.165), 0.0, g)
+		var t := _label("DANGER · EXPLOSIF", 28, Color("#d8d0a0"), Vector3(0, 0.15, 0.165), 0.0, g)
 		t.layers = 1 | LAYER_OUT
 		charges.append({"at": Vector2(s[0], s[1]), "name": s[2], "found": false, "node": g, "lamp": lamp, "light": lt, "used": false})
 

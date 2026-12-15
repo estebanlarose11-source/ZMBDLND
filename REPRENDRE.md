@@ -13,7 +13,7 @@ Textures Poly Haven : `python3 art/fetch.py` (dans art/src/, non versionné) si 
 ## Où on en est (décembre 2026)
 - **Étape 1 faite et validée** : déplacements FPS, tir / rechargement / couteau, points, IA (champ de flux,
   séparation douce), menace continue temps + éliminations (Normal / Compliqué), carte : sas → galeries / dépôt →
-  laboratoire 1, portes payantes, postes d'armes 1940 (Mosin 400, Thompson 1000, M97 1500, StG 44 1800, BAR 2500),
+  laboratoire 1, portes payantes, postes d'armes (version web : armes de 1940 ; version PC : armes de 2026, voir plus bas),
   écran de fin avec stats.
 - Image éclaircie (plus de grain), réglage Luminosité dans la pause.
 - **Zombies = les 5 images du propriétaire** (`art/zombies/src/`), **en 3D depuis le 14 décembre 2026** (demande du
@@ -39,7 +39,7 @@ Textures Poly Haven : `python3 art/fetch.py` (dans art/src/, non versionné) si 
   couloirs, **4 distributeurs de sérums** (`SERUMS`) : Vital (vie max 175, 2 500), Célérité (+25 % de vitesse, 2 000),
   Dextérité (rechargement ×2, 3 000), Frénésie (+30 % de cadence, 2 500) : **éteints tant que le courant n'est pas là**.
   Le secteur C est sans courant : veilleuses rouges (éclairage cuit 2 fois, `bake` / `bake2`, mélangés par `POWER.value`).
-- **Quête des 3 pièces** (`src/game/quest.js`) : le fusible, la lampe à vide, la bobine, cachés dès le début, chacun à
+- **Quête des 3 pièces** (`src/game/quest.js`) : le fusible haute tension, la carte de commande, la batterie de secours (version PC, `ITEMS_2026` de `g.gd`), cachés dès le début, chacun à
   une place tirée parmi ses cachettes (`ITEMS`, une dans un cul-de-sac). Inventaire en haut à droite (`#inv`, sérums bus
   dessous). Les poser sur le **mur « plan du complexe »** de la salle du plan (`PLAN_WALL`, 3 emplacements) → le courant
   revient (néons qui clignotent, distributeurs allumés), puis un pan de mur descend : **porte secrète** `s1` (invisible
@@ -156,15 +156,37 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
 - **Chemin des zombies** avec la ville (≈ 55 000 cases) : `grid.gd` calcule le champ petit à petit (`BUDGET` cases par
   image, jusqu'à `MAXD` = 65 m, double tableau échangé à la fin) ; au-delà, ils marchent droit vers le joueur.
 
+- **Tout en 2026** (demande du propriétaire du 15 décembre 2026 : « ce sera pas en 1944… mais en 2026, tout sera
+  récent », puis « repousse tes limites à fond », version n° 6) :
+  - **Armes** : `data/armes.json` remplace les armes de `data/game.json` (`g.gd`) : Springfield XD au départ ; au mur
+    fusil de précision 400, MPA 30 SST 1 000, Benelli M4 1 500, M4A1 1 800, AK-74M 2 500, puis CZ Scorpion 2 000 et
+    minigun M134 3 000 (salle des machines) ; caisse : Desert Eagle, Saiga-9, Le Fulgurant, Le Souffleur… Bras, armes et
+    animations Sketchfab (CC BY), `tools/sketchfab/armes.mjs` → `assets/armes/`.
+  - **Labo** : plâtre blanc, carrelage, faux plafond, inox, réglettes LED, mobilier récent (`tools/sketchfab/decor.mjs`
+    → `assets/labo/`, panneaux traduits par `tools/labo_textures.py` → `assets/labo_fr/`).
+  - **Ville** : voitures de 2026 (`decor.mjs` → `assets/ville/` ; chaque modèle est tourné dans son fichier : `VEH_YAW`
+    d'`act2.gd`), inscriptions en français (`tools/ville_textures.py` → `assets/ville_fr/` : URGENCE 17, SAPEURS-POMPIERS
+    18, bus HOPITAL NORD ; `L._retex`), gyrophares qui clignotent et éclairent (`GYRO`, `_gyro`), lampadaires LED et
+    sodium, **fenêtres des maisons allumées** (`fenetres.png` : vitres de l'atlas de la ville, trouvées par
+    `ville_textures.py` avec la carte des murs de `tools/ville_murs.gd` ; `city.gdshader`, `lights_on` monte quand les
+    lampadaires s'allument), **tours de bureaux au loin** (`TOWERS`, `_skyline`, `shaders/tower.gdshader` : façades
+    ambientCG, fenêtres allumées au hasard, brume sombre à elles), caméra jusqu'à 380 m dehors.
+  - **Histoire et textes** : quête du secteur C = fusible haute tension, carte de commande, batterie de secours (modèles
+    faits en code, `item_model` de `quest.gd` ; nom court du HUD `short`) ; mur du plan = panneau « plan
+    d'intervention » plastifié (`_draw_plan`) ; convoi d'évacuation (police, ambulance, pompiers) au lieu du convoi du
+    génie ; radio numérique (double bip, grain numérique : `radio()` de `tools/radio.py`) ; écran titre « · 2026 ».
+  - Mesure : `--only=bench` a aussi 2 endroits de la ville (ville, carrefour).
+
 ## Ensuite (à faire, après accord du propriétaire)
 L'histoire jusqu'à la fin, étape par étape, est proposée dans `HISTOIRE.md` (radio, feuillets, secteur technique et
 turbine, la ville, confinement et le Colosse, détonateur, extraction). Faits : radio, turbine, la ville (version 5).
-Prochaine étape proposée : la descente vers la Brèche (confinement, Colosse, détonateur). Puis (v6) les bras et
-animations du pack M4 (BarcodeGames, CC BY) sur nos armes de 1944. Attendre sa validation avant de construire.
+Prochaine étape proposée : la descente vers la Brèche (confinement, Colosse, détonateur). Attendre sa validation avant
+de construire.
 Zombies : 9 modèles Sketchfab (CC-BY) repérés (planche A à I) ; le propriétaire a choisi B et C (faits, version n° 4).
 Les autres types (civil, femme, brute) restent les anciens (images du propriétaire en relief).
 
 ## Règles du propriétaire
-Tout en français. Tout original (noms, carte, sons ; jamais de noms ou objets d'un autre jeu). Armes 1940 réelles.
+Tout en français. Tout original (noms, carte, sons ; jamais de noms ou objets d'un autre jeu). **Le jeu se passe en
+2026** (demande du 15 décembre 2026 : plus de 1944) : armes récentes réelles, labo, ville, voitures et objets d'aujourd'hui.
 Il joue sur un PC portable sans carte graphique : garder le jeu léger. Avancer étape par étape et attendre sa
 validation.

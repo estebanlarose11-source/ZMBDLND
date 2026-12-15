@@ -2,171 +2,171 @@
  {
   "id": "intro",
   "txt": "Ici le lieutenant Roussel, vous m'entendez ? La sortie s'est effondrée derrière vous. La seule autre issue, c'est le monte-charge de secours, tout au fond du complexe. Abattez ces choses pour gagner des points, puis ouvrez la porte des galeries de service.",
-  "dur": 15.75
+  "dur": 15.69
  },
  {
   "id": "r_galeries",
   "txt": "Il vous faut 750 points pour la porte des galeries de service, au fond du sas.",
-  "dur": 5.33
+  "dur": 5.28
  },
  {
   "id": "labo",
   "txt": "Les galeries sont ouvertes. Suivez-les jusqu'au laboratoire 1, celui de la docteure Valcourt. La porte coûte 1 250 points.",
-  "dur": 9.29
+  "dur": 9.27
  },
  {
   "id": "r_labo",
   "txt": "Le laboratoire 1 est au bout des galeries. 1 250 points pour sa porte.",
-  "dur": 5.73
+  "dur": 5.65
  },
  {
   "id": "couloirs",
   "txt": "Vous êtes dans le laboratoire. Au nord, il y a quatre couloirs. D'après les plans, un seul mène plus loin. Les autres sont effondrés.",
-  "dur": 9.4
+  "dur": 9.15
  },
  {
   "id": "r_couloirs",
   "txt": "Les quatre couloirs sont au nord du labo. Un seul mène à la salle du plan.",
-  "dur": 5.04
+  "dur": 4.91
  },
  {
   "id": "pieces",
-  "txt": "C'est la salle du plan. Le secteur n'a plus de courant : il manque trois pièces au tableau. Un fusible, une lampe à vide et une bobine. Elles sont quelque part dans le complexe. Fouillez partout, même les culs-de-sac.",
-  "dur": 13.73
+  "txt": "C'est la salle du plan. Le secteur n'a plus de courant : il manque trois pièces dans l'armoire électrique. Un fusible haute tension, une carte de commande et une batterie de secours. Elles sont quelque part dans le complexe. Fouillez partout, même les culs-de-sac.",
+  "dur": 15.98
  },
  {
   "id": "r_pieces3",
-  "txt": "Il vous manque les trois pièces : le fusible, la lampe à vide et la bobine. Fouillez tout le complexe.",
-  "dur": 6.49
+  "txt": "Il vous manque les trois pièces : le fusible haute tension, la carte de commande et la batterie de secours. Fouillez tout le complexe.",
+  "dur": 7.85
  },
  {
   "id": "r_pieces2",
   "txt": "Encore deux pièces à trouver. Regardez dans les couloirs et au fond des culs-de-sac.",
-  "dur": 5.19
+  "dur": 5.14
  },
  {
   "id": "r_pieces1",
   "txt": "Plus qu'une pièce ! Elle est quelque part dans le complexe.",
-  "dur": 3.97
+  "dur": 3.92
  },
  {
   "id": "piece",
-  "txt": "Bien joué. Gardez-la, elle va sur le mur du plan.",
-  "dur": 4.39
+  "txt": "Bien joué. Gardez-la, elle se branche sur le mur du plan.",
+  "dur": 4.67
  },
  {
   "id": "poser",
-  "txt": "Vous avez les trois pièces. Retournez à la salle du plan et posez-les sur le mur.",
-  "dur": 5.55
+  "txt": "Vous avez les trois pièces. Retournez à la salle du plan et branchez-les sur le mur.",
+  "dur": 5.75
  },
  {
   "id": "r_poser",
-  "txt": "Les pièces vont sur le grand mur de la salle du plan.",
-  "dur": 3.36
+  "txt": "Les pièces se branchent sur le grand mur de la salle du plan.",
+  "dur": 3.68
  },
  {
   "id": "courant",
   "txt": "Le courant est revenu ! Les distributeurs de sérums marchent de nouveau. Et un pan de mur vient de descendre dans la salle du plan. Allez voir.",
-  "dur": 8.57
+  "dur": 8.74
  },
  {
   "id": "r_secret",
   "txt": "Le passage s'est ouvert dans le mur de la salle du plan. Passez-le.",
-  "dur": 4.53
+  "dur": 4.46
  },
  {
   "id": "forte",
   "txt": "La salle forte. La caisse mystère vous donne une arme au hasard, pour 950 points. Équipez-vous bien, la suite sera plus dure.",
-  "dur": 9.04
+  "dur": 8.93
  },
  {
   "id": "r_forte",
   "txt": "Tentez la caisse mystère de la salle forte. 950 points.",
-  "dur": 4.54
+  "dur": 4.51
  },
  {
   "id": "technique",
   "txt": "Avec le courant, la porte du secteur technique a dû se débloquer. Elle est dans le sas, à droite de l'entrée. C'est par là qu'on rejoint la salle des machines. 2 000 points.",
-  "dur": 11.02
+  "dur": 10.93
  },
  {
   "id": "r_technique",
   "txt": "Retournez dans le sas : la porte du secteur technique, 2 000 points.",
-  "dur": 4.83
+  "dur": 4.78
  },
  {
   "id": "vannes",
   "txt": "La salle des machines. Le monte-charge n'a plus de force : il faut relancer la grande turbine. Ouvrez les trois vannes rouges, autour de la salle.",
-  "dur": 8.84
+  "dur": 8.92
  },
  {
   "id": "r_vannes",
   "txt": "Il reste des vannes rouges à ouvrir dans la salle des machines.",
-  "dur": 4.16
+  "dur": 4.11
  },
  {
   "id": "tenir",
   "txt": "La turbine démarre ! Elle doit monter en pression. Tenez 60 secondes, ils vont venir en masse !",
-  "dur": 6.96
+  "dur": 7.0
  },
  {
   "id": "portail",
   "txt": "La pression est bonne, la turbine tourne ! Le grand portail s'ouvre. Vous allez sortir dans la ville.",
-  "dur": 7.17
+  "dur": 6.99
  },
  {
   "id": "r_portail",
   "txt": "Le grand portail de la salle des machines est ouvert. Sortez dans la ville.",
-  "dur": 4.73
+  "dur": 4.7
  },
  {
   "id": "ville",
-  "txt": "Vous êtes dehors. Le convoi du génie a été attaqué dans cette rue. Il transportait trois charges de démolition. Retrouvez-les dans les épaves : il nous les faut pour refermer la Brèche.",
-  "dur": 11.15
+  "txt": "Vous êtes dehors. Le convoi d'évacuation a été attaqué dans cette rue. Les démineurs de l'armée avaient mis trois charges de démolition dans les véhicules. Retrouvez-les : il nous les faut pour refermer la Brèche.",
+  "dur": 12.24
  },
  {
   "id": "r_charges3",
-  "txt": "Les trois charges sont quelque part dans les épaves du convoi. Fouillez la ville.",
-  "dur": 4.93
+  "txt": "Les trois charges sont quelque part dans les véhicules du convoi. Fouillez la ville.",
+  "dur": 4.95
  },
  {
   "id": "r_charges2",
-  "txt": "Encore deux charges. Elles sont dans la ville, près des épaves.",
-  "dur": 4.58
+  "txt": "Encore deux charges. Elles sont dans la ville, dans les véhicules abandonnés.",
+  "dur": 4.78
  },
  {
   "id": "r_charges1",
   "txt": "Plus qu'une charge à trouver dans la ville !",
-  "dur": 2.72
+  "dur": 2.65
  },
  {
   "id": "charge",
   "txt": "Une charge de plus. Attention, c'est fragile.",
-  "dur": 4.1
+  "dur": 4.05
  },
  {
   "id": "retour",
   "txt": "Vous avez les trois charges. Revenez au complexe par le grand portail. La Brèche nous attend.",
-  "dur": 6.51
+  "dur": 6.39
  },
  {
   "id": "r_retour",
   "txt": "Revenez à la salle des machines par le grand portail, avec les charges.",
-  "dur": 4.38
+  "dur": 4.37
  },
  {
   "id": "suite",
   "txt": "Bien reçu. Tenez la position. On prépare la descente vers la Brèche.",
-  "dur": 5.32
+  "dur": 5.27
  },
  {
   "id": "blesse",
   "txt": "Vous êtes touché ! Reculez et mettez-vous à l'abri.",
-  "dur": 3.95
+  "dur": 3.98
  },
  {
   "id": "menace",
   "txt": "Ils sont de plus en plus nombreux. Tenez bon, ne restez pas dans un coin !",
-  "dur": 4.86
+  "dur": 4.76
  }
 ]

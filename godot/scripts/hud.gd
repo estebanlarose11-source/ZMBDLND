@@ -301,7 +301,7 @@ func _build_hud() -> void:
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		v.add_child(tr)
 		var nm: String = one.name
-		var short := nm.replace("Le ", "").replace("La ", "").replace("la ", "")
+		var short: String = one.get("short", nm.replace("Le ", "").replace("La ", "").replace("la ", ""))
 		var l := _label(v, short, _ls("inter_s", 12, SAND, 1), HORIZONTAL_ALIGNMENT_CENTER)
 		l.clip_text = true
 		l.custom_minimum_size = Vector2(78, 0)
@@ -507,7 +507,7 @@ func _build_title() -> void:
 	var v := _screen("title", 0.55)
 	_logo(v, "ZMBLAND", 190)
 	_gap(v, 4)
-	_label(v, "LA BRÈCHE  ·  COMPLEXE DE CONFINEMENT", _ls("inter_s", 20, Color("#d8c9a8")), HORIZONTAL_ALIGNMENT_CENTER)
+	_label(v, "LA BRÈCHE  ·  COMPLEXE DE CONFINEMENT  ·  2026", _ls("inter_s", 20, Color("#d8c9a8")), HORIZONTAL_ALIGNMENT_CENTER)
 	_gap(v, 40)
 	var row := _center(v)
 	row.add_theme_constant_override("separation", 22)

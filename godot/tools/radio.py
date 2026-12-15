@@ -2,8 +2,8 @@
 """La voix du lieutenant Roussel à la radio (en français).
 
 Chaque message est dit par une voix de synthèse libre (Piper, voix « pierre » du jeu de données UPMC / MaryTTS,
-CC BY-SA 4.0), puis passé dans un « poste radio de 1944 » : bande étroite (300 à 3 200 Hz), compression, un peu de
-saturation, souffle, et le petit bruit d'ouverture et de fermeture du poste. Les fichiers produits (assets/radio/,
+CC BY-SA 4.0), puis passé dans une « radio numérique militaire de 2026 » : bande étroite (300 à 3 400 Hz),
+compression, un léger grain numérique, très peu de souffle, double bip d'ouverture et bip de fin d'émission. Les fichiers produits (assets/radio/,
 versionnés) sont donc eux aussi sous CC BY-SA 4.0 (voir CREDITS.md).
 
     python3 godot/tools/radio.py              → godot/assets/radio/<id>.ogg + godot/data/radio.json
@@ -58,13 +58,17 @@ L = [
      "Les quatre couloirs sont au nord du labo. Un seul mène à la salle du plan.",
      "Les quatre couloirs sont au nord du labo. Un seul mène à la salle du plan."),
     ('pieces',
-     "C'est la salle du plan. Le secteur n'a plus de courant : il manque trois pièces au tableau. Un fusible, une "
-     "lampe à vide et une bobine. Elles sont quelque part dans le complexe. Fouillez partout, même les culs-de-sac.",
-     "C'est la salle du plan. Le secteur n'a plus de courant : il manque trois pièces au tableau. Un fusible, une "
-     "lampe à vide et une bobine. Elles sont quelque part dans le complexe. Fouillez partout, même les culs-de-sac."),
+     "C'est la salle du plan. Le secteur n'a plus de courant : il manque trois pièces dans l'armoire électrique. "
+     "Un fusible haute tension, une carte de commande et une batterie de secours. Elles sont quelque part dans le "
+     "complexe. Fouillez partout, même les culs-de-sac.",
+     "C'est la salle du plan. Le secteur n'a plus de courant : il manque trois pièces dans l'armoire électrique. "
+     "Un fusible haute tension, une carte de commande et une batterie de secours. Elles sont quelque part dans le "
+     "complexe. Fouillez partout, même les culs-de-sac."),
     ('r_pieces3',
-     "Il vous manque les trois pièces : le fusible, la lampe à vide et la bobine. Fouillez tout le complexe.",
-     "Il vous manque les trois pièces : le fusible, la lampe à vide et la bobine. Fouillez tout le complexe."),
+     "Il vous manque les trois pièces : le fusible haute tension, la carte de commande et la batterie de secours. "
+     "Fouillez tout le complexe.",
+     "Il vous manque les trois pièces : le fusible haute tension, la carte de commande et la batterie de secours. "
+     "Fouillez tout le complexe."),
     ('r_pieces2',
      "Encore deux pièces à trouver. Regardez dans les couloirs et au fond des culs-de-sac.",
      "Encore deux pièces à trouver. Regardez dans les couloirs et au fond des culs-de-sac."),
@@ -72,14 +76,14 @@ L = [
      "Plus qu'une pièce ! Elle est quelque part dans le complexe.",
      "Plus qu'une pièce ! Elle est quelque part dans le complexe."),
     ('piece',
-     "Bien joué. Gardez-la, elle va sur le mur du plan.",
-     "Bien joué. Gardez-la, elle va sur le mur du plan."),
+     "Bien joué. Gardez-la, elle se branche sur le mur du plan.",
+     "Bien joué. Gardez-la, elle se branche sur le mur du plan."),
     ('poser',
-     "Vous avez les trois pièces. Retournez à la salle du plan et posez-les sur le mur.",
-     "Vous avez les trois pièces. Retournez à la salle du plan et posez-les sur le mur."),
+     "Vous avez les trois pièces. Retournez à la salle du plan et branchez-les sur le mur.",
+     "Vous avez les trois pièces. Retournez à la salle du plan et branchez-les sur le mur."),
     ('r_poser',
-     "Les pièces vont sur le grand mur de la salle du plan.",
-     "Les pièces vont sur le grand mur de la salle du plan."),
+     "Les pièces se branchent sur le grand mur de la salle du plan.",
+     "Les pièces se branchent sur le grand mur de la salle du plan."),
     ('courant',
      "Le courant est revenu ! Les distributeurs de sérums marchent de nouveau. Et un pan de mur vient de descendre "
      "dans la salle du plan. Allez voir.",
@@ -123,16 +127,16 @@ L = [
      "Le grand portail de la salle des machines est ouvert. Sortez dans la ville.",
      "Le grand portail de la salle des machines est ouvert. Sortez dans la ville."),
     ('ville',
-     "Vous êtes dehors. Le convoi du génie a été attaqué dans cette rue. Il transportait trois charges de démolition. "
-     "Retrouvez-les dans les épaves : il nous les faut pour refermer la Brèche.",
-     "Vous êtes dehors. Le convoi du génie a été attaqué dans cette rue. Il transportait trois charges de démolition. "
-     "Retrouvez-les dans les épaves : il nous les faut pour refermer la Brèche."),
+     "Vous êtes dehors. Le convoi d'évacuation a été attaqué dans cette rue. Les démineurs de l'armée avaient mis "
+     "trois charges de démolition dans les véhicules. Retrouvez-les : il nous les faut pour refermer la Brèche.",
+     "Vous êtes dehors. Le convoi d'évacuation a été attaqué dans cette rue. Les démineurs de l'armée avaient mis "
+     "trois charges de démolition dans les véhicules. Retrouvez-les : il nous les faut pour refermer la Brèche."),
     ('r_charges3',
-     "Les trois charges sont quelque part dans les épaves du convoi. Fouillez la ville.",
-     "Les trois charges sont quelque part dans les épaves du convoi. Fouillez la ville."),
+     "Les trois charges sont quelque part dans les véhicules du convoi. Fouillez la ville.",
+     "Les trois charges sont quelque part dans les véhicules du convoi. Fouillez la ville."),
     ('r_charges2',
-     "Encore deux charges. Elles sont dans la ville, près des épaves.",
-     "Encore deux charges. Elles sont dans la ville, près des épaves."),
+     "Encore deux charges. Elles sont dans la ville, dans les véhicules abandonnés.",
+     "Encore deux charges. Elles sont dans la ville, dans les véhicules abandonnés."),
     ('r_charges1',
      "Plus qu'une charge à trouver dans la ville !",
      "Plus qu'une charge à trouver dans la ville !"),
@@ -169,25 +173,27 @@ def dur(path):
 
 
 def radio(src, dst):
-    """Poste radio : bande étroite, compression, un peu de saturation, souffle ; bruit d'ouverture et de fermeture."""
+    """Radio numérique : bande étroite, compression, léger grain numérique, double bip d'ouverture, bip de fin."""
     d = dur(src)
-    total = d + 0.55
+    total = d + 0.5
+    end = int((total - 0.17) * 1000)
     fc = (
-        # la voix : 0,25 s de silence devant (le bruit d'ouverture), passe-bande, compression, saturation douce
-        f"[0:a]aresample=22050,adelay=250|250,apad=whole_dur={total:.3f},"
-        "highpass=f=320,highpass=f=320,lowpass=f=3100,lowpass=f=3100,"
-        "acompressor=threshold=-20dB:ratio=5:attack=4:release=90:makeup=6,"
-        "asoftclip=type=tanh:threshold=0.6,volume=0.9[v];"
-        # le souffle du poste, tout le long
-        f"anoisesrc=color=pink:amplitude=0.035:sample_rate=22050:duration={total:.3f},"
+        # la voix : 0,22 s de silence devant (le double bip), passe-bande, compression, grain numérique discret
+        f"[0:a]aresample=22050,adelay=220|220,apad=whole_dur={total:.3f},"
+        "highpass=f=300,highpass=f=300,lowpass=f=3400,lowpass=f=3400,"
+        "acompressor=threshold=-21dB:ratio=6:attack=3:release=80:makeup=6,"
+        "acrusher=bits=9:mode=log:mix=0.18:aa=1,"
+        "asoftclip=type=tanh:threshold=0.75,volume=0.92[v];"
+        # presque pas de souffle : c'est une radio numérique
+        f"anoisesrc=color=pink:amplitude=0.008:sample_rate=22050:duration={total:.3f},"
         "highpass=f=400,lowpass=f=3500[n];"
-        # ouverture : craquement + bip court ; fermeture : craquement
-        "anoisesrc=color=white:amplitude=0.5:sample_rate=22050:duration=0.09,highpass=f=900,"
-        "afade=t=out:st=0.02:d=0.07[o];"
-        "sine=f=1180:sample_rate=22050:duration=0.07,volume=0.18,afade=t=out:st=0.04:d=0.03,adelay=95|95[b];"
-        f"anoisesrc=color=white:amplitude=0.45:sample_rate=22050:duration=0.12,highpass=f=700,"
-        f"afade=t=in:d=0.02,afade=t=out:st=0.03:d=0.09,adelay={int((total - 0.16) * 1000)}|{int((total - 0.16) * 1000)}[c];"
-        "[v][n][o][b][c]amix=inputs=5:normalize=0:duration=first,alimiter=limit=0.93,"
+        # double bip d'ouverture (autorisation d'émettre) ; bip de fin et petite coupure
+        "sine=f=1480:sample_rate=22050:duration=0.05,volume=0.16,afade=t=out:st=0.04:d=0.01[b1];"
+        "sine=f=1980:sample_rate=22050:duration=0.05,volume=0.16,afade=t=out:st=0.04:d=0.01,adelay=70|70[b2];"
+        f"sine=f=1250:sample_rate=22050:duration=0.08,volume=0.14,afade=t=out:st=0.06:d=0.02,adelay={end}|{end}[c];"
+        f"anoisesrc=color=white:amplitude=0.12:sample_rate=22050:duration=0.05,highpass=f=1200,"
+        f"afade=t=out:st=0.01:d=0.04,adelay={end + 95}|{end + 95}[t];"
+        "[v][n][b1][b2][c][t]amix=inputs=6:normalize=0:duration=first,alimiter=limit=0.93,"
         "aformat=channel_layouts=mono[out]"
     )
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', src, '-filter_complex', fc, '-map', '[out]',
