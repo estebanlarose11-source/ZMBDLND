@@ -118,7 +118,7 @@ func make_env() -> Environment:
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color(0.01, 0.012, 0.015)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.35, 0.4, 0.48)
+	e.ambient_light_color = Color(0.42, 0.44, 0.48)
 	e.ambient_light_energy = 0.035
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
 	e.tonemap_exposure = BASE_EXPOSURE
@@ -676,6 +676,11 @@ func _tour() -> void:
 		_open_doors()
 		_goto("labo")
 		await _snap("labo", 40)
+		# une paillasse de près (postes d'analyse, microscopes, chaises), puis tout le labo vers le nord
+		P.x = 47.6; P.z = -31.2; P.yaw = PI / 2 + 0.35; P.pitch = -0.32
+		await _snap("labo_paillasse", 30)
+		P.x = 47.5; P.z = -13.5; P.yaw = 0.0; P.pitch = 0.05
+		await _snap("labo_nord", 30)
 	if _want(only, "plan"):
 		_open_doors()
 		G.quest.give_items()

@@ -74,10 +74,9 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
 - **Warning Signs | Virus Laboratory** et **Laboratory Cabinet Storage** par Naked Singularity Studio (https://sketchfab.com/nakedsingularity),
   https://sketchfab.com/models/4759b716961d4e9d904088ddb5ff8360 et https://sketchfab.com/models/6c5d3bde09dd4f55ad973d8429441190
   → les panneaux « danger biologique » et les armoires du labo.
+  Modifiés : textes des panneaux traduits en français et écran des ordinateurs redessiné (`godot/tools/labo_textures.py`).
 - **Gas Mask "Hamster"** par DenisKorablyov, https://sketchfab.com/models/81f4750839c74cb0bb088de8ff79cd11 → les masques à gaz.
 - **Modern Fire Extinguisher** par louis-muir (https://sketchfab.com/louir-muir), https://sketchfab.com/models/d5aa2d0ead914e8794a7d46acc12d2d9 → les extincteurs.
-- **Bed Curtain and Vital Signs Monitor** par Ethan Cragun (https://sketchfab.com/EDIIIC), https://sketchfab.com/models/295ed50eeaa249e8bbeed7b305d3da71 → les moniteurs.
-- **Hospital Bed** par Ansh_Singla (https://sketchfab.com/ansh_artis), https://sketchfab.com/models/0e974ea6eb9a4c069c56f152ae5162a4 → les lits de l'infirmerie.
 
 ## Voix de la radio (licence CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
 

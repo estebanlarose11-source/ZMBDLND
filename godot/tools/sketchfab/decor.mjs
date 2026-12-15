@@ -35,8 +35,6 @@ const PACKS = [
   ['labo', '6c5d3bde09dd4f55ad973d8429441190', { armoire_labo: null }, 1024, false],         // Laboratory Cabinet Storage, nakedsingularity
   ['labo', '81f4750839c74cb0bb088de8ff79cd11', { masque_gaz: null }, 1024, false],           // Gas Mask "Hamster", DenisKorablyov
   ['labo', 'd5aa2d0ead914e8794a7d46acc12d2d9', { extincteur: null }, 1024, false],           // Modern Fire Extinguisher, louir-muir
-  ['labo', '295ed50eeaa249e8bbeed7b305d3da71', { moniteur_vital: null }, 1024, false],       // Bed Curtain and Vital Signs Monitor, EDIIIC
-  ['labo', '0e974ea6eb9a4c069c56f152ae5162a4', { lit_hopital: null }, 1024, false],          // Hospital Bed, ansh_artis
 ];
 
 async function download(uid) {

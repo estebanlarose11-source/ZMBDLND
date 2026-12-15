@@ -56,18 +56,24 @@ func pbr(name: String, o := {}) -> StandardMaterial3D:
 		m.uv1_scale = Vector3(o.uv, o.uv, o.uv)
 	return m
 
-## Murs, sols, plafonds : [texture Poly Haven, taille réelle en mètres (Poly Haven), mètres par UV du maillage, teinte, options]
+## Murs, sols, plafonds : [texture (Poly Haven ou ambientCG), taille réelle en mètres, mètres par UV du maillage, teinte, options]
+## 2026 : le complexe est récent (plâtre peint blanc, inox brossé, carrelage clinique, dalles de faux plafond) ;
+## seules les galeries de service et les couloirs techniques gardent le béton brut.
+## Option grid : carrelage ou dalles alignés (pas de double lecture décalée, elle doublerait les joints).
 const SHELL := {
-	"f_sas": ["concrete_floor_worn_001", 3.0, 2.0, "#9a9a98", {}],
+	"f_sas": ["Concrete034", 3.0, 2.0, "#a2a6a8", {"macro": 0.2}],
 	"f_gal": ["damaged_concrete_floor", 4.5, 2.0, "#a8a8a4", {}],
-	"f_labo": ["floor_tiles_06", 3.0, 2.0, "#ffffff", {}],
+	"f_labo": ["Tiles040", 2.4, 2.0, "#f2f3f2", {"grid": true, "macro": 0.15}],
 	"f_hangar": ["hangar_concrete_floor", 2.0, 2.0, "#c4c6c8", {}],
 	"f_c": ["garage_floor", 1.89, 2.0, "#9c9c98", {}],
-	"wall": ["concrete_wall_006", 2.0, 2.0, "#d8d6cc", {}],
-	"wall_block": ["concrete_block_wall", 2.0, 2.0, "#cfcac0", {}],
-	"low": ["green_metal_rust", 1.0, 2.0, "#c6ccc2", {"metal": 1.0, "grime": 0.35}],
-	"low_tiles": ["dirty_tiles", 2.26, 1.0, "#ffffff", {"grime": 0.3}],
-	"ceil": ["concrete_slab_wall", 2.3, 3.0, "#9a9a96", {"macro": 0.15}],
+	"wall": ["PaintedPlaster017", 2.5, 2.0, "#dfe4e7", {"grime": 0.2, "macro": 0.22}],
+	"wall_raw": ["concrete_wall_006", 2.0, 2.0, "#d8d6cc", {}],
+	"wall_block": ["concrete_block_wall", 2.0, 2.0, "#d2d3d0", {}],
+	"low": ["Metal009", 1.0, 2.0, "#a3a9ad", {"metal": 1.0, "grime": 0.22}],
+	"low_raw": ["green_metal_rust", 1.0, 2.0, "#c6ccc2", {"metal": 1.0, "grime": 0.35}],
+	"low_tiles": ["Tiles133A", 1.2, 1.0, "#eef3f3", {"grid": true, "grime": 0.22}],
+	"ceil": ["OfficeCeiling003", 2.4, 3.0, "#e6e9eb", {"grid": true, "macro": 0.12}],
+	"ceil_raw": ["concrete_slab_wall", 2.3, 3.0, "#9a9a96", {"macro": 0.15}],
 }
 var SURF: Shader
 var NOISE: ImageTexture
@@ -102,6 +108,7 @@ func shell_mat(key: String) -> ShaderMaterial:
 	m.set_shader_parameter("metal_k", o.get("metal", 0.0))
 	m.set_shader_parameter("grime_k", o.get("grime", 0.0))
 	m.set_shader_parameter("macro_k", o.get("macro", 0.3))
+	m.set_shader_parameter("anti_tile", 0.0 if o.get("grid", false) else 1.0)
 	_shell_textures(m, d[0], tex_hi)
 	return m
 
@@ -115,7 +122,7 @@ func set_quality(q: int) -> void:
 	var hi := q >= 2
 	for k in SHELL:
 		var m: ShaderMaterial = MAT[k]
-		m.set_shader_parameter("anti_tile", 1.0 if q >= 1 else 0.0)
+		m.set_shader_parameter("anti_tile", 1.0 if q >= 1 and not SHELL[k][4].get("grid", false) else 0.0)
 		if hi != tex_hi:
 			_shell_textures(m, SHELL[k][0], hi)
 	tex_hi = hi
@@ -150,18 +157,27 @@ func make_materials() -> void:
 	tex_hi = int(G.settings.get("quality", 2)) >= 2
 	for k in SHELL:
 		MAT[k] = shell_mat(k)
-	MAT.trim = pbr("metal_plate", {"metal": 1.0, "color": "#6d7472"})
-	MAT.door = pbr("painted_metal_shutter", {"metal": 1.0, "color": "#b8b09a"})
-	MAT.metal = pbr("metal_plate", {"metal": 1.0, "color": "#a4aaaa"})
-	MAT.dark = pbr("metal_plate", {"metal": 1.0, "color": "#4c5256"})
-	MAT.painted = pbr("blue_metal_plate", {"metal": 1.0, "color": "#7f9488"})
-	# paillasses du labo : tôle peinte en vert d'atelier (peinture = pas de métal nu), texture plaquée à l'échelle réelle
-	for k in [["cab", "#e8ede4"], ["cab2", "#c4cbbf"]]:
-		var cm := pbr("green_metal_rust", {"color": k[1]})
+	# inox brossé (liserés, plans de travail, boîtiers des LED), texture plaquée à l'échelle réelle
+	for k in [["trim", "#7f868b"], ["metal", "#c2c8cc"]]:
+		var mm := pbr("Metal009", {"metal": 1.0, "color": k[1]})
+		mm.uv1_triplanar = true
+		mm.uv1_scale = Vector3(1.0, 1.0, 1.0)
+		MAT[k[0]] = mm
+	MAT.door = pbr("painted_metal_shutter", {"metal": 1.0, "color": "#c4c8ca"})
+	MAT.dark = pbr("metal_plate", {"metal": 1.0, "color": "#3e4348"})
+	# bureaux : stratifié anthracite ; paillasses du labo : stratifié blanc et gris clair (pas de métal nu)
+	MAT.painted = pbr("Plastic010", {"color": "#4a525b", "rough": 0.8})
+	for k in [["cab", "#f1f3f3"], ["cab2", "#ccd2d5"]]:
+		var cm := pbr("Plastic010", {"color": k[1], "rough": 0.75})
 		cm.uv1_triplanar = true
 		cm.uv1_world_triplanar = true
 		cm.uv1_scale = Vector3(0.5, 0.5, 0.5)
 		MAT[k[0]] = cm
+	var led := StandardMaterial3D.new()
+	led.albedo_color = Color(0.9, 0.92, 0.93)
+	led.roughness = 0.45
+	led.metallic = 0.3
+	MAT.led = led
 	MAT.grate = pbr("rusty_metal_grid", {"metal": 1.0})
 	MAT.rubble = pbr("concrete_debris")
 	MAT.rubble2 = pbr("concrete_wall_006", {"color": "#8c8a84"})
@@ -211,6 +227,9 @@ func room_at(x: float, z: float) -> Variant:
 			return r
 	return null
 
+## Salles récentes (murs blancs, LED plus puissantes qui portent plus loin) ; les galeries et couloirs techniques restent glauques.
+const MODERN := ["sas", "labo", "plan", "forte"]
+
 # néons : même placement que le jeu web (écart par pièce, part de rouges et de cassés)
 func place_lamps() -> void:
 	var n_pw := 0
@@ -236,8 +255,9 @@ func place_lamps() -> void:
 				# un néon sur deux presque éteint : des flaques de lumière et des zones d'ombre, pas un éclairage uniforme
 				var dim: bool = nx * nz >= 2 and (a + b) % 2 == 1 and not red and room.lamps.get("dim", true)
 				var l := {"pos": Vector3(x, room.lamps.get("y", room.ceil - 0.06), z), "rk": room.lamps.get("k", 1.0), "along": "x" if w >= d else "z", "broken": broken, "red": red,
-					"flick": not broken and not dim and rng.randf() < 0.12, "col": Color(1.0, 0.16, 0.08) if red else Color(0.86, 0.93, 1.0),
-					"I": 0.0 if broken else (0.26 if dim else 1.0), "pw": false, "on": 1.0, "zone": room.zone, "dim": dim, "buzz": false}
+					"flick": not broken and not dim and rng.randf() < 0.12, "col": Color(1.0, 0.16, 0.08) if red else Color(0.9, 0.95, 1.0),
+					"I": 0.0 if broken else (0.26 if dim else 1.0), "pw": false, "on": 1.0, "zone": room.zone, "dim": dim, "buzz": false,
+					"modern": room.zone in MODERN}
 				if room.get("power", false):
 					# secteur C sans courant : un néon sur trois en veilleuse rouge, les autres éteints
 					l.pw = true; l.flick = false
@@ -326,11 +346,18 @@ func wall_mats_of(room) -> Array:
 	if room == null: return ["low", "wall"]
 	if room.zone == "labo": return ["low_tiles", "wall"]
 	if room.zone.begins_with("c"): return ["low", "wall_block"]
+	if room.zone in ["galeries", "technique"]: return ["low_raw", "wall_raw"]
 	return ["low", "wall"]
+
+## Faux plafond à dalles dans les salles récentes, béton brut dans les galeries et les couloirs techniques.
+func ceil_mat_of(room) -> String:
+	if room == null: return "ceil"
+	if room.zone in ["galeries", "technique"] or room.zone.begins_with("c"): return "ceil_raw"
+	return "ceil"
 
 func build_shell() -> void:
 	var B := {}
-	for k in ["f_sas", "f_gal", "f_labo", "f_hangar", "f_c", "wall", "wall_block", "low", "low_tiles", "ceil", "trim"]:
+	for k in ["f_sas", "f_gal", "f_labo", "f_hangar", "f_c", "wall", "wall_raw", "wall_block", "low", "low_raw", "low_tiles", "ceil", "ceil_raw", "trim"]:
 		B[k] = Bucket.new()
 	for j in Grid.NZ:
 		for i in Grid.NX:
@@ -344,7 +371,7 @@ func build_shell() -> void:
 			var fb: Bucket = B[floor_mat_of(room)]
 			fb.quad(Vector3(x, 0, z + 1), Vector3(x + 1, 0, z + 1), Vector3(x + 1, 0, z), Vector3(x, 0, z), Vector3.UP, 2.0,
 				[corner_ao(x, z + 1), corner_ao(x + 1, z + 1), corner_ao(x + 1, z), corner_ao(x, z)])
-			B.ceil.quad(Vector3(x, h, z), Vector3(x + 1, h, z), Vector3(x + 1, h, z + 1), Vector3(x, h, z + 1), Vector3.DOWN, 3.0)
+			B[ceil_mat_of(room)].quad(Vector3(x, h, z), Vector3(x + 1, h, z), Vector3(x + 1, h, z + 1), Vector3(x, h, z + 1), Vector3.DOWN, 3.0)
 			var wm := wall_mats_of(room)
 			var sides := [[-1, 0, Vector3(1, 0, 0), Vector2(x, z + 1), Vector2(x, z)], [1, 0, Vector3(-1, 0, 0), Vector2(x + 1, z), Vector2(x + 1, z + 1)],
 				[0, -1, Vector3(0, 0, 1), Vector2(x, z), Vector2(x + 1, z)], [0, 1, Vector3(0, 0, -1), Vector2(x + 1, z + 1), Vector2(x, z + 1)]]
@@ -394,31 +421,32 @@ func tube_mat(col: Color, e: float) -> StandardMaterial3D:
 	_tube_mats[key] = m
 	return m
 
+## 2026 : réglettes LED (boîtier fin en aluminium, diffuseur opale qui s'allume), à la place des vieux tubes.
+const LED_E := 3.4          # éclat du diffuseur (la surface allumée est plus grande que deux tubes)
 func build_lamps() -> void:
-	var housing := BoxMesh.new(); housing.size = Vector3(1.42, 0.06, 0.3)
-	var tube := CylinderMesh.new(); tube.top_radius = 0.022; tube.bottom_radius = 0.022; tube.height = 1.22; tube.radial_segments = 10
-	var cap := BoxMesh.new(); cap.size = Vector3(0.05, 0.05, 0.22)
+	var housing := BoxMesh.new(); housing.size = Vector3(1.5, 0.045, 0.24)
+	var diff := BoxMesh.new(); diff.size = Vector3(1.42, 0.012, 0.17)
+	var edge := BoxMesh.new(); edge.size = Vector3(1.52, 0.02, 0.012)
 	for l in LAMPS:
 		var g := Node3D.new()
 		g.position = l.pos
 		if l.along == "z":
 			g.rotation.y = PI / 2
 		add_child(g)
-		var hm := MeshInstance3D.new(); hm.mesh = housing; hm.material_override = MAT.dark; hm.position.y = 0.03; g.add_child(hm)
+		var hm := MeshInstance3D.new(); hm.mesh = housing; hm.material_override = MAT.led; hm.position.y = 0.02; g.add_child(hm)
 		for s in [-1, 1]:
-			var cm := MeshInstance3D.new(); cm.mesh = cap; cm.material_override = MAT.metal; cm.position = Vector3(s * 0.64, -0.02, 0); g.add_child(cm)
+			var em := MeshInstance3D.new(); em.mesh = edge; em.material_override = MAT.metal; em.position = Vector3(0, -0.006, s * 0.12); g.add_child(em)
 		l.tubes = []
-		for s in [-0.06, 0.06]:
-			var t := MeshInstance3D.new(); t.mesh = tube; t.rotation.z = PI / 2; t.position = Vector3(0, -0.035, s)
-			t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			g.add_child(t)
-			l.tubes.append(t)
+		var t := MeshInstance3D.new(); t.mesh = diff; t.position = Vector3(0, -0.008, 0)
+		t.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		g.add_child(t)
+		l.tubes.append(t)
 		if l.broken:
 			g.rotation.x = rng.randf_range(-0.25, 0.25)        # néon cassé, de travers
 		var L := OmniLight3D.new()
 		L.position = l.pos + Vector3(0, -0.22, 0)
 		L.omni_range = 10.0
-		L.omni_attenuation = 1.9
+		L.omni_attenuation = 1.45 if l.modern else 1.9
 		L.light_size = 0.12
 		L.shadow_bias = 0.04
 		L.shadow_normal_bias = 1.5
@@ -449,19 +477,19 @@ func _apply_lamp(l: Dictionary) -> void:
 		return
 	L.visible = true
 	L.light_color = Color(c.r / I, c.g / I, c.b / I)
-	L.light_energy = I * (5.2 if not l.red and not (l.pw and power < 0.5) else 1.8) * light_range_k * l.rk
-	L.omni_range = (9.0 if l.dim else 11.5) * l.rk
+	L.light_energy = I * (5.2 if not l.red and not (l.pw and power < 0.5) else 1.8) * light_range_k * l.rk * (1.25 if l.modern else 1.0)
+	L.omni_range = (9.0 if l.dim else 11.5) * l.rk * (1.12 if l.modern else 1.0)
 	var em := Color(c.r / I, c.g / I, c.b / I)
 	if l.buzz:
 		if not l.has("bmat"):
-			l.bmat = tube_mat(em, 5.0).duplicate()
+			l.bmat = tube_mat(em, LED_E).duplicate()
 		l.bmat.emission = em
-		l.bmat.emission_energy_multiplier = 5.0 * I
+		l.bmat.emission_energy_multiplier = LED_E * I
 		l.base_e = L.light_energy
 		l.base_i = I
 		for t in l.tubes: t.material_override = l.bmat
 		return
-	for t in l.tubes: t.material_override = tube_mat(em, 5.0 * I)
+	for t in l.tubes: t.material_override = tube_mat(em, LED_E * I)
 
 func _apply_lamps(all: bool) -> void:
 	for l in LAMPS:
@@ -493,7 +521,7 @@ func update_lights(dt: float, cam_pos: Vector3, t: float) -> void:
 		if sin(t * 0.83 + i * 5.1) > 0.985 or sin(t * 1.37 + i * 2.3) > 0.993:
 			k = 0.25 + 0.2 * absf(sin(t * 90.0))
 		l.light.light_energy = l.base_e * k
-		l.bmat.emission_energy_multiplier = 5.0 * k * l.base_i
+		l.bmat.emission_energy_multiplier = LED_E * k * l.base_i
 	# ombres : seulement les néons principaux les plus proches (le reste éclaire sans ombre)
 	_pool_t -= dt
 	if _pool_t <= 0.0:
@@ -665,10 +693,45 @@ func prop(name: String) -> Node3D:
 	if not _props.has(name):
 		var p := PH + "models/%s/%s.gltf" % [name, name]
 		if not ResourceLoader.exists(p):
+			p = "res://assets/labo/%s.glb" % name          # mobilier de 2026 (Sketchfab, CC BY)
+		if not ResourceLoader.exists(p):
 			p = "res://assets/game/models/p_%s.glb" % name.to_lower()
 		_props[name] = load(p) if ResourceLoader.exists(p) else null
+		if _props[name] and LABO_TEX.has(name):
+			_retex(_props[name], LABO_TEX[name])
 	var ps: PackedScene = _props[name]
-	return ps.instantiate() if ps else Node3D.new()
+	var n: Node3D = ps.instantiate() if ps else Node3D.new()
+	if name == "armoire_labo":
+		# portes vitrées arrachées (elles étaient mal placées dans le modèle) : on voit les étagères
+		for mi in n.find_children("*_door_*", "MeshInstance3D", true, false):
+			mi.visible = false
+	return n
+
+## Textures refaites en français (tools/labo_textures.py) : [ancienne texture, nouvelle, texture d'émission ou ""].
+const LABO_TEX := {
+	"panneaux_virus": [["panneaux_virus_0.webp", "panneaux_virus_0_fr.webp", ""], ["panneaux_virus_3.webp", "panneaux_virus_3_fr.webp", ""]],
+	"ordinateur": [["ordinateur_0.webp", "ordinateur_0_fr.webp", "ordinateur_em.webp"]],
+}
+
+## Les matériaux d'un modèle importé sont partagés par toutes ses copies : on les change une seule fois au chargement.
+func _retex(ps: PackedScene, rules: Array) -> void:
+	var n := ps.instantiate()
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = mi.mesh
+		for si in mesh.get_surface_count():
+			var m := mesh.surface_get_material(si) as BaseMaterial3D
+			if m == null or m.albedo_texture == null:
+				continue
+			for r in rules:
+				if m.albedo_texture.resource_path.get_file() == r[0]:
+					m.albedo_texture = load("res://assets/labo_fr/" + r[1])
+					if r[2] != "":
+						m.emission_enabled = true
+						m.emission_texture = load("res://assets/labo_fr/" + r[2])
+						m.emission = Color(1, 1, 1)
+						m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+						m.emission_energy_multiplier = 1.6
+	n.free()
 
 static func aabb_of(n: Node3D) -> AABB:
 	var out := AABB()
@@ -688,8 +751,37 @@ static func _rel(root: Node3D, n: Node3D) -> Transform3D:
 		cur = cur.get_parent()
 	return t
 
+## Écran mural allumé (état des secteurs, alerte) : cadre noir fin, image qui brille (tools/labo_textures.py).
+var _screen_mat: StandardMaterial3D
+func wall_screen(w: float, h: float) -> Node3D:
+	if _screen_mat == null:
+		_screen_mat = StandardMaterial3D.new()
+		var t: Texture2D = load("res://assets/labo_fr/ecran_mural.webp")
+		_screen_mat.albedo_color = Color(0.02, 0.02, 0.03)
+		_screen_mat.emission_enabled = true
+		_screen_mat.emission_texture = t
+		_screen_mat.emission = Color(1, 1, 1)
+		_screen_mat.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY      # l'image seule (pas blanc + image)
+		_screen_mat.emission_energy_multiplier = 1.5
+		_screen_mat.roughness = 0.18
+		_screen_mat.metallic_specular = 0.6
+	var g := Node3D.new()
+	var frame := plate(w, h, 0.05, MAT.dark)
+	frame.position = Vector3(0, h / 2, 0)
+	g.add_child(frame)
+	var q := MeshInstance3D.new()
+	var qm := QuadMesh.new(); qm.size = Vector2(w - 0.05, (w - 0.05) * 9.0 / 16.0)
+	q.mesh = qm
+	q.material_override = _screen_mat
+	q.position = Vector3(0, h / 2, 0.026)
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.add_child(q)
+	return g
+
 ## Copie d'un modèle mise à l'échelle pour tenir dans sx × sy × sz, posée au sol, centrée.
 func fit(name: String, sx: float, sy: float, sz: float, stretch := false) -> Node3D:
+	if name == "ecran":
+		return wall_screen(sx, sy)
 	var o := prop(name)
 	var bb := aabb_of(o)
 	var s := bb.size
@@ -712,8 +804,11 @@ func add_at(n: Node3D, pos: Vector3, ry := 0.0) -> Node3D:
 	add_child(n)
 	return n
 
-const LAB_PROPS := ["vintage_microscope", "chemistry_set", "bunsen_burner", "retro_multimeter", "clipboard", "binder_notebook", "medical_box", "vintage_radio_transceiver", "office_notepads", "metal_toolbox"]
-const DESK_PROPS := ["ammo_box", "old_gas_mask", "metal_jerrycan_green", "clipboard", "vintage_radio_transceiver", "oil_tin"]
+## Sur les paillasses et les bureaux de 2026 : postes d'analyse, microscopes, masques à gaz, verrerie, classeurs.
+const LAB_PROPS := ["ordinateur", "microscope", "chemistry_set", "ordinateur", "bunsen_burner", "medical_box", "microscope", "binder_notebook", "masque_gaz", "office_notepads"]
+const DESK_PROPS := ["ordinateur", "masque_gaz", "clipboard", "binder_notebook", "medical_box", "office_notepads"]
+## Ces objets ont une face avant (écran) : tournés vers l'allée, pas au hasard.
+const FACING := ["ordinateur", "microscope"]
 
 func build_obstacles() -> void:
 	for o in G.D.OBSTACLES:
@@ -729,16 +824,20 @@ func build_obstacles() -> void:
 		var ry := rng.randf() * 0.3 - 0.15
 		match o.kind:
 			"crate":
-				var m := fit("old_military_crate", 0.95, h, 0.95); m.rotation.y = ry; g.add_child(m)
+				# deux bacs en plastique empilés
+				var m := fit("plastic_crate_02", 0.9, h * 0.5, 0.9); m.rotation.y = ry; g.add_child(m)
+				var m2 := fit("plastic_crate_02", 0.9, h * 0.5, 0.9); m2.position.y = h * 0.5; m2.rotation.y = ry + rng.randf_range(-0.3, 0.3); g.add_child(m2)
 			"crate2":
-				var m := fit("wooden_military_crate", 0.95, h, 0.95); m.rotation.y = ry; g.add_child(m)
+				# cartons de matériel
+				var m := fit("cardboard_box_01", 0.95, h * 0.58, 0.95); m.rotation.y = ry; g.add_child(m)
+				var m2 := fit("cardboard_box_01", 0.7, h * 0.42, 0.7); m2.position.y = h * 0.58; m2.rotation.y = rng.randf() * 6.0; g.add_child(m2)
 			"barrel":
 				var m := fit("Barrel_01" if rng.randf() < 0.5 else "barrel_03", 0.8, h, 0.8); m.rotation.y = rng.randf() * 6.0; g.add_child(m)
 			"crates":
 				for k in int(w * d):
-					var m := fit("old_military_crate" if k % 2 == 0 else "wooden_military_crate", 0.95, 0.62, 0.95)
+					var m := fit("plastic_crate_02" if k % 2 == 0 else "cardboard_box_01", 0.95, 0.62, 0.95)
 					m.position = Vector3(-w / 2 + 0.5 + (k % int(w)), 0, -d / 2 + 0.5 + floor(k / w)); m.rotation.y = rng.randf() * 0.4; g.add_child(m)
-				var top := fit("wooden_crate_01", 0.8, h - 0.62, 0.8); top.position.y = 0.62; top.rotation.y = 0.5; g.add_child(top)
+				var top := fit("cardboard_box_01", 0.8, h - 0.62, 0.8); top.position.y = 0.62; top.rotation.y = 0.5; g.add_child(top)
 			"desk", "bench":
 				var lab: bool = o.kind == "bench"
 				var tp := plate(w - 0.06, 0.06, d - 0.06, MAT.metal); tp.position.y = h - 0.03; g.add_child(tp)
@@ -753,15 +852,28 @@ func build_obstacles() -> void:
 						dr.position = Vector3(pos if along else s * (w / 2 - 0.12), (h - 0.1) / 2, s * (d / 2 - 0.12) if along else pos)
 						g.add_child(dr)
 				# objets posés dessus
-				var n := int(L / 1.7)
+				var n := int(L / 1.25)
 				for k in n:
 					var pool: Array = LAB_PROPS if lab else DESK_PROPS
 					var kind: String = pool[rng.randi() % pool.size()]
 					var m := fit(kind, 0.55, 0.45, 0.4)
 					var along_pos := -L / 2 + 0.8 + k * (L - 1.2) / maxf(1, n - 1) + rng.randf_range(-0.2, 0.2)
 					m.position = Vector3(along_pos if along else rng.randf_range(-0.15, 0.15), h, rng.randf_range(-0.15, 0.15) if along else along_pos)
-					m.rotation.y = rng.randf() * 6.0
+					var side := 1.0 if rng.randf() < 0.5 else -1.0
+					if kind in FACING:
+						# l'écran (face +Z du modèle) regarde un côté de la paillasse
+						m.rotation.y = (0.0 if side > 0 else PI) + (0.0 if along else PI / 2) + rng.randf_range(-0.25, 0.25)
+					else:
+						m.rotation.y = rng.randf() * 6.0
 					g.add_child(m)
+					# une chaise de bureau devant les postes et les microscopes
+					if kind in FACING and rng.randf() < 0.75:
+						var ch := fit("chaise_bureau", 0.62, 1.0, 0.62)
+						var off := d / 2 + 0.42 if along else w / 2 + 0.42
+						ch.position = Vector3(along_pos + rng.randf_range(-0.15, 0.15), 0, side * off) if along else Vector3(side * off, 0, along_pos + rng.randf_range(-0.15, 0.15))
+						# l'assise (face +Z) tournée vers la paillasse, un peu de travers
+						ch.rotation.y = (PI if side > 0 else 0.0) + (0.0 if along else PI / 2) + rng.randf_range(-0.6, 0.6)
+						g.add_child(ch)
 			"rubble":
 				# éboulement : blocs de béton tombés du plafond, ferraille (le couloir s'arrête là)
 				for k in 22:
@@ -786,7 +898,7 @@ func build_obstacles() -> void:
 					g.add_child(m)
 					for y in [0.04, 0.78, 1.5]:
 						if rng.randf() < 0.4: continue
-						var kind: String = ["cardboard_box_01", "ammo_box", "metal_jerrycan_green", "industrial_pastic_container", "oil_tin", "medical_box"][rng.randi() % 6]
+						var kind: String = ["cardboard_box_01", "plastic_crate_02", "masque_gaz", "industrial_pastic_container", "medical_box", "binder_notebook"][rng.randi() % 6]
 						var it := fit(kind, 0.7, 0.55, 0.45)
 						it.position = m.position + Vector3(rng.randf_range(-0.15, 0.15), y + 0.02, rng.randf_range(-0.05, 0.05))
 						it.rotation.y = rng.randf_range(-0.4, 0.4) + (0.0 if along else PI / 2)
@@ -881,10 +993,18 @@ func build_dressing() -> void:
 		if absf(x - G.D.BOX.x) < 2.5 and absf(z - G.D.BOX.z) < 2.5:
 			return true
 		return false
+	# [modèle, largeur, hauteur, profondeur, hauteur de pose (murs), rotation en plus (face avant du modèle)]
 	var WALL_ITEMS := [["fire_alarm", 0.25, 0.3, 0.15, 1.55], ["power_box_01", 0.5, 0.6, 0.25, 1.35], ["utility_box_01", 0.6, 0.8, 0.3, 1.2],
-		["wall_clock", 0.35, 0.35, 0.1, 2.2], ["industrial_caged_sconce", 0.25, 0.35, 0.25, 2.1], ["security_light", 0.3, 0.3, 0.3, 2.4]]
-	var FLOOR_ITEMS := [["cardboard_box_01", 0.6, 0.5, 0.6], ["propane_tank", 0.4, 1.1, 0.4], ["hand_truck", 0.6, 1.2, 0.5],
-		["metal_tool_chest", 0.7, 1.0, 0.5], ["old_military_compressor", 0.9, 0.9, 0.6], ["portable_generator", 0.8, 0.7, 0.6],
+		["security_light", 0.3, 0.3, 0.3, 2.4], ["security_camera_01", 0.35, 0.3, 0.5, 2.6], ["extincteur", 0.32, 0.6, 0.22, 0.75],
+		["panneaux_virus", 0.72, 0.84, 0.03, 1.45], ["wall_clock", 0.35, 0.35, 0.1, 2.2], ["ecran", 1.5, 0.89, 0.05, 1.45],
+		["ecran", 1.5, 0.89, 0.05, 1.45]]
+	var WALL_RAW := [["fire_alarm", 0.25, 0.3, 0.15, 1.55], ["power_box_01", 0.5, 0.6, 0.25, 1.35], ["utility_box_01", 0.6, 0.8, 0.3, 1.2],
+		["industrial_caged_sconce", 0.25, 0.35, 0.25, 2.1], ["security_light", 0.3, 0.3, 0.3, 2.4], ["extincteur", 0.32, 0.6, 0.22, 0.75]]
+	var FLOOR_ITEMS := [["baie_serveurs", 0.65, 2.0, 0.65, 0.0, PI], ["armoire_labo", 1.0, 1.9, 0.42], ["chaise_bureau", 0.62, 1.0, 0.62, 0.0, PI],
+		["cardboard_box_01", 0.6, 0.5, 0.6], ["plastic_crate_02", 0.6, 0.45, 0.45], ["industrial_pastic_container", 0.7, 1.0, 0.6],
+		["baie_serveurs", 0.65, 2.0, 0.65, 0.0, PI], ["metal_trash_can", 0.45, 0.7, 0.45]]
+	var FLOOR_RAW := [["cardboard_box_01", 0.6, 0.5, 0.6], ["propane_tank", 0.4, 1.1, 0.4], ["hand_truck", 0.6, 1.2, 0.5],
+		["metal_tool_chest", 0.7, 1.0, 0.5], ["portable_generator", 0.8, 0.7, 0.6], ["plastic_crate_02", 0.6, 0.45, 0.45],
 		["small_lpg_tank", 0.35, 0.6, 0.35], ["tool_cart", 0.8, 1.0, 0.5], ["worn_metal_rack", 1.0, 1.9, 0.45]]
 	spots.shuffle()
 	var n_wall := 0
@@ -893,8 +1013,11 @@ func build_dressing() -> void:
 		if used.has(s.c) or _taken.has(s.c) or near_door.call(s.x, s.z):
 			continue
 		var ry := atan2(s.n.x, s.n.z)
+		var room = room_at(s.x, s.z)
+		var raw: bool = room == null or room.zone in ["galeries", "technique"] or room.zone.begins_with("c")
 		if n_wall < 70 and rng.randf() < 0.22:
-			var it: Array = WALL_ITEMS[rng.randi() % WALL_ITEMS.size()]
+			var pool: Array = WALL_RAW if raw else WALL_ITEMS
+			var it: Array = pool[rng.randi() % pool.size()]
 			var m := fit(it[0], it[1], it[2], it[3])
 			var base: Vector3 = Vector3(s.x, it[4], s.z) - s.n * 0.5
 			m.position = base + s.n * (it[3] * 0.5 + 0.01)
@@ -903,10 +1026,11 @@ func build_dressing() -> void:
 			n_wall += 1
 			used[s.c] = true
 		elif n_floor < 55 and rng.randf() < 0.12 and Grid.solid[s.c] == 0.0 and _roomy(s.x, s.z):
-			var it: Array = FLOOR_ITEMS[rng.randi() % FLOOR_ITEMS.size()]
+			var pool: Array = FLOOR_RAW if raw else FLOOR_ITEMS
+			var it: Array = pool[rng.randi() % pool.size()]
 			var m := fit(it[0], it[1], it[2], it[3])
 			m.position = Vector3(s.x, 0, s.z) - s.n * (0.5 - it[3] * 0.5 - 0.04)
-			m.rotation.y = ry + rng.randf_range(-0.2, 0.2)
+			m.rotation.y = ry + (it[5] if it.size() > 5 else 0.0) + rng.randf_range(-0.2, 0.2)
 			add_child(m)
 			# un objet au sol devient un petit obstacle (les zombies et le joueur le contournent)
 			Grid.solid[s.c] = minf(it[2], 1.2)
@@ -1261,7 +1385,9 @@ func build_sas() -> void:
 		ty.rotation = Vector3(PI / 2, 0.0, rng.randf() * TAU)
 	block(x0 + 14, z0 + 10, x0 + 15, z0 + 11, 0.4)
 	# extincteur au pied du mur, à gauche de la porte des galeries
-	add_at(fit("korean_fire_extinguisher_01", 0.28, 0.66, 0.37), Vector3(x0 + 7.1, 0, z0 + 0.25), PI + 0.3)
+	add_at(fit("extincteur", 0.34, 0.62, 0.22), Vector3(x0 + 7.1, 0, z0 + 0.25), PI + 0.3)
+	# écran mural d'alerte à droite de la porte des galeries
+	add_at(wall_screen(1.7, 0.99), Vector3(x0 + 11.9, 1.6, z0 + 0.03), 0.0)
 	# caméra de surveillance dans le coin nord-ouest, tournée vers la pièce
 	var cam := prop("security_camera_01")
 	add_at(cam, Vector3(x0 + 0.2, H - 0.75, z0 + 0.2), 0.0)
