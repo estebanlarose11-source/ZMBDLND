@@ -261,7 +261,7 @@ func _process(dt: float) -> void:
 				keep.append(q)
 		queue = keep
 	# ambiance : fond du bunker + battement de la menace
-	var playing: bool = G.mode == "play" or G.mode == "pause" or G.mode == "dead"
+	var playing: bool = G.mode == "play" or G.mode == "pause" or G.mode == "dead" or G.mode == "etabli"
 	var amb_t := (-12.0 - duck * 5.0) if playing else -80.0
 	var t_t := -80.0
 	if playing:

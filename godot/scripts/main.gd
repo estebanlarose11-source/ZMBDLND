@@ -5,7 +5,7 @@ extends Node3D
 ## Captures d'essai : godot --path . -- --tour=chemin/prefixe [--only=titre,sas,...]   (images, puis quitte)
 
 const BASE_EXPOSURE := 1.15
-const GOTO := {"labo": [47.5, -30.0, 0.0], "plan": [54.0, -59.0, 0.0], "forte": [39.5, -61.0, 0.0],
+const GOTO := {"etabli": [42.0, -65.6, 0.0], "labo": [47.5, -30.0, 0.0], "plan": [54.0, -59.0, 0.0], "forte": [39.5, -61.0, 0.0],
 	"machines": [28.0, 13.5, 0.0], "ville": [28.0, 22.0, PI], "maison": [68.0, 75.0, 0.0], "camp": [18.0, 133.5, PI]}
 const Act2 := preload("res://scripts/act2.gd")
 const Campagne := preload("res://scripts/campagne.gd")
@@ -122,6 +122,11 @@ func _build() -> void:
 	_ml("G.quest.build")
 	G.box.build()
 	_ml("G.box.build")
+	G.craft = preload("res://scripts/craft.gd").new()
+	G.craft.name = "Craft"
+	add_child(G.craft)
+	G.craft.build()
+	_ml("G.craft.build")
 	G.radio = preload("res://scripts/radio.gd").new()
 	add_child(G.radio)
 	G.weapons.warm()
@@ -135,6 +140,7 @@ func _build() -> void:
 	G.box.reset()
 	G.act2.reset()
 	G.campagne.reset()
+	G.craft.reset()
 	_ml("G.act2.reset")
 	G.radio.reset()
 	G.director.reset()
@@ -308,6 +314,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.loot.reset()
 	G.act2.reset()
 	G.campagne.reset()
+	G.craft.reset()
 	G.radio.reset()
 	hud.map_dirty = true
 	G.weapons.vm_model(G.D.START_WEAPON)
@@ -325,6 +332,21 @@ func pause() -> void:
 	G.mode = "pause"
 	hud.show_screen("pause")
 	_capture(false)
+
+## L'établi (craft.gd) : le jeu s'arrête pendant qu'on choisit l'arme à fabriquer.
+func open_bench() -> void:
+	if G.mode != "play":
+		return
+	G.mode = "etabli"
+	hud.show_screen("etabli")
+	_capture(false)
+
+func close_bench() -> void:
+	if G.mode != "etabli":
+		return
+	G.mode = "play"
+	hud.show_screen("")
+	_capture(true)
 
 func resume() -> void:
 	if G.mode != "pause":
@@ -377,10 +399,12 @@ func demo_do(id: String) -> void:
 		"labo", "plan":
 			_open_doors()
 			_goto(id)
-		"forte":
+		"forte", "etabli":
 			_open_doors()
 			G.quest.open_secret_now()
 			_goto(id)
+		"pieces":
+			G.craft.give_all()
 		"machines":                  # acte 2 : courant rétabli, salle des machines
 			G.quest.power_now()
 			_open_doors()
@@ -451,6 +475,8 @@ func _interact() -> Variant:
 		it = G.campagne.interact()
 	if it == null:
 		it = G.box.interact()
+	if it == null:
+		it = G.craft.interact()
 	return it
 
 
@@ -550,6 +576,9 @@ func _process(delta: float) -> void:
 		"pause":
 			if I.pause_p or I.b_p:
 				resume()
+		"etabli":
+			if I.pause_p or I.b_p:
+				close_bench()
 		"play":
 			if I.pause_p:
 				pause()
@@ -592,13 +621,14 @@ func _process(delta: float) -> void:
 			hud.show_over()
 			_capture(false)
 		G.box.tick(dt, now)
+		G.craft.tick(dt, now)
 		G.loot.tick(dt)
 		G.fx.tick(dt)
 		P.update_camera(dt)
 		hud.tick(raw, prompt)
 	elif G.mode == "title":
 		attract(raw)
-	elif G.mode == "pause" or G.mode == "over":
+	elif G.mode == "pause" or G.mode == "over" or G.mode == "etabli":
 		hud.tick(0.0, null)
 	G.level.update_lights(raw, cam.global_position, now)
 
@@ -801,6 +831,47 @@ func _tour() -> void:
 			await get_tree().process_frame
 		print("CAMPAGNE écran : ", G.mode)
 		await _snap("q5_victoire", 10)
+	if _want(only, "craft"):          # pièces de craft (dedans, dehors), inventaire, établi, menu, fabrication
+		var C = G.craft
+		var zs := {}
+		for pid in C.PARTS:
+			var z0 := Grid.zone_at(C.it[pid].at.x, C.it[pid].at.z)
+			zs[z0] = zs.get(z0, 0) + 1
+		print("CRAFT places possibles : %d dedans, %d dehors · zones des 25 pièces : %s" % [C.cand_in.size(), C.cand_out.size(), zs])
+		G.cheat.noz = true
+		G.cheat.god = true
+		_open_doors()
+		G.quest.open_secret_now()
+		var shown := 0
+		for pid in C.PARTS:
+			var at: Vector3 = C.it[pid].at
+			var zn := Grid.zone_at(at.x, at.z)
+			if (shown == 0 and zn != "ville") or (shown == 1 and zn == "ville"):
+				# le joueur à 1,2 m de la pièce, du côté libre, tourné vers elle
+				for k in 8:
+					var a := k * TAU / 8.0
+					var px := at.x + sin(a) * 1.2
+					var pz := at.z + cos(a) * 1.2
+					if Grid.walkable(Grid.cell_at(px, pz)):
+						P.x = px; P.z = pz; break
+				P.yaw = atan2(-(at.x - P.x), -(at.z - P.z)); P.pitch = -0.55
+				Grid.flow_now(P.x, P.z)
+				await _snap("craft_piece" if shown == 0 else "craft_dehors", 30)
+				print("CRAFT ", pid, " en ", zn, " ", at)
+				shown += 1
+			if shown == 2: break
+		for pid in ["ferraille", "ressort", "chassis", "disque", "cristal", "hampe"]:
+			C.pick(pid)
+		_goto("etabli")
+		P.pitch = -0.2
+		await _snap("craft_etabli", 40)
+		open_bench()
+		await _snap("craft_menu", 10)
+		var ok: bool = C.make("riveteuse")
+		close_bench()
+		print("CRAFT fabriquée : ", ok, " · armes faites ", C.made, " · ressort ", C.it.ressort.st, " · trouvées ", C.found(), "/25 · prêtes ", C.ready_arms().size())
+		await _snap("craft_apres", 20)
+		G.cheat.noz = false
 	if only.contains("colosse"):        # le boss : de près, sa barre de vie, la frappe au sol (onde de choc)
 		G.cheat.noz = true
 		demo_do("colosse")

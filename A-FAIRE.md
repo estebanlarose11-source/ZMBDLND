@@ -86,18 +86,23 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
   `assets/zombies3d/colosse.glb`, entrée `colosse` de `MODELS` (`mkey` = modèle montré, `type` reste « brute » pour
   les statistiques). Chargé au démarrage avec les autres (`build_shared`).
 
+- **Pièces de craft et établi** (`scripts/craft.gd` nouveau, `G.craft`) : 25 pièces (`PARTS`, modèles faits en code
+  `part_model`), places tirées au hasard à chaque partie (`reset`) : 12 dans le complexe, 13 dehors dont 3 près des
+  épaves (anciennes places des charges, `OUT_SPOTS`) ; places possibles = cases atteignables depuis le sas, contre un
+  mur ou un meuble (`_candidates`). Rayon vert discret (caché à moins de 2,5 m), petite lumière, cachées au-delà de
+  45 m. On les ramasse avec E (« Lance-scie 1/3 »). Inventaire à l'écran sous les sérums (`_paint_craft` de `hud.gd` :
+  « RIVETEUSE ●●○ », jaune quand l'arme est complète). **Établi** contre le mur sud de la salle forte, à droite de la
+  caisse (`BENCH`, x 42, z −67,6 ; 2 cases pleines dans la grille) : E ouvre le menu (`G.mode = "etabli"`, le jeu
+  s'arrête ; `open_bench` / `close_bench` de `main.gd`, `paint_bench` de `hud.gd`) avec une carte par arme ;
+  « Fabriquer » consomme les pièces (`make`) et met l'arme en main dès qu'elle existe dans `G.weapons.W` (étape 5).
+  Radio : `craft_1` (1re pièce, Roussel), `craft_baton` (les 4 pièces du Bâton, Valcourt). Démo : 5e rangée (donner
+  les 25 pièces, aller à l'établi). Essai `--only=craft`.
+
 ## Reste à faire, dans cet ordre
 
-### 4. Pièces de craft et établi unique
-- Un nouveau module `craft.gd`, sur le modèle des pièces cachées de `quest.gd` (`build()`) : modèle, rayon vert,
-  petite lumière.
-- **25 pièces** réparties dans le complexe et dans la ville : 7 armes × 3 pièces + 4 pour le bâton. Les anciennes
-  places des charges dans les véhicules peuvent servir dehors.
-- Un inventaire à l'écran.
-- **L'établi** à côté de la caisse mystère (salle forte, caisse en x 39, z −67,5) : un menu propose les armes dont on a
-  toutes les pièces, et les pièces sont consommées.
+### 5. Les 8 armes
 
-Les armes et leurs pièces :
+Les armes et leurs pièces (déjà ramassables, étape 4) :
 
 | Arme | Pièces |
 |---|---|
@@ -110,7 +115,9 @@ Les armes et leurs pièces :
 | Masse électrique | Masse / clé lourde + Bobine de cuivre + Cellule électrique |
 | **Bâton Électrique** | Noyau / cristal conducteur + Hampe en alliage + Anneau arc-électrique + Accumulateur |
 
-### 5. Les 8 armes
+Identifiants (déjà dans `ARMS` de `craft.gd`, que `make` cherche dans `G.weapons.W`) : `riveteuse`, `lancescie`,
+`impulsion`, `acide`, `chalumeau`, `arbalete`, `masse`, `baton`.
+
 Modèles « bricolés » faits en code, comme `make_souffleur()` dans `mystery.gd`, avec les ancres `muzzle`, `sight`,
 `front`, `rh`, `lh`. Elles sont ajoutées à `G.WEAPONS`. Comportements prévus :
 

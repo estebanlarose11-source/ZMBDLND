@@ -66,6 +66,18 @@
   "who": "ROUSSEL"
  },
  {
+  "id": "craft_1",
+  "txt": "Ce bric-à-brac peut servir. Il y a un établi dans la salle forte, à côté de la caisse. Avec les bonnes pièces, vous pourrez y bricoler des armes.",
+  "dur": 9.31,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "craft_baton",
+  "txt": "Ces pièces viennent de mon laboratoire. Montez-les ensemble à l'établi : le Bâton Électrique. Même le Colosse ne tiendra pas debout.",
+  "dur": 9.07,
+  "who": "VALCOURT"
+ },
+ {
   "id": "poser",
   "txt": "Vous avez les trois pièces. Retournez à la salle du plan et branchez-les sur le mur.",
   "dur": 5.62,

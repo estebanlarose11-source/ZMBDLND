@@ -80,6 +80,17 @@ L = [
     ('piece',
      "Bien joué. Gardez-la, elle se branche sur le mur du plan.",
      "Bien joué. Gardez-la, elle se branche sur le mur du plan."),
+    # ---------------------------------------------------------------- craft (pièces de bric-à-brac, établi)
+    ('craft_1',
+     "Ce bric-à-brac peut servir. Il y a un établi dans la salle forte, à côté de la caisse. Avec les bonnes pièces, "
+     "vous pourrez y bricoler des armes.",
+     "Ce bric-à-brac peut servir. Il y a un établi dans la salle forte, à côté de la caisse. Avec les bonnes pièces, "
+     "vous pourrez y bricoler des armes."),
+    ('craft_baton',
+     "Ces pièces viennent de mon laboratoire. Montez-les ensemble à l'établi : le Bâton électrique. Même le Colosse "
+     "ne tiendra pas debout.",
+     "Ces pièces viennent de mon laboratoire. Montez-les ensemble à l'établi : le Bâton Électrique. Même le Colosse "
+     "ne tiendra pas debout.", V),
     ('poser',
      "Vous avez les trois pièces. Retournez à la salle du plan et branchez-les sur le mur.",
      "Vous avez les trois pièces. Retournez à la salle du plan et branchez-les sur le mur."),

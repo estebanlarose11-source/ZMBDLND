@@ -63,6 +63,9 @@ var med_hint_t := 0.0
 var inv_h: Label
 var inv_slots := {}
 var perks_box: HBoxContainer
+var craft_box: VBoxContainer          # pièces de craft (craft.gd) : une ligne par arme commencée
+var craft_sig := "-"
+var bench_grid: GridContainer         # menu de l'établi
 var perks_shown := ""
 var fps_l: Label
 var show_fps := false
@@ -207,6 +210,7 @@ func _ready() -> void:
 	_build_title()
 	_build_pause()
 	_build_over()
+	_build_bench()
 	_build_load()
 	G.message.connect(_on_message)
 	G.points.connect(_on_points)
@@ -335,6 +339,10 @@ func _build_hud() -> void:
 	perks_box.alignment = BoxContainer.ALIGNMENT_END
 	perks_box.add_theme_constant_override("separation", 6)
 	inv.add_child(perks_box)
+	craft_box = VBoxContainer.new()
+	craft_box.add_theme_constant_override("separation", 2)
+	craft_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inv.add_child(craft_box)
 	# menace (en bas à gauche)
 	var thr := VBoxContainer.new()
 	_at(thr, 0, 1, 36, -112, 340, 90)
@@ -714,11 +722,14 @@ func _build_pause() -> void:
 	r3.add_theme_constant_override("separation", 8)
 	var r4 := _center(demo_row)
 	r4.add_theme_constant_override("separation", 8)
+	var r5 := _center(demo_row)
+	r5.add_theme_constant_override("separation", 8)
 	_gap(demo_row, 4)
 	for d in [["doors", "Ouvrir les portes", r1], ["items", "Donner les 3 pièces", r1], ["power", "Rétablir le courant", r1], ["wind", "Le Souffleur en main", r1],
 			["labo", "Aller : labo", r2], ["plan", "Aller : salle du plan", r2], ["forte", "Aller : salle forte", r2], ["zed", "Un zombie devant moi", r2],
 			["machines", "Acte 2 : salle des machines", r3], ["turbine", "Lancer la turbine", r3], ["ville", "Aller : la ville", r3],
-			["maison", "Aller : maison du docteur", r4], ["vaccin", "Donner le vaccin", r4], ["camp", "Aller : camp médical", r4], ["colosse", "Livrer : le Colosse", r4]]:
+			["maison", "Aller : maison du docteur", r4], ["vaccin", "Donner le vaccin", r4], ["camp", "Aller : camp médical", r4], ["colosse", "Livrer : le Colosse", r4],
+			["pieces", "Donner les 25 pièces de craft", r5], ["etabli", "Aller : l'établi", r5]]:
 		_btn(d[2], d[1], _demo.bind(d[0]), true)
 	_gap(v, 14)
 	var g := GridContainer.new()
@@ -965,6 +976,63 @@ func _build_over() -> void:
 	_btn(b, "Changer de mode", _to_title)
 
 
+# ------------------------------------------------------------------ l'établi (craft.gd) : une carte par arme
+func _build_bench() -> void:
+	var v := _screen("etabli", 0.86)
+	_logo(v, "ÉTABLI", 88)
+	_label(v, "Assemblez une arme quand vous avez toutes ses pièces. Les pièces sont consommées.",
+		_ls("inter_s", 18, Color("#d8ccb0"), 1), HORIZONTAL_ALIGNMENT_CENTER)
+	_gap(v, 16)
+	bench_grid = GridContainer.new()
+	bench_grid.columns = 4
+	bench_grid.add_theme_constant_override("h_separation", 14)
+	bench_grid.add_theme_constant_override("v_separation", 14)
+	_center(v).add_child(bench_grid)
+	_gap(v, 20)
+	_btn(_center(v), "Fermer", func(): G.main.close_bench())
+
+func paint_bench() -> void:
+	for c in bench_grid.get_children():
+		c.queue_free()
+	var first: Button = null
+	for a in G.craft.ARMS:
+		var done: bool = a.id in G.craft.made
+		var have: int = a.parts.filter(func(p): return G.craft.held(p)).size()
+		var ok: bool = not done and have == a.parts.size()
+		var p := PanelContainer.new()
+		var sb := _box(Color(0, 0, 0, 0.62), Color("#ffd84a") if ok else (GREEN if done else Color(1, 1, 1, 0.14)), 2, 10)
+		sb.content_margin_left = 16; sb.content_margin_right = 16; sb.content_margin_top = 12; sb.content_margin_bottom = 12
+		p.add_theme_stylebox_override("panel", sb)
+		p.custom_minimum_size = Vector2(330, 236)
+		bench_grid.add_child(p)
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 4)
+		p.add_child(cv)
+		_label(cv, String(a.name).to_upper(), _ls("bebas", 34, Color("#ffd84a") if ok else (Color("#9be36a") if done else Color("#e8dcc0")), 2))
+		var w := _label(cv, a.what, _ls("inter", 14, Color("#a89e88"), 1))
+		w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		w.custom_minimum_size = Vector2(296, 0)
+		_gap(cv, 4)
+		for pid in a.parts:
+			var st: String = G.craft.it[pid].st
+			var col := Color("#9be36a") if st != "cachee" else Color(0.75, 0.72, 0.65, 0.55)
+			_label(cv, ("●  " if st != "cachee" else "○  ") + G.craft.PARTS[pid], _ls("inter_s", 16, col, 1))
+		var fill := Control.new(); fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		cv.add_child(fill)
+		if done:
+			_label(cv, "FABRIQUÉE", _ls("inter_k", 16, GREEN, 1))
+		elif ok:
+			var b := _btn(cv, "Fabriquer", func():
+				G.craft.make(a.id)
+				G.main.close_bench(), true)
+			if first == null: first = b
+		else:
+			var miss: int = a.parts.size() - have
+			_label(cv, "IL MANQUE %d PIÈCE%s" % [miss, "S" if miss > 1 else ""], _ls("inter_k", 15, Color("#ff7060"), 1))
+	if first: first.grab_focus.call_deferred()
+	else: _grab(screens.etabli, "Fermer")
+
+
 func show_over() -> void:
 	over_title.text = "ZONE LIBÉRÉE · VICTOIRE" if G.win else "TU ES MORT"
 	over_title.label_settings.font_color = Color("#7fd36a") if G.win else Color("#b10d0a")
@@ -1019,6 +1087,8 @@ func show_screen(nm: String) -> void:
 		mode_cards[sel_mode].grab_focus.call_deferred()
 	elif nm == "over":
 		_grab(screens.over, "Rejouer")
+	elif nm == "etabli":
+		paint_bench()
 
 func _grab(s: Control, text: String) -> void:
 	for b in s.find_children("*", "Button", true, false):
@@ -1357,6 +1427,7 @@ func _paint_inv() -> void:
 			s.tex.modulate = Color.WHITE; s.l.modulate.a = 1.0
 	var placed: int = G.quest.placed()
 	inv_h.text = ("PLAN · %d/3 POSÉES" % placed) if placed > 0 else ("PIÈCES DU PLAN · %d/3" % n)
+	_paint_craft()
 	var pk := ",".join(G.player.perks)
 	if pk != perks_shown:
 		perks_shown = pk
@@ -1372,6 +1443,33 @@ func _paint_inv() -> void:
 				p.add_theme_stylebox_override("panel", sb)
 				perks_box.add_child(p)
 				_label(p, String(s.name).replace("Sérum ", "").to_upper(), _ls("inter_k", 12, Color.WHITE, 1))
+
+
+## Pièces de craft : une ligne par arme dont on a au moins une pièce (« RIVETEUSE ●●○ »), jaune quand elle est
+## complète (à fabriquer à l'établi).
+func _paint_craft() -> void:
+	if G.craft == null: return
+	var sig := ""
+	for pid in G.craft.PARTS: sig += G.craft.it[pid].st.substr(0, 1)
+	sig += ",".join(G.craft.made)
+	if sig == craft_sig: return
+	craft_sig = sig
+	for c in craft_box.get_children():
+		c.queue_free()
+	var n: int = G.craft.found()
+	if n == 0: return
+	_label(craft_box, "PIÈCES DE CRAFT · %d/25" % n, _ls("inter_k", 14, Color("#9be36a"), 1), HORIZONTAL_ALIGNMENT_RIGHT)
+	for a in G.craft.ARMS:
+		if a.id in G.craft.made:
+			continue
+		var c: int = G.craft.count(a)
+		if c == 0: continue
+		var held: int = a.parts.filter(func(p): return G.craft.held(p)).size()
+		var full: bool = held == a.parts.size()
+		var dots := ""
+		for pid in a.parts: dots += "●" if G.craft.it[pid].st != "cachee" else "○"
+		var t := String(a.name).to_upper() + "  " + dots + ("  · ÉTABLI" if full else "")
+		_label(craft_box, t, _ls("inter_s", 14, Color("#ffd84a") if full else Color("#e0d6bc"), 1), HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 func set_loading(text: String) -> void:

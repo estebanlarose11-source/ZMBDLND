@@ -214,7 +214,7 @@ func _process(delta: float) -> void:
 func tick(dt: float) -> void:
 	var paused: bool = G.mode == "pause" and not from_pause
 	player.stream_paused = paused
-	if G.mode != "play" and G.mode != "pause":
+	if G.mode != "play" and G.mode != "pause" and G.mode != "etabli":
 		Sfx.duck = 0.0
 		return
 	if paused: return
