@@ -24,6 +24,8 @@ var ready_done := false
 var force_fire := false
 var force_ads := false
 var _f3 := false
+var film = null                   # --film=plan : bande-annonce (scripts/film.gd)
+var _clock := 0.0                 # horloge du jeu (clignotements) : suit le temps du jeu, aussi quand Godot filme
 
 
 func _ready() -> void:
@@ -34,6 +36,10 @@ func _ready() -> void:
 			fixed_dt = 1.0 / 30.0
 		if a.begins_with("--quality="):      # raccourci « PC léger » : qualité imposée au lancement
 			G.settings.quality = clampi(int(a.substr(10)), 0, 3)
+		if a.begins_with("--film=") or a.begins_with("--photo="):
+			film = preload("res://scripts/film.gd").new()
+			film.shot = a.substr(7) if a.begins_with("--film=") else "photo_" + a.substr(8)
+			fixed_dt = 1.0 / 30.0
 	hud = preload("res://scripts/hud.gd").new()
 	G.hud = hud
 	add_child(hud)
@@ -49,6 +55,9 @@ func _ready() -> void:
 	to_title()
 	if tour != "":
 		_tour()
+	elif film != null:
+		add_child(film)
+		film.play(film.shot)
 
 
 func _build() -> void:
@@ -241,7 +250,7 @@ func apply_settings() -> void:
 	RenderingServer.environment_set_volumetric_fog_volume_size(fv, fv)
 	RenderingServer.environment_set_ssao_quality([RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, RenderingServer.ENV_SSAO_QUALITY_LOW, RenderingServer.ENV_SSAO_QUALITY_MEDIUM, RenderingServer.ENV_SSAO_QUALITY_HIGH][q], true, 0.5, 2, 50, 300)
 	var fs: bool = G.settings.fullscreen
-	if tour == "" and DisplayServer.get_name() != "headless":
+	if tour == "" and film == null and DisplayServer.get_name() != "headless":
 		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if fs else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != want:
 			DisplayServer.window_set_mode(want)
@@ -310,7 +319,7 @@ func to_title() -> void:
 	_capture(false)
 
 func _capture(on: bool) -> void:
-	if tour != "":
+	if tour != "" or film != null:
 		return
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if on else Input.MOUSE_MODE_VISIBLE
 
@@ -320,7 +329,7 @@ func _on_dead() -> void:
 	G.win = false
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and ready_done and tour == "":
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and ready_done and tour == "" and film == null:
 		pause()
 
 func set_cheat(k: String, on: bool) -> void:
@@ -456,7 +465,8 @@ func _process(delta: float) -> void:
 	if not ready_done:
 		return
 	var raw := fixed_dt if fixed_dt > 0.0 else minf(0.05, delta)
-	var now := Time.get_ticks_msec() / 1000.0
+	_clock += fixed_dt if fixed_dt > 0.0 else delta
+	var now := _clock
 	var I = G.inp
 	I.poll()
 	if force_fire:
@@ -464,6 +474,8 @@ func _process(delta: float) -> void:
 		I.fire_p = true
 	if force_ads:
 		I.ads = true
+	if film != null:
+		film.drive(I, raw)
 	var f3 := Input.is_physical_key_pressed(KEY_F3)
 	if f3 and not _f3:
 		hud.show_fps = not hud.show_fps

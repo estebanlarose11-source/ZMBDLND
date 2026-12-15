@@ -75,6 +75,9 @@ const SHELL := {
 	"ceil": ["OfficeCeiling003", 2.4, 3.0, "#e6e9eb", {"grid": true, "macro": 0.12}],
 	"ceil_raw": ["concrete_slab_wall", 2.3, 3.0, "#9a9a96", {"macro": 0.15}],
 }
+## « PC léger » (OpenGL) : l'image est éclaircie pour compenser l'éclairage indirect absent ; le carrelage blanc du labo et
+## les dalles du plafond y devenaient blanc pur (sans texture). Ces surfaces très claires sont un peu assombries dans ce mode.
+const GL_DIM := {"f_labo": 0.66, "ceil": 0.8, "low_tiles": 0.82}
 var SURF: Shader
 var NOISE: ImageTexture
 var tex_hi := false          # textures 4K (qualité HAUTE et ULTRA)
@@ -120,8 +123,12 @@ func _shell_textures(m: ShaderMaterial, name: String, hi: bool) -> void:
 ## Qualité : textures 4K (HAUTE, ULTRA), double lecture anti-répétition (sauf BASSE), sondes de reflets, décalcomanies.
 func set_quality(q: int) -> void:
 	var hi := q >= 2
+	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	for k in SHELL:
 		var m: ShaderMaterial = MAT[k]
+		var c := Color(SHELL[k][3])
+		var dim: float = GL_DIM.get(k, 1.0) if gl else 1.0
+		m.set_shader_parameter("tint", Color(c.r * dim, c.g * dim, c.b * dim, c.a))
 		m.set_shader_parameter("anti_tile", 1.0 if q >= 1 and not SHELL[k][4].get("grid", false) else 0.0)
 		if hi != tex_hi:
 			_shell_textures(m, SHELL[k][0], hi)
