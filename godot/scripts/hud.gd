@@ -74,6 +74,8 @@ var load_l: Label
 # écrans
 var mode_cards := {}
 var sel_mode := "normal"
+var cont_desc: Label                 # écran titre : ce que contient la sauvegarde
+var save_b: Button                   # pause : Sauvegarder
 var set_rows := {}
 var over_title: Label
 var over_grid: GridContainer
@@ -553,11 +555,11 @@ func _build_title() -> void:
 	_gap(v, 40)
 	var row := _center(v)
 	row.add_theme_constant_override("separation", 22)
-	for k in ["normal", "hard", "demo"]:
-		var nm: String = "MODE DÉMO" if k == "demo" else G.MODES[k].name
-		var desc: String = "Pour visiter : 80 000 Z-Dollars qui reviennent tout seuls, invincible, sans zombies, pièces repérées. Tout se change dans la pause." if k == "demo" else G.MODES[k].desc
-		var keyt: String = {"normal": "1", "hard": "2", "demo": "3"}[k]
-		var col := GREEN if k == "demo" else (Color("#ff5a40") if k == "hard" else Color("#f0e8d0"))
+	for k in ["cont", "normal", "hard", "demo"]:
+		var nm: String = "MODE DÉMO" if k == "demo" else ("CONTINUER" if k == "cont" else G.MODES[k].name)
+		var desc: String = "Pour visiter : 80 000 Z-Dollars qui reviennent tout seuls, invincible, sans zombies, pièces repérées. Tout se change dans la pause." if k == "demo" else ("" if k == "cont" else G.MODES[k].desc)
+		var keyt: String = {"cont": "C", "normal": "1", "hard": "2", "demo": "3"}[k]
+		var col := GREEN if k == "demo" else (Color("#ff5a40") if k == "hard" else (OBJ_GOLD if k == "cont" else Color("#f0e8d0")))
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(340, 236)
 		b.focus_mode = Control.FOCUS_ALL
@@ -581,6 +583,7 @@ func _build_title() -> void:
 		_label(inner, nm, _ls("bebas", 46, col, 2))
 		var d := _label(inner, desc, _ls("inter", 16, Color("#c9c2b0"), 1))
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if k == "cont": cont_desc = d
 		d.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		_label(inner, "Touche " + keyt, _ls("inter_b", 14, Color("#8f8670"), 1))
 		b.pressed.connect(_pick_mode.bind(k))
@@ -588,7 +591,7 @@ func _build_title() -> void:
 		b.mouse_entered.connect(_hover)
 		mode_cards[k] = b
 	_gap(v, 34)
-	var pr := _label(v, "Clique sur un mode · manette : ◀ ▶ puis A · clavier : 1, 2, 3", _ls("inter_s", 22, Color.WHITE, 2), HORIZONTAL_ALIGNMENT_CENTER)
+	var pr := _label(v, "Clique sur un mode · manette : ◀ ▶ puis A · clavier : 1, 2, 3 · C pour continuer", _ls("inter_s", 22, Color.WHITE, 2), HORIZONTAL_ALIGNMENT_CENTER)
 	pr.name = "press"
 	_gap(v, 30)
 	var ctl := _center(v)
@@ -669,7 +672,9 @@ func _ctl_table(parent: Control, title: String, rows: Array) -> void:
 
 func _pick_mode(k: String) -> void:
 	Sfx.play("ui_ok", -4.0)
-	if k == "demo":
+	if k == "cont":
+		if not G.sauve.load_game(): show_screen("title")
+	elif k == "demo":
 		G.main.start_game("normal", true)
 	else:
 		sel_mode = k
@@ -756,6 +761,7 @@ func _build_pause() -> void:
 	var b := _center(v)
 	b.add_theme_constant_override("separation", 14)
 	_btn(b, "Reprendre", _resume)
+	save_b = _btn(b, "Sauvegarder", _save_now)
 	_btn(b, "Recommencer", _restart)
 	_btn(b, "Menu", _to_title)
 	_btn(b, "Quitter le jeu", _quit)
@@ -949,6 +955,13 @@ func _demo(id: String) -> void:
 func _resume() -> void:
 	G.main.resume()
 
+func _save_now() -> void:
+	if G.sauve.write("pause"):
+		save_b.text = "Sauvegardé ✓"
+		Sfx.play("ui_ok", -4.0)
+	else:
+		Sfx.play("deny", -6.0)
+
 func _restart() -> void:
 	G.main.start_game(G.diff, G.demo)
 
@@ -1080,10 +1093,17 @@ func show_screen(nm: String) -> void:
 		screens[k].visible = k == nm
 	hud.visible = nm == ""
 	if nm == "pause":
+		save_b.text = "Sauvegarder"
+		save_b.disabled = G.demo
 		paint_settings()
 		paint_objectives()
 		_grab(screens.pause, "Reprendre")
 	elif nm == "title":
+		var has: bool = G.sauve != null and G.sauve.exists()
+		mode_cards.cont.visible = has
+		if has:
+			cont_desc.text = "Reprendre la dernière partie sauvegardée.\n" + G.sauve.summary()
+		if sel_mode == "cont" and not has: sel_mode = "normal"
 		mode_cards[sel_mode].grab_focus.call_deferred()
 	elif nm == "over":
 		_grab(screens.over, "Rejouer")

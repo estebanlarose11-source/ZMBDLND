@@ -11,6 +11,9 @@ var respawn_delay := 0.0
 var cooldown := 0.0
 var alarm_t := 0.0
 var first_done := false
+var calm_t := 0.0                   # moment calme après une quête : plus d'arrivées pendant ce temps
+## Plafond de la menace pendant chaque quête (1 à 5), pour que le rythme suive l'histoire ; +1,5 en COMPLIQUÉ.
+const CAP := [0.0, 3.2, 5.6, 7.4, 8.8, 99.0]
 var final := false                    # dernière bataille (campagne.gd) : plus d'arrivées normales
 var T: Dictionary
 ## survival-horror : un bruit lointain au hasard (cri, métal qui gémit, coups, souffle) toutes les 25 à 60 s
@@ -38,6 +41,12 @@ func reset() -> void:
 	level = 0.0; base = 0.0; spike_v = 0.0; cooldown = T.grace; alarm_t = 0.0; first_done = false
 	horror_t = randf_range(20.0, 35.0)
 	final = false
+	calm_t = 0.0
+
+## Fin d'une quête : on souffle un peu (pas de nouveaux zombies, la tension retombe).
+func calm(sec: float) -> void:
+	calm_t = maxf(calm_t, sec)
+	spike_v = 0.0
 
 ## Un bruit d'horreur loin du joueur : sur une brèche à 15–45 m (on l'entend venir des couloirs), sinon au hasard.
 func horror(px: float, pz: float) -> void:
@@ -120,7 +129,10 @@ func tick(dt: float, px: float, pz: float) -> void:
 	var m := G.md()
 	base = (G.time / 60.0) * m.perMin + G.kills * m.perKill
 	spike_v *= exp(-dt * 3.0 / T.spikeDecay)
-	level = base + spike_v
+	var act: int = G.radio.steps[G.radio.cur].act if G.radio and G.radio.cur >= 0 else 1
+	var cap: float = CAP[clampi(act, 1, 5)] + (1.5 if G.diff == "hard" else 0.0)
+	calm_t = maxf(0.0, calm_t - dt)
+	level = minf(base, cap) * (0.6 if calm_t > 0.0 else 1.0) + spike_v
 	var c := curves(level, m)
 	max_active = c.max_active; respawn_delay = c.respawn
 	alarm_t = maxf(0.0, alarm_t - dt)
@@ -130,7 +142,7 @@ func tick(dt: float, px: float, pz: float) -> void:
 		horror_t = randf_range(25.0, 60.0)
 		horror(px, pz)
 	cooldown -= dt
-	if G.t_on("noz") or final: return
+	if G.t_on("noz") or final or calm_t > 0.0: return
 	if cooldown > 0.0: return
 	if alive_count() >= c.max_active:
 		cooldown = 0.25; return

@@ -229,9 +229,13 @@ func tick(dt: float) -> void:
 	var c := _current()
 	if c != cur:
 		var first := cur < 0
+		if not first and steps[c].act > steps[cur].act and G.director:
+			G.director.calm(45.0)          # quête finie : un moment de calme
 		cur = c; cur_t = 0.0; remind_t = RAPPEL_1
 		say(steps[c].say, true)
-		if not first: G.hud.new_objective()
+		if not first:
+			G.hud.new_objective()
+			if G.sauve and G.sauve.write("étape %d" % c): G.say("PARTIE SAUVEGARDÉE", Color("#8f8670"))
 	cur_t += dt
 	# rappel si on reste longtemps sur la même étape
 	if playing == "" and queue.is_empty():

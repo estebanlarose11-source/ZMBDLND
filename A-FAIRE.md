@@ -108,23 +108,22 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
   Modèles provisoires faits en code (`model`). Sons : `python3 tools/sfx.py craft`. Masse et bâton exclus des
   recharges du butin. Essai `--only=bricole` (captures b_<arme> et b_<arme>_tir, résultats « BRICOLE … »).
 
+- **Sauvegarde** (`scripts/sauvegarde.gd` nouveau, `G.sauve`, fichier `user://sauvegarde.json`) : joueur (position,
+  vie, trousses, Ƶ, sérums, armes et munitions), temps, éliminations, difficulté, portes ouvertes, pièces du plan et
+  courant, vannes / turbine / ville vue, vaccin et combat final, pièces de craft (place et état) et armes fabriquées.
+  Écrite toute seule à chaque nouvelle étape de la radio (« PARTIE SAUVEGARDÉE ») et avec le bouton « Sauvegarder » de
+  la pause ; jamais en mode démo ; effacée à la victoire. Écran titre : carte « CONTINUER » (touche C ou 4) avec la
+  quête et le temps de jeu. Reprise = partie neuve puis tout remis en place (`load_game`). Essai `--only=sauve`.
+- **Rythme plus long** (`director.gd`, `data/game.json`) : `perMin` 0,38 en NORMAL (0,55 avant), 0,7 en COMPLIQUÉ (1
+  avant) ; plafond de menace par quête (`CAP` : 3,2 · 5,6 · 7,4 · 8,8 · sans limite, +1,5 en COMPLIQUÉ) ; à la fin de
+  chaque quête, 45 s de calme (`calm`, appelé par la radio) : plus d'arrivées et menace ×0,6.
+
 ## Reste à faire, dans cet ordre
 
 ### 5 bis. Vrais modèles Sketchfab (demande du propriétaire)
 Remplacer par de vrais modèles 3D Sketchfab (licence libre, crédités dans CREDITS.md) : l'établi, les 25 pièces de
 craft et les 8 armes bricolées (`model` de `bricole.gd`, `part_model` et `_build_bench` de `craft.gd`). Clé d'API
 Sketchfab enregistrée dans l'environnement (hôte api.sketchfab.com, injectée par le proxy).
-
-### 6. Sauvegarde et rythme plus long
-- La sauvegarde va dans `user://sauvegarde.json`. Elle garde :
-  - le joueur : position, vie, trousses, Ƶ, armes et munitions, sérums ;
-  - la partie : temps, éliminations, difficulté ;
-  - portes et zones ouvertes, courant, état de l'acte 2 ;
-  - l'avancée de la campagne, les pièces de craft (ramassées et en poche), les armes fabriquées.
-- Bouton « Continuer » sur l'écran titre.
-- Sauvegarde automatique à chaque nouvelle étape de la radio, et à la main dans la pause.
-- Pour la recharger, s'aider de `demo_do()` dans `main.gd`, qui sait déjà avancer l'histoire.
-- Rythme : `perMin` plus bas, un plafond de menace par quête, et un moment calme après chaque quête.
 
 ### 7. Mires et pistolet de départ
 - Régler `rear`, `front`, `back`, `eye` de chaque arme dans `PACKS` (`weapons.gd`) pour que les mires tombent pile au

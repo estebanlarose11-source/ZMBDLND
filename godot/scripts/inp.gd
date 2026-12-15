@@ -33,6 +33,7 @@ var down := false
 var one := false
 var two := false
 var three := false
+var cont := false                     # écran titre : Continuer (C ou 4)
 var any_p := false
 
 var _mdx := 0.0
@@ -102,6 +103,7 @@ func poll() -> void:
 	var kup := _ke(KEY_UP); var kdn := _ke(KEY_DOWN); var klt := _ke(KEY_LEFT); var krt := _ke(KEY_RIGHT)
 	var kspace := _ke(KEY_SPACE); var ke := _ke(KEY_E); var kf := _ke(KEY_F); var kr := _ke(KEY_R)
 	var k1 := _ke(KEY_1); var k2 := _ke(KEY_2); var k3 := _ke(KEY_3); var kv := _ke(KEY_V)
+	var kc := _ke(KEY_C) or _ke(KEY_4)
 	var kp := _ke(KEY_P); var kesc := _ke(KEY_ESCAPE); var kent := _ke(KEY_ENTER) or _ke(KEY_KP_ENTER)
 	var kshift := _ke(KEY_SHIFT)
 	var kq := _ke(KEY_Q)
@@ -156,5 +158,5 @@ func poll() -> void:
 	right = krt or kd or pdr
 	up = kup or kw or pdu
 	down = kdn or ks or pdd
-	one = k1; two = k2; three = k3
+	one = k1; two = k2; three = k3; cont = kc
 	any_p = a_p or b_p or px or py or kspace or ke or kshift or kq or l != 0.0

@@ -129,6 +129,8 @@ func _build() -> void:
 	_ml("G.craft.build")
 	G.radio = preload("res://scripts/radio.gd").new()
 	add_child(G.radio)
+	G.sauve = preload("res://scripts/sauvegarde.gd").new()
+	add_child(G.sauve)
 	G.bricole = preload("res://scripts/bricole.gd").new()
 	G.bricole.name = "Bricole"
 	add_child(G.bricole)
@@ -574,6 +576,8 @@ func _process(delta: float) -> void:
 				start_game("hard", false)
 			elif I.three:
 				start_game("normal", true)
+			elif I.cont and G.sauve.exists():
+				G.sauve.load_game()
 		"over":
 			if I.b_p:
 				to_title()
@@ -877,6 +881,34 @@ func _tour() -> void:
 		print("CRAFT fabriquée : ", ok, " · armes faites ", C.made, " · ressort ", C.it.ressort.st, " · trouvées ", C.found(), "/25 · prêtes ", C.ready_arms().size())
 		await _snap("craft_apres", 20)
 		G.cheat.noz = false
+	if only.contains("sauve"):          # sauvegarde : partie avancée → écriture → écran titre (Continuer) → reprise
+		G.cheat.noz = true
+		demo_do("ville")
+		for pid in ["ferraille", "ressort", "chassis", "disque", "moteur"]: G.craft.pick(pid)
+		G.craft.make("riveteuse")
+		P.points = 4321; P.hp = 73.0; P.meds = 2
+		P.x = 30.0; P.z = 40.0; P.yaw = 1.0
+		G.time = 754.0; G.kills = 87
+		G.demo = false
+		var etat := func() -> String:
+			return "zones %s · courant %d · turbine %d · ville %s · vaccin %d · craft %d/25 faites %s · armes %s · Ƶ %d · pv %d · pos (%d, %d) · temps %d · tués %d" % [
+				G.shop.zones.keys().filter(func(k): return G.shop.zones[k]).size(), G.quest.power, G.act2.turbine, G.act2.city_seen,
+				G.campagne.vaccine, G.craft.found(), G.craft.made, P.guns.map(func(g): return g.id), P.points, int(P.hp), int(P.x), int(P.z), int(G.time), G.kills]
+		print("SAUVE avant   : ", etat.call())
+		print("SAUVE écrite : ", G.sauve.write("essai"), " · ", G.sauve.summary())
+		to_title()
+		await _snap("sauve_titre", 30)
+		print("SAUVE titre   : ", etat.call())
+		print("SAUVE relue : ", G.sauve.load_game())
+		G.cheat.noz = true
+		print("SAUVE reprise : ", etat.call())
+		await _snap("sauve_reprise", 40)
+		pause()
+		await _snap("sauve_pause", 10)
+		resume()
+		G.sauve.erase()
+		print("SAUVE effacée : ", not G.sauve.exists())
+		G.demo = true
 	if only.contains("bricole"):        # les 8 armes de l'établi : en main, puis tir sur 3 zombies (--armes=riveteuse,…)
 		G.cheat.noz = true
 		G.cheat.god = true

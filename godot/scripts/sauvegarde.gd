@@ -1,0 +1,129 @@
+extends Node
+## Sauvegarde de la partie dans user://sauvegarde.json (G.sauve).
+## Écrite toute seule à chaque nouvelle étape de la radio (radio.gd), et à la main depuis la pause.
+## On recharge en repartant d'une partie neuve puis en remettant chaque chose en place (comme demo_do de main.gd) :
+## joueur, portes, courant, pièces du plan, acte 2, campagne, pièces de craft et armes fabriquées.
+## Pas de sauvegarde en mode démo ; effacée à la victoire.
+
+const PATH := "user://sauvegarde.json"
+const VERSION := 1
+const RADIO := preload("res://scripts/radio.gd")
+
+func exists() -> bool:
+	return FileAccess.file_exists(PATH)
+
+func erase() -> void:
+	if exists(): DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+
+## Quelques mots pour le bouton « Continuer » : quête, temps de jeu.
+func summary() -> String:
+	var d = _read()
+	if d == null: return ""
+	var q: int = d.get("act", 1)
+	var t: int = int(d.get("time", 0.0))
+	var md: Dictionary = G.MODES.get(d.get("diff", "normal"), {"name": ""})
+	return "%s · %d min de jeu · %s" % [RADIO.QUESTS[clampi(q, 1, 5)], t / 60, md.name]
+
+func _read() -> Variant:
+	if not exists(): return null
+	var f := FileAccess.open(PATH, FileAccess.READ)
+	if f == null: return null
+	var d = JSON.parse_string(f.get_as_text())
+	if typeof(d) != TYPE_DICTIONARY or int(d.get("v", 0)) != VERSION: return null
+	return d
+
+func _v3(v: Vector3) -> Array: return [snappedf(v.x, 0.01), snappedf(v.y, 0.01), snappedf(v.z, 0.01)]
+
+# ------------------------------------------------------------------ écrire
+func write(why := "") -> bool:
+	if G.demo or G.mode == "title" or G.mode == "dead" or G.win: return false
+	var P = G.player
+	if not P.alive: return false
+	var d := {"v": VERSION, "why": why, "date": Time.get_datetime_string_from_system(), "diff": G.diff,
+		"time": G.time, "kills": G.kills, "heads": G.heads, "act": G.radio.steps[G.radio._current()].act,
+		"player": {"x": P.x, "z": P.z, "yaw": P.yaw, "hp": P.hp, "meds": P.meds, "points": P.points, "perks": P.perks.duplicate(),
+			"guns": P.guns.map(func(g): return {"id": g.id, "mag": g.mag, "res": g.res}), "cur": P.cur, "got": G.guns_got.duplicate()},
+		"doors": G.D.DOORS.filter(func(dd): return dd.open).map(func(dd): return dd.id),
+		"quest": {"power": G.quest.power, "items": {}},
+		"act2": {"valves": G.act2.valves.map(func(v): return v.open), "turbine": G.act2.turbine, "city": G.act2.city_seen},
+		"camp": {"vaccine": G.campagne.vaccine, "house": G.campagne.house_in, "final": G.campagne.final},
+		"craft": {"made": G.craft.made.duplicate(), "parts": {}},
+		"director": {"level": G.director.level, "base": G.director.base}}
+	for one in G.D.ITEMS:
+		var st: Dictionary = G.quest.it[one.id]
+		d.quest.items[one.id] = {"st": st.st, "at": st.at}
+	for pid in G.craft.PARTS:
+		var cs: Dictionary = G.craft.it[pid]
+		d.craft.parts[pid] = {"st": cs.st, "at": _v3(cs.at)}
+	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	if f == null: return false
+	f.store_string(JSON.stringify(d, "\t"))
+	f.close()
+	return true
+
+# ------------------------------------------------------------------ relire
+func load_game() -> bool:
+	var d = _read()
+	if d == null: return false
+	G.main.start_game(String(d.get("diff", "normal")), false)
+	var P = G.player
+	# pièces du plan et courant
+	var Q = G.quest
+	for id in d.quest.items:
+		if not Q.it.has(id): continue
+		var s: Dictionary = d.quest.items[id]
+		var st: Dictionary = Q.it[id]
+		st.at = s.at
+		st.m.position = Vector3(s.at[0], s.at[1], s.at[2])
+	if int(d.quest.power) > 0:
+		Q.open_secret_now()
+	else:
+		for id in d.quest.items:
+			if Q.it.has(id) and d.quest.items[id].st != "cachee":
+				Q.it[id].st = "portee"; Q.it[id].m.visible = false
+	# portes
+	for dd in G.D.DOORS:
+		if dd.id in d.doors and not dd.open:
+			if dd.get("secret", false): continue
+			G.shop.open_door(dd)
+	# acte 2
+	var A = G.act2
+	if int(d.act2.turbine) >= 2:
+		A.done_now()
+	else:
+		var vs: Array = d.act2.valves
+		for i in mini(vs.size(), A.valves.size()):
+			if vs[i]: A._open_valve(A.valves[i])
+	A.city_seen = bool(d.act2.city)
+	# campagne
+	var C = G.campagne
+	C.house_in = bool(d.camp.house)
+	if int(d.camp.vaccine) >= 1 or int(d.camp.final) >= 1: C.give_vaccine()
+	if int(d.camp.vaccine) >= 2 or int(d.camp.final) >= 1: C.deliver()
+	# craft
+	var K = G.craft
+	for pid in d.craft.parts:
+		if not K.it.has(pid): continue
+		var s2: Dictionary = d.craft.parts[pid]
+		K.place(pid, Vector3(s2.at[0], s2.at[1], s2.at[2]), String(s2.st))
+	K.made = Array(d.craft.made)
+	# joueur
+	var pd: Dictionary = d.player
+	for s3 in G.D.SERUMS:
+		if s3.id in pd.perks: Q.drink(s3)
+	P.x = pd.x; P.z = pd.z; P.yaw = pd.yaw; P.pitch = 0.0; P.vx = 0.0; P.vz = 0.0
+	P.hp = minf(float(pd.hp), P.hp_max); P.meds = int(pd.meds); P.points = int(pd.points)
+	P.guns = []
+	for g in pd.guns:
+		if G.WEAPONS.has(g.id): P.guns.append({"id": String(g.id), "mag": int(g.mag), "res": int(g.res)})
+	if P.guns.is_empty(): P.guns = [{"id": G.D.START_WEAPON, "mag": G.WEAPONS[G.D.START_WEAPON].mag, "res": G.WEAPONS[G.D.START_WEAPON].res}]
+	P.cur = clampi(int(pd.cur), 0, P.guns.size() - 1); P.swap = 0.0; P.swap_to = -1; P.reload = 0.0
+	G.guns_got = Array(pd.got)
+	G.time = float(d.time); G.kills = int(d.kills); G.heads = int(d.heads)
+	G.director.level = float(d.director.level); G.director.base = float(d.director.base)
+	Grid.flow_now(P.x, P.z)
+	G.main.clear_zombies()
+	G.radio.skip()
+	G.hud.map_dirty = true
+	G.say("PARTIE REPRISE", Color("#8cff5c"))
+	return true

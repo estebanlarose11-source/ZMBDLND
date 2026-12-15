@@ -462,6 +462,7 @@ func tick(dt: float, t: float) -> void:
 		final = 2
 		win_t = 0.0
 		G.win = true
+		if G.sauve: G.sauve.erase()          # partie finie : plus rien à continuer
 		G.say("ZONE LIBÉRÉE", Color("#8cff5c"))
 		G.radio.say("victoire", true)
 
