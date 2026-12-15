@@ -690,6 +690,25 @@ func _snap(nm: String, frames: int) -> void:
 		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576,
 		Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576])
 
+## Contrôle des mires : les sommets de l'arme calculés ici (peau), en points jaunes par-dessus l'arme dessinée.
+func _nuage(id: String, nm: String) -> void:
+	var vm: Dictionary = G.weapons.vm_model(id)
+	var sc0: Node3D = vm.sc
+	var im := ImmediateMesh.new()
+	im.surface_begin(Mesh.PRIMITIVE_POINTS)
+	for mi in sc0.find_children("*", "MeshInstance3D", true, false):
+		if not mi.visible or mi.mesh == null: continue
+		var vs: PackedVector3Array = G.weapons._posed_vertices(mi)
+		for vi in range(0, vs.size(), 3): im.surface_add_vertex(mi.global_transform * vs[vi])
+	im.surface_end()
+	var cl := MeshInstance3D.new(); cl.mesh = im
+	var cmat := StandardMaterial3D.new(); cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; cmat.albedo_color = Color(1, 1, 0); cmat.no_depth_test = true
+	G.weapons._vm_flags(cmat, vm.cfg.get("fov", 58.0)); cl.layers = 2
+	cl.material_override = cmat
+	add_child(cl)
+	await _snap("arme_%s_nuage_%s" % [id, nm], 1)
+	cl.queue_free()
+
 func _want(only: String, k: String) -> bool:
 	return only == "" or k in only.split(",")
 
@@ -774,8 +793,21 @@ func _tour() -> void:
 		for id in ids:
 			G.weapons.take_gun(id)
 			await _snap("arme_%s_hanche" % id, 50)
+			if OS.get_cmdline_user_args().has("--nuage"): await _nuage(id, "hanche")
 			force_ads = true
 			await _snap("arme_%s_visee" % id, 30)
+			var vm: Dictionary = G.weapons.vm_model(id)
+			if vm.get("s_rear") != null:
+				var cm: Camera3D = G.camera
+				var sc0: Node3D = vm.sc
+				print("MIRE %s · os : cran %s guidon %s · réglé : cran %s guidon %s · g %s" % [id,
+					cm.to_local((vm.s_rear as Node3D).global_position), cm.to_local((vm.s_front as Node3D).global_position),
+					cm.to_local(sc0.global_transform * (vm.cfg.rear as Vector3)), cm.to_local(sc0.global_transform * (vm.cfg.front as Vector3)),
+					(vm.g as Node3D).transform.origin])
+				if OS.get_cmdline_user_args().has("--nuage"): await _nuage(id, "visee")
+				# contrôle : le haut du modèle, recalculé maintenant (peau calculée ici), dans le repère de la caméra
+				var sm2: Dictionary = G.weapons._measure_sights(vm)
+				print("MIRE %s · modèle maintenant : cran %s guidon %s" % [id, cm.to_local(sc0.global_transform * (sm2.rear as Vector3)), cm.to_local(sc0.global_transform * (sm2.front as Vector3))])
 			force_fire = true
 			await _snap("arme_%s_tir" % id, 3)
 			force_fire = false
