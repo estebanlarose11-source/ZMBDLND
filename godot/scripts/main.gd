@@ -682,13 +682,14 @@ func _tour() -> void:
 		P.yaw = 0.0
 		P.x = 9.5; P.z = 12.0; P.pitch = -0.03
 		_open_doors()
-		var types := ["civil", "femme", "blouse", "brute", "soldat", "hazmat"]
+		var types := ["civil", "femme", "blouse", "brute", "soldat", "hazmat", "costume", "ouvrier", "policier", "employee"]
 		for i in types.size():
-			spawn_front(5.4 + (i % 2) * 0.8, -2.6 + i * 1.05, "walk", 0.35, types[i])
+			spawn_front(6.6 + (i % 2) * 0.9, -4.7 + i * 1.05, "walk", 0.35, types[i])
 		await _snap("zoo", 70)
 		clear_zombies()
+		var pres := types.slice(types.size() - 4)      # les 4 derniers venus, de près
 		for i in 4:
-			spawn_front(2.6 + i * 0.3, -0.9 + i * 0.6, "walk", 0.5, types[i])
+			spawn_front(2.8 + i * 0.3, -1.3 + i * 0.85, "walk", 0.5, pres[i])
 		await _snap("zoo_pres", 40)
 		clear_zombies()
 	if only.contains("armes"):         # armes en main : hanche, visée, tir, rechargement (--armes=xd,ak74…)

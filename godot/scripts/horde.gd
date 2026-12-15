@@ -10,7 +10,8 @@ extends Node3D
 
 ## sorte : [poids, teinte] (mêmes modèles que les vrais zombies, allégés)
 const TYPES := {"civil": [3.0, Color(0.8, 0.8, 0.8)], "femme": [2.4, Color(0.8, 0.8, 0.8)], "soldat": [2.2, Color(0.8, 0.8, 0.8)],
-	"blouse": [1.3, Color(0.8, 0.8, 0.8)], "brute": [0.35, Color(0.74, 0.74, 0.72)]}
+	"blouse": [1.3, Color(0.8, 0.8, 0.8)], "brute": [0.35, Color(0.74, 0.74, 0.72)], "costume": [1.6, Color(0.8, 0.8, 0.8)],
+	"ouvrier": [2.0, Color(0.78, 0.78, 0.78)], "policier": [1.3, Color(0.8, 0.8, 0.8)], "employee": [1.8, Color(0.8, 0.8, 0.8)]}
 const COUNT := [60, 140, 240, 340]        # zombies selon la qualité (Basse, Moyenne, Haute, Ultra)
 const FENCE_CAP := [10, 20, 30, 40]       # contre le grillage, par rue, au plus
 const MILL := [2, 4, 5, 7]                # qui traînent dans chaque bout de rue

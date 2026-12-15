@@ -180,13 +180,46 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     génie ; radio numérique (double bip, grain numérique : `radio()` de `tools/radio.py`) ; écran titre « · 2026 ».
   - Mesure : `--only=bench` a aussi 2 endroits de la ville (ville, carrefour).
 
+- **Graphismes « vrai jeu »** (demande du propriétaire du 15 décembre 2026, d'après une photo de jeu : soleil bas, brume,
+  montagnes, forêts de sapins, bois usé, rouille, une horde immense ; « améliore-moi ça à fond… Tout » ; la ville
+  « en plein jour comme sur l'image ») ; version n° 7 en cours, faite par étapes avec photos avant / après :
+  - **Zombies en vrais modèles 3D** : civil, femme, blouse (scientifique) et brute = modèles Sketchfab sans squelette
+    (CC BY, `CREDITS.md`), recalés sur le squelette du soldat et animés avec ses animations par
+    `tools/blender/zombies/faire.sh` (Blender en module Python : `python3 -m venv bl && bl/bin/pip install bpy==5.3.1` ;
+    `donneur.py` → `squelette.py` → `export.py`, `peau.py` = peau grise de la brute après chaque import, `controle.py`
+    = images de contrôle).
+  - **Acte 2 en plein jour** (`scripts/nature.gd`) : la ville au fond d'une vallée (terrain en tuiles,
+    `shaders/terrain.gdshader`), forêts de sapins (vrais modèles près de la zone de jeu, images au loin), herbes hautes,
+    fougères, branches, souches, buissons (Poly Haven CC0, `tools/blender/nature/`), soleil bas doré (`SUN_DIR`), ciel
+    « Kiara 7 late afternoon », brume chaude, plus de pluie. Carte des pelouses `assets/nature/pelouse.png`
+    (Rect2(-145,-85,352,352) : R = herbe, G = (hauteur + 1) × 50).
+  - **Ville de près** (`city.gdshader`) : bitume fissuré, béton, bardage de planches usé, toits en bardeaux.
+  - **La horde derrière le grillage** (`scripts/horde.gd`, `shaders/horde.gdshader`) : 60 / 140 / 240 / 340 zombies
+    selon la qualité (`COUNT`) marchent sur la grande pelouse autour de la ville (`RING`), s'amassent contre le
+    grillage des 9 barrages (`FENCE_CAP` par rue, places en colonnes devant les barrières) quand le joueur approche ou
+    tire (`_heat`, `G.shot_t`), secouent les grilles. Animations figées dans des textures (« VAT ») :
+    `BL=bl/bin/python $BL tools/blender/zombies/horde.py -- assets/zombies3d/<id>.glb <id> <hauteur> <dossier> 3200`
+    (modèle allégé à 3 200 triangles, position de chaque sommet à chaque image de marche / course / attente / coups),
+    puis `godot --headless --path . --script tools/horde_res.gd -- <dossier>` → `assets/horde/` (puis l'import, et
+    `peau.py` sur `assets/horde/brute_male_zbrush_baseColor.webp`, `peau.py … vert` sur
+    `assets/horde/policier_PackedMaterial0_diffuse.webp`). Une commande de dessin par type (MultiMesh).
+    **On tire à travers le grillage** (`Grid.ray_t(…, thru_fence)`, `Grid.fence`, `horde.ray_hit` / `damage`) : le
+    zombie tombe pour de vrai (un `Zombie` « corpse » joue sa mort), sans points ; il revient sur la pelouse plus tard.
+    **Piège** : seul le soleil éclaire la foule (calque 8192, `shield_lights` retire ce calque de `light_cull_mask`
+    **et** de `shadow_caster_mask` des autres lampes) : sinon chaque lampe à ombres du complexe la redessinait
+    (30 millions de triangles par image au lieu de 5). Essais : `--nohorde`, `--debug-horde`, `--debug-shoot`,
+    `--only=bench_ville --bench-horde`, vues `--vues=ville_horde,ville_horde_n`.
+  - **Captures** : PC léger ≈ 3 à 5 min (`--rendering-method gl_compatibility --resolution 1280x720 -- --tour=… --only=ville
+    --vues=… --quality=2`) ; Forward+ ≈ 12 à 14 Go de mémoire ici : jamais deux Godot en même temps.
+
 ## Ensuite (à faire, après accord du propriétaire)
 L'histoire jusqu'à la fin, étape par étape, est proposée dans `HISTOIRE.md` (radio, feuillets, secteur technique et
 turbine, la ville, confinement et le Colosse, détonateur, extraction). Faits : radio, turbine, la ville (version 5).
 Prochaine étape proposée : la descente vers la Brèche (confinement, Colosse, détonateur). Attendre sa validation avant
 de construire.
-Zombies : 9 modèles Sketchfab (CC-BY) repérés (planche A à I) ; le propriétaire a choisi B et C (faits, version n° 4).
-Les autres types (civil, femme, brute) restent les anciens (images du propriétaire en relief).
+Zombies : tous en vrais modèles 3D animés (soldat, hazmat, civil, femme, blouse, brute, et depuis le 15 décembre 2026
+costume, ouvrier, policier, employée : `MODELS` de `zombie.gd`, `ZTYPES` de `data/game.json`, `TYPES` de `horde.gd`).
+Essai : `--only=zoo` (tous en rang, puis les 4 derniers de près).
 
 ## Règles du propriétaire
 Tout en français. Tout original (noms, carte, sons ; jamais de noms ou objets d'un autre jeu). **Le jeu se passe en
