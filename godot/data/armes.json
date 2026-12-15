@@ -1,5 +1,5 @@
 {
-  "_": "Armes de 2026 (remplacent celles de 1944 de data/game.json, qui vient du jeu web). Chargé par g.gd.",
+  "_": "Armes de 2026 (remplacent celles de 1944 de data/game.json, qui vient du jeu web). Chargé par g.gd. Les 8 dernières (« craft ») se fabriquent à l'établi (craft.gd) ; leur comportement est dans bricole.gd.",
   "WEAPONS": {
     "xd":       {"name": "Springfield XD", "snd": "pistol", "auto": 0, "rpm": 420, "dmg": 42, "head": 3, "mag": 16, "res": 96, "rel": 1.5, "spr": 0.012, "ads": 0.003, "rec": 0.02, "pen": 1, "range": 20, "pistol": 1},
     "deagle":   {"name": "Desert Eagle", "snd": "pistol", "auto": 0, "rpm": 220, "dmg": 190, "head": 3, "mag": 7, "res": 56, "rel": 1.9, "spr": 0.016, "ads": 0.003, "rec": 0.06, "pen": 2, "range": 30, "pistol": 1},
@@ -12,7 +12,15 @@
     "ak74":     {"name": "AK-74M", "snd": "ar", "auto": 1, "rpm": 650, "dmg": 82, "head": 2.4, "mag": 30, "res": 210, "rel": 2.6, "spr": 0.03, "ads": 0.007, "rec": 0.016, "pen": 2, "range": 45},
     "m134":     {"name": "Minigun M134", "snd": "mg", "auto": 1, "rpm": 1500, "dmg": 58, "head": 2, "mag": 200, "res": 400, "rel": 5.5, "spr": 0.05, "ads": 0.03, "rec": 0.006, "pen": 2, "range": 40},
     "fulg":     {"name": "Le Fulgurant", "snd": "zap", "auto": 0, "rpm": 190, "dmg": 1600, "head": 1, "mag": 20, "res": 160, "rel": 2.4, "spr": 0.004, "ads": 0.002, "rec": 0.035, "pen": 1, "range": 99, "splash": 2.8, "sdmg": 700},
-    "souffleur": {"name": "Le Souffleur", "snd": "wind", "auto": 0, "rpm": 70, "dmg": 0, "head": 1, "mag": 3, "res": 15, "rel": 3, "spr": 0, "ads": 0, "rec": 0.1, "pen": 99, "range": 16, "blast": 16, "cone": 0.8, "fg": 1}
+    "souffleur": {"name": "Le Souffleur", "snd": "wind", "auto": 0, "rpm": 70, "dmg": 0, "head": 1, "mag": 3, "res": 15, "rel": 3, "spr": 0, "ads": 0, "rec": 0.1, "pen": 99, "range": 16, "blast": 16, "cone": 0.8, "fg": 1},
+    "riveteuse": {"name": "Riveteuse", "snd": "riveteuse", "auto": 1, "rpm": 540, "dmg": 75, "head": 2.2, "mag": 40, "res": 200, "rel": 2.4, "spr": 0.022, "ads": 0.008, "rec": 0.01, "pen": 3, "range": 30, "craft": "rivet"},
+    "lancescie": {"name": "Lance-scie", "snd": "lancescie", "auto": 0, "rpm": 100, "dmg": 520, "head": 1, "mag": 6, "res": 36, "rel": 2.6, "spr": 0, "ads": 0, "rec": 0.04, "pen": 99, "range": 40, "craft": "scie"},
+    "impulsion": {"name": "Canon à impulsion", "snd": "impulsion", "auto": 0, "rpm": 60, "dmg": 900, "head": 1, "mag": 4, "res": 24, "rel": 3.0, "spr": 0, "ads": 0, "rec": 0.09, "pen": 99, "range": 12, "blast": 12, "cone": 0.7, "fg": 1, "craft": "impulsion"},
+    "acide":    {"name": "Pistolet à acide", "snd": "acide", "auto": 0, "rpm": 110, "dmg": 320, "head": 1, "mag": 8, "res": 48, "rel": 2.2, "spr": 0, "ads": 0, "rec": 0.03, "pen": 1, "range": 25, "pistol": 1, "craft": "acide"},
+    "chalumeau": {"name": "Chalumeau", "snd": "chalumeau", "auto": 1, "rpm": 600, "dmg": 26, "head": 1, "mag": 120, "res": 360, "rel": 3.0, "spr": 0, "ads": 0, "rec": 0.002, "pen": 99, "range": 5.5, "craft": "flamme"},
+    "arbalete": {"name": "Arbalète", "snd": "arbalete", "auto": 0, "rpm": 55, "dmg": 400, "head": 2, "mag": 1, "res": 24, "rel": 1.6, "spr": 0.002, "ads": 0.0, "rec": 0.05, "pen": 1, "range": 60, "sdmg": 1100, "splash": 3.6, "craft": "carreau"},
+    "masse":    {"name": "Masse électrique", "snd": "masse", "auto": 0, "rpm": 85, "dmg": 520, "head": 1, "mag": 1, "res": 0, "rel": 1, "spr": 0, "ads": 0, "rec": 0.0, "pen": 1, "range": 2.6, "melee": 1, "noads": 1, "craft": "masse"},
+    "baton":    {"name": "Bâton Électrique", "snd": "baton", "auto": 0, "rpm": 160, "dmg": 650, "head": 1, "mag": 10, "res": 0, "rel": 1, "spr": 0, "ads": 0, "rec": 0.02, "pen": 1, "range": 28, "energy": 1.1, "boss_k": 4.5, "noads": 1, "craft": "eclair"}
   },
   "START_WEAPON": "xd",
   "BOX_POOL": [["kdw", 10], ["benelli", 10], ["m4a1", 10], ["ak74", 9], ["sniper", 6], ["m134", 8], ["saiga", 9], ["scorpion", 9], ["deagle", 8], ["fulg", 5], ["souffleur", 2]],

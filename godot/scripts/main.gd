@@ -129,6 +129,9 @@ func _build() -> void:
 	_ml("G.craft.build")
 	G.radio = preload("res://scripts/radio.gd").new()
 	add_child(G.radio)
+	G.bricole = preload("res://scripts/bricole.gd").new()
+	G.bricole.name = "Bricole"
+	add_child(G.bricole)
 	G.weapons.warm()
 	_ml("G.weapons.warm")
 	hud.make_icons()
@@ -315,6 +318,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.act2.reset()
 	G.campagne.reset()
 	G.craft.reset()
+	G.bricole.reset()
 	G.radio.reset()
 	hud.map_dirty = true
 	G.weapons.vm_model(G.D.START_WEAPON)
@@ -622,6 +626,7 @@ func _process(delta: float) -> void:
 			_capture(false)
 		G.box.tick(dt, now)
 		G.craft.tick(dt, now)
+		G.bricole.tick(dt)
 		G.loot.tick(dt)
 		G.fx.tick(dt)
 		P.update_camera(dt)
@@ -871,6 +876,53 @@ func _tour() -> void:
 		close_bench()
 		print("CRAFT fabriquée : ", ok, " · armes faites ", C.made, " · ressort ", C.it.ressort.st, " · trouvées ", C.found(), "/25 · prêtes ", C.ready_arms().size())
 		await _snap("craft_apres", 20)
+		G.cheat.noz = false
+	if only.contains("bricole"):        # les 8 armes de l'établi : en main, puis tir sur 3 zombies (--armes=riveteuse,…)
+		G.cheat.noz = true
+		G.cheat.god = true
+		_open_doors()
+		var ids: Array = G.craft.ARMS.map(func(a): return a.id)
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--armes="): ids = Array(a.substr(8).split(","))
+		# [tir pendant f images, capture après k images, placement des zombies]
+		var plan := {"riveteuse": [12, 12], "lancescie": [2, 7], "impulsion": [2, 3], "acide": [2, 10], "chalumeau": [14, 14],
+			"arbalete": [2, 27], "masse": [2, 6], "baton": [2, 2]}
+		for id in ids:
+			P.x = 9.5; P.z = 12.0; P.yaw = 0.0; P.pitch = -0.04; P.hp = P.hp_max
+			Grid.flow_now(P.x, P.z)
+			G.weapons.take_gun(id)
+			var near: bool = id == "masse" or id == "chalumeau"
+			var spots := [[1.9, 0.0], [2.9, 1.1], [3.4, -1.1]] if id == "masse" else ([[3.0, 0.0], [3.8, 0.7], [4.4, -0.6]] if near else [[4.5, -0.8], [5.5, 0.9], [6.5, 0.0]])
+			var zs := []
+			for sp in spots: zs.append(spawn_front(sp[0], sp[1], "walk", 0.2))
+			await _snap("b_%s" % id, 40)
+			var pl: Array = plan.get(id, [2, 6])
+			force_fire = true
+			for i in pl[1]:
+				if i == pl[0]: force_fire = false
+				await get_tree().process_frame
+			await _snap("b_%s_tir" % id, 1)
+			force_fire = false
+			for i in 40:
+				await get_tree().process_frame
+			var morts := zs.filter(func(z): return z.dead).size()
+			print("BRICOLE %s : %d/3 tués · pv %s · chargeur %d/%d" % [id, morts, zs.map(func(z): return int(z.hp)), P.gun().mag, P.gun().res])
+			clear_zombies()
+			G.bricole.reset()
+		# le bâton sur le Colosse : ×4,5 et étourdi
+		if "baton" in ids:
+			G.weapons.take_gun("baton")
+			P.gun().mag = 10
+			var bz: Zombie = spawn_front(6.0, 0.0, "walk", 0.2)
+			bz.boss = true
+			var hp0: float = bz.hp
+			for i in 30: await get_tree().process_frame
+			force_fire = true
+			await get_tree().process_frame
+			await get_tree().process_frame
+			force_fire = false
+			print("BRICOLE bâton sur boss : dégâts %d · étourdi %.1f s" % [int(hp0 - bz.hp), bz.stun])
+			clear_zombies()
 		G.cheat.noz = false
 	if only.contains("colosse"):        # le boss : de près, sa barre de vie, la frappe au sol (onde de choc)
 		G.cheat.noz = true

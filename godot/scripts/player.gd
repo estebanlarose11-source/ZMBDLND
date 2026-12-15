@@ -272,7 +272,7 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 			Sfx.play("heart", -6.0)
 	hit_dir_t = maxf(0.0, hit_dir_t - dt)
 	# viser (petit coup de pouce vers la cible à la manette)
-	var can_ads: bool = I.ads and not sprint_on and reload <= 0.0 and swap <= 0.0 and knife <= 0.0
+	var can_ads: bool = I.ads and not W.get("noads", 0) and not sprint_on and reload <= 0.0 and swap <= 0.0 and knife <= 0.0
 	ads = G.damp(ads, 1.0 if can_ads else 0.0, 14.0, dt)
 	if I.ads and not ads_was:
 		Sfx.play("ads", -18.0)

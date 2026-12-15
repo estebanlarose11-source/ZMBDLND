@@ -1097,10 +1097,109 @@ def make_horror():
     write('horror_ferraille_0', _far(x, 0.6, 3000), 0.7)
 
 
+# ------------------------------------------------------------------ armes bricolées à l'établi (craft.gd, bricole.gd)
+def _sweep(n, f0, f1, tau):
+    t = tt(n)
+    f = f1 + (f0 - f1) * np.exp(-t / tau)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR)
+
+
+def craft_shot(kind, seed):
+    rng = np.random.default_rng(seed)
+    if kind == 'riveteuse':      # riveteuse pneumatique : souffle d'air, claquement d'acier, coup sourd
+        n = N(0.7)
+        air = hp(noise(n, rng), 1800) * env(n, 0.001, 0.045) * 0.8
+        thk = _sweep(n, 180, 70, 0.02) * env(n, 0.001, 0.04) * 1.1
+        x = sat(air + thk, 1.6)
+        place(x, click(N(0.2), rng.uniform(2300, 2700), 0.05, rng) * 0.8, 0.0)
+        return verb(x, IR_MID, 0.25, dur=0.7)
+    if kind == 'lancescie':      # moteur qui hurle, la lame part en sifflant, anneau métallique
+        n = N(1.3)
+        t = tt(n)
+        f = np.minimum(300 + 2400 * t, 1100)
+        saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
+        x = lp(saw, 4000) * env(n, 0.01, 0.25) * 0.35
+        x += modal(n, [1830, 2950, 4120, 5300], [0.5, 0.35, 0.25, 0.18], [0.5, 0.4, 0.3, 0.2], rng) * env(n, 0.001, 0.6)
+        x += bp(noise(n, rng), 1500, 6000) * env(n, 0.02, 0.15) * 0.4
+        return verb(sat(x, 1.4), IR_MID, 0.3, dur=1.3)
+    if kind == 'impulsion':      # charge qui monte, coup sourd énorme, souffle
+        n = N(1.8)
+        pre = np.sin(2 * np.pi * np.cumsum(np.linspace(200, 900, n)) / SR) * np.where(tt(n) < 0.08, tt(n) / 0.08, 0) * 0.25
+        th = _sweep(n, 130, 30, 0.12) * env(n, 0.08, 0.3) * 1.5
+        puff = lp(noise(n, rng), 700) * env(n, 0.08, 0.12) * 1.3
+        return verb(sat(pre + th + puff, 2.0), IR_BIG, 0.45, dur=1.8)
+    if kind == 'acide':          # « glop » : poche qui crève, bulles
+        n = N(0.7)
+        x = _sweep(n, 520, 160, 0.04) * env(n, 0.002, 0.06) * 0.9
+        x += lp(noise(n, rng), 1200) * env(n, 0.001, 0.03) * 0.8
+        for k in range(8):
+            at = rng.uniform(0.03, 0.4)
+            m = N(0.05)
+            place(x, _sweep(m, rng.uniform(500, 1400), rng.uniform(900, 2200), 0.01) * env(m, 0.002, 0.012) * 0.25, at)
+        return verb(x, IR_SMALL, 0.2, dur=0.7)
+    if kind == 'chalumeau':      # bouffée de flamme : souffle large, crépitement
+        n = N(0.45)
+        x = bp(noise(n, rng), 250, 3500) * env(n, 0.02, 0.16) * 0.9
+        x += lp(noise(n, rng), 180) * env(n, 0.01, 0.2) * 0.8
+        for k in range(20):
+            place(x, hp(noise(N(0.003), rng), 2500) * rng.uniform(0.1, 0.4), rng.uniform(0, 0.35))
+        return sat(x, 1.3)
+    if kind == 'arbalete':       # corde qui claque, bois, sifflement du carreau
+        n = N(0.9)
+        x = modal(n, [196, 392, 590, 790, 1180], [0.08, 0.06, 0.05, 0.04, 0.03], [0.8, 0.5, 0.35, 0.25, 0.15], rng) * env(n, 0.001, 0.1)
+        x += click(n, 700, 0.03, rng) * 0.6
+        x += bp(noise(n, rng), 2000, 7000) * env(n, 0.03, 0.08) * 0.25
+        return verb(x, IR_MID, 0.22, dur=0.9)
+    if kind in ('masse', 'baton'):   # vent du coup ou décharge : crépitement électrique, claquement
+        n = N(1.2 if kind == 'baton' else 0.9)
+        t = tt(n)
+        x = np.zeros(n)
+        if kind == 'masse':
+            x += bp(noise(n, rng), 300, 2400) * np.exp(-((t - 0.12) / 0.07) ** 2) * 0.6
+        cr = np.zeros(n)
+        for k in range(160 if kind == 'baton' else 70):
+            at = abs(rng.normal(0.1, 0.12 if kind == 'baton' else 0.06))
+            place(cr, hp(noise(N(0.004), rng), 1800) * rng.uniform(0.2, 1) * np.exp(-at / 0.25), at)
+        x += cr * 0.8
+        f = 1500 * np.exp(-t / 0.06) + 120
+        sw = 2 * ((np.cumsum(f) / SR) % 1) - 1
+        x += lp(sw, 5000) * env(n, 0.08 if kind == 'masse' else 0.001, 0.1) * 0.4
+        x += lp(noise(n, rng), 150) * env(n, 0.1, 0.25) * (2.0 if kind == 'baton' else 1.2)
+        return verb(sat(x, 1.8), IR_BIG, 0.35, dur=n / SR)
+    return np.zeros(N(0.1))
+
+
+def make_craft():
+    lv = {'riveteuse': 0.85, 'lancescie': 0.8, 'impulsion': 0.97, 'acide': 0.75, 'chalumeau': 0.7, 'arbalete': 0.8,
+          'masse': 0.85, 'baton': 0.95}
+    for kind, l in lv.items():
+        for k in range(3):
+            write(f'shot_{kind}_{k}', craft_shot(kind, 700 + k * 13 + len(kind)), 0.97 * l)
+    rng = np.random.default_rng(77)
+    for k in range(2):               # explosion du carreau
+        n = N(2.6)
+        x = lp(noise(n, rng), 900) * env(n, 0.003, 0.35) * 1.6
+        x += _sweep(n, 90, 24, 0.25) * env(n, 0.002, 0.5) * 1.6
+        for j in range(40):
+            place(x, click(N(0.06), rng.uniform(1200, 3500), 0.02, rng) * rng.uniform(0.05, 0.25), rng.uniform(0.15, 1.4))
+        write(f'boom_{k}', verb(sat(x, 2.2), IR_BIG, 0.5, dur=2.6), 0.97)
+    for k in range(2):               # acide qui ronge (grésillement, bulles)
+        n = N(1.4)
+        x = hp(noise(n, rng), 3000) * env(n, 0.03, 0.6) * 0.5 * (1 + 0.4 * smooth_noise(n, 9, rng))
+        for j in range(25):
+            m = N(0.04)
+            place(x, _sweep(m, rng.uniform(400, 1200), rng.uniform(800, 2000), 0.01) * env(m, 0.002, 0.01) * 0.3, rng.uniform(0, 1.1))
+        write(f'acid_{k}', x, 0.6)
+    for k in range(3):               # lame qui frappe (chair ou mur)
+        n = N(0.5)
+        x = click(n, rng.uniform(1600, 2400), 0.12, rng) * 0.7 + bp(noise(n, rng), 2000, 8000) * env(n, 0.001, 0.08) * 0.4
+        write(f'saw_hit_{k}', verb(x, IR_SMALL, 0.2, dur=0.5), 0.8)
+
+
 if __name__ == '__main__':
     import sys
-    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror']
+    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft']
     for k in only:
         print('…', k, flush=True)
-        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror}[k]()
+        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft}[k]()
     print('ok', len(os.listdir(OUT)), 'fichiers')

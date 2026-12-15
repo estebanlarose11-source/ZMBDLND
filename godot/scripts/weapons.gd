@@ -297,6 +297,8 @@ func gun_instance(id: String, hands: bool) -> Dictionary:
 	var sc: Node3D
 	if id == "souffleur":
 		sc = G.box.make_souffleur()
+	elif G.bricole and G.bricole.has_model(id):
+		sc = G.bricole.model(id)
 	else:
 		sc = load("res://assets/game/models/gun_%s.glb" % id).instantiate()
 	var a := anchors_of(sc)
@@ -495,6 +497,13 @@ func tick(dt: float, I, fwd: Vector3) -> void:
 	if g.mag == 0 and g.res > 0: _auto_reload = 0.25
 
 func fire(w: Dictionary, g: Dictionary) -> void:
+	if w.has("craft") and w.craft != "rivet":
+		# armes bricolées (bricole.gd) ; la masse ne consomme rien
+		if w.get("melee", 0) and G.bricole.swing_t > 0.0: return
+		if not w.get("melee", 0): g.mag -= 1
+		P.sprint = false; G.shot_t = G.time
+		G.bricole.fire(w, g)
+		return
 	g.mag -= 1; P.sprint = false
 	G.shot_t = G.time
 	if w.get("blast", 0):
@@ -558,7 +567,7 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 		for i in (8 if pel > 1 else 5):
 			var sv := (base + rgt * randf_range(-0.3, 0.3) + up * randf_range(-0.25, 0.3)).normalized() * randf_range(5.0, 12.0)
 			G.fx.spark(mz + base * 0.06, sv, randf_range(0.05, 0.13), 0.022, Color(1.0, 0.86, 0.55, 1), Color(1.0, 0.42, 0.12, 1), 2.0)
-	if not w.get("splash", 0) and g.id != "benelli" and g.id != "sniper":
+	if not w.get("splash", 0) and g.id != "benelli" and g.id != "sniper" and not w.has("craft"):
 		G.fx.casing(mz - base * 0.45 + rgt * 0.1, rgt * randf_range(1.6, 2.4) + Vector3(0, randf_range(1.4, 2.0), 0) + base * -0.4)
 	Sfx.shot(g.id)
 	P.rumble(0.6 if (w.get("pel", 0) or w.get("zoom", 0)) else 0.25, 0.4 if w.auto else 0.5, 0.06 if w.auto else 0.11)
@@ -722,6 +731,11 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 		var s2: float = sin((P.swap / 0.5) * PI)
 		pos.y -= s2 * 0.3; rx -= s2 * 0.6
 	if P.knife > 0.0: pos.y -= 0.25
+	if w.get("melee", 0) and G.bricole.swing_t > 0.0:
+		# masse : on lève, on frappe en diagonale, on revient
+		var k4: float = 1.0 - G.bricole.swing_t / 0.55
+		var a4: float = 0.9 * k4 / 0.4 if k4 < 0.4 else (lerpf(0.9, -0.8, (k4 - 0.4) / 0.2) if k4 < 0.6 else lerpf(-0.8, 0.0, (k4 - 0.6) / 0.4))
+		rx += a4; rz -= a4 * 0.5; pos.x -= a4 * 0.08; pos.y += a4 * 0.06
 	if G.mode == "dead": pos.y -= 0.6
 	vm_root.position = Vector3(G.damp(vm_root.position.x, pos.x, 25, dt), G.damp(vm_root.position.y, pos.y, 25, dt), G.damp(vm_root.position.z, pos.z, 25, dt))
 	vm_root.rotation = Vector3(rx, ry, rz)

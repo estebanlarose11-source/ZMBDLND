@@ -10,7 +10,7 @@ extends Node3D
 const LIFE := 50.0
 const PITY := 9
 const MAX_ON_GROUND := 14
-const BOX_ONLY := ["fulg", "souffleur"]
+const BOX_ONLY := ["fulg", "souffleur", "masse", "baton"]   # masse et bâton : sans munitions
 const MED_CHANCE := 0.04         # trousse de soin (voir player.gd : la vie ne remonte plus seule jusqu'au bout)
 
 var items: Array = []            # {"n": Node3D, "kind": "ammo"|"med", "t": 0.0, "x", "z", "y", "glow": mat}

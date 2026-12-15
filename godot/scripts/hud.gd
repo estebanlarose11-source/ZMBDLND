@@ -1204,9 +1204,9 @@ func tick(dt: float, prompt) -> void:
 	var w: Dictionary = G.WEAPONS[g.id]
 	pts_l.text = G.money(P.points)
 	wname_l.text = String(w.name).to_upper()
-	mag_l.text = str(int(g.mag))
-	mag_l.label_settings.font_color = Color("#ff4030") if g.mag <= ceili(w.mag * 0.25) else Color.WHITE
-	res_l.text = "/ " + str(int(g.res))
+	mag_l.text = "—" if w.get("melee", 0) else str(int(g.mag))
+	mag_l.label_settings.font_color = Color("#ff4030") if (g.mag <= ceili(w.mag * 0.25) and not w.get("melee", 0)) else (Color("#7fe8ff") if w.has("energy") else Color.WHITE)
+	res_l.text = ("/ " + str(int(w.mag)) + " ϟ") if w.has("energy") else ("" if w.get("melee", 0) else "/ " + str(int(g.res)))
 	var moving: bool = Vector2(P.vx, P.vz).length() > 1.0
 	var spread: float = lerpf(w.spr, w.ads, P.ads) * (1.35 if moving else 1.0) + P.spread_boost
 	cross.s = 4.0 + spread * 650.0

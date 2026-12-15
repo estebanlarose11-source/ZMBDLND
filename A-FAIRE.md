@@ -98,42 +98,22 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
   Radio : `craft_1` (1re pièce, Roussel), `craft_baton` (les 4 pièces du Bâton, Valcourt). Démo : 5e rangée (donner
   les 25 pièces, aller à l'établi). Essai `--only=craft`.
 
+- **Les 8 armes bricolées** (`scripts/bricole.gd` nouveau, `G.bricole` ; statistiques dans `data/armes.json`, clé
+  `craft`) : Riveteuse (`riveteuse`, clous en rafale, tir normal, traverse 3), Lance-scie (`lancescie`, lame qui
+  rebondit 4 fois et traverse), Canon à impulsion (`impulsion`, cône qui blesse et projette), Pistolet à acide
+  (`acide`, boule en cloche + flaque 6 s), Chalumeau (`chalumeau`, flamme 5,5 m + brûlure 3 s), Arbalète (`arbalete`,
+  carreau planté qui explose après 1,1 s), Masse électrique (`masse`, corps à corps 520 + arc sur 3 voisins, sans
+  munitions, « — » à l'écran), Bâton Électrique (`baton`, chaîne sur 5 zombies, 10 charges qui reviennent seules toutes
+  les 1,1 s, ×4,5 et 1,4 s d'étourdissement sur le Colosse). Brûlure et flaque passent par `_dot` (pas de Ƶ par tick).
+  Modèles provisoires faits en code (`model`). Sons : `python3 tools/sfx.py craft`. Masse et bâton exclus des
+  recharges du butin. Essai `--only=bricole` (captures b_<arme> et b_<arme>_tir, résultats « BRICOLE … »).
+
 ## Reste à faire, dans cet ordre
 
-### 5. Les 8 armes
-
-Les armes et leurs pièces (déjà ramassables, étape 4) :
-
-| Arme | Pièces |
-|---|---|
-| Riveteuse | Ferraille / tiges + Ressort haute pression + Poignée / châssis |
-| Lance-scie | Disque de scie + Moteur rotatif + Bobine d'entraînement |
-| Canon à impulsion | Condensateur haute tension + Tube pressurisé + Batterie de labo |
-| Pistolet à acide | Fiole / réservoir chimique + Pompe / valve étanche + Buse |
-| Chalumeau | Bouteille de gaz + Allumeur piézo + Tuyau renforcé |
-| Arbalète | Arc / bras de lancement + Charge explosive instable + Détente |
-| Masse électrique | Masse / clé lourde + Bobine de cuivre + Cellule électrique |
-| **Bâton Électrique** | Noyau / cristal conducteur + Hampe en alliage + Anneau arc-électrique + Accumulateur |
-
-Identifiants (déjà dans `ARMS` de `craft.gd`, que `make` cherche dans `G.weapons.W`) : `riveteuse`, `lancescie`,
-`impulsion`, `acide`, `chalumeau`, `arbalete`, `masse`, `baton`.
-
-Modèles « bricolés » faits en code, comme `make_souffleur()` dans `mystery.gd`, avec les ancres `muzzle`, `sight`,
-`front`, `rh`, `lh`. Elles sont ajoutées à `G.WEAPONS`. Comportements prévus :
-
-| Arme | Comportement |
-|---|---|
-| Riveteuse | Clous en rafale, traverse 3 zombies |
-| Lance-scie | Lame lancée qui rebondit et traverse |
-| Canon à impulsion | Cône qui blesse et projette, comme le Souffleur |
-| Pistolet à acide | Boule lancée en cloche + flaque qui ronge |
-| Chalumeau | Flamme courte en continu + brûlure |
-| Arbalète | Carreau qui se plante puis explose |
-| Masse électrique | Corps à corps + arc qui saute à d'autres zombies, sans munitions |
-| Bâton Électrique | Éclair en chaîne sur environ 5 zombies, énergie qui se recharge ; dégâts ×4–5 et étourdit le boss |
-
-- Les dégâts qui durent (acide, brûlure) ne doivent pas passer par `G.hit` : chaque appel donne 10 Ƶ.
-- Sons à fabriquer dans `tools/sfx.py`.
+### 5 bis. Vrais modèles Sketchfab (demande du propriétaire)
+Remplacer par de vrais modèles 3D Sketchfab (licence libre, crédités dans CREDITS.md) : l'établi, les 25 pièces de
+craft et les 8 armes bricolées (`model` de `bricole.gd`, `part_model` et `_build_bench` de `craft.gd`). Clé d'API
+Sketchfab enregistrée dans l'environnement (hôte api.sketchfab.com, injectée par le proxy).
 
 ### 6. Sauvegarde et rythme plus long
 - La sauvegarde va dans `user://sauvegarde.json`. Elle garde :
