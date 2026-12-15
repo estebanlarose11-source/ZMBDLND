@@ -53,6 +53,7 @@ var beacons: Array = []
 var turb_snd: AudioStreamPlayer3D
 var wind_snd: AudioStreamPlayer
 var nature: Node3D                # la vallée : terrain, forêts, montagnes (nature.gd)
+var horde: Node3D                 # des centaines de zombies derrière le cordon (horde.gd)
 var sun: DirectionalLight3D
 var sky_in: Sky
 var sky_out: Sky
@@ -123,6 +124,11 @@ static func stamp_city() -> void:
 static func _fence_cell(x: int, z: int) -> void:
 	var c := Grid.cell_at(x + 0.5, z + 0.5)
 	if c >= 0 and Grid.zone_of[c] == "ville":
+		if Grid.fence.size() != Grid.solid.size():
+			Grid.fence.resize(Grid.solid.size())
+			Grid.fence.fill(0)
+		if Grid.solid[c] < 2.2:
+			Grid.fence[c] = 1
 		Grid.solid[c] = maxf(Grid.solid[c], 2.2)
 
 
@@ -150,6 +156,12 @@ func build() -> void:
 	_lights()
 	_charges_build()
 	_weather()
+	if not OS.get_cmdline_user_args().has("--nohorde"):
+		horde = preload("res://scripts/horde.gd").new()
+		horde.name = "Horde"
+		add_child(horde)
+		horde.build(int(G.settings.quality))
+		horde.visible = false
 	Grid.invalidate_nav()
 	if G.hud: G.hud.map_dirty = true
 	sky_in = G.main.env.sky
@@ -1219,7 +1231,7 @@ func _weather() -> void:
 	sun.basis = Basis.looking_at(-SUN_DIR, Vector3.UP)
 	sun.light_color = Color(1.0, 0.84, 0.64)
 	sun.light_energy = 0.0
-	sun.light_cull_mask = LAYER_OUT | 4 | 2
+	sun.light_cull_mask = LAYER_OUT | 4 | 2 | 8192          # 8192 = la horde (horde.gd)
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 160.0
@@ -1530,6 +1542,8 @@ func tick(dt: float, t: float) -> void:
 			c.lamp.visible = on3
 			c.light.light_energy = 1.4 if on3 else 0.15
 	_ambience(dt, P, zone)
+	if horde and horde.visible:
+		horde.tick(dt)
 
 
 ## Mélange dedans / dehors : ciel, lumière ambiante, brume, soleil, vent, exposition.
@@ -1569,6 +1583,9 @@ func _ambience(dt: float, P, zone: String) -> void:
 		e.fog_enabled = out
 		sun.visible = out
 		nature.visible = out
+		if horde:
+			if out and not horde.visible: horde.shield_lights(get_tree().root)
+			horde.visible = out
 		e.volumetric_fog_length = 140.0 if out else _base.vf_len
 		e.volumetric_fog_anisotropy = 0.55 if out else _base.vf_ani
 		e.volumetric_fog_ambient_inject = 0.1 if out else _base.vf_amb

@@ -24,6 +24,9 @@
   squelette et animés avec ses animations (marche, course, attaque, mort) par `godot/tools/blender/zombies/` (Blender).
   Les modèles ainsi modifiés restent sous licence CC BY 4.0.
 
+  La horde derrière le grillage de la ville (`godot/assets/horde/`) reprend ces mêmes modèles (civil, femme, blouse,
+  soldat, brute), allégés et figés en textures d'animation par `godot/tools/blender/zombies/horde.py` : même licence.
+
 ## La ville de l'acte 2 et ses épaves (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
 Tous sur Sketchfab ; textures réduites, modèles allégés pour le jeu (`godot/assets/ville/`) ; la ville est salie par

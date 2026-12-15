@@ -8,6 +8,7 @@ var OZ := 0
 var NX := 0
 var NZ := 0
 var solid := PackedFloat32Array()     # hauteur de ce qui bloque (0 = sol libre)
+var fence := PackedByteArray()        # 1 = grillage de l'armée (il arrête les zombies, pas les balles)
 var ceil := PackedFloat32Array()      # hauteur du plafond (0 = pas une pièce)
 var zone_of: Array = []               # nom de la zone de chaque case
 var door_of: Array = []               # porte qui occupe la case
@@ -122,7 +123,7 @@ func collide(p: Vector2, r: float) -> Vector2:
 	return p
 
 ## Distance parcourue par un rayon (balle) avant de toucher un mur, un obstacle, le sol ou le plafond (DDA).
-func ray_t(o: Vector3, d: Vector3, mx: float) -> float:
+func ray_t(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
 	var best := mx
 	if d.y < -1e-6:
 		best = minf(best, -o.y / d.y)
@@ -143,6 +144,8 @@ func ray_t(o: Vector3, d: Vector3, mx: float) -> float:
 		if c < 0:
 			return minf(best, t0)
 		var h := solid[c]
+		if thru_fence and c < fence.size() and fence[c] == 1:
+			h = 0.0
 		if h >= WALL:
 			return minf(best, t0)
 		var y0 := o.y + d.y * t0

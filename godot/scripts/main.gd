@@ -762,7 +762,8 @@ func _tour() -> void:
 		demo_do("ville")
 		for v in [["ville", [28.0, 22.0, PI, 0.0]], ["ville_convoi", [27.0, 33.0, PI + 0.15, -0.05]],
 				["ville_carrefour", [24.0, 79.0, -PI / 2 + 0.3, 0.0]], ["ville_portail", [30.0, 44.0, 0.15, 0.08]],
-				["ville_rue", [-26.0, 60.0, PI - 0.2, 0.0]]]:
+				["ville_rue", [-26.0, 60.0, PI - 0.2, 0.0]], ["ville_horde", [-30.0, 86.0, PI / 2 + 0.12, 0.02]],
+				["ville_horde_n", [28.0, 137.0, PI - 0.08, 0.02]]]:
 			if vues != "" and not (v[0] in vues.split(",")):
 				continue
 			P.x = v[1][0]; P.z = v[1][1]; P.yaw = v[1][2]; P.pitch = v[1][3]
@@ -773,7 +774,50 @@ func _tour() -> void:
 			Grid.update_flow(P.x, P.z)
 			print("chemin des zombies : tout %.1f ms · une image %.2f ms" % [(t1 - t0) / 1000.0, (Time.get_ticks_usec() - t1) / 1000.0])
 			Grid.flow_now(P.x, P.z)
+			if G.act2.horde:
+				G.act2.horde.warm(90.0)
+				if OS.get_cmdline_user_args().has("--debug-horde2"):
+					var k := 0
+					for T in G.act2.horde.types:
+						var a = T.ags[0]
+						a.st = 3; a.x = P.x - sin(P.yaw) * 5.0 + (k - 2) * 1.2; a.z = P.z - cos(P.yaw) * 5.0; a.y = 0.0
+						k += 1
+					G.act2.horde._draw(0.0)
+					G.act2.horde.set_process(false)
+					G.act2.horde.ags.clear()
+			if G.act2.horde and OS.get_cmdline_user_args().has("--debug-shoot"):
+				# essai du tir : on vise la poitrine de 3 zombies du grillage, comme le ferait une balle
+				var hz2 = G.act2.horde
+				for i in 5:
+					await get_tree().process_frame
+				var o: Vector3 = G.camera.global_position
+				var n := 0
+				for a in hz2.ags:
+					if a.st != 3 or n >= 3: continue
+					var tgt := Vector3(a.x, a.y + 1.2, a.z)
+					var dr := (tgt - o).normalized()
+					var hh = hz2.ray_hit(o, dr, Grid.ray_t(o, dr, 150.0, true))
+					print("HORDE tir ", n, " ", tgt, " → ", hh.t if hh else null, " tête ", hh.head if hh else null, " même ", hh.a == a if hh else null,
+						" mur ", Grid.ray_t(o, dr, 150.0), " grillage traversé ", Grid.ray_t(o, dr, 150.0, true))
+					if hh: hz2.damage(hh.a, 999.0, hh.head, o + dr * hh.t, dr)
+					n += 1
+				for i in 40:
+					await get_tree().process_frame
 			await _snap(v[0], 25)
+			if G.act2.horde and OS.get_cmdline_user_args().has("--debug-horde"):
+				var hz = G.act2.horde
+				print("HORDE après : visible ", hz.is_visible_in_tree(), " nature ", G.act2.nature.is_visible_in_tree())
+				for T in hz.types:
+					var mi: MultiMeshInstance3D = null
+					for c in hz.get_children():
+						if c is MultiMeshInstance3D and c.multimesh == T.mm: mi = c
+					print("HORDE ", T.id, " n ", T.mm.instance_count, " vis ", mi.visible if mi else null, " couches ", mi.layers if mi else 0,
+						" 1er ", T.mm.get_instance_transform(0).origin if T.mm.instance_count > 0 else null)
+				print("HORDE caméra ", G.camera.cull_mask, " ", G.camera.global_position)
+				for a in hz.ags:
+					if a.st == 3:
+						var T = hz.types[a.t]
+						print("HORDE grillage ", T.id, " ", a.i, " ", Vector3(a.x, a.y, a.z), " mm ", T.mm.get_instance_transform(a.i).origin, " clip ", a.clip, " ", T.mm.get_instance_custom_data(a.i))
 	if _want(only, "pause"):
 		pause()
 		await _snap("pause", 10)
@@ -784,7 +828,9 @@ func _tour() -> void:
 		G.quest.power_now()
 		for v in [["sas", [9.5, 12.0, 0.0]], ["labo", GOTO.labo], ["plan", GOTO.plan],
 				["ville", [28.0, 22.0, PI]], ["carrefour", [24.0, 79.0, -PI / 2 + 0.3]]]:
-			if v[0] == "ville":
+			if only != "bench" and not only.contains("bench_" + v[0]) and v[0] != "carrefour":
+				continue            # --only=bench_ville : seulement certains endroits
+			if v[0] == "ville" or (v[0] == "carrefour" and not only.contains("bench_ville") and only != "bench"):
 				demo_do("ville")        # dehors : la scène la plus lourde (forêts, immeubles, voitures)
 			P.x = v[1][0]; P.z = v[1][1]; P.yaw = v[1][2]; P.pitch = 0.0
 			Grid.flow_now(P.x, P.z)
@@ -804,4 +850,21 @@ func _tour() -> void:
 			print("BENCH %s %.1f ms/image · %d appels · %d triangles" % [v[0], ms,
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+			if OS.get_cmdline_user_args().has("--bench-horde") and G.act2.horde and G.act2.horde.visible:
+				var hz = G.act2.horde
+				for l: Light3D in get_tree().root.find_children("*", "Light3D", true, false):
+					if l.is_visible_in_tree() and l.shadow_enabled:
+						print("BENCH lampe ombre ", l.get_class(), " ", l.get_path(), " ", l.global_position, " masque ", l.light_cull_mask)
+				for T in hz.types:
+					print("BENCH horde ", T.id, " n ", T.mm.instance_count)
+				for mode in ["sans ombre", "cachée"]:
+					for T in hz.types:
+						T.mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					if mode == "cachée": hz.visible = false
+					for i in 4:
+						await get_tree().process_frame
+					print("BENCH horde %s : %d appels · %d triangles" % [mode,
+						RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+						RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+				hz.visible = true
 	get_tree().quit()

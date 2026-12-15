@@ -36,6 +36,7 @@ var guns_got: Array = []
 var zone := ""
 var win := false
 var zombies: Array = []
+var shot_t := -99.0                   # dernier tir (la horde l'entend)
 ## mode Démo / test : points illimités, invincible, sans zombies, pièces repérées
 var cheat := {"pts": false, "god": false, "noz": false, "see": false}
 

@@ -338,6 +338,11 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	limp = randf_range(-0.25, 0.25); tilt_head = randf_range(-0.25, 0.25); lean = randf_range(0.05, 0.22)
 	reach = randf_range(0.4, 1.0) if randf() < 0.5 else 0.0
 	fall_dir = -1.0 if randf() < 0.6 else 1.0
+	if stats.get("corpse", false):
+		# un zombie de la horde abattu (horde.gd) : il est déjà debout, il tombe
+		state = "chase"
+		position = Vector3(x, stats.get("y", 0.0), z)
+		return
 	position = Vector3(x, -H, z)
 	G.fx.rise_dust(Vector3(x, 0, z))
 	Sfx.play3d("vent", Vector3(x, 0.3, z), -2.0)

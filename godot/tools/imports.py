@@ -42,4 +42,13 @@ for imp in ROOT.glob('assets/**/*.import'):
     if n != t:
         imp.write_text(n)
         changed += 1
+# zombies de la horde (tools/horde_res.gd) : le shader remplace chaque sommet par sa place dans l'animation (2e UV =
+# numéro du sommet) ; les maillages d'ombre (sommets fusionnés, sans UV) et les niveaux de détail le casseraient
+for imp in ROOT.glob('assets/horde/*.glb.import'):
+    t = imp.read_text()
+    n = re.sub(r'^meshes/create_shadow_meshes=.*$', 'meshes/create_shadow_meshes=false', t, flags=re.M)
+    n = re.sub(r'^meshes/generate_lods=.*$', 'meshes/generate_lods=false', n, flags=re.M)
+    if n != t:
+        imp.write_text(n)
+        changed += 1
 print(changed)

@@ -496,6 +496,7 @@ func tick(dt: float, I, fwd: Vector3) -> void:
 
 func fire(w: Dictionary, g: Dictionary) -> void:
 	g.mag -= 1; P.sprint = false
+	G.shot_t = G.time
 	if w.get("blast", 0):
 		blast(w); return
 	var cam: Camera3D = G.camera
@@ -523,7 +524,8 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 			if not res.zombie and res.end < 150.0: G.fx.impact(e, d, res.normal)
 	for zb in acc:
 		var e2: Dictionary = acc[zb]
-		damage_zombie(zb, e2.dmg, e2.head, "gun", e2.pt)
+		if zb is Zombie: damage_zombie(zb, e2.dmg, e2.head, "gun", e2.pt)
+		else: G.act2.horde.damage(zb, e2.dmg, e2.head, e2.pt, base)
 	# recul : la visée monte et revient toute seule, un peu de dérive sur le côté
 	var rk: float = w.rec * (1.0 - P.ads * 0.45)
 	P.recoil += rk; P.yaw += randf_range(-1, 1) * rk * 0.3; P.spread_boost = minf(0.04, P.spread_boost + rk * 0.35)
@@ -593,10 +595,15 @@ func shoot_ray(o: Vector3, d: Vector3, w: Dictionary, acc: Dictionary) -> Dictio
 		if zb.dead: continue
 		var h = zb.ray_hit(o, d)
 		if h != null and h.t < max_t: hits.append({"z": zb, "t": h.t, "head": h.head})
+	var Hd = G.act2.horde if G.act2 else null
+	if Hd and Hd.visible:
+		var hh = Hd.ray_hit(o, d, Grid.ray_t(o, d, 150.0, true))
+		if hh != null: hits.append({"z": hh.a, "t": hh.t, "head": hh.head})
 	hits.sort_custom(func(a, b): return a.t < b.t)
 	var end := max_t
 	var pen: int = w.pen
 	var hit_any := false
+	var in_z := false
 	for h in hits:
 		if pen <= 0: break
 		if not acc.has(h.z): acc[h.z] = {"dmg": 0.0, "head": false, "pt": Vector3.ZERO}
@@ -605,7 +612,7 @@ func shoot_ray(o: Vector3, d: Vector3, w: Dictionary, acc: Dictionary) -> Dictio
 		dm *= clampf(1.0 - (h.t - w.range) / (w.range * 2.5), 0.15 if w.get("pel", 0) else 0.6, 1.0)
 		e.dmg += dm; e.head = e.head or h.head; e.pt = o + d * h.t
 		pen -= 1; hit_any = true
-		if pen <= 0: end = h.t
+		if pen <= 0: end = h.t; in_z = true
 	# normale du mur / du sol touché (pour les impacts)
 	var p := o + d * end
 	var nrm := -d
@@ -619,7 +626,7 @@ func shoot_ray(o: Vector3, d: Vector3, w: Dictionary, acc: Dictionary) -> Dictio
 		if c >= 0 and Grid.ceil[c] > 0.0 and p.y > Grid.ceil[c] - 0.03: nrm = Vector3.DOWN
 		elif ex < ez: nrm = Vector3(-signf(d.x), 0, 0)
 		else: nrm = Vector3(0, 0, -signf(d.z))
-	return {"end": end, "zombie": hit_any and end < max_t, "normal": nrm}
+	return {"end": end, "zombie": in_z, "normal": nrm}
 
 ## Dégâts sur un zombie (balle, couteau, explosion). Les points et la menace écoutent les signaux.
 func damage_zombie(zb, dmg: float, head: bool, how: String, pt: Vector3) -> void:
