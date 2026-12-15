@@ -172,6 +172,11 @@ RARM = {}
 for side, sg in (("Left", 1), ("Right", -1)):
     RARM[side] = arm_chain(side, sg)
 
+# articulations données à la main (coordonnées du fichier source glTF : y en haut, face vers +z), pour un corps loin
+# des proportions du soldat (le Colosse : tête basse et en avant)
+for n, g in OPT.get("Jg", {}).items():
+    J[n] = Vector(((g[0] + off.x) * k, (-g[2] + off.y) * k, (g[1] + off.z) * k))
+for n in ("Spine3_014", "Neck_053", "Head_054"): print("ARTIC", n, tuple(round(v, 3) for v in J[n]))
 # os qui visent la tête de leur enfant
 CHILD = {"Hips_01": None, "Spine_011": "Spine1_012", "Spine1_012": "Spine2_013", "Spine2_013": "Spine3_014", "Spine3_014": "Neck_053",
          "Neck_053": "Head_054"}
@@ -239,8 +244,37 @@ for vox in [OPT.get("voxel", 0.013), 0.016, 0.02, 0.025]:
     pw = np.array([sum(g.weight for g in v.groups) for v in PX.data.vertices])
     bad = int((pw < 1e-4).sum())
     print("enveloppe", vox, len(PX.data.vertices), "sommets, sans os :", bad)
-    if bad < 0.02 * len(pw): break
+    if bad < 0.02 * len(pw) or OPT.get("poids") == "distance": break
+    if vox == 0.025 and bad > 0.5 * len(pw): break       # la chaleur des os échoue partout : poids à la distance
     bpy.data.objects.remove(PX, do_unlink=True)
+if bad > 0.5 * len(pw) or OPT.get("poids") == "distance":
+    # repli (le Colosse : corps massif, voûté, couvert de chaînes) : poids selon la distance à chaque os, côté gauche et
+    # droit séparés, doigts et bouts exclus, puis lissés sur l'enveloppe (d'un seul tenant) comme le ferait la chaleur
+    PX.vertex_groups.clear()
+    bones = [b for b in T.data.bones if b.use_deform and not any(k in b.name for k in ("HandThumb", "HandIndex", "HandMiddle",
+             "HandRing", "HandPinky", "HeadTop", "End", "Toe", "Eye", "Heel"))]
+    co = np.array([v.co[:] for v in PX.data.vertices])
+    Wt = np.zeros((len(co), len(bones)))
+    for k, b in enumerate(bones):
+        a = np.array(b.head_local[:]); t = np.array(b.tail_local[:]); ab = t - a
+        u = np.clip(((co - a) @ ab) / max(ab @ ab, 1e-9), 0, 1)
+        d = np.linalg.norm(co - (a + u[:, None] * ab), axis=1)
+        w = 1.0 / (d + 0.02 * HT) ** 5
+        if b.name.startswith("Left"): w[co[:, 0] < -0.04 * HT] = 0.0
+        if b.name.startswith("Right"): w[co[:, 0] > 0.04 * HT] = 0.0
+        Wt[:, k] = w
+    Wt /= Wt.sum(1, keepdims=True) + 1e-12
+    ed = np.array([e.vertices[:] for e in PX.data.edges])
+    deg = np.bincount(ed.ravel(), minlength=len(co)).astype(float)[:, None] + 1e-9
+    for it in range(int(OPT.get("lisse", 12))):
+        acc = np.zeros_like(Wt)
+        np.add.at(acc, ed[:, 0], Wt[ed[:, 1]]); np.add.at(acc, ed[:, 1], Wt[ed[:, 0]])
+        Wt = 0.5 * Wt + 0.5 * acc / deg
+    for k, b in enumerate(bones):
+        g = PX.vertex_groups.new(name=b.name)
+        idx = np.where(Wt[:, k] > 0.01)[0]
+        for i in idx: g.add([int(i)], float(Wt[i, k]), "REPLACE")
+    print("POIDS à la distance :", len(bones), "os,", len(co), "sommets")
 M.vertex_groups.clear()
 for g in PX.vertex_groups: M.vertex_groups.new(name=g.name)
 dt = M.modifiers.new("poids", "DATA_TRANSFER"); dt.object = PX

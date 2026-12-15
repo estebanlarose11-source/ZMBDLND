@@ -33,7 +33,12 @@
   https://sketchfab.com/3d-models/zombie-worker-cc477591cc2840beac0a5d964060ae58
   → l'employée (`employee.glb`).
 
-  Ces huit modèles n'avaient ni squelette ni animation : ils ont été repliés dans la pose du soldat, recalés sur son
+- **GORETHAX // The Chainbound Devourer** par Atahan3D (https://sketchfab.com/Atahan3D), Sketchfab,
+  https://sketchfab.com/3d-models/gorethax-the-chainbound-devourer-eb3b33890c1a49e48518ff5728de2c39
+  → le Colosse, boss de la dernière quête (`colosse.glb`) : maillage allégé (310 000 → 50 000 triangles), sans la
+  texture métal / rugosité, recalé sur le squelette du soldat et animé (`godot/tools/blender/zombies/colosse.sh`).
+
+  Ces neuf modèles (le Colosse compris) n'avaient ni squelette ni animation : ils ont été repliés dans la pose du soldat, recalés sur son
   squelette et animés avec ses animations (marche, course, attaque, mort) par `godot/tools/blender/zombies/` (Blender).
   Les modèles ainsi modifiés restent sous licence CC BY 4.0.
 

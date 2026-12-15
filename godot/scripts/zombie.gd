@@ -44,6 +44,11 @@ const MODELS := {
 	"soldat": {"file": "res://assets/zombies3d/soldat.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.9,
 		"run": "zombie_02_Run", "run_v": 1.6, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.85,
 		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.26},
+	# le Colosse (boss de la quête 5) : modèle Sketchfab sans squelette (CREDITS.md), recalé sur le squelette du soldat
+	# par tools/blender/zombies/colosse.sh ; pas un type de zombie (pas dans ZTYPES) : « h » = sa hauteur avant BOSS_K
+	"colosse": {"file": "res://assets/zombies3d/colosse.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 1.0,
+		"run": "zombie_02_Run", "run_v": 1.75, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.5,
+		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 1.3, "r": 0.55, "h": 1.75, "tint": Color(0.86, 0.84, 0.82)},
 	"hazmat": {"file": "res://assets/zombies3d/hazmat.glb", "idle": "Zombie_Idle", "walk": "Zombie_Walk_Root", "walk_v": 0.45,
 		"run": "", "run_v": 1.0, "attack": "Zombie_Skill", "atk_from": 0.55, "atk_speed": 1.6, "death": "", "death_from": 0.0, "death_speed": 1.0, "r": 0.3},
 }
@@ -69,6 +74,7 @@ static func build_shared() -> void:
 		info.mat = m
 		info.mesh = _geometry(id, float(G.D.ZTYPES[id].h))
 		SHARED[id] = info
+	SHARED["colosse"] = _model_info("colosse")       # le boss : prêt dès le début (pas d'à-coup quand il sort)
 
 static func _info(id: String) -> Dictionary:
 	var g: Dictionary = G.D.ZGEN[id]
@@ -143,7 +149,7 @@ static func _model_info(id: String) -> Dictionary:
 	var head_y := (st * sk.get_bone_global_pose(head)).origin.y
 	var neck_y := (st * sk.get_bone_global_pose(neck)).origin.y
 	root.free()
-	var H: float = G.D.ZTYPES[id].h
+	var H: float = M.h if M.has("h") else G.D.ZTYPES[id].h
 	var k := H / (head_y + 0.17)
 	return {"scene": ps, "k": k, "H": H, "head": head, "neck": neck, "body_r": M.r, "neck_y": neck_y * k,
 		"head_off": 0.1 * k, "rest": {}}
@@ -309,6 +315,7 @@ var p_flinch := 0.0
 var hit_side := 0.0
 var rising := false
 # modèle 3D animé (MODELS)
+var mkey := ""                        # modèle montré (le type, ou « colosse » pour le boss)
 var ap: AnimationPlayer
 var model: Node3D
 var cur_anim := ""
@@ -339,7 +346,9 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 		kind = "walk"
 		speed = minf(speed, randf_range(1.05, 1.5) * Z.speed)
 	groan_t = randf_range(0.5, 4.0)
-	var info: Dictionary = SHARED[type]
+	mkey = "colosse" if boss else type
+	if not SHARED.has(mkey): SHARED[mkey] = _model_info(mkey)      # le Colosse : chargé à sa première sortie
+	var info: Dictionary = SHARED[mkey]
 	scale_k = BOSS_K if boss else randf_range(0.95, 1.05)
 	H = info.H * scale_k
 	body_r = info.body_r * scale_k
@@ -392,9 +401,9 @@ func _setup_model(info: Dictionary) -> void:
 		if mi == null: mi = m
 	atk_at = ATK_AT
 	atk_len = ATK_3D
-	ap.play(MODELS[type].idle)
+	ap.play(MODELS[mkey].idle)
 	ap.seek(randf() * ap.current_animation_length, true)
-	cur_anim = MODELS[type].idle
+	cur_anim = MODELS[mkey].idle
 
 func _setup_puppet(info: Dictionary) -> void:
 	skel = Skeleton3D.new(); tilt.add_child(skel)
@@ -588,7 +597,7 @@ func _q(rx: float, ry: float, rz: float) -> Quaternion:
 
 ## Modèle 3D : l'animation qui va avec ce qu'il fait, à la vitesse de ses pas.
 func _animate_model(dt: float, v: float, run: bool) -> void:
-	var M: Dictionary = MODELS[type]
+	var M: Dictionary = MODELS[mkey]
 	if dead_t < 0.0:
 		rotation.y = yaw
 	p_flinch = maxf(0.0, p_flinch - dt * 5.0)

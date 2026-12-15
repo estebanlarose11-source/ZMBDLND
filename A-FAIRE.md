@@ -80,6 +80,11 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
   le joueur est entre 2,2 et 9 m, il **frappe le sol** (`_slam`) : onde de poussière, secousse, dégâts selon la distance
   (rayon 7 m) et recul. Barre « LE COLOSSE » en haut de l'écran (jaune quand il est étourdi, `stun`, pour le Bâton).
   Essai `--only=colosse` : frappe à 5 m, vie 100 → 74.
+  **Son modèle** (donné par le propriétaire) : « GORETHAX // The Chainbound Devourer » d'Atahan3D (Sketchfab, CC BY,
+  `CREDITS.md`), allégé de 310 000 à 50 000 triangles, recalé sur le squelette du soldat et animé avec ses
+  animations : `tools/blender/zombies/colosse.sh` (poids à la distance des os, cou et tête placés à la main) →
+  `assets/zombies3d/colosse.glb`, entrée `colosse` de `MODELS` (`mkey` = modèle montré, `type` reste « brute » pour
+  les statistiques). Chargé au démarrage avec les autres (`build_shared`).
 
 ## Reste à faire, dans cet ordre
 
