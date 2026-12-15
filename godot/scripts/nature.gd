@@ -493,6 +493,8 @@ func _cover() -> void:
 			x += step
 			if _d_play(px, pz) > COVER:
 				continue
+			if preload("res://scripts/campagne.gd").covers(px, pz):
+				continue                                   # pas d'herbe dans la maison du docteur ni sous le camp
 			var y := 0.0
 			var p := 0.0              # chance d'une touffe ici
 			var sz := 1.0             # taille

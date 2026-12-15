@@ -34,7 +34,7 @@ func _ready() -> void:
 	if f:
 		for e in JSON.parse_string(f.get_as_text()):
 			var p := "res://assets/radio/%s.ogg" % e.id
-			lines[e.id] = {"txt": e.txt, "dur": e.dur, "s": load(p) if ResourceLoader.exists(p) else null}
+			lines[e.id] = {"txt": e.txt, "dur": e.dur, "who": e.get("who", "ROUSSEL"), "s": load(p) if ResourceLoader.exists(p) else null}
 	player = AudioStreamPlayer.new()
 	player.bus = "Radio"
 	add_child(player)
@@ -52,57 +52,76 @@ func _door(id: String) -> Variant:
 		if d.id == id: return d.mesh.center
 	return null
 
+## Les 5 quêtes (demande du propriétaire du 15 décembre 2026). « act » = numéro de la quête (titres dans QUESTS).
+const QUESTS := ["", "QUÊTE 1 · SORTIR DU CONFINEMENT", "QUÊTE 2 · LA PURGE DU RÉACTEUR", "QUÊTE 3 · LE VACCIN",
+	"QUÊTE 4 · LIVRER LE VACCIN", "QUÊTE 5 · LE COLOSSE"]
+
 func _steps() -> Array:
 	var Q = G.quest
 	var A = G.act2
+	var C = G.campagne
 	return [
+		# ---- Q1 · Sortir du confinement
 		{"act": 1, "t": "Ouvrir la porte des galeries de service (750 Ƶ)",
 			"obj": func(): return "Ouvrir la porte des galeries de service · 750 Ƶ",
 			"done": func(): return _z("galeries"), "say": "intro", "re": func(): return "r_galeries", "at": func(): return _door("d1")},
 		{"act": 1, "t": "Atteindre le laboratoire 1, au bout des galeries (1 250 Ƶ)",
 			"obj": func(): return "Atteindre le laboratoire 1, au bout des galeries · 1 250 Ƶ",
 			"done": func(): return _z("labo"), "say": "labo", "re": func(): return "r_labo", "at": func(): return _door("d2")},
-		{"act": 1, "t": "Trouver le bon couloir parmi les 4 portes au nord du labo",
+		# ---- Q2 · La purge du réacteur
+		{"act": 2, "t": "Trouver le bon couloir parmi les 4 portes au nord du labo",
 			"obj": func(): return "Trouver le bon couloir · 4 portes au nord du labo",
 			"done": func(): return _z("plan"), "say": "couloirs", "re": func(): return "r_couloirs", "at": func(): return _door("p3")},
-		{"act": 1, "t": "Trouver les 3 pièces cachées : le fusible haute tension, la carte de commande, la batterie de secours",
+		{"act": 2, "t": "Trouver les 3 pièces cachées : le fusible haute tension, la carte de commande, la batterie de secours",
 			"obj": func(): return "Trouver les 3 pièces cachées · %d/3  (fusible HT, carte, batterie)" % Q.found(),
 			"done": func(): return Q.found() >= 3 or Q.power > 0, "say": "pieces",
 			"re": func(): return "r_pieces%d" % clampi(3 - Q.found(), 1, 3), "at": _near_piece},
-		{"act": 1, "t": "Poser les pièces dans l'armoire électrique, sur le mur du plan",
+		{"act": 2, "t": "Poser les pièces dans l'armoire électrique, sur le mur du plan",
 			"obj": func(): return "Poser les pièces sur le mur de la salle du plan",
 			"done": func(): return Q.power > 0, "say": "poser", "re": func(): return "r_poser",
 			"at": func(): return Vector2(G.D.PLAN_WALL.x, G.D.PLAN_WALL.z + 1.0)},
-		{"act": 1, "t": "Passer le passage secret de la salle du plan",
+		{"act": 2, "t": "Passer le passage secret jusqu'à la salle forte (caisse mystère et établi)",
 			"obj": func(): return "Le courant est revenu : passer le passage secret de la salle du plan",
 			"done": func(): return _z("forte"), "say": "courant", "re": func(): return "r_secret", "at": func(): return _door("s1")},
-		{"act": 1, "t": "Tenter la caisse mystère de la salle forte (950 Ƶ)",
-			"obj": func(): return "Tenter la caisse mystère de la salle forte · 950 Ƶ",
-			"done": func(): return boxes > 0, "say": "forte", "re": func(): return "r_forte",
-			"at": func(): return Vector2(G.D.BOX.x + 0.5, G.D.BOX.z + 0.5) if G.D.has("BOX") else null},
 		{"act": 2, "t": "Ouvrir la porte SECTEUR TECHNIQUE, dans le sas (2 000 Ƶ)",
 			"obj": func(): return "Ouvrir la porte SECTEUR TECHNIQUE, dans le sas · 2 000 Ƶ",
-			"done": func(): return _z("technique"), "say": "technique", "re": func(): return "r_technique", "at": func(): return _door("l1")},
-		{"act": 2, "t": "Ouvrir les 3 vannes rouges de la salle des machines",
-			"obj": func(): return "Ouvrir les 3 vannes rouges de la salle des machines · %d/3" % A.valves_open(),
+			"done": func(): return _z("technique"), "say": "forte", "re": func(): return "r_technique", "at": func(): return _door("l1")},
+		{"act": 2, "t": "Ouvrir les 3 vannes de purge rouges de la salle des machines",
+			"obj": func(): return "Ouvrir les 3 vannes de purge rouges · %d/3" % A.valves_open(),
 			"done": func(): return A.turbine > 0, "say": "vannes", "re": func(): return "r_vannes", "at": A.near_valve},
-		{"act": 2, "t": "Tenir pendant que la turbine monte en pression (60 secondes)",
-			"obj": func(): return "Tenir pendant que la turbine monte en pression · %d s" % ceili(A.turbine_left()),
+		{"act": 2, "t": "Tenir 60 secondes pendant la purge du réacteur",
+			"obj": func(): return "Tenir pendant la purge du réacteur · %d s" % ceili(A.turbine_left()),
 			"done": func(): return A.turbine >= 2, "say": "tenir", "re": func(): return "", "at": A.turbine_at},
-		{"act": 2, "t": "Sortir dans la ville par le grand portail",
+		# ---- Q3 · Le vaccin
+		{"act": 3, "t": "Sortir dans la ville par le grand portail",
 			"obj": func(): return "Sortir dans la ville par le grand portail",
 			"done": func(): return A.city_seen, "say": "portail", "re": func(): return "r_portail", "at": A.portal_at},
-		{"act": 2, "t": "Trouver les 3 charges de démolition dans les véhicules du convoi",
-			"obj": func(): return "Trouver les 3 charges de démolition dans les véhicules · %d/3" % A.charges_found(),
-			"done": func(): return A.charges_found() >= 3, "say": "ville",
-			"re": func(): return "r_charges%d" % clampi(3 - A.charges_found(), 1, 3), "at": A.near_charge},
-		{"act": 2, "t": "Revenir à la salle des machines par le grand portail",
-			"obj": func(): return "Revenir à la salle des machines par le grand portail",
-			"done": func(): return A.back_home, "say": "retour", "re": func(): return "r_retour", "at": A.portal_at},
-		{"act": 2, "t": "Descendre vers la Brèche (dans la prochaine mise à jour)",
-			"obj": func(): return "Tenir la position · la descente vers la Brèche arrive dans la prochaine mise à jour",
-			"done": func(): return false, "say": "suite", "re": func(): return "", "at": func(): return null},
+		{"act": 3, "t": "Entrer dans la maison de la docteure Valcourt",
+			"obj": func(): return "Entrer dans la maison de la docteure Valcourt (repère sur la carte)",
+			"done": func(): return C.house_in or C.vaccine > 0, "say": "ville", "re": func(): return "r_maison", "at": C.house_at},
+		{"act": 3, "t": "Prendre le vaccin dans la glacière médicale du bureau",
+			"obj": func(): return "Prendre le vaccin dans la glacière médicale du bureau",
+			"done": func(): return C.vaccine > 0, "say": "maison", "re": func(): return "r_glaciere", "at": C.cooler_at},
+		# ---- Q4 · Livrer le vaccin
+		{"act": 4, "t": "Porter le vaccin au sas de dépôt du camp médical, au nord",
+			"obj": func(): return "Porter le vaccin au sas de dépôt du camp médical, au nord",
+			"done": func(): return C.vaccine >= 2, "say": "vaccin", "re": func(): return "r_depot", "at": C.depot_at},
+		# ---- Q5 · Le Colosse
+		{"act": 5, "t": "Abattre le Colosse et les derniers zombies",
+			"obj": _final_obj,
+			"done": func(): return C.final >= 2, "say": "colosse", "re": func(): return "r_colosse", "at": C.boss_at},
+		{"act": 5, "t": "Zone libérée",
+			"obj": func(): return "ZONE LIBÉRÉE · VICTOIRE",
+			"done": func(): return false, "say": "", "re": func(): return "", "at": func(): return null},
 	]
+
+## Quête 5 : le Colosse d'abord, puis le compte des derniers zombies.
+func _final_obj() -> String:
+	var C = G.campagne
+	var n: int = C.final_left + G.director.alive_count() - (1 if C.boss_alive() else 0)
+	if C.boss_alive() or C.boss_t > 0.0:
+		return "Abattre le Colosse" + (" · encore %d zombies ensuite" % n if n > 0 else "")
+	return "Abattre les derniers zombies · %d" % n
 
 func _near_piece() -> Variant:
 	if cur_t < AIDE_PIECES and not G.t_on("see"): return null
@@ -180,6 +199,10 @@ func _done() -> void:
 	playing = ""
 	from_pause = false
 
+func speaker() -> String:
+	if last_id == "": return "ROUSSEL"
+	return lines[last_id].who
+
 func subtitle() -> String:
 	if sub_left <= 0.0 or last_id == "": return ""
 	return lines[last_id].txt
@@ -230,7 +253,7 @@ func tick(dt: float) -> void:
 	if playing == "" and not queue.is_empty():
 		_start(queue.pop_front())
 
-## Un petit mot quand on ramasse une pièce ou une charge (pas la dernière : la nouvelle étape le dit déjà).
+## Un petit mot quand on ramasse une pièce (pas la dernière : la nouvelle étape le dit déjà).
 func event(id: String) -> void:
 	if playing == "" and queue.is_empty():
 		say(id)

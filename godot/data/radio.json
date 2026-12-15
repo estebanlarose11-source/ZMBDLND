@@ -1,172 +1,206 @@
 [
  {
   "id": "intro",
-  "txt": "Ici le lieutenant Roussel, vous m'entendez ? La sortie s'est effondrée derrière vous. La seule autre issue, c'est le monte-charge de secours, tout au fond du complexe. Abattez ces choses pour gagner des points, puis ouvrez la porte des galeries de service.",
-  "dur": 15.69
+  "txt": "Ici le lieutenant Roussel, vous m'entendez ? Le complexe est en confinement et la sortie s'est effondrée derrière vous. Abattez ces choses pour gagner des Ƶ, puis ouvrez la porte des galeries de service.",
+  "dur": 13.56,
+  "who": "ROUSSEL"
  },
  {
   "id": "r_galeries",
-  "txt": "Il vous faut 750 points pour la porte des galeries de service, au fond du sas.",
-  "dur": 5.28
+  "txt": "Il vous faut 750 Ƶ pour la porte des galeries de service, au fond du sas.",
+  "dur": 5.75,
+  "who": "ROUSSEL"
  },
  {
   "id": "labo",
-  "txt": "Les galeries sont ouvertes. Suivez-les jusqu'au laboratoire 1, celui de la docteure Valcourt. La porte coûte 1 250 points.",
-  "dur": 9.27
+  "txt": "Les galeries sont ouvertes. Suivez-les jusqu'au laboratoire 1, celui de la docteure Valcourt. La porte coûte 1 250 Ƶ.",
+  "dur": 9.39,
+  "who": "ROUSSEL"
  },
  {
   "id": "r_labo",
-  "txt": "Le laboratoire 1 est au bout des galeries. 1 250 points pour sa porte.",
-  "dur": 5.65
+  "txt": "Le laboratoire 1 est au bout des galeries. 1 250 Ƶ pour sa porte.",
+  "dur": 5.99,
+  "who": "ROUSSEL"
  },
  {
   "id": "couloirs",
-  "txt": "Vous êtes dans le laboratoire. Au nord, il y a quatre couloirs. D'après les plans, un seul mène plus loin. Les autres sont effondrés.",
-  "dur": 9.15
+  "txt": "Vous êtes dans le laboratoire. Pour lever le confinement, il faut purger le réacteur du secteur technique, et pour ça, il faut du courant. Au nord, il y a quatre couloirs : un seul mène à la salle du plan.",
+  "dur": 12.59,
+  "who": "ROUSSEL"
  },
  {
   "id": "r_couloirs",
   "txt": "Les quatre couloirs sont au nord du labo. Un seul mène à la salle du plan.",
-  "dur": 4.91
+  "dur": 4.87,
+  "who": "ROUSSEL"
  },
  {
   "id": "pieces",
   "txt": "C'est la salle du plan. Le secteur n'a plus de courant : il manque trois pièces dans l'armoire électrique. Un fusible haute tension, une carte de commande et une batterie de secours. Elles sont quelque part dans le complexe. Fouillez partout, même les culs-de-sac.",
-  "dur": 15.98
+  "dur": 15.91,
+  "who": "ROUSSEL"
  },
  {
   "id": "r_pieces3",
   "txt": "Il vous manque les trois pièces : le fusible haute tension, la carte de commande et la batterie de secours. Fouillez tout le complexe.",
-  "dur": 7.85
+  "dur": 7.66,
+  "who": "ROUSSEL"
  },
  {
   "id": "r_pieces2",
   "txt": "Encore deux pièces à trouver. Regardez dans les couloirs et au fond des culs-de-sac.",
-  "dur": 5.14
+  "dur": 5.23,
+  "who": "ROUSSEL"
  },
  {
   "id": "r_pieces1",
   "txt": "Plus qu'une pièce ! Elle est quelque part dans le complexe.",
-  "dur": 3.92
+  "dur": 3.96,
+  "who": "ROUSSEL"
  },
  {
   "id": "piece",
   "txt": "Bien joué. Gardez-la, elle se branche sur le mur du plan.",
-  "dur": 4.67
+  "dur": 4.54,
+  "who": "ROUSSEL"
  },
  {
   "id": "poser",
   "txt": "Vous avez les trois pièces. Retournez à la salle du plan et branchez-les sur le mur.",
-  "dur": 5.75
+  "dur": 5.62,
+  "who": "ROUSSEL"
  },
  {
   "id": "r_poser",
   "txt": "Les pièces se branchent sur le grand mur de la salle du plan.",
-  "dur": 3.68
+  "dur": 3.74,
+  "who": "ROUSSEL"
  },
  {
   "id": "courant",
   "txt": "Le courant est revenu ! Les distributeurs de sérums marchent de nouveau. Et un pan de mur vient de descendre dans la salle du plan. Allez voir.",
-  "dur": 8.74
+  "dur": 8.53,
+  "who": "ROUSSEL"
  },
  {
   "id": "r_secret",
   "txt": "Le passage s'est ouvert dans le mur de la salle du plan. Passez-le.",
-  "dur": 4.46
+  "dur": 4.49,
+  "who": "ROUSSEL"
  },
  {
   "id": "forte",
-  "txt": "La salle forte. La caisse mystère vous donne une arme au hasard, pour 950 points. Équipez-vous bien, la suite sera plus dure.",
-  "dur": 8.93
- },
- {
-  "id": "r_forte",
-  "txt": "Tentez la caisse mystère de la salle forte. 950 points.",
-  "dur": 4.51
- },
- {
-  "id": "technique",
-  "txt": "Avec le courant, la porte du secteur technique a dû se débloquer. Elle est dans le sas, à droite de l'entrée. C'est par là qu'on rejoint la salle des machines. 2 000 points.",
-  "dur": 10.93
+  "txt": "La salle forte. La caisse mystère vous donne une arme au hasard, pour 950 Ƶ. Et l'établi, à côté : avec les pièces que vous trouverez, vous pourrez bricoler vos propres armes. Quand vous serez prêt, retournez dans le sas : la porte du secteur technique s'est débloquée. 2 000 Ƶ.",
+  "dur": 18.76,
+  "who": "ROUSSEL"
  },
  {
   "id": "r_technique",
-  "txt": "Retournez dans le sas : la porte du secteur technique, 2 000 points.",
-  "dur": 4.78
+  "txt": "Retournez dans le sas : la porte du secteur technique, 2 000 Ƶ.",
+  "dur": 5.13,
+  "who": "ROUSSEL"
  },
  {
   "id": "vannes",
-  "txt": "La salle des machines. Le monte-charge n'a plus de force : il faut relancer la grande turbine. Ouvrez les trois vannes rouges, autour de la salle.",
-  "dur": 8.92
+  "txt": "La salle des machines. Le réacteur est en surpression : tant qu'il n'est pas purgé, le grand portail reste verrouillé. Ouvrez les trois vannes de purge rouges, autour de la salle.",
+  "dur": 11.1,
+  "who": "ROUSSEL"
  },
  {
   "id": "r_vannes",
-  "txt": "Il reste des vannes rouges à ouvrir dans la salle des machines.",
-  "dur": 4.11
+  "txt": "Il reste des vannes de purge à ouvrir dans la salle des machines.",
+  "dur": 3.96,
+  "who": "ROUSSEL"
  },
  {
   "id": "tenir",
-  "txt": "La turbine démarre ! Elle doit monter en pression. Tenez 60 secondes, ils vont venir en masse !",
-  "dur": 7.0
+  "txt": "La purge commence ! Tenez 60 secondes. Avec ce bruit, ils vont tous venir !",
+  "dur": 6.37,
+  "who": "ROUSSEL"
  },
  {
   "id": "portail",
-  "txt": "La pression est bonne, la turbine tourne ! Le grand portail s'ouvre. Vous allez sortir dans la ville.",
-  "dur": 6.99
+  "txt": "La purge est terminée, le confinement est levé ! Le grand portail s'ouvre. Sortez dans la ville.",
+  "dur": 6.53,
+  "who": "ROUSSEL"
  },
  {
   "id": "r_portail",
   "txt": "Le grand portail de la salle des machines est ouvert. Sortez dans la ville.",
-  "dur": 4.7
+  "dur": 4.61,
+  "who": "ROUSSEL"
  },
  {
   "id": "ville",
-  "txt": "Vous êtes dehors. Le convoi d'évacuation a été attaqué dans cette rue. Les démineurs de l'armée avaient mis trois charges de démolition dans les véhicules. Retrouvez-les : il nous les faut pour refermer la Brèche.",
-  "dur": 12.24
+  "txt": "Ici la docteure Valcourt, depuis la zone de recherche de l'armée. Écoutez-moi bien. Avant l'évacuation, j'ai mis au point un vaccin. Il est resté chez moi, dans une glacière médicale. Ma maison est à quelques rues d'ici, une maison en planches au bord du terrain vague. Je vous la marque sur votre carte.",
+  "dur": 19.16,
+  "who": "VALCOURT"
  },
  {
-  "id": "r_charges3",
-  "txt": "Les trois charges sont quelque part dans les véhicules du convoi. Fouillez la ville.",
-  "dur": 4.95
+  "id": "r_maison",
+  "txt": "Ma maison est marquée sur votre carte. La porte d'entrée donne sur la rue.",
+  "dur": 5.6,
+  "who": "VALCOURT"
  },
  {
-  "id": "r_charges2",
-  "txt": "Encore deux charges. Elles sont dans la ville, dans les véhicules abandonnés.",
-  "dur": 4.78
+  "id": "maison",
+  "txt": "Vous y êtes. La glacière est sur la table du bureau, au fond. Faites attention : je ne sais pas ce qui est entré depuis mon départ.",
+  "dur": 8.81,
+  "who": "VALCOURT"
  },
  {
-  "id": "r_charges1",
-  "txt": "Plus qu'une charge à trouver dans la ville !",
-  "dur": 2.65
+  "id": "r_glaciere",
+  "txt": "La glacière médicale est dans le bureau du fond, sur la table.",
+  "dur": 4.26,
+  "who": "VALCOURT"
  },
  {
-  "id": "charge",
-  "txt": "Une charge de plus. Attention, c'est fragile.",
-  "dur": 4.05
+  "id": "vaccin",
+  "txt": "Vous l'avez ! Apportez-le à la zone de recherche : le camp médical, au nord de la ville, contre le grillage. Déposez-le dans le sas de dépôt, à côté de la vitre.",
+  "dur": 9.99,
+  "who": "VALCOURT"
  },
  {
-  "id": "retour",
-  "txt": "Vous avez les trois charges. Revenez au complexe par le grand portail. La Brèche nous attend.",
-  "dur": 6.39
+  "id": "r_depot",
+  "txt": "Le camp médical est au nord de la ville, contre le grillage. Le sas de dépôt est sur la façade du module blanc.",
+  "dur": 7.42,
+  "who": "VALCOURT"
  },
  {
-  "id": "r_retour",
-  "txt": "Revenez à la salle des machines par le grand portail, avec les charges.",
-  "dur": 4.37
+  "id": "depot_ok",
+  "txt": "Je l'ai ! Le vaccin est intact. Merci. Nous commençons tout de suite.",
+  "dur": 6.2,
+  "who": "VALCOURT"
  },
  {
-  "id": "suite",
-  "txt": "Bien reçu. Tenez la position. On prépare la descente vers la Brèche.",
-  "dur": 5.27
+  "id": "colosse",
+  "txt": "Attention ! Quelque chose d'énorme arrive par les égouts. C'est le Colosse. Abattez-le, et tous ceux qui restent. Après ça, la zone sera libérée.",
+  "dur": 10.47,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "r_colosse",
+  "txt": "Ne restez pas à portée du Colosse, et visez la tête !",
+  "dur": 3.97,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "victoire",
+  "txt": "Le Colosse est tombé, et il n'en reste plus un seul. La zone est libérée ! Bravo. L'hélicoptère arrive.",
+  "dur": 8.12,
+  "who": "ROUSSEL"
  },
  {
   "id": "blesse",
   "txt": "Vous êtes touché ! Reculez et mettez-vous à l'abri.",
-  "dur": 3.98
+  "dur": 3.96,
+  "who": "ROUSSEL"
  },
  {
   "id": "menace",
   "txt": "Ils sont de plus en plus nombreux. Tenez bon, ne restez pas dans un coin !",
-  "dur": 4.76
+  "dur": 4.85,
+  "who": "ROUSSEL"
  }
 ]

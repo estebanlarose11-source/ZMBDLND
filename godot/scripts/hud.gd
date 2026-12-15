@@ -8,6 +8,7 @@ const SAND := Color("#cfc5ae")
 const RED := Color("#c0110d")
 const GREEN := Color("#8cff5c")
 
+var sub_who: Label                     # qui parle à la radio (Roussel ou la docteure Valcourt)
 var root: Control
 var hud: Control
 var screens := {}
@@ -272,7 +273,7 @@ func _build_hud() -> void:
 	var sv := VBoxContainer.new()
 	sv.add_theme_constant_override("separation", 4)
 	sub_p.add_child(sv)
-	_label(sv, "ROUSSEL · RADIO", _ls("inter_k", 14, Color("#f0b040"), 1))
+	sub_who = _label(sv, "ROUSSEL · RADIO", _ls("inter_k", 14, Color("#f0b040"), 1))
 	sub_l = _label(sv, "", _ls("inter_s", 21, Color("#f3ead2"), 2))
 	sub_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub_l.custom_minimum_size = Vector2(956, 0)
@@ -690,10 +691,13 @@ func _build_pause() -> void:
 	r2.add_theme_constant_override("separation", 8)
 	var r3 := _center(demo_row)
 	r3.add_theme_constant_override("separation", 8)
+	var r4 := _center(demo_row)
+	r4.add_theme_constant_override("separation", 8)
 	_gap(demo_row, 4)
 	for d in [["doors", "Ouvrir les portes", r1], ["items", "Donner les 3 pièces", r1], ["power", "Rétablir le courant", r1], ["wind", "Le Souffleur en main", r1],
 			["labo", "Aller : labo", r2], ["plan", "Aller : salle du plan", r2], ["forte", "Aller : salle forte", r2], ["zed", "Un zombie devant moi", r2],
-			["machines", "Acte 2 : salle des machines", r3], ["turbine", "Lancer la turbine", r3], ["ville", "Aller : la ville", r3], ["charges", "Donner les 3 charges", r3]]:
+			["machines", "Acte 2 : salle des machines", r3], ["turbine", "Lancer la turbine", r3], ["ville", "Aller : la ville", r3],
+			["maison", "Aller : maison du docteur", r4], ["vaccin", "Donner le vaccin", r4], ["camp", "Aller : camp médical", r4], ["colosse", "Livrer : le Colosse", r4]]:
 		_btn(d[2], d[1], _demo.bind(d[0]), true)
 	_gap(v, 14)
 	var g := GridContainer.new()
@@ -863,7 +867,7 @@ func paint_objectives() -> void:
 		if st.act != act:
 			act = st.act
 			if act > 1: _gap(obj_list, 6)
-			_label(obj_list, "ACTE 1 · LA DESCENTE" if act == 1 else "ACTE 2 · LE FOND DU COMPLEXE", _ls("inter_k", 14, Color("#bfb49a"), 1))
+			_label(obj_list, G.radio.QUESTS[act], _ls("inter_k", 14, Color("#bfb49a"), 1))
 		var k: int = G.radio.step_state(i)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
@@ -941,7 +945,7 @@ func _build_over() -> void:
 
 
 func show_over() -> void:
-	over_title.text = "EXTRACTION RÉUSSIE" if G.win else "TU ES MORT"
+	over_title.text = "ZONE LIBÉRÉE · VICTOIRE" if G.win else "TU ES MORT"
 	over_title.label_settings.font_color = Color("#7fd36a") if G.win else Color("#b10d0a")
 	for c in over_grid.get_children():
 		c.queue_free()
@@ -1172,6 +1176,9 @@ func tick(dt: float, prompt) -> void:
 	if st != "":
 		if sub_l.text != st:
 			sub_l.text = st
+			var who: String = G.radio.speaker()
+			sub_who.text = ("DR VALCOURT · ZONE DE RECHERCHE" if who == "VALCOURT" else "ROUSSEL · RADIO")
+			sub_who.label_settings.font_color = Color("#6fd0ff") if who == "VALCOURT" else Color("#f0b040")
 			sub_p.reset_size()
 			sub_p.position.x = (root.size.x - sub_p.size.x) / 2.0
 		sub_p.modulate.a = move_toward(sub_p.modulate.a, 1.0, dt * 6.0)

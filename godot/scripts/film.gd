@@ -48,7 +48,6 @@ func play(name: String) -> void:
 				for st in G.D.STATIONS: print("POSTE ", st.gun, " ", st.cost, " use=", st.use, " mur=", st.wall, " x=", st.x, " z=", st.z)
 				for d in G.D.DOORS: print("PORTE ", d.id, " centre=", d.mesh.center, " cout=", d.get("cost", 0), " le_long_x=", d.mesh.along_x)
 				print("CAISSE ", G.D.BOX)
-				for c in G.act2.charges: print("CHARGE ", c.get("name", ""), " at=", c.at, " used=", c.used)
 			for z in range(r[1], r[3]):
 				var line := "%4d " % z
 				for x in range(r[0], r[2]):

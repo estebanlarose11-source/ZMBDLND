@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""La voix du lieutenant Roussel à la radio (en français).
+"""La voix du lieutenant Roussel et de la docteure Valcourt à la radio (en français).
 
 Chaque message est dit par une voix de synthèse libre (Piper, voix « pierre » du jeu de données UPMC / MaryTTS,
 CC BY-SA 4.0), puis passé dans une « radio numérique militaire de 2026 » : bande étroite (300 à 3 400 Hz),
@@ -27,33 +27,35 @@ OUT = os.path.join(HERE, '..', 'assets', 'radio')
 DATA = os.path.join(HERE, '..', 'data', 'radio.json')
 PY = os.environ.get('PIPER_PY', 'python3')
 VOICE = os.environ.get('PIPER_VOICE', 'fr_FR-upmc-medium.onnx')
-SPEAKER = '1'           # 0 = jessica, 1 = pierre
+SPEAKER = '1'           # 0 = jessica (la docteure Valcourt), 1 = pierre (le lieutenant Roussel)
 
+V = '0'                 # la docteure Valcourt (voix « jessica ») ; sans 4e élément : Roussel (« pierre »)
+
+# Chaque ligne : (id, texte dit, texte affiché[, locuteur]). Les 5 quêtes de la campagne (15 décembre 2026).
 L = [
-    # ---------------------------------------------------------------- acte 1
+    # ---------------------------------------------------------------- quête 1 · sortir du confinement
     ('intro',
-     "Ici le lieutenant Roussel, vous m'entendez ? La sortie s'est effondrée derrière vous. La seule autre issue, "
-     "c'est le monte-charge de secours, tout au fond du complexe. Abattez ces choses pour gagner des points, puis "
-     "ouvrez la porte des galeries de service.",
-     "Ici le lieutenant Roussel, vous m'entendez ? La sortie s'est effondrée derrière vous. La seule autre issue, "
-     "c'est le monte-charge de secours, tout au fond du complexe. Abattez ces choses pour gagner des points, puis "
-     "ouvrez la porte des galeries de service."),
+     "Ici le lieutenant Roussel, vous m'entendez ? Le complexe est en confinement et la sortie s'est effondrée "
+     "derrière vous. Abattez ces choses pour gagner des zède-dollars, puis ouvrez la porte des galeries de service.",
+     "Ici le lieutenant Roussel, vous m'entendez ? Le complexe est en confinement et la sortie s'est effondrée "
+     "derrière vous. Abattez ces choses pour gagner des Ƶ, puis ouvrez la porte des galeries de service."),
     ('r_galeries',
-     "Il vous faut sept cent cinquante points pour la porte des galeries de service, au fond du sas.",
-     "Il vous faut 750 points pour la porte des galeries de service, au fond du sas."),
+     "Il vous faut sept cent cinquante zède-dollars pour la porte des galeries de service, au fond du sas.",
+     "Il vous faut 750 Ƶ pour la porte des galeries de service, au fond du sas."),
     ('labo',
      "Les galeries sont ouvertes. Suivez-les jusqu'au laboratoire un, celui de la docteure Valcourt. "
-     "La porte coûte mille deux cent cinquante points.",
+     "La porte coûte mille deux cent cinquante zède-dollars.",
      "Les galeries sont ouvertes. Suivez-les jusqu'au laboratoire 1, celui de la docteure Valcourt. "
-     "La porte coûte 1 250 points."),
+     "La porte coûte 1 250 Ƶ."),
     ('r_labo',
-     "Le laboratoire un est au bout des galeries. Mille deux cent cinquante points pour sa porte.",
-     "Le laboratoire 1 est au bout des galeries. 1 250 points pour sa porte."),
+     "Le laboratoire un est au bout des galeries. Mille deux cent cinquante zède-dollars pour sa porte.",
+     "Le laboratoire 1 est au bout des galeries. 1 250 Ƶ pour sa porte."),
+    # ---------------------------------------------------------------- quête 2 · la purge du réacteur
     ('couloirs',
-     "Vous êtes dans le laboratoire. Au nord, il y a quatre couloirs. D'après les plans, un seul mène plus loin. "
-     "Les autres sont effondrés.",
-     "Vous êtes dans le laboratoire. Au nord, il y a quatre couloirs. D'après les plans, un seul mène plus loin. "
-     "Les autres sont effondrés."),
+     "Vous êtes dans le laboratoire. Pour lever le confinement, il faut purger le réacteur du secteur technique, "
+     "et pour ça, il faut du courant. Au nord, il y a quatre couloirs : un seul mène à la salle du plan.",
+     "Vous êtes dans le laboratoire. Pour lever le confinement, il faut purger le réacteur du secteur technique, "
+     "et pour ça, il faut du courant. Au nord, il y a quatre couloirs : un seul mène à la salle du plan."),
     ('r_couloirs',
      "Les quatre couloirs sont au nord du labo. Un seul mène à la salle du plan.",
      "Les quatre couloirs sont au nord du labo. Un seul mène à la salle du plan."),
@@ -93,65 +95,76 @@ L = [
      "Le passage s'est ouvert dans le mur de la salle du plan. Passez-le.",
      "Le passage s'est ouvert dans le mur de la salle du plan. Passez-le."),
     ('forte',
-     "La salle forte. La caisse mystère vous donne une arme au hasard, pour neuf cent cinquante points. "
-     "Équipez-vous bien, la suite sera plus dure.",
-     "La salle forte. La caisse mystère vous donne une arme au hasard, pour 950 points. "
-     "Équipez-vous bien, la suite sera plus dure."),
-    ('r_forte',
-     "Tentez la caisse mystère de la salle forte. Neuf cent cinquante points.",
-     "Tentez la caisse mystère de la salle forte. 950 points."),
-    # ---------------------------------------------------------------- acte 2
-    ('technique',
-     "Avec le courant, la porte du secteur technique a dû se débloquer. Elle est dans le sas, à droite de "
-     "l'entrée. C'est par là qu'on rejoint la salle des machines. Deux mille points.",
-     "Avec le courant, la porte du secteur technique a dû se débloquer. Elle est dans le sas, à droite de "
-     "l'entrée. C'est par là qu'on rejoint la salle des machines. 2 000 points."),
+     "La salle forte. La caisse mystère vous donne une arme au hasard, pour neuf cent cinquante zède-dollars. "
+     "Et l'établi, à côté : avec les pièces que vous trouverez, vous pourrez bricoler vos propres armes. "
+     "Quand vous serez prêt, retournez dans le sas : la porte du secteur technique s'est débloquée. "
+     "Deux mille zède-dollars.",
+     "La salle forte. La caisse mystère vous donne une arme au hasard, pour 950 Ƶ. "
+     "Et l'établi, à côté : avec les pièces que vous trouverez, vous pourrez bricoler vos propres armes. "
+     "Quand vous serez prêt, retournez dans le sas : la porte du secteur technique s'est débloquée. 2 000 Ƶ."),
     ('r_technique',
-     "Retournez dans le sas : la porte du secteur technique, deux mille points.",
-     "Retournez dans le sas : la porte du secteur technique, 2 000 points."),
+     "Retournez dans le sas : la porte du secteur technique, deux mille zède-dollars.",
+     "Retournez dans le sas : la porte du secteur technique, 2 000 Ƶ."),
     ('vannes',
-     "La salle des machines. Le monte-charge n'a plus de force : il faut relancer la grande turbine. "
-     "Ouvrez les trois vannes rouges, autour de la salle.",
-     "La salle des machines. Le monte-charge n'a plus de force : il faut relancer la grande turbine. "
-     "Ouvrez les trois vannes rouges, autour de la salle."),
+     "La salle des machines. Le réacteur est en surpression : tant qu'il n'est pas purgé, le grand portail reste "
+     "verrouillé. Ouvrez les trois vannes de purge rouges, autour de la salle.",
+     "La salle des machines. Le réacteur est en surpression : tant qu'il n'est pas purgé, le grand portail reste "
+     "verrouillé. Ouvrez les trois vannes de purge rouges, autour de la salle."),
     ('r_vannes',
-     "Il reste des vannes rouges à ouvrir dans la salle des machines.",
-     "Il reste des vannes rouges à ouvrir dans la salle des machines."),
+     "Il reste des vannes de purge à ouvrir dans la salle des machines.",
+     "Il reste des vannes de purge à ouvrir dans la salle des machines."),
     ('tenir',
-     "La turbine démarre ! Elle doit monter en pression. Tenez soixante secondes, ils vont venir en masse !",
-     "La turbine démarre ! Elle doit monter en pression. Tenez 60 secondes, ils vont venir en masse !"),
+     "La purge commence ! Tenez soixante secondes. Avec ce bruit, ils vont tous venir !",
+     "La purge commence ! Tenez 60 secondes. Avec ce bruit, ils vont tous venir !"),
+    # ---------------------------------------------------------------- quête 3 · le vaccin
     ('portail',
-     "La pression est bonne, la turbine tourne ! Le grand portail s'ouvre. Vous allez sortir dans la ville.",
-     "La pression est bonne, la turbine tourne ! Le grand portail s'ouvre. Vous allez sortir dans la ville."),
+     "La purge est terminée, le confinement est levé ! Le grand portail s'ouvre. Sortez dans la ville.",
+     "La purge est terminée, le confinement est levé ! Le grand portail s'ouvre. Sortez dans la ville."),
     ('r_portail',
      "Le grand portail de la salle des machines est ouvert. Sortez dans la ville.",
      "Le grand portail de la salle des machines est ouvert. Sortez dans la ville."),
     ('ville',
-     "Vous êtes dehors. Le convoi d'évacuation a été attaqué dans cette rue. Les démineurs de l'armée avaient mis "
-     "trois charges de démolition dans les véhicules. Retrouvez-les : il nous les faut pour refermer la Brèche.",
-     "Vous êtes dehors. Le convoi d'évacuation a été attaqué dans cette rue. Les démineurs de l'armée avaient mis "
-     "trois charges de démolition dans les véhicules. Retrouvez-les : il nous les faut pour refermer la Brèche."),
-    ('r_charges3',
-     "Les trois charges sont quelque part dans les véhicules du convoi. Fouillez la ville.",
-     "Les trois charges sont quelque part dans les véhicules du convoi. Fouillez la ville."),
-    ('r_charges2',
-     "Encore deux charges. Elles sont dans la ville, dans les véhicules abandonnés.",
-     "Encore deux charges. Elles sont dans la ville, dans les véhicules abandonnés."),
-    ('r_charges1',
-     "Plus qu'une charge à trouver dans la ville !",
-     "Plus qu'une charge à trouver dans la ville !"),
-    ('charge',
-     "Une charge de plus. Attention, c'est fragile.",
-     "Une charge de plus. Attention, c'est fragile."),
-    ('retour',
-     "Vous avez les trois charges. Revenez au complexe par le grand portail. La Brèche nous attend.",
-     "Vous avez les trois charges. Revenez au complexe par le grand portail. La Brèche nous attend."),
-    ('r_retour',
-     "Revenez à la salle des machines par le grand portail, avec les charges.",
-     "Revenez à la salle des machines par le grand portail, avec les charges."),
-    ('suite',
-     "Bien reçu. Tenez la position. On prépare la descente vers la Brèche.",
-     "Bien reçu. Tenez la position. On prépare la descente vers la Brèche."),
+     "Ici la docteure Valcourt, depuis la zone de recherche de l'armée. Écoutez-moi bien. Avant l'évacuation, "
+     "j'ai mis au point un vaccin. Il est resté chez moi, dans une glacière médicale. Ma maison est à quelques rues "
+     "d'ici, une maison en planches au bord du terrain vague. Je vous la marque sur votre carte.",
+     "Ici la docteure Valcourt, depuis la zone de recherche de l'armée. Écoutez-moi bien. Avant l'évacuation, "
+     "j'ai mis au point un vaccin. Il est resté chez moi, dans une glacière médicale. Ma maison est à quelques rues "
+     "d'ici, une maison en planches au bord du terrain vague. Je vous la marque sur votre carte.", V),
+    ('r_maison',
+     "Ma maison est marquée sur votre carte. La porte d'entrée donne sur la rue.",
+     "Ma maison est marquée sur votre carte. La porte d'entrée donne sur la rue.", V),
+    ('maison',
+     "Vous y êtes. La glacière est sur la table du bureau, au fond. Faites attention : je ne sais pas ce qui est "
+     "entré depuis mon départ.",
+     "Vous y êtes. La glacière est sur la table du bureau, au fond. Faites attention : je ne sais pas ce qui est "
+     "entré depuis mon départ.", V),
+    ('r_glaciere',
+     "La glacière médicale est dans le bureau du fond, sur la table.",
+     "La glacière médicale est dans le bureau du fond, sur la table.", V),
+    # ---------------------------------------------------------------- quête 4 · livrer le vaccin
+    ('vaccin',
+     "Vous l'avez ! Apportez-le à la zone de recherche : le camp médical, au nord de la ville, contre le grillage. "
+     "Déposez-le dans le sas de dépôt, à côté de la vitre.",
+     "Vous l'avez ! Apportez-le à la zone de recherche : le camp médical, au nord de la ville, contre le grillage. "
+     "Déposez-le dans le sas de dépôt, à côté de la vitre.", V),
+    ('r_depot',
+     "Le camp médical est au nord de la ville, contre le grillage. Le sas de dépôt est sur la façade du module blanc.",
+     "Le camp médical est au nord de la ville, contre le grillage. Le sas de dépôt est sur la façade du module blanc.", V),
+    # ---------------------------------------------------------------- quête 5 · le Colosse
+    ('depot_ok',
+     "Je l'ai ! Le vaccin est intact. Merci. Nous commençons tout de suite.",
+     "Je l'ai ! Le vaccin est intact. Merci. Nous commençons tout de suite.", V),
+    ('colosse',
+     "Attention ! Quelque chose d'énorme arrive par les égouts. C'est le Colosse. Abattez-le, et tous ceux qui "
+     "restent. Après ça, la zone sera libérée.",
+     "Attention ! Quelque chose d'énorme arrive par les égouts. C'est le Colosse. Abattez-le, et tous ceux qui "
+     "restent. Après ça, la zone sera libérée."),
+    ('r_colosse',
+     "Ne restez pas à portée du Colosse, et visez la tête !",
+     "Ne restez pas à portée du Colosse, et visez la tête !"),
+    ('victoire',
+     "Le Colosse est tombé, et il n'en reste plus un seul. La zone est libérée ! Bravo. L'hélicoptère arrive.",
+     "Le Colosse est tombé, et il n'en reste plus un seul. La zone est libérée ! Bravo. L'hélicoptère arrive."),
     # ---------------------------------------------------------------- au fil de la partie
     ('blesse',
      "Vous êtes touché ! Reculez et mettez-vous à l'abri.",
@@ -162,8 +175,8 @@ L = [
 ]
 
 
-def synth(text, path):
-    subprocess.run([PY, '-m', 'piper', '-m', VOICE, '-s', SPEAKER, '--length-scale', '0.96', '-f', path],
+def synth(text, path, speaker=SPEAKER):
+    subprocess.run([PY, '-m', 'piper', '-m', VOICE, '-s', speaker, '--length-scale', '0.96', '-f', path],
                    input=text.encode(), check=True, capture_output=True)
 
 
@@ -209,14 +222,16 @@ def main():
         old = {m['id']: m for m in json.load(open(DATA, encoding='utf-8'))}
     out = []
     with tempfile.TemporaryDirectory() as tmp:
-        for key, said, shown in L:
+        for line in L:
+            key, said, shown = line[:3]
+            who = line[3] if len(line) > 3 else SPEAKER
             if only and key not in only and key in old:
                 out.append(old[key])
                 continue
             raw = os.path.join(tmp, key + '.wav')
-            synth(said, raw)
+            synth(said, raw, who)
             t = radio(raw, os.path.join(OUT, key + '.ogg'))
-            out.append({'id': key, 'txt': shown, 'dur': round(t, 2)})
+            out.append({'id': key, 'txt': shown, 'dur': round(t, 2), 'who': 'VALCOURT' if who == V else 'ROUSSEL'})
             print(f'{key:12s} {t:5.1f} s')
     with open(DATA, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

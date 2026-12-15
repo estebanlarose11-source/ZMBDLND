@@ -11,6 +11,7 @@ var respawn_delay := 0.0
 var cooldown := 0.0
 var alarm_t := 0.0
 var first_done := false
+var final := false                    # dernière bataille (campagne.gd) : plus d'arrivées normales
 var T: Dictionary
 ## survival-horror : un bruit lointain au hasard (cri, métal qui gémit, coups, souffle) toutes les 25 à 60 s
 const HORROR := ["horror_cri", "horror_metal", "horror_coups", "horror_souffle", "horror_ferraille"]
@@ -36,6 +37,7 @@ func _on_kill(_z, _h, _how) -> void:
 func reset() -> void:
 	level = 0.0; base = 0.0; spike_v = 0.0; cooldown = T.grace; alarm_t = 0.0; first_done = false
 	horror_t = randf_range(20.0, 35.0)
+	final = false
 
 ## Un bruit d'horreur loin du joueur : sur une brèche à 15–45 m (on l'entend venir des couloirs), sinon au hasard.
 func horror(px: float, pz: float) -> void:
@@ -128,7 +130,7 @@ func tick(dt: float, px: float, pz: float) -> void:
 		horror_t = randf_range(25.0, 60.0)
 		horror(px, pz)
 	cooldown -= dt
-	if G.t_on("noz"): return
+	if G.t_on("noz") or final: return
 	if cooldown > 0.0: return
 	if alive_count() >= c.max_active:
 		cooldown = 0.25; return

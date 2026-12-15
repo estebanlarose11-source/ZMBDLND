@@ -6,8 +6,8 @@ extends Node3D
 ##  2. Ouvrir les 3 vannes rouges : la grande turbine démarre ; tenir 60 secondes pendant qu'elle monte en pression.
 ##  3. Le grand portail s'ouvre sur la ville (le modèle du propriétaire) : en plein jour, soleil bas et brume dorée,
 ##     une vallée de forêts de sapins et de montagnes tout autour (nature.gd), épaves, bidons qui brûlent, fumées,
-##     barrages de l'armée. Trouver les 3 charges de démolition dans les véhicules du convoi.
-##  4. Revenir à la salle des machines avec les charges (la suite, la descente vers la Brèche, viendra ensuite).
+##     barrages de l'armée. La suite de la campagne (maison du docteur, vaccin, camp médical, le Colosse) est dans
+##     campagne.gd.
 ##
 ## Grille de la ville : data/ville.json (tools/ville.py). Ambiance du dehors : ciel, soleil, brume, vent (tick()).
 
@@ -26,9 +26,6 @@ const ST_X := [-32.0, 28.0, 88.0]
 const ST_Z := [24.0, 84.0, 144.0]
 ## bouches d'égout : les zombies sortent de là, dehors
 const MANHOLES := [[-32, 58], [-32, 118], [28, 112], [58, 84], [88, 46], [88, 120], [0, 144], [60, 144], [-6, 84], [10, 24], [70, 24]]
-## véhicules du convoi où peuvent se trouver les charges : [x, z, nom du véhicule]
-const CHARGE_SPOTS := [[26.8, 39.2, "la voiture de police"], [29.2, 60.35, "l'ambulance"], [23.6, 88.6, "les carcasses du carrefour"],
-	[-29.4, 53.0, "le coupé"], [85.6, 63.0, "le SUV"], [53.2, 88.2, "le camion de pompiers"]]
 const LAYER_OUT := 1024                      # ce qui est dehors (éclairé par le soleil)
 
 var turbine := 0                  # 0 arrêtée, 1 monte en pression, 2 tourne
@@ -36,8 +33,6 @@ var hold_t := 0.0
 var valves: Array = []            # {at: Vector2, n: Vector2, open, anim, wheel, lamp}
 var portal: Dictionary
 var city_seen := false
-var back_home := false
-var charges: Array = []           # {at: Vector2, name, found, node, lamp}
 var outside := 0.0                # 0 dedans → 1 dehors
 var _o_applied := -1.0
 var _sky_out := false
@@ -154,7 +149,6 @@ func build() -> void:
 	_skyline()
 	_props()
 	_lights()
-	_charges_build()
 	_weather()
 	if not OS.get_cmdline_user_args().has("--nohorde"):
 		horde = preload("res://scripts/horde.gd").new()
@@ -1195,31 +1189,6 @@ func _puff_tex() -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 
-# ------------------------------------------------------------------ les charges de démolition
-func _charges_build() -> void:
-	for s in CHARGE_SPOTS:
-		var g := Node3D.new()
-		g.position = Vector3(s[0], 0, s[1])
-		g.rotation.y = rng.randf() * TAU
-		add_child(g)
-		var body := _mi(_box(0.46, 0.28, 0.32), M.olive, Vector3(0, 0.14, 0), Vector3.ZERO, g)
-		body.layers = 1 | LAYER_OUT
-		for x in [-0.13, 0.13]:
-			_mi(_box(0.04, 0.3, 0.34), M.strap, Vector3(x, 0.14, 0), Vector3.ZERO, g)
-		_mi(_box(0.12, 0.06, 0.1), L.MAT.dark, Vector3(0.0, 0.3, 0.0), Vector3.ZERO, g)
-		var lamp := _mi(SphereMesh.new(), M.lamp_red, Vector3(0.04, 0.35, 0.0), Vector3.ZERO, g)
-		lamp.scale = Vector3.ONE * 0.05
-		var lt := OmniLight3D.new()
-		lt.position = Vector3(0, 0.6, 0)
-		lt.light_color = Color(1.0, 0.2, 0.1)
-		lt.omni_range = 3.0
-		lt.light_energy = 1.2
-		g.add_child(lt)
-		var t := _label("DANGER · EXPLOSIF", 28, Color("#d8d0a0"), Vector3(0, 0.15, 0.165), 0.0, g)
-		t.layers = 1 | LAYER_OUT
-		charges.append({"at": Vector2(s[0], s[1]), "name": s[2], "found": false, "node": g, "lamp": lamp, "light": lt, "used": false})
-
-
 # ------------------------------------------------------------------ soleil et ciel
 ## Le soleil de fin d'après-midi : bas (11°), devant à gauche quand on sort du complexe (contre-jour, longues ombres).
 const SUN_DIR := Vector3(0.3987, 0.1908, 0.897)
@@ -1268,7 +1237,6 @@ func reset() -> void:
 	turbine = 0
 	hold_t = 0.0
 	city_seen = false
-	back_home = false
 	_spike_t = 0.0
 	_lamps_t = -1.0
 	for v in valves:
@@ -1276,14 +1244,6 @@ func reset() -> void:
 		v.anim = 0.0
 		v.wheel.rotation.z = 0.0
 		v.lamp.material_override = M.lamp_red
-	# 3 charges sur les 6 épaves possibles (pas toujours les mêmes)
-	var order := range(charges.size())
-	order.shuffle()
-	for k in charges.size():
-		var c: Dictionary = charges[k]
-		c.found = false
-		c.used = order.find(k) < 3
-		c.node.visible = c.used
 	for l in street_lamps:
 		l.on = 0.0
 		l.light.visible = false
@@ -1317,18 +1277,9 @@ func valves_open() -> int:
 func turbine_left() -> float:
 	return maxf(0.0, HOLD - hold_t)
 
-func charges_found() -> int:
-	var n := 0
-	for c in charges:
-		if c.used and c.found: n += 1
-	return n
-
 ## Repères pour la radio et la mini-carte
 func near_valve() -> Variant:
 	return _nearest(valves.filter(func(v): return not v.open).map(func(v): return v.at))
-
-func near_charge() -> Variant:
-	return _nearest(charges.filter(func(c): return c.used and not c.found).map(func(c): return c.at))
 
 func turbine_at() -> Variant:
 	return Vector2(26.5, 10.5)
@@ -1352,9 +1303,6 @@ func interact() -> Variant:
 	for v in valves:
 		if v.open or me.distance_to(v.at) > 1.7: continue
 		return {"text": func(): return k + "  Ouvrir la vanne rouge · %d/3" % (valves_open() + 1), "use": _open_valve.bind(v)}
-	for c in charges:
-		if not c.used or c.found or me.distance_to(c.at) > 1.8: continue
-		return {"text": func(): return k + "  Prendre la charge de démolition", "use": _take_charge.bind(c)}
 	return null
 
 func _open_valve(v: Dictionary) -> void:
@@ -1369,16 +1317,6 @@ func _open_valve(v: Dictionary) -> void:
 		_turbine_start()
 	else:
 		G.say("VANNE · %d/3" % valves_open(), Color("#ffd84a"))
-
-func _take_charge(c: Dictionary) -> void:
-	c.found = true
-	c.node.visible = false
-	Sfx.play("pickup", -2.0)
-	G.player.rumble(0.3, 0.2, 0.15)
-	var n := charges_found()
-	G.say("CHARGE DE DÉMOLITION · %d/3" % n, Color("#ffd84a"))
-	if n < 3:
-		G.radio.event("charge")
 
 func _turbine_start() -> void:
 	turbine = 1
@@ -1431,13 +1369,6 @@ func _soak(n: Node3D, k: float) -> void:
 				c.roughness = clampf(c.roughness + 0.18, 0.45, 0.95)
 				mi.set_surface_override_material(s, c)
 
-func give_charges() -> void:
-	for c in charges:
-		if c.used and not c.found:
-			c.found = true
-			c.node.visible = false
-
-
 # ------------------------------------------------------------------ chaque image
 func tick(dt: float, t: float) -> void:
 	var P = G.player
@@ -1478,11 +1409,9 @@ func tick(dt: float, t: float) -> void:
 	for k in needles.size():
 		var jit := sin(t * (9.0 + k * 3.0)) * 0.04 * p
 		needles[k].rotation.z = lerpf(2.1, -1.0 - k * 0.12, p) + jit
-	# l'histoire : dehors pour la première fois, retour avec les charges
+	# l'histoire : dehors pour la première fois
 	if zone == "ville" and turbine == 2:
 		city_seen = true
-	if charges_found() >= 3 and zone == "technique":
-		back_home = true
 	# lampadaires et projecteurs qui s'allument quand le portail s'ouvre
 	if _lamps_t >= 0.0:
 		_lamps_t += dt
@@ -1535,12 +1464,6 @@ func tick(dt: float, t: float) -> void:
 	else:
 		for gy in gyros:
 			gy.light.visible = false
-	# charges : la petite lampe rouge clignote
-	for c in charges:
-		if c.used and not c.found:
-			var on3 := fmod(t + c.at.x * 0.1, 1.2) < 0.18
-			c.lamp.visible = on3
-			c.light.light_energy = 1.4 if on3 else 0.15
 	_ambience(dt, P, zone)
 	if horde and horde.visible:
 		horde.tick(dt)
@@ -1551,6 +1474,8 @@ func _ambience(dt: float, P, zone: String) -> void:
 	var want := 0.0
 	if zone == "ville":
 		want = 1.0
+		# dans la maison du docteur : plus sombre (lumière du ciel et exposition à moitié)
+		if G.campagne and G.campagne.inside(): want = 0.45
 	elif zone == "technique" and portal.get("open", false):
 		want = clampf((P.z - 8.0) / 8.0, 0.0, 1.0) * 0.55
 	elif zone == "" and portal.get("open", false) and P.z > 15.5 and absf(P.x - 28.0) < 3.5:

@@ -6,8 +6,9 @@ extends Node3D
 
 const BASE_EXPOSURE := 1.15
 const GOTO := {"labo": [47.5, -30.0, 0.0], "plan": [54.0, -59.0, 0.0], "forte": [39.5, -61.0, 0.0],
-	"machines": [28.0, 13.5, 0.0], "ville": [28.0, 22.0, PI]}
+	"machines": [28.0, 13.5, 0.0], "ville": [28.0, 22.0, PI], "maison": [68.0, 75.0, 0.0], "camp": [18.0, 133.5, PI]}
 const Act2 := preload("res://scripts/act2.gd")
+const Campagne := preload("res://scripts/campagne.gd")
 const CELL := 1.5
 const SEP_R := 0.95
 const GREEN := Color("#8cff5c")
@@ -65,6 +66,7 @@ func _build() -> void:
 	Grid.build()
 	_ml("Grid.build")
 	Act2.stamp_city()
+	Campagne.stamp()
 	var we := WorldEnvironment.new()
 	env = make_env()
 	we.environment = env
@@ -86,6 +88,10 @@ func _build() -> void:
 	add_child(G.act2)
 	G.act2.build()
 	_ml("G.act2.build")
+	G.campagne = Campagne.new()
+	G.campagne.name = "Campagne"
+	add_child(G.campagne)
+	G.campagne.build()
 	zroot = Node3D.new()
 	zroot.name = "Zombies"
 	add_child(zroot)
@@ -128,6 +134,7 @@ func _build() -> void:
 	G.quest.reset()
 	G.box.reset()
 	G.act2.reset()
+	G.campagne.reset()
 	_ml("G.act2.reset")
 	G.radio.reset()
 	G.director.reset()
@@ -300,6 +307,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.box.reset()
 	G.loot.reset()
 	G.act2.reset()
+	G.campagne.reset()
 	G.radio.reset()
 	hud.map_dirty = true
 	G.weapons.vm_model(G.D.START_WEAPON)
@@ -386,8 +394,22 @@ func demo_do(id: String) -> void:
 			_open_doors()
 			G.act2.done_now()
 			_goto(id)
-		"charges":
-			G.act2.give_charges()
+		"maison", "camp":                # quêtes 3 et 4 : devant la maison du docteur, au camp médical
+			G.quest.power_now()
+			_open_doors()
+			G.act2.done_now()
+			G.act2.city_seen = true
+			_goto(id)
+		"vaccin":
+			G.campagne.give_vaccine()
+		"colosse":                       # quête 5 : vaccin livré, le Colosse arrive
+			G.quest.power_now()
+			_open_doors()
+			G.act2.done_now()
+			G.act2.city_seen = true
+			G.campagne.give_vaccine()
+			_goto("camp")
+			G.campagne.deliver()
 	if id != "zed" and id != "wind" and G.radio:
 		G.radio.skip()
 	if G.mode == "pause":
@@ -425,6 +447,8 @@ func _interact() -> Variant:
 		it = G.quest.interact()
 	if it == null:
 		it = G.act2.interact()
+	if it == null:
+		it = G.campagne.interact()
 	if it == null:
 		it = G.box.interact()
 	return it
@@ -562,6 +586,11 @@ func _process(delta: float) -> void:
 		G.shop.update_stations()
 		G.quest.tick(dt, now)
 		G.act2.tick(dt, now)
+		G.campagne.tick(dt, now)
+		if G.mode == "play" and G.campagne.after_win(dt):
+			G.mode = "over"
+			hud.show_over()
+			_capture(false)
 		G.box.tick(dt, now)
 		G.loot.tick(dt)
 		G.fx.tick(dt)
@@ -604,8 +633,6 @@ func _check() -> void:
 					best = minf(best, Vector2(Grid.OX + c % Grid.NX + 0.5 - x, Grid.OZ + c / Grid.NX + 0.5 - z).length())
 		return best
 	print("CHECK cases atteintes : %d" % seen.size())
-	for sp in G.act2.CHARGE_SPOTS:
-		print("CHECK charge %s (%.1f, %.1f) : case libre à %.2f m" % [sp[2], sp[0], sp[1], near.call(sp[0], sp[1])])
 	for m in G.act2.MANHOLES:
 		print("CHECK égout (%d, %d) : %.2f m" % [m[0], m[1], near.call(m[0] + 0.5, m[1] + 0.5)])
 	for v in G.act2.valves:
@@ -739,6 +766,41 @@ func _tour() -> void:
 		await _snap("couloir", 40)
 		P.x = 12.5; P.z = -23.5; P.yaw = -PI / 2; P.pitch = -0.02
 		await _snap("couloir2", 30)
+	if only.contains("campagne"):       # quêtes 3 à 5 : maison du docteur, glacière, camp médical, le Colosse, victoire
+		G.cheat.noz = true
+		G.cheat.god = true
+		demo_do("maison")
+		Grid.flow_now(P.x, P.z)
+		await _snap("q3_maison", 40)
+		P.x = 64.6; P.z = 62.7; P.yaw = 0.0; P.pitch = -0.3
+		await _snap("q3_glaciere", 30)
+		P.x = 72.0; P.z = 67.8; P.yaw = 0.6; P.pitch = -0.05
+		await _snap("q3_sejour", 20)
+		P.x = 64.6; P.z = 61.6
+		G.campagne.take_vaccine()
+		demo_do("camp")
+		await _snap("q4_camp", 40)
+		P.x = 18.6; P.z = 138.6; P.yaw = PI + 0.25; P.pitch = 0.05
+		await _snap("q4_sas", 25)
+		G.campagne.deliver()
+		for i in 260:
+			await get_tree().process_frame
+		var bz = G.campagne.boss
+		print("CAMPAGNE boss ", bz != null, " final ", G.campagne.final, " reste ", G.campagne.final_left, " objectif ", G.radio.objective())
+		pause()
+		await _snap("q_pause", 10)
+		resume()
+		if bz:
+			P.yaw = atan2(P.x - bz.x, P.z - bz.z)
+			await _snap("q5_colosse", 20)
+			bz.die(false)
+		for i in 30:
+			await get_tree().process_frame
+		print("CAMPAGNE après le boss : final ", G.campagne.final, " victoire ", G.win, " objectif ", G.radio.objective())
+		for i in 300:
+			await get_tree().process_frame
+		print("CAMPAGNE écran : ", G.mode)
+		await _snap("q5_victoire", 10)
 	if _want(only, "labo"):
 		_open_doors()
 		_goto("labo")

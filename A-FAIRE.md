@@ -57,37 +57,25 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
     ferraille) joués au hasard toutes les 25 à 60 s sur une brèche à 15–45 m (`horror()` de `director.gd`).
   - Captures : `--only=couloir` (nouvelle vue des galeries de service).
 
+- **Campagne en 5 quêtes** (`radio.gd` `_steps()` et `QUESTS`, `campagne.gd` nouveau, `G.campagne`) :
+  - Q1 · Sortir du confinement (galeries, labo 1) ; Q2 · La purge du réacteur (couloir, 3 pièces, plan, passage
+    secret jusqu'à la salle forte, SECTEUR TECHNIQUE, 3 vannes de purge, tenir 60 s) ; Q3 · Le vaccin (sortir, maison de
+    la docteure Valcourt, glacière) ; Q4 · Livrer le vaccin (sas de dépôt du camp médical) ; Q5 · Le Colosse.
+  - Charges de démolition et descente vers la Brèche supprimées (`act2.gd`, `main.gd`, démo).
+  - Maison du docteur bâtie en code (`HOUSE` [61, 59, 75, 70], porte côté rue, bureau du fond, glacière `COOLER`),
+    marquée dans la grille par `Campagne.stamp()` ; dedans, l'ambiance du dehors est à moitié (plus sombre) ; deux
+    zombies attendent dans le bureau. Pas d'herbe dans la maison ni sous le camp (`covers()`, lu par `nature.gd`).
+  - Camp médical `DEPOT` [13, 141, 22, 148] : module blanc, vitre dépolie avec 3 silhouettes de médecins qui passent,
+    sas de dépôt `HATCH`, tentes, caisses, barrières.
+  - Q5 : au dépôt, `G.director.final` arrête les arrivées normales ; dernière vague de 14 (Normal) / 22 (Compliqué) par
+    les égouts, le Colosse sort au bout de 7 s. Victoire quand il est mort et `alive_count() == 0` → « ZONE LIBÉRÉE ·
+    VICTOIRE » 9 s plus tard.
+  - Radio : `tools/radio.py` dit « zède-dollars », 4e élément = locuteur (Valcourt = 0 « jessica ») ; `radio.json`
+    garde `who`, le sous-titre affiche « DR VALCOURT · ZONE DE RECHERCHE » en bleu. Voix : `PIPER_VOICE=…onnx`.
+  - Démo : 4e rangée de raccourcis (maison du docteur, donner le vaccin, camp médical, livrer : le Colosse).
+  - Essai : `--only=campagne` (maison, glacière, séjour, camp, sas, pause, le Colosse, victoire).
+
 ## Reste à faire, dans cet ordre
-
-### 2. Campagne en 5 quêtes
-Réécrire `_steps()` dans `radio.gd` et les messages de `tools/radio.py`.
-- Les anciennes lignes disent « points » : à remplacer par « zède-dollars » dans le texte dit.
-- La voix de Roussel = Piper, locuteur 1 « pierre ». La **docteure Valcourt** = locuteur 0 « jessica » : ajouter un
-  locuteur par ligne dans `radio.py`.
-- Les charges de démolition et la descente vers la Brèche sont **supprimées** (`CHARGE_SPOTS`, `charges`,
-  `give_charges`, étapes « retour » et « suite »).
-
-Les quêtes :
-- **Q1 · Sortir du confinement** : porte des galeries (750 Ƶ), puis le laboratoire 1 (1 250 Ƶ).
-- **Q2 · La purge du réacteur** :
-  - trouver le bon couloir ;
-  - trouver les 3 pièces et les poser au mur du plan ;
-  - passer le passage secret jusqu'à la salle forte (caisse mystère + **établi**) ;
-  - ouvrir la porte SECTEUR TECHNIQUE (2 000 Ƶ) ;
-  - ouvrir les **3 vannes de purge** (les vannes rouges existantes) ;
-  - **tenir 60 s pendant la purge** (le pic de tension) ;
-  - le grand portail s'ouvre.
-- **Q3 · Le vaccin** :
-  - sortir dans la ville ;
-  - entrer dans **la maison du docteur**, à bâtir en code sur le terrain libre x ≈ 59–79, z ≈ 57–72, dans le pâté en
-    bas à droite ;
-  - prendre le vaccin dans une glacière médicale.
-- **Q4 · Livrer le vaccin** : le porter à la **zone de recherche**, un camp médical de l'armée au nord (bande
-  z ≈ 133–151, rue z = 144) : sas de dépôt, silhouettes des médecins derrière une vitre dépolie, voix de Valcourt.
-- **Q5 · Le Colosse** : au dépôt, le boss apparaît avec une dernière vague limitée ; les arrivées normales s'arrêtent.
-  - **Victoire** quand le boss est mort et qu'il ne reste plus aucun zombie (`G.director.alive_count() == 0`).
-  - Écran de fin : « ZONE LIBÉRÉE · VICTOIRE » (aujourd'hui « EXTRACTION RÉUSSIE » quand `G.win`).
-- Le plan de la ville (`data/ville.json`) est dessiné dans le bloc-notes de la session, `ville_grid.png`.
 
 ### 3. Le boss « Le Colosse »
 - Le modèle de la brute agrandi environ ×2,2, avec énormément de vie (environ 25 000).
