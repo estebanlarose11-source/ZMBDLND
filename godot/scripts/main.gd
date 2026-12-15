@@ -648,6 +648,21 @@ func _tour() -> void:
 			zb.die(zb.type == "hazmat")
 		await _snap("z3d_mort", 45)
 		clear_zombies()
+	if only.contains("zoo"):           # tous les zombies (modèles 3D) en rang face au joueur, puis de près
+		G.cheat.noz = true
+		G.cheat.god = true
+		P.yaw = 0.0
+		P.x = 9.5; P.z = 12.0; P.pitch = -0.03
+		_open_doors()
+		var types := ["civil", "femme", "blouse", "brute", "soldat", "hazmat"]
+		for i in types.size():
+			spawn_front(5.4 + (i % 2) * 0.8, -2.6 + i * 1.05, "walk", 0.35, types[i])
+		await _snap("zoo", 70)
+		clear_zombies()
+		for i in 4:
+			spawn_front(2.6 + i * 0.3, -0.9 + i * 0.6, "walk", 0.5, types[i])
+		await _snap("zoo_pres", 40)
+		clear_zombies()
 	if only.contains("armes"):         # armes en main : hanche, visée, tir, rechargement (--armes=xd,ak74…)
 		G.cheat.noz = true
 		G.cheat.god = true

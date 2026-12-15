@@ -9,6 +9,20 @@
   https://sketchfab.com/models/49b3b4307f6a4d2386fdb02354158d04
   → le zombie en combinaison (`godot/assets/zombies3d/hazmat.glb`). Utilisé tel quel, un peu assombri, marche
   rejouée sur place dans le jeu.
+- **Zombie (Male 1)** et **Zombie (Female 1)** par LokitoBlu (https://sketchfab.com/martinezequielgorno), Sketchfab,
+  https://sketchfab.com/3d-models/zombie-male-1-f40dda49b8b94f2faedf58679f676763 et
+  https://sketchfab.com/3d-models/zombie-female-1-ce037bf3c08e40eea92df46e4ec32b16
+  → le zombie « civil » et la zombie « femme » (`civil.glb`, `femme.glb`).
+- **Medic undead | Zombie medic** par UndeadWorld (https://sketchfab.com/pythonbass.py), Sketchfab,
+  https://sketchfab.com/3d-models/medic-undead-zombie-medic-9457320a7ab94d819877c48f1e131709
+  → le scientifique en blouse (`blouse.glb`), maillage allégé.
+- **Buffed Mutant** par Luka25876 (https://sketchfab.com/Luka25876), Sketchfab,
+  https://sketchfab.com/3d-models/buffed-mutant-c8ff306e9898424691ae516d2d151b28
+  → la brute (`brute.glb`), assombrie dans le jeu.
+
+  Ces quatre modèles n'avaient ni squelette ni animation : ils ont été repliés dans la pose du soldat, recalés sur son
+  squelette et animés avec ses animations (marche, course, attaque, mort) par `godot/tools/blender/zombies/` (Blender).
+  Les modèles ainsi modifiés restent sous licence CC BY 4.0.
 
 ## La ville de l'acte 2 et ses épaves (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 

@@ -14,6 +14,20 @@ static var SHARED := {}
 ## walk_v / run_v = vitesse (m/s) à laquelle l'animation ne glisse pas ; atk_from = début du geste joué,
 ## atk_speed = vitesse du geste (le coup visible tombe vers 0,6 s, comme ATK_AT).
 const MODELS := {
+	# civil, femme, blouse, brute : modèles Sketchfab sans squelette, recalés sur le squelette du soldat et animés
+	# avec ses animations par tools/blender/zombies/ (mêmes noms d'animations, en mètres)
+	"civil": {"file": "res://assets/zombies3d/civil.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.9,
+		"run": "zombie_02_Run", "run_v": 1.6, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.85,
+		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.25},
+	"femme": {"file": "res://assets/zombies3d/femme.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.85,
+		"run": "zombie_02_Run", "run_v": 1.5, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.85,
+		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.23},
+	"blouse": {"file": "res://assets/zombies3d/blouse.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.9,
+		"run": "zombie_02_Run", "run_v": 1.6, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.85,
+		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.26},
+	"brute": {"file": "res://assets/zombies3d/brute.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 1.08,
+		"run": "zombie_02_Run", "run_v": 1.9, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.6,
+		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 1.7, "r": 0.34, "tint": Color(0.5, 0.36, 0.34)},
 	"soldat": {"file": "res://assets/zombies3d/soldat.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.9,
 		"run": "zombie_02_Run", "run_v": 1.6, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.85,
 		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.26},
@@ -84,6 +98,8 @@ static func _model_info(id: String) -> Dictionary:
 			var an := ap.get_animation(M[k])
 			an.loop_mode = Animation.LOOP_LINEAR
 			# l'animation avance d'elle-même (bassin qui part devant) : on retire la dérive, le jeu déplace le zombie
+			# unités du squelette (soldat : millimètres, nouveaux modèles : mètres) : dérive comptée en mètres
+			var u_m: float = _chain(root, sk).basis.get_scale().x
 			for tr in an.get_track_count():
 				if an.track_get_type(tr) != Animation.TYPE_POSITION_3D or not str(an.track_get_path(tr)).contains("Hips"):
 					continue
@@ -91,7 +107,7 @@ static func _model_info(id: String) -> Dictionary:
 				if nk < 2: continue
 				var a: Vector3 = an.track_get_key_value(tr, 0)
 				var drift: Vector3 = an.track_get_key_value(tr, nk - 1) - a
-				if Vector2(drift.x, drift.z).length() < 5.0: continue
+				if Vector2(drift.x, drift.z).length() * u_m < 0.05: continue
 				for i in nk:
 					var v: Vector3 = an.track_get_key_value(tr, i)
 					var f := an.track_get_key_time(tr, i) / an.length
@@ -101,7 +117,7 @@ static func _model_info(id: String) -> Dictionary:
 		for i in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
 			if mat:
-				mat.albedo_color = Color(0.8, 0.8, 0.8)
+				mat.albedo_color = M.get("tint", Color(0.8, 0.8, 0.8))   # la brute (écorché) : chair sombre, pas rouge vif
 	var head := _bone(sk, "Head")
 	var neck := _bone(sk, "Neck")
 	# hauteur debout : la tête dans la 1re image de l'animation de repos

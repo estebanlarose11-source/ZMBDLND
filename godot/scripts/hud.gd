@@ -556,7 +556,7 @@ func _build_title() -> void:
 	_gap(v, 18)
 	_label(v, "VERSION DÉMO · PC · N° %d du %s" % [G.BUILD, G.BUILD_DATE], _ls("inter_s", 13, Color(0.85, 0.8, 0.7, 0.45), 0), HORIZONTAL_ALIGNMENT_CENTER)
 	# licence CC BY des modèles 3D : nommer leurs auteurs
-	_label(v, "Zombies « soldat » : Peter_D · « combinaison » : LxNazarov · ville : Riyan · épaves : kryik1023 · barrages et débris : PieterSnauwaert, BlackMike, meerschaumdigital, 3dwalkabout, sousinho (Sketchfab, CC BY 4.0)", _ls("inter_s", 11, Color(0.85, 0.8, 0.7, 0.3), 0), HORIZONTAL_ALIGNMENT_CENTER)
+	_label(v, "Zombies : Peter_D, LxNazarov, LokitoBlu, UndeadWorld, Luka25876 · ville : Riyan · épaves : kryik1023 · barrages et débris : PieterSnauwaert, BlackMike, meerschaumdigital, 3dwalkabout, sousinho (Sketchfab, CC BY 4.0)", _ls("inter_s", 11, Color(0.85, 0.8, 0.7, 0.3), 0), HORIZONTAL_ALIGNMENT_CENTER)
 	_label(v, "Armes en main : Cransh, 1Matzh, barcodegames (armes : raimeiyonke, creationwasteland, Naches, eNse7en, rwroclav, haoliu95, ELIZION, AlexFinsher, nik_vega · bras : DJMaesen, Blue-Spirit, NoneCG, teenjust500) · véhicules : Comrade1280, Renafox · labo : Spellkaze, Tytan, thethieme, VeeRuby, Naked Singularity, DenisKorablyov, louis-muir (Sketchfab, CC BY 4.0)", _ls("inter_s", 11, Color(0.85, 0.8, 0.7, 0.3), 0), HORIZONTAL_ALIGNMENT_CENTER)
 	_label(v, "Voix de la radio : « pierre », UPMC (Piper, CC BY-SA 4.0) · décors : Poly Haven, ambientCG (CC0) · détails : CREDITS.md", _ls("inter_s", 11, Color(0.85, 0.8, 0.7, 0.3), 0), HORIZONTAL_ALIGNMENT_CENTER)
 	_check_update(v)
