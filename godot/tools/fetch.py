@@ -21,6 +21,10 @@ TEXTURES = [
     'rocky_terrain_02',
     # acte 2 en plein jour (décembre 2026) : sol des collines, sous-bois de pins, herbe sèche, roche des montagnes
     'forrest_ground_03', 'grass_ground', 'aerial_grass_rock', 'rocky_terrain_03', 'aerial_rocks_02',
+    # le sol de la ville de près : bitume usé et fissuré, béton des trottoirs et des allées
+    'asphalt_02', 'cracked_concrete', 'dirty_concrete',
+    # les maisons de près : bardage de planches usé, toits en bardeaux
+    'weathered_plank_siding', 'grey_roof_01',
 ]
 MODELS = [
     'mounted_fluorescent_lights', 'industrial_caged_sconce', 'caged_hanging_light', 'modular_industrial_pipes_01',

@@ -466,6 +466,14 @@ func _city() -> void:
 			mat.set_shader_parameter("albedo_tex", tex)
 			mat.set_shader_parameter("noise_tex", L.NOISE)
 			mat.set_shader_parameter("win_tex", load("res://assets/ville_fr/fenetres.png"))
+			# sol de près : bitume fissuré, béton (qualité MOYENNE et plus)
+			var gd_ok := int(G.settings.get("quality", 2)) >= 1 and L.tex("asphalt_02_diff") != null
+			for t in [["asph", "asphalt_02"], ["crack", "cracked_concrete"], ["dirty", "dirty_concrete"],
+					["siding", "weathered_plank_siding"], ["roof", "grey_roof_01"]]:
+				mat.set_shader_parameter(t[0] + "_c", L.tex(t[1] + "_diff"))
+				if t[0] != "dirty":
+					mat.set_shader_parameter(t[0] + "_n", L.tex(t[1] + "_nor"))
+			mat.set_shader_parameter("ground_detail", 1.0 if gd_ok else 0.0)
 			city_mats.append(mat)
 			# la ville en 16 morceaux (meilleur tri de ce qu'on voit, et peu de lumières par morceau en mode « PC léger »)
 			for chunk in _split(mesh, s, rel, 4):

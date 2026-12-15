@@ -16,6 +16,18 @@ uniform float detail = 1.0;     // relief fin des sols (0 en qualité BASSE)
 // vitres (tools/ville_textures.py) : r = vitre, g = numéro de la fenêtre × r
 uniform sampler2D win_tex : filter_linear_mipmap, repeat_enable;
 uniform float lights_on = 0.0;
+// sol de près (Poly Haven CC0) : bitume usé et fissuré sur les routes (gris), béton fissuré ou sale ailleurs (ocre)
+uniform sampler2D asph_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D asph_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D crack_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D crack_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D dirty_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float ground_detail = 0.0;   // 0 = sans (textures absentes ou qualité BASSE)
+// maisons de près : bardage de planches usé sur les murs, bardeaux sur les toits (Poly Haven CC0)
+uniform sampler2D siding_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D siding_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D roof_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D roof_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -51,6 +63,9 @@ void fragment() {
 	if (wpos.z < clip_z) discard;
 	vec3 c = texture(albedo_tex, UV).rgb;
 	float lum = dot(c, vec3(0.299, 0.587, 0.114));
+	// routes (gris) ou sol ocre (trottoirs, allées, cours), lu dans la couleur du modèle
+	float road = 1.0 - smoothstep(0.08, 0.22, (c.r - c.b) / max(lum, 0.02));
+	float dcam = length(wpos - CAMERA_POSITION_WORLD);
 	// pelouses : plus tondues depuis des semaines, herbe jaunie par le soleil (par plaques)
 	float grass = clamp((c.g - max(c.r, c.b)) * 7.0, 0.0, 1.0);
 	float dry = 0.55 + 0.45 * n1(wpos.xz * 0.05);
@@ -61,8 +76,51 @@ void fragment() {
 	c = mix(c, vec3(lum), 0.25 - 0.13 * wall0) * mix(0.72, 1.0, dirt);
 	float up = smoothstep(0.75, 0.95, wnrm.y);
 	float ground = up * (1.0 - smoothstep(0.4, 1.2, wpos.y));
+	// de près : la vraie matière du sol (la couleur du modèle garde le plan de la ville, la texture donne le grain,
+	// les fissures, les taches) ; elle s'efface au loin (sinon le motif se répète)
+	float gd = ground_detail * ground * (1.0 - grass) * (1.0 - smoothstep(30.0, 110.0, dcam));
+	vec3 dn = vec3(0.5, 0.5, 1.0);
+	if (gd > 0.001) {
+		vec2 ua = wpos.xz * 0.27;
+		vec2 uc = wpos.xz * 0.34 + vec2(0.31, 0.77);
+		vec3 da = texture(asph_c, ua).rgb / max(textureLod(asph_c, vec2(0.5), 12.0).rgb, vec3(0.02));
+		float wc = smoothstep(0.35, 0.65, n1(wpos.xz * 0.017));
+		vec3 dc = mix(texture(crack_c, uc).rgb / max(textureLod(crack_c, vec2(0.5), 12.0).rgb, vec3(0.02)),
+			texture(dirty_c, uc).rgb / max(textureLod(dirty_c, vec2(0.5), 12.0).rgb, vec3(0.02)), wc);
+		vec3 d = mix(dc, da, road);
+		c *= mix(vec3(1.0), clamp(d, vec3(0.0), vec3(2.2)), gd * 0.9);
+		vec3 na = texture(asph_n, ua).rgb;
+		vec3 nc = mix(texture(crack_n, uc).rgb, vec3(0.5, 0.5, 1.0), wc * 0.6);   // (béton sale : peu de relief)
+		dn = mix(vec3(0.5, 0.5, 1.0), mix(nc, na, road), gd);
+	}
+	// murs des maisons : planches de bardage (la couleur peinte du modèle reste, les planches donnent le grain et les
+	// joints) ; toits : bardeaux. Repère de chaque face : t horizontal le long de la face, b vers le haut de la face.
+	float near_d = ground_detail * (1.0 - smoothstep(25.0, 85.0, dcam));
+	float wd = near_d * wall0 * (1.0 - smoothstep(7.5, 9.5, wpos.y)) * step(0.4, wpos.y)
+		* (1.0 - clamp(texture(win_tex, UV).r * 1.6 - 0.25, 0.0, 1.0));      // pas sur les vitres
+	float roofm = near_d * step(2.2, wpos.y) * smoothstep(0.3, 0.5, wnrm.y);
+	vec3 tt = normalize(vec3(wnrm.z, 0.0, -wnrm.x) + vec3(1e-4, 0.0, 0.0));
+	vec3 tb = normalize(cross(wnrm, tt));
+	vec2 fuv = vec2(dot(wpos, tt), -dot(wpos, tb));
+	vec3 fdn = vec3(0.0);
+	if (wd > 0.001) {
+		vec2 su = fuv * 0.42;
+		float sl = dot(texture(siding_c, su).rgb, vec3(0.33)) / max(dot(textureLod(siding_c, vec2(0.5), 12.0).rgb, vec3(0.33)), 0.02);
+		c *= mix(1.0, clamp(sl, 0.3, 1.8), wd * 0.75);
+		vec3 sn = texture(siding_n, su).rgb * 2.0 - 1.0;
+		fdn += (tt * sn.x + tb * sn.y) * wd;
+	}
+	if (roofm > 0.001) {
+		vec2 ru = fuv * 0.5;
+		vec3 rl = texture(roof_c, ru).rgb / max(textureLod(roof_c, vec2(0.5), 12.0).rgb, vec3(0.02));
+		c *= mix(vec3(1.0), clamp(rl, vec3(0.2), vec3(2.0)), roofm * 0.85);
+		vec3 rn = texture(roof_n, ru).rgb * 2.0 - 1.0;
+		fdn += (tt * rn.x + tb * rn.y) * roofm;
+	}
 	// poussière ocre sur le sol (plus marquée le long des bords, là où le vent l'amasse)
-	c = mix(c, c * vec3(1.06, 1.0, 0.88) + vec3(0.025, 0.02, 0.01), ground * (1.0 - grass) * (1.0 - wet) * (0.4 + 0.6 * n1(wpos.xz * 0.21)));
+	c = mix(c, c * vec3(1.06, 1.0, 0.88) + vec3(0.025, 0.02, 0.01), ground * (1.0 - grass) * (1.0 - wet) * (0.4 + 0.6 * n1(wpos.xz * 0.21)) * (1.0 - 0.55 * road));
+	// le bitume reste plus sombre que les trottoirs
+	c *= mix(1.0, 0.86, road * ground * (1.0 - grass));
 	// murs : coulures de pluie, crasse en bas, traces de suie (la ville a brûlé par endroits)
 	float wall = 1.0 - smoothstep(0.25, 0.6, abs(wnrm.y));
 	float along = wpos.x * 0.8 + wpos.z * 0.8;
@@ -110,5 +168,8 @@ void fragment() {
 	vec2 g = vec2(n1(wpos.xz * 0.9) - n1(wpos.xz * 0.9 + 0.37), n1(wpos.zx * 0.9) - n1(wpos.zx * 0.9 + 0.53)) * 0.22 * detail * ground * (1.0 - puddle);
 	g += ripples(wpos.xz, TIME) * 0.35 * puddle * rain * detail;
 	vec3 nw = normalize(wnrm + vec3(g.x, 0.0, g.y));
+	// relief de la matière du sol (projetée d'en haut : u = x, v = z)
+	vec3 tn = dn * 2.0 - 1.0;
+	nw = normalize(nw + vec3(tn.x, 0.0, -tn.y) * 0.9 * (1.0 - puddle) + fdn * 0.9);
 	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 }
