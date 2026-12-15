@@ -75,13 +75,13 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
   - Démo : 4e rangée de raccourcis (maison du docteur, donner le vaccin, camp médical, livrer : le Colosse).
   - Essai : `--only=campagne` (maison, glacière, séjour, camp, sas, pause, le Colosse, victoire).
 
-## Reste à faire, dans cet ordre
+- **Le Colosse** (`zombie.gd` `boss`, `player.gd` `slam_hit`, `hud.gd` barre du boss) : la brute agrandie ×2,2
+  (`BOSS_K`), 25 000 PV, coups ×2,2 et portée plus longue, zone de tir agrandie (`ray_hit`). Toutes les 6 à 9 s, quand
+  le joueur est entre 2,2 et 9 m, il **frappe le sol** (`_slam`) : onde de poussière, secousse, dégâts selon la distance
+  (rayon 7 m) et recul. Barre « LE COLOSSE » en haut de l'écran (jaune quand il est étourdi, `stun`, pour le Bâton).
+  Essai `--only=colosse` : frappe à 5 m, vie 100 → 74.
 
-### 3. Le boss « Le Colosse »
-- Le modèle de la brute agrandi environ ×2,2, avec énormément de vie (environ 25 000).
-- Une barre de vie en haut de l'écran.
-- Il frappe le sol.
-- Agrandir aussi sa zone de tir (`ray_hit`) et sa portée.
+## Reste à faire, dans cet ordre
 
 ### 4. Pièces de craft et établi unique
 - Un nouveau module `craft.gd`, sur le modèle des pièces cachées de `quest.gd` (`build()`) : modèle, rayon vert,

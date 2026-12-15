@@ -801,6 +801,34 @@ func _tour() -> void:
 			await get_tree().process_frame
 		print("CAMPAGNE écran : ", G.mode)
 		await _snap("q5_victoire", 10)
+	if only.contains("colosse"):        # le boss : de près, sa barre de vie, la frappe au sol (onde de choc)
+		G.cheat.noz = true
+		demo_do("colosse")
+		P.x = 18.0; P.z = 128.0; P.yaw = PI; P.pitch = 0.12
+		for i in 240:
+			await get_tree().process_frame
+			if G.campagne.boss and G.campagne.boss.state == "chase": break
+		var bz = G.campagne.boss
+		bz.x = P.x; bz.z = P.z + 7.5; bz.slam_cd = 99.0
+		P.hp = 100.0; G.cheat.god = false
+		await _snap("colosse_face", 20)
+		bz.hp = bz.max_hp * 0.42
+		bz.z = P.z + 5.0; bz.slam_cd = 0.0
+		var hp0: float = P.hp
+		var t0 := 0
+		for i in 120:
+			await get_tree().process_frame
+			if bz.state == "slam" and t0 == 0: t0 = i
+			if i == t0 + 18 and t0 > 0:
+				await _snap("colosse_frappe", 1)
+			if bz.state == "chase" and t0 > 0: break
+		print("COLOSSE frappe au sol : vie %.0f → %.0f · recul (%.1f, %.1f) · distance %.1f m · PV du boss %.0f / %.0f" % [hp0, P.hp, P.vx, P.vz, Vector2(bz.x - P.x, bz.z - P.z).length(), bz.hp, bz.max_hp])
+		G.cheat.god = true
+		P.hp = 100.0
+		bz.slam_cd = 99.0
+		P.x = 18.0; P.z = 128.0; P.yaw = PI; P.pitch = 0.08
+		bz.x = 17.2; bz.z = 132.0
+		await _snap("colosse_pres", 20)
 	if _want(only, "labo"):
 		_open_doors()
 		_goto("labo")

@@ -8,6 +8,10 @@ const SAND := Color("#cfc5ae")
 const RED := Color("#c0110d")
 const GREEN := Color("#8cff5c")
 
+var boss_p: Control                    # barre de vie du Colosse (en haut de l'écran)
+var boss_fill: ColorRect
+var boss_lag: ColorRect
+var boss_shown := 0.0
 var sub_who: Label                     # qui parle à la radio (Roussel ou la docteure Valcourt)
 var root: Control
 var hud: Control
@@ -278,6 +282,23 @@ func _build_hud() -> void:
 	sub_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub_l.custom_minimum_size = Vector2(956, 0)
 	sub_p.modulate.a = 0.0
+	# barre de vie du Colosse (quête 5), en haut au milieu
+	boss_p = Control.new()
+	_at(boss_p, 0.5, 0, -360, 92, 720, 46)
+	boss_p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(boss_p)
+	var bl := _label(boss_p, "LE COLOSSE", _ls("bebas", 30, Color("#ff5a40"), 3), HORIZONTAL_ALIGNMENT_CENTER)
+	_at(bl, 0, 0, 0, -6, 720, 30)
+	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.6)
+	_at(bg, 0, 0, 0, 28, 720, 14)
+	boss_p.add_child(bg)
+	boss_lag = ColorRect.new(); boss_lag.color = Color("#f0d0a0")
+	_at(boss_lag, 0, 0, 2, 30, 716, 10)
+	boss_p.add_child(boss_lag)
+	boss_fill = ColorRect.new(); boss_fill.color = Color("#c81e14")
+	_at(boss_fill, 0, 0, 2, 30, 716, 10)
+	boss_p.add_child(boss_fill)
+	boss_p.modulate.a = 0.0
 	# inventaire (en haut à droite)
 	var inv := VBoxContainer.new()
 	_at(inv, 1, 0, -420, 22, 396, 200, Control.GROW_DIRECTION_BEGIN)
@@ -1096,6 +1117,17 @@ func _on_gun(id: String) -> void:
 
 
 # ------------------------------------------------------------------ chaque image
+func _boss_bar(dt: float) -> void:
+	var C = G.campagne
+	var on: bool = C != null and C.boss_alive()
+	boss_p.modulate.a = move_toward(boss_p.modulate.a, 1.0 if on else 0.0, dt * 3.0)
+	if not on: return
+	var k: float = clampf(C.boss.hp / C.boss.max_hp, 0.0, 1.0)
+	boss_shown = move_toward(boss_shown, k, dt * 0.25) if boss_shown > k else k
+	boss_fill.size.x = 716.0 * k
+	boss_lag.size.x = 716.0 * boss_shown
+	boss_fill.color = Color("#ffd84a") if C.boss.stun > 0.0 else Color("#c81e14")
+
 func tick(dt: float, prompt) -> void:
 	var P = G.player
 	var g: Dictionary = P.gun()
@@ -1172,6 +1204,7 @@ func tick(dt: float, prompt) -> void:
 		obj_h.text = "OBJECTIF"
 		obj_h.label_settings.font_color = Color("#f0a020")
 	_paint_map(dt)
+	_boss_bar(dt)
 	var st: String = G.radio.subtitle()
 	if st != "":
 		if sub_l.text != st:

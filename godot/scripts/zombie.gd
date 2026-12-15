@@ -276,6 +276,14 @@ var body_r := 0.3
 var body_h := 1.5
 var H := 1.8
 var scale_k := 1.0
+## Le Colosse (boss de la quête 5) : la brute ×2,2, énormément de vie, il frappe le sol (onde de choc)
+var boss := false
+var slam_cd := 4.0
+var slam_t := -1.0
+var slam_done := false
+var stun := 0.0                       # étourdi (Bâton Électrique) : il ne bouge plus et ne frappe plus
+const BOSS_K := 2.2
+const SLAM_R := 7.0                   # portée de l'onde de choc (m)
 # marionnette
 var skel: Skeleton3D
 var tilt: Node3D
@@ -313,6 +321,7 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	for o in G.zombies:
 		if not o.dead and o.type == "brute": brutes += 1
 	type = stats.get("type", "")
+	boss = stats.get("boss", false)
 	if type == "":
 		type = pick_type(stats.get("level", 0.0), brutes)
 	var Z: Dictionary = G.D.ZTYPES[type]
@@ -321,6 +330,9 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	yaw = atan2(G.player.x - x, G.player.z - z)
 	dmg_k = Z.dmg
 	hp = round(stats.hp * Z.hp); max_hp = hp
+	if boss:
+		hp = stats.hp; max_hp = hp
+		dmg_k = 2.2
 	speed = stats.speed * Z.speed
 	if Z.get("slow", false):
 		# combinaison étanche : il ne court jamais, il avance lentement mais encaisse
@@ -328,7 +340,7 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 		speed = minf(speed, randf_range(1.05, 1.5) * Z.speed)
 	groan_t = randf_range(0.5, 4.0)
 	var info: Dictionary = SHARED[type]
-	scale_k = randf_range(0.95, 1.05)
+	scale_k = BOSS_K if boss else randf_range(0.95, 1.05)
 	H = info.H * scale_k
 	body_r = info.body_r * scale_k
 	body_h = info.neck_y * scale_k
@@ -345,7 +357,7 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	voice.position.y = 1.5
 	voice.bus = "SFX"
 	voice.unit_size = 4.0
-	voice.max_distance = 40.0
+	voice.max_distance = 90.0 if boss else 40.0
 	voice.attenuation_filter_cutoff_hz = 6000.0
 	add_child(voice)
 	# allure propre à chacun
@@ -455,12 +467,13 @@ func tick(dt: float, playing: bool) -> void:
 	ux /= ul2; uz /= ul2
 	var sp := speed * (0.35 if flinch > 0.0 else 1.0)
 	if state == "attack": sp *= 0.2
+	if state == "slam" or stun > 0.0: sp = 0.0
 	if not playing and d < 2.5: sp = 0.0
 	vx = G.damp(vx, ux * sp, 6.0, dt); vz = G.damp(vz, uz * sp, 6.0, dt)
 	x += vx * dt; z += vz * dt
 	var c := Grid.collide(Vector2(x, z), 0.3)
 	x = c.x; z = c.y
-	var rch := 0.85 if type == "brute" else 0.72
+	var rch := (0.85 * BOSS_K * 0.8) if boss else (0.85 if type == "brute" else 0.72)
 	if playing and d < rch:
 		x = P.x - dx / d * rch; z = P.z - dz / d * rch
 	# bloqué ? (progrès < 0,5 m en 2,5 s) → petit pas de côté
@@ -472,8 +485,11 @@ func tick(dt: float, playing: bool) -> void:
 		stuck_t = 0.0; last_d = d
 	flinch -= dt
 	# attaque : bras levés puis abattus, coup donné au milieu du geste
-	if playing:
-		var extra := 0.15 if type == "brute" else 0.0
+	stun = maxf(0.0, stun - dt)
+	if boss and playing:
+		_boss_tick(dt, d, dx, dz)
+	if playing and stun <= 0.0 and state != "slam":
+		var extra := (1.45 if boss else 0.15) if type == "brute" else 0.0
 		if state == "chase" and d < 1.25 + extra:
 			state = "attack"; atk = 0.0; atk_hit = false; atk_t = 0.0; atk_dur = atk_len
 			Sfx.play3d_on(voice, "zatk")
@@ -483,7 +499,7 @@ func tick(dt: float, playing: bool) -> void:
 				atk_hit = true
 				if d < 1.55 + extra * 1.3: P.zombie_attack(self)
 			if atk > atk_len: state = "chase"
-	elif state == "attack":
+	elif not playing and (state == "attack" or state == "slam"):
 		state = "chase"
 	if atk_t >= 0.0:
 		atk_t += dt
@@ -501,6 +517,7 @@ func tick(dt: float, playing: bool) -> void:
 	animate(dt, spd, kind == "run")
 
 func hit(pt: Vector3) -> void:
+	if boss: return             # le Colosse ne recule pas sous les balles
 	flinch = 0.16
 	if hit_cd > 0.0 or state != "chase": return
 	hit_cd = 0.5
@@ -511,6 +528,14 @@ func die(head: bool) -> void:
 	state = "dead"; dead = true; t = 0.0
 	dead_t = 0.0; atk_t = -1.0
 	Sfx.play3d("zdie", Vector3(x, 1.2, z), -3.0)
+	if boss:
+		# le Colosse s'écroule : le sol tremble, beaucoup de sang
+		Sfx.play3d("thud", Vector3(x, 0.5, z), 8.0)
+		G.player.shake = maxf(G.player.shake, 0.9)
+		G.player.rumble(1.0, 1.0, 0.8)
+		G.fx.blood_burst(Vector3(x, 2.5, z), 80, 2.4)
+		for k in 10:
+			G.fx.dust(Vector3(x + randf_range(-2, 2), 0.2, z + randf_range(-2, 2)), 8)
 	if head:
 		var p := head_pos()
 		skel.set_bone_pose_scale(bi.head, Vector3.ONE * 0.001)
@@ -582,10 +607,10 @@ func _animate_model(dt: float, v: float, run: bool) -> void:
 	elif atk_t >= 0.0:
 		want = M.attack; spd = M.atk_speed
 	elif not rising and v > 0.12:
-		if (run or v > 1.7) and M.run != "":
-			want = M.run; spd = clampf(v / M.run_v, 0.7, 2.3)
+		if (run or v > 1.7 * scale_k) and M.run != "":
+			want = M.run; spd = clampf(v / (M.run_v * scale_k), 0.7, 2.3)
 		else:
-			want = M.walk; spd = clampf(v / M.walk_v, 0.6, 2.2)
+			want = M.walk; spd = clampf(v / (M.walk_v * scale_k), 0.6, 2.2)
 	if want != cur_anim:
 		var to_hit: bool = want == M.attack or want == M.death
 		ap.play(want, 0.1 if to_hit else 0.3)
@@ -689,6 +714,39 @@ func animate(dt: float, v: float, run: bool) -> void:
 		skel.set_bone_pose_position(b, e[0])
 		skel.set_bone_pose_rotation(b, _q(e[1], e[2], e[3]))
 
+# ------------------------------------------------------------------ le Colosse : il frappe le sol
+## Toutes les 6 à 9 s, s'il est à moins de 9 m : il s'arrête, lève les bras et frappe le sol. L'onde de choc blesse
+## et repousse le joueur jusqu'à SLAM_R mètres (plus fort de près) ; poussière en anneau, le sol tremble.
+func _boss_tick(dt: float, d: float, dx: float, dz: float) -> void:
+	if state == "slam":
+		slam_t += dt
+		if not slam_done and slam_t >= atk_at * 1.15:
+			slam_done = true
+			_slam(d, dx, dz)
+		if slam_t >= atk_len * 1.3:
+			state = "chase"
+			slam_cd = randf_range(6.0, 9.0)
+		return
+	slam_cd -= dt
+	if stun <= 0.0 and state == "chase" and slam_cd <= 0.0 and d < 9.0 and d > 2.2:
+		state = "slam"; slam_t = 0.0; slam_done = false
+		atk_t = 0.0; atk_dur = atk_len * 1.3
+		Sfx.play3d_on(voice, "zatk")
+
+func _slam(d: float, dx: float, dz: float) -> void:
+	var pos := Vector3(x, 0.1, z)
+	Sfx.play3d("thud", pos, 9.0)
+	Sfx.play3d("gate", pos, -8.0)
+	for k in 16:
+		var a := k / 16.0 * TAU
+		G.fx.dust(Vector3(x + sin(a) * 2.2, 0.15, z + cos(a) * 2.2), 5)
+	var P = G.player
+	var k2 := clampf(1.0 - d / SLAM_R, 0.0, 1.0)
+	P.shake = maxf(P.shake, 0.25 + 0.6 * k2)
+	P.rumble(0.6 + 0.4 * k2, 0.4 + 0.6 * k2, 0.5)
+	if k2 > 0.0:
+		P.slam_hit(G.md().damage * 1.7 * (0.35 + 0.65 * k2), self, dx / d * (3.0 + 7.0 * k2), dz / d * (3.0 + 7.0 * k2))
+
 # ------------------------------------------------------------------ le rayon (o, d) touche-t-il ce zombie ?
 ## Tête = sphère sur l'os de la tête, corps = cylindre. Renvoie {t, head} ou null.
 func ray_hit(o: Vector3, d: Vector3) -> Variant:
@@ -696,7 +754,7 @@ func ray_hit(o: Vector3, d: Vector3) -> Variant:
 	var px := o.x - x
 	var pz := o.z - z
 	var a := d.x * d.x + d.z * d.z
-	var r := body_r
+	var r := body_r * (1.15 if boss else 1.0)
 	if a > 1e-9:
 		var b := 2.0 * (px * d.x + pz * d.z)
 		var c := px * px + pz * pz - r * r
@@ -713,7 +771,7 @@ func ray_hit(o: Vector3, d: Vector3) -> Variant:
 	if not headless:
 		var h := head_pos()
 		var hv := o - h
-		var rr := 0.24 if type == "brute" else 0.19
+		var rr := (0.24 if type == "brute" else 0.19) * (scale_k if boss else 1.0)
 		var b2 := hv.dot(d)
 		var c2 := hv.dot(hv) - rr * rr
 		var disc2 := b2 * b2 - c2
