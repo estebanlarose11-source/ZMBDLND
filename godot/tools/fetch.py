@@ -43,6 +43,11 @@ TEX4K = ['concrete_floor_worn_001', 'damaged_concrete_floor', 'floor_tiles_06', 
 HDRI = 'debris_basement_corridor'       # couloir de sous-sol, néons : les reflets des métaux
 HDRI_OUT = 'beach_parking'              # acte 2, dehors : ciel couvert du soir, brume (le ciel de la ville)
 ACG = ['Leaking001', 'Leaking003', 'Leaking005', 'Leaking006', 'AsphaltDamage001']
+# 2026 : textures récentes d'ambientCG (CC0), rangées comme celles de Poly Haven (_diff, _nor, _arm)
+ACG_TEX = ['PaintedPlaster017', 'Concrete034', 'Concrete046', 'Concrete048', 'MetalPlates017A', 'Metal009', 'Tiles133A',
+           'Tiles040', 'OfficeCeiling003', 'Plastic010', 'Plastic006', 'Rubber004',
+           'Facade021A', 'Facade022A', 'Facade023A', 'Facade024A', 'Facade025A', 'Road007', 'Asphalt031']
+ACG_TEX4K = ['PaintedPlaster017', 'Concrete048', 'MetalPlates017A', 'Tiles133A', 'Tiles040', 'OfficeCeiling003']
 
 
 def get(url, out):
@@ -94,6 +99,33 @@ def acg(name):
     return name
 
 
+def acg_texture(name, res='2K', sub='tex'):
+    """Texture ambientCG → <nom>_diff.jpg, _nor.jpg (OpenGL) et _arm.jpg (occlusion, rugosité, métal), comme Poly Haven."""
+    from PIL import Image
+    d = OUT / sub
+    if (d / f'{name}_arm.jpg').exists():
+        return name
+    url = f'https://ambientcg.com/get?file={name}_{res}-JPG.zip'
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300) as r:
+        z = zipfile.ZipFile(io.BytesIO(r.read()))
+    maps = {}
+    for zn in z.namelist():
+        for kind in ('Color', 'NormalGL', 'Roughness', 'Metalness', 'AmbientOcclusion'):
+            if zn.endswith(f'_{kind}.jpg'):
+                maps[kind] = Image.open(io.BytesIO(z.read(zn)))
+    d.mkdir(parents=True, exist_ok=True)
+    maps['Color'].convert('RGB').save(d / f'{name}_diff.jpg', quality=92)
+    maps['NormalGL'].convert('RGB').save(d / f'{name}_nor.jpg', quality=92)
+    size = maps['Color'].size
+    grey = lambda k, v: maps[k].convert('L').resize(size) if k in maps else Image.new('L', size, v)
+    Image.merge('RGB', (grey('AmbientOcclusion', 255), grey('Roughness', 128), grey('Metalness', 0))).save(d / f'{name}_arm.jpg', quality=92)
+    return name
+
+
+def acg_texture4k(name):
+    return acg_texture(name, '4K', 'tex4k') + ' (4K)'
+
+
 def model(name):
     f = files(name)['gltf']
     res = '1k' if '1k' in f else sorted(f)[0]
@@ -107,7 +139,7 @@ def model(name):
 
 def main():
     only = set(sys.argv[1:])
-    jobs = [(texture, n) for n in TEXTURES] + [(model, n) for n in MODELS] + [(texture4k, n) for n in TEX4K] + [(hdri, HDRI), (hdri, HDRI_OUT)] + [(acg, n) for n in ACG]
+    jobs = [(texture, n) for n in TEXTURES] + [(model, n) for n in MODELS] + [(texture4k, n) for n in TEX4K] + [(hdri, HDRI), (hdri, HDRI_OUT)] + [(acg, n) for n in ACG] + [(acg_texture, n) for n in ACG_TEX] + [(acg_texture4k, n) for n in ACG_TEX4K]
     with cf.ThreadPoolExecutor(6) as ex:
         for r in ex.map(lambda j: j[0](j[1]) if not only or j[1] in only else None, jobs):
             if r:

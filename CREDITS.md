@@ -30,6 +30,55 @@ salie et mouillée par le jeu (pelouses mortes, flaques, suie).
 - **Brick Pile** par 3dwalkabout, https://sketchfab.com/models/a61ea99ff8da40c8998741afb8a57a84 → les briques (`briques.glb`).
 - **Paper debris** par sousinho, https://sketchfab.com/models/457624d2526744d8890d50d811ef45d7 → les papiers par terre (`papiers.glb`).
 
+## Armes en main de 2026 : bras, armes et animations (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
+
+Tous sur Sketchfab ; allégés pour le jeu par `godot/tools/sketchfab/armes.mjs` (textures réduites, animations allégées,
+décor des packs enlevé) → `godot/assets/armes/`.
+
+- **FPS pistol animations** par Cransh (https://sketchfab.com/ccransh), https://sketchfab.com/models/0d7a343dcb6f401197a73c91aee93f6d
+  (pistolet Springfield Armory XD par raimeiyonke, bras « FP Arms » par DJMaesen) → le Springfield XD (`xd.glb`).
+- **FPS AK-74m animations** par Cransh, https://sketchfab.com/models/94be8385c402474cacd39bc096c6ca14
+  (AK-74M par creationwasteland, bras par DJMaesen) → l'AK-74M (`ak74.glb`).
+- **FPS animations sniper rifle** par Cransh, https://sketchfab.com/models/c15ae8393d824f5b929e3f69691cdd31
+  (fusil par Oleg Anufriev « Naches », bras par DJMaesen) → le fusil de précision (`sniper.glb`).
+- **SMG FPS Animations** par Cransh, https://sketchfab.com/models/ca37ea9148dc4fcc9cc632175d311b23
+  (Masterpiece Arms 30 SST par eNse7en, bras par DJMaesen) → le MPA 30 SST (`kdw.glb`).
+- **FPS Saiga animations** par Cransh, https://sketchfab.com/models/8c911e4dbe9145dfaf7b269bb351f6b4
+  (Saiga 9mm par rwroclav, bras par DJMaesen) → la Saiga-9 (`saiga.glb`).
+- **FPS Benelli M4 Animations** par Cransh, https://sketchfab.com/models/225a62190f6043ca975eaa2798ab7e2c
+  (M4 Super 90 par haoliu95, mains gantées par teenjust500) → le Benelli M4 (`benelli.glb`).
+- **M4 - FPS Weapon Animations Pack (v.1)** par barcodegames (https://sketchfab.com/barcodegames),
+  https://sketchfab.com/models/662fc74dda2646cfb48fc610705768ef → la M4A1 (`m4a1.glb`), envoyé par le propriétaire.
+- **Desert Eagle | First Person Animations** par 1Matzh (https://sketchfab.com/1Matzh),
+  https://sketchfab.com/models/09a213d8510a42d1b747135e85712eff (Desert Eagle par ELIZION, bras « Division Agent » par
+  Blue-Spirit) → le Desert Eagle (`deagle.glb`).
+- **Scorpion | First Person Animations (2026 Remake)** par 1Matzh, https://sketchfab.com/models/f2bdfac775344004ad38d0318f0664a4
+  (CZ Scorpion Evo 3 A1 par AlexFinsher, bras par Blue-Spirit) → le CZ Scorpion (`scorpion.glb`).
+- **Minigun M-134 | First Person Animations** par 1Matzh, https://sketchfab.com/models/be0238198a6742faaac6055dd24ef90e
+  (Minigun M-134 par nik_vega, bras par NoneCG) → la minigun (`m134.glb`).
+
+## Véhicules de 2026 et mobilier du laboratoire (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
+
+Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mjs` → `godot/assets/ville/` et `godot/assets/labo/`.
+
+- **Generic passenger car pack** par Comrade1280 (https://sketchfab.com/comrade1280), https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5
+  → berline, SUV, citadine, pick-up, monospace, familiale, compacte, tout-terrain, coupé.
+- **Generic civil service vehicles pack** par Comrade1280, https://sketchfab.com/models/8ff2a13f30914932a70c7950cfa58465
+  → voiture de police, ambulance, camion de pompiers, bus, taxi, dépanneuse, fourgon.
+- **Free Burned Police Cars** par Renafox (https://sketchfab.com/kryik1023), https://sketchfab.com/models/ad16f7085cb047b494997cf9efed5059
+  → les voitures de police brûlée et retournée.
+- **Server Rack** par Spellkaze, https://sketchfab.com/models/62f6779cb7e448b19aaf58544c3c7218 → les baies de serveurs.
+- **Desktop Computer** par Tytan (https://sketchfab.com/tylerhalterman), https://sketchfab.com/models/561abc2fc95941609fc7bc6f232895c2 → les ordinateurs.
+- **Office Chair Modern** par thethieme, https://sketchfab.com/models/675f34f7304e4d92812a41e9750539aa → les chaises de bureau.
+- **Microscope** par VeeRuby Technologies (https://sketchfab.com/veerubyinc), https://sketchfab.com/models/2435e338bf7541a4b919e53df50eeeea → les microscopes.
+- **Warning Signs | Virus Laboratory** et **Laboratory Cabinet Storage** par Naked Singularity Studio (https://sketchfab.com/nakedsingularity),
+  https://sketchfab.com/models/4759b716961d4e9d904088ddb5ff8360 et https://sketchfab.com/models/6c5d3bde09dd4f55ad973d8429441190
+  → les panneaux « danger biologique » et les armoires du labo.
+- **Gas Mask "Hamster"** par DenisKorablyov, https://sketchfab.com/models/81f4750839c74cb0bb088de8ff79cd11 → les masques à gaz.
+- **Modern Fire Extinguisher** par louis-muir (https://sketchfab.com/louir-muir), https://sketchfab.com/models/d5aa2d0ead914e8794a7d46acc12d2d9 → les extincteurs.
+- **Bed Curtain and Vital Signs Monitor** par Ethan Cragun (https://sketchfab.com/EDIIIC), https://sketchfab.com/models/295ed50eeaa249e8bbeed7b305d3da71 → les moniteurs.
+- **Hospital Bed** par Ansh_Singla (https://sketchfab.com/ansh_artis), https://sketchfab.com/models/0e974ea6eb9a4c069c56f152ae5162a4 → les lits de l'infirmerie.
+
 ## Voix de la radio (licence CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
 
 - Voix française « pierre » du modèle `fr_FR-upmc-medium` (Université Pierre-et-Marie-Curie), synthèse Piper

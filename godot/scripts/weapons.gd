@@ -4,6 +4,58 @@ extends Node3D
 ## Même comportement que src/game/weapons.js. La cadence est « programmée » : juste même si les images/s baissent.
 
 const VM_FOV := 58.0
+## Armes de 2026 : packs « bras + arme + animations » (assets/armes/<id>.glb, tools/sketchfab/armes.mjs, CC BY 4.0).
+## Repère du pack : l'arme vise +Z, le haut est +Y. eye = œil à la hanche (dans ce repère),
+## pitch = regard un peu vers le bas (degrés), k = taille (pack → mètres), fov = champ de vision de l'arme en main,
+## gun = os de l'arme (flamme du canon), rear / front = cran de mire et guidon (ou les 2 bouts de la lunette),
+## back = œil derrière le cran en visée, noads = pas de visée (minigun), scope = lunette (image de la lunette en visée),
+## muzzle = bout du canon (repère du pack, sur la pose d'attente), center = milieu de l'arme posée,
+## clips = animations : fin du nom, ou [fin du nom, début, fin] (un morceau d'une animation : M4A1),
+## hide = maillages cachés (morceaux du corps que la caméra traverse).
+## Valeurs mesurées sur des vues de côté / de dessus quadrillées et des vues à la 1re personne du pack.
+const PACKS := {
+	"xd": {"k": 1.0, "eye": Vector3(0.08, 0.20, 0.08), "pitch": -3.0, "fov": 58.0,
+		"rear": Vector3(-0.045, 0.147, 0.335), "front": Vector3(-0.045, 0.148, 0.50), "back": 0.28,
+		"muzzle": Vector3(-0.045, 0.118, 0.52), "center": Vector3(-0.045, 0.1, 0.42), "gun": "PBody",
+		"clips": {"idle": "Idle", "walk": "Walk", "fire": "Fire", "reload": "Reload_easy", "reload_empty": "Reload_full"}},
+	"deagle": {"k": 1.0, "eye": Vector3(0.05, 1.63, 0.15), "pitch": -6.0, "fov": 50.0,
+		"rear": Vector3(-0.035, 1.562, 0.33), "front": Vector3(-0.035, 1.564, 0.535), "back": 0.3,
+		"muzzle": Vector3(-0.035, 1.53, 0.55), "center": Vector3(-0.035, 1.5, 0.42), "gun": "Weapon",
+		"clips": {"draw": "Equip", "idle": "Idle", "walk": "Walk", "run": "Run", "fire": "Fire", "reload": "Reload", "reload_empty": "Reload_Empty"}},
+	"sniper": {"k": 1.0, "eye": Vector3(0.05, 0.30, -0.1), "pitch": -3.0, "fov": 58.0, "scope": true,
+		"rear": Vector3(-0.05, 0.257, 0.07), "front": Vector3(-0.05, 0.257, 0.25), "back": 0.08,
+		"muzzle": Vector3(-0.05, 0.19, 0.69), "center": Vector3(-0.05, 0.17, 0.17), "gun": "Body",
+		"clips": {"idle": "_Idle", "walk": "_Walk", "fire": "Shot_nosight", "reload": "_Reload", "reload_empty": "Reload_Full"}},
+	"kdw": {"k": 0.342, "eye": Vector3(0.16, 0.62, -0.1), "pitch": -3.0, "fov": 48.0,
+		"rear": Vector3(-0.08, 0.42, 0.36), "front": Vector3(-0.08, 0.421, 0.84), "back": 0.45,
+		"muzzle": Vector3(-0.08, 0.315, 1.22), "center": Vector3(-0.08, 0.25, 0.7), "gun": "PBody",
+		"clips": {"idle": "_Idle", "draw": "_Draw", "walk": "_Walk", "run": "_Run", "fire": "_Shot", "reload": "_Reload_fast", "reload_empty": "_Reload_full"}},
+	"scorpion": {"k": 1.0, "eye": Vector3(0.03, 1.63, 0.05), "pitch": -3.0, "fov": 58.0,
+		"rear": Vector3(-0.036, 1.582, 0.256), "front": Vector3(-0.036, 1.588, 0.506), "back": 0.28,
+		"muzzle": Vector3(-0.03, 1.537, 0.64), "center": Vector3(-0.036, 1.48, 0.3), "gun": "Weapon",
+		"clips": {"draw": "Equip", "idle": "Idle", "walk": "Walk", "run": "Run", "fire": "Fire", "reload": "Reload", "reload_empty": "Reload_Empty"}},
+	"saiga": {"k": 0.342, "eye": Vector3(0.12, 0.62, -0.25), "pitch": -3.0, "fov": 48.0,
+		"rear": Vector3(-0.14, 0.502, 0.70), "front": Vector3(-0.14, 0.505, 1.17), "back": 0.55,
+		"muzzle": Vector3(-0.14, 0.385, 1.67), "center": Vector3(-0.14, 0.38, 0.9), "gun": "Saiga",
+		"clips": {"idle": "_Idle", "walk": "_Walk", "fire": "_Fire", "reload": "_Reload_Fast", "reload_empty": "_Reload_Full"}},
+	"benelli": {"k": 0.0242, "eye": Vector3(4.0, 34.5, -2.0), "pitch": -3.0, "yaw": 6.0, "fov": 50.0,
+		"rear": Vector3(-1.2, 31.8, 3.7), "front": Vector3(-1.2, 32.0, 30.5), "back": 11.0,
+		"muzzle": Vector3(-1.2, 30.8, 32.4), "center": Vector3(-1.2, 28.5, 15.0), "gun": "Main",
+		"clips": {"idle": "_Idle", "walk": "_Walk", "run": "_Run", "fire": "_Fire", "reload": "ReloadFull_type1"}},
+	"m4a1": {"k": 1.0, "eye": Vector3(0.07, 1.58, -0.22), "pitch": -3.0, "fov": 58.0,
+		"rear": Vector3(-0.05, 1.513, 0.05), "front": Vector3(-0.05, 1.522, 0.43), "back": 0.22,
+		"muzzle": Vector3(-0.05, 1.475, 0.63), "center": Vector3(-0.05, 1.42, 0.2), "gun": "Main_j",
+		# ses animations commencent par une longue pose immobile : seule la fin bouge
+		"clips": {"idle": ["Fire", 0.0, 0.02], "draw": ["Draw", 8.75, 10.0], "fire": ["Fire", 7.5, 8.33], "reload": "Reload", "reload_empty": ["Reload_Empty", 3.45, 7.5]}},
+	"ak74": {"k": 0.342, "eye": Vector3(0.17, 0.52, -0.55), "pitch": -3.0, "fov": 58.0,
+		"rear": Vector3(-0.045, 0.468, 0.66), "front": Vector3(-0.045, 0.49, 1.72), "back": 0.85,
+		"muzzle": Vector3(-0.045, 0.32, 1.98), "center": Vector3(-0.045, 0.3, 0.55), "gun": "PBody",
+		"clips": {"idle": "_Idle", "draw": "_Draw", "walk": "_Walk", "run": "_Run", "fire": "_Shot", "reload": "_Reload", "reload_empty": "_Reload_full"}},
+	"m134": {"k": 2.025, "eye": Vector3(0.07, 0.86, -0.2), "pitch": -12.0, "fov": 50.0, "noads": true, "tint": Color(0.17, 0.17, 0.16),
+		"muzzle": Vector3(-0.005, 0.707, 0.468), "center": Vector3(0.0, 0.63, 0.25), "gun": "Minigun_M-134_Body",
+		"clips": {"draw": "Equip", "idle": "Idle", "walk": "Walk", "run": "Sprint", "fire_loop": "Fire", "reload": "Reload"}},
+}
+const ARM_RX := "arms_arms|arms_0|sleeve|glove|hardknuckle|mesh_cloths|mesh_body|mesh_watch|hand_mesh"
 var W: Dictionary
 var vm_root: Node3D                 # suit la caméra
 var models := {}
@@ -50,6 +102,154 @@ func _ready() -> void:
 	knife_m = gun_instance("knife", true)
 	knife_m.g.visible = false
 	G.camera.add_child(knife_m.g)
+	for id in PACKS:
+		ResourceLoader.load_threaded_request(_pack_path(id))
+
+static func _pack_path(id: String) -> String:
+	return "res://assets/armes/%s.glb" % id
+
+## Arme d'un pack sans les bras (poste d'achat, caisse mystère) ou avec (arme en main).
+func _pack_instance(id: String, hands: bool) -> Dictionary:
+	var cfg: Dictionary = PACKS[id]
+	var res: PackedScene = ResourceLoader.load_threaded_get(_pack_path(id)) if ResourceLoader.load_threaded_get_status(_pack_path(id)) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE else load(_pack_path(id))
+	if res == null: res = load(_pack_path(id))
+	var sc: Node3D = res.instantiate()
+	var k: float = cfg.k
+	var g := Node3D.new()
+	g.add_child(sc)
+	var ap: AnimationPlayer = null
+	for n in sc.find_children("*", "AnimationPlayer", true, false): ap = n
+	var sk: Skeleton3D = null
+	for n in sc.find_children("*", "Skeleton3D", true, false): sk = n
+	var arm_rx := RegEx.create_from_string("(?i)" + ARM_RX)
+	var hide_rx := RegEx.create_from_string("(?i)" + cfg.get("hide", "^$"))
+	for mi in sc.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = mi
+		var nm := String(m.name) + "|" + (m.mesh.resource_name if m.mesh else "")
+		var is_arm := arm_rx.search(nm) != null or (m.mesh and arm_rx.search(m.mesh.resource_name) != null)
+		if hide_rx.search(nm) != null or (not hands and is_arm):
+			m.visible = false
+			continue
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if hands else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if hands:
+			m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+			m.layers = 2
+			m.extra_cull_margin = 2.0          # boîtes des maillages animés : jamais coupées au bord de l'écran
+			for si in m.mesh.get_surface_count():
+				var mat = m.get_active_material(si)
+				if mat is BaseMaterial3D:
+					var mm: BaseMaterial3D = mat.duplicate()
+					_vm_flags(mm, cfg.get("fov", VM_FOV))
+					if is_arm and cfg.has("tint"):
+						# bras nus du pack (minigun) : manches et gants noirs, comme la tenue des autres armes
+						mm.albedo_color = cfg.tint
+						mm.roughness = 0.85
+					elif is_arm:
+						mm.subsurf_scatter_enabled = true
+						mm.subsurf_scatter_strength = 0.2
+					m.set_surface_override_material(si, mm)
+	# yaw : l'arme un peu tournée vers le centre de l'écran (on voit mieux son flanc)
+	var R := Basis(Vector3.UP, PI + deg_to_rad(cfg.get("yaw", 0.0))) * Basis(Vector3.RIGHT, deg_to_rad(cfg.get("pitch", 0.0)))
+	var d := {"g": g, "sc": sc, "ap": ap, "sk": sk, "id": id, "pack": true, "cfg": cfg}
+	if hands:
+		var eye: Vector3 = cfg.eye
+		# visée : l'œil sur la ligne de mire (cran arrière → guidon), arme tournée pour que cette ligne vise droit devant
+		d["qh"] = R.get_rotation_quaternion(); d["ph"] = -(R * eye) * k
+		d["qa"] = d.qh; d["pa"] = d.ph
+		if not cfg.get("noads", false):
+			var rear: Vector3 = cfg.rear
+			var dir: Vector3 = ((cfg.front as Vector3) - rear).normalized()
+			var Ra := Basis(Vector3.UP, PI) * Basis(Quaternion(dir, Vector3(0, 0, 1)))
+			var ae: Vector3 = rear - dir * float(cfg.get("back", 0.3))
+			d["qa"] = Ra.get_rotation_quaternion(); d["pa"] = -(Ra * ae) * k
+		d["k"] = k
+		sc.transform = Transform3D(R.scaled(Vector3.ONE * k), d.ph)
+		d["ads_off"] = Vector3.ZERO
+		d["muzzle"] = (R * ((cfg.muzzle as Vector3) - eye)) * k
+	else:
+		# arme seule, centrée, canon vers -Z (comme les anciens modèles)
+		var c: Vector3 = cfg.center
+		sc.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3.ONE * k), -(Basis(Vector3.UP, PI) * c) * k)
+		d["muzzle"] = (Basis(Vector3.UP, PI) * ((cfg.muzzle as Vector3) - c)) * k
+	d["sx"] = 0.0; d["sy"] = 0.0; d["sz"] = 0.0
+	d["clips"] = _clips(ap, cfg)
+	d["loop"] = ""
+	d["act"] = ""
+	d["act_t"] = 0.0
+	if not hands and ap:
+		# arme posée : l'image 0 de l'attente, puis l'animation s'arrête (rien à calculer à chaque image)
+		g.tree_entered.connect(func():
+			var cl = d.clips.get("idle")
+			if cl:
+				_play_clip(d, cl, 0.0, 1.0)
+				ap.seek(cl[1] if cl[1] >= 0.0 else 0.0, true)
+			ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+			# le chargeur de rechange (pour le rechargement) flotte à côté de l'arme posée : caché
+			if sk:
+				var mag_rx := RegEx.create_from_string("(?i)^(magazine_2|pmag_?2|mag2_j)")
+				for b in sk.get_bone_count():
+					if mag_rx.search(sk.get_bone_name(b)) != null: sk.set_bone_pose_scale(b, Vector3.ONE * 1e-4)
+		, CONNECT_ONE_SHOT)
+	return d
+
+## Animations d'un pack : nom → [animation, début, fin] (début < 0 : toute l'animation).
+func _clips(ap: AnimationPlayer, cfg: Dictionary) -> Dictionary:
+	var out := {}
+	if ap == null: return out
+	var names := ap.get_animation_list()
+	for key in cfg.clips:
+		var want = cfg.clips[key]
+		var suf: String = String(want[0] if want is Array else want).to_lower()
+		for an in names:
+			if String(an).to_lower().ends_with(suf):
+				out[key] = [an, float(want[1]), float(want[2])] if want is Array else [an, -1.0, -1.0]
+				break
+	for key in ["idle", "walk", "run", "fire_loop"]:
+		if out.has(key) and out[key][1] < 0.0:
+			ap.get_animation(out[key][0]).loop_mode = Animation.LOOP_LINEAR
+	return out
+
+static func _clip_len(ap: AnimationPlayer, cl: Array) -> float:
+	if cl[1] >= 0.0: return cl[2] - cl[1]
+	return ap.get_animation(cl[0]).length
+
+func _play_clip(m: Dictionary, cl: Array, blend: float, speed: float) -> void:
+	var ap: AnimationPlayer = m.ap
+	if cl[1] >= 0.0:
+		ap.play_section(cl[0], cl[1], cl[2], blend, speed)
+	else:
+		if ap.current_animation == cl[0]:
+			ap.speed_scale = 1.0
+			ap.play(cl[0], blend, speed)
+			ap.seek(0.0, true)
+		else:
+			ap.play(cl[0], blend, speed)
+
+## Geste d'un pack (tir, rechargement, sortie de l'arme) : dure « dur » secondes (0 = vitesse normale).
+func pack_act(m: Dictionary, what: String, dur: float = 0.0) -> void:
+	if not m.get("pack", false) or m.ap == null: return
+	var cl = m.clips.get(what)
+	if cl == null: return
+	var ln := _clip_len(m.ap, cl)
+	var sp := 1.0 if dur <= 0.0 else clampf(ln / dur, 0.35, 4.0)
+	_play_clip(m, cl, 0.04 if what.begins_with("fire") else 0.12, sp)
+	m.act = what; m.act_t = ln / sp; m.loop = ""
+
+## Attente, marche, course : quand aucun geste n'est en cours.
+func _pack_loop(m: Dictionary, dt: float) -> void:
+	if m.ap == null: return
+	m.act_t -= dt
+	if m.act != "" and m.act_t > 0.0: return
+	m.act = ""
+	var spd := sqrt(P.vx * P.vx + P.vz * P.vz)
+	var want := "idle"
+	if P.sprinting and m.clips.has("run"): want = "run"
+	elif spd > 1.2 and P.on_ground and m.clips.has("walk") and P.ads < 0.5: want = "walk"
+	if not m.clips.has(want): want = "idle"
+	if not m.clips.has(want) or m.loop == want: return
+	var cl: Array = m.clips[want]
+	_play_clip(m, cl, 0.25, 1.0)
+	m.loop = want
 
 ## Étoile de la flamme du canon (dessinée ici).
 func _flash_tex() -> ImageTexture:
@@ -76,9 +276,9 @@ func _flash_tex() -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 ## Matériaux de l'arme en main : champ de vision fixe à 58° et jamais dans les murs.
-func _vm_flags(m: BaseMaterial3D) -> void:
+func _vm_flags(m: BaseMaterial3D, fov: float = VM_FOV) -> void:
 	m.use_fov_override = true
-	m.fov_override = VM_FOV
+	m.fov_override = fov
 	m.use_z_clip_scale = true
 	m.z_clip_scale = 0.15
 
@@ -94,6 +294,7 @@ func anchors_of(root: Node3D) -> Dictionary:
 
 ## Copie d'un modèle d'arme ; hands = avec les bras du joueur (arme en main).
 func gun_instance(id: String, hands: bool) -> Dictionary:
+	if PACKS.has(id): return _pack_instance(id, hands)
 	var sc: Node3D
 	if id == "souffleur":
 		sc = G.box.make_souffleur()
@@ -107,7 +308,7 @@ func gun_instance(id: String, hands: bool) -> Dictionary:
 			var h: MeshInstance3D = arms.arm_grip.duplicate()
 			h.transform = Transform3D(arms.arm_grip.transform.basis, a.rh)
 			sc.add_child(h)
-		if a.has("lh") and id != "p38" and id != "knife":
+		if a.has("lh") and id != "xd" and id != "knife":
 			var src: MeshInstance3D = arms.arm_gripL if (W.has(id) and W[id].get("fg", 0)) else arms.arm_support
 			var h2: MeshInstance3D = src.duplicate()
 			h2.transform = Transform3D(src.transform.basis, a.lh)
@@ -151,26 +352,71 @@ func vm_model(id: String) -> Dictionary:
 		var m := gun_instance(id, true)
 		m.g.visible = false
 		vm_root.add_child(m.g)
+		var fm: StandardMaterial3D = flash_mat
+		if m.get("pack", false) and float(m.cfg.get("fov", VM_FOV)) != VM_FOV:
+			fm = flash_mat.duplicate()       # même champ de vision que l'arme : la flamme reste au bout du canon
+			fm.fov_override = m.cfg.fov
+		m["fm"] = fm
+		m["fls"] = 0.8 if m.get("pack", false) else 1.0
 		var q := QuadMesh.new(); q.size = Vector2(0.22, 0.22)
-		var fl := MeshInstance3D.new(); fl.mesh = q; fl.material_override = flash_mat
+		var fl := MeshInstance3D.new(); fl.mesh = q; fl.material_override = fm
 		fl.position = m.muzzle + Vector3(0, 0, -0.02); fl.visible = false; fl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m.g.add_child(fl)
 		var q2 := QuadMesh.new(); q2.size = Vector2(0.11, 0.34)
-		var fl2 := MeshInstance3D.new(); fl2.mesh = q2; fl2.material_override = flash_mat
+		var fl2 := MeshInstance3D.new(); fl2.mesh = q2; fl2.material_override = fm
 		fl2.position = m.muzzle + Vector3(0, 0, -0.16); fl2.rotation.x = PI / 2; fl2.visible = false
 		fl2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m.g.add_child(fl2)
-		var fl3 := MeshInstance3D.new(); fl3.mesh = q2; fl3.material_override = flash_mat
+		var fl3 := MeshInstance3D.new(); fl3.mesh = q2; fl3.material_override = fm
 		fl3.position = fl2.position; fl3.rotation = Vector3(PI / 2, 0, PI / 2); fl3.visible = false
 		fl3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m.g.add_child(fl3)
 		m.fl = fl; m.fl2 = fl2; m.fl3 = fl3
+		if m.get("pack", false):
+			_pack_muzzle(m)
 		models[id] = m
 	return models[id]
 
+## Bout du canon qui suit l'os de l'arme (recul, rechargement) : nœud accroché à l'os.
+func _pack_muzzle(m: Dictionary) -> void:
+	var cfg: Dictionary = m.cfg
+	var sk: Skeleton3D = m.sk
+	m["mz"] = null
+	if sk == null or not cfg.has("gun"): return
+	var bi := -1
+	for b in sk.get_bone_count():
+		if sk.get_bone_name(b).begins_with(cfg.gun): bi = b; break
+	if bi < 0: return
+	var cl = m.clips.get("idle")
+	if cl:
+		_play_clip(m, cl, 0.0, 1.0)
+		m.ap.seek(cl[1] if cl[1] >= 0.0 else 0.0, true)
+		m.loop = "idle"
+	var ba := BoneAttachment3D.new()
+	ba.bone_idx = bi
+	sk.add_child(ba)
+	var mz := Node3D.new()
+	ba.add_child(mz)
+	# repère du pack → repère du squelette (le pack n'est pas forcément à l'origine du squelette)
+	var bone_g: Transform3D = sk.global_transform * sk.get_bone_global_pose(bi)
+	var mz_g: Vector3 = (m.sc as Node3D).global_transform * (cfg.muzzle as Vector3)
+	mz.transform = Transform3D(Basis(), bone_g.affine_inverse() * mz_g)
+	m["mz"] = mz
+
+## Armes en main prêtes à l'avance : celles du joueur tout de suite, les autres une par image une fois chargées.
+var _warm_q: Array = []
 func warm() -> void:
-	for id in W:
-		vm_model(id)
+	vm_model(G.D.START_WEAPON)
+	_warm_q = W.keys()
+	_warm_q.erase(G.D.START_WEAPON)
+
+func _process(_dt: float) -> void:
+	if _warm_q.is_empty(): return
+	var id: String = _warm_q[0]
+	if PACKS.has(id) and ResourceLoader.load_threaded_get_status(_pack_path(id)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		return
+	_warm_q.pop_front()
+	vm_model(id)
 
 # ------------------------------------------------------------------ actions
 func start_reload() -> void:
@@ -179,6 +425,9 @@ func start_reload() -> void:
 	if P.reload > 0.0 or P.swap > 0.0 or g.mag >= w.mag or g.res <= 0: return
 	P.reload = w.rel * P.rel_k; P.rel_dur = P.reload; P.sprint = false
 	Sfx.reload(g.id, P.rel_dur)
+	var m = models.get(g.id)
+	if m != null and m.get("pack", false):
+		pack_act(m, "reload_empty" if g.mag == 0 and m.clips.has("reload_empty") else "reload", P.rel_dur)
 
 func swap_to_idx(to: int) -> void:
 	if P.guns.size() < 2 or P.swap > 0.0 or P.knife > 0.0: return
@@ -282,6 +531,24 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 	var rk: float = w.rec * (1.0 - P.ads * 0.45)
 	P.recoil += rk; P.yaw += randf_range(-1, 1) * rk * 0.3; P.spread_boost = minf(0.04, P.spread_boost + rk * 0.35)
 	kick = minf(1.0, kick + (1.0 if w.get("pel", 0) else (0.4 if w.auto else 0.75))); kick_r = randf_range(-1, 1)
+	if cur_m != null and cur_m.get("pack", false) and cur_m.ap:
+		var interval: float = 60.0 / (w.rpm * P.rof_k)
+		if cur_m.clips.has("fire_loop"):
+			# minigun : l'animation de tir tourne en boucle tant qu'on tire
+			if cur_m.act != "fire_loop": pack_act(cur_m, "fire_loop", 0.0)
+			cur_m.act_t = maxf(cur_m.act_t, 0.16)
+		elif not w.auto:
+			# coup par coup : le geste (culasse du fusil de précision…) finit avant le tir suivant
+			var cl = cur_m.clips.get("fire")
+			if cl != null:
+				var ln := _clip_len(cur_m.ap, cl)
+				pack_act(cur_m, "fire", minf(ln, interval * 0.95))
+		elif cur_m.act != "fire" or G.time - cur_m.get("fire_at", -9.0) >= maxf(interval * 1.5, 0.11):
+			# tir automatique rapide : le geste n'est relancé que s'il a eu le temps de se voir
+			pack_act(cur_m, "fire", 0.0)
+			cur_m["fire_at"] = G.time
+		else:
+			cur_m.act_t = maxf(cur_m.act_t, interval * 1.2)
 	flash_t = 0.05
 	muzzle_light.global_position = mz
 	muzzle_light.light_energy = 6.0 if w.get("splash", 0) else 9.0
@@ -292,7 +559,7 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 		for i in (8 if pel > 1 else 5):
 			var sv := (base + rgt * randf_range(-0.3, 0.3) + up * randf_range(-0.25, 0.3)).normalized() * randf_range(5.0, 12.0)
 			G.fx.spark(mz + base * 0.06, sv, randf_range(0.05, 0.13), 0.022, Color(1.0, 0.86, 0.55, 1), Color(1.0, 0.42, 0.12, 1), 2.0)
-	if not w.get("splash", 0) and g.id != "trench" and g.id != "dbl" and g.id != "mosin":
+	if not w.get("splash", 0) and g.id != "benelli" and g.id != "sniper":
 		G.fx.casing(mz - base * 0.45 + rgt * 0.1, rgt * randf_range(1.6, 2.4) + Vector3(0, randf_range(1.4, 2.0), 0) + base * -0.4)
 	Sfx.shot(g.id)
 	P.rumble(0.6 if (w.get("pel", 0) or w.get("zoom", 0)) else 0.25, 0.4 if w.auto else 0.5, 0.06 if w.auto else 0.11)
@@ -400,9 +667,19 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 	var g: Dictionary = P.gun()
 	var w: Dictionary = W[g.id]
 	var m := vm_model(g.id)
+	var pk: bool = m.get("pack", false)
 	if cur_m != m:
-		if cur_m != null: cur_m.g.visible = false
+		if cur_m != null:
+			cur_m.g.visible = false
+			if cur_m.get("pack", false) and cur_m.ap: cur_m.ap.active = false
 		cur_m = m; m.g.visible = true
+		if pk and m.ap:
+			m.ap.active = true
+			m.loop = ""
+			pack_act(m, "draw", 0.45)
+	if pk: _pack_loop(m, dt)
+	if pk and m.cfg.get("scope", false):
+		m.g.visible = P.ads < 0.9 or P.reload > 0.0
 	kick = maxf(0.0, kick - dt * 9.0)
 	if last_yaw == INF: last_yaw = P.yaw; last_pitch = P.pitch
 	var look_x: float = (P.yaw - last_yaw) / maxf(dt, 1e-3)
@@ -413,23 +690,31 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 	var zoom: bool = w.get("zoom", 0) == 1
 	var hip := Vector3(0.14, -0.15, -0.38) if pistol else Vector3(0.15, -0.165, -0.43)
 	var adsp := Vector3(-m.sx, -m.sy - (0.022 if zoom else 0.008), (-0.3 if pistol else (-0.3 if zoom else -0.17)) - m.sz)
+	if pk:
+		hip = Vector3.ZERO
+		adsp = m.ads_off
 	var pos := hip.lerp(adsp, P.ads)
+	if pk:
+		var t: float = smoothstep(0.0, 1.0, P.ads)
+		(m.sc as Node3D).transform = Transform3D(Basis((m.qh as Quaternion).slerp(m.qa, t)).scaled(Vector3.ONE * m.k), (m.ph as Vector3).lerp(m.pa, t))
 	var am: float = 1.0 - P.ads * 0.85
+	if pk and m.loop == "walk": am *= 0.4          # le pas est déjà dans l'animation
 	var br := sin(G.time * 1.6) * 0.003 * am
 	var heavy: bool = w.get("pel", 0) or zoom
 	pos.x += bob_x * 0.6 * am + sway.x * 0.006 * am
 	pos.y += -bob_y * 0.35 * am + br - sway.y * 0.005 * am
-	pos.z += kick * (0.08 if heavy else 0.045) * (1.0 - P.ads * 0.5); pos.y += kick * 0.008
-	var rx: float = kick * (0.16 if heavy else 0.06) * (1.0 - P.ads * 0.6) - sway.y * 0.012 * am
-	var ry: float = 0.035 * (1.0 - P.ads) + sway.x * 0.02 * am
-	var rz: float = kick_r * kick * 0.03 - 0.03 * (1.0 - P.ads) + sway.x * 0.03 * am
-	if P.sprinting:
+	var kk: float = kick * (0.45 if pk else 1.0)     # packs : le recul est aussi dans l'animation de tir
+	pos.z += kk * (0.08 if heavy else 0.045) * (1.0 - P.ads * 0.5); pos.y += kk * 0.008
+	var rx: float = kk * (0.16 if heavy else 0.06) * (1.0 - P.ads * 0.6) - sway.y * 0.012 * am
+	var ry: float = (0.0 if pk else 0.035) * (1.0 - P.ads) + sway.x * 0.02 * am
+	var rz: float = kick_r * kk * 0.03 - (0.0 if pk else 0.03) * (1.0 - P.ads) + sway.x * 0.03 * am
+	if P.sprinting and not (pk and m.clips.has("run")):
 		pos += Vector3(0.02, -0.05, 0); ry += 0.75; rx -= 0.2; rz += 0.25
-	if P.reload > 0.0:
+	if P.reload > 0.0 and not (pk and m.clips.has("reload")):
 		var k: float = 1.0 - P.reload / P.rel_dur
 		var s := sin(minf(1.0, k * 1.15) * PI)
 		pos.y -= s * 0.1; pos.x -= s * 0.04; rx += s * 0.35; rz += s * 0.75
-	if P.swap > 0.0:
+	if P.swap > 0.0 and not (pk and P.swap_to < 0 and m.clips.has("draw")):
 		var s2: float = sin((P.swap / 0.5) * PI)
 		pos.y -= s2 * 0.3; rx -= s2 * 0.6
 	if P.knife > 0.0: pos.y -= 0.25
@@ -450,9 +735,12 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 	m.fl.visible = on and not blast
 	m.fl2.visible = on and not spl and not blast
 	m.fl3.visible = m.fl2.visible
+	if on and pk and m.get("mz") != null:
+		var mp: Vector3 = m.g.to_local((m.mz as Node3D).global_position)
+		m.fl.position = mp + Vector3(0, 0, -0.02); m.fl2.position = mp + Vector3(0, 0, -0.14); m.fl3.position = m.fl2.position
 	if on:
 		m.fl.rotation.z = randf() * TAU
-		m.fl.scale = Vector3.ONE * randf_range(0.8, 1.4) * (1.5 if w.get("pel", 0) else 1.0)
-		flash_mat.albedo_color = (Color("#7ff6ff") if spl else Color(1.0, 0.82, 0.62)) * 3.0
+		m.fl.scale = Vector3.ONE * randf_range(0.8, 1.4) * (1.5 if w.get("pel", 0) else 1.0) * m.fls
+		(m.fm as StandardMaterial3D).albedo_color = (Color("#7ff6ff") if spl else Color(1.0, 0.82, 0.62)) * 3.0
 	muzzle_light.light_energy = maxf(0.0, muzzle_light.light_energy - dt * 180.0)
 	return w

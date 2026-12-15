@@ -182,7 +182,7 @@ func roll() -> String:
 		for g in P.guns:
 			if g.id == id: own = true
 		if not own: return id
-	return "mg42"
+	return "m134"
 
 func interact() -> Variant:
 	var B: Dictionary = G.D.BOX

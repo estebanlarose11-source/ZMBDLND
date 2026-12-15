@@ -322,29 +322,31 @@ def gunshot(p, seed):
 
 
 GUNS = {
-    'p38': dict(len=1.2, blast=0.0035, blast_f=2200, blast_amp=1.0, nw=0.00022, nw_amp=1.1, f0=230, f1=70, boom=0.03, boom_amp=0.9,
-                body_lp=2600, body=0.028, body_amp=0.9, drive=2.6, mech='slide', mech_amp=0.16, wet=0.42, ir=IR_MID, ring=3000),
-    'ppsh': dict(len=0.85, blast=0.0028, blast_f=2600, blast_amp=1.0, nw=0.00025, nw_amp=1.3, f0=190, f1=65, boom=0.028, boom_amp=0.85,
-                 body_lp=3000, body=0.024, body_amp=0.8, drive=3.0, mech='bolt_light', mech_amp=0.13, wet=0.3, ir=IR_MID, ring=3300),
-    'thompson': dict(len=0.95, blast=0.005, blast_f=1500, blast_amp=1.0, f0=155, f1=52, boom=0.05, boom_amp=1.2,
-                     body_lp=1700, body=0.045, body_amp=1.1, drive=3.2, mech='bolt_heavy', mech_amp=0.14, wet=0.32, ir=IR_MID, ring=1900, sub=6),
-    'stg44': dict(len=1.05, blast=0.0035, blast_f=2000, blast_amp=1.0, nw=0.00035, nw_amp=1.5, f0=165, f1=55, boom=0.045, boom_amp=1.1,
-                  body_lp=2600, body=0.04, body_amp=1.0, drive=3.2, mech='bolt_heavy', mech_amp=0.11, wet=0.33, ir=IR_MID, ring=2500),
-    'bar': dict(len=1.4, blast=0.0042, blast_f=1800, blast_amp=1.0, nw=0.00045, nw_amp=1.8, f0=125, f1=45, boom=0.06, boom_amp=1.3,
-                body_lp=2300, body=0.06, body_amp=1.1, drive=3.6, mech='bolt_heavy', mech_amp=0.12, wet=0.36, ir=IR_BIG, ring=2100, sub=6),
-    'mg42': dict(len=0.8, blast=0.003, blast_f=2400, blast_amp=1.0, nw=0.0004, nw_amp=1.7, f0=145, f1=50, boom=0.033, boom_amp=1.1,
-                 body_lp=3300, body=0.028, body_amp=1.0, drive=4.2, mech='mg', mech_amp=0.12, wet=0.27, ir=IR_MID, ring=2800),
-    'mosin': dict(len=2.3, blast=0.005, blast_f=1600, blast_amp=1.0, nw=0.0005, nw_amp=2.0, f0=105, f1=38, boom=0.09, boom_amp=1.4,
-                  body_lp=2100, body=0.09, body_amp=1.2, drive=4.0, wet=0.45, ir=IR_BIG, ring=1700, sub=7,
-                  cycle=bolt_cycle, cycle_at=0.5, cycle_amp=0.2),
-    'trench': dict(len=1.9, blast=0.008, blast_f=1100, blast_amp=1.1, f0=92, f1=34, boom=0.1, boom_amp=1.5,
-                   body_lp=1500, body=0.085, body_amp=1.3, drive=4.2, wet=0.42, ir=IR_BIG, ring=1300, sub=8,
-                   cycle=pump_cycle, cycle_at=0.42, cycle_amp=0.22),
-    'dbl': dict(len=1.9, blast=0.009, blast_f=1000, blast_amp=1.1, f0=86, f1=32, boom=0.11, boom_amp=1.6,
-                body_lp=1400, body=0.095, body_amp=1.35, drive=4.4, wet=0.44, ir=IR_BIG, ring=1200, sub=8),
+    # armes de 2026 : détonation plus sèche (claquement aigu de la balle), moins de « boum » que les armes de 1944
+    'xd': dict(len=1.15, blast=0.0032, blast_f=2400, blast_amp=1.0, nw=0.00022, nw_amp=1.2, f0=240, f1=72, boom=0.028, boom_amp=0.85,
+               body_lp=2800, body=0.026, body_amp=0.85, drive=2.7, mech='slide', mech_amp=0.15, wet=0.42, ir=IR_MID, ring=3200),
+    'deagle': dict(len=1.7, blast=0.0048, blast_f=1700, blast_amp=1.1, nw=0.0004, nw_amp=1.7, f0=150, f1=46, boom=0.065, boom_amp=1.35,
+                   body_lp=2200, body=0.06, body_amp=1.15, drive=3.8, mech='slide', mech_amp=0.17, wet=0.46, ir=IR_BIG, ring=2200, sub=6),
+    'kdw': dict(len=0.85, blast=0.003, blast_f=2500, blast_amp=1.0, nw=0.00026, nw_amp=1.3, f0=185, f1=62, boom=0.03, boom_amp=0.9,
+                body_lp=2900, body=0.026, body_amp=0.85, drive=3.0, mech='bolt_light', mech_amp=0.12, wet=0.3, ir=IR_MID, ring=3100),
+    'scorpion': dict(len=0.8, blast=0.0026, blast_f=2800, blast_amp=1.0, nw=0.00024, nw_amp=1.3, f0=200, f1=66, boom=0.026, boom_amp=0.8,
+                     body_lp=3200, body=0.022, body_amp=0.8, drive=3.0, mech='bolt_light', mech_amp=0.12, wet=0.28, ir=IR_MID, ring=3500),
+    'm4a1': dict(len=1.1, blast=0.0032, blast_f=2400, blast_amp=1.0, nw=0.00038, nw_amp=1.7, f0=170, f1=56, boom=0.04, boom_amp=1.05,
+                 body_lp=2800, body=0.036, body_amp=0.95, drive=3.3, mech='bolt_light', mech_amp=0.1, wet=0.34, ir=IR_MID, ring=2700),
+    'ak74': dict(len=1.25, blast=0.0038, blast_f=2100, blast_amp=1.0, nw=0.00042, nw_amp=1.8, f0=150, f1=50, boom=0.05, boom_amp=1.2,
+                 body_lp=2500, body=0.05, body_amp=1.05, drive=3.5, mech='bolt_heavy', mech_amp=0.12, wet=0.36, ir=IR_BIG, ring=2300, sub=6),
+    'm134': dict(len=0.6, blast=0.0024, blast_f=2700, blast_amp=1.0, nw=0.00032, nw_amp=1.6, f0=160, f1=55, boom=0.026, boom_amp=1.0,
+                 body_lp=3400, body=0.022, body_amp=0.95, drive=4.2, mech='mg', mech_amp=0.08, wet=0.24, ir=IR_MID, ring=3000),
+    'sniper': dict(len=2.4, blast=0.0045, blast_f=1900, blast_amp=1.05, nw=0.0006, nw_amp=2.3, f0=110, f1=38, boom=0.085, boom_amp=1.4,
+                   body_lp=2300, body=0.085, body_amp=1.2, drive=4.0, wet=0.46, ir=IR_BIG, ring=1800, sub=7,
+                   cycle=bolt_cycle, cycle_at=0.55, cycle_amp=0.18),
+    'benelli': dict(len=1.8, blast=0.0075, blast_f=1200, blast_amp=1.1, f0=95, f1=34, boom=0.095, boom_amp=1.5,
+                    body_lp=1600, body=0.08, body_amp=1.3, drive=4.2, mech='bolt_heavy', mech_amp=0.14, wet=0.42, ir=IR_BIG, ring=1400, sub=8),
+    'saiga': dict(len=1.7, blast=0.007, blast_f=1300, blast_amp=1.1, nw=0.0003, nw_amp=1.2, f0=100, f1=36, boom=0.085, boom_amp=1.45,
+                  body_lp=1800, body=0.075, body_amp=1.25, drive=4.2, mech='bolt_heavy', mech_amp=0.14, wet=0.4, ir=IR_BIG, ring=1600, sub=8),
 }
-LEVEL = {'p38': 0.82, 'ppsh': 0.8, 'thompson': 0.86, 'stg44': 0.9, 'bar': 0.95, 'mg42': 0.92, 'mosin': 0.97, 'trench': 0.97,
-         'dbl': 0.97, 'fulg': 0.85, 'souffleur': 0.9}
+LEVEL = {'xd': 0.82, 'deagle': 0.97, 'kdw': 0.8, 'scorpion': 0.78, 'm4a1': 0.88, 'ak74': 0.93, 'm134': 0.9, 'sniper': 0.97,
+         'benelli': 0.97, 'saiga': 0.96, 'fulg': 0.85, 'souffleur': 0.9}
 
 
 def fulgurant(seed):

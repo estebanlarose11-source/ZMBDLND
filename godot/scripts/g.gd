@@ -66,6 +66,13 @@ const QUALITY_NAMES := ["BASSE", "MOYENNE", "HAUTE", "ULTRA"]
 func _ready() -> void:
 	var f := FileAccess.open("res://data/game.json", FileAccess.READ)
 	D = JSON.parse_string(f.get_as_text())
+	# armes de 2026 (data/armes.json) à la place de celles de 1944
+	var a = JSON.parse_string(FileAccess.get_file_as_string("res://data/armes.json"))
+	D.WEAPONS = a.WEAPONS
+	D.START_WEAPON = a.START_WEAPON
+	D.BOX_POOL = a.BOX_POOL
+	for s in D.STATIONS:
+		s.gun = a.STATIONS.get(s.gun, s.gun)
 	WEAPONS = D.WEAPONS
 	MODES = D.MODES
 	THREAT = D.THREAT

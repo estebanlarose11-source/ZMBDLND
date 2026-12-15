@@ -22,6 +22,7 @@ var tour := ""
 var fixed_dt := 0.0
 var ready_done := false
 var force_fire := false
+var force_ads := false
 var _f3 := false
 
 
@@ -461,6 +462,8 @@ func _process(delta: float) -> void:
 	if force_fire:
 		I.fire = true
 		I.fire_p = true
+	if force_ads:
+		I.ads = true
 	var f3 := Input.is_physical_key_pressed(KEY_F3)
 	if f3 and not _f3:
 		hud.show_fps = not hud.show_fps
@@ -604,7 +607,7 @@ func _tour() -> void:
 		P.yaw = 0.0
 		P.x = 9.5; P.z = 12.0
 		_open_doors()
-		G.weapons.take_gun("thompson")
+		G.weapons.take_gun("m4a1")
 		for s in [[4.5, -0.8], [6.5, 1.2], [8.5, -1.5]]:
 			spawn_front(s[0], s[1], "walk", 0.35)
 		await _snap("zombies", 50)
@@ -620,7 +623,7 @@ func _tour() -> void:
 		P.yaw = 0.0
 		P.x = 9.5; P.z = 12.0; P.pitch = -0.05
 		_open_doors()
-		G.weapons.take_gun("thompson")
+		G.weapons.take_gun("m4a1")
 		var zs := []
 		zs.append(spawn_front(4.2, -0.9, "walk", 1.2, "soldat"))
 		zs.append(spawn_front(4.6, 0.9, "walk", 0.8, "hazmat"))
@@ -633,6 +636,42 @@ func _tour() -> void:
 			zb.die(zb.type == "hazmat")
 		await _snap("z3d_mort", 45)
 		clear_zombies()
+	if only.contains("armes"):         # armes en main : hanche, visée, tir, rechargement (--armes=xd,ak74…)
+		G.cheat.noz = true
+		G.cheat.god = true
+		_open_doors()
+		P.x = 9.5; P.z = 12.0; P.yaw = 0.0; P.pitch = -0.03
+		var ids: Array = G.weapons.PACKS.keys()
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--armes="): ids = Array(a.substr(8).split(","))
+		for id in ids:
+			G.weapons.take_gun(id)
+			await _snap("arme_%s_hanche" % id, 50)
+			force_ads = true
+			await _snap("arme_%s_visee" % id, 30)
+			force_fire = true
+			await _snap("arme_%s_tir" % id, 3)
+			force_fire = false
+			force_ads = false
+			P.gun().mag = 1
+			for i in 20:
+				await get_tree().process_frame
+			G.weapons.start_reload()
+			await _snap("arme_%s_recharge" % id, 35)
+			P.reload = 0.0
+			P.gun().mag = G.WEAPONS[id].mag
+	if only.contains("poses"):         # armes posées (postes d'achat, caisse) : les 10 en rang devant le joueur
+		G.cheat.noz = true
+		_open_doors()
+		P.x = 9.5; P.z = 12.0; P.yaw = 0.0; P.pitch = -0.25
+		var i := 0
+		for id in G.weapons.PACKS:
+			var d: Dictionary = G.weapons.gun_instance(id, false)
+			add_child(d.g)
+			d.g.position = Vector3(9.5 - 1.2 + (i % 5) * 0.6, 1.3 - (i / 5) * 0.4, 12.0 - 1.9)
+			d.g.rotation.y = PI / 2
+			i += 1
+		await _snap("armes_posees", 40)
 	if _want(only, "labo"):
 		_open_doors()
 		_goto("labo")

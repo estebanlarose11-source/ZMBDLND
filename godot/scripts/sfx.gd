@@ -201,8 +201,8 @@ func _ear() -> Vector3:
 
 
 ## tir de l'arme du joueur : lecteurs à part, pour que les rafales se chevauchent
-const SHOT_DB := {"p38": -3.0, "mosin": 0.0, "thompson": -2.5, "trench": 0.0, "stg44": -2.0, "bar": -1.5,
-	"mg42": -3.0, "dbl": 0.5, "ppsh": -3.5, "fulg": -2.0, "souffleur": -1.0}
+const SHOT_DB := {"xd": -3.0, "deagle": 0.0, "kdw": -2.5, "scorpion": -3.5, "m4a1": -2.0, "ak74": -1.5,
+	"m134": -4.0, "sniper": 0.0, "benelli": 0.0, "saiga": 0.0, "fulg": -2.0, "souffleur": -1.0}
 
 func shot(id: String) -> void:
 	var s := pick("shot_" + id)
@@ -222,15 +222,13 @@ func reload(id: String, dur: float) -> void:
 	rel_token += 1
 	var ev: Array = []
 	match id:
-		"p38":
+		"xd", "deagle":
 			ev = [[0.12, "mag_out"], [0.52, "mag_in"], [0.78, "slide"]]
-		"mosin":
-			ev = [[0.06, "bolt"], [0.38, "shell"], [0.48, "shell"], [0.58, "shell"], [0.68, "shell"], [0.78, "shell"]]
-		"trench":
-			ev = [[0.1, "shell"], [0.24, "shell"], [0.38, "shell"], [0.52, "shell"], [0.66, "shell"], [0.82, "pump"]]
-		"dbl":
-			ev = [[0.08, "mag_out"], [0.35, "shell"], [0.55, "shell"], [0.82, "mag_in"]]
-		"mg42":
+		"sniper":
+			ev = [[0.1, "bolt"], [0.3, "mag_out"], [0.6, "mag_in"], [0.85, "bolt"]]
+		"benelli":
+			ev = [[0.1, "shell"], [0.22, "shell"], [0.34, "shell"], [0.46, "shell"], [0.58, "shell"], [0.7, "shell"], [0.86, "charge"]]
+		"m134":
 			ev = [[0.05, "belt"]]
 		"fulg":
 			ev = [[0.1, "zap_charge"]]

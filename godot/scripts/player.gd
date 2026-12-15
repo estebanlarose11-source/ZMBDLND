@@ -173,7 +173,7 @@ func aim_target(max_ang: float) -> Variant:
 func tick(dt: float, I, interact: Callable) -> Variant:
 	var W: Dictionary = G.WEAPONS[gun().id]
 	var S: Dictionary = G.settings
-	var fov := HIP_FOV - ads * (38.0 if W.get("zoom", 0) else 16.0)
+	var fov := HIP_FOV - ads * (55.0 if W.get("zoom", 0) else 16.0)
 	var ads_k := tan(deg_to_rad(fov) / 2.0) / tan(deg_to_rad(HIP_FOV) / 2.0)
 	var assist := 0.55 if (I.dev == "pad" and aim_target(0.075) != null) else 1.0
 	var inv := -1.0 if S.invert else 1.0
@@ -268,7 +268,7 @@ func update_camera(dt: float) -> void:
 	else:
 		cam.rotation = Vector3(pitch + recoil, yaw, roll)
 	var W: Dictionary = G.weapons.update_viewmodel(dt, bob_x, bob_y)
-	var fov := HIP_FOV - ads * (38.0 if W.get("zoom", 0) else 16.0)
+	var fov := HIP_FOV - ads * (55.0 if W.get("zoom", 0) else 16.0)
 	cam.fov = fov * G.settings.fov / HIP_FOV
 	# alarme : lueur rouge sur l'arme
 	vm_rim.light_energy = 0.55 * minf(1.0, G.director.alarm_t / 2.0)

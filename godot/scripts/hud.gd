@@ -17,6 +17,8 @@ var cur_screen := ""
 var fx_rect: ColorRect
 var fx_mat: ShaderMaterial
 var cross: Cross
+var scope_rect: ColorRect
+var scope_mat: ShaderMaterial
 var obj_l: Label
 var obj_h: Label
 var obj_flash := 0.0
@@ -222,6 +224,15 @@ func _build_hud() -> void:
 	fx_mat.shader = load("res://shaders/hud_fx.gdshader")
 	fx_rect.material = fx_mat
 	hud.add_child(fx_rect)
+	# lunette du fusil de précision (par-dessus l'image, sous le reste de l'écran)
+	scope_rect = ColorRect.new()
+	_full(scope_rect)
+	scope_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scope_mat = ShaderMaterial.new()
+	scope_mat.shader = load("res://shaders/scope.gdshader")
+	scope_rect.material = scope_mat
+	scope_rect.visible = false
+	hud.add_child(scope_rect)
 	cross = Cross.new()
 	_at(cross, 0.5, 0.5, 0, 0)
 	cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -546,6 +557,7 @@ func _build_title() -> void:
 	_label(v, "VERSION DÉMO · PC · N° %d du %s" % [G.BUILD, G.BUILD_DATE], _ls("inter_s", 13, Color(0.85, 0.8, 0.7, 0.45), 0), HORIZONTAL_ALIGNMENT_CENTER)
 	# licence CC BY des modèles 3D : nommer leurs auteurs
 	_label(v, "Zombies « soldat » : Peter_D · « combinaison » : LxNazarov · ville : Riyan · épaves : kryik1023, roh3d, brzozaaa, BedoyaCamilo, Giallovero, BytesCrafter · barrages et débris : PieterSnauwaert, BlackMike, meerschaumdigital, 3dwalkabout, sousinho (Sketchfab, CC BY 4.0)", _ls("inter_s", 11, Color(0.85, 0.8, 0.7, 0.3), 0), HORIZONTAL_ALIGNMENT_CENTER)
+	_label(v, "Armes en main : Cransh, 1Matzh, barcodegames (armes : raimeiyonke, creationwasteland, Naches, eNse7en, rwroclav, haoliu95, ELIZION, AlexFinsher, nik_vega · bras : DJMaesen, Blue-Spirit, NoneCG, teenjust500) · véhicules : Comrade1280, Renafox · labo : Spellkaze, Tytan, thethieme, VeeRuby, Naked Singularity, DenisKorablyov, louis-muir, Ethan Cragun, Ansh_Singla (Sketchfab, CC BY 4.0)", _ls("inter_s", 11, Color(0.85, 0.8, 0.7, 0.3), 0), HORIZONTAL_ALIGNMENT_CENTER)
 	_label(v, "Voix de la radio : « pierre », UPMC (Piper, CC BY-SA 4.0) · décors : Poly Haven, ambientCG (CC0) · détails : CREDITS.md", _ls("inter_s", 11, Color(0.85, 0.8, 0.7, 0.3), 0), HORIZONTAL_ALIGNMENT_CENTER)
 	_check_update(v)
 
@@ -1039,6 +1051,10 @@ func tick(dt: float, prompt) -> void:
 	cross.a = move_toward(cross.a, 0.0 if hide_x else 1.0, dt * 8.0)
 	cross.hit_t = maxf(0.0, cross.hit_t - dt)
 	cross.queue_redraw()
+	var sk := 0.0
+	if w.get("zoom", 0) and P.reload <= 0.0 and G.mode == "play": sk = smoothstep(0.82, 0.96, P.ads)
+	scope_rect.visible = sk > 0.01
+	if scope_rect.visible: scope_mat.set_shader_parameter("a", sk)
 	# vie
 	var hpk: float = P.hp / P.hp_max
 	hp_back.modulate.a = move_toward(hp_back.modulate.a, 1.0 if P.hp < P.hp_max - 1.0 else 0.0, dt * 2.5)
