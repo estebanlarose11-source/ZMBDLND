@@ -1580,7 +1580,7 @@ func _ambience(dt: float, P, zone: String) -> void:
 		e.background_mode = Environment.BG_SKY if out else Environment.BG_COLOR
 		e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if out else Environment.AMBIENT_SOURCE_COLOR
 		e.reflected_light_source = Environment.REFLECTION_SOURCE_BG
-		e.fog_enabled = out
+		e.fog_enabled = out or gl or q == 0
 		sun.visible = out
 		nature.visible = out
 		if horde:
@@ -1598,10 +1598,11 @@ func _ambience(dt: float, P, zone: String) -> void:
 		e.fog_mode = Environment.FOG_MODE_DEPTH
 		e.fog_light_color = Color(0.66, 0.7, 0.76)
 		e.fog_light_energy = 1.0
-		e.fog_depth_begin = 40.0
-		e.fog_depth_end = 3000.0
-		e.fog_depth_curve = 0.6
-		e.fog_density = 0.86 * o
+		# survival-horror : un peu plus de brume (on garde le plein jour), qui commence plus près
+		e.fog_depth_begin = 22.0
+		e.fog_depth_end = 2200.0
+		e.fog_depth_curve = 0.55
+		e.fog_density = 0.92 * o
 		e.fog_aerial_perspective = 0.5
 		e.fog_sky_affect = 0.0
 		e.fog_sun_scatter = 0.12
@@ -1614,7 +1615,21 @@ func _ambience(dt: float, P, zone: String) -> void:
 		e.ambient_light_color = _base.amb_c
 		e.ambient_light_energy = _base.amb_e
 		e.tonemap_exposure = _base.exp
-	e.volumetric_fog_density = lerpf(_base.vf, 0.0016, o)
+		e.fog_enabled = gl or q == 0
+		if gl or q == 0:
+			# « PC léger » et BASSE, sans brouillard en volume : un brouillard de profondeur sombre. Le fond des couloirs
+			# se perd dans le noir, mais ce qui est proche reste net et lisible (il commence à 11 m).
+			e.fog_mode = Environment.FOG_MODE_DEPTH
+			e.fog_light_color = Color(0.09, 0.1, 0.11)
+			e.fog_light_energy = 1.0
+			e.fog_depth_begin = 11.0
+			e.fog_depth_end = 48.0
+			e.fog_depth_curve = 1.6
+			e.fog_density = 0.55
+			e.fog_aerial_perspective = 0.0
+			e.fog_sky_affect = 0.0
+			e.fog_sun_scatter = 0.0
+	e.volumetric_fog_density = lerpf(_base.vf, 0.0032, o)
 	e.volumetric_fog_albedo = _base.vf_alb.lerp(Color(0.92, 0.86, 0.78), o)
 
 ## Les réglages de l'ambiance du dedans ont changé (qualité, luminosité) : on les reprend.
@@ -1631,5 +1646,5 @@ func settings_changed() -> void:
 	e.sky = sky_in
 	e.background_mode = Environment.BG_COLOR
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.fog_enabled = false
+	e.fog_enabled = RenderingServer.get_current_rendering_method() == "gl_compatibility" or int(G.settings.quality) == 0
 	if sun: sun.visible = false

@@ -257,13 +257,15 @@ func place_lamps() -> void:
 				if Grid.solid[Grid.cell_at(x, z)] >= Grid.WALL:
 					continue
 				var u := rng.randf()
-				var broken: bool = u < room.lamps.broken
+				# survival-horror : dans les couloirs (pièces étroites), plus de néons cassés, faibles ou qui clignotent
+				var corridor: bool = minf(w, d) <= 5.0
+				var broken: bool = u < room.lamps.broken + (0.17 if corridor else 0.0)
 				var red: bool = not broken and rng.randf() < room.lamps.red
 				# un néon sur deux presque éteint : des flaques de lumière et des zones d'ombre, pas un éclairage uniforme
-				var dim: bool = nx * nz >= 2 and (a + b) % 2 == 1 and not red and room.lamps.get("dim", true)
+				var dim: bool = (nx * nz >= 2 and (a + b) % 2 == 1 or corridor and rng.randf() < 0.3) and not red and room.lamps.get("dim", true)
 				var l := {"pos": Vector3(x, room.lamps.get("y", room.ceil - 0.06), z), "rk": room.lamps.get("k", 1.0), "along": "x" if w >= d else "z", "broken": broken, "red": red,
-					"flick": not broken and not dim and rng.randf() < 0.12, "col": Color(1.0, 0.16, 0.08) if red else Color(0.9, 0.95, 1.0),
-					"I": 0.0 if broken else (0.26 if dim else 1.0), "pw": false, "on": 1.0, "zone": room.zone, "dim": dim, "buzz": false,
+					"flick": not broken and not dim and rng.randf() < (0.22 if corridor else 0.12), "col": Color(1.0, 0.16, 0.08) if red else Color(0.9, 0.95, 1.0),
+					"I": 0.0 if broken else (0.12 if dim else 1.0), "pw": false, "on": 1.0, "zone": room.zone, "dim": dim, "buzz": false,
 					"modern": room.zone in MODERN}
 				if room.get("power", false):
 					# secteur C sans courant : un néon sur trois en veilleuse rouge, les autres éteints

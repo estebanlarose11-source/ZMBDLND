@@ -1033,10 +1033,74 @@ def make_wind():
 
 
 
+# ------------------------------------------------------------------ survival-horror : bruits lointains au hasard
+def _far(x, wet=0.75, cut=2200):
+    """Un bruit « loin dans le complexe » : beaucoup de réverbération, aigus coupés, en mono (joué en 3D)."""
+    w = verb(x, IR_BIG, wet, dur=len(x) / SR + 1.6)
+    return lp(w.mean(axis=0), cut)
+
+
+def make_horror():
+    """Ambiance survival-horror (décembre 2026) : cris au loin, métal qui gémit, coups contre une porte, souffle grave,
+    ferraille qui tombe. Le jeu en joue un au hasard, loin du joueur, toutes les 25 à 60 s (director.gd)."""
+    rng = np.random.default_rng(666)
+    # cris lointains : une voix qui monte, se brise et retombe
+    for i in range(3):
+        d = rng.uniform(1.3, 2.0)
+        f = rng.uniform(300, 460)
+        x = voice(d, [(0, f * 0.8), (d * 0.25, f * 1.35), (d * 0.6, f * 1.1), (d, f * 0.6)],
+                  [(0, 'eh'), (d * 0.3, 'aa'), (d, 'ah')], growl=0.3, breath=1.1, rng=rng, fry=0.4, jit=0.07)
+        x *= env(len(x), 0.08, d * 0.4)
+        x = sat(x * 2.2, 2.0)
+        write(f'horror_cri_{i}', _far(hp(x, 200), 0.8, 2600), 0.75)
+    # métal qui gémit : une poutre ou un tuyau qui se tord (résonances qui glissent lentement)
+    for i in range(2):
+        d = rng.uniform(2.6, 3.6)
+        n = N(d)
+        t = tt(n)
+        f0 = rng.uniform(70, 120) * (1 + 0.35 * np.sin(2 * np.pi * rng.uniform(0.15, 0.3) * t) + 0.1 * smooth_noise(n, 3, rng))
+        ph = np.cumsum(f0) / SR
+        x = sum(a * np.sin(2 * np.pi * k * ph + rng.uniform(0, 6)) for k, a in ((1, 0.6), (2.03, 0.35), (3.1, 0.25), (4.7, 0.15), (6.3, 0.1)))
+        x *= np.clip(t / 0.6, 0, 1) * np.clip((d - t) / 0.9, 0, 1) * (0.6 + 0.4 * np.abs(smooth_noise(n, 2, rng)))
+        x += bp(noise(n, rng), 600, 1800) * 0.05 * np.abs(smooth_noise(n, 6, rng))
+        write(f'horror_metal_{i}', _far(sat(x, 1.4), 0.7, 1800), 0.7)
+    # coups contre une porte blindée, quelque part
+    for i in range(2):
+        d = 4.0
+        n = N(d)
+        x = np.zeros(n)
+        at = 0.1
+        for k in range(int(rng.integers(3, 6))):
+            m = N(0.9)
+            e = click(m, rng.uniform(80, 120), 0.35, rng, ratios=(1, 1.47, 2.09, 2.76))
+            e += lp(noise(m, rng), 160) * env(m, 0.001, 0.08) * 1.6
+            place(x, e * rng.uniform(0.6, 1.0), at)
+            at += rng.uniform(0.35, 0.8)
+        write(f'horror_coups_{i}', _far(x, 0.65, 1500), 0.75)
+    # souffle grave qui enfle (on sent que quelque chose approche)
+    d = 5.0
+    n = N(d)
+    t = tt(n)
+    sw = np.sin(np.pi * np.clip(t / d, 0, 1)) ** 2
+    x = (np.sin(2 * np.pi * 38 * t) * 0.5 + np.sin(2 * np.pi * 57 * t + 1) * 0.25 + lp(noise(n, rng), 140) * 0.8) * sw
+    x += bp(noise(n, rng), 300, 900) * 0.15 * sw ** 2
+    write('horror_souffle_0', _far(x, 0.4, 900), 0.7)
+    # ferraille qui tombe dans un couloir
+    d = 2.5
+    n = N(d)
+    x = np.zeros(n)
+    at = 0.05
+    for k in range(9):
+        m = N(0.5)
+        place(x, click(m, rng.uniform(900, 2600), rng.uniform(0.05, 0.2), rng) * rng.uniform(0.2, 1.0) * np.exp(-k * 0.25), at)
+        at += rng.uniform(0.04, 0.22)
+    write('horror_ferraille_0', _far(x, 0.6, 3000), 0.7)
+
+
 if __name__ == '__main__':
     import sys
-    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind']
+    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror']
     for k in only:
         print('…', k, flush=True)
-        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind}[k]()
+        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror}[k]()
     print('ok', len(os.listdir(OUT)), 'fichiers')

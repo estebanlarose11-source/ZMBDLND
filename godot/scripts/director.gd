@@ -12,10 +12,22 @@ var cooldown := 0.0
 var alarm_t := 0.0
 var first_done := false
 var T: Dictionary
+## survival-horror : un bruit lointain au hasard (cri, métal qui gémit, coups, souffle) toutes les 25 à 60 s
+const HORROR := ["horror_cri", "horror_metal", "horror_coups", "horror_souffle", "horror_ferraille"]
+var horror_t := 30.0
+var horror_last := ""
+var horror_snd: AudioStreamPlayer3D
 
 func _ready() -> void:
 	T = G.THREAT
 	G.kill.connect(_on_kill)
+	horror_snd = AudioStreamPlayer3D.new()
+	horror_snd.bus = "SFX"
+	horror_snd.unit_size = 12.0
+	horror_snd.max_distance = 140.0
+	horror_snd.attenuation_filter_cutoff_hz = 5000.0
+	horror_snd.attenuation_filter_db = -12.0
+	add_child(horror_snd)
 
 ## un zombie tué n'est remplacé qu'après le délai de réapparition (qui raccourcit avec la menace)
 func _on_kill(_z, _h, _how) -> void:
@@ -23,6 +35,31 @@ func _on_kill(_z, _h, _how) -> void:
 
 func reset() -> void:
 	level = 0.0; base = 0.0; spike_v = 0.0; cooldown = T.grace; alarm_t = 0.0; first_done = false
+	horror_t = randf_range(20.0, 35.0)
+
+## Un bruit d'horreur loin du joueur : sur une brèche à 15–45 m (on l'entend venir des couloirs), sinon au hasard.
+func horror(px: float, pz: float) -> void:
+	var pool := HORROR.filter(func(n): return n != horror_last)
+	var n: String = pool.pick_random()
+	horror_last = n
+	var far := []
+	for s in G.D.SPAWNS:
+		var d := Vector2(s.x + 0.5 - px, s.z + 0.5 - pz).length()
+		if d > 15.0 and d < 45.0: far.append(s)
+	var pos: Vector3
+	if far.size() > 0:
+		var s = far.pick_random()
+		pos = Vector3(s.x + 0.5, 1.5, s.z + 0.5)
+	else:
+		var a := randf() * TAU
+		pos = Vector3(px + sin(a) * 28.0, 2.0, pz + cos(a) * 28.0)
+	var st := Sfx.pick(n)
+	if st == null: return
+	horror_snd.stream = st
+	horror_snd.global_position = pos
+	horror_snd.volume_db = randf_range(-2.0, 3.0)
+	horror_snd.pitch_scale = randf_range(0.9, 1.05)
+	horror_snd.play()
 
 ## Pic de tension ponctuel (porte ouverte, courant rétabli…), puis retour à la courbe.
 func spike(amount: float, reason: String) -> void:
@@ -86,6 +123,10 @@ func tick(dt: float, px: float, pz: float) -> void:
 	max_active = c.max_active; respawn_delay = c.respawn
 	alarm_t = maxf(0.0, alarm_t - dt)
 	Sfx.tension(level / 10.0)
+	horror_t -= dt
+	if horror_t <= 0.0:
+		horror_t = randf_range(25.0, 60.0)
+		horror(px, pz)
 	cooldown -= dt
 	if G.t_on("noz"): return
 	if cooldown > 0.0: return

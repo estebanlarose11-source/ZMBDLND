@@ -46,18 +46,18 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
   vraiment libre ; sinon il suit le chemin calculé. Testé (`--only=contourne`) : bureau du sas, paillasse du labo,
   étagère et caisses, tous contournés.
 
-## Reste à faire, dans cet ordre
+- **Ambiance survival-horror** (`main.gd`, `level.gd`, `act2.gd`, `player.gd`, `director.gd`) :
+  - brouillard en volume 0,017 → 0,026 ; néons faibles 0,26 → 0,12 ; dans les couloirs (pièces de 5 m de large au
+    plus) 17 % de néons cassés en plus, plus de néons faibles et qui clignotent ;
+  - « PC léger » et BASSE (pas de brouillard en volume) : brouillard de profondeur sombre de 11 à 48 m (`_ambience`
+    d'`act2.gd`), lumière d'ambiance du PC léger 0,23 → 0,26 pour rester lisible de près ;
+  - dehors : brume qui commence plus près (22 m), un peu plus dense, toujours en plein jour ;
+  - lampe torche 7,5 et 34 m ;
+  - sons d'horreur lointains (`python3 tools/sfx.py horror` : cris, métal qui gémit, coups contre une porte, souffle,
+    ferraille) joués au hasard toutes les 25 à 60 s sur une brèche à 15–45 m (`horror()` de `director.gd`).
+  - Captures : `--only=couloir` (nouvelle vue des galeries de service).
 
-### 1. Ambiance survival-horror
-- Dedans :
-  - brouillard plus épais (densité 0,017 → environ 0,026) ;
-  - plus de néons cassés ou faibles dans les couloirs ;
-  - lampes faibles plus sombres (0,26 → environ 0,12).
-  - En « PC léger » (pas de brouillard volumétrique) : un brouillard de profondeur.
-- Dehors : un peu de brume, en gardant le plein jour (voulu par le propriétaire).
-- Lampe torche plus forte : énergie 6,5 → environ 7,5, portée 30 → environ 34.
-- Sons d'horreur lointains au hasard.
-- Le mode « PC léger » doit rester lisible : le propriétaire joue sur un portable sans carte graphique.
+## Reste à faire, dans cet ordre
 
 ### 2. Campagne en 5 quêtes
 Réécrire `_steps()` dans `radio.gd` et les messages de `tools/radio.py`.

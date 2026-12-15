@@ -182,7 +182,7 @@ func make_env() -> Environment:
 	e.ssr_fade_out = 2.0
 	e.ssr_depth_tolerance = 0.25
 	e.volumetric_fog_enabled = true
-	e.volumetric_fog_density = 0.017
+	e.volumetric_fog_density = 0.026      # survival-horror : plus épais (0,017 avant)
 	e.volumetric_fog_albedo = Color(0.8, 0.82, 0.86)
 	e.volumetric_fog_anisotropy = 0.45
 	e.volumetric_fog_length = 40.0
@@ -234,7 +234,7 @@ func apply_settings() -> void:
 	## « PC léger » (OpenGL) : ni éclairage indirect ni brouillard en volume, on compense pour que les murs ne soient pas noirs
 	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	# BASSE et « PC léger » un peu plus lumineux (demande du propriétaire : sans éclairage indirect, c'était sombre)
-	env.ambient_light_energy = 0.23 if gl else (0.035 if q >= 2 else (0.06 if q == 1 else 0.08))
+	env.ambient_light_energy = 0.26 if gl else (0.035 if q >= 2 else (0.06 if q == 1 else 0.08))
 	env.tonemap_exposure = BASE_EXPOSURE * float(G.settings.bright) * (1.42 if gl else (1.1 if q == 0 else 1.0))
 	G.level.shadow_lights = [0, 4, 8, 14][q]
 	G.level.set_quality(q)
@@ -733,6 +733,12 @@ func _tour() -> void:
 			d.g.rotation.y = PI / 2
 			i += 1
 		await _snap("armes_posees", 40)
+	if _want(only, "couloir"):         # survival-horror : les galeries de service, sombres et embrumées
+		_open_doors()
+		P.x = 9.0; P.z = -2.5; P.yaw = 0.0; P.pitch = -0.02
+		await _snap("couloir", 40)
+		P.x = 12.5; P.z = -23.5; P.yaw = -PI / 2; P.pitch = -0.02
+		await _snap("couloir2", 30)
 	if _want(only, "labo"):
 		_open_doors()
 		_goto("labo")
