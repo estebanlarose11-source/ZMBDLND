@@ -17,7 +17,9 @@ var hp := 100.0
 var hp_max := 100.0
 var hurt_t := -99.0
 var alive := true
-var points := 500
+var points := 500                   # Z-Dollars
+var meds := 1                       # trousses de soin portées (MEDS_MAX au plus)
+var heal_left := 0.0                # vie encore à rendre par la trousse en cours
 var spd_k := 1.0
 var rel_k := 1.0
 var rof_k := 1.0
@@ -116,10 +118,29 @@ func _torch_cookie() -> ImageTexture:
 			img.set_pixel(i, j, Color(v, v * 0.98, v * 0.95))
 	return ImageTexture.create_from_image(img)
 
+const MEDS_MAX := 3
+const MED_HEAL := 0.55                # part de la vie max rendue par une trousse (en 1,4 s)
+
+## Survival-horror : la vie ne remonte seule que jusqu'au haut de son quart (75 → 75, 60 → 75) ; en dessous, il faut
+## une trousse (H ou croix bas). Les trousses se trouvent sur les zombies (loot.gd) et s'achètent aux pharmacies.
+func regen_cap() -> float:
+	var seg := hp_max * 0.25
+	return minf(hp_max, ceilf(hp / seg - 0.001) * seg)
+
+func use_med() -> bool:
+	if meds <= 0 or heal_left > 0.0 or hp >= hp_max - 0.5 or not alive:
+		return false
+	meds -= 1
+	heal_left = hp_max * MED_HEAL
+	Sfx.play("drink", -6.0)
+	G.say("TROUSSE DE SOIN", Color("#7ee08a"))
+	return true
+
 func reset(diff: String) -> void:
 	var st: Dictionary = G.D.START
 	x = st.x; z = st.z; y = 0.0; vx = 0.0; vy = 0.0; vz = 0.0; yaw = st.yaw; pitch = 0.0; recoil = 0.0
 	hp = 100.0; hp_max = 100.0; hurt_t = -99.0; alive = true
+	meds = 1; heal_left = 0.0
 	points = G.D.TEST_PTS if G.t_on("pts") else G.POINTS.start
 	spd_k = 1.0; rel_k = 1.0; rof_k = 1.0; perks = []
 	var sw: String = G.D.START_WEAPON
@@ -223,7 +244,13 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 	# santé : remonte après quelques secondes sans coup
 	var m := G.md()
 	if G.time - hurt_t > m.regenDelay:
-		hp = minf(hp_max, hp + m.regen * dt)
+		hp = minf(regen_cap(), hp + m.regen * dt) if hp < regen_cap() else hp
+	if heal_left > 0.0:
+		var h := minf(heal_left, hp_max * MED_HEAL / 1.4 * dt)
+		hp = minf(hp_max, hp + h); heal_left -= h
+		if hp >= hp_max: heal_left = 0.0
+	if I.heal_p and not use_med():
+		if meds <= 0: G.say("PAS DE TROUSSE DE SOIN", Color("#ff7060"))
 	if hp < 50.0:
 		heart_t -= dt
 		if heart_t <= 0.0:

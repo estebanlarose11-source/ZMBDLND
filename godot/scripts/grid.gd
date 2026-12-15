@@ -165,6 +165,25 @@ func ray_t(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
 			j += sj; tz += tdz
 	return best
 
+## Passage à pied en ligne droite de a à b (x, z) pour un corps de rayon r : toutes les cases du couloir sont du sol.
+## (line_of_sight regarde à hauteur de tête : il passait par-dessus les tables, et les zombies fonçaient dedans.)
+func walk_clear(ax: float, az: float, bx: float, bz: float, r := 0.24) -> bool:
+	var dx := bx - ax
+	var dz := bz - az
+	var L := sqrt(dx * dx + dz * dz)
+	if L < 0.05:
+		return true
+	var px := -dz / L * r
+	var pz := dx / L * r
+	var n := int(ceilf(L / 0.3))
+	for k in n + 1:
+		var f := float(k) / float(n)
+		var x := ax + dx * f
+		var z := az + dz * f
+		if not walkable(cell_at(x, z)) or not walkable(cell_at(x + px, z + pz)) or not walkable(cell_at(x - px, z - pz)):
+			return false
+	return true
+
 func line_of_sight(a: Vector3, b: Vector3) -> bool:
 	var v := b - a
 	var L := v.length()

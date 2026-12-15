@@ -2,7 +2,7 @@ extends Node3D
 ## Acte 2 : le secteur technique et la ville (demande du propriétaire du 14 décembre 2026 : « on sort dehors, on est
 ## dans la ville, pas dans la neige… des voitures écrasées, cassées… assez bien éclairci, qu'on voie bien »).
 ##
-##  1. La porte SECTEUR TECHNIQUE du sas (2 000 points, seulement avec le courant) mène à la salle des machines.
+##  1. La porte SECTEUR TECHNIQUE du sas (2 000 Ƶ, seulement avec le courant) mène à la salle des machines.
 ##  2. Ouvrir les 3 vannes rouges : la grande turbine démarre ; tenir 60 secondes pendant qu'elle monte en pression.
 ##  3. Le grand portail s'ouvre sur la ville (le modèle du propriétaire) : en plein jour, soleil bas et brume dorée,
 ##     une vallée de forêts de sapins et de montagnes tout autour (nature.gd), épaves, bidons qui brûlent, fumées,

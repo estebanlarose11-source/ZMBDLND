@@ -157,7 +157,7 @@ func _draw_stencil(c: CanvasItem) -> void:
 	var col := Color(0.9, 0.88, 0.78, 0.85)
 	Paint.text(c, "bebas", 70, 256, 80, "? ? ?", col)
 	Paint.text(c, "bebas", 52, 256, 136, "CAISSE MYSTÈRE", col)
-	Paint.text(c, "bebas", 40, 256, 182, "%d POINTS" % G.D.BOX_COST, Color(1.0, 0.85, 0.29, 0.9))
+	Paint.text(c, "bebas", 40, 256, 182, G.money(G.D.BOX_COST), Color(1.0, 0.85, 0.29, 0.9))
 
 func reset() -> void:
 	st = "idle"; t = 0.0; gun = ""; show("")
@@ -189,7 +189,7 @@ func interact() -> Variant:
 	if Vector2(P.x - B.x, P.z - (B.z + 1.1)).length() > 1.9: return null
 	var k = G.shop.key()
 	if st == "idle":
-		return {"text": func(): return k + "  Caisse mystère · arme au hasard [color=#ffd84a][lb]%d[rb][/color]" % G.D.BOX_COST + (" [color=#ff7060]· pas assez[/color]" if P.points < G.D.BOX_COST else ""),
+		return {"text": func(): return k + "  Caisse mystère · arme au hasard [color=#ffd84a][lb]%s[rb][/color]" % G.money(G.D.BOX_COST) + (" [color=#ff7060]· pas assez[/color]" if P.points < G.D.BOX_COST else ""),
 			"use": _buy}
 	if st == "offer":
 		return {"text": func(): return k + "  Prendre · " + G.WEAPONS[gun].name, "use": _take}

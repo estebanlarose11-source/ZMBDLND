@@ -604,7 +604,7 @@ func build_doors() -> void:
 			var pl := plate(pw, 0.62, 0.03, MAT.dark); pl.position = Vector3(0, 1.62 - h / 2.0, s * 0.13); slab.add_child(pl)
 			var t1 := label(d.label, 64, Color("#ff5a4a") if d.get("locked", false) else Color("#ece6d6"))
 			t1.position = Vector3(0, 1.72 - h / 2.0, s * 0.147); t1.rotation.y = 0.0 if s > 0 else PI; slab.add_child(t1)
-			var sub := "S'OUVRE AVEC LA TURBINE" if d.get("portal", false) else "CONDAMNÉE" if d.get("sealed", false) else ("ACCÈS VERROUILLÉ" if d.get("locked", false) else ("OUVRIR · %d POINTS" % d.cost if d.cost > 0 else "ACCÈS LIBRE"))
+			var sub := "S'OUVRE AVEC LA TURBINE" if d.get("portal", false) else "CONDAMNÉE" if d.get("sealed", false) else ("ACCÈS VERROUILLÉ" if d.get("locked", false) else ("OUVRIR · " + G.money(d.cost) if d.cost > 0 else "ACCÈS LIBRE"))
 			var t2 := label(sub, 46, Color("#ff8a7a") if d.get("locked", false) else Color("#ffd84a"))
 			t2.position = Vector3(0, 1.5 - h / 2.0, s * 0.147); t2.rotation.y = 0.0 if s > 0 else PI; slab.add_child(t2)
 			# voyant au-dessus

@@ -37,7 +37,7 @@ var zone := ""
 var win := false
 var zombies: Array = []
 var shot_t := -99.0                   # dernier tir (la horde l'entend)
-## mode Démo / test : points illimités, invincible, sans zombies, pièces repérées
+## mode Démo / test : Z-Dollars illimités, invincible, sans zombies, pièces repérées
 var cheat := {"pts": false, "god": false, "noz": false, "see": false}
 
 # ------------------------------------------------------------------ liens entre modules (posés par main.gd)
@@ -51,6 +51,7 @@ var director: Node
 var shop: Node
 var quest: Node
 var box: Node
+var loot: Node3D                      # munitions et trousses lâchées par les zombies (loot.gd)
 var act2: Node3D
 var radio: Node
 var world_env: WorldEnvironment
@@ -98,6 +99,21 @@ func save_settings() -> void:
 	for k in settings:
 		c.set_value("reglages", k, settings[k])
 	c.save("user://reglages.cfg")
+
+## Le Z-Dollar (demande du propriétaire du 15 décembre 2026, à la place des points) : un Z barré, écrit après le
+## montant comme en français (« 1 250 Ƶ »). Bebas Neue n'a pas ce signe : il vient d'Inter (repli de Paint.font).
+const ZD := "\u01b5"
+
+static func num(n: int) -> String:
+	var s := str(absi(n))
+	var out := ""
+	while s.length() > 3:
+		out = "\u202f" + s.substr(s.length() - 3) + out
+		s = s.substr(0, s.length() - 3)
+	return ("-" if n < 0 else "") + s + out
+
+static func money(n: int) -> String:
+	return num(n) + "\u202f" + ZD
 
 func md() -> Dictionary:
 	return MODES[diff]

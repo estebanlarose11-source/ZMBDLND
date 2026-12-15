@@ -19,6 +19,7 @@ var reload_p := false
 var swap_p := false
 var swap_to := -1
 var knife_p := false
+var heal_p := false               # H ou croix bas : trousse de soin
 var sprint_p := false
 var sprint_k := false
 var pause_p := false
@@ -104,6 +105,7 @@ func poll() -> void:
 	var kp := _ke(KEY_P); var kesc := _ke(KEY_ESCAPE); var kent := _ke(KEY_ENTER) or _ke(KEY_KP_ENTER)
 	var kshift := _ke(KEY_SHIFT)
 	var kq := _ke(KEY_Q)
+	var kh := _ke(KEY_H)
 	mx = (1.0 if _k(KEY_D) or _k(KEY_RIGHT) else 0.0) - (1.0 if _k(KEY_A) or _k(KEY_LEFT) else 0.0)
 	mz = (1.0 if _k(KEY_W) or _k(KEY_UP) else 0.0) - (1.0 if _k(KEY_S) or _k(KEY_DOWN) else 0.0)
 	pad_lx = 0.0; pad_ly = 0.0
@@ -143,6 +145,7 @@ func poll() -> void:
 	elif k2: swap_to = 1
 	_wheel = 0
 	knife_p = kv or pb or prb or prs
+	heal_p = kh or pdd
 	sprint_p = pls
 	sprint_k = _k(KEY_SHIFT)
 	pause_p = kp or kesc or pstart or pback

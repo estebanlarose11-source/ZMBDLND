@@ -1,5 +1,5 @@
 extends Node
-## Économie : points (touches, éliminations), postes d'achat d'armes au mur, portes blindées payantes.
+## Économie : Z-Dollars (touches, éliminations), postes d'achat d'armes au mur, portes blindées payantes.
 ## Même comportement que src/game/shop.js.
 
 const WALLDIR := {"N": [0, -1], "S": [0, 1], "E": [1, 0], "O": [-1, 0]}
@@ -28,7 +28,7 @@ func pay(cost: int) -> bool:
 		P.points = G.D.TEST_PTS + cost          # mode démo : points illimités
 	if P.points < cost:
 		Sfx.play("deny", -6.0)
-		G.say("PAS ASSEZ DE POINTS", Color("#ff6450"))
+		G.say("PAS ASSEZ DE Z-DOLLARS", Color("#ff6450"))
 		return false
 	add_pts(-cost)
 	return true
@@ -79,7 +79,7 @@ func _draw_board(c: CanvasItem, nm: String, cost: int) -> void:
 	for x in range(30, 512, 60):
 		c.draw_rect(Rect2(x, 60, 6, 130), Color("#2b2f33"))
 	Paint.text(c, "bebas", 50, 256, 236, nm.to_upper(), Color("#e3ddcc"))
-	Paint.text(c, "bebas", 40, 256, 48, "%d POINTS" % cost, Color("#ffd84a"))
+	Paint.text(c, "bebas", 40, 256, 48, G.money(cost), Color("#ffd84a"))
 
 func update_stations() -> void:
 	for s in G.D.STATIONS:
@@ -131,7 +131,7 @@ func near_interact() -> Variant:
 			return {"text": func(): return NO + "Pas de courant[/color] · " + d.label + " · rétablissez le courant d'abord",
 				"use": func(): Sfx.play("deny", -6.0)}
 		var cost: int = d.cost
-		return {"text": func(): return key() + "  Ouvrir · " + d.label + ((" " + EM + "[lb]%d[rb][/color]" % cost) if cost > 0 else "") + ((" " + NO + "· pas assez[/color]") if P.points < cost else ""),
+		return {"text": func(): return key() + "  Ouvrir · " + d.label + ((" " + EM + "[lb]%s[rb][/color]" % G.money(cost)) if cost > 0 else "") + ((" " + NO + "· pas assez[/color]") if P.points < cost else ""),
 			"use": _use_door.bind(d)}
 	for s in G.D.STATIONS:
 		if Vector2(P.x, P.z).distance_to(s.use) > 1.5: continue
@@ -140,7 +140,7 @@ func near_interact() -> Variant:
 		for g in P.guns:
 			if g.id == s.gun: own = g
 		var cost: int = int(round(s.cost / 2.0)) if own != null else s.cost
-		return {"text": func(): return key() + ("  Munitions · " if own != null else "  Acheter · ") + w.name + " " + EM + "[lb]%d[rb][/color]" % cost + ((" " + NO + "· pas assez[/color]") if P.points < cost else ""),
+		return {"text": func(): return key() + ("  Munitions · " if own != null else "  Acheter · ") + w.name + " " + EM + "[lb]%s[rb][/color]" % G.money(cost) + ((" " + NO + "· pas assez[/color]") if P.points < cost else ""),
 			"use": _use_station.bind(s, own, cost)}
 	return null
 

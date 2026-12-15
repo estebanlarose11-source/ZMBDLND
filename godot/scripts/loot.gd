@@ -1,0 +1,198 @@
+extends Node3D
+## Butin des zombies (demande du propriétaire du 15 décembre 2026, « survival-horror ») : de temps en temps, un zombie
+## abattu recrache une boîte de munitions. On la ramasse en marchant dessus : chaque arme portée reçoit environ un
+## chargeur (pas les armes de la caisse mystère : Le Fulgurant, Le Souffleur). Une trousse de soin, plus rare, va
+## dans le sac (3 au plus, H ou croix bas pour s'en servir : player.gd).
+##
+## Chances (`chance()`) : 16 % par zombie, plus quand le joueur manque de munitions (jusqu'à 42 %), et au plus tard
+## une boîte toutes les 9 éliminations (`PITY`). Les boîtes restent `LIFE` secondes (elles clignotent à la fin).
+
+const LIFE := 50.0
+const PITY := 9
+const MAX_ON_GROUND := 14
+const BOX_ONLY := ["fulg", "souffleur"]
+const MED_CHANCE := 0.04         # trousse de soin (voir player.gd : la vie ne remonte plus seule jusqu'au bout)
+
+var items: Array = []            # {"n": Node3D, "kind": "ammo"|"med", "t": 0.0, "x", "z", "y", "glow": mat}
+var since := 0                   # éliminations depuis la dernière boîte
+var full_t := 0.0                # « munitions pleines » déjà dit il y a peu
+var _mesh := {}
+var _glow: StandardMaterial3D
+var _med_glow: StandardMaterial3D
+
+func _ready() -> void:
+	G.kill.connect(_on_kill)
+
+func reset() -> void:
+	for it in items:
+		it.n.queue_free()
+	items.clear()
+	since = 0
+
+## Le joueur manque-t-il de munitions ? 0 = plein, 1 = presque vide (arme en main surtout).
+func hunger() -> float:
+	var P = G.player
+	var worst := 0.0
+	for i in P.guns.size():
+		var g: Dictionary = P.guns[i]
+		if g.id in BOX_ONLY: continue
+		var w: Dictionary = G.WEAPONS[g.id]
+		var have: float = float(g.mag + g.res) / float(w.mag + w.res)
+		var h := clampf(1.0 - have * 1.6, 0.0, 1.0)
+		if i == P.cur: h *= 1.0
+		else: h *= 0.6
+		worst = maxf(worst, h)
+	return worst
+
+func chance() -> float:
+	return 0.16 + 0.26 * hunger()
+
+func _on_kill(zb, _head: bool, how: String) -> void:
+	if zb == null or not (zb is Zombie): return
+	since += 1
+	var y: float = zb.position.y if zb.position.y > -0.5 else 0.0
+	if randf() < MED_CHANCE + (0.04 if G.player.meds == 0 and G.player.hp < 50.0 else 0.0):
+		drop("med", zb.x, zb.z, y)
+		return
+	if since >= PITY or randf() < chance():
+		since = 0
+		drop("ammo", zb.x, zb.z, y)
+	elif how == "knife" and randf() < 0.25:
+		# au couteau, on fouille de près : un peu plus de chances
+		since = 0
+		drop("ammo", zb.x, zb.z, y)
+
+func drop(kind: String, x: float, z: float, y := 0.0) -> void:
+	if items.size() >= MAX_ON_GROUND:
+		var old: Dictionary = items.pop_front()
+		old.n.queue_free()
+	# un peu à côté du corps, sur une case libre
+	var a := randf() * TAU
+	var px := x + cos(a) * 0.45
+	var pz := z + sin(a) * 0.45
+	var c := Grid.collide(Vector2(px, pz), 0.25)
+	px = c.x; pz = c.y
+	var n := Node3D.new()
+	n.position = Vector3(px, y, pz)
+	n.rotation.y = randf() * TAU
+	n.add_child(_model(kind))
+	add_child(n)
+	items.append({"n": n, "kind": kind, "t": 0.0, "x": px, "z": pz, "y": y})
+	Sfx.play3d("clunk", Vector3(px, y + 0.2, pz), -14.0)
+
+func tick(dt: float) -> void:
+	var P = G.player
+	var pulse := 0.55 + 0.45 * sin(G.time * 4.0)
+	if _glow: _glow.emission_energy_multiplier = 1.2 + 1.6 * pulse
+	if _med_glow: _med_glow.emission_energy_multiplier = 1.0 + 1.4 * pulse
+	full_t -= dt
+	for i in range(items.size() - 1, -1, -1):
+		var it: Dictionary = items[i]
+		it.t += dt
+		var n: Node3D = it.n
+		# elle tombe du zombie, rebondit un peu
+		var k := minf(it.t / 0.35, 1.0)
+		n.position.y = it.y + (1.0 - k) * (1.0 - k) * 0.9 + (sin(minf(it.t, 0.6) * 15.0) * 0.04 * (1.0 - minf(it.t / 0.6, 1.0)) if it.t > 0.35 else 0.0)
+		if it.t > LIFE - 6.0:
+			n.visible = fmod(it.t, 0.4) < (0.28 if it.t < LIFE - 2.0 else 0.18)
+		if it.t > LIFE:
+			n.queue_free(); items.remove_at(i); continue
+		if not P.alive or G.mode != "play" or it.t < 0.3: continue
+		var dx: float = it.x - P.x
+		var dz: float = it.z - P.z
+		if dx * dx + dz * dz > 0.95 * 0.95 or absf(it.y - P.position.y) > 1.2: continue
+		if _take(it.kind):
+			n.queue_free(); items.remove_at(i)
+
+## Donne le contenu au joueur ; false s'il n'en a pas besoin (la boîte reste par terre).
+func _take(kind: String) -> bool:
+	var P = G.player
+	if kind == "med":
+		if P.meds >= P.MEDS_MAX:
+			if full_t <= 0.0:
+				G.say("TROUSSES AU MAXIMUM (%d)" % P.MEDS_MAX, Color("#b8c8b0")); full_t = 2.5
+			return false
+		P.meds += 1
+		Sfx.play("pickup", -6.0)
+		G.say("TROUSSE DE SOIN +1 · %s POUR SE SOIGNER" % ("CROIX BAS" if G.inp.dev == "pad" else "H"), Color("#7ee08a"))
+		return true
+	var got := 0
+	for i in P.guns.size():
+		var g: Dictionary = P.guns[i]
+		if g.id in BOX_ONLY: continue
+		var w: Dictionary = G.WEAPONS[g.id]
+		var room: int = int(w.res) - int(g.res)
+		if room <= 0: continue
+		# l'arme en main reçoit un chargeur entier, les autres un peu moins
+		var n: int = maxi(2, ceili(float(w.mag) * (1.0 if i == P.cur else 0.6)))
+		if g.id == "m134": n = 60
+		n = mini(n, room)
+		g.res += n
+		if i == P.cur: got = n
+		elif got == 0: got = -n
+	if got == 0:
+		if full_t <= 0.0:
+			G.say("MUNITIONS AU MAXIMUM", Color("#b8b0a0")); full_t = 2.5
+		return false
+	Sfx.play("pickup", -6.0)
+	Sfx.play("mag_in_%d" % randi_range(0, 2), -12.0)
+	G.say("MUNITIONS +%d" % absi(got), Color("#ffd84a"))
+	return true
+
+# ------------------------------------------------------------------ les modèles (faits en code, partagés)
+func _model(kind: String) -> Node3D:
+	if not _mesh.has(kind):
+		_mesh[kind] = _build(kind)
+	return (_mesh[kind] as Node3D).duplicate()
+
+func _mat(col: Color, metal: float, rough: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.metallic = metal
+	m.roughness = rough
+	return m
+
+func _box(root: Node3D, size: Vector3, pos: Vector3, mat: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.position = pos
+	mi.layers = 1
+	root.add_child(mi)
+
+func _build(kind: String) -> Node3D:
+	var root := Node3D.new()
+	if kind == "ammo":
+		# caisse à munitions en métal vert armée, poignée, bande jaune et liseré lumineux pour la trouver dans le noir
+		var body := _mat(Color("#3f4529"), 0.55, 0.5)
+		var dark := _mat(Color("#23261a"), 0.7, 0.4)
+		var band := _mat(Color("#d9b02c"), 0.1, 0.6)
+		_box(root, Vector3(0.36, 0.17, 0.2), Vector3(0, 0.085, 0), body)
+		_box(root, Vector3(0.37, 0.03, 0.21), Vector3(0, 0.175, 0), dark)
+		_box(root, Vector3(0.14, 0.02, 0.03), Vector3(0, 0.2, 0), dark)
+		_box(root, Vector3(0.365, 0.035, 0.205), Vector3(0, 0.09, 0), band)
+		_glow = _mat(Color("#ffd84a"), 0.0, 0.4)
+		_glow.emission_enabled = true
+		_glow.emission = Color("#ffcf40")
+		_glow.emission_energy_multiplier = 2.0
+		_box(root, Vector3(0.3, 0.012, 0.012), Vector3(0, 0.193, 0.09), _glow)
+		_box(root, Vector3(0.3, 0.012, 0.012), Vector3(0, 0.193, -0.09), _glow)
+		# 2 chargeurs posés à côté
+		_box(root, Vector3(0.03, 0.11, 0.07), Vector3(0.25, 0.055, 0.03), dark)
+		_box(root, Vector3(0.03, 0.11, 0.07), Vector3(0.29, 0.05, -0.04), dark)
+	else:
+		# trousse de soin : sac blanc à croix verte (lumineuse)
+		var bag := _mat(Color("#d8d6cc"), 0.0, 0.8)
+		_box(root, Vector3(0.3, 0.14, 0.2), Vector3(0, 0.07, 0), bag)
+		_box(root, Vector3(0.12, 0.02, 0.03), Vector3(0, 0.15, 0), _mat(Color("#303030"), 0.2, 0.6))
+		_med_glow = _mat(Color("#2fd05a"), 0.0, 0.5)
+		_med_glow.emission_enabled = true
+		_med_glow.emission = Color("#2fe060")
+		_med_glow.emission_energy_multiplier = 1.8
+		_box(root, Vector3(0.12, 0.004, 0.035), Vector3(0, 0.142, 0), _med_glow)
+		_box(root, Vector3(0.035, 0.004, 0.12), Vector3(0, 0.142, 0), _med_glow)
+		_box(root, Vector3(0.004, 0.08, 0.025), Vector3(0.151, 0.07, 0), _med_glow)
+		_box(root, Vector3(0.004, 0.025, 0.08), Vector3(0.151, 0.07, 0), _med_glow)
+	return root

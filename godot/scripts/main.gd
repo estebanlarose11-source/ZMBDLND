@@ -103,6 +103,9 @@ func _build() -> void:
 	add_child(G.quest)
 	G.box = preload("res://scripts/mystery.gd").new()
 	add_child(G.box)
+	G.loot = preload("res://scripts/loot.gd").new()
+	G.loot.name = "Butin"
+	add_child(G.loot)
 	G.weapons = preload("res://scripts/weapons.gd").new()
 	add_child(G.weapons)
 	Zombie.build_shared()
@@ -295,6 +298,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.director.reset()
 	G.quest.reset()
 	G.box.reset()
+	G.loot.reset()
 	G.act2.reset()
 	G.radio.reset()
 	hud.map_dirty = true
@@ -559,6 +563,7 @@ func _process(delta: float) -> void:
 		G.quest.tick(dt, now)
 		G.act2.tick(dt, now)
 		G.box.tick(dt, now)
+		G.loot.tick(dt)
 		G.fx.tick(dt)
 		P.update_camera(dt)
 		hud.tick(raw, prompt)
@@ -819,6 +824,64 @@ func _tour() -> void:
 					if a.st == 3:
 						var T = hz.types[a.t]
 						print("HORDE grillage ", T.id, " ", a.i, " ", Vector3(a.x, a.y, a.z), " mm ", T.mm.get_instance_transform(a.i).origin, " clip ", a.clip, " ", T.mm.get_instance_custom_data(a.i))
+	if only.contains("contourne"):     # essai : le joueur derrière un meuble, un zombie en face doit en faire le tour
+		G.cheat.noz = true
+		G.cheat.god = true
+		_open_doors()
+		for sc in [["bureau du sas", 8.5, 4.4, 8.5, 8.2], ["paillasse du labo", 42.0, -34.6, 42.0, -31.4],
+				["étagère", 0.0, -12.5, 0.5, -15.5], ["caisses", 16.0, 9.5, 16.0, 12.0]]:
+			P.x = sc[1]; P.z = sc[2]; P.yaw = 0.0; P.vx = 0.0; P.vz = 0.0
+			Grid.flow_now(P.x, P.z)
+			clear_zombies()
+			var zb: Zombie = G.director.spawn(sc[3], sc[4], {"kind": "walk", "speed": 1.0, "hp": 400, "level": 1.0, "type": "civil"})
+			zb.t = 2.0
+			zb.state = "chase"
+			var best := 99.0
+			var when := -1.0
+			for i in 900:
+				await get_tree().process_frame
+				P.x = sc[1]; P.z = sc[2]
+				var dd := Vector2(zb.x - P.x, zb.z - P.z).length()
+				if dd < best: best = dd
+				if dd < 1.3 and when < 0.0: when = i * (fixed_dt if fixed_dt > 0.0 else 1.0 / 60.0)
+			print("CONTOURNE %s : au plus près %.2f m, arrivé en %s" % [sc[0], best, ("%.1f s" % when) if when >= 0.0 else "JAMAIS"])
+		clear_zombies()
+	if only.contains("butin"):          # munitions et trousses lâchées par les zombies, ramassées en marchant dessus
+		G.cheat.noz = true
+		G.cheat.god = true
+		P.x = 9.5; P.z = 12.0; P.yaw = 0.0; P.pitch = -0.32
+		_open_doors()
+		var g0: Dictionary = P.gun()
+		g0.res = 10; g0.mag = 5
+		P.hp = 38.0; P.meds = 0
+		var n_ammo := 0
+		var n_med := 0
+		for i in 40:
+			var zb := spawn_front(1.6 + (i % 4) * 0.5, -0.9 + (i % 3) * 0.9)
+			G.weapons.damage_zombie(zb, 1e6, i % 5 == 0, "gun", Vector3(zb.x, 1.2, zb.z))
+		for it in G.loot.items:
+			if it.kind == "ammo": n_ammo += 1
+			else: n_med += 1
+		print("BUTIN 40 zombies : %d boîtes de munitions, %d trousses (chance actuelle %.0f %%)" % [n_ammo, n_med, G.loot.chance() * 100.0])
+		if n_med == 0:
+			G.loot.drop("med", P.x - 0.2, P.z - 1.8)
+		await _snap("butin", 40)
+		var res0: int = g0.res
+		var keep: Array = G.loot.items.duplicate()
+		for it in keep:
+			P.x = it.x; P.z = it.z
+			for f in 3:
+				await get_tree().process_frame
+		print("BUTIN ramassé : réserve %d → %d · trousses %d · au sol %d" % [res0, g0.res, P.meds, G.loot.items.size()])
+		var hp0: float = P.hp
+		P.use_med()
+		for f in 60:
+			await get_tree().process_frame
+		print("BUTIN trousse : vie %.0f → %.0f (reste %d)" % [hp0, P.hp, P.meds])
+		P.x = 9.5; P.z = 12.0
+		clear_zombies()
+		G.loot.reset()
+		P.hp = 100.0
 	if _want(only, "pause"):
 		pause()
 		await _snap("pause", 10)

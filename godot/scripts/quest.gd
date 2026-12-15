@@ -270,7 +270,7 @@ func _draw_serum(c: CanvasItem, s: Dictionary) -> void:
 			c.draw_rect(Rect2(x - 6, y + 16, 3, 30), Color(1, 1, 1, 0.5))
 	c.draw_rect(Rect2(20, 110, 216, 250), Color("#555555"), false, 4.0)
 	Paint.text(c, "inter_b", 19, 128, 402, s.what, Color("#e8e2d0"), 236)
-	Paint.text(c, "bebas", 42, 128, 452, "%d POINTS" % s.cost, Color("#ffd84a"))
+	Paint.text(c, "bebas", 42, 128, 452, G.money(s.cost), Color("#ffd84a"))
 	c.draw_rect(Rect2(70, 490, 116, 60), Color("#0c0d0e"))
 	c.draw_rect(Rect2(80, 500, 96, 40), Color("#333333"))
 
@@ -321,7 +321,7 @@ func interact() -> Variant:
 		if Vector2(P.x, P.z).distance_to(s.use) > 1.3: continue
 		if s.id in P.perks: return {"text": func(): return s.name + " · " + NO + "déjà bu[/color]", "use": func(): pass}
 		if power < 2: return {"text": func(): return NO + "Pas de courant[/color] · " + s.name, "use": _no_power}
-		return {"text": func(): return k + "  Boire · " + s.name + " " + EM + "[lb]%d[rb][/color] · " % s.cost + s.what + ((" " + NO + "· pas assez[/color]") if P.points < s.cost else ""),
+		return {"text": func(): return k + "  Boire · " + s.name + " " + EM + "[lb]%s[rb][/color] · " % G.money(s.cost) + s.what + ((" " + NO + "· pas assez[/color]") if P.points < s.cost else ""),
 			"use": _buy_serum.bind(s)}
 	return null
 

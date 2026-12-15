@@ -438,10 +438,11 @@ func tick(dt: float, playing: bool) -> void:
 		if t >= 1.35:
 			state = "chase"; position.y = 0.0; rising = false; arms = 0.0
 		return
-	# où aller : tout droit si le joueur est proche et visible, sinon la case voisine la plus proche de lui
+	# où aller : tout droit si le chemin à pied jusqu'au joueur est libre (pas de table, d'étagère, de voiture… entre
+	# les deux), sinon la case voisine la plus proche de lui : il contourne. Tout près (< 0,9 m) : droit sur lui.
 	var tx: float = P.x
 	var tz: float = P.z
-	var direct := d < 3.5 or (d < 9.0 and Grid.line_of_sight(Vector3(x, 1.2, z), Vector3(P.x, 1.2, P.z)))
+	var direct := d < 0.9 or (d < 9.0 and Grid.walk_clear(x, z, P.x - dx / d * 0.35, P.z - dz / d * 0.35))
 	if not direct:
 		var n = Grid.next_step(x, z)
 		if n != null: tx = n.x; tz = n.y

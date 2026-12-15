@@ -1,5 +1,8 @@
 # Reprendre le travail (pour Claude, dans une nouvelle conversation)
 
+**D'abord lire `A-FAIRE.md`** : la campagne survival-horror, le craft, la sauvegarde et le reste demandés le 15 décembre 2026
+(ce qui est fait, ce qui reste, dans l'ordre).
+
 Projet : **ZMBLAND · La Brèche**, FPS solo zombies sans manches, avec un but (atteindre le fond du complexe,
 prendre l'objectif, tenir jusqu'à l'extraction). Lire `README.md` (architecture), puis ce fichier.
 

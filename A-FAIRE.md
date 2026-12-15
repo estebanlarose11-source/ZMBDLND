@@ -1,0 +1,171 @@
+# Ce qui reste à faire : campagne survival-horror (demandes du propriétaire du 15 décembre 2026)
+
+À lire en premier pour reprendre dans une nouvelle conversation (puis `REPRENDRE.md` pour le reste du projet).
+Version PC = `godot/` (Godot 4.8). Travail poussé directement sur `main` (choix du propriétaire).
+**La grosse amélioration des graphismes « sur plusieurs jours » est arrêtée** (demande du propriétaire) : on garde tout
+ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'installateur** avant que le propriétaire le demande.
+
+## Les 3 demandes du propriétaire à faire ensemble
+
+1. **Campagne survival-horror** : la radio, la menace continue sans manches (temps + éliminations), les modes Normal /
+   Compliqué, les armes achetées par zone et la caisse mystère difficile à atteindre restent. On ajoute :
+   - l'ambiance (zones sombres, léger brouillard, lampe torche utile, sons de tension) et peu de soins ;
+   - les **Z-Dollars** et les munitions lâchées par les zombies ;
+   - 5 quêtes enchaînées, détaillées plus bas, avec un boss géant et une victoire.
+2. **Craft et armes** :
+   - des pièces à ramasser partout, dedans **et dehors** ;
+   - **un seul établi**, à côté de la caisse mystère ;
+   - 7 armes bricolées, 3 pièces chacune ;
+   - le **Bâton Électrique**, arme ultime à 4 pièces, très fort contre le boss (le message du propriétaire était
+     coupé à « Rôle » : c'est ce qu'on a compris) ;
+   - une partie **plus longue** et une **sauvegarde** de la partie.
+3. **Ses 5 remarques d'avant** :
+   - le pistolet de départ et les **mires** (les lunettes visent bien, pas les mires) ;
+   - la qualité graphique choisie dans une **liste** ;
+   - les zombies doivent **contourner** les tables ;
+   - les **corps qui tombent** en vraie 3D (« par moment on dirait qu'ils sont en 2D »).
+
+## Déjà fait (poussé sur main)
+
+- **Z-Dollars (Ƶ)** à la place des points, partout : barre du bas, prix des portes, armes, caisse, sérums, écran de fin,
+  textes. Ils s'écrivent avec `G.money(n)` (« 1 250 Ƶ ») et `G.num(n)`. Bebas Neue n'a pas le signe Ƶ : il vient d'Inter
+  (repli dans `Paint.font`).
+- **Butin des zombies** (`scripts/loot.gd`, nouveau, `G.loot`) :
+  - Boîtes de munitions : la chance monte quand on a peu de munitions (16 à 42 %), avec une boîte garantie au moins
+    tous les 9 zombies.
+  - Trousses de soin : environ 4 %, un peu plus quand on est blessé sans trousse.
+  - On les ramasse en marchant dessus. Elles clignotent puis disparaissent après 50 s ; 14 au plus au sol.
+  - Une boîte de munitions recharge toutes les armes portées, sauf les armes de la caisse (Fulgurant, Souffleur).
+- **Soins limités** (`player.gd`) :
+  - Trousses : 1 au départ, 3 au plus. Touche **H** ou croix du bas de la manette : +55 % de vie en 1,4 s.
+  - La vie ne remonte plus toute seule qu'**au haut du quart entamé**. Des repères à 25 / 50 / 75 % sont dessinés sur
+    la barre de vie, et « TROUSSE ×N » s'affiche en dessous.
+  - Testé (`--only=butin`) : 40 zombies tués donnent 13 boîtes et 1 trousse ; réserve passée de 10 à 96 au ramassage.
+- **Qualité graphique en liste** (`hud.gd`, `OptionButton`) : on choisit une fois, c'est appliqué une seule fois.
+- **Zombies qui contournent** (`Grid.walk_clear` + `zombie.gd`) : un zombie ne fonce tout droit que si le chemin est
+  vraiment libre ; sinon il suit le chemin calculé. Testé (`--only=contourne`) : bureau du sas, paillasse du labo,
+  étagère et caisses, tous contournés.
+
+## Reste à faire, dans cet ordre
+
+### 1. Ambiance survival-horror
+- Dedans :
+  - brouillard plus épais (densité 0,017 → environ 0,026) ;
+  - plus de néons cassés ou faibles dans les couloirs ;
+  - lampes faibles plus sombres (0,26 → environ 0,12).
+  - En « PC léger » (pas de brouillard volumétrique) : un brouillard de profondeur.
+- Dehors : un peu de brume, en gardant le plein jour (voulu par le propriétaire).
+- Lampe torche plus forte : énergie 6,5 → environ 7,5, portée 30 → environ 34.
+- Sons d'horreur lointains au hasard.
+- Le mode « PC léger » doit rester lisible : le propriétaire joue sur un portable sans carte graphique.
+
+### 2. Campagne en 5 quêtes
+Réécrire `_steps()` dans `radio.gd` et les messages de `tools/radio.py`.
+- Les anciennes lignes disent « points » : à remplacer par « zède-dollars » dans le texte dit.
+- La voix de Roussel = Piper, locuteur 1 « pierre ». La **docteure Valcourt** = locuteur 0 « jessica » : ajouter un
+  locuteur par ligne dans `radio.py`.
+- Les charges de démolition et la descente vers la Brèche sont **supprimées** (`CHARGE_SPOTS`, `charges`,
+  `give_charges`, étapes « retour » et « suite »).
+
+Les quêtes :
+- **Q1 · Sortir du confinement** : porte des galeries (750 Ƶ), puis le laboratoire 1 (1 250 Ƶ).
+- **Q2 · La purge du réacteur** :
+  - trouver le bon couloir ;
+  - trouver les 3 pièces et les poser au mur du plan ;
+  - passer le passage secret jusqu'à la salle forte (caisse mystère + **établi**) ;
+  - ouvrir la porte SECTEUR TECHNIQUE (2 000 Ƶ) ;
+  - ouvrir les **3 vannes de purge** (les vannes rouges existantes) ;
+  - **tenir 60 s pendant la purge** (le pic de tension) ;
+  - le grand portail s'ouvre.
+- **Q3 · Le vaccin** :
+  - sortir dans la ville ;
+  - entrer dans **la maison du docteur**, à bâtir en code sur le terrain libre x ≈ 59–79, z ≈ 57–72, dans le pâté en
+    bas à droite ;
+  - prendre le vaccin dans une glacière médicale.
+- **Q4 · Livrer le vaccin** : le porter à la **zone de recherche**, un camp médical de l'armée au nord (bande
+  z ≈ 133–151, rue z = 144) : sas de dépôt, silhouettes des médecins derrière une vitre dépolie, voix de Valcourt.
+- **Q5 · Le Colosse** : au dépôt, le boss apparaît avec une dernière vague limitée ; les arrivées normales s'arrêtent.
+  - **Victoire** quand le boss est mort et qu'il ne reste plus aucun zombie (`G.director.alive_count() == 0`).
+  - Écran de fin : « ZONE LIBÉRÉE · VICTOIRE » (aujourd'hui « EXTRACTION RÉUSSIE » quand `G.win`).
+- Le plan de la ville (`data/ville.json`) est dessiné dans le bloc-notes de la session, `ville_grid.png`.
+
+### 3. Le boss « Le Colosse »
+- Le modèle de la brute agrandi environ ×2,2, avec énormément de vie (environ 25 000).
+- Une barre de vie en haut de l'écran.
+- Il frappe le sol.
+- Agrandir aussi sa zone de tir (`ray_hit`) et sa portée.
+
+### 4. Pièces de craft et établi unique
+- Un nouveau module `craft.gd`, sur le modèle des pièces cachées de `quest.gd` (`build()`) : modèle, rayon vert,
+  petite lumière.
+- **25 pièces** réparties dans le complexe et dans la ville : 7 armes × 3 pièces + 4 pour le bâton. Les anciennes
+  places des charges dans les véhicules peuvent servir dehors.
+- Un inventaire à l'écran.
+- **L'établi** à côté de la caisse mystère (salle forte, caisse en x 39, z −67,5) : un menu propose les armes dont on a
+  toutes les pièces, et les pièces sont consommées.
+
+Les armes et leurs pièces :
+
+| Arme | Pièces |
+|---|---|
+| Riveteuse | Ferraille / tiges + Ressort haute pression + Poignée / châssis |
+| Lance-scie | Disque de scie + Moteur rotatif + Bobine d'entraînement |
+| Canon à impulsion | Condensateur haute tension + Tube pressurisé + Batterie de labo |
+| Pistolet à acide | Fiole / réservoir chimique + Pompe / valve étanche + Buse |
+| Chalumeau | Bouteille de gaz + Allumeur piézo + Tuyau renforcé |
+| Arbalète | Arc / bras de lancement + Charge explosive instable + Détente |
+| Masse électrique | Masse / clé lourde + Bobine de cuivre + Cellule électrique |
+| **Bâton Électrique** | Noyau / cristal conducteur + Hampe en alliage + Anneau arc-électrique + Accumulateur |
+
+### 5. Les 8 armes
+Modèles « bricolés » faits en code, comme `make_souffleur()` dans `mystery.gd`, avec les ancres `muzzle`, `sight`,
+`front`, `rh`, `lh`. Elles sont ajoutées à `G.WEAPONS`. Comportements prévus :
+
+| Arme | Comportement |
+|---|---|
+| Riveteuse | Clous en rafale, traverse 3 zombies |
+| Lance-scie | Lame lancée qui rebondit et traverse |
+| Canon à impulsion | Cône qui blesse et projette, comme le Souffleur |
+| Pistolet à acide | Boule lancée en cloche + flaque qui ronge |
+| Chalumeau | Flamme courte en continu + brûlure |
+| Arbalète | Carreau qui se plante puis explose |
+| Masse électrique | Corps à corps + arc qui saute à d'autres zombies, sans munitions |
+| Bâton Électrique | Éclair en chaîne sur environ 5 zombies, énergie qui se recharge ; dégâts ×4–5 et étourdit le boss |
+
+- Les dégâts qui durent (acide, brûlure) ne doivent pas passer par `G.hit` : chaque appel donne 10 Ƶ.
+- Sons à fabriquer dans `tools/sfx.py`.
+
+### 6. Sauvegarde et rythme plus long
+- La sauvegarde va dans `user://sauvegarde.json`. Elle garde :
+  - le joueur : position, vie, trousses, Ƶ, armes et munitions, sérums ;
+  - la partie : temps, éliminations, difficulté ;
+  - portes et zones ouvertes, courant, état de l'acte 2 ;
+  - l'avancée de la campagne, les pièces de craft (ramassées et en poche), les armes fabriquées.
+- Bouton « Continuer » sur l'écran titre.
+- Sauvegarde automatique à chaque nouvelle étape de la radio, et à la main dans la pause.
+- Pour la recharger, s'aider de `demo_do()` dans `main.gd`, qui sait déjà avancer l'histoire.
+- Rythme : `perMin` plus bas, un plafond de menace par quête, et un moment calme après chaque quête.
+
+### 7. Mires et pistolet de départ
+- Régler `rear`, `front`, `back`, `eye` de chaque arme dans `PACKS` (`weapons.gd`) pour que les mires tombent pile au
+  centre.
+- Vérifier avec une capture en visée de chaque arme.
+- Améliorer le Springfield XD du départ.
+
+### 8. Chute des corps (ragdoll)
+Une poupée par points (« Verlet ») sur le squelette du zombie :
+- 19 points (hanches, buste, cou, tête, bras, avant-bras, mains, cuisses, jambes, pieds) ;
+- un buste rigide, des genoux qui ne se plient que dans le bon sens ;
+- le sol, le dessus des meubles et les murs comptent ;
+- les os sont posés avec `set_bone_global_pose`.
+
+Comportement :
+- la poussée suit la direction du tir ;
+- le corps reste environ 25 s puis s'enfonce dans le sol ;
+- si les os manquent, l'ancienne chute sert de repli.
+
+## Essais
+- Le jeu se charge sans erreur de script : `cd godot && timeout 600 godot --headless --path . -- --check`.
+- Capture « PC léger » (3 à 5 minutes) :
+  `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --resolution 1280x720 -- --tour=<dossier>/x_ --only=<essai> --quality=2`
+- Essais existants : `contourne`, `butin`, `armes`, `ville`, `pause`…

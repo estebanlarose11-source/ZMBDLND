@@ -53,6 +53,8 @@ var mag_l: Label
 var res_l: Label
 var hp_back: Panel
 var hp_fill: ColorRect
+var med_l: Label                     # trousses de soin portées (TROUSSES ×2)
+var med_hint_t := 0.0
 var inv_h: Label
 var inv_slots := {}
 var perks_box: HBoxContainer
@@ -68,7 +70,8 @@ var set_rows := {}
 var over_title: Label
 var over_grid: GridContainer
 var demo_row: Control
-var q_btn: Button
+var q_btn: OptionButton
+var q_note: Label
 var obj_list: VBoxContainer
 
 class Cross extends Control:
@@ -330,7 +333,7 @@ func _build_hud() -> void:
 	thr.add_child(sub)
 	clock_l = _label(sub, "00:00", _ls("inter_b", 17, Color("#e8e2d0")))
 	kills_l = _label(sub, "0 éliminés", _ls("inter", 17, Color("#c9c2b0")))
-	# points (en bas à droite) et arme
+	# Z-Dollars (en bas à droite) et arme
 	pts_l = _label(hud, "500", _ls("bebas", 50, CREAM, 3), HORIZONTAL_ALIGNMENT_RIGHT)
 	_at(pts_l, 1, 1, -460, -200, 420, 56, Control.GROW_DIRECTION_BEGIN)
 	pops = Control.new()
@@ -360,6 +363,15 @@ func _build_hud() -> void:
 	hp_fill.color = Color("#e2401f")
 	hp_fill.size = Vector2(260, 8)
 	hp_back.add_child(hp_fill)
+	# les 4 quarts : la vie ne remonte seule que jusqu'au haut du sien (player.gd, regen_cap)
+	for q in [1, 2, 3]:
+		var tk := ColorRect.new()
+		tk.color = Color(0, 0, 0, 0.75)
+		tk.position = Vector2(65.0 * q - 1.0, 0)
+		tk.size = Vector2(2, 8)
+		hp_back.add_child(tk)
+	med_l = _label(hud, "", _ls("inter_k", 16, Color("#7ee08a"), 2), HORIZONTAL_ALIGNMENT_LEFT)
+	_at(med_l, 0.5, 1, 142, -105, 360, 24)
 	# texte d'action (porte, achat…)
 	prompt_p = PanelContainer.new()
 	var ps := _box(Color(0, 0, 0, 0.58), Color(1, 1, 1, 0.07), 1, 8)
@@ -513,7 +525,7 @@ func _build_title() -> void:
 	row.add_theme_constant_override("separation", 22)
 	for k in ["normal", "hard", "demo"]:
 		var nm: String = "MODE DÉMO" if k == "demo" else G.MODES[k].name
-		var desc: String = "Pour visiter : 80 000 points qui reviennent tout seuls, invincible, sans zombies, pièces repérées. Tout se change dans la pause." if k == "demo" else G.MODES[k].desc
+		var desc: String = "Pour visiter : 80 000 Z-Dollars qui reviennent tout seuls, invincible, sans zombies, pièces repérées. Tout se change dans la pause." if k == "demo" else G.MODES[k].desc
 		var keyt: String = {"normal": "1", "hard": "2", "demo": "3"}[k]
 		var col := GREEN if k == "demo" else (Color("#ff5a40") if k == "hard" else Color("#f0e8d0"))
 		var b := Button.new()
@@ -699,10 +711,10 @@ func _build_pause() -> void:
 	_check(g, "invert", "Inverser l'axe vertical", G.settings)
 	_check(g, "fullscreen", "Plein écran", G.settings)
 	_label(g, "Qualité graphique", _ls("inter_s", 17, Color("#dddddd"), 1))
-	q_btn = _btn(g, "HAUTE", _cycle_quality, true)
-	q_btn.custom_minimum_size = Vector2(240, 0)
-	_label(g, "", _ls("inter", 14, SAND))
-	for c in [["pts", "Points illimités (80 000)"], ["god", "Invincible"], ["noz", "Sans zombies (balade)"], ["see", "Repérer les 3 pièces"]]:
+	# une liste (demande du propriétaire : avant, chaque clic passait au cran suivant et rechargeait tout)
+	q_btn = _quality_list(g)
+	q_note = _label(g, "", _ls("inter", 14, SAND))
+	for c in [["pts", "Z-Dollars illimités (80 000 Ƶ)"], ["god", "Invincible"], ["noz", "Sans zombies (balade)"], ["see", "Repérer les 3 pièces"]]:
 		_check(g, c[0], c[1], G.cheat, true)
 	_gap(v, 18)
 	var b := _center(v)
@@ -779,10 +791,55 @@ func _on_check(on: bool, key: String, cheat: bool) -> void:
 		G.save_settings()
 		G.main.apply_settings()
 
-func _cycle_quality() -> void:
-	G.settings.quality = (int(G.settings.quality) + 1) % G.QUALITY_NAMES.size()
+const QUALITY_HINTS := ["BASSE · PC portable", "MOYENNE", "HAUTE · carte graphique", "ULTRA · grosse carte graphique"]
+
+func _quality_list(g: GridContainer) -> OptionButton:
+	var o := OptionButton.new()
+	for i in QUALITY_HINTS.size():
+		o.add_item(QUALITY_HINTS[i], i)
+	o.select(int(G.settings.quality))
+	o.focus_mode = Control.FOCUS_ALL
+	o.fit_to_longest_item = true
+	o.custom_minimum_size = Vector2(300, 0)
+	o.add_theme_font_override("font", _font("inter_k"))
+	o.add_theme_font_size_override("font_size", 16)
+	var n := _box(Color(0.08, 0.24, 0.04, 0.6), Color("#4c8a2c"), 2, 6)
+	n.content_margin_left = 14; n.content_margin_right = 14; n.content_margin_top = 8; n.content_margin_bottom = 8
+	var h: StyleBoxFlat = n.duplicate()
+	h.bg_color = Color("#4c8a2c")
+	var f: StyleBoxFlat = h.duplicate()
+	f.border_color = Color("#ffd84a")
+	for st in ["normal", "pressed"]: o.add_theme_stylebox_override(st, n)
+	for st in ["hover", "hover_pressed"]: o.add_theme_stylebox_override(st, h)
+	o.add_theme_stylebox_override("focus", f)
+	for c in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color"]:
+		o.add_theme_color_override(c, Color.WHITE)
+	var pm := o.get_popup()
+	pm.add_theme_font_override("font", _font("inter_k"))
+	pm.add_theme_font_size_override("font_size", 18)
+	pm.add_theme_stylebox_override("panel", _box(Color(0.05, 0.07, 0.04, 0.97), Color("#4c8a2c"), 2, 6))
+	pm.add_theme_stylebox_override("hover", _box(Color("#4c8a2c"), Color("#ffd84a"), 1, 3))
+	pm.add_theme_color_override("font_color", Color("#dddddd"))
+	pm.add_theme_color_override("font_hover_color", Color.WHITE)
+	pm.add_theme_constant_override("v_separation", 12)
+	o.item_selected.connect(_pick_quality)
+	o.pressed.connect(_click)
+	o.focus_entered.connect(_hover)
+	g.add_child(o)
+	return o
+
+## Un seul réglage : celui qu'on a choisi dans la liste (le petit temps de chargement n'arrive qu'une fois).
+func _pick_quality(i: int) -> void:
+	_click()
+	if i == int(G.settings.quality):
+		return
+	G.settings.quality = i
 	G.save_settings()
+	q_note.text = "Réglage en cours…"
+	await get_tree().process_frame
+	await get_tree().process_frame
 	G.main.apply_settings()
+	q_note.text = ""
 	paint_settings()
 
 func paint_settings() -> void:
@@ -793,7 +850,7 @@ func paint_settings() -> void:
 			_paint_value(k)
 		elif r.has("c"):
 			r.c.set_pressed_no_signal(bool(G.cheat[k] if r.green else G.settings[k]))
-	q_btn.text = G.QUALITY_NAMES[int(G.settings.quality)]
+	q_btn.select(int(G.settings.quality))
 	demo_row.visible = G.demo
 
 ## La liste de toutes les étapes de l'histoire : faites (vert), en cours (doré), à venir (gris).
@@ -899,7 +956,7 @@ func show_over() -> void:
 		["Zombies éliminés", "%d  (%d à la tête)" % [G.kills, G.heads]],
 		["Menace atteinte", "%s  (%.1f)" % [G.director.label_of(lv)[1], lv]],
 		["Armes obtenues", " · ".join(guns)],
-		["Points", num(P.points)],
+		["Z-Dollars", G.money(P.points)],
 	]
 	for r in rows:
 		_label(over_grid, r[0], _ls("inter", 21, Color("#a89e88"), 1))
@@ -1007,7 +1064,7 @@ func _on_message(text: String, col: Color) -> void:
 	msg_t = 0.0
 
 func _on_points(n: int) -> void:
-	var l := _label(pops, ("+" if n > 0 else "") + str(n), _ls("inter_k", 30, Color("#ffd84a") if n > 0 else Color("#ff5040"), 2), HORIZONTAL_ALIGNMENT_RIGHT)
+	var l := _label(pops, ("+" if n > 0 else "") + G.money(n), _ls("inter_k", 30, Color("#ffd84a") if n > 0 else Color("#ff5040"), 2), HORIZONTAL_ALIGNMENT_RIGHT)
 	l.size = Vector2(200, 40)
 	var off := randf_range(0.0, 50.0)
 	l.position = Vector2(-200 - off, -40)
@@ -1039,7 +1096,7 @@ func tick(dt: float, prompt) -> void:
 	var P = G.player
 	var g: Dictionary = P.gun()
 	var w: Dictionary = G.WEAPONS[g.id]
-	pts_l.text = num(P.points)
+	pts_l.text = G.money(P.points)
 	wname_l.text = String(w.name).to_upper()
 	mag_l.text = str(int(g.mag))
 	mag_l.label_settings.font_color = Color("#ff4030") if g.mag <= ceili(w.mag * 0.25) else Color.WHITE
@@ -1059,6 +1116,10 @@ func tick(dt: float, prompt) -> void:
 	var hpk: float = P.hp / P.hp_max
 	hp_back.modulate.a = move_toward(hp_back.modulate.a, 1.0 if P.hp < P.hp_max - 1.0 else 0.0, dt * 2.5)
 	hp_fill.size.x = 260.0 * hpk
+	var hk := "croix bas" if G.inp.dev == "pad" else "H"
+	med_l.text = ("TROUSSE" if P.meds < 2 else "TROUSSES") + " \u00d7%d" % P.meds + ("   ·   %s : se soigner" % hk if P.meds > 0 and hpk < 0.5 and G.mode == "play" else "")
+	med_l.label_settings.font_color = Color("#7ee08a") if P.meds > 0 else Color(0.6, 0.6, 0.6, 0.7)
+	med_l.modulate.a = move_toward(med_l.modulate.a, 1.0 if (P.hp < P.hp_max - 1.0 or P.heal_left > 0.0 or P.meds > 0) else 0.35, dt * 2.5)
 	# voile
 	var hurt := clampf((1.0 - hpk) / 0.75, 0.0, 1.0) * (1.4 if G.mode == "dead" else 1.0)
 	fx_mat.set_shader_parameter("hurt", hurt)
@@ -1116,7 +1177,7 @@ func tick(dt: float, prompt) -> void:
 		sub_p.modulate.a = move_toward(sub_p.modulate.a, 1.0, dt * 6.0)
 	else:
 		sub_p.modulate.a = move_toward(sub_p.modulate.a, 0.0, dt * 3.0)
-	tip_l.text = "Tire sur les zombies pour gagner des points  ·  l'objectif est en haut à gauche, sous la carte" if G.time < 16.0 and not G.demo and st == "" else ""
+	tip_l.text = "Abats les zombies pour gagner des Z-Dollars (Ƶ)  ·  l'objectif est en haut à gauche, sous la carte" if G.time < 16.0 and not G.demo and st == "" else ""
 	_paint_inv()
 	# animations : message, zone, points
 	msg_t += dt

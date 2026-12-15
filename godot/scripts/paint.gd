@@ -14,6 +14,9 @@ static func font(name: String) -> Font:
 		var p = {"bebas": "BebasNeue.woff2", "inter": "Inter-Regular.otf", "inter_b": "Inter-Bold.otf", "inter_k": "Inter-Black.otf",
 			"inter_s": "Inter-SemiBold.otf", "serif_b": "LiberationSerif-Bold.ttf", "serif_i": "LiberationSerif-Italic.ttf"}[name]
 		fonts[name] = load("res://assets/fonts/" + p)
+		if name == "bebas":
+			# le signe du Z-Dollar (Ƶ) et les lettres absentes de Bebas : pris dans Inter Black
+			(fonts[name] as Font).fallbacks = [font("inter_k")]
 	return fonts[name]
 
 ## Renvoie tout de suite une texture (vide), remplie dès que l'image est dessinée (une image plus tard).
