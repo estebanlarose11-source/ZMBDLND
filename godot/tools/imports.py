@@ -14,6 +14,8 @@ for imp in ROOT.glob('assets/**/*.import'):
     t = imp.read_text()
     if 'importer="texture"' not in t:
         continue
+    if src == 'fenetres.png':      # masque des vitres de la ville : numéros cachés dans les couleurs, doit rester exact
+        continue
     want = {
         'compress/mode': '2',
         'mipmaps/generate': 'true',
