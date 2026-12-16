@@ -214,6 +214,12 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     `--only=bench_ville --bench-horde`, vues `--vues=ville_horde,ville_horde_n`.
   - **Captures** : PC léger ≈ 3 à 5 min (`--rendering-method gl_compatibility --resolution 1280x720 -- --tour=… --only=ville
     --vues=… --quality=2`) ; Forward+ ≈ 12 à 14 Go de mémoire ici : jamais deux Godot en même temps.
+  - **Vidéo de présentation** (16 décembre 2026, 1 min 42) : plans en pilote automatique de `scripts/film.gd`
+    (`--film=<plan>` : titre, sas, labo, plan, forte, bricole, machines, ville, maison, colosse). Rendu :
+    `sh tools/bande.sh <dossier> "sas labo …" 1 1920x1080` (Movie Maker 30 i/s, OpenGL MOYENNE ≈ 1,7 s par image ici,
+    puis un MP4 par plan), puis `python3 tools/bande_montage.py <dossier> [police.ttf]` → `ZMBLAND-gameplay.mp4`
+    (avec textes) et `ZMBLAND-gameplay-sans-texte.mp4`. Coupes et textes : liste `CLIPS` de `bande_montage.py`.
+    En mode film, les sous-titres radio, le bloc menace et la sauvegarde sont cachés ; `quiet` cache aussi les bandeaux.
 
 ## Ensuite (à faire, après accord du propriétaire)
 L'histoire jusqu'à la fin, étape par étape, est proposée dans `HISTOIRE.md` (radio, feuillets, secteur technique et

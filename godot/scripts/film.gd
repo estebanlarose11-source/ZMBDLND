@@ -2,7 +2,8 @@ extends Node
 ## Bande-annonce : le jeu se joue tout seul (pilote automatique) pendant que Godot filme chaque image, avec le son.
 ##   xvfb-run -a godot --path . --write-movie dossier/f.png --fixed-fps 30 --resolution 1920x1080 \
 ##       --rendering-method gl_compatibility -- --film=sas --quality=2
-## Plans : titre, sas, labo, plan, machines, ville. Le plan écrit « FILM debut n fin m » (images à garder), puis quitte.
+## Plans : titre, sas, labo, plan, machines, ville, forte (caisse mystère et établi), bricole (armes de l'établi),
+## maison (le vaccin), colosse (le boss, puis la victoire). Le plan écrit « FILM debut n fin m » (images à garder), puis quitte.
 ## Photos (une par lancement, rendu complet) : godot --path . --resolution 1920x1080 -- --photo=labo --photo-out=dossier/ --quality=3
 ## Il passe par les mêmes commandes qu'un joueur (déplacement, visée, tir, touche d'action) : rien n'est truqué à l'écran.
 
@@ -20,6 +21,7 @@ var turn := 7.0
 var rate := 6            # coup par coup : une balle toutes les n images
 var use_n := 0           # touche d'action pendant n images
 var reload_n := 0
+var quiet := false       # pas de bandeaux au milieu de l'écran (plan de la maison)
 var _f := 0
 var start_f := -1
 var P
@@ -37,6 +39,10 @@ func play(name: String) -> void:
 		"plan": await shot_plan()
 		"machines": await shot_machines()
 		"ville": await shot_ville()
+		"forte": await shot_forte()
+		"bricole": await shot_bricole()
+		"maison": await shot_maison()
+		"colosse": await shot_colosse()
 		"carte":                      # plan en caractères d'une zone (essais) : --film=carte --zone=x0,z0,x1,z1
 			_game()
 			G.quest.power_now()
@@ -83,6 +89,11 @@ func _game(radio := false) -> void:
 	G.cheat.god = true
 	G.cheat.noz = true
 	P.points = 4250
+	G.time = 17.0                     # pas le conseil du début de partie en bas de l'écran
+	G.sauve = null                    # pas de « PARTIE SAUVEGARDÉE » à chaque étape (et rien d'écrit)
+	# place aux titres du montage (tools/bande_montage.py) : ni sous-titres de la radio (la voix reste), ni menace
+	G.hud.sub_p.visible = false
+	G.hud.thr_l.get_parent().visible = false
 	if not radio and G.radio:
 		G.radio.skip()
 
@@ -138,6 +149,8 @@ func drive(I, dt: float) -> void:
 	_f += 1
 	if P == null or G.mode != "play":
 		return
+	if quiet:
+		G.hud.msg_t = 9.0
 	if OS.get_cmdline_user_args().has("--filmlog") and _f % 15 == 0:
 		var n := 0
 		for zb in G.zombies: if zb.active: n += 1
@@ -205,7 +218,7 @@ func shot_sas() -> void:
 	await _wait(1.5)
 	look = null
 	turn = 6.0
-	aim = true; ads = true; rate = 8
+	aim = true; ads = false; rate = 8         # à la hanche : en visée, la main du pistolet cache le centre
 	await _wait(3.0)
 	ads = false; aim = false
 	look = Vector3(9.5, 1.5, 2.0)
@@ -345,6 +358,178 @@ func shot_ville() -> void:
 	turn = 1.4
 	look = Vector3(30.0, 30.0, 300.0)
 	await _wait(1.8)
+
+
+## La salle forte : la caisse mystère, puis l'établi (on monte le Bâton Électrique).
+## (Caisse : x 39, z -67,5 ; établi : x 42, z -67,6, contre le mur sud.)
+func shot_forte() -> void:
+	_game()
+	G.quest.open_secret_now()
+	G.main._open_doors()
+	_radio_now()
+	_gun("m4a1")
+	P.points = 4250
+	_place(40.6, -61.2, 0.12, -0.04)
+	await _wait(0.3)
+	G.hud.msg_t = 9.0
+	_begin()
+	turn = 2.4
+	go = Vector2(39.1, -65.9)
+	look = Vector3(39.0, 0.9, -67.5)
+	await _wait(2.4)
+	use_n = 1                          # on paie la caisse : les armes défilent
+	await _wait(4.2)
+	use_n = 1                          # on prend l'arme
+	await _wait(1.0)
+	go = Vector2(42.0, -66.1)
+	look = Vector3(42.0, 0.95, -67.6)
+	turn = 3.0
+	await _wait(1.6)
+	G.craft.give_all()
+	G.main.open_bench()                # le menu de l'établi : les 8 armes à fabriquer
+	await _wait(2.8)
+	G.craft.make("baton")
+	G.main.close_bench()
+	P.swap = 0.0
+	look = Vector3(42.0, 1.45, -70.0)
+	await _wait(2.2)
+
+## Les armes de l'établi en action, dans le sas (bien éclairé, ils arrivent du fond, au nord).
+func shot_bricole() -> void:
+	_game()
+	G.quest.open_secret_now()
+	G.main._open_doors()
+	G.craft.give_all()
+	for id in ["lancescie", "chalumeau", "impulsion", "baton"]:
+		G.craft.make(id)
+	_radio_now()
+	_gun("lancescie")
+	_place(9.5, 11.3, 0.0, -0.03)
+	await _wait(0.3)
+	G.hud.msg_t = 9.0
+	_begin()
+	# la lance-scie : la lame rebondit d'un zombie à l'autre
+	for s in [[8.3, 5.0, "jog", "civil"], [10.6, 4.4, "jog", "soldat"], [9.4, 3.6, "jog", "femme"]]:
+		zed(s[0], s[1], s[2], s[3], 140.0)
+	turn = 7.0
+	await _wait(0.5)
+	aim = true; aim_low = 0.5; rate = 9
+	await _wait(2.6)
+	aim = false
+	# le chalumeau : de près, ils prennent feu
+	_gun("chalumeau")
+	for s in [[8.8, 8.0, "jog", "ouvrier"], [10.4, 7.6, "jog", "civil"], [9.6, 6.8, "jog", "employee"]]:
+		zed(s[0], s[1], s[2], s[3], 160.0)
+	look = Vector3(9.5, 1.2, 7.5)
+	await _wait(0.6)
+	look = null
+	aim = true; aim_low = 0.7
+	await _wait(2.8)
+	aim = false
+	# le canon à impulsion : il balaie le groupe
+	_gun("impulsion")
+	for s in [[8.6, 6.5, "run", "soldat"], [10.2, 6.2, "run", "policier"], [9.4, 5.4, "run", "costume"]]:
+		zed(s[0], s[1], s[2], s[3], 150.0)
+	look = Vector3(9.5, 1.2, 6.0)
+	await _wait(0.7)
+	look = null
+	aim = true; aim_low = 0.6; rate = 20
+	await _wait(1.8)
+	aim = false
+	# le Bâton Électrique : l'éclair saute de zombie en zombie
+	_gun("baton")
+	for s in [[8.0, 5.0, "jog", "civil"], [9.4, 4.6, "jog", "brute"], [10.8, 5.2, "jog", "femme"], [8.8, 3.6, "jog", "soldat"], [10.2, 3.4, "jog", "hazmat"]]:
+		zed(s[0], s[1], s[2], s[3], 260.0)
+	look = Vector3(9.5, 1.2, 4.5)
+	await _wait(0.9)
+	look = null
+	aim = true; aim_low = 0.5; rate = 24
+	await _wait(3.4)
+	aim = false
+	look = Vector3(9.5, 0.4, 6.0)
+	turn = 2.0
+	await _wait(1.2)
+
+## Quête 3 : la maison de la docteure Valcourt, puis le vaccin dans la glacière du bureau.
+## (Maison : x 61 → 75, z 59 → 70, porte côté rue en x 67-68 ; glacière : x 64,6, z 60,55.)
+func shot_maison() -> void:
+	_game()
+	G.main.demo_do("maison")
+	G.quest.lit = true                 # courant déjà là : pas de bandeau « COURANT RÉTABLI »
+	quiet = true
+	G.radio.skip()
+	_gun("ak74")
+	_place(68.0, 75.5, 0.0, 0.04)
+	Sfx.stop_all()
+	await _wait(0.3)
+	G.hud.msg_t = 9.0
+	_begin()
+	turn = 1.8
+	go = Vector2(67.9, 71.6)
+	look = Vector3(67.9, 2.0, 66.0)
+	await _wait(3.2)
+	_place(66.6, 63.2, 0.62, -0.3)     # coupe : dans le bureau, devant la glacière
+	look = Vector3(64.6, 0.8, 60.55)
+	turn = 3.0
+	await _wait(1.4)
+	G.campagne.take_vaccine()
+	await _wait(2.4)
+
+## Quête 5 : le Colosse sort de terre devant le camp médical ; l'AK-74 ne le ralentit pas, le Bâton Électrique
+## l'étourdit et l'abat. Puis la victoire (« ZONE LIBÉRÉE », la radio, l'écran de fin).
+func shot_colosse() -> void:
+	_game()
+	G.main.demo_do("colosse")
+	G.radio.skip()
+	G.craft.give_all()
+	G.craft.make("baton")
+	_gun("ak74")
+	_place(18.0, 126.5, PI, 0.05)
+	Sfx.stop_all()
+	var bz = null
+	for i in 400:
+		await get_tree().process_frame
+		bz = G.campagne.boss
+		if bz != null: break
+	if bz == null:
+		print("FILM pas de Colosse")
+		return
+	# il sort de terre à 12 m devant nous
+	bz.x = 18.4; bz.z = 138.5; bz.slam_cd = 99.0
+	bz.speed *= 0.45                   # pour le film : il avance moins vite (il reste à distance de la caméra)
+	_place(18.0, 126.5, PI, 0.12)
+	for s in [[15.8, 137.0, "walk", "soldat"], [21.0, 136.4, "walk", "civil"]]:
+		zed(s[0], s[1], s[2], s[3], 40.0)
+	G.hud.msg_t = 0.0
+	_begin()
+	look = Vector3(18.4, 3.2, 138.5)
+	turn = 3.0
+	await _wait(2.6)
+	look = null
+	aim = true; aim_low = 0.6
+	await _wait(2.4)                   # les deux autres tombent, le Colosse avance sous les balles
+	aim = false
+	look = Vector3(bz.x, 3.0, bz.z)
+	bz.slam_cd = 0.0                   # il frappe le sol : l'onde de choc
+	await _wait(2.4)
+	_gun("baton")
+	bz.hp = minf(bz.hp, 8000.0)
+	await _wait(0.5)
+	look = null
+	aim = true; aim_low = 1.4; rate = 22
+	for i in int(5.0 * FPS):
+		await get_tree().process_frame
+		if bz.dead: break
+	aim = false
+	look = Vector3(bz.x, 0.6, bz.z)
+	turn = 1.5
+	await _wait(3.0)
+	look = Vector3(18.0, 6.0, 160.0)
+	turn = 0.8
+	for i in int(12.0 * FPS):
+		await get_tree().process_frame
+		if G.mode != "play": break
+	await _wait(3.0)                   # l'écran de fin
 
 
 # ------------------------------------------------------------------ photos (rendu complet, sans l'interface)
