@@ -215,6 +215,8 @@ On garde le PC léger (son PC portable n'a pas de carte graphique).
 13. **Vraie fin** : après le Colosse, l'extraction (hélicoptère, tenir la zone), scène finale et générique.
 14. **Score et options** : score et meilleur temps par difficulté ; champ de vision, sensibilité, touches, taille des
     sous-titres.
+14 bis. **La carte agrandie** (pharmacie, commissariat, supermarché, école, hôpital, égouts et métro, 8 quêtes) : voir
+    la section « la carte agrandie, étape 14 bis » plus bas. À faire avant les graphismes 15 à 19.
 
 ### 5 bis. Vrais modèles Sketchfab (demande du propriétaire)
 Établi et 8 armes bricolées : faits (voir plus haut). Reste : les 25 pièces de craft (`part_model` de `craft.gd`), même
@@ -227,9 +229,97 @@ api.sketchfab.com, injectée par le proxy).
   `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --resolution 1280x720 -- --tour=<dossier>/x_ --only=<essai> --quality=2`
 - Essais existants : `contourne`, `butin`, `armes`, `ville`, `pause`…
 
+## Reste à faire (suite) : la carte agrandie, étape 14 bis (demande du propriétaire du 16 décembre 2026)
+
+**À faire après l'étape 14 et AVANT les graphismes 15 à 19.** Sinon, il faudrait refaire les murs, la lumière et les
+façades une 2e fois pour les nouveaux endroits.
+
+**Ce qu'il veut** : une partie **plus longue et plus dure**. Aujourd'hui elle est prévue pour 30 à 45 minutes en Normal
+(`HISTOIRE.md`). Viser **environ 60 à 75 minutes**. Ce n'est **pas** une carte simplement plus grande et vide (on
+marcherait plus, sans que ce soit plus dur, et le jeu serait plus lourd sur son PC). On remplit plutôt la ville qui
+existe déjà, avec des lieux à visiter, un souterrain, plus de quêtes et des chemins plus compliqués.
+
+**Il a choisi tous les lieux proposés** : pharmacie, commissariat, supermarché, école, hôpital, égouts et métro.
+
+**Règles** :
+- **Avant de construire, proposer au propriétaire l'histoire et un plan de la carte** dans `HISTOIRE.md`, avec une image
+  vue de dessus (lieux, chemins, rues bloquées), et attendre sa validation. Les quêtes ci-dessous sont une proposition.
+- Tout original : pas de nom de marque sur les enseignes (« PHARMACIE », « SUPERMARCHÉ », « COMMISSARIAT »…).
+- Un seul niveau par bâtiment : la grille de 1 m est à plat. Un étage de plus seulement si c'est simple à faire.
+- Intérieurs dessinés seulement quand on est près ou dedans (portées de visibilité), pour son PC.
+- PC léger : seulement vérifier qu'il marche (règle plus haut).
+- Avancer par morceaux (a, b, c…), avec captures au propriétaire et sa validation à chaque morceau.
+
+### a. Les bâtiments à visiter (dans la zone de jeu actuelle, `PLAY`)
+Aujourd'hui seule la maison de la docteure se visite (`HOUSE` de `campagne.gd`, bâtie en code, posée dans la grille par
+`Campagne.stamp()`). Faire pareil pour **5 bâtiments**, en prenant la place de maisons du modèle de la ville (grille
+`data/ville.json`, `tools/ville.py`) :
+- **la pharmacie** : petit commerce, comptoir, rayons renversés, réserve fermée à clé ;
+- **le commissariat** : accueil, bureaux, cellules, armurerie (armes au mur, comme dans le complexe) ;
+- **le supermarché** : grand plateau sombre, rayons hauts qui cachent la vue, caisses, réserve, parking avec une
+  station-service ;
+- **l'école** : couloir, classes, cantine, gymnase barricadé ;
+- **l'hôpital** : le plus grand (accueil des urgences, couloirs, chambres, bloc, labo de recherche) ; il peut prendre la
+  place de plusieurs maisons, ou élargir un peu la zone de jeu (voir e).
+
+Chaque bâtiment a besoin de :
+- sa porte et parfois un 2e accès (vitrine cassée, quai de livraison) ;
+- ses zombies déjà là (avec l'étape 20, ce sont des zombies qui errent) ;
+- ses places de fouille (étape 21) et de documents (étape 22), si ces étapes sont déjà faites ;
+- ses pièces de craft (`OUT_SPOTS` de `craft.gd`).
+
+### b. Le souterrain : égouts et métro
+- **Égouts** : galeries basses et étroites, eau au sol, très sombres (la lampe compte). Les zombies sortent déjà des
+  plaques d'égout de la ville (`act2.gd`) : on découvre enfin d'où ils viennent.
+- **Station de métro abandonnée** reliée aux égouts : quai, rame arrêtée, escaliers bloqués sauf un.
+- Construit comme le complexe (salles en données, grille de 1 m). L'entrée se fait par une bouche d'égout ou un
+  escalier de métro dans la ville ; la sortie remonte près du camp médical.
+- Le passage le plus angoissant du jeu (rythme de peur de l'étape 10 : coupures, apparitions).
+
+### c. Plus de quêtes (8 au lieu de 5), proposition à valider
+1. Sortir du confinement (inchangée).
+2. La purge du réacteur (inchangée).
+3. **La maison de la docteure** : la glacière est là. Mais ses notes disent que le vaccin n'est pas fini : il faut un
+   stabilisant et son dossier de recherche.
+4. **La pharmacie** : le stabilisant est dans la réserve fermée, et la clé est sur un zombie du quartier.
+5. **L'hôpital** : le dossier de Valcourt est au labo de recherche. On y finit le vaccin (une machine à lancer, puis
+   tenir pendant qu'elle tourne).
+6. **Le commissariat** : l'armée a fermé la route du camp et une horde bloque la rue. On y trouve le plan des égouts et
+   le badge du barrage. L'armurerie sert de récompense.
+7. **Le souterrain** : traverser les égouts et la station de métro pour contourner le barrage, et ressortir près du camp.
+8. **Livrer le vaccin**, puis le Colosse. L'extraction de l'étape 13 vient ensuite.
+
+**Quêtes à côté, au choix du joueur** (récompense, pas obligatoires) :
+- **le supermarché** : du carburant à la station-service pour le groupe électrogène du camp. Il allume les projecteurs
+  du combat final contre le Colosse ;
+- **l'école** : un survivant caché dans le gymnase. Il rejoint le camp, donne une arme ou un raccourci, et pourra servir
+  plus tard pour les survivants du camp.
+
+Ce qu'il faut mettre à jour :
+- la radio : nouvelles répliques avec `tools/radio.py`, `data/radio.json`, `QUESTS` et `_steps()` de `radio.gd` ;
+- la menace par quête (`CAP` de `director.gd` : 8 quêtes) et les 45 s de calme entre les quêtes ;
+- la sauvegarde (`sauvegarde.gd` : quêtes, portes, objets de quête), avec les anciennes sauvegardes encore lisibles ;
+- les raccourcis du mode démo et un essai par lieu.
+
+### d. Des chemins plus compliqués
+- **Rues bloquées** (épaves, barricades de l'armée, immeuble effondré, incendie) qui obligent à faire des détours.
+- **Une horde dans une rue** : partie de `horde.gd`, elle ne bouge pas tant qu'on ne fait pas de bruit (étape 20).
+- **Badges et clés** à trouver pour certaines portes : réserve de la pharmacie, armurerie, barrage.
+- **Un raccourci dangereux** : à travers un bâtiment en feu, ou un passage plein de zombies qui errent.
+- Toujours un repère clair pour savoir où aller : radio, objectif à l'écran (comme aujourd'hui).
+
+### e. Élargir un peu la zone, seulement si besoin
+Si les lieux ne tiennent pas dans la zone de jeu actuelle (`PLAY` de `horde.gd`, cordon de l'armée), ouvrir 1 ou 2 bouts
+de rue du cordon (grille `ville.json`, barrages déplacés), sans plus.
+
+### Essais
+- Une partie complète en Normal avec le bot ou à la main : noter la durée (but : 60 à 75 min).
+- `--only=` pour chaque lieu (`pharmacie`, `commissariat`, `supermarche`, `ecole`, `hopital`, `egouts`, `metro`).
+- `--only=bench` dans le supermarché et l'hôpital (les plus grands).
+
 ## Reste à faire (suite) : graphismes réalistes, étapes 15 à 19 (demande du propriétaire du 16 décembre 2026)
 
-**À faire après les étapes 9 à 14, dans cet ordre.** Cette demande relance l'amélioration des graphismes arrêtée le
+**À faire après les étapes 9 à 14 et 14 bis (la carte agrandie), dans cet ordre.** Cette demande relance l'amélioration des graphismes arrêtée le
 15 décembre, mais seulement pour ces étapes. Le propriétaire a demandé de ne pas les commencer tout de suite : les noter
 ici pour plus tard.
 
@@ -270,7 +360,8 @@ long des pièces (à partir des salles de la carte) :
 Une matière par zone :
 - labo 1 : plâtre blanc, plinthes inox ou PVC, bordure du faux plafond ;
 - galeries de service : cornières, chemins de câbles, bordures en béton ;
-- puis le sas, les couloirs A à D, la salle du plan et la salle forte.
+- puis le sas, les couloirs A à D, la salle du plan et la salle forte ;
+- puis les lieux de l'étape 14 bis : pharmacie, commissariat, supermarché, école, hôpital, égouts et métro.
 
 Fabrication et règles :
 - Profils extrudés en code ou kit Blender (bpy, comme `tools/blender/`).
@@ -314,7 +405,8 @@ Fabrication : kit modulaire Blender, ou modèles Sketchfab CC BY allégés (`too
 - les emprises (grille `ville.json`) et les fenêtres allumées (`fenetres.png`) ;
 - le camp médical.
 
-La maison de la docteure Valcourt (`HOUSE` de `campagne.gd`, bâtie en code) : la refaire avec le kit de l'étape 15.
+La maison de la docteure Valcourt (`HOUSE` de `campagne.gd`, bâtie en code) et les 5 bâtiments de l'étape 14 bis : les
+refaire avec le kit de l'étape 15.
 Au loin, la ville reste simple (`_skyline`).
 
 ### 19. Mesure et réglages pour le PC léger
