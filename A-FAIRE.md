@@ -187,3 +187,100 @@ api.sketchfab.com, injectée par le proxy).
 - Capture « PC léger » (3 à 5 minutes) :
   `xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --resolution 1280x720 -- --tour=<dossier>/x_ --only=<essai> --quality=2`
 - Essais existants : `contourne`, `butin`, `armes`, `ville`, `pause`…
+
+## Reste à faire (suite) : graphismes réalistes, étapes 15 à 19 (demande du propriétaire du 16 décembre 2026)
+
+**À faire après les étapes 9 à 14, dans cet ordre.** Cette demande relance l'amélioration des graphismes arrêtée le
+15 décembre, mais seulement pour ces étapes. Le propriétaire a demandé de ne pas les commencer tout de suite : les noter
+ici pour plus tard.
+
+**Ce qu'il veut** : il a montré une capture d'un jeu réaliste (intérieur d'une maison la nuit, vue à la 1re personne,
+image non gardée dans le dépôt) et veut **ce niveau de graphismes** :
+- dans les **premières quêtes** (dedans : tous les murs) ;
+- dans **la ville** (dehors : route, trottoirs, maisons) ;
+- **dans le thème du jeu** (labo et complexe de 2026, ville), pas une maison : la photo ne sert qu'à montrer le rendu.
+
+Ce qui fait ce rendu sur sa photo :
+- murs en plâtre peint légèrement sale, avec plinthes, moulures sous le plafond, encadrements de portes, portes vitrées
+  à petits carreaux, parquet ;
+- peu de lumière : une lampe chaude au fond, une lumière froide qui passe à travers des stores, de la lumière qui
+  rebondit doucement, des coins sombres ;
+- du décor (cadres, plantes, chaises, petit meuble) ;
+- une image bleu-gris, contrastée, peu saturée.
+
+**À demander au propriétaire avant de commencer** :
+- La ville est en plein jour depuis la version 7 et sa photo est de nuit : garder le plein jour en appliquant seulement
+  le style des murs et des matières, ou passer la ville en soirée ou de nuit ?
+- 2 ou 3 images d'exemple pour la rue et les maisons (sinon partir de sa photo).
+
+**Règles pour ces étapes** :
+- Il joue sur un **PC portable sans carte graphique**.
+  - Le plus beau rendu sera en HAUTE et ULTRA.
+  - En PC léger, garder les moulures, les textures et la lumière précalculée.
+  - Mesurer les images par seconde avant et après chaque étape (`--only=bench`).
+- Lui envoyer des photos avant / après à chaque étape et attendre sa validation.
+- L'installateur (≈ 890 Mo) va grossir : pas de nouvel installateur sans sa demande.
+
+### 15. Les murs de l'intérieur : moulures et décor (premières quêtes)
+Aujourd'hui un mur est un bloc plat avec une texture (`SHELL` de `level.gd`). Ajouter un kit posé automatiquement le
+long des pièces (à partir des salles de la carte) :
+- plinthes, moulures ou corniches sous le plafond, encadrements des portes (chambranles), rebords ;
+- soubassement ou lambris là où ça va (bureaux, couloirs administratifs) ;
+- portes vitrées à petits carreaux ou portes de bureau récentes.
+
+Une matière par zone :
+- labo 1 : plâtre blanc, plinthes inox ou PVC, bordure du faux plafond ;
+- galeries de service : cornières, chemins de câbles, bordures en béton ;
+- puis le sas, les couloirs A à D, la salle du plan et la salle forte.
+
+Fabrication et règles :
+- Profils extrudés en code ou kit Blender (bpy, comme `tools/blender/`).
+- Matières Poly Haven et ambientCG (CC0).
+- Décor qui va avec : cadres, plantes, chaises, stores, panneaux (Poly Haven, ou Sketchfab CC BY dans `CREDITS.md`).
+- Pièces minces : elles ne bloquent rien dans la grille (sauf les meubles, avec `block()`).
+
+### 16. La lumière précalculée et les couleurs
+Lumière qui rebondit, précalculée (LightmapGI de Godot), dans les pièces des premières quêtes. C'est un beau rendu qui
+ne coûte presque rien pendant la partie : la meilleure solution pour son PC.
+
+Ce qu'il faut :
+- peu de lampes, une lumière chaude contre une lumière froide, des coins sombres ;
+- des rayons de lumière à travers stores ou grilles d'aération, là où il y en a.
+
+Points à vérifier :
+- **Deux états du courant** : avant et après le retour du courant (comme `bake` / `bake2` de la version web).
+- **Le calcul de la lumière ici** (rendu logiciel, sans carte graphique) : s'il ne marche pas, le faire dans Blender
+  (Cycles sur le processeur) et importer le résultat.
+
+Couleurs : bleu-gris, moins saturé, plus contrasté (`grade_lut()` de `main.gd`), léger vignettage.
+
+### 17. La rue
+Sol de la ville (`city.gdshader`) :
+- bitume fissuré en haute résolution, marquages au sol usés ;
+- vrais trottoirs avec bordures en relief, caniveaux, passages piétons ;
+- plaques d'égout, flaques, feuilles, taches et fissures (décalcomanies).
+
+Garder la grille et les collisions (`tools/ville.py`, `data/ville.json`).
+
+### 18. Les maisons et immeubles de la ville
+Dans la partie jouable (`PLAY`), remplacer les maisons du modèle « Low Poly City v2 » (au moins les façades vues de près)
+par des façades détaillées :
+- brique, enduit ou bardage selon la maison ;
+- fenêtres avec encadrements et appuis, volets ;
+- gouttières, portes, perrons, clôtures.
+
+Fabrication : kit modulaire Blender, ou modèles Sketchfab CC BY allégés (`tools/sketchfab/decor.mjs`).
+
+À garder :
+- les emprises (grille `ville.json`) et les fenêtres allumées (`fenetres.png`) ;
+- le camp médical.
+
+La maison de la docteure Valcourt (`HOUSE` de `campagne.gd`, bâtie en code) : la refaire avec le kit de l'étape 15.
+Au loin, la ville reste simple (`_skyline`).
+
+### 19. Mesure et réglages pour le PC léger
+- `--only=bench` sur toutes les vues.
+- Réglages par qualité : kit simplifié au loin, lumière précalculée plus petite en BASSE et PC léger.
+- Taille de l'installateur.
+- Photos avant / après au propriétaire.
+- Nouvel installateur seulement quand il le demande.
