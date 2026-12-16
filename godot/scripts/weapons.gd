@@ -41,7 +41,7 @@ const PACKS := {
 		"muzzle": Vector3(-0.14, 0.385, 1.67), "center": Vector3(-0.14, 0.38, 0.9), "gun": "Saiga",
 		"clips": {"idle": "_Idle", "walk": "_Walk", "fire": "_Fire", "reload": "_Reload_Fast", "reload_empty": "_Reload_Full"}},
 	"benelli": {"k": 0.0242, "eye": Vector3(4.0, 34.5, -2.0), "pitch": -3.0, "yaw": 6.0, "fov": 50.0,
-		"rear": Vector3(-1.2, 31.8, 3.7), "front": Vector3(-1.2, 32.0, 30.5), "back": 11.0,
+		"rear": Vector3(-1.2, 31.8, 3.7), "front": Vector3(-1.2, 32.0, 30.5), "back": 16.0,
 		"muzzle": Vector3(-1.2, 30.8, 32.4), "center": Vector3(-1.2, 28.5, 15.0), "gun": "Main",
 		"clips": {"idle": "_Idle", "walk": "_Walk", "run": "_Run", "fire": "_Fire", "reload": "ReloadFull_type1"}},
 	"m4a1": {"k": 1.0, "eye": Vector3(0.07, 1.58, -0.22), "pitch": -3.0, "fov": 58.0,
@@ -826,6 +826,11 @@ func damage_zombie(zb, dmg: float, head: bool, how: String, pt: Vector3) -> void
 	G.fx.blood_burst(pt, 16 if head else 8, 1.0)
 	Sfx.play3d("flesh_head" if head else "flesh", pt, -2.0)
 	if zb.hp <= 0.0:
+		# le corps part dans le sens du coup (plus fort pour une grosse arme)
+		var pd: Vector3 = pt - G.camera.global_position
+		pd.y = maxf(pd.y, -0.2)
+		zb.push_v = pd.normalized() * clampf(dmg / 28.0, 1.4, 5.5) if pd.length() > 1e-3 else Vector3.ZERO
+		zb.push_pt = pt
 		zb.die(head); G.kills += 1
 		if head: G.heads += 1
 		P.rumble(0.3, 0.3, 0.08)

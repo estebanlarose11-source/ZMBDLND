@@ -322,6 +322,12 @@ var cur_anim := ""
 var anim_acc := 0.0
 var atk_at := 0.42
 var atk_len := ATK
+# chute des corps (poupée Verlet, poupee.gd) : poussée du dernier coup, endroit touché
+var doll: Poupee = null
+var push_v := Vector3.ZERO
+var push_pt := Vector3.ZERO
+var ground_fn := Callable()           # la horde : hauteur du terrain hors de la grille
+const CORPSE_T := 25.0                # le corps reste ce temps-là, puis s'enfonce dans le sol
 
 func setup(px: float, pz: float, stats: Dictionary) -> void:
 	var brutes := 0
@@ -442,6 +448,13 @@ func tick(dt: float, playing: bool) -> void:
 	t += dt; hit_cd -= dt
 	var P = G.player
 	if state == "dead":
+		if doll != null:
+			doll.tick(dt)
+			if t > CORPSE_T:
+				doll.sleep()
+				position.y -= dt * 0.3
+			if t > CORPSE_T + 2.5: remove()
+			return
 		if fly != null: flying(dt)
 		animate(dt, 0.0, false)
 		if t > 4.0 and fly == null: position.y -= dt * 0.4
@@ -550,12 +563,37 @@ func die(head: bool) -> void:
 		skel.set_bone_pose_scale(bi.head, Vector3.ONE * 0.001)
 		G.fx.blood_burst(p, 40, 1.6)
 	G.fx.blood_pool(Vector3(x + randf_range(-0.4, 0.4), 0, z + randf_range(-0.4, 0.4)), randf_range(1.2, 2.2))
+	if ap != null:
+		doll = Poupee.make(self, skel, push_v, push_pt, ground_fn)
+		if doll != null:
+			_doll_limits()
+			for m in model.find_children("*", "MeshInstance3D", true, false):
+				var u: float = _chain(model, m).basis.get_scale().x * SHARED[mkey].k
+				m.custom_aabb = AABB(Vector3(-2.5, -1.0, -2.5) / u, Vector3(5.0, H + 2.0, 5.0) / u)
+
+## Pas trop de corps à la fois : au-delà, les plus anciens s'endorment (plus de calcul) ou s'enfoncent plus tôt.
+func _doll_limits() -> void:
+	var lite: bool = int(G.settings.quality) == 0
+	var max_awake := 5 if lite else 10
+	var max_bodies := 18 if lite else 36
+	var bodies := []
+	for o in G.zombies:
+		if o != self and is_instance_valid(o) and o.doll != null and o.t < CORPSE_T: bodies.append(o)
+	bodies.sort_custom(func(a, b): return a.t > b.t)          # les plus anciens d'abord
+	var awake := bodies.filter(func(o): return o.doll.awake)
+	for i in maxi(0, awake.size() - (max_awake - 1)):
+		awake[i].doll.sleep()
+	for i in maxi(0, bodies.size() - (max_bodies - 1)):
+		bodies[i].t = CORPSE_T
 
 var headless: bool:
 	get: return skel.get_bone_pose_scale(bi.head).x < 0.5
 
 ## Projeté par Le Souffleur (déjà mort) : il vole en arrière, tape les murs, retombe et glisse.
 func fling(fvx: float, fvy: float, fvz: float) -> void:
+	if doll != null:
+		doll.impulse(Vector3(fvx, fvy, fvz))
+		return
 	fly = {"vx": fvx, "vy": fvy, "vz": fvz, "y": 0.0, "wall": false}
 	fall_dir = -1.0; fall_k = 2.0
 

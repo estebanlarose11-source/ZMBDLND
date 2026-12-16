@@ -129,6 +129,22 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
 - **Pistolet de départ** (Springfield XD) : plus clair, reflets d'acier (`shine` dans `PACKS`), un peu plus loin à la
   hanche ; plus fort (58 de dégâts au lieu de 42, 460 coups/min, rechargement 1,3 s, 112 balles de réserve, plus
   précis).
+- **Benelli** : en visée, l'œil est reculé derrière le cran (`back` 11 → 16) : la manche et la main gauche de
+  l'animation ne cachent plus le tiers gauche de l'écran.
+- **Chute des corps** (`scripts/poupee.gd`, nouveau, classe `Poupee`) : à la mort, une poupée par points (Verlet)
+  remplace l'animation de mort :
+  - 19 points pris sur le squelette (bassin, ventre, buste, cou, tête, bras, avant-bras, mains, cuisses, jambes,
+    pieds, orteils), trouvés par leur nom (avec ou sans « mixamorig_ ») ;
+  - buste rigide, genoux qui ne plient que vers l'avant, coudes qui ne cassent pas à l'envers, tête tenue au buste ;
+  - sol, dessus des meubles et murs de la grille ; la horde (hors grille) prend la hauteur du terrain (`h_at`) ;
+  - les os suivent les points par rotations relatives à la pose au moment de la mort (le dos, les épaules et les
+    doigts suivent leurs parents) ;
+  - poussée dans le sens du coup (`push_v` / `push_pt`, posés par `damage_zombie` : plus fort pour une grosse arme,
+    plus fort près de l'endroit touché) ; le Souffleur et le canon à impulsion lancent le corps (`impulse`) ;
+  - la poupée s'endort quand plus rien ne bouge (plus aucun calcul) ; 5 poupées éveillées au plus en « PC léger »
+    (10 sinon), 18 corps au sol au plus (36 sinon) : au-delà, les plus anciens s'enfoncent plus tôt ;
+  - le corps reste 25 s (`CORPSE_T`), s'enfonce en 2,5 s puis disparaît ; sans les os qu'il faut, l'ancienne chute ;
+  - environ 0,3 ms de calcul par corps et par image tant qu'il bouge. Essai : `--only=poupee`.
 
 ## Reste à faire, dans cet ordre
 
@@ -136,18 +152,6 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
 Remplacer par de vrais modèles 3D Sketchfab (licence libre, crédités dans CREDITS.md) : l'établi, les 25 pièces de
 craft et les 8 armes bricolées (`model` de `bricole.gd`, `part_model` et `_build_bench` de `craft.gd`). Clé d'API
 Sketchfab enregistrée dans l'environnement (hôte api.sketchfab.com, injectée par le proxy).
-
-### 8. Chute des corps (ragdoll)
-Une poupée par points (« Verlet ») sur le squelette du zombie :
-- 19 points (hanches, buste, cou, tête, bras, avant-bras, mains, cuisses, jambes, pieds) ;
-- un buste rigide, des genoux qui ne se plient que dans le bon sens ;
-- le sol, le dessus des meubles et les murs comptent ;
-- les os sont posés avec `set_bone_global_pose`.
-
-Comportement :
-- la poussée suit la direction du tir ;
-- le corps reste environ 25 s puis s'enfonce dans le sol ;
-- si les os manquent, l'ancienne chute sert de repli.
 
 ## Essais
 - Le jeu se charge sans erreur de script : `cd godot && timeout 600 godot --headless --path . -- --check`.

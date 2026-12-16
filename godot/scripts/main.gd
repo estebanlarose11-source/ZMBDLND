@@ -988,6 +988,53 @@ func _tour() -> void:
 			print("BRICOLE bâton sur boss : dégâts %d · étourdi %.1f s" % [int(hp0 - bz.hp), bz.stun])
 			clear_zombies()
 		G.cheat.noz = false
+	if only.contains("poupee"):         # chute des corps : 4 zombies abattus (corps, tête, souffle), vus pendant et après
+		G.cheat.noz = true
+		G.cheat.god = true
+		_open_doors()
+		G.weapons.take_gun("m4a1")
+		P.x = 9.5; P.z = 12.0; P.yaw = 0.0; P.pitch = -0.12
+		Grid.flow_now(P.x, P.z)
+		var zs := []
+		var types := ["civil", "soldat", "brute", "hazmat", "femme"]
+		var spots := [[3.2, -1.2], [4.0, 0.2], [4.6, 1.5], [5.6, -0.4], [3.6, 2.6]]
+		for i in spots.size():
+			zs.append(spawn_front(spots[i][0], spots[i][1], "walk", 0.5, types[i]))
+		for i in 40: await get_tree().process_frame
+		await _snap("p_debout", 1)
+		var fr := 0
+		for i in zs.size():
+			var zb: Zombie = zs[i]
+			var pt := zb.head_pos() if i == 1 else Vector3(zb.x, 1.2 * zb.scale_k, zb.z)
+			G.weapons.damage_zombie(zb, 1e5, i == 1, "gun", pt)
+			if i == 3: zb.fling(-sin(P.yaw) * 9.0, 4.0, -cos(P.yaw) * 9.0)
+			print("POUPEE %s : poupée %s" % [zb.type, zb.doll != null])
+			for k in 3: await get_tree().process_frame
+		for i in 6: await get_tree().process_frame
+		await _snap("p_chute", 1)
+		for i in 40: await get_tree().process_frame
+		await _snap("p_sol", 1)
+		var t0 := Time.get_ticks_msec()
+		for i in 200: await get_tree().process_frame
+		print("POUPEE 200 images en %d ms · calcul des poupées %d ms en tout" % [Time.get_ticks_msec() - t0, Poupee.cost_us / 1000])
+		await _snap("p_pose", 1)
+		for zb in zs:
+			var d: Poupee = zb.doll
+			if d == null: continue
+			print("POUPEE %s : éveillée %s · bassin %.2f m · tête %.2f m · pieds %.2f/%.2f m · bassin à (%.1f, %.1f)" % [zb.type, d.awake,
+				d.pos[Poupee.HIP].y, d.pos[Poupee.HED].y, d.pos[Poupee.PL].y, d.pos[Poupee.PR].y, d.pos[Poupee.HIP].x, d.pos[Poupee.HIP].z])
+		# de côté et d'en haut
+		P.x = 12.8; P.z = 6.5; P.yaw = PI * 0.5 + 0.25; P.pitch = -0.4
+		await _snap("p_cote", 30)
+		P.x = 9.8; P.z = 10.6; P.yaw = 0.0; P.pitch = -0.75
+		await _snap("p_dessus", 30)
+		# 25 s plus tard : ils s'enfoncent dans le sol puis disparaissent
+		for zb in zs: zb.t = Zombie.CORPSE_T + 1.2
+		await _snap("p_enfonce", 4)
+		for i in 120: await get_tree().process_frame
+		print("POUPEE restants après 27 s : %d" % G.zombies.filter(func(z): return z.dead).size())
+		clear_zombies()
+		G.cheat.noz = false
 	if only.contains("colosse"):        # le boss : de près, sa barre de vie, la frappe au sol (onde de choc)
 		G.cheat.noz = true
 		demo_do("colosse")

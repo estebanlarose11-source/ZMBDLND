@@ -570,6 +570,8 @@ func damage(a: Ag, dmg: float, head: bool, pt: Vector3, dir: Vector3) -> void:
 	# il tombe en arrière s'il est touché de face
 	zb.fall_dir = -1.0 if (sin(a.yaw) * dir.x + cos(a.yaw) * dir.z) < 0.0 else 1.0
 	G.zombies.append(zb)
+	zb.push_v = dir * 2.5; zb.push_pt = pt
+	zb.ground_fn = h_at
 	zb.die(head)
 	if a.arm >= 0: _release(a, arms[a.arm])
 	a.gone = rng.randf_range(6.0, 14.0)
