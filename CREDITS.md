@@ -99,6 +99,35 @@ décor des packs enlevé) → `godot/assets/armes/`.
 - **Minigun M-134 | First Person Animations** par 1Matzh, https://sketchfab.com/models/be0238198a6742faaac6055dd24ef90e
   (Minigun M-134 par nik_vega, bras par NoneCG) → la minigun (`m134.glb`).
 
+## Établi et armes bricolées (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
+
+Tous sur Sketchfab ; allégés, tournés et mis à l'échelle par `godot/tools/sketchfab/bricole.mjs` (textures en WebP,
+maillages fusionnés, animations enlevées) → `godot/assets/bricole/`.
+
+- **Old Work Bench** par Oliver Triplett (https://sketchfab.com/OliverTriplett),
+  https://sketchfab.com/3d-models/old-work-bench-9fbc30ba31a546fe9370e6de2dcc0707 → l'établi de la salle forte (`etabli.glb`).
+- **Silent Nail Gun** par kutejnikov (https://sketchfab.com/kutejnikov),
+  https://sketchfab.com/3d-models/silent-nail-gun-92469b95a180407e87d2eb7dbc12c6f1 → la riveteuse (`riveteuse.glb`).
+- **R.I.P. Saw** par Andrew Jepson (https://sketchfab.com/ajepson),
+  https://sketchfab.com/3d-models/rip-saw-7bb1e97f5f204c449a87fd7305d8aa83 → le lance-scie (`lancescie.glb`).
+- **Improvised Lightgun** par Christian Rudorff (https://sketchfab.com/ChristianRudorff),
+  https://sketchfab.com/3d-models/improvised-lightgun-e2c072b89454484bace2b7675f7577a2 → le canon à impulsion
+  (`impulsion.glb`), maillage allégé.
+- **Chemical Launcher** par PabloDebusschere (https://sketchfab.com/PabloDebusschere),
+  https://sketchfab.com/3d-models/chemical-launcher-9c46e3ec5a01483ca1000beca4620a93 → le pistolet à acide
+  (`acide.glb`) : munition posée à côté enlevée, vitres du barillet passées en vert acide, maillage allégé.
+- **Flamethrower** par Willy Decarpentrie (https://sketchfab.com/skudgee),
+  https://sketchfab.com/3d-models/flamethrower-5054829f46a14bf28f70f27424327c71 → le chalumeau (`chalumeau.glb`).
+- **CROSSBOW RIGGED AND ANIMATED** par Pieter Ferreira (https://sketchfab.com/Badboy17Aiden),
+  https://sketchfab.com/3d-models/crossbow-rigged-and-animated-d480e45befc84d9bb56f52a4b516c122 → l'arbalète
+  (`arbalete.glb`) : bras enlevés, maillage allégé.
+- **Electric Melee Weapons** par Lagst (https://sketchfab.com/Lagst),
+  https://sketchfab.com/3d-models/electric-melee-weapons-3561fa37547045bbaa663b54ef52fb16 → la masse électrique
+  (`masse.glb`, seulement le marteau du pack).
+- **Cyber-Futuristic Staff** par KyleMan (https://sketchfab.com/KyleMan),
+  https://sketchfab.com/3d-models/cyber-futuristic-staff-40539f43c4d247f981b90303406847c8 → le Bâton Électrique
+  (`baton.glb`) : cristal passé en bleu électrique, maillage allégé.
+
 ## Véhicules de 2026 et mobilier du laboratoire (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
 Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mjs` → `godot/assets/ville/` et `godot/assets/labo/`.

@@ -272,6 +272,34 @@ func _candidates() -> void:
 func _build_bench() -> void:
 	var g := Node3D.new(); g.position = BENCH
 	G.level.add_child(g)
+	var D := 0.78
+	var sign_y := 2.38
+	if ResourceLoader.exists("res://assets/bricole/etabli.glb"):
+		# vrai établi (Sketchfab, CC BY, voir CREDITS.md) : 2,05 m de long, plateau à 0,80 m, panneau à outils contre le
+		# mur (-z), étau, servante rouge, réglette lumineuse ; reculé pour que son panneau touche le mur comme l'ancien
+		var eb: Node3D = load("res://assets/bricole/etabli.glb").instantiate()
+		eb.position = Vector3(0, 0, -0.1)
+		g.add_child(eb)
+		sign_y = 1.98
+	else:
+		_build_bench_code(g)
+	var sp := SpotLight3D.new()
+	sp.light_color = Color(1.0, 0.88, 0.7); sp.light_energy = 3.0; sp.spot_range = 4.5; sp.spot_angle = 55.0
+	sp.position = Vector3(0, 2.2, 0.1); sp.rotation = Vector3(-PI / 2, 0, 0); sp.shadow_enabled = false
+	g.add_child(sp)
+	# pancarte
+	var tex := Paint.make(512, 128, _draw_sign)
+	var lm := StandardMaterial3D.new(); lm.albedo_texture = tex; lm.emission_enabled = true; lm.emission_texture = tex
+	lm.emission_energy_multiplier = 0.4
+	var q := QuadMesh.new(); q.size = Vector2(0.8, 0.2)
+	_mi(g, q, lm, Vector3(0, sign_y, -D / 2 + 0.045))
+	# dans la grille : 2 cases pleines contre le mur
+	for x in [BENCH.x - 1.0, BENCH.x]:
+		var c := Grid.cell_at(x + 0.5, BENCH.z)
+		if c >= 0 and Grid.solid[c] < 0.95: Grid.solid[c] = 0.95
+
+## Ancien établi fait en code (s'il manque assets/bricole/etabli.glb).
+func _build_bench_code(g: Node3D) -> void:
 	var wood := _mat(Color("#7a5634"), 0.0, 0.75)
 	var top := _mat(Color("#5d4128"), 0.0, 0.6)
 	var steel: Material = M.iron
@@ -304,20 +332,6 @@ func _build_bench() -> void:
 	# lampe d'atelier au-dessus
 	_cyl(g, 0.006, 0.006, 0.6, M.black, Vector3(0, 2.6, 0.05))
 	_cyl(g, 0.05, 0.2, 0.14, M.yellow, Vector3(0, 2.25, 0.05), Vector3.ZERO, 20)
-	var sp := SpotLight3D.new()
-	sp.light_color = Color(1.0, 0.88, 0.7); sp.light_energy = 3.0; sp.spot_range = 4.5; sp.spot_angle = 55.0
-	sp.position = Vector3(0, 2.2, 0.1); sp.rotation = Vector3(-PI / 2, 0, 0); sp.shadow_enabled = false
-	g.add_child(sp)
-	# pancarte
-	var tex := Paint.make(512, 128, _draw_sign)
-	var lm := StandardMaterial3D.new(); lm.albedo_texture = tex; lm.emission_enabled = true; lm.emission_texture = tex
-	lm.emission_energy_multiplier = 0.4
-	var q := QuadMesh.new(); q.size = Vector2(0.8, 0.2)
-	_mi(g, q, lm, Vector3(0, 2.38, -D / 2 + 0.045))
-	# dans la grille : 2 cases pleines contre le mur
-	for x in [BENCH.x - 1.0, BENCH.x]:
-		var c := Grid.cell_at(x + 0.5, BENCH.z)
-		if c >= 0 and Grid.solid[c] < 0.95: Grid.solid[c] = 0.95
 
 func _draw_sign(c: CanvasItem) -> void:
 	c.draw_rect(Rect2(0, 0, 512, 128), Color("#1b1d1f"))

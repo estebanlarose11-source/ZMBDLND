@@ -89,8 +89,95 @@ func _anchors(g: Node3D, a: Dictionary) -> void:
 func has_model(id: String) -> bool:
 	return G.WEAPONS.has(id) and G.WEAPONS[id].has("craft")
 
-# ------------------------------------------------------------------ les 8 modèles (l'arme vise -z, le haut est +y)
+# ------------------------------------------------------------------ vrais modèles (Sketchfab, CC BY, voir CREDITS.md)
+# assets/bricole/<id>.glb (fabriqués par tools/sketchfab/bricole.mjs) : en mètres, l'arme vise -z, le haut est +y.
+# Ancres en mètres dans le repère du .glb : muzzle = bout du canon (ou la lame, le cristal), rh = main droite (poignée),
+# lh = main gauche (devant). eye = centre de l'écran en visée : un petit viseur soudé (mire « ring » : anneau sur une
+# patte posée à la hauteur base, déportée sur le côté si eye.x ≠ 0) ou la lunette du modèle (mire « dot ») porte un
+# point rouge pile à cet endroit, sur la ligne du tir (sight = eye - 8 mm : update_viewmodel de weapons.gd place la mire
+# 8 mm sous le centre). Le modèle est décalé pour que la main droite tombe au même endroit que sur les anciens modèles
+# faits en code (RH_AT) : la place de l'arme en main reste la même.
+const RH_AT := Vector3(0, -0.03, 0.09)
+const SKF := {
+	"riveteuse": {"muzzle": Vector3(0, 0.013, -0.205), "eye": Vector3(0, 0.15, 0.11), "mire": "ring", "base": 0.122,
+		"rh": Vector3(0, -0.035, 0.1), "lh": Vector3(0, -0.025, -0.08)},
+	"lancescie": {"muzzle": Vector3(0, -0.03, -0.25), "eye": Vector3(0, 0.12, 0.15), "mire": "ring", "base": 0.076,
+		"rh": Vector3(0, -0.025, 0.235), "lh": Vector3(0, -0.085, -0.03)},
+	"impulsion": {"muzzle": Vector3(0, 0.06, -0.3), "eye": Vector3(-0.05, 0.125, 0.12), "mire": "ring", "base": 0.092,
+		"rh": Vector3(0, -0.015, 0.075), "lh": Vector3(0, -0.075, -0.075)},
+	"acide": {"muzzle": Vector3(0, 0.03, -0.3), "eye": Vector3(0, 0.099, -0.01), "mire": "dot", "dot_z": -0.078,
+		"rh": Vector3(0, -0.025, 0.145), "lh": Vector3(0, -0.07, -0.2)},
+	"chalumeau": {"muzzle": Vector3(0, 0.066, -0.39), "eye": Vector3(0, 0.115, 0.2), "mire": "ring", "base": 0.074,
+		"rh": Vector3(0, 0.015, 0.18), "lh": Vector3(0, 0.03, -0.12)},
+	"arbalete": {"muzzle": Vector3(0, 0.04, -0.37), "eye": Vector3(0, 0.137, 0.1), "mire": "ring", "base": 0.109,
+		"rh": Vector3(0, -0.035, 0.12), "lh": Vector3(0, -0.06, -0.12)},
+	"masse": {"muzzle": Vector3(0, 0.0, -0.33), "sight": Vector3(0, 0.1, 0.2), "front": Vector3(0, 0.1, -0.2),
+		"rh": Vector3(0, -0.011, 0.26), "lh": Vector3(0, -0.011, 0.03)},
+	"baton": {"muzzle": Vector3(0, 0.0, -0.42), "sight": Vector3(0, 0.12, 0.2), "front": Vector3(0, 0.12, -0.2),
+		"rh": Vector3(0.04, -0.015, 0.22), "lh": Vector3(0.025, -0.015, -0.12)},
+}
+
+## Viseur bricolé : anneau d'acier sur sa patte (et son équerre s'il est déporté), point rouge au centre.
+func _mire(g: Node3D, s: Dictionary, off: Vector3) -> void:
+	var e: Vector3 = (s.eye as Vector3) + off
+	if s.mire == "ring":
+		var t := TorusMesh.new(); t.inner_radius = 0.0095; t.outer_radius = 0.0125; t.rings = 24; t.ring_segments = 8
+		_addm(g, t, M.iron, e, Vector3(PI / 2, 0, 0))
+		var y0: float = (s.base as float) + off.y
+		var h: float = e.y - 0.011 - y0
+		var pb := BoxMesh.new(); pb.size = Vector3(0.004, h, 0.007)
+		_addm(g, pb, M.iron, Vector3(e.x, y0 + h / 2, e.z))
+		if absf(e.x) > 0.015:          # équerre jusqu'à la carcasse
+			var w: float = absf(e.x) - 0.01
+			var eb := BoxMesh.new(); eb.size = Vector3(w, 0.004, 0.012)
+			_addm(g, eb, M.iron, Vector3(e.x - signf(e.x) * w / 2, y0, e.z))
+		_addm(g, _dot_mesh(), M.glow_r, e, Vector3.ZERO, "glow_dot")
+	else:
+		_addm(g, _dot_mesh(), M.glow_r, Vector3(e.x, e.y, (s.dot_z as float) + off.z), Vector3.ZERO, "glow_dot")
+
+## Comme _add, mais matériau posé sur le maillage (pas en material_override) : en main, weapons.gd lui donne alors le
+## champ de vision de l'arme (fov_override), et la mire reste collée au modèle.
+func _addm(g: Node3D, mesh: PrimitiveMesh, mat: Material, p: Vector3, r := Vector3.ZERO, nm := "") -> MeshInstance3D:
+	mesh.material = mat
+	var mi := MeshInstance3D.new(); mi.mesh = mesh; mi.position = p; mi.rotation = r
+	if nm != "": mi.name = nm
+	g.add_child(mi)
+	return mi
+
+func _dot_mesh() -> PrimitiveMesh:
+	var d := SphereMesh.new(); d.radius = 0.0011; d.height = 0.0022; d.radial_segments = 8; d.rings = 4
+	return d
+
+func _skf_model(id: String) -> Node3D:
+	var root := Node3D.new()
+	var g := Node3D.new(); g.name = "gun_%s_root" % id
+	root.add_child(g)
+	var s: Dictionary = SKF[id]
+	var off: Vector3 = RH_AT - (s.rh as Vector3)
+	var m: Node3D = load("res://assets/bricole/%s.glb" % id).instantiate()
+	m.position = off
+	g.add_child(m)
+	# vitres et lueurs (matériaux transparents) : dessinées après une passe de profondeur, sinon elles se mélangent mal
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		for k in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(k) as BaseMaterial3D
+			if mat and mat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA:
+				mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
+	var a := {}
+	for k in ["muzzle", "rh", "lh"]: a[k] = (s[k] as Vector3) + off
+	if s.has("eye"):
+		a.sight = (s.eye as Vector3) + off - Vector3(0, 0.008, 0)
+		a.front = (a.sight as Vector3) + Vector3(0, 0, -0.2)
+		_mire(g, s, off)
+	else:
+		a.sight = (s.sight as Vector3) + off; a.front = (s.front as Vector3) + off
+	_anchors(g, a)
+	return root
+
+# ------------------------------------------------------------------ les 8 modèles faits en code (s'il manque le .glb)
 func model(id: String) -> Node3D:
+	if SKF.has(id) and ResourceLoader.exists("res://assets/bricole/%s.glb" % id): return _skf_model(id)
 	var root := Node3D.new()
 	var g := Node3D.new(); g.name = "gun_%s_root" % id; g.scale = Vector3.ONE * 0.72
 	root.add_child(g)
