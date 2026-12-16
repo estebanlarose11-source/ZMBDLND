@@ -112,6 +112,9 @@ func _build() -> void:
 	G.loot = preload("res://scripts/loot.gd").new()
 	G.loot.name = "Butin"
 	add_child(G.loot)
+	G.peur = preload("res://scripts/peur.gd").new()
+	G.peur.name = "Peur"
+	add_child(G.peur)
 	G.weapons = preload("res://scripts/weapons.gd").new()
 	add_child(G.weapons)
 	Zombie.build_shared()
@@ -317,6 +320,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.quest.reset()
 	G.box.reset()
 	G.loot.reset()
+	G.peur.reset()
 	G.act2.reset()
 	G.campagne.reset()
 	G.craft.reset()
@@ -632,6 +636,7 @@ func _process(delta: float) -> void:
 		G.craft.tick(dt, now)
 		G.bricole.tick(dt)
 		G.loot.tick(dt)
+		G.peur.tick(dt)
 		G.fx.tick(dt)
 		P.update_camera(dt)
 		hud.tick(raw, prompt)
@@ -837,6 +842,39 @@ func _tour() -> void:
 		await _snap("couloir", 40)
 		P.x = 12.5; P.z = -23.5; P.yaw = -PI / 2; P.pitch = -0.02
 		await _snap("couloir2", 30)
+	if only.contains("peur"):           # étape 10 : apparition dans les galeries, lampe à piles, cycle du directeur
+		G.cheat.noz = true
+		G.cheat.god = false
+		_open_doors()
+		P.x = 9.0; P.z = -2.5; P.yaw = 0.0; P.pitch = -0.02
+		await _snap("peur_avant", 40)
+		print("PEUR apparition : ", G.peur.start("silhouette"))
+		var shots := [[0.4, "peur_noir"], [3.1, "peur_silhouette"], [5.9, "peur_partie"]]
+		for i in 900:
+			await get_tree().process_frame
+			if shots.size() > 0 and G.peur.cur_t >= shots[0][0]:
+				await _snap(shots[0][1], 1)
+				print("PEUR %s à %.1f s · fantôme %s" % [shots[0][1], G.peur.cur_t, G.peur.ghost != null])
+				shots.pop_front()
+			if G.peur.cur == "": break
+		# la lampe : piles faibles, puis vides
+		P.battery = 18.0
+		await _snap("lampe_faible", 20)
+		P.battery = 0.0
+		await _snap("lampe_vide", 20)
+		G.loot.drop("pile", P.x + 0.3, P.z - 1.6)
+		P.pitch = -0.6
+		await _snap("lampe_piles", 30)
+		P.x += 0.2; P.z -= 1.5
+		await _snap("lampe_rechargee", 20)
+		print("PEUR piles ramassées : lampe %.0f %%" % P.battery)
+		# le cycle du directeur, en accéléré
+		for k in 4:
+			G.director._pace_next()
+			G.director.tick(0.016, P.x, P.z)
+			print("PEUR cycle %s · %.0f s · menace %.2f" % [G.director.pace, G.director.pace_len, G.director.level])
+		G.peur.cooldown = 0.0
+		print("PEUR derrière : ", G.peur.start("derriere"), " · porte : ", G.peur.start("porte"))
 	if only.contains("campagne"):       # quêtes 3 à 5 : maison du docteur, glacière, camp médical, le Colosse, victoire
 		G.cheat.noz = true
 		G.cheat.god = true

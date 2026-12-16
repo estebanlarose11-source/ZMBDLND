@@ -43,7 +43,7 @@ func write(why := "") -> bool:
 	if not P.alive: return false
 	var d := {"v": VERSION, "why": why, "date": Time.get_datetime_string_from_system(), "diff": G.diff,
 		"time": G.time, "kills": G.kills, "heads": G.heads, "act": G.radio.steps[G.radio._current()].act,
-		"player": {"x": P.x, "z": P.z, "yaw": P.yaw, "hp": P.hp, "meds": P.meds, "points": P.points, "perks": P.perks.duplicate(),
+		"player": {"x": P.x, "z": P.z, "yaw": P.yaw, "hp": P.hp, "meds": P.meds, "battery": P.battery, "torch": P.torch_on, "points": P.points, "perks": P.perks.duplicate(),
 			"guns": P.guns.map(func(g): return {"id": g.id, "mag": g.mag, "res": g.res}), "cur": P.cur, "got": G.guns_got.duplicate()},
 		"doors": G.D.DOORS.filter(func(dd): return dd.open).map(func(dd): return dd.id),
 		"quest": {"power": G.quest.power, "items": {}},
@@ -115,6 +115,7 @@ func load_game() -> bool:
 		if s3.id in pd.perks: Q.drink(s3)
 	P.x = pd.x; P.z = pd.z; P.yaw = pd.yaw; P.pitch = 0.0; P.vx = 0.0; P.vz = 0.0
 	P.hp = minf(float(pd.hp), P.hp_max); P.meds = int(pd.meds); P.points = int(pd.points)
+	P.battery = float(pd.get("battery", 100.0)); P.torch_on = bool(pd.get("torch", true))
 	P.guns = []
 	for g in pd.guns:
 		var gid := String(OLD_IDS.get(String(g.id), g.id))

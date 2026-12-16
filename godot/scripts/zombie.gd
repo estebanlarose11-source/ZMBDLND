@@ -288,6 +288,8 @@ var slam_cd := 4.0
 var slam_t := -1.0
 var slam_done := false
 var stun := 0.0                       # étourdi (Bâton Électrique) : il ne bouge plus et ne frappe plus
+var zstep := 0.0
+var statue := 0.0                     # apparition (peur.gd) : il reste immobile, tourné vers le joueur, ce temps-là
 var stun_imm := 0.0                   # après un étourdissement, il y résiste un moment (pas d'étourdi sans fin)
 var slam_a := 0.0                     # où en est le geste du coup au sol (s d'animation)
 var rage := false                     # phase enragée (moins de la moitié de sa vie)
@@ -468,6 +470,13 @@ func tick(dt: float, playing: bool) -> void:
 	var dx: float = P.x - x
 	var dz: float = P.z - z
 	var d := maxf(sqrt(dx * dx + dz * dz), 1e-4)
+	if statue > 0.0:
+		# apparition : immobile, il fixe le joueur (peur.gd le fait disparaître)
+		statue -= dt
+		yaw += wrapf(atan2(dx, dz) - yaw, -PI, PI) * minf(1.0, dt * 3.0)
+		position = Vector3(x, 0, z)
+		animate(dt, 0.0, false)
+		return
 	if state == "rise":
 		# il sort de la grille en grimpant, bras levés
 		position = Vector3(x, -H * (1.0 - G.smooth(t / 1.2)), z)
@@ -539,6 +548,13 @@ func tick(dt: float, playing: bool) -> void:
 	position = Vector3(x, 0, z)
 	# il se tourne vers là où il marche ; de près (ou en frappant), vers le joueur
 	var spd := sqrt(vx * vx + vz * vz)
+	# ses pas, tout près (on l'entend venir, surtout dans le dos : plus fort derrière le joueur)
+	if d < 10.0 and spd > 0.3 and playing:
+		zstep += dt * spd * 0.85
+		if zstep >= 1.0:
+			zstep -= 1.0
+			var behind := (dx * -sin(P.yaw) + dz * -cos(P.yaw)) / d > 0.2      # il est derrière (le joueur regarde ailleurs)
+			Sfx.play3d("step", Vector3(x, 0.1, z), -21.0 + (5.0 if type == "brute" else 0.0) + (12.0 if boss else 0.0) + (4.0 if behind else 0.0) + (1.0 - d / 10.0) * 4.0)
 	var want := atan2(dx, dz) if (state == "attack" or d < 2.2 or spd < 0.15) else atan2(vx, vz)
 	yaw += wrapf(want - yaw, -PI, PI) * minf(1.0, dt * (9.0 if kind == "run" else 6.0))
 	animate(dt, spd, kind == "run")

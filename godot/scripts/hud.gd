@@ -60,6 +60,7 @@ var res_l: Label
 var hp_back: Panel
 var hp_fill: ColorRect
 var med_l: Label                     # trousses de soin portées (TROUSSES ×2)
+var bat_l: Label                     # piles de la lampe (LAMPE 64 %)
 var med_hint_t := 0.0
 var inv_h: Label
 var inv_slots := {}
@@ -409,6 +410,8 @@ func _build_hud() -> void:
 		hp_back.add_child(tk)
 	med_l = _label(hud, "", _ls("inter_k", 16, Color("#7ee08a"), 2), HORIZONTAL_ALIGNMENT_LEFT)
 	_at(med_l, 0.5, 1, 142, -105, 360, 24)
+	bat_l = _label(hud, "", _ls("inter_k", 16, Color("#8ad0ff"), 2), HORIZONTAL_ALIGNMENT_LEFT)
+	_at(bat_l, 0.5, 1, 142, -83, 360, 24)
 	# texte d'action (porte, achat…)
 	prompt_p = PanelContainer.new()
 	var ps := _box(Color(0, 0, 0, 0.58), Color(1, 1, 1, 0.07), 1, 8)
@@ -1251,6 +1254,11 @@ func tick(dt: float, prompt) -> void:
 	med_l.text = ("TROUSSE" if P.meds < 2 else "TROUSSES") + " \u00d7%d" % P.meds + ("   ·   %s : se soigner" % hk if P.meds > 0 and hpk < 0.5 and G.mode == "play" else "")
 	med_l.label_settings.font_color = Color("#7ee08a") if P.meds > 0 else Color(0.6, 0.6, 0.6, 0.7)
 	med_l.modulate.a = move_toward(med_l.modulate.a, 1.0 if (P.hp < P.hp_max - 1.0 or P.heal_left > 0.0 or P.meds > 0) else 0.35, dt * 2.5)
+	# lampe : bleu, orange sous 25 %, rouge vide ; éteinte = gris
+	var bk := "CROIX HAUT" if G.inp.dev == "pad" else "L"
+	bat_l.text = ("LAMPE %d %%" % ceili(P.battery)) + ("" if P.torch_on else "   ·   ÉTEINTE (%s)" % bk) + (("   ·   PILES VIDES" if P.battery <= 0.0 else "   ·   PILES FAIBLES") if P.battery <= 25.0 and P.torch_on else "")
+	bat_l.label_settings.font_color = Color(0.6, 0.6, 0.6, 0.8) if not P.torch_on else (Color("#8ad0ff") if P.battery > 25.0 else (Color("#ffb040") if P.battery > 0.0 else Color("#ff5a40")))
+	bat_l.modulate.a = move_toward(bat_l.modulate.a, 1.0 if (P.battery < 60.0 or not P.torch_on) else 0.45, dt * 2.5)
 	# voile
 	var hurt := clampf((1.0 - hpk) / 0.75, 0.0, 1.0) * (1.4 if G.mode == "dead" else 1.0)
 	fx_mat.set_shader_parameter("hurt", hurt)

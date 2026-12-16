@@ -505,6 +505,43 @@ func _apply_lamps(all: bool) -> void:
 		if all or l.pw:
 			_apply_lamp(l)
 
+## Coupure (étape 10, peur.gd) : les néons à moins de r mètres clignotent, s'éteignent dur secondes, puis reviennent.
+var bo_t := -1.0
+var bo_len := 0.0
+var bo_lamps: Array = []
+
+func blackout(pos: Vector3, r: float, dur: float) -> void:
+	_bo_end()
+	bo_lamps = []
+	for l in LAMPS:
+		if not l.broken and l.pos.distance_to(pos) < r:
+			l.bo = true
+			bo_lamps.append(l)
+	bo_t = 0.0; bo_len = dur
+	if bo_lamps.size() > 0: Sfx.play3d("relay", pos + Vector3(0, 2.5, 0), -4.0)
+
+func _bo_end() -> void:
+	for l in bo_lamps:
+		l.bo = false
+		l.on = 1.0
+		_apply_lamp(l)
+	bo_lamps = []
+	bo_t = -1.0
+
+func _bo_tick(dt: float, t: float) -> void:
+	if bo_t < 0.0: return
+	bo_t += dt
+	if bo_t >= bo_len:
+		_bo_end(); return
+	var k := 0.0
+	var flick := sin(t * 47.0) + sin(t * 19.0 + 1.0) > 0.3
+	if bo_t < 0.7: k = 1.0 if flick else 0.04                     # ça grésille
+	elif bo_t > bo_len - 0.6: k = 1.0 if flick else 0.1           # ça revient
+	for l in bo_lamps:
+		if absf(l.on - k) > 0.01:
+			l.on = k
+			_apply_lamp(l)
+
 func update_lights(dt: float, cam_pos: Vector3, t: float) -> void:
 	if power != _power_was:
 		var back := _power_was >= 0.0
@@ -512,10 +549,11 @@ func update_lights(dt: float, cam_pos: Vector3, t: float) -> void:
 		_apply_lamps(false)
 		if back:
 			refresh_probes()
+	_bo_tick(dt, t)
 	# néons qui clignotent
 	for i in LAMPS.size():
 		var l: Dictionary = LAMPS[i]
-		if not l.flick:
+		if not l.flick or l.get("bo", false):
 			continue
 		var on := 1.0 if sin(t * 13.0 + i * 7) + sin(t * 3.1 + i) > -0.6 else 0.06
 		if on != l.on:

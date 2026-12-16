@@ -19,6 +19,12 @@ var full_t := 0.0                # « munitions pleines » déjà dit il y a peu
 var _mesh := {}
 var _glow: StandardMaterial3D
 var _med_glow: StandardMaterial3D
+var _pile_glow: StandardMaterial3D
+
+## Piles pour la lampe : rares quand elle est pleine, beaucoup plus quand elle faiblit.
+func pile_chance() -> float:
+	var b: float = G.player.battery
+	return 0.03 + (0.3 * clampf((40.0 - b) / 40.0, 0.0, 1.0))
 
 func _ready() -> void:
 	G.kill.connect(_on_kill)
@@ -54,6 +60,9 @@ func _on_kill(zb, _head: bool, how: String) -> void:
 	if randf() < MED_CHANCE + (0.04 if G.player.meds == 0 and G.player.hp < 50.0 else 0.0):
 		drop("med", zb.x, zb.z, y)
 		return
+	if randf() < pile_chance():
+		drop("pile", zb.x, zb.z, y)
+		return
 	if since >= PITY or randf() < chance():
 		since = 0
 		drop("ammo", zb.x, zb.z, y)
@@ -85,6 +94,7 @@ func tick(dt: float) -> void:
 	var pulse := 0.55 + 0.45 * sin(G.time * 4.0)
 	if _glow: _glow.emission_energy_multiplier = 1.2 + 1.6 * pulse
 	if _med_glow: _med_glow.emission_energy_multiplier = 1.0 + 1.4 * pulse
+	if _pile_glow: _pile_glow.emission_energy_multiplier = 1.0 + 1.6 * pulse
 	full_t -= dt
 	for i in range(items.size() - 1, -1, -1):
 		var it: Dictionary = items[i]
@@ -115,6 +125,14 @@ func _take(kind: String) -> bool:
 		P.meds += 1
 		Sfx.play("pickup", -6.0)
 		G.say("TROUSSE DE SOIN +1 · %s POUR SE SOIGNER" % ("CROIX BAS" if G.inp.dev == "pad" else "H"), Color("#7ee08a"))
+		return true
+	if kind == "pile":
+		if not P.add_battery(60.0):
+			if full_t <= 0.0:
+				G.say("LAMPE CHARGÉE", Color("#b8c8d8")); full_t = 2.5
+			return false
+		Sfx.play("pickup", -6.0)
+		G.say("PILES · LAMPE %d %%" % roundi(P.battery), Color("#8ad0ff"))
 		return true
 	var got := 0
 	for i in P.guns.size():
@@ -182,6 +200,22 @@ func _build(kind: String) -> Node3D:
 		# 2 chargeurs posés à côté
 		_box(root, Vector3(0.03, 0.11, 0.07), Vector3(0.25, 0.055, 0.03), dark)
 		_box(root, Vector3(0.03, 0.11, 0.07), Vector3(0.29, 0.05, -0.04), dark)
+	elif kind == "pile":
+		# deux grosses piles et un liseré bleu lumineux
+		var cell := _mat(Color("#202428"), 0.4, 0.45)
+		var cap := _mat(Color("#b8bcc0"), 0.9, 0.3)
+		_pile_glow = _mat(Color("#40b0ff"), 0.0, 0.4)
+		_pile_glow.emission_enabled = true
+		_pile_glow.emission = Color("#40b0ff")
+		_pile_glow.emission_energy_multiplier = 1.8
+		for k in 2:
+			var px := -0.045 + k * 0.09
+			var c := MeshInstance3D.new(); var cm := CylinderMesh.new()
+			cm.top_radius = 0.035; cm.bottom_radius = 0.035; cm.height = 0.19; cm.radial_segments = 14
+			c.mesh = cm; c.material_override = cell; c.position = Vector3(px, 0.035, 0); c.rotation.x = PI / 2
+			root.add_child(c)
+			_box(root, Vector3(0.03, 0.03, 0.012), Vector3(px, 0.035, 0.1), cap)
+			_box(root, Vector3(0.072, 0.072, 0.02), Vector3(px, 0.035, 0.03), _pile_glow)
 	else:
 		# trousse de soin : sac blanc à croix verte (lumineuse)
 		var bag := _mat(Color("#d8d6cc"), 0.0, 0.8)

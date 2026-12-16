@@ -21,6 +21,13 @@ const HORROR := ["horror_cri", "horror_metal", "horror_coups", "horror_souffle",
 var horror_t := 30.0
 var horror_last := ""
 var horror_snd: AudioStreamPlayer3D
+## Rythme de peur (étape 10) : la menace ne monte plus d'un bloc. Un cycle se répète :
+##   montée (55–95 s, la courbe normale) → assaut (18–26 s : menace +1,6, arrivées serrées, un cri annonce la vague)
+##   → accalmie (24–38 s : plus aucune arrivée, menace ×0,5, bruits plus fréquents, une apparition de peur.gd).
+const PACE := {"montee": [55.0, 95.0], "assaut": [18.0, 26.0], "accalmie": [24.0, 38.0]}
+var pace := "montee"
+var pace_t := 0.0
+var pace_len := 80.0
 
 func _ready() -> void:
 	T = G.THREAT
@@ -42,6 +49,7 @@ func reset() -> void:
 	horror_t = randf_range(20.0, 35.0)
 	final = false
 	calm_t = 0.0
+	pace = "montee"; pace_t = 0.0; pace_len = randf_range(70.0, 100.0)
 
 ## Fin d'une quête : on souffle un peu (pas de nouveaux zombies, la tension retombe).
 func calm(sec: float) -> void:
@@ -79,6 +87,32 @@ func spike(amount: float, reason: String) -> void:
 	alarm_t = 6.0
 	Sfx.play("alarm", -4.0)
 	G.spike.emit(amount, reason)
+
+func _pace_next() -> void:
+	match pace:
+		"montee": pace = "assaut"
+		"assaut": pace = "accalmie"
+		_: pace = "montee"
+	pace_t = 0.0
+	pace_len = randf_range(PACE[pace][0], PACE[pace][1])
+	if pace == "assaut":
+		# un cri, pas si loin : la vague arrive
+		horror_t = maxf(horror_t, 20.0)
+		var st := Sfx.pick("horror_cri")
+		if st:
+			horror_snd.stream = st
+			var a := randf() * TAU
+			horror_snd.global_position = Vector3(G.player.x + sin(a) * 18.0, 2.0, G.player.z + cos(a) * 18.0)
+			horror_snd.volume_db = 4.0
+			horror_snd.play()
+		cooldown = minf(cooldown, 1.0)
+	elif pace == "accalmie":
+		horror_t = minf(horror_t, randf_range(6.0, 12.0))
+		if G.peur: G.peur.lull()
+
+## Effet du cycle sur la menace.
+func pace_k() -> float:
+	return 0.5 if pace == "accalmie" else 1.0
 
 func curves(lv: float, m: Dictionary) -> Dictionary:
 	var ma: Array = m.maxActive
@@ -132,7 +166,11 @@ func tick(dt: float, px: float, pz: float) -> void:
 	var act: int = G.radio.steps[G.radio.cur].act if G.radio and G.radio.cur >= 0 else 1
 	var cap: float = CAP[clampi(act, 1, 5)] + (1.5 if G.diff == "hard" else 0.0)
 	calm_t = maxf(0.0, calm_t - dt)
-	level = minf(base, cap) * (0.6 if calm_t > 0.0 else 1.0) + spike_v
+	# le cycle avance pendant la partie (pas pendant le calme d'après quête ni au combat final)
+	if G.mode == "play" and calm_t <= 0.0 and not final:
+		pace_t += dt
+		if pace_t >= pace_len: _pace_next()
+	level = minf(base, cap) * (0.6 if calm_t > 0.0 else 1.0) * pace_k() + spike_v + (1.6 if pace == "assaut" and not final else 0.0)
 	var c := curves(level, m)
 	max_active = c.max_active; respawn_delay = c.respawn
 	alarm_t = maxf(0.0, alarm_t - dt)
@@ -142,7 +180,7 @@ func tick(dt: float, px: float, pz: float) -> void:
 		horror_t = randf_range(25.0, 60.0)
 		horror(px, pz)
 	cooldown -= dt
-	if G.t_on("noz") or final or calm_t > 0.0: return
+	if G.t_on("noz") or final or calm_t > 0.0 or pace == "accalmie": return
 	if cooldown > 0.0: return
 	if alive_count() >= c.max_active:
 		cooldown = 0.25; return
@@ -152,7 +190,7 @@ func tick(dt: float, px: float, pz: float) -> void:
 	spawn(s.x + 0.5 + randf_range(-0.15, 0.15), s.z + 0.5 + randf_range(-0.15, 0.15), zombie_stats(c, m))
 	if not first_done and alive_count() < T.firstWave: cooldown = 0.8
 	else:
-		first_done = true; cooldown = c.respawn * randf_range(0.7, 1.3)
+		first_done = true; cooldown = c.respawn * randf_range(0.7, 1.3) * (0.55 if pace == "assaut" else 1.0)
 
 func spawn(x: float, z: float, stats: Dictionary) -> Zombie:
 	var zb := Zombie.new()

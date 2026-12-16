@@ -190,8 +190,21 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
      sol toutes les 4 à 6 s ; barre « LE COLOSSE · ENRAGÉ » avec un repère à 50 % ;
    - salle des machines : 2 projecteurs de chantier sur trépied tournés vers la turbine (sans ombre), néons un peu
      plus forts. Essais : `--only=armes --armes=xd`, `--only=colosse` (capture `colosse_annonce`), `--only=machines`.
-10. **Rythme de peur** : moments de calme et pics de tension ; batterie de lampe qui faiblit ; néons qui clignotent ;
-    apparitions préparées ; sons des zombies en 3D (on les entend dans son dos).
+10. **Rythme de peur** — FAIT :
+    - **cycle du directeur** (`pace` de `director.gd`) : montée 55–95 s (courbe normale) → assaut 18–26 s (menace
+      +1,6, arrivées ×1,8 plus serrées, un cri à 18 m annonce la vague) → accalmie 24–38 s (plus aucune arrivée,
+      menace ×0,5, bruits d'horreur plus tôt, une apparition) ; arrêté pendant le calme d'après quête et le combat final ;
+    - **lampe à piles** (`player.gd`) : 6 min allumée de 100 à 0 (`BATT_S`), plus faible et qui clignote sous 25 %,
+      faible lueur à 0 ; **L** ou haut de la croix pour l'allumer ou l'éteindre ; **piles** lâchées par les zombies
+      (`loot.gd`, 3 % et jusqu'à 33 % quand la lampe faiblit, +60 %) ; « LAMPE 64 % » sous les trousses ; sauvegardée ;
+    - **coupures** (`blackout` de `level.gd`) : les néons proches grésillent, s'éteignent, puis reviennent ;
+      `torch_cut` de `player.gd` fait lâcher la lampe en même temps ;
+    - **apparitions** (`scripts/peur.gd` nouveau, `G.peur`, une toutes les 70 s au plus, pendant les accalmies, jamais en
+      démo ni au combat final) : silhouette (tout s'éteint, un zombie immobile à 6–9,5 m dans l'axe, éclairé en ombre
+      chinoise, coup de son, nouvelle coupure, il a disparu ; `statue` de `zombie.gd`), un coureur qui crie dans le dos,
+      une porte fermée martelée, une coupure avec un souffle grave ;
+    - **sons en 3D** : pas des zombies à moins de 10 m (plus forts quand ils sont dans le dos), placement gauche / droite
+      renforcé (`audio/general/3d_panning_strength` = 1). Essai `--only=peur`.
 11. **Zombies spéciaux** (originaux) : hurleur (appelle la horde), gonflé (nuage toxique à sa mort), rampant.
 12. **Sensation de tir** : marque de touche (et de tir à la tête), zombie qui titube, dégâts visibles.
 13. **Vraie fin** : après le Colosse, l'extraction (hélicoptère, tenir la zone), scène finale et générique.

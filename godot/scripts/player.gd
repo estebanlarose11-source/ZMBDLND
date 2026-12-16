@@ -21,6 +21,15 @@ var alive := true
 var points := 500                   # Z-Dollars
 var meds := 1                       # trousses de soin portées (MEDS_MAX au plus)
 var heal_left := 0.0                # vie encore à rendre par la trousse en cours
+## Lampe torche à piles (étape 10) : elle s'use allumée (BATT_S secondes de 100 à 0), faiblit et clignote sous 25 %,
+## ne garde qu'une faible lueur à 0. L (ou haut de la croix de la manette) l'allume ou l'éteint ; des piles tombent
+## des zombies (loot.gd).
+var battery := 100.0
+var torch_on := true
+var torch_k := 1.0                  # intensité affichée (piles, clignotement, coupures)
+var torch_e0 := 7.5                 # intensité pleine (réglée par la qualité dans main.gd)
+var torch_cut := 0.0                # coupure (peur.gd) : la lampe grésille et s'éteint ce temps-là
+const BATT_S := 360.0
 var spd_k := 1.0
 var rel_k := 1.0
 var rof_k := 1.0
@@ -142,6 +151,7 @@ func reset(diff: String) -> void:
 	x = st.x; z = st.z; y = 0.0; vx = 0.0; vy = 0.0; vz = 0.0; yaw = st.yaw; pitch = 0.0; recoil = 0.0; recoil_h = 0.0
 	hp = 100.0; hp_max = 100.0; hurt_t = -99.0; alive = true
 	meds = 1; heal_left = 0.0
+	battery = 100.0; torch_on = true; torch_k = 1.0; torch_cut = 0.0
 	points = G.D.TEST_PTS if G.t_on("pts") else G.POINTS.start
 	spd_k = 1.0; rel_k = 1.0; rof_k = 1.0; perks = []
 	var sw: String = G.D.START_WEAPON
@@ -266,6 +276,7 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 		if hp >= hp_max: heal_left = 0.0
 	if I.heal_p and not use_med():
 		if meds <= 0: G.say("PAS DE TROUSSE DE SOIN", Color("#ff7060"))
+	_torch_tick(dt, I)
 	if hp < 50.0:
 		heart_t -= dt
 		if heart_t <= 0.0:
@@ -296,6 +307,36 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 	recoil_h = G.damp(recoil_h, 0.0, 9.0, dt)
 	spread_boost = maxf(0.0, spread_boost - dt * 0.12)
 	return it
+
+## La lampe : piles qui s'usent, bascule, faiblesse et clignotement.
+func _torch_tick(dt: float, I) -> void:
+	if I.torch_p:
+		torch_on = not torch_on
+		Sfx.play("tick", -10.0, 1.4 if torch_on else 1.0)
+	if torch_on and not G.t_on("god"):
+		battery = maxf(0.0, battery - 100.0 / BATT_S * dt)
+	var want := 0.0
+	if torch_on:
+		if battery > 25.0: want = 1.0
+		elif battery > 0.0:
+			# piles faibles : plus faible, et elle clignote de temps en temps (plus souvent quand c'est presque fini)
+			want = lerpf(0.35, 1.0, battery / 25.0)
+			var f := sin(G.time * 23.0) + sin(G.time * 3.7 + 1.3) + sin(G.time * 0.9)
+			if f > 2.35 - (1.0 - battery / 25.0) * 0.9: want *= 0.08
+		else:
+			want = 0.12
+	if torch_cut > 0.0:
+		torch_cut -= dt
+		want *= 0.0 if (torch_cut > 0.25 and sin(G.time * 41.0) + sin(G.time * 17.0) < 1.2) else 1.0
+	torch_k = G.damp(torch_k, want, 30.0, dt)
+	torch.light_energy = torch_e0 * torch_k
+	torch.visible = torch_k > 0.01
+	torch_fill.visible = torch_on
+
+func add_battery(pct: float) -> bool:
+	if battery >= 99.5: return false
+	battery = minf(100.0, battery + pct)
+	return true
 
 func update_camera(dt: float) -> void:
 	var bob_y := absf(sin(bob)) * 0.045 * (1.0 if on_ground else 0.0)
