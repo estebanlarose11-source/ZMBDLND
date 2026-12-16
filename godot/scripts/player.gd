@@ -13,6 +13,7 @@ var vz := 0.0
 var yaw := 0.0
 var pitch := 0.0
 var recoil := 0.0
+var recoil_h := 0.0                 # petit écart du recul sur le côté (revient tout seul)
 var hp := 100.0
 var hp_max := 100.0
 var hurt_t := -99.0
@@ -138,7 +139,7 @@ func use_med() -> bool:
 
 func reset(diff: String) -> void:
 	var st: Dictionary = G.D.START
-	x = st.x; z = st.z; y = 0.0; vx = 0.0; vy = 0.0; vz = 0.0; yaw = st.yaw; pitch = 0.0; recoil = 0.0
+	x = st.x; z = st.z; y = 0.0; vx = 0.0; vy = 0.0; vz = 0.0; yaw = st.yaw; pitch = 0.0; recoil = 0.0; recoil_h = 0.0
 	hp = 100.0; hp_max = 100.0; hurt_t = -99.0; alive = true
 	meds = 1; heal_left = 0.0
 	points = G.D.TEST_PTS if G.t_on("pts") else G.POINTS.start
@@ -292,6 +293,7 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 	G.weapons.tick(dt, I, fwd)
 	# le recul revient tout seul
 	recoil = G.damp(recoil, 0.0, 7.0, dt)
+	recoil_h = G.damp(recoil_h, 0.0, 9.0, dt)
 	spread_boost = maxf(0.0, spread_boost - dt * 0.12)
 	return it
 
@@ -307,7 +309,7 @@ func update_camera(dt: float) -> void:
 		cam.position.y = lerpf(y + 1.62, y + 0.35, k)
 		cam.rotation = Vector3(pitch + k * 0.6, yaw, k * 0.9)
 	else:
-		cam.rotation = Vector3(pitch + recoil, yaw, roll)
+		cam.rotation = Vector3(pitch + recoil, yaw + recoil_h, roll)
 	var W: Dictionary = G.weapons.update_viewmodel(dt, bob_x, bob_y)
 	var fov := HIP_FOV - ads * (55.0 if W.get("zoom", 0) else 16.0)
 	cam.fov = fov * G.settings.fov / HIP_FOV

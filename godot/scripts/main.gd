@@ -960,6 +960,14 @@ func _tour() -> void:
 			var zs := []
 			for sp in spots: zs.append(spawn_front(sp[0], sp[1], "walk", 0.2))
 			await _snap("b_%s" % id, 40)
+			if not G.WEAPONS[id].get("noads", 0):
+				# visée : le point rouge du viseur doit être au centre de l'écran (x et y ≈ 0 dans le repère de la caméra)
+				force_ads = true
+				await _snap("b_%s_visee" % id, 30)
+				var dot = (G.weapons.vm_model(id).g as Node3D).find_child("glow_dot", true, false)
+				if dot: print("BRICOLE %s visée : point rouge %s (caméra)" % [id, G.camera.to_local((dot as Node3D).global_position)])
+				force_ads = false
+				for i in 20: await get_tree().process_frame
 			var pl: Array = plan.get(id, [2, 6])
 			force_fire = true
 			for i in pl[1]:
