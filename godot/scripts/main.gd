@@ -115,6 +115,9 @@ func _build() -> void:
 	G.peur = preload("res://scripts/peur.gd").new()
 	G.peur.name = "Peur"
 	add_child(G.peur)
+	G.speciaux = preload("res://scripts/speciaux.gd").new()
+	G.speciaux.name = "Speciaux"
+	add_child(G.speciaux)
 	G.weapons = preload("res://scripts/weapons.gd").new()
 	add_child(G.weapons)
 	Zombie.build_shared()
@@ -321,6 +324,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.box.reset()
 	G.loot.reset()
 	G.peur.reset()
+	G.speciaux.reset()
 	G.act2.reset()
 	G.campagne.reset()
 	G.craft.reset()
@@ -637,6 +641,7 @@ func _process(delta: float) -> void:
 		G.bricole.tick(dt)
 		G.loot.tick(dt)
 		G.peur.tick(dt)
+		G.speciaux.tick(dt)
 		G.fx.tick(dt)
 		P.update_camera(dt)
 		hud.tick(raw, prompt)
@@ -842,6 +847,114 @@ func _tour() -> void:
 		await _snap("couloir", 40)
 		P.x = 12.5; P.z = -23.5; P.yaw = -PI / 2; P.pitch = -0.02
 		await _snap("couloir2", 30)
+	if only.contains("speciaux"):       # étape 11 : hurleur (cri, renforts), gonflé (nuage), rampant (au sol)
+		G.cheat.noz = true
+		G.cheat.god = true
+		G.weapons.take_gun("ak74")
+		P.x = 9.5; P.z = 11.3; P.yaw = 0.0; P.pitch = -0.04
+		var m := G.md()
+		var mk := func(kind: String, zx: float, zz: float):
+			G.speciaux.forced = kind
+			var st: Dictionary = G.director.zombie_stats(G.director.curves(4.0, m), m)
+			G.speciaux.roll(st, 4.0)
+			var zb = G.director.spawn(zx, zz, st)
+			zb.yaw = atan2(P.x - zx, P.z - zz)
+			return zb
+		# le hurleur : il voit le joueur, s'arrête et hurle ; au bout, des coureurs arrivent
+		var h = mk.call("hurleur", 9.5, 2.5)
+		h.cri_cd = 0.6
+		var n0: int = G.director.alive_count()
+		var shot_h := false
+		for i in 600:
+			await get_tree().process_frame
+			if h.state == "cri" and h.cri_t > 1.0 and not shot_h:
+				shot_h = true
+				await _snap("sp_hurleur", 1)
+			if shot_h and h.state == "chase": break
+		print("SPECIAUX hurleur : cri fini %s · zombies %d → %d" % [shot_h, n0, G.director.alive_count()])
+		clear_zombies()
+		# le gonflé : il avance, éclate au contact, le nuage reste
+		var g = mk.call("gonfle", 9.5, 6.0)
+		await _snap("sp_gonfle", 30)
+		var hp0: float = P.hp
+		G.cheat.god = false
+		for i in 900:
+			await get_tree().process_frame
+			if g.dead: break
+		await _snap("sp_nuage", 12)
+		print("SPECIAUX gonflé : éclaté %s · vie %.0f → %.0f · nuages %d" % [g.dead, hp0, P.hp, G.speciaux.clouds.size()])
+		G.cheat.god = true
+		P.hp = 100.0
+		clear_zombies()
+		G.speciaux.reset()
+		# le rampant : vu de côté, puis de face
+		var r = mk.call("rampant", 13.0, 3.0)
+		P.x = 9.0; P.z = 9.0; P.yaw = 0.0
+		for i in 60: await get_tree().process_frame
+		var t0 := Poupee.cost_us
+		for i in 90: await get_tree().process_frame
+		P.yaw = atan2(P.x - r.x, P.z - r.z)
+		P.pitch = -0.35
+		await _snap("sp_rampant", 2)
+		print("SPECIAUX rampant : poupée %s · rampe %s · bassin à %.2f m · tête à %.2f m · %.1f ms pour 90 images · à %.1f m" % [
+			r.doll != null, r.doll != null and r.doll.crawl, r.doll.pos[Poupee.HIP].y if r.doll else -1.0,
+			r.doll.pos[Poupee.HED].y if r.doll else -1.0, (Poupee.cost_us - t0) / 1000.0, Vector2(P.x - r.x, P.z - r.z).length()])
+		P.x = r.x + 2.6; P.z = r.z; P.yaw = PI / 2; P.pitch = -0.3
+		r.x = P.x - 2.6
+		await _snap("sp_rampant_cote", 6)
+		G.weapons.damage_zombie(r, 9999.0, false, "test", Vector3(r.x, 0.3, r.z))
+		await _snap("sp_rampant_mort", 40)
+	if only.contains("tir"):            # étape 12 : marque de touche (tête), il titube, il boite, blessures qui restent
+		G.cheat.noz = true
+		G.cheat.god = true
+		G.weapons.take_gun("ak74")
+		P.x = 9.5; P.z = 11.3; P.yaw = 0.0; P.pitch = -0.06
+		var m := G.md()
+		var st: Dictionary = G.director.zombie_stats(G.director.curves(2.0, m), m)
+		st.type = "civil"; st.kind = "walk"; st.speed = 0.9
+		var zb = G.director.spawn(9.5, 5.5, st)
+		zb.yaw = atan2(P.x - zb.x, P.z - zb.z)
+		zb.hp = 600.0; zb.max_hp = 600.0
+		for i in 200:
+			await get_tree().process_frame
+			if zb.state == "chase": break
+		var cam: Vector3 = G.camera.global_position
+		var at := func(y: float, side: float) -> Vector3:
+			var c: Vector3 = G.camera.global_position
+			var to := Vector3(c.x - zb.x, 0.0, c.z - zb.z).normalized()
+			return Vector3(zb.x, y, zb.z) + to * zb.body_r * 0.9 + to.cross(Vector3.UP) * side
+		# trois balles dans le buste, deux dans les jambes : blessures, il boite
+		for k in 3:
+			G.weapons.damage_zombie(zb, 30.0, false, "gun", at.call(1.15 + k * 0.12, (k - 1) * 0.09))
+			for i in 6: await get_tree().process_frame
+		await _snap("tir_touche", 1)
+		zb.stag_cd = 0.0; zb.stag = 0.0
+		for k in 2:
+			G.weapons.damage_zombie(zb, 130.0, false, "gun", at.call(0.55, 0.1 - k * 0.18))
+			for i in 4: await get_tree().process_frame
+		var lame: bool = zb.lame
+		zb.stag_cd = 0.0; zb.stag = 0.0
+		for i in 50: await get_tree().process_frame
+		# tir à la tête (non mortel) : marque orangée, il titube en arrière
+		zb.stag_cd = 0.0; zb.stag = 0.0
+		var z0 := Vector2(zb.x, zb.z)
+		G.weapons.damage_zombie(zb, 90.0, true, "gun", zb.head_pos() + (cam - zb.head_pos()).normalized() * 0.12)
+		await _snap("tir_tete", 1)
+		for i in 8: await get_tree().process_frame
+		await _snap("tir_titube", 1)
+		var t_st: float = zb.stag_t
+		for i in 40: await get_tree().process_frame
+		print("TIR blessures %d · boite %s · titube %s (recul %.2f m) · vitesse %.2f" % [zb.wounds, lame, t_st > 0.0, Vector2(zb.x, zb.z).distance_to(z0), zb.speed])
+		# de près : les blessures, il est figé face au joueur
+		zb.statue = 30.0
+		P.x = zb.x; P.z = zb.z + 1.9; P.yaw = 0.0; P.pitch = -0.12
+		zb.yaw = 0.0
+		G.cheat.noz = true
+		await _snap("tir_blessures", 20)
+		zb.statue = 0.0
+		G.weapons.damage_zombie(zb, 2000.0, false, "gun", at.call(1.3, 0.0))
+		await _snap("tir_abattu", 1)
+		await _snap("tir_corps", 70)
 	if only.contains("peur"):           # étape 10 : apparition dans les galeries, lampe à piles, cycle du directeur
 		G.cheat.noz = true
 		G.cheat.god = false

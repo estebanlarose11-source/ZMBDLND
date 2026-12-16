@@ -254,6 +254,11 @@ static func pick_type(level: float, brutes: int) -> String:
 
 # ------------------------------------------------------------------ un zombie
 var type := "civil"
+var special := ""                     # hurleur | gonfle | rampant (speciaux.gd), vide pour un zombie normal
+var cri_t := 0.0                      # hurleur : temps depuis le début du cri
+var cri_cd := 3.0
+var cri_hp := 0.0
+var crawl_wait := false               # rampant : la poupée se met en place à la 1re image (squelette posé)
 var kind := "walk"
 var x := 0.0
 var z := 0.0
@@ -294,6 +299,20 @@ var stun_imm := 0.0                   # après un étourdissement, il y résiste
 var slam_a := 0.0                     # où en est le geste du coup au sol (s d'animation)
 var rage := false                     # phase enragée (moins de la moitié de sa vie)
 var ring: MeshInstance3D              # cercle rouge au sol : le coup au sol arrive
+# sensation de tir (étape 12) : il titube sous les gros coups, boite quand on lui tire dans les jambes, garde ses blessures
+var stag := 0.0                       # dégâts encaissés depuis peu (ils retombent vite) : au-delà d'un seuil, il titube
+var stag_t := 0.0                     # titube encore ce temps (s)
+var stag_dur := 0.7
+var stag_cd := 0.0                    # pas deux titubements collés (pas de zombie bloqué sous un tir continu)
+var stag_dir := Vector2.ZERO          # sens du coup, au sol
+var stag_side := 1.0
+var leg_dmg := 0.0                    # dégâts dans les jambes
+var lame := false                     # il boite : plus lent, ne court plus
+var wounds := 0                       # blessures posées sur le corps (au plus MAX_WOUNDS)
+const MAX_WOUNDS := 8
+static var WOUND_MESH: SphereMesh
+static var WOUND_MAT: StandardMaterial3D
+static var WOUND_DARK: StandardMaterial3D
 const BOSS_K := 2.2
 const SLAM_R := 7.0                   # portée de l'onde de choc (m)
 const SLAM_WIND := 1.05               # temps d'annonce avant le coup au sol (bras levés lentement, cercle rouge)
@@ -341,6 +360,7 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	for o in G.zombies:
 		if not o.dead and o.type == "brute": brutes += 1
 	type = stats.get("type", "")
+	special = stats.get("special", "")
 	boss = stats.get("boss", false)
 	if type == "":
 		type = pick_type(stats.get("level", 0.0), brutes)
@@ -382,6 +402,7 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	voice.max_distance = 90.0 if boss else 40.0
 	voice.attenuation_filter_cutoff_hz = 6000.0
 	add_child(voice)
+	if special != "": _special_setup()
 	# allure propre à chacun
 	ph = randf_range(0, 6.28); arms_t = randf_range(1, 5); arms_want = 1.0 if randf() < 0.35 else 0.0
 	limp = randf_range(-0.25, 0.25); tilt_head = randf_range(-0.25, 0.25); lean = randf_range(0.05, 0.22)
@@ -486,6 +507,7 @@ func tick(dt: float, playing: bool) -> void:
 		if t >= 1.35:
 			state = "chase"; position.y = 0.0; rising = false; arms = 0.0
 		return
+	if special != "" and _special_tick(dt, d, playing): return
 	# où aller : tout droit si le chemin à pied jusqu'au joueur est libre (pas de table, d'étagère, de voiture… entre
 	# les deux), sinon la case voisine la plus proche de lui : il contourne. Tout près (< 0,9 m) : droit sur lui.
 	var tx: float = P.x
@@ -505,7 +527,15 @@ func tick(dt: float, playing: bool) -> void:
 	if state == "attack": sp *= 0.2
 	if state == "slam" or stun > 0.0: sp = 0.0
 	if not playing and d < 2.5: sp = 0.0
-	vx = G.damp(vx, ux * sp, 6.0, dt); vz = G.damp(vz, uz * sp, 6.0, dt)
+	if stag_t > 0.0:
+		# il titube : repoussé dans le sens du coup, de moins en moins, avec un pas de travers
+		var e := stag_t / stag_dur
+		var kb := 1.9 * e * e
+		var sx := -stag_dir.y * stag_side * sin((1.0 - e) * PI * 2.0) * 0.6
+		var sz := stag_dir.x * stag_side * sin((1.0 - e) * PI * 2.0) * 0.6
+		vx = stag_dir.x * kb + sx; vz = stag_dir.y * kb + sz
+	else:
+		vx = G.damp(vx, ux * sp, 6.0, dt); vz = G.damp(vz, uz * sp, 6.0, dt)
 	x += vx * dt; z += vz * dt
 	var c := Grid.collide(Vector2(x, z), 0.3)
 	x = c.x; z = c.y
@@ -520,11 +550,13 @@ func tick(dt: float, playing: bool) -> void:
 			c = Grid.collide(Vector2(x, z), 0.3); x = c.x; z = c.y
 		stuck_t = 0.0; last_d = d
 	flinch -= dt
+	stag_t = maxf(0.0, stag_t - dt); stag_cd -= dt
+	stag = maxf(0.0, stag - max_hp * 0.35 * dt)
 	# attaque : bras levés puis abattus, coup donné au milieu du geste
 	stun = maxf(0.0, stun - dt)
 	if boss and playing:
 		_boss_tick(dt, d, dx, dz)
-	if playing and stun <= 0.0 and state != "slam":
+	if playing and stun <= 0.0 and stag_t <= 0.0 and state != "slam":
 		var extra := (1.45 if boss else 0.15) if type == "brute" else 0.0
 		if state == "chase" and d < 1.25 + extra:
 			state = "attack"; atk = 0.0; atk_hit = false; atk_t = 0.0; atk_dur = atk_len
@@ -549,19 +581,43 @@ func tick(dt: float, playing: bool) -> void:
 	# il se tourne vers là où il marche ; de près (ou en frappant), vers le joueur
 	var spd := sqrt(vx * vx + vz * vz)
 	# ses pas, tout près (on l'entend venir, surtout dans le dos : plus fort derrière le joueur)
-	if d < 10.0 and spd > 0.3 and playing:
+	if d < 10.0 and spd > 0.3 and playing and special != "rampant":
 		zstep += dt * spd * 0.85
 		if zstep >= 1.0:
 			zstep -= 1.0
 			var behind := (dx * -sin(P.yaw) + dz * -cos(P.yaw)) / d > 0.2      # il est derrière (le joueur regarde ailleurs)
 			Sfx.play3d("step", Vector3(x, 0.1, z), -21.0 + (5.0 if type == "brute" else 0.0) + (12.0 if boss else 0.0) + (4.0 if behind else 0.0) + (1.0 - d / 10.0) * 4.0)
-	var want := atan2(dx, dz) if (state == "attack" or d < 2.2 or spd < 0.15) else atan2(vx, vz)
+	var want := atan2(dx, dz) if (state == "attack" or d < 2.2 or spd < 0.15 or stag_t > 0.0) else atan2(vx, vz)
 	yaw += wrapf(want - yaw, -PI, PI) * minf(1.0, dt * (9.0 if kind == "run" else 6.0))
 	animate(dt, spd, kind == "run")
 
-func hit(pt: Vector3) -> void:
+func hit(pt: Vector3, dmg := 0.0, head := false, dir := Vector3.ZERO, mark := false) -> void:
+	if mark: wound(pt, dir, head)
 	if boss: return             # le Colosse ne recule pas sous les balles
 	flinch = 0.16
+	if dmg > 0.0 and state != "rise":
+		# il titube : un tir à la tête, ou beaucoup de dégâts d'un coup (chevrotine, gros calibre, rafale serrée)
+		stag += dmg * (1.8 if head else 1.0)
+		var seuil := max_hp * (0.5 if type == "brute" else 0.3)
+		if stag_cd <= 0.0 and stag_t <= 0.0 and statue <= 0.0 and special != "rampant" and (stag >= seuil or (head and dmg > max_hp * 0.12)):
+			var dd := Vector2(dir.x, dir.z)
+			if dd.length() < 1e-3: dd = Vector2(x - G.player.x, z - G.player.z)
+			stag_dir = dd.normalized()
+			stag_dur = randf_range(0.42, 0.55) if type == "brute" else randf_range(0.6, 0.85)
+			stag_t = stag_dur; stag_cd = stag_dur + 1.1; stag = 0.0
+			stag_side = -1.0 if randf() < 0.5 else 1.0
+			if state == "cri":
+				cri_cd = 6.0; voice.stop()          # le hurleur : son cri s'étrangle
+			if state == "attack" or state == "cri":
+				state = "chase"; atk_t = -1.0
+			Sfx.play3d_on(voice, "zatk")
+		# dans les jambes : il finit par boiter
+		if not lame and not head and pt.y - position.y < H * 0.46 and special != "rampant":
+			leg_dmg += dmg
+			if leg_dmg > max_hp * 0.4:
+				lame = true
+				speed *= 0.62
+				if kind == "run": kind = "jog"
 	if hit_cd > 0.0 or state != "chase": return
 	hit_cd = 0.5
 	hit_side = clampf(((pt.x - x) * cos(yaw) - (pt.z - z) * sin(yaw)) * 3.0, -1.0, 1.0)
@@ -585,7 +641,14 @@ func die(head: bool) -> void:
 		skel.set_bone_pose_scale(bi.head, Vector3.ONE * 0.001)
 		G.fx.blood_burst(p, 40, 1.6)
 	G.fx.blood_pool(Vector3(x + randf_range(-0.4, 0.4), 0, z + randf_range(-0.4, 0.4)), randf_range(1.2, 2.2))
-	if ap != null:
+	if special == "gonfle" and G.speciaux: G.speciaux.burst(Vector3(x, 0.0, z))
+	if special == "hurleur" and voice: voice.stop()
+	if doll != null and doll.crawl:
+		# le rampant : sa poupée lâche tout, simplement
+		doll.crawl = false; doll.awake = true; doll.life = 0.0; doll.calm = 0
+		doll.impulse(push_v * 0.4)
+		_doll_limits()
+	elif ap != null:
 		doll = Poupee.make(self, skel, push_v, push_pt, ground_fn)
 		if doll != null:
 			_doll_limits()
@@ -600,7 +663,7 @@ func _doll_limits() -> void:
 	var max_bodies := 18 if lite else 36
 	var bodies := []
 	for o in G.zombies:
-		if o != self and is_instance_valid(o) and o.doll != null and o.t < CORPSE_T: bodies.append(o)
+		if o != self and is_instance_valid(o) and o.dead and o.doll != null and o.t < CORPSE_T: bodies.append(o)
 	bodies.sort_custom(func(a, b): return a.t > b.t)          # les plus anciens d'abord
 	var awake := bodies.filter(func(o): return o.doll.awake)
 	for i in maxi(0, awake.size() - (max_awake - 1)):
@@ -647,6 +710,99 @@ func flying(dt: float) -> void:
 		f.vx *= exp(-0.4 * dt); f.vz *= exp(-0.4 * dt)
 	position = Vector3(x, f.y, z)
 
+## Titubement : 0 → 1 très vite (le coup), puis retombe (il se rattrape).
+func stag_lean() -> float:
+	if stag_t <= 0.0: return 0.0
+	var u := 1.0 - stag_t / stag_dur
+	return clampf(u / 0.12, 0.0, 1.0) * pow(1.0 - u, 1.4)
+
+## Une blessure qui reste : un trou sombre et luisant, une coulure en dessous, accrochés à l'os le plus proche
+## (elle suit le corps, aussi quand il tombe en poupée).
+func wound(pt: Vector3, dir: Vector3, head: bool) -> void:
+	if wounds >= MAX_WOUNDS or skel == null or headless and head: return
+	if int(G.settings.quality) == 0 and wounds >= 4: return
+	if WOUND_MESH == null:
+		WOUND_MESH = SphereMesh.new(); WOUND_MESH.radius = 0.5; WOUND_MESH.height = 1.0
+		WOUND_MESH.radial_segments = 10; WOUND_MESH.rings = 5
+		WOUND_MAT = StandardMaterial3D.new()
+		WOUND_MAT.albedo_color = Color(0.085, 0.006, 0.004)
+		WOUND_MAT.roughness = 0.3; WOUND_MAT.metallic_specular = 0.55
+		WOUND_DARK = StandardMaterial3D.new()
+		WOUND_DARK.albedo_color = Color(0.012, 0.0, 0.0)
+		WOUND_DARK.roughness = 0.5
+	# le segment d'os le plus proche du point touché (le rayon touche le cylindre, plus large que le corps) : la
+	# blessure est ramenée sur la peau, à l'épaisseur de ce morceau du corps
+	var sg: Transform3D = skel.global_transform
+	var best := -1
+	var bd := INF
+	var bq := Vector3.ZERO
+	var br := 0.1
+	for b in _wound_bones():
+		var pb := skel.get_bone_parent(b)
+		var e := sg * skel.get_bone_global_pose(b).origin
+		var o := sg * skel.get_bone_global_pose(pb).origin if pb >= 0 else e
+		var q := Geometry3D.get_closest_point_to_segment(pt, o, e)
+		var dd := q.distance_squared_to(pt)
+		if dd < bd:
+			bd = dd; best = pb if pb >= 0 and not skel.get_bone_name(pb).contains("root") else b
+			bq = q; br = _bone_r(skel.get_bone_name(best))
+	if head and bi.has("head"):
+		# à la tête : sur le crâne, autour de son centre
+		best = bi.head; bq = head_pos(); br = 0.095
+	if best < 0: return
+	var rv := pt - bq
+	var nrm := -dir.normalized() if dir.length() > 1e-3 else (G.camera.global_position - pt).normalized()
+	if rv.length() < 1e-3: rv = nrm
+	var n := rv.normalized().lerp(nrm, 0.35).normalized()
+	var spot := bq + rv.normalized() * br * scale_k * (1.4 if boss else 1.0)
+	var ba := BoneAttachment3D.new()
+	ba.bone_idx = best
+	skel.add_child(ba)
+	ba.transform = skel.get_bone_global_pose(best)
+	var up := Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT
+	var bz := n
+	var bx := up.cross(bz).normalized()
+	var by := bz.cross(bx)
+	var r := randf_range(0.04, 0.055) * (1.3 if head else 1.0) * (1.6 if boss else 1.0)
+	var root := Node3D.new()
+	ba.add_child(root)
+	root.global_transform = Transform3D(Basis(bx, by, bz), spot - n * r * 0.1)
+	# plaie sombre et luisante, centre noir, coulure fine et plate en dessous
+	var parts := [[Vector3(r, r, r * 0.16), Vector3.ZERO, WOUND_MAT], [Vector3(r, r, r * 0.16) * 0.5, Vector3(0, 0, r * 0.03), WOUND_DARK],
+		[Vector3(r * 0.32, r * randf_range(1.8, 3.0), r * 0.08), Vector3(randf_range(-0.2, 0.2) * r, -r * 1.2, -r * 0.01), WOUND_MAT]]
+	for pp in parts:
+		var m := MeshInstance3D.new()
+		m.mesh = WOUND_MESH; m.material_override = pp[2]
+		m.layers = 4
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		root.add_child(m)
+		m.position = pp[1]
+		m.scale = pp[0]
+	wounds += 1
+
+## Os où poser une blessure (pas les doigts, les orteils ni la racine), gardés par modèle.
+static var WBONES := {}
+func _wound_bones() -> Array:
+	if WBONES.has(mkey): return WBONES[mkey]
+	var out := []
+	for b in skel.get_bone_count():
+		var nm := skel.get_bone_name(b)
+		var skip := false
+		for w in ["Index", "Middle", "Pinky", "Ring", "Thumb", "Toe", "Heel", "rootJoint"]:
+			if nm.contains(w): skip = true
+		if not skip: out.append(b)
+	WBONES[mkey] = out
+	return out
+
+## Épaisseur (m) du corps autour de cet os : la peau est à cette distance de l'os.
+func _bone_r(nm: String) -> float:
+	for kv in [["Head", 0.09], ["head", 0.09], ["Neck", 0.06], ["ForeArm", 0.045], ["Hand", 0.04], ["Arm", 0.055],
+			["UpLeg", 0.08], ["Leg", 0.06], ["Foot", 0.05], ["Shoulder", 0.09], ["Spine", 0.13], ["Hips", 0.13],
+			["chest", 0.13], ["pelvis", 0.13]]:
+		if nm.contains(kv[0]): return kv[1] * (1.3 if type == "brute" else 1.0)
+	return 0.08
+
 func remove() -> void:
 	gone = true
 	if ring: ring.queue_free(); ring = null
@@ -677,6 +833,7 @@ func _animate_model(dt: float, v: float, run: bool) -> void:
 	elif atk_t >= 0.0:
 		want = M.attack; spd = M.atk_speed
 		if boss and state == "slam" and slam_t < SLAM_WIND: spd *= 0.3     # annonce du coup au sol : au ralenti
+		if state == "cri": spd *= 0.32                                         # le hurleur : bras levés, il hurle
 	elif not rising and v > 0.12:
 		if (run or v > 1.7 * scale_k) and M.run != "":
 			want = M.run; spd = clampf(v / (M.run_v * scale_k), 0.7, 2.3)
@@ -691,10 +848,12 @@ func _animate_model(dt: float, v: float, run: bool) -> void:
 			ap.seek(M.death_from, false)
 		cur_anim = want
 	ap.speed_scale = spd
-	# touché : il part en arrière d'un bloc
+	# touché : il part en arrière d'un bloc ; il titube : buste rejeté en arrière puis il se rattrape ; il boite
 	if dead_t < 0.0:
-		tilt.rotation.x = -p_flinch * 0.16
-		tilt.rotation.z = hit_side * p_flinch * 0.12
+		var sg := stag_lean()
+		tilt.rotation.x = -p_flinch * 0.16 - sg * 0.3
+		tilt.rotation.z = hit_side * p_flinch * 0.12 + stag_side * sg * 0.16 * sin(stag_t * 14.0) + (0.07 if lame else 0.0)
+		if stag_t > 0.0: spd *= 0.45
 	# BASSE : les zombies loin de toi bougent un peu moins souvent (le processeur respire)
 	anim_acc += dt
 	if int(G.settings.quality) == 0 and anim_acc < 0.05 and dead_t < 0.0:
@@ -705,6 +864,10 @@ func _animate_model(dt: float, v: float, run: bool) -> void:
 	anim_acc = 0.0
 
 func animate(dt: float, v: float, run: bool) -> void:
+	if doll != null and doll.crawl:
+		rotation.y = 0.0               # la poupée travaille dans le monde : le nœud ne tourne pas
+		doll.tick(dt)
+		return
 	if ap != null:
 		_animate_model(dt, v, run)
 		return
@@ -763,6 +926,10 @@ func animate(dt: float, v: float, run: bool) -> void:
 	# touché : le buste et la tête partent en arrière
 	if p_flinch > 0.0:
 		ch[0] -= p_flinch * 0.5; hd[0] -= p_flinch * 0.6; ch[2] += hit_side * p_flinch * 0.35
+	var sg := stag_lean()
+	if sg > 0.0:
+		ch[0] -= sg * 0.7; hd[0] -= sg * 0.5; ch[2] += stag_side * sg * 0.3
+		shL[2] += sg * 0.8; shR[2] -= sg * 0.8
 	# mort : il tombe (en arrière le plus souvent), les membres lâchent
 	if dead_t >= 0.0:
 		dead_t += dt
@@ -874,6 +1041,19 @@ func _slam(d: float, dx: float, dz: float) -> void:
 # ------------------------------------------------------------------ le rayon (o, d) touche-t-il ce zombie ?
 ## Tête = sphère sur l'os de la tête, corps = cylindre. Renvoie {t, head} ou null.
 func ray_hit(o: Vector3, d: Vector3) -> Variant:
+	if doll != null and doll.crawl:
+		# le rampant : des boules le long du corps couché (tête, buste, ventre, bassin)
+		var best := INF
+		var hd := false
+		for i in [Poupee.HED, Poupee.CHS, Poupee.SPN, Poupee.HIP]:
+			var hv: Vector3 = o - doll.pos[i]
+			var rr := 0.16 if i == Poupee.HED else 0.21
+			var bb := hv.dot(d)
+			var disc := bb * bb - (hv.dot(hv) - rr * rr)
+			if disc < 0.0: continue
+			var tt := -bb - sqrt(disc)
+			if tt > 0.0 and tt < best: best = tt; hd = i == Poupee.HED
+		return null if best == INF else {"t": best, "head": hd}
 	var tb := INF
 	var px := o.x - x
 	var pz := o.z - z
@@ -905,3 +1085,76 @@ func ray_hit(o: Vector3, d: Vector3) -> Variant:
 	if th == INF and tb == INF:
 		return null
 	return {"t": th, "head": true} if th <= tb else {"t": tb, "head": false}
+
+
+# ------------------------------------------------------------------ zombies spéciaux (étape 11, speciaux.gd)
+func _special_setup() -> void:
+	var rm: Material = G.speciaux.rim(special) if G.speciaux else null
+	if model:
+		for m in model.find_children("*", "MeshInstance3D", true, false):
+			if rm: m.material_overlay = rm
+			if special == "rampant":
+				var u: float = _chain(model, m).basis.get_scale().x * SHARED[mkey].k
+				m.custom_aabb = AABB(Vector3(-2.5, -1.0, -2.5) / u, Vector3(5.0, H + 2.0, 5.0) / u)
+	match special:
+		"gonfle":
+			if model: model.scale *= Vector3(1.38, 1.02, 1.38)
+			body_r *= 1.35
+			dmg_k *= 1.2
+			voice.pitch_scale = 0.8
+		"hurleur":
+			if model: model.scale *= Vector3(0.92, 1.07, 0.92)
+			H *= 1.07; body_h *= 1.07
+			cri_cd = randf_range(1.0, 3.0)
+		"rampant":
+			body_h = 0.55
+			dmg_k *= 0.7
+			voice.unit_size = 2.0
+			crawl_wait = ap != null
+
+## Renvoie true quand le spécial a tout fait cette image (le hurleur qui hurle).
+func _special_tick(dt: float, d: float, playing: bool) -> bool:
+	match special:
+		"rampant":
+			if crawl_wait:
+				crawl_wait = false
+				ap.advance(0.0)
+				doll = Poupee.make(self, skel, Vector3.ZERO, Vector3.ZERO, ground_fn)
+				if doll == null:
+					special = ""
+				else:
+					ap.active = false
+					doll.start_crawl()
+		"gonfle":
+			# au contact, il éclate tout seul
+			if playing and d < 1.7 and stun <= 0.0:
+				hp = 0.0
+				die(false)
+				return true
+		"hurleur":
+			cri_cd -= dt
+			var P = G.player
+			if state == "cri":
+				cri_t += dt
+				vx = 0.0; vz = 0.0
+				yaw += wrapf(atan2(P.x - x, P.z - z) - yaw, -PI, PI) * minf(1.0, dt * 6.0)
+				atk_t = cri_t * 0.5; atk_dur = 2.0
+				if hp < cri_hp - max_hp * 0.3 or stun > 0.0 or not playing:
+					# blessé assez fort : le cri s'étrangle
+					state = "chase"; atk_t = -1.0; cri_cd = 6.0
+					voice.stop()
+					Sfx.play3d("zdie", Vector3(x, 1.5, z), -8.0)
+					return true
+				if cri_t >= 2.2:
+					state = "chase"; atk_t = -1.0; cri_cd = randf_range(14.0, 18.0)
+					G.speciaux.scream_done(self)
+				position = Vector3(x, 0, z)
+				animate(dt, 0.0, false)
+				return true
+			if playing and cri_cd <= 0.0 and state == "chase" and d < 14.0 and d > 3.0 and \
+					Grid.line_of_sight(head_pos(), G.camera.global_position):
+				state = "cri"; cri_t = 0.0; cri_hp = hp
+				Sfx.play3d_on(voice, "hurleur_cri")
+				voice.volume_db += 6.0
+				return true
+	return false

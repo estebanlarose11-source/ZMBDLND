@@ -53,6 +53,7 @@ var quest: Node
 var box: Node
 var loot: Node3D                      # munitions et trousses lâchées par les zombies (loot.gd)
 var peur: Node                        # apparitions préparées pendant les accalmies (peur.gd)
+var speciaux: Node3D                  # zombies spéciaux : hurleur, gonflé, rampant (speciaux.gd)
 var act2: Node3D
 var campagne: Node3D                  # quêtes 3 à 5 : maison du docteur, vaccin, camp médical, le Colosse (campagne.gd)
 var craft: Node                       # pièces de craft et établi (craft.gd)

@@ -904,12 +904,16 @@ func damage_zombie(zb, dmg: float, head: bool, how: String, pt: Vector3) -> void
 		pd.y = maxf(pd.y, -0.2)
 		zb.push_v = pd.normalized() * clampf(dmg / 28.0, 1.4, 5.5) if pd.length() > 1e-3 else Vector3.ZERO
 		zb.push_pt = pt
+		if not head and dmg >= 8.0 and how in ["gun", "bolt", "knife", "smash"]: zb.wound(pt, pd.normalized(), false)
 		zb.die(head); G.kills += 1
 		if head: G.heads += 1
 		P.rumble(0.3, 0.3, 0.08)
 		G.kill.emit(zb, head, how)
 	else:
-		zb.hit(pt); G.hit.emit(zb, head, how)
+		var hd: Vector3 = pt - G.camera.global_position
+		if how != "gun" and how != "bolt" and how != "knife": hd = Vector3(zb.x - P.x, 0.0, zb.z - P.z)
+		var mark: bool = dmg >= 8.0 and how in ["gun", "bolt", "knife", "smash"]
+		zb.hit(pt, dmg, head, hd.normalized() if hd.length() > 1e-3 else Vector3.ZERO, mark); G.hit.emit(zb, head, how)
 
 func splash(p: Vector3, w: Dictionary) -> void:
 	for zb in G.zombies:

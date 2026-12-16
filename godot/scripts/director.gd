@@ -187,7 +187,9 @@ func tick(dt: float, px: float, pz: float) -> void:
 	var s = pick_spawn(px, pz)
 	if s == null:
 		cooldown = 1.0; return
-	spawn(s.x + 0.5 + randf_range(-0.15, 0.15), s.z + 0.5 + randf_range(-0.15, 0.15), zombie_stats(c, m))
+	var st := zombie_stats(c, m)
+	if G.speciaux: G.speciaux.roll(st, level)
+	spawn(s.x + 0.5 + randf_range(-0.15, 0.15), s.z + 0.5 + randf_range(-0.15, 0.15), st)
 	if not first_done and alive_count() < T.firstWave: cooldown = 0.8
 	else:
 		first_done = true; cooldown = c.respawn * randf_range(0.7, 1.3) * (0.55 if pace == "assaut" else 1.0)

@@ -62,6 +62,13 @@ var a0 := {}                            # os tourné → direction de départ (p
 var f0 := Basis()                       # repère du buste au départ
 var par := {}                           # os tourné → [os parent, os tourné ancêtre ou -1 (buste), -2 = aucun]
 var root_g := Transform3D()             # pose globale du parent du bassin (fixe)
+# rampant (étape 11) : le buste est posé à plat et suit le zombie, les mains tirent tour à tour, le reste traîne
+var crawl := false
+var c_off := {}                         # point du buste → décalage dans le repère du zombie (allongé)
+var c_ph := 0.0
+var c_plant := [Vector3.ZERO, Vector3.ZERO]
+var c_down := [false, false]
+var c_neck := 0.2
 
 ## La poupée d'un zombie mort, ou null si son squelette n'a pas les os qu'il faut (repli : l'ancienne chute).
 static func make(z: Node3D, s: Skeleton3D, push: Vector3, pt: Vector3, gfn := Callable()) -> Poupee:
@@ -131,6 +138,74 @@ func _init_doll(z: Node3D, s: Skeleton3D, push: Vector3, pt: Vector3, gfn: Calla
 		old.append(pos[i] - v * step)
 	return true
 
+## Le zombie se met à ramper : le buste debout est couché vers l'avant (78°), dans le repère du zombie.
+func start_crawl() -> void:
+	crawl = true; awake = true
+	var B := Basis(Vector3.UP, float(zb.get("yaw")))
+	var Bi := B.inverse()
+	var hip := pos[HIP]
+	var ang := deg_to_rad(78.0)
+	for i in TORSO:
+		var l := Bi * (pos[i] - hip)
+		c_off[i] = Vector3(l.x, l.y * cos(ang) - l.z * sin(ang), l.y * sin(ang) + l.z * cos(ang))
+	c_neck = pos[NCK].distance_to(pos[HED])
+	_crawl_drive(step)
+	for i in pos.size(): old[i] = pos[i]
+
+func _ground(x: float, z: float) -> float:
+	if ground_fn.is_valid(): return ground_fn.call(x, z)
+	var h := _height(x, z)
+	return h if h < 0.3 else 0.0
+
+func _crawl_base() -> Array:
+	var yaw: float = zb.get("yaw")
+	var sway := sin(c_ph * TAU) * 0.09
+	var B := Basis(Vector3.UP, yaw + sway)
+	var x: float = zb.get("x")
+	var z: float = zb.get("z")
+	var fw := Vector3(sin(yaw), 0.0, cos(yaw))
+	var base := Vector3(x, _ground(x, z) + 0.16 * sc + absf(sin(c_ph * TAU)) * 0.03 * sc, z) - fw * 0.3 * sc
+	return [B, base, fw]
+
+## Buste posé (cinématique) ; mains : l'une avance en arc et se pose devant l'épaule, l'autre reste plantée.
+func _crawl_drive(h: float) -> void:
+	var v := Vector2(float(zb.get("vx")), float(zb.get("vz"))).length()
+	c_ph += h * (v + 0.15) / (0.9 * sc)
+	var r := _crawl_base()
+	var B: Basis = r[0]
+	var base: Vector3 = r[1]
+	var fw: Vector3 = r[2]
+	for i in TORSO:
+		pos[i] = base + B * c_off[i]
+	for k in 2:
+		var hi := HL if k == 0 else HR
+		var sh := AL if k == 0 else AR
+		var u := fposmod(c_ph + k * 0.5, 1.0)
+		if u < 0.42:
+			var s2 := u / 0.42
+			var tgt := pos[sh] + fw * 0.46 * sc
+			tgt.y = _ground(tgt.x, tgt.z) + rad[hi] + sin(PI * s2) * 0.2 * sc
+			pos[hi] = pos[hi].lerp(tgt, 0.3)
+			c_down[k] = false
+		else:
+			if not c_down[k]:
+				c_down[k] = true
+				c_plant[k] = Vector3(pos[hi].x, _ground(pos[hi].x, pos[hi].z) + rad[hi], pos[hi].z)
+	# la tête se relève vers l'avant (il regarde où il va)
+	var ht := pos[NCK] + (fw * 0.75 + Vector3.UP * 0.66).normalized() * c_neck
+	pos[HED] = pos[HED].lerp(ht, 0.5)
+	_crawl_pin()
+
+func _crawl_pin() -> void:
+	var r := _crawl_base()
+	for i in TORSO:
+		var p: Vector3 = r[1] + r[0] * c_off[i]
+		pos[i] = p; old[i] = p
+	for k in 2:
+		if c_down[k]:
+			var hi := HL if k == 0 else HR
+			pos[hi] = c_plant[k]; old[hi] = c_plant[k]
+
 func _link(a: int, b: int, kmin: float, kmax: float) -> void:
 	var L := pos[a].distance_to(pos[b])
 	la.append(a); lb.append(b); lmin.append(L * kmin); lmax.append(L * kmax)
@@ -172,6 +247,10 @@ func tick(dt: float) -> void:
 	if n == 0:
 		cost_us += Time.get_ticks_usec() - t0
 		return
+	if crawl:
+		_pose()
+		cost_us += Time.get_ticks_usec() - t0
+		return
 	# le nœud du zombie suit le bassin (boîte de visibilité, position pour le reste du jeu)
 	zb.set("x", pos[HIP].x); zb.set("z", pos[HIP].z)
 	zb.position = Vector3(pos[HIP].x, zb.position.y, pos[HIP].z)
@@ -188,6 +267,7 @@ func _step(h: float) -> void:
 		old[i] = p
 		pos[i] = p + v + g
 		mv = maxf(mv, v.length_squared())
+	if crawl: _crawl_drive(h)
 	var fwd := _fwd_raw() * fsign
 	var half := int(iters / 2.0)
 	for it in iters:
@@ -207,6 +287,7 @@ func _step(h: float) -> void:
 		_hinge(AR, FR, HR, -fwd, -0.03 * sc)
 		if it == half or it == iters - 1:
 			for i in pos.size(): _collide(i)
+		if crawl: _crawl_pin()
 	calm = calm + 1 if mv < pow(0.0016 * sc, 2) else 0
 
 ## Genou (ou coude) : le point du milieu reste du bon côté de la droite haut → bas (côté « dir »).

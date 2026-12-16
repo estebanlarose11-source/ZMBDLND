@@ -210,8 +210,30 @@ On garde le PC léger (son PC portable n'a pas de carte graphique).
       une porte fermée martelée, une coupure avec un souffle grave ;
     - **sons en 3D** : pas des zombies à moins de 10 m (plus forts quand ils sont dans le dos), placement gauche / droite
       renforcé (`audio/general/3d_panning_strength` = 1). Essai `--only=peur`.
-11. **Zombies spéciaux** (originaux) : hurleur (appelle la horde), gonflé (nuage toxique à sa mort), rampant.
-12. **Sensation de tir** : marque de touche (et de tir à la tête), zombie qui titube, dégâts visibles.
+11. **Zombies spéciaux** (originaux) — FAIT (`scripts/speciaux.gd` nouveau, `G.speciaux`) : à partir du niveau 2,
+    quelques-uns seulement (au plus 1 hurleur, 2 gonflés, 3 rampants en même temps), avec un léger contour lumineux
+    pour les reconnaître :
+    - **hurleur** (modèle femme, plus grand et maigre) : s'il voit le joueur entre 3 et 14 m, il s'arrête, lève les bras
+      et hurle 2,2 s ; au bout, 3 coureurs arrivent (5 en Compliqué) et la menace monte ; le blesser fort (30 % de sa
+      vie) ou l'étourdir étrangle le cri ;
+    - **gonflé** (modèle ouvrier, gonflé, contour vert qui pulse) : il éclate au contact ou à sa mort (dégâts autour),
+      puis un nuage vert reste 6 s (3,2 m) : il ronge le joueur (7/s) et aussi les zombies dedans ;
+    - **rampant** (modèle civil) : il rampe au sol (poupée de `poupee.gd` en mode « rampe » : buste couché, mains qui
+      s'agrippent en alternance, tête relevée), dur à viser, on le touche avec des boules le long du corps ; à sa mort
+      il retombe en poupée normale ;
+    - sons : `hurleur_cri`, `gonfle_boom` (`tools/sfx.py speciaux`). Essai `--only=speciaux`.
+12. **Sensation de tir** — FAIT :
+    - **marque de touche** (`Cross` de `hud.gd`) : croix blanche ; **à la tête** : orangée, plus grande, avec 4 crochets
+      autour et un « tink » métallique (`tick_head`) ; abattu : rouge ; tête qui tombe : rouge à crochets et un coup sec
+      (`tick_headkill`) ; la marque fait un petit bond (`pop`) ;
+    - **il titube** (`hit` de `zombie.gd`) : une balle dans la tête ou beaucoup de dégâts d'un coup (30 % de sa vie,
+      50 % pour une brute) ; il est repoussé dans le sens du tir avec un pas de travers, buste rejeté en arrière puis il se
+      rattrape (0,6–0,85 s), son attaque est annulée (le cri du hurleur aussi) ; 1,1 s sans retituber (pas de zombie bloqué
+      sous une rafale) ; pas le Colosse ni le rampant ;
+    - **il boite** : 40 % de sa vie pris dans les jambes → 38 % plus lent, il ne court plus, il penche ;
+    - **dégâts visibles** : chaque balle (et carreau, couteau, coup) laisse une plaie sombre et luisante avec une coulure,
+      posée sur la peau (ramenée depuis l'os le plus proche) et accrochée à l'os : elle suit le corps, même quand il tombe
+      en poupée (8 au plus, 4 en qualité basse). Essai `--only=tir`.
 13. **Vraie fin** : après le Colosse, l'extraction (hélicoptère, tenir la zone), scène finale et générique.
 14. **Score et options** : score et meilleur temps par difficulté ; champ de vision, sensibilité, touches, taille des
     sous-titres.

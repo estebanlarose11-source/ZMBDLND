@@ -194,6 +194,18 @@ func slam_hit(dmg: float, zb, pvx: float, pvz: float) -> void:
 		hp = 0.0; alive = false
 		G.player_dead.emit()
 
+## Dégâts du décor (nuage toxique, souffle) : pas de zombie qui frappe, juste la vie qui baisse.
+func env_hurt(dmg: float, from: Vector3, snd := true) -> void:
+	if not alive or G.mode != "play": return
+	if not G.t_on("god"):
+		hp -= dmg
+	hurt_t = G.time
+	hit_dir = atan2(from.x - x, from.z - z); hit_dir_t = 0.6
+	if snd: Sfx.play("hurt", -5.0)
+	if hp <= 0.0:
+		hp = 0.0; alive = false
+		G.player_dead.emit()
+
 func rumble(weak: float, strong: float, dur: float) -> void:
 	if G.inp.dev == "pad":
 		Input.start_joy_vibration(0, weak, strong, dur)

@@ -1196,10 +1196,54 @@ def make_craft():
         write(f'saw_hit_{k}', verb(x, IR_SMALL, 0.2, dur=0.5), 0.8)
 
 
+# ------------------------------------------------------------------ zombies spéciaux (étape 11, speciaux.gd)
+def make_speciaux():
+    """Le hurleur : un cri aigu qui monte et se déchire (2,2 s, joué en 3D sur sa voix). Le gonflé : il éclate (coup
+    mou et mouillé, giclée, sifflement du gaz)."""
+    rng = np.random.default_rng(1111)
+    for i in range(3):
+        d = 2.3
+        f = rng.uniform(520, 640)
+        x = voice(d, [(0, f * 0.7), (0.35, f * 1.3), (1.2, f * 1.75), (1.9, f * 1.5), (d, f * 0.9)],
+                  [(0, 'ah'), (0.4, 'aa'), (1.4, 'eh'), (d, 'eh')], growl=0.55, breath=1.4, rng=rng, fry=0.7, jit=0.09)
+        x += voice(d, [(0, f * 1.02), (0.4, f * 1.9), (1.3, f * 2.4), (d, f * 1.1)],
+                   [(0, 'eh'), (1.0, 'eh'), (d, 'ah')], growl=0.2, breath=0.8, rng=rng, fry=0.4, jit=0.1) * 0.45
+        x *= np.clip(tt(len(x)) / 0.12, 0, 1) * np.clip((d - tt(len(x))) / 0.5, 0, 1)
+        x = sat(hp(x, 250) * 2.5, 2.6)
+        write(f'hurleur_cri_{i}', verb(x, IR_MID, 0.3, dur=d + 0.8), 0.95)
+    for i in range(2):
+        d = 2.2
+        n = N(d)
+        x = lp(noise(n, rng), 220) * env(n, 0.004, 0.12) * 2.2                     # coup mou
+        x += _sweep(n, 120, 40, 0.12) * env(n, 0.002, 0.2) * 1.4
+        x += bp(noise(n, rng), 500, 2500) * env(n, 0.01, 0.18) * 0.9               # giclée
+        for j in range(18):
+            m = N(0.05)
+            place(x, _sweep(m, rng.uniform(300, 900), rng.uniform(150, 400), 0.02) * env(m, 0.001, 0.02) * rng.uniform(0.2, 0.5), rng.uniform(0.05, 0.6))
+        x += hp(noise(n, rng), 3500) * env(n, 0.15, 0.9) * 0.25                    # le gaz qui siffle
+        write(f'gonfle_boom_{i}', verb(sat(x, 1.6), IR_MID, 0.3, dur=d), 0.95)
+
+
+# ------------------------------------------------------------------ sensation de tir (étape 12)
+def make_tir():
+    """Marques de touche : tête (un « tink » métallique clair, qu'on reconnaît sans regarder) et tête qui tombe
+    (un coup sec et grave puis le même tintement, plus fort)."""
+    rng = np.random.default_rng(1212)
+    n = N(0.25)
+    x = modal(n, [2650, 3980, 5300], [0.05, 0.03, 0.02], [1, 0.45, 0.2], rng) + click(n, 3200, 0.006, rng) * 0.6
+    write('tick_head', x * 0.6)
+    n = N(0.4)
+    t = tt(n)
+    y = np.sin(2 * np.pi * np.cumsum(160 * np.exp(-t / 0.04) + 70) / SR) * env(n, 0.001, 0.09) * 0.9
+    y += lp(noise(n, rng), 1200) * env(n, 0.001, 0.03) * 0.5
+    y += modal(n, [2200, 3300, 4400], [0.09, 0.05, 0.03], [1, 0.4, 0.2], rng) * 0.7
+    write('tick_headkill', verb(y, IR_SMALL, 0.15, dur=0.5) * 0.75)
+
+
 if __name__ == '__main__':
     import sys
-    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft']
+    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir']
     for k in only:
         print('…', k, flush=True)
-        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft}[k]()
+        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir}[k]()
     print('ok', len(os.listdir(OUT)), 'fichiers')

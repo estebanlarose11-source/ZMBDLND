@@ -91,6 +91,8 @@ class Cross extends Control:
 	var a := 1.0
 	var hit_t := 0.0
 	var kill := false
+	var head := false
+	var pop := 0.0             # petit bond de la marque (plus fort à la tête)
 	func _draw() -> void:
 		var w := 2.0
 		var L := 10.0
@@ -102,12 +104,24 @@ class Cross extends Control:
 				draw_rect(r, c)
 			draw_rect(Rect2(-1, -1, 2, 2), Color(1, 1, 1, 0.6 * a))
 		if hit_t > 0.0:
-			var hc := Color("#ff3b2f") if kill else Color.WHITE
+			# marque de touche : blanche ; à la tête : orangée, plus grande, avec des crochets ; abattu : rouge
+			var hc := Color("#ff3b2f") if kill else (Color("#ffb21e") if head else Color.WHITE)
 			hc.a = clampf(hit_t / 0.1, 0.0, 1.0)
+			var r0 := (10.0 if head else 9.0) + pop * 5.0
+			var r1 := (26.0 if head else 20.0) + pop * 7.0
+			var lw := 3.2 if head else 2.5
 			for d in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
 				var n: Vector2 = d.normalized()
-				draw_line(n * 9.0 + Vector2(1, 1), n * 20.0 + Vector2(1, 1), Color(0, 0, 0, hc.a * 0.6), 2.5)
-				draw_line(n * 9.0, n * 20.0, hc, 2.5)
+				draw_line(n * r0 + Vector2(1, 1), n * r1 + Vector2(1, 1), Color(0, 0, 0, hc.a * 0.6), lw)
+				draw_line(n * r0, n * r1, hc, lw)
+			if head:
+				# crochets autour : on sait sans regarder que c'était la tête
+				var R := 31.0 + pop * 8.0
+				for d in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+					var c: Vector2 = d * R * 0.72
+					for e in [Vector2(-d.x, 0), Vector2(0, -d.y)]:
+						draw_line(c + Vector2(1, 1), c + e * 9.0 + Vector2(1, 1), Color(0, 0, 0, hc.a * 0.6), 2.4)
+						draw_line(c, c + e * 9.0, hc, 2.4)
 
 
 ## Ce qui se dessine par-dessus la mini-carte : le joueur, les zombies proches, le repère de l'objectif, le nord.
@@ -1193,15 +1207,19 @@ func _on_points(n: int) -> void:
 	l.position = Vector2(-200 - off, -40)
 	pop_list.append({"l": l, "t": 0.0, "x": -200 - off})
 
-func _on_hit(_z, _h, _how) -> void:
-	cross.hit_t = 0.14
+func _on_hit(_z, h, _how) -> void:
+	cross.hit_t = 0.2 if h else 0.14
 	cross.kill = false
-	Sfx.play("tick", -12.0)
+	cross.head = h
+	cross.pop = 1.0 if h else 0.5
+	Sfx.play("tick_head" if h else "tick", -9.0 if h else -12.0)
 
-func _on_kill(_z, _h, _how) -> void:
-	cross.hit_t = 0.2
+func _on_kill(_z, h, _how) -> void:
+	cross.hit_t = 0.3 if h else 0.2
 	cross.kill = true
-	Sfx.play("tick_kill", -8.0)
+	cross.head = h
+	cross.pop = 1.0
+	Sfx.play("tick_headkill" if h else "tick_kill", -6.0 if h else -8.0)
 
 func _on_spike(_a: float, reason: String) -> void:
 	_on_message("ALERTE · CONFINEMENT ROMPU" if reason == "porte" else ("ALERTE · LE COURANT ATTIRE LES MORTS" if reason == "courant" else "ALERTE"), Color("#ff5a40"))
@@ -1241,6 +1259,7 @@ func tick(dt: float, prompt) -> void:
 	var hide_x: bool = P.ads > 0.5 or P.sprinting or P.reload > 0.0 or G.mode != "play"
 	cross.a = move_toward(cross.a, 0.0 if hide_x else 1.0, dt * 8.0)
 	cross.hit_t = maxf(0.0, cross.hit_t - dt)
+	cross.pop = maxf(0.0, cross.pop - dt * 9.0)
 	cross.queue_redraw()
 	var sk := 0.0
 	if w.get("zoom", 0) and P.reload <= 0.0 and G.mode == "play": sk = smoothstep(0.82, 0.96, P.ads)
