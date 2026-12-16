@@ -87,8 +87,9 @@ décor des packs enlevé) → `godot/assets/armes/`.
   (Masterpiece Arms 30 SST par eNse7en, bras par DJMaesen) → le MPA 30 SST (`kdw.glb`).
 - **FPS Saiga animations** par Cransh, https://sketchfab.com/models/8c911e4dbe9145dfaf7b269bb351f6b4
   (Saiga 9mm par rwroclav, bras par DJMaesen) → la Saiga-9 (`saiga.glb`).
-- **FPS Benelli M4 Animations** par Cransh, https://sketchfab.com/models/225a62190f6043ca975eaa2798ab7e2c
-  (M4 Super 90 par haoliu95, mains gantées par teenjust500) → le Benelli M4 (`benelli.glb`).
+- **FPS Character Animation Pack Saps-12** par Cristian David Duque Camacho (DuqueCD7,
+  https://sketchfab.com/DuqueCD7), https://sketchfab.com/models/3e5ebbd4ace24f2e92eadb7252927b31 → le SPAS-12
+  (`spas12.glb`, crosse repliée enlevée).
 - **M4 - FPS Weapon Animations Pack (v.1)** par barcodegames (https://sketchfab.com/barcodegames),
   https://sketchfab.com/models/662fc74dda2646cfb48fc610705768ef → la M4A1 (`m4a1.glb`), envoyé par le propriétaire.
 - **Desert Eagle | First Person Animations** par 1Matzh (https://sketchfab.com/1Matzh),

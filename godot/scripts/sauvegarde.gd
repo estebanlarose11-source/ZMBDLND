@@ -7,6 +7,8 @@ extends Node
 
 const PATH := "user://sauvegarde.json"
 const VERSION := 1
+## armes remplacées : une ancienne sauvegarde reçoit la nouvelle (le Benelli M4 → le SPAS-12, 16 décembre 2026)
+const OLD_IDS := {"benelli": "spas12"}
 const RADIO := preload("res://scripts/radio.gd")
 
 func exists() -> bool:
@@ -115,10 +117,11 @@ func load_game() -> bool:
 	P.hp = minf(float(pd.hp), P.hp_max); P.meds = int(pd.meds); P.points = int(pd.points)
 	P.guns = []
 	for g in pd.guns:
-		if G.WEAPONS.has(g.id): P.guns.append({"id": String(g.id), "mag": int(g.mag), "res": int(g.res)})
+		var gid := String(OLD_IDS.get(String(g.id), g.id))
+		if G.WEAPONS.has(gid): P.guns.append({"id": gid, "mag": mini(int(g.mag), int(G.WEAPONS[gid].mag)), "res": int(g.res)})
 	if P.guns.is_empty(): P.guns = [{"id": G.D.START_WEAPON, "mag": G.WEAPONS[G.D.START_WEAPON].mag, "res": G.WEAPONS[G.D.START_WEAPON].res}]
 	P.cur = clampi(int(pd.cur), 0, P.guns.size() - 1); P.swap = 0.0; P.swap_to = -1; P.reload = 0.0
-	G.guns_got = Array(pd.got)
+	G.guns_got = Array(pd.got).map(func(i): return String(OLD_IDS.get(String(i), i)))
 	G.time = float(d.time); G.kills = int(d.kills); G.heads = int(d.heads)
 	G.director.level = float(d.director.level); G.director.base = float(d.director.base)
 	Grid.flow_now(P.x, P.z)

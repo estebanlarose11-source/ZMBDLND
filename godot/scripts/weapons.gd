@@ -40,10 +40,13 @@ const PACKS := {
 		"rear": Vector3(-0.14, 0.502, 0.70), "front": Vector3(-0.14, 0.505, 1.17), "back": 0.55,
 		"muzzle": Vector3(-0.14, 0.385, 1.67), "center": Vector3(-0.14, 0.38, 0.9), "gun": "Saiga",
 		"clips": {"idle": "_Idle", "walk": "_Walk", "fire": "_Fire", "reload": "_Reload_Fast", "reload_empty": "_Reload_Full"}},
-	"benelli": {"k": 0.0242, "eye": Vector3(4.0, 34.5, -2.0), "pitch": -3.0, "yaw": 6.0, "fov": 50.0,
-		"rear": Vector3(-1.2, 31.8, 3.7), "front": Vector3(-1.2, 32.0, 30.5), "back": 16.0,
-		"muzzle": Vector3(-1.2, 30.8, 32.4), "center": Vector3(-1.2, 28.5, 15.0), "gun": "Main",
-		"clips": {"idle": "_Idle", "walk": "_Walk", "run": "_Run", "fire": "_Fire", "reload": "ReloadFull_type1"}},
+	# fusil à pompe SPAS-12 (pack « Saps-12 ») : crosse repliée enlevée (tools/sketchfab/armes.mjs, CUT) : rien au-dessus
+	# de la ligne de mire ; rechargement = entrée, 2 cartouches, sortie mises bout à bout (Comando_ReloadSeq)
+	"spas12": {"k": 0.4, "eye": Vector3(-0.06, 3.74, 0.30), "pitch": -3.0, "fov": 50.0,
+		"rear": Vector3(-0.252, 3.606, 0.85), "front": Vector3(-0.232, 3.539, 1.953), "back": 0.95,
+		"muzzle": Vector3(-0.215, 3.43, 2.15), "center": Vector3(-0.26, 3.45, 1.1), "gun": "Root_0",
+		"clips": {"draw": "Comando_Equip", "idle": "Comando_Idle", "walk": "Comando_Walk", "run": "Comando_Run",
+			"fire": ["Comando_Fire", 0.0, 1.0], "reload": "Comando_ReloadSeq"}},
 	"m4a1": {"k": 1.0, "eye": Vector3(0.07, 1.58, -0.22), "pitch": -3.0, "fov": 58.0,
 		"rear": Vector3(-0.05, 1.513, 0.05), "front": Vector3(-0.05, 1.522, 0.43), "back": 0.22,
 		"muzzle": Vector3(-0.05, 1.475, 0.63), "center": Vector3(-0.05, 1.42, 0.2), "gun": "Main_j",
@@ -57,7 +60,7 @@ const PACKS := {
 		"muzzle": Vector3(-0.005, 0.707, 0.468), "center": Vector3(0.0, 0.63, 0.25), "gun": "Minigun_M-134_Body",
 		"clips": {"draw": "Equip", "idle": "Idle", "walk": "Walk", "run": "Sprint", "fire_loop": "Fire", "reload": "Reload"}},
 }
-const ARM_RX := "arms_arms|arms_0|sleeve|glove|hardknuckle|mesh_cloths|mesh_body|mesh_watch|hand_mesh"
+const ARM_RX := "arms_arms|arms_0|sleeve|glove|shirt|hardknuckle|mesh_cloths|mesh_body|mesh_watch|hand_mesh"
 var W: Dictionary
 var vm_root: Node3D                 # suit la caméra
 var models := {}
@@ -161,6 +164,9 @@ func _pack_instance(id: String, hands: bool) -> Dictionary:
 	var R := Basis(Vector3.UP, PI + deg_to_rad(cfg.get("yaw", 0.0))) * Basis(Vector3.RIGHT, deg_to_rad(cfg.get("pitch", 0.0)))
 	var d := {"g": g, "sc": sc, "ap": ap, "sk": sk, "id": id, "pack": true, "cfg": cfg}
 	if hands:
+		# animations avancées à la main dans update_viewmodel, juste avant le recalage des mires : la pose de l'arme
+		# et la visée sont celles de la même image (sinon le coup de recul du SPAS-12 sortait l'arme de l'écran)
+		if ap: ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 		var eye: Vector3 = cfg.eye
 		# visée : l'œil sur la ligne de mire (cran arrière → guidon), arme tournée pour que cette ligne vise droit devant
 		d["qh"] = R.get_rotation_quaternion(); d["ph"] = -(R * eye) * k
@@ -413,6 +419,7 @@ func _pack_muzzle(m: Dictionary) -> void:
 	var mz_g: Vector3 = (m.sc as Node3D).global_transform * (cfg.muzzle as Vector3)
 	mz.transform = Transform3D(Basis(), bone_g.affine_inverse() * mz_g)
 	m["mz"] = mz
+	m["s_bone"] = bi
 	# cran de mire et guidon accrochés au même os : la visée les recale au centre de l'écran à chaque image
 	if not cfg.get("noads", false) and cfg.has("rear"):
 		var sm := _measure_sights(m)
@@ -815,7 +822,7 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 		for i in (8 if pel > 1 else 5):
 			var sv := (base + rgt * randf_range(-0.3, 0.3) + up * randf_range(-0.25, 0.3)).normalized() * randf_range(5.0, 12.0)
 			G.fx.spark(mz + base * 0.06, sv, randf_range(0.05, 0.13), 0.022, Color(1.0, 0.86, 0.55, 1), Color(1.0, 0.42, 0.12, 1), 2.0)
-	if not w.get("splash", 0) and g.id != "benelli" and g.id != "sniper" and not w.has("craft"):
+	if not w.get("splash", 0) and g.id != "spas12" and g.id != "sniper" and not w.has("craft"):
 		G.fx.casing(mz - base * 0.45 + rgt * 0.1, rgt * randf_range(1.6, 2.4) + Vector3(0, randf_range(1.4, 2.0), 0) + base * -0.4)
 	Sfx.shot(g.id)
 	P.rumble(0.6 if (w.get("pel", 0) or w.get("zoom", 0)) else 0.25, 0.4 if w.auto else 0.5, 0.06 if w.auto else 0.11)
@@ -931,6 +938,13 @@ func knife_strike(fwd: Vector3) -> void:
 ## Visée : petit recalage de l'arme (repère de m.g, qui vaut celui de la caméra quand l'arme est au repos) pour que le
 ## cran de mire et le guidon soient pile sur l'axe de la caméra (le centre de l'écran), quelle que soit la pose de
 ## l'animation. Le balancement et le recul s'ajoutent ensuite (vm_root).
+## Point de mire maintenant, calculé depuis la pose de l'os : le BoneAttachment3D ne suit l'os qu'à la fin de
+## l'image (une image de retard, de trop pendant un geste de tir rapide).
+func _sight_g(m: Dictionary, key: String) -> Vector3:
+	var n: Node3D = m["s_" + key]
+	var sk: Skeleton3D = m.sk
+	return sk.global_transform * (sk.get_bone_global_pose(int(m.s_bone)) * n.position)
+
 func _align_sights(m: Dictionary, t: float) -> void:
 	var g: Node3D = m.g
 	if t <= 0.001 or m.get("s_rear") == null:
@@ -938,15 +952,15 @@ func _align_sights(m: Dictionary, t: float) -> void:
 		return
 	var sc: Node3D = m.sc
 	var gi := g.global_transform.affine_inverse()
-	var r: Vector3 = gi * (m.s_rear as Node3D).global_position
-	var f: Vector3 = gi * (m.s_front as Node3D).global_position
+	var r: Vector3 = gi * _sight_g(m, "rear")
+	var f: Vector3 = gi * _sight_g(m, "front")
 	var d := (f - r).normalized()
 	if d.z > -0.5: 
 		g.transform = Transform3D.IDENTITY
 		return
 	var q := Quaternion(d, Vector3(0, 0, -1))
 	# l'arme droite : le haut des mires vers le haut de l'écran
-	var uu: Vector3 = Basis(q) * ((gi * (m.s_up as Node3D).global_position) - r)
+	var uu: Vector3 = Basis(q) * ((gi * _sight_g(m, "up")) - r)
 	var roll := atan2(uu.x, uu.y)
 	var Bq := Basis(Vector3(0, 0, 1), roll) * Basis(q)
 	var rr: Vector3 = Bq * r
@@ -969,6 +983,7 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 			m.loop = ""
 			pack_act(m, "draw", 0.45)
 	if pk: _pack_loop(m, dt)
+	if pk and m.ap: m.ap.advance(dt)
 	if pk and m.cfg.get("scope", false):
 		m.g.visible = P.ads < 0.9 or P.reload > 0.0
 	kick = maxf(0.0, kick - dt * 9.0)

@@ -340,13 +340,13 @@ GUNS = {
     'sniper': dict(len=2.4, blast=0.0045, blast_f=1900, blast_amp=1.05, nw=0.0006, nw_amp=2.3, f0=110, f1=38, boom=0.085, boom_amp=1.4,
                    body_lp=2300, body=0.085, body_amp=1.2, drive=4.0, wet=0.46, ir=IR_BIG, ring=1800, sub=7,
                    cycle=bolt_cycle, cycle_at=0.55, cycle_amp=0.18),
-    'benelli': dict(len=1.8, blast=0.0075, blast_f=1200, blast_amp=1.1, f0=95, f1=34, boom=0.095, boom_amp=1.5,
+    'spas12': dict(len=1.8, blast=0.0075, blast_f=1200, blast_amp=1.1, f0=95, f1=34, boom=0.095, boom_amp=1.5,
                     body_lp=1600, body=0.08, body_amp=1.3, drive=4.2, mech='bolt_heavy', mech_amp=0.14, wet=0.42, ir=IR_BIG, ring=1400, sub=8),
     'saiga': dict(len=1.7, blast=0.007, blast_f=1300, blast_amp=1.1, nw=0.0003, nw_amp=1.2, f0=100, f1=36, boom=0.085, boom_amp=1.45,
                   body_lp=1800, body=0.075, body_amp=1.25, drive=4.2, mech='bolt_heavy', mech_amp=0.14, wet=0.4, ir=IR_BIG, ring=1600, sub=8),
 }
 LEVEL = {'xd': 0.82, 'deagle': 0.97, 'kdw': 0.8, 'scorpion': 0.78, 'm4a1': 0.88, 'ak74': 0.93, 'm134': 0.9, 'sniper': 0.97,
-         'benelli': 0.97, 'saiga': 0.96, 'fulg': 0.85, 'souffleur': 0.9}
+         'spas12': 0.97, 'saiga': 0.96, 'fulg': 0.85, 'souffleur': 0.9}
 
 
 def fulgurant(seed):

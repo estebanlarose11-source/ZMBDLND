@@ -125,6 +125,17 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
   lame, boule d'acide et carreau partent du canon **vers le point sous le réticule** (`aim_hit`), retombée calculée
   (`_launch` de `bricole.gd` : tir tendu, en cloche au-delà de la portée) ; l'éclair du Bâton frappe d'abord le zombie
   sous le réticule ; les flammes vont vers le point visé.
+- **Le SPAS-12 remplace le Benelli M4** (demande du propriétaire du 16 décembre 2026 : « quand on vise, on voit la manche
+  en haut, on voit la main… un truc mieux, plus moderne ») : pack « FPS Character Animation Pack Saps-12 » de DuqueCD7
+  (CC BY) → `assets/armes/spas12.glb` (`armes.mjs` : sa crosse repliée passait au-dessus de la ligne de mire, enlevée
+  par `CUT` ; rechargement cartouche par cartouche mis bout à bout par `SEQ` : entrée, 2 cartouches, sortie). En visée
+  la main gauche tient la pompe par-dessous : rien au-dessus des mires. Mêmes caractéristiques que le Benelli
+  (`data/armes.json`, id `spas12`), même place au mur (galeries de service) et dans la caisse. Une ancienne sauvegarde
+  avec le Benelli reçoit le SPAS-12 (`OLD_IDS` de `sauvegarde.gd`). Sons : `python3 tools/sfx.py guns` (le fichier
+  `shot_spas12_*` remplace `shot_benelli_*`). `benelli.glb` supprimé.
+  Toutes les armes : les animations des packs avancent à la main dans `update_viewmodel` (`ap.advance`) et la visée lit
+  les mires dans la pose de l'os (`_sight_g`) : avant, le recalage avait une image de retard (le coup de recul du
+  SPAS-12 sortait l'arme de l'écran en visée) ; mires au centre à 0,0001 près (avant 0,003).
 
 - **Sauvegarde** (`scripts/sauvegarde.gd` nouveau, `G.sauve`, fichier `user://sauvegarde.json`) : joueur (position,
   vie, trousses, Ƶ, sérums, armes et munitions), temps, éliminations, difficulté, portes ouvertes, pièces du plan et
@@ -148,7 +159,7 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
   hanche ; plus fort (58 de dégâts au lieu de 42, 460 coups/min, rechargement 1,3 s, 112 balles de réserve, plus
   précis).
 - **Benelli** : en visée, l'œil est reculé derrière le cran (`back` 11 → 16) : la manche et la main gauche de
-  l'animation ne cachent plus le tiers gauche de l'écran.
+  l'animation ne cachent plus le tiers gauche de l'écran. (Remplacé depuis par le SPAS-12, voir plus haut.)
 - **Chute des corps** (`scripts/poupee.gd`, nouveau, classe `Poupee`) : à la mort, une poupée par points (Verlet)
   remplace l'animation de mort :
   - 19 points pris sur le squelette (bassin, ventre, buste, cou, tête, bras, avant-bras, mains, cuisses, jambes,

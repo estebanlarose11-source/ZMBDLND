@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://rqqtsq0n0lni"
-path="res://.godot/imported/benelli.glb-99e84d8155aa5eaed9e94dd4cc9e9a2b.scn"
+uid="uid://c4o152l03newj"
+path="res://.godot/imported/spas12.glb-c9b93cbcdcf22db0eab661bb1dd60c1d.scn"
 
 [deps]
 
-source_file="res://assets/armes/benelli.glb"
-dest_files=["res://.godot/imported/benelli.glb-99e84d8155aa5eaed9e94dd4cc9e9a2b.scn"]
+source_file="res://assets/armes/spas12.glb"
+dest_files=["res://.godot/imported/spas12.glb-c9b93cbcdcf22db0eab661bb1dd60c1d.scn"]
 
 [params]
 

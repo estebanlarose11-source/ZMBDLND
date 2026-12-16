@@ -165,7 +165,7 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
 - **Tout en 2026** (demande du propriétaire du 15 décembre 2026 : « ce sera pas en 1944… mais en 2026, tout sera
   récent », puis « repousse tes limites à fond », version n° 6) :
   - **Armes** : `data/armes.json` remplace les armes de `data/game.json` (`g.gd`) : Springfield XD au départ ; au mur
-    fusil de précision 400, MPA 30 SST 1 000, Benelli M4 1 500, M4A1 1 800, AK-74M 2 500, puis CZ Scorpion 2 000 et
+    fusil de précision 400, MPA 30 SST 1 000, SPAS-12 1 500, M4A1 1 800, AK-74M 2 500, puis CZ Scorpion 2 000 et
     minigun M134 3 000 (salle des machines) ; caisse : Desert Eagle, Saiga-9, Le Fulgurant, Le Souffleur… Bras, armes et
     animations Sketchfab (CC BY), `tools/sketchfab/armes.mjs` → `assets/armes/`.
   - **Labo** : plâtre blanc, carrelage, faux plafond, inox, réglettes LED, mobilier récent (`tools/sketchfab/decor.mjs`

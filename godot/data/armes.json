@@ -7,7 +7,7 @@
     "kdw":      {"name": "MPA 30 SST", "snd": "smg", "auto": 1, "rpm": 800, "dmg": 40, "head": 2.5, "mag": 30, "res": 180, "rel": 2.2, "spr": 0.03, "ads": 0.012, "rec": 0.011, "pen": 1, "range": 20, "fg": 1},
     "scorpion": {"name": "CZ Scorpion Evo 3", "snd": "smg", "auto": 1, "rpm": 1100, "dmg": 40, "head": 2.5, "mag": 30, "res": 240, "rel": 2.4, "spr": 0.034, "ads": 0.013, "rec": 0.008, "pen": 1, "range": 20},
     "saiga":    {"name": "Saiga-9", "snd": "smg", "auto": 1, "rpm": 700, "dmg": 52, "head": 2.5, "mag": 30, "res": 210, "rel": 2.1, "spr": 0.026, "ads": 0.008, "rec": 0.011, "pen": 1, "range": 28},
-    "benelli":  {"name": "Benelli M4", "snd": "shotgun", "auto": 0, "rpm": 170, "dmg": 48, "head": 1.6, "mag": 7, "res": 63, "rel": 3.0, "spr": 0.072, "ads": 0.055, "rec": 0.07, "pen": 1, "range": 7, "pel": 8},
+    "spas12":   {"name": "SPAS-12", "snd": "shotgun", "auto": 0, "rpm": 170, "dmg": 48, "head": 1.6, "mag": 7, "res": 63, "rel": 3.0, "spr": 0.072, "ads": 0.055, "rec": 0.07, "pen": 1, "range": 7, "pel": 8},
     "m4a1":     {"name": "M4A1", "snd": "ar", "auto": 1, "rpm": 800, "dmg": 62, "head": 2.5, "mag": 30, "res": 210, "rel": 2.4, "spr": 0.026, "ads": 0.005, "rec": 0.012, "pen": 1, "range": 40},
     "ak74":     {"name": "AK-74M", "snd": "ar", "auto": 1, "rpm": 650, "dmg": 82, "head": 2.4, "mag": 30, "res": 210, "rel": 2.6, "spr": 0.03, "ads": 0.007, "rec": 0.016, "pen": 2, "range": 45},
     "m134":     {"name": "Minigun M134", "snd": "mg", "auto": 1, "rpm": 1500, "dmg": 58, "head": 2, "mag": 200, "res": 400, "rel": 5.5, "spr": 0.05, "ads": 0.03, "rec": 0.006, "pen": 2, "range": 40},
@@ -23,6 +23,6 @@
     "baton":    {"name": "Bâton Électrique", "snd": "baton", "auto": 0, "rpm": 160, "dmg": 650, "head": 1, "mag": 10, "res": 0, "rel": 1, "spr": 0, "ads": 0, "rec": 0.02, "pen": 1, "range": 28, "energy": 1.1, "boss_k": 4.5, "noads": 1, "craft": "eclair"}
   },
   "START_WEAPON": "xd",
-  "BOX_POOL": [["kdw", 10], ["benelli", 10], ["m4a1", 10], ["ak74", 9], ["sniper", 6], ["m134", 8], ["saiga", 9], ["scorpion", 9], ["deagle", 8], ["fulg", 5], ["souffleur", 2]],
-  "STATIONS": {"mosin": "sniper", "thompson": "kdw", "trench": "benelli", "stg44": "m4a1", "bar": "ak74"}
+  "BOX_POOL": [["kdw", 10], ["spas12", 10], ["m4a1", 10], ["ak74", 9], ["sniper", 6], ["m134", 8], ["saiga", 9], ["scorpion", 9], ["deagle", 8], ["fulg", 5], ["souffleur", 2]],
+  "STATIONS": {"mosin": "sniper", "thompson": "kdw", "trench": "spas12", "stg44": "m4a1", "bar": "ak74"}
 }

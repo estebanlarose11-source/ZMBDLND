@@ -20,7 +20,7 @@ le poste de commandement en surface : le **lieutenant Roussel**. Les zombies sor
    CONDAMNÉE, barrières en béton. Roussel : « La seule autre issue, c'est le monte-charge de secours, tout au fond. »
    Tu n'as que ton pistolet Springfield XD. Tu tues les premiers zombies (ils sortent des 4 grilles) pour gagner des
    points ; armes au mur : fusil de précision (400) et pistolet-mitrailleur MPA 30 SST (1 000). La porte SECTEUR TECHNIQUE, à droite, est fermée : pas de courant.
-2. **Les galeries de service** : porte GALERIES DE SERVICE (750 points). Au mur : fusil à pompe Benelli M4 (1 500) et
+2. **Les galeries de service** : porte GALERIES DE SERVICE (750 points). Au mur : fusil à pompe SPAS-12 (1 500) et
    fusil d'assaut M4A1 (1 800).
 3. **Le laboratoire 1** (secteur B), un labo d'aujourd'hui (plâtre blanc, carrelage, réglettes LED, baies de serveurs,
    écrans) : porte LABORATOIRE 1 (1 250 points). Au mur : l'AK-74M (2 500).
