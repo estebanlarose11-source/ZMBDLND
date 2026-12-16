@@ -11,10 +11,12 @@ const VM_FOV := 58.0
 ## back = œil derrière le cran en visée, noads = pas de visée (minigun), scope = lunette (image de la lunette en visée),
 ## muzzle = bout du canon (repère du pack, sur la pose d'attente), center = milieu de l'arme posée,
 ## clips = animations : fin du nom, ou [fin du nom, début, fin] (un morceau d'une animation : M4A1),
-## hide = maillages cachés (morceaux du corps que la caméra traverse).
+## hide = maillages cachés (morceaux du corps que la caméra traverse), shine = [clarté, métal, rugosité] de l'arme.
+## Mires : rear / front ne servent que de point de départ ; les vraies mires sont mesurées sur le modèle
+## (_measure_sights) et la visée les recale pile au centre de l'écran à chaque image (_align_sights).
 ## Valeurs mesurées sur des vues de côté / de dessus quadrillées et des vues à la 1re personne du pack.
 const PACKS := {
-	"xd": {"k": 1.0, "eye": Vector3(0.08, 0.20, 0.08), "pitch": -3.0, "fov": 58.0,
+	"xd": {"k": 1.0, "eye": Vector3(0.08, 0.205, 0.035), "pitch": -3.0, "fov": 58.0, "shine": [1.7, 0.55, 0.42],
 		"rear": Vector3(-0.045, 0.147, 0.335), "front": Vector3(-0.045, 0.148, 0.50), "back": 0.28,
 		"muzzle": Vector3(-0.045, 0.118, 0.52), "center": Vector3(-0.045, 0.1, 0.42), "gun": "PBody",
 		"clips": {"idle": "Idle", "walk": "Walk", "fire": "Fire", "reload": "Reload_easy", "reload_empty": "Reload_full"}},
@@ -146,6 +148,12 @@ func _pack_instance(id: String, hands: bool) -> Dictionary:
 					elif is_arm:
 						mm.subsurf_scatter_enabled = true
 						mm.subsurf_scatter_strength = 0.2
+					elif cfg.has("shine"):
+						# arme trop sombre et mate (pistolet de départ) : un peu plus claire, reflets d'acier
+						var sh: Array = cfg.shine
+						mm.albedo_color = Color(mm.albedo_color.r * sh[0], mm.albedo_color.g * sh[0], mm.albedo_color.b * sh[0], mm.albedo_color.a)
+						mm.metallic = maxf(mm.metallic, sh[1])
+						mm.roughness = minf(mm.roughness, sh[2])
 					m.set_surface_override_material(si, mm)
 	# yaw : l'arme un peu tournée vers le centre de l'écran (on voit mieux son flanc)
 	var R := Basis(Vector3.UP, PI + deg_to_rad(cfg.get("yaw", 0.0))) * Basis(Vector3.RIGHT, deg_to_rad(cfg.get("pitch", 0.0)))
@@ -403,6 +411,180 @@ func _pack_muzzle(m: Dictionary) -> void:
 	var mz_g: Vector3 = (m.sc as Node3D).global_transform * (cfg.muzzle as Vector3)
 	mz.transform = Transform3D(Basis(), bone_g.affine_inverse() * mz_g)
 	m["mz"] = mz
+	# cran de mire et guidon accrochés au même os : la visée les recale au centre de l'écran à chaque image
+	if not cfg.get("noads", false) and cfg.has("rear"):
+		var sm := _measure_sights(m)
+		sm["up"] = (sm.rear as Vector3) + (sm.get("up", Vector3.UP) as Vector3) * (0.03 / float(cfg.k))
+		for key in ["rear", "front", "up"]:
+			var n := Node3D.new()
+			ba.add_child(n)
+			n.transform = Transform3D(Basis(), bone_g.affine_inverse() * ((m.sc as Node3D).global_transform * (sm[key] as Vector3)))
+			m["s_" + key] = n
+			if key == "up": continue
+			if OS.get_cmdline_user_args().has("--reperes"):
+				var dot := MeshInstance3D.new()
+				var sp := SphereMesh.new(); sp.radius = 0.0015; sp.height = 0.003
+				var dm := StandardMaterial3D.new(); dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				dm.albedo_color = Color(0, 1, 1) if key == "rear" else Color(1, 0, 1)
+				_vm_flags(dm, cfg.get("fov", VM_FOV))
+				dot.mesh = sp; dot.material_override = dm; dot.layers = 2
+				n.add_child(dot)
+
+## Sommets d'un maillage dans sa pose actuelle (repère du MeshInstance3D) : peau calculée ici, os par os.
+func _posed_vertices(mm: MeshInstance3D) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var mesh: Mesh = mm.mesh
+	var sk: Skeleton3D = mm.get_node_or_null(mm.skeleton) as Skeleton3D if mm.skin != null else null
+	var mats: Array = []
+	if sk != null:
+		var skin: Skin = mm.skin
+		for i in skin.get_bind_count():
+			var bb := skin.get_bind_bone(i)
+			if bb < 0: bb = sk.find_bone(skin.get_bind_name(i))
+			mats.append(sk.get_bone_global_pose(maxi(bb, 0)) * skin.get_bind_pose(i))
+	for si in mesh.get_surface_count():
+		var arr := mesh.surface_get_arrays(si)
+		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		if sk == null or arr[Mesh.ARRAY_BONES] == null:
+			out.append_array(vs)
+			continue
+		var bo = arr[Mesh.ARRAY_BONES]
+		var we = arr[Mesh.ARRAY_WEIGHTS]
+		var n: int = bo.size() / maxi(vs.size(), 1)
+		for i in vs.size():
+			var p := Vector3.ZERO
+			var wt := 0.0
+			for j in n:
+				var w: float = we[i * n + j]
+				if w <= 0.0: continue
+				var bi: int = bo[i * n + j]
+				if bi >= mats.size(): continue
+				p += (mats[bi] as Transform3D) * vs[i] * w
+				wt += w
+			out.append(p / wt if wt > 0.0 else vs[i])
+	return out
+
+## Les mires mesurées sur le modèle lui-même (pose d'attente). On travaille dans les axes de l'os de l'arme (le canon
+## n'est pas toujours droit dans le repère du pack) : profil du haut le long du canon, sur l'axe de l'arme, enveloppe
+## convexe, et ses deux sommets les plus proches de rear / front de PACKS. Résultat dans le repère du pack.
+## Si la mesure semble fausse (trop loin des valeurs de PACKS), on garde celles de PACKS.
+func _measure_sights(m: Dictionary) -> Dictionary:
+	var cfg: Dictionary = m.cfg
+	var out := {"rear": cfg.rear, "front": cfg.front}
+	if cfg.get("scope", false): return out
+	var k: float = cfg.k
+	var sc: Node3D = m.sc
+	var inv := sc.global_transform.affine_inverse()
+	var arm_rx := RegEx.create_from_string("(?i)" + ARM_RX)
+	var rear: Vector3 = cfg.rear
+	var front: Vector3 = cfg.front
+	var all := PackedVector3Array()          # sommets de l'arme près du canon (repère du pack)
+	for mi in sc.find_children("*", "MeshInstance3D", true, false):
+		var mm: MeshInstance3D = mi
+		if not mm.visible or mm.mesh == null: continue
+		var nm := String(mm.name) + "|" + mm.mesh.resource_name
+		if arm_rx.search(nm) != null: continue
+		var xf := inv * mm.global_transform
+		for v0 in _posed_vertices(mm):
+			var v: Vector3 = xf * v0
+			if v.distance_to((rear + front) * 0.5) < (front - rear).length() * 0.5 + 0.1 / k: all.append(v)
+	if all.size() < 20: return out
+	# on part de l'axe du pack, puis on suit la ligne cran → guidon trouvée (l'arme peut être un peu tournée)
+	var o := rear
+	var fwd := Vector3(0, 0, 1)
+	var uf: float = (front - rear).z
+	var pr := rear
+	var pf := front
+	var ok := false
+	var hull: Array = []
+	# le haut de l'arme : celui du modèle d'origine (dessiné droit), porté par l'os de l'arme dans la pose d'attente
+	var upv := Vector3.UP
+	var sk: Skeleton3D = m.get("sk")
+	if sk != null and cfg.has("gun"):
+		var bi := -1
+		for b in sk.get_bone_count():
+			if sk.get_bone_name(b).begins_with(cfg.gun): bi = b; break
+		for mi in sc.find_children("*", "MeshInstance3D", true, false):
+			var mm: MeshInstance3D = mi
+			if bi < 0 or mm.skin == null or arm_rx.search(String(mm.name) + "|" + mm.mesh.resource_name) != null: continue
+			for i in mm.skin.get_bind_count():
+				var bb := mm.skin.get_bind_bone(i)
+				if bb < 0: bb = sk.find_bone(mm.skin.get_bind_name(i))
+				if bb == bi:
+					var B: Basis = (inv * sk.global_transform * sk.get_bone_global_pose(bi) * mm.skin.get_bind_pose(i)).basis
+					var u2 := (B * Vector3.UP).normalized()
+					if u2.y > 0.5: upv = u2
+					break
+			if upv != Vector3.UP: break
+	for it in 5:
+		var up := (upv - fwd * upv.dot(fwd)).normalized()
+		var side := up.cross(fwd).normalized()
+		var near: Array = []
+		for v in all:
+			var d: Vector3 = v - o
+			var u := d.dot(fwd)
+			var sd := d.dot(side)
+			if u < -0.08 / k or u > uf + 0.04 / k or absf(sd) > 0.03 / k: continue
+			near.append(Vector3(u, d.dot(up), sd))
+		if near.size() < 20: break
+		var hmax := -INF
+		for v in near: hmax = maxf(hmax, v.y)
+		var s0 := INF
+		var s1 := -INF
+		for v in near:
+			if v.y > hmax - 0.025 / k: s0 = minf(s0, v.z); s1 = maxf(s1, v.z)
+		var sc0 := (s0 + s1) * 0.5
+		var bin: float = 0.003 / k
+		var top := {}
+		for v in near:
+			if absf(v.z - sc0) > 0.0022 / k: continue
+			var bb := int(floor((v.x + 0.08 / k) / bin))
+			if not top.has(bb) or v.y > top[bb]: top[bb] = v.y
+		if top.size() < 6: break
+		var pts: Array = []
+		for bb in top.keys(): pts.append(Vector2(-0.08 / k + (bb + 0.5) * bin, top[bb]))
+		pts.sort_custom(func(a, c): return a.x < c.x)
+		hull = []
+		for p in pts:
+			while hull.size() >= 2:
+				var a: Vector2 = hull[hull.size() - 2]
+				var c: Vector2 = hull[hull.size() - 1]
+				if (c.x - a.x) * (p.y - a.y) - (c.y - a.y) * (p.x - a.x) >= 0.0: hull.pop_back()
+				else: break
+			hull.append(p)
+		# guidon : le sommet le plus proche de « front » ; cran : le sommet d'avant (rien ne dépasse entre les deux)
+		var fi := hull.size() - 1
+		for i in hull.size():
+			if absf(hull[i].x - uf) < absf(hull[fi].x - uf): fi = i
+		var hf: Vector2 = hull[fi]
+		var ri := fi - 1
+		while ri > 0 and hf.x - hull[ri].x < 0.06 / k: ri -= 1
+		if ri < 0: break
+		var hr: Vector2 = hull[ri]
+		if hf.x - hr.x < 0.06 / k: break
+		# milieu de chaque mire sur le côté (cran et guidon mesurés chacun : l'arme peut être un peu tournée)
+		var sr := [INF, -INF]
+		var sf := [INF, -INF]
+		for v in near:
+			if absf(v.x - hr.x) < 0.012 / k and v.y > hr.y - 0.01 / k: sr[0] = minf(sr[0], v.z); sr[1] = maxf(sr[1], v.z)
+			if absf(v.x - hf.x) < 0.012 / k and v.y > hf.y - 0.01 / k: sf[0] = minf(sf[0], v.z); sf[1] = maxf(sf[1], v.z)
+		var cr: float = (sr[0] + sr[1]) * 0.5 if sr[0] < INF else sc0
+		var cf: float = (sf[0] + sf[1]) * 0.5 if sf[0] < INF else sc0
+		pr = o + fwd * hr.x + up * hr.y + side * cr
+		pf = o + fwd * hf.x + up * hf.y + side * cf
+		ok = true
+		var nf := (pf - pr).normalized()
+		if nf.angle_to(fwd) < 0.002: break
+		fwd = nf; o = pr; uf = (pf - pr).length()
+	if G.main and G.main.tour != "":
+		print("MIRE mesure %s : cran %s → %s · guidon %s → %s · axe %s · haut %s · sommets %s" % [m.id, rear, pr, front, pf, fwd, upv,
+			hull.map(func(h): return Vector2(snappedf(h.x, 0.001), snappedf(h.y, 0.001)))])
+	var lim := maxf(0.12 / k, (front - rear).length() * 0.3)
+	if not ok or pr.distance_to(rear) > lim or pf.distance_to(front) > lim: return out
+	out.rear = pr; out.front = pf
+	out["up"] = (upv - fwd * upv.dot(fwd)).normalized()
+	out["measured"] = true
+	return out
 
 ## Armes en main prêtes à l'avance : celles du joueur tout de suite, les autres une par image une fois chargées.
 var _warm_q: Array = []
@@ -675,6 +857,31 @@ func knife_strike(fwd: Vector3) -> void:
 	Sfx.play3d("stab", Vector3(best.x, 1.3, best.z), 0.0)
 	damage_zombie(best, 150, false, "knife", Vector3(best.x, 1.2, best.z))
 
+## Visée : petit recalage de l'arme (repère de m.g, qui vaut celui de la caméra quand l'arme est au repos) pour que le
+## cran de mire et le guidon soient pile sur l'axe de la caméra (le centre de l'écran), quelle que soit la pose de
+## l'animation. Le balancement et le recul s'ajoutent ensuite (vm_root).
+func _align_sights(m: Dictionary, t: float) -> void:
+	var g: Node3D = m.g
+	if t <= 0.001 or m.get("s_rear") == null:
+		g.transform = Transform3D.IDENTITY
+		return
+	var sc: Node3D = m.sc
+	var gi := g.global_transform.affine_inverse()
+	var r: Vector3 = gi * (m.s_rear as Node3D).global_position
+	var f: Vector3 = gi * (m.s_front as Node3D).global_position
+	var d := (f - r).normalized()
+	if d.z > -0.5: 
+		g.transform = Transform3D.IDENTITY
+		return
+	var q := Quaternion(d, Vector3(0, 0, -1))
+	# l'arme droite : le haut des mires vers le haut de l'écran
+	var uu: Vector3 = Basis(q) * ((gi * (m.s_up as Node3D).global_position) - r)
+	var roll := atan2(uu.x, uu.y)
+	var Bq := Basis(Vector3(0, 0, 1), roll) * Basis(q)
+	var rr: Vector3 = Bq * r
+	var C := Transform3D(Bq, Vector3(-rr.x, -rr.y, 0.0))
+	g.transform = Transform3D.IDENTITY.interpolate_with(C, t)
+
 # ------------------------------------------------------------------ arme en main (position, balancement, recul, flamme)
 func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 	var g: Dictionary = P.gun()
@@ -710,6 +917,7 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 	if pk:
 		var t: float = smoothstep(0.0, 1.0, P.ads)
 		(m.sc as Node3D).transform = Transform3D(Basis((m.qh as Quaternion).slerp(m.qa, t)).scaled(Vector3.ONE * m.k), (m.ph as Vector3).lerp(m.pa, t))
+		_align_sights(m, t)
 	var am: float = 1.0 - P.ads * 0.85
 	if pk and m.loop == "walk": am *= 0.4          # le pas est déjà dans l'animation
 	var br := sin(G.time * 1.6) * 0.003 * am

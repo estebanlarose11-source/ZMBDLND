@@ -118,18 +118,24 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
   avant) ; plafond de menace par quête (`CAP` : 3,2 · 5,6 · 7,4 · 8,8 · sans limite, +1,5 en COMPLIQUÉ) ; à la fin de
   chaque quête, 45 s de calme (`calm`, appelé par la radio) : plus d'arrivées et menace ×0,6.
 
+- **Mires** (`weapons.gd`) : les mires ne sont plus réglées à la main. Au chargement de chaque arme en main,
+  `_measure_sights` calcule la pose d'attente du modèle (peau calculée ici, `_posed_vertices`), suit le dessus de
+  l'arme sur son axe (enveloppe convexe du profil, guidon = sommet près de `front`, cran = sommet d'avant), corrige
+  l'arme un peu tournée, et prend le haut du modèle d'origine porté par l'os de l'arme (arme penchée). Cran, guidon et
+  « haut » sont accrochés à l'os ; en visée, `_align_sights` recale l'arme à chaque image : mires pile au centre et
+  arme droite, même pendant l'animation. Mesure refusée si trop loin de `rear` / `front` de `PACKS` (valeurs gardées).
+  Contrôles : `--only=armes` (captures hanche, visée, tir, recharge ; lignes « MIRE mesure »), `--reperes` (points
+  sur les mires), `--nuage` (sommets calculés en jaune par-dessus l'arme dessinée).
+- **Pistolet de départ** (Springfield XD) : plus clair, reflets d'acier (`shine` dans `PACKS`), un peu plus loin à la
+  hanche ; plus fort (58 de dégâts au lieu de 42, 460 coups/min, rechargement 1,3 s, 112 balles de réserve, plus
+  précis).
+
 ## Reste à faire, dans cet ordre
 
 ### 5 bis. Vrais modèles Sketchfab (demande du propriétaire)
 Remplacer par de vrais modèles 3D Sketchfab (licence libre, crédités dans CREDITS.md) : l'établi, les 25 pièces de
 craft et les 8 armes bricolées (`model` de `bricole.gd`, `part_model` et `_build_bench` de `craft.gd`). Clé d'API
 Sketchfab enregistrée dans l'environnement (hôte api.sketchfab.com, injectée par le proxy).
-
-### 7. Mires et pistolet de départ
-- Régler `rear`, `front`, `back`, `eye` de chaque arme dans `PACKS` (`weapons.gd`) pour que les mires tombent pile au
-  centre.
-- Vérifier avec une capture en visée de chaque arme.
-- Améliorer le Springfield XD du départ.
 
 ### 8. Chute des corps (ragdoll)
 Une poupée par points (« Verlet ») sur le squelette du zombie :

@@ -1,7 +1,7 @@
 {
   "_": "Armes de 2026 (remplacent celles de 1944 de data/game.json, qui vient du jeu web). Chargé par g.gd. Les 8 dernières (« craft ») se fabriquent à l'établi (craft.gd) ; leur comportement est dans bricole.gd.",
   "WEAPONS": {
-    "xd":       {"name": "Springfield XD", "snd": "pistol", "auto": 0, "rpm": 420, "dmg": 42, "head": 3, "mag": 16, "res": 96, "rel": 1.5, "spr": 0.012, "ads": 0.003, "rec": 0.02, "pen": 1, "range": 20, "pistol": 1},
+    "xd":       {"name": "Springfield XD", "snd": "pistol", "auto": 0, "rpm": 460, "dmg": 58, "head": 3, "mag": 16, "res": 112, "rel": 1.3, "spr": 0.009, "ads": 0.002, "rec": 0.017, "pen": 1, "range": 24, "pistol": 1},
     "deagle":   {"name": "Desert Eagle", "snd": "pistol", "auto": 0, "rpm": 220, "dmg": 190, "head": 3, "mag": 7, "res": 56, "rel": 1.9, "spr": 0.016, "ads": 0.003, "rec": 0.06, "pen": 2, "range": 30, "pistol": 1},
     "sniper":   {"name": "Fusil de précision", "snd": "rifle", "auto": 0, "rpm": 60, "dmg": 320, "head": 3, "mag": 5, "res": 50, "rel": 2.6, "spr": 0.04, "ads": 0, "rec": 0.06, "pen": 3, "range": 90, "zoom": 1},
     "kdw":      {"name": "MPA 30 SST", "snd": "smg", "auto": 1, "rpm": 800, "dmg": 40, "head": 2.5, "mag": 30, "res": 180, "rel": 2.2, "spr": 0.03, "ads": 0.012, "rec": 0.011, "pen": 1, "range": 20, "fg": 1},
