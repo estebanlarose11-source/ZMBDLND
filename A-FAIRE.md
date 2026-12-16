@@ -305,3 +305,101 @@ Au loin, la ville reste simple (`_skyline`).
 - Taille de l'installateur.
 - Photos avant / après au propriétaire.
 - Nouvel installateur seulement quand il le demande.
+
+## Reste à faire (suite) : immersion survie, étapes 20 à 24 (demande du propriétaire du 16 décembre 2026)
+
+**À faire après les étapes 9 à 14**, dans l'ordre des numéros (après les graphismes 15 à 19), sauf si le propriétaire
+en décide autrement. Le but : qu'on ait l'impression de **survivre** dans un monde fini, pas seulement de tirer.
+
+**Règles pour ces étapes** :
+- **Pas de faim ni de soif**, et **pas de cycle jour-nuit complet** (jugés pénibles ou trop lourds pour son PC).
+- Tout en français, tout original (textes, notes, voix, dessins).
+- Léger pour son **PC portable sans carte graphique** : mesurer avant et après (`--only=bench`) ; en « PC léger »,
+  moins de particules et d'effets.
+- Une étape à la fois : captures ou courte vidéo au propriétaire, attendre sa validation avant la suivante.
+- Tout ce qui se trouve ou s'ouvre (pièces fouillées, documents lus, objets à lancer) va dans la sauvegarde
+  (`sauvegarde.gd`), comme les pièces de craft.
+
+### 20. Le bruit compte
+Aujourd'hui tous les zombies foncent sur le joueur (état `chase` de `zombie.gd`, champ de flux de `grid.gd`), sauf la
+horde derrière le grillage, qui réagit déjà aux tirs (`horde.gd`).
+- **Chaque bruit a une portée.** Fonction commune, par exemple `G.noise(pos, portée)`. Valeurs par arme dans
+  `data/armes.json` :
+  - armes à feu : 30 à 45 m (le SPAS-12 et le Fulgurant plus fort) ;
+  - armes bricolées bruyantes (riveteuse, chalumeau) : portée moyenne ;
+  - couteau, arbalète, masse électrique : presque rien ;
+  - pas du joueur : sprint ≈ 8 m, marche ≈ 3 m, presque rien en visée.
+  - En option : s'accroupir pour être encore plus discret (touche à choisir ; C est déjà pris).
+- **Des zombies qui errent.** Nouvel état « erre » pour des zombies déjà là quand on arrive dans une zone (dans des
+  pièces, dans la rue). Ils marchent sans but, sont tournés vers un mur ou penchés sur un corps. Ils viennent seulement :
+  - s'ils **voient** le joueur : `Grid.line_of_sight` dans un cône devant eux, et de plus loin si la lampe est allumée ;
+  - s'ils **entendent** un bruit à portée, mesurée en distance de marche (`walk_dist`), pas à vol d'oiseau.
+  - Quand l'un d'eux repère le joueur : un grognement différent, sans texte à l'écran.
+  - Les zombies envoyés par le directeur gardent la chasse : la menace continue reste.
+- **Un gros bruit** fait aussi un peu monter la menace (`spike` de `director.gd`) et presse la horde contre le grillage.
+- **Objets à lancer** (bouteille, brique) : touche G et un bouton libre de la manette, 3 au plus, trouvés en fouillant
+  (étape 21). Au point d'impact, ils font du bruit : les zombies qui errent, et ceux qui chassent sans voir le joueur,
+  vont voir pendant quelques secondes.
+- **Alarmes de voiture** (dehors, sur quelques épaves seulement). Une balle ou une explosion dans la voiture déclenche :
+  - une sirène de 20 s et des phares qui clignotent ;
+  - les zombies proches qui y vont, et une petite hausse de la menace.
+- L'étape 11 (le hurleur qui appelle la horde) passe par le même `G.noise`.
+- Essai `--only=bruit` : un tir attire, le couteau n'attire pas, une bouteille détourne, une alarme se déclenche.
+
+### 21. La fouille
+Aujourd'hui le butin ne vient que des zombies (`loot.gd`), plus les pièces de craft.
+- **Ce qu'on fouille** :
+  - casiers, tiroirs de bureau, armoires, caisses militaires, trousses murales ;
+  - **corps de soldats et de scientifiques** posés dans le décor (couchés, assis contre un mur).
+  - Environ 8 à 12 par quête, placés à la main aux bons endroits (pas au hasard partout).
+- **Comment** : on maintient E pendant 1 à 1,5 s, avec une barre qui se remplit et un son de fouille. Même principe
+  d'interaction que `quest.gd` / `craft.gd` (`interact()` qui renvoie le texte et l'action). Le meuble reste ensuite
+  ouvert ou vide.
+- **Ce qu'on trouve** : munitions (selon `hunger()` de `loot.gd` : plus quand on en manque), rarement une trousse,
+  quelques Ƶ, des objets à lancer (étape 20), des **piles pour la lampe** (si la batterie de l'étape 10 existe), parfois
+  un document (étape 22). Souvent rien : ça reste un jeu de survie.
+- Repère discret seulement de près (moins de 2,5 m), pas de rayon lumineux de loin.
+- Modèles : ceux du décor quand ils existent (Poly Haven), sinon Sketchfab CC BY dans `CREDITS.md`.
+- Essai `--only=fouille`.
+
+### 22. L'histoire racontée par le décor
+On doit comprendre ce qui s'est passé dans le complexe et en ville **sans texte à l'écran**, juste en regardant et en
+lisant.
+- **Documents à trouver** (15 à 20 sur les 5 quêtes) :
+  - notes, rapports, mails imprimés, page de carnet, photos ;
+  - lus en grand sur du papier (lecture qui met le jeu en pause) ;
+  - **dictaphones** avec la voix (`tools/radio.py`, voix Piper) et des sous-titres.
+  - Ils racontent l'histoire en restant cohérents avec la radio (`data/radio.json`, docteure Valcourt, Roussel) :
+    les recherches du labo, la brèche, l'évacuation ratée, les soldats, d'où vient le Colosse.
+  - Menu « DOCUMENTS 7/20 » dans la pause, pour les relire.
+- **Scènes figées** (décor seulement, rien à faire) :
+  - barricades abandonnées, dernier carré de soldats, bureau évacué en vitesse ;
+  - lits de camp, messages écrits sur les murs (« NE PAS ENTRER », « ILS SONT DANS LES GAINES ») ;
+  - traces de sang qui mènent à une pièce, porte défoncée de l'intérieur.
+- Décalcomanies pour le sang et les écritures (légères).
+- Essai `--only=documents` (captures de chaque scène et d'un document ouvert).
+
+### 23. L'endurance et le souffle
+Le sprint est sans limite aujourd'hui (`player.gd`) ; le cœur bat déjà quand la vie est basse (`heart_t`).
+- **Endurance** : environ 7 à 9 s de sprint, puis le joueur ralentit ; elle revient en marchant.
+  - Pas de grosse barre : un léger voile sur les bords de l'écran et le bruit du souffle suffisent.
+  - Une petite jauge seulement si le propriétaire la veut.
+- **Souffle** : respiration forte après une course, plus calme ensuite ; elle s'entend plus dans les pièces fermées.
+- **Visée qui tremble** juste après une course (quelques secondes). Avec une lunette : retenir son souffle (touche Maj
+  en visée) pour stabiliser quelques secondes.
+- **La lampe** : sa batterie est prévue à l'étape 10. Si elle est faite, ajouter seulement : secouer la lampe pour la
+  ranimer un moment (touche libre, par exemple T : F sert déjà comme E) et les piles trouvées en fouillant (étape 21).
+- Essai `--only=souffle`.
+
+### 24. Une ville vivante dehors
+Il y a déjà les colonnes de fumée, les bidons qui brûlent et le vent (`act2.gd`). Ajouter :
+- **Corbeaux** sur les toits et les épaves : ils s'envolent en criant quand le joueur approche ou tire (et ce cri fait
+  un petit bruit, étape 20).
+- **Papiers et feuilles** qui volent avec le vent, près du joueur seulement.
+- **Un hélicoptère** qui passe au loin de temps en temps sans s'arrêter (son et petit modèle). Si l'étape 13 a déjà un
+  hélicoptère, réutiliser le même modèle.
+- **Sons du monde** au loin : sirènes, coups de feu d'autres survivants, chiens, haut-parleur de l'armée qui répète un
+  message d'évacuation.
+- **Pluie ou orage**, seulement si le propriétaire le veut (lié à sa question plein jour / soirée des étapes 15 à 19).
+  Pluie autour de la caméra seulement, avec flaques et sol mouillé ; réduite en PC léger.
+- Essai `--only=ville` et captures.
