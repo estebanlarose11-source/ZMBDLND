@@ -105,8 +105,26 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
   carreau planté qui explose après 1,1 s), Masse électrique (`masse`, corps à corps 520 + arc sur 3 voisins, sans
   munitions, « — » à l'écran), Bâton Électrique (`baton`, chaîne sur 5 zombies, 10 charges qui reviennent seules toutes
   les 1,1 s, ×4,5 et 1,4 s d'étourdissement sur le Colosse). Brûlure et flaque passent par `_dot` (pas de Ƶ par tick).
-  Modèles provisoires faits en code (`model`). Sons : `python3 tools/sfx.py craft`. Masse et bâton exclus des
-  recharges du butin. Essai `--only=bricole` (captures b_<arme> et b_<arme>_tir, résultats « BRICOLE … »).
+  Sons : `python3 tools/sfx.py craft`. Masse et bâton exclus des recharges du butin. Essai `--only=bricole`
+  (captures b_<arme>, b_<arme>_visee et b_<arme>_tir, résultats « BRICOLE … », point rouge du viseur ≈ (0, 0)).
+
+- **Établi et armes bricolées en vrais modèles Sketchfab** (CC BY, crédités dans `CREDITS.md`) : `godot/tools/sketchfab/
+  bricole.mjs` télécharge, nettoie (pièces en trop retirées, couleurs, verre), tourne, met à la bonne taille et allège
+  chaque modèle → `assets/bricole/<id>.glb` (établi 2,05 m, armes 0,4 à 1,15 m, ≈ 13 Mo en tout ; `node bricole.mjs
+  [id…]` pour en refaire un). Dans le jeu : `SKF` de `bricole.gd` (bout du canon, mains, œil de visée de chaque modèle),
+  `_skf_model` ; un **viseur soudé** (anneau + point rouge, `_mire`) sur les armes dont le dessus cache la vue (le point
+  rouge est pile au centre de l'écran en visée). Anciens modèles en code gardés en repli (`model`). Établi : `etabli.glb`
+  dans `_build_bench` de `craft.gd` (panneau ÉTABLI au-dessus du panneau à outils).
+
+- **Visée et tir refaits** (demande du propriétaire : « dès qu'on vise, ça va là où on vise ») : `weapons.gd`
+  `spread_now` (en visée, au sol, la 1re balle après 0,28 s sans tirer part pile au centre, `FIRST_SHOT` ; en rafale la
+  dispersion monte bien moins qu'à la hanche ; le réticule du HUD fait le même calcul), recul sur le côté qui revient
+  tout seul (`P.recoil_h`, avant : la visée dérivait pour de bon), arme presque immobile en visée (balancement ×0,04,
+  le recul la pousse vers l'arrière au lieu de la faire pencher). Traçantes, lueur et projectiles partent du **vrai bout
+  du canon** vu à l'écran (`muzzle_world` : l'arme est dessinée avec son propre champ de vision). Armes bricolées :
+  lame, boule d'acide et carreau partent du canon **vers le point sous le réticule** (`aim_hit`), retombée calculée
+  (`_launch` de `bricole.gd` : tir tendu, en cloche au-delà de la portée) ; l'éclair du Bâton frappe d'abord le zombie
+  sous le réticule ; les flammes vont vers le point visé.
 
 - **Sauvegarde** (`scripts/sauvegarde.gd` nouveau, `G.sauve`, fichier `user://sauvegarde.json`) : joueur (position,
   vie, trousses, Ƶ, sérums, armes et munitions), temps, éliminations, difficulté, portes ouvertes, pièces du plan et
@@ -133,9 +151,9 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
 ## Reste à faire, dans cet ordre
 
 ### 5 bis. Vrais modèles Sketchfab (demande du propriétaire)
-Remplacer par de vrais modèles 3D Sketchfab (licence libre, crédités dans CREDITS.md) : l'établi, les 25 pièces de
-craft et les 8 armes bricolées (`model` de `bricole.gd`, `part_model` et `_build_bench` de `craft.gd`). Clé d'API
-Sketchfab enregistrée dans l'environnement (hôte api.sketchfab.com, injectée par le proxy).
+Établi et 8 armes bricolées : faits (voir plus haut). Reste : les 25 pièces de craft (`part_model` de `craft.gd`), même
+outil (`godot/tools/sketchfab/bricole.mjs`). Clé d'API Sketchfab enregistrée dans l'environnement (hôte
+api.sketchfab.com, injectée par le proxy).
 
 ### 8. Chute des corps (ragdoll)
 Une poupée par points (« Verlet ») sur le squelette du zombie :

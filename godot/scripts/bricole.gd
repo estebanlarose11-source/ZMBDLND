@@ -105,8 +105,8 @@ const SKF := {
 		"rh": Vector3(0, -0.025, 0.235), "lh": Vector3(0, -0.085, -0.03)},
 	"impulsion": {"muzzle": Vector3(0, 0.06, -0.3), "eye": Vector3(-0.05, 0.125, 0.12), "mire": "ring", "base": 0.092,
 		"rh": Vector3(0, -0.015, 0.075), "lh": Vector3(0, -0.075, -0.075)},
-	"acide": {"muzzle": Vector3(0, 0.03, -0.3), "eye": Vector3(0, 0.099, -0.01), "mire": "dot", "dot_z": -0.078,
-		"rh": Vector3(0, -0.025, 0.145), "lh": Vector3(0, -0.07, -0.2)},
+	"acide": {"muzzle": Vector3(0, 0.047, -0.3), "eye": Vector3(0, 0.099, -0.01), "mire": "dot", "dot_z": -0.078,
+		"rh": Vector3(0, -0.008, 0.145), "lh": Vector3(0, -0.053, -0.2)},
 	"chalumeau": {"muzzle": Vector3(0, 0.066, -0.39), "eye": Vector3(0, 0.115, 0.2), "mire": "ring", "base": 0.074,
 		"rh": Vector3(0, 0.015, 0.18), "lh": Vector3(0, 0.03, -0.12)},
 	"arbalete": {"muzzle": Vector3(0, 0.04, -0.37), "eye": Vector3(0, 0.137, 0.1), "mire": "ring", "base": 0.109,
@@ -281,16 +281,30 @@ func model(id: String) -> Node3D:
 	return root
 
 # ------------------------------------------------------------------ visée
+## Visée : le centre de l'écran (d), le point qu'il touche (tp, zombie z) et le vrai bout du canon (mz).
 func _aim() -> Dictionary:
-	var cam: Camera3D = G.camera
-	var o := cam.global_position
-	var pt: float = P.pitch + P.recoil
-	var cp := cos(pt)
-	var base := Vector3(-sin(P.yaw) * cp, sin(pt), -cos(P.yaw) * cp)
-	var rgt := Vector3(cos(P.yaw), 0, -sin(P.yaw))
-	var up := rgt.cross(base)
-	var mz: Vector3 = o + base * 0.7 + rgt * (0.16 * (1.0 - P.ads)) + up * (-0.12 + 0.07 * P.ads)
-	return {"o": o, "d": base, "rgt": rgt, "up": up, "mz": mz}
+	var o: Vector3 = G.camera.global_position
+	var ab: Dictionary = G.weapons.aim_basis()
+	var mz: Vector3 = G.weapons.muzzle_world()
+	var h: Dictionary = G.weapons.aim_hit(o, ab.d, 80.0)
+	return {"o": o, "d": ab.d, "rgt": ab.rgt, "up": ab.up, "mz": mz, "t": h.t, "z": h.z, "tp": o + (ab.d as Vector3) * float(h.t)}
+
+## Vitesse de départ d'un projectile (vitesse s, gravité gr) lancé du bout du canon pour qu'il arrive pile sur le
+## point visé (tir tendu ; trop loin : en cloche, au moins à 45°, dans la direction visée).
+func _launch(a: Dictionary, s: float, gr: float) -> Vector3:
+	var dv: Vector3 = (a.tp as Vector3) - (a.mz as Vector3)
+	if dv.length() < 0.3: return (a.d as Vector3) * s
+	var x := Vector2(dv.x, dv.z).length()
+	if x < 0.05: return dv.normalized() * s
+	var hd := Vector2(dv.x, dv.z) / x
+	var s2 := s * s
+	var disc := s2 * s2 - gr * (gr * x * x + 2.0 * dv.y * s2)
+	var ang: float
+	if disc >= 0.0:
+		ang = atan((s2 - sqrt(disc)) / (gr * x))
+	else:
+		ang = maxf(PI / 4.0, asin(clampf((a.d as Vector3).y, -1.0, 1.0)))
+	return Vector3(hd.x * cos(ang), sin(ang), hd.y * cos(ang)) * s
 
 func _feedback(w: Dictionary, id: String, mz: Vector3, col: Color, light: float, kick := 0.7) -> void:
 	P.recoil += w.rec
@@ -321,7 +335,7 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 			bl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			G.main.add_child(m)
 			m.global_position = a.mz
-			shots.append({"kind": "scie", "p": a.mz, "v": a.d * 24.0, "t": 0.0, "m": m, "w": w, "hit": {}, "bounce": 0})
+			shots.append({"kind": "scie", "p": a.mz, "v": _launch(a, 24.0, 1.0), "t": 0.0, "m": m, "w": w, "hit": {}, "bounce": 0})
 			_feedback(w, g.id, a.mz, Color(1, 0.8, 0.5), 3.0)
 		"impulsion":
 			_pulse(w, a)
@@ -333,7 +347,7 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 			m2.mesh = sp; m2.material_override = M.acid; m2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			G.main.add_child(m2)
 			m2.global_position = a.mz
-			shots.append({"kind": "acide", "p": a.mz, "v": a.d * 18.0 + Vector3(0, 1.4, 0), "t": 0.0, "m": m2, "w": w})
+			shots.append({"kind": "acide", "p": a.mz, "v": _launch(a, 18.0, 9.8), "t": 0.0, "m": m2, "w": w})
 			_feedback(w, g.id, a.mz, Color("#7dff3a"), 3.0, 0.4)
 		"flamme":
 			_flame(w, a)
@@ -348,7 +362,7 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 			_b(m3, 0.012, 0.012, 0.012, M.glow_r, Vector3(0, 0.025, -0.22))
 			G.main.add_child(m3)
 			m3.global_position = a.mz
-			shots.append({"kind": "carreau", "p": a.mz, "v": a.d * 55.0, "t": 0.0, "m": m3, "w": w, "stuck": null, "fuse": -1.0})
+			shots.append({"kind": "carreau", "p": a.mz, "v": _launch(a, 55.0, 2.0), "t": 0.0, "m": m3, "w": w, "stuck": null, "fuse": -1.0})
 			_feedback(w, g.id, a.mz, Color(1, 0.8, 0.5), 0.0, 0.8)
 		"masse":
 			if swing_t > 0.0: return
@@ -387,10 +401,12 @@ func _pulse(w: Dictionary, a: Dictionary) -> void:
 func _flame(w: Dictionary, a: Dictionary) -> void:
 	var o: Vector3 = a.o
 	var d: Vector3 = a.d
+	# les flammes partent du bout du canon vers le point visé
+	var fd: Vector3 = ((a.tp as Vector3) - (a.mz as Vector3)).normalized() if float(a.t) > 1.5 else d
 	for i in 9:
-		var sv: Vector3 = (d + (a.rgt as Vector3) * randf_range(-0.18, 0.18) + (a.up as Vector3) * randf_range(-0.12, 0.18)).normalized() * randf_range(7.0, 11.0)
+		var sv: Vector3 = (fd + (a.rgt as Vector3) * randf_range(-0.18, 0.18) + (a.up as Vector3) * randf_range(-0.12, 0.18)).normalized() * randf_range(7.0, 11.0)
 		var hot := randf() < 0.5
-		G.fx.spark(a.mz + d * 0.1, sv, randf_range(0.35, 0.55), randf_range(0.09, 0.18),
+		G.fx.spark(a.mz + fd * 0.1, sv, randf_range(0.35, 0.55), randf_range(0.09, 0.18),
 			Color(1.0, 0.85, 0.4, 1) if hot else Color(1.0, 0.55, 0.15, 1), Color(0.9, 0.2, 0.05, 0.6), -1.5)
 	if randf() < 0.4:
 		G.fx.smoke(a.mz + d * 4.0, d * 2.0 + Vector3(0, 1.2, 0), randf_range(0.8, 1.4), 0.3, 1.2, Color(0.15, 0.13, 0.12, 0.35))
@@ -415,7 +431,10 @@ func _lightning(w: Dictionary, a: Dictionary) -> void:
 	var d: Vector3 = a.d
 	var best = null
 	var bs := 0.0
+	# le zombie sous le réticule d'abord ; sinon le plus près de la visée (cône d'environ 15°)
+	if a.z != null and a.z is Zombie and not a.z.dead and float(a.t) <= w.range: best = a.z; bs = 99.0
 	for zb in G.zombies:
+		if bs >= 99.0: break
 		if zb.dead or not zb.active: continue
 		var c := Vector3(zb.x, minf(1.3 * zb.scale_k, zb.H * 0.6), zb.z)
 		var v := c - o

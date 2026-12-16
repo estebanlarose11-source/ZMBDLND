@@ -1227,8 +1227,7 @@ func tick(dt: float, prompt) -> void:
 	mag_l.text = "—" if w.get("melee", 0) else str(int(g.mag))
 	mag_l.label_settings.font_color = Color("#ff4030") if (g.mag <= ceili(w.mag * 0.25) and not w.get("melee", 0)) else (Color("#7fe8ff") if w.has("energy") else Color.WHITE)
 	res_l.text = ("/ " + str(int(w.mag)) + " ϟ") if w.has("energy") else ("" if w.get("melee", 0) else "/ " + str(int(g.res)))
-	var moving: bool = Vector2(P.vx, P.vz).length() > 1.0
-	var spread: float = lerpf(w.spr, w.ads, P.ads) * (1.35 if moving else 1.0) + P.spread_boost
+	var spread: float = G.weapons.spread_now(w, G.time - G.weapons.last_fire)
 	cross.s = 4.0 + spread * 650.0
 	var hide_x: bool = P.ads > 0.5 or P.sprinting or P.reload > 0.0 or G.mode != "play"
 	cross.a = move_toward(cross.a, 0.0 if hide_x else 1.0, dt * 8.0)

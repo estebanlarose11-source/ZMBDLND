@@ -70,6 +70,8 @@ var sway := Vector2.ZERO
 var last_yaw := INF
 var last_pitch := INF
 var muzzle_light: OmniLight3D
+var last_fire := -9.0               # heure du dernier tir (1re balle pile au centre en visée)
+const FIRST_SHOT := 0.28            # temps sans tirer pour que la balle suivante reparte pile au centre
 var flash_mat: StandardMaterial3D
 var arms := {}
 var P
@@ -678,6 +680,70 @@ func tick(dt: float, I, fwd: Vector3) -> void:
 		if not w.auto: break
 	if g.mag == 0 and g.res > 0: _auto_reload = 0.25
 
+# ------------------------------------------------------------------ visée : là où partent les balles
+## Direction du regard au moment du tir (centre de l'écran, recul compris).
+func aim_basis() -> Dictionary:
+	var pt: float = P.pitch + P.recoil
+	var yw: float = P.yaw + P.recoil_h
+	var cp := cos(pt)
+	var d := Vector3(-sin(yw) * cp, sin(pt), -cos(yw) * cp)
+	var rgt := Vector3(cos(yw), 0, -sin(yw))
+	return {"d": d, "rgt": rgt, "up": rgt.cross(d)}
+
+## Dispersion du tir (le réticule du HUD fait le même calcul). En visée, au sol, la 1re balle part pile au centre
+## de l'écran ; en rafale elle s'ouvre un peu (bien moins qu'à la hanche). En l'air : 2 fois plus large.
+func spread_now(w: Dictionary, since := 9.0) -> float:
+	var moving: bool = sqrt(P.vx * P.vx + P.vz * P.vz) > 1.0
+	if P.ads > 0.9 and P.on_ground and int(w.get("pel", 1)) == 1:
+		if since > FIRST_SHOT: return 0.0
+		return float(w.ads) * (1.1 if moving else 0.7) + P.spread_boost * 0.4
+	var s: float = lerpf(w.spr, w.ads, P.ads)
+	if moving: s *= lerpf(1.35, 1.1, P.ads)
+	if not P.on_ground: s *= 2.0
+	return s + P.spread_boost * (1.0 - 0.6 * P.ads)
+
+## Bout du canon de l'arme en main, ramené dans le monde. L'arme est dessinée avec son propre champ de vision
+## (VM_FOV) : on prend le point du monde, à la même profondeur, qui tombe au même endroit de l'écran. Les traçantes,
+## la lueur et les projectiles partent donc de là où le joueur voit le canon.
+func muzzle_world() -> Vector3:
+	var cam: Camera3D = G.camera
+	var m = cur_m
+	var lp := Vector3(0.12 * (1.0 - P.ads), -0.12 + 0.07 * P.ads, -0.7)
+	var fov: float = VM_FOV
+	if m != null and (m.g as Node3D).visible:
+		if m.get("pack", false):
+			fov = float(m.cfg.get("fov", VM_FOV))
+			if m.get("mz") != null: lp = cam.to_local((m.mz as Node3D).global_position)
+			else: lp = cam.to_local((m.g as Node3D).global_transform * (m.muzzle as Vector3))
+		else:
+			lp = cam.to_local((m.g as Node3D).global_transform * (m.muzzle as Vector3))
+	var k := tan(deg_to_rad(cam.fov) * 0.5) / tan(deg_to_rad(fov) * 0.5)
+	lp.x *= k; lp.y *= k
+	if lp.z > -0.25: lp *= -0.25 / minf(lp.z, -0.01)   # trop près : on recule le point sans changer sa place à l'écran
+	var o := cam.global_position
+	var mz := cam.global_transform * lp
+	# canon dans un mur (joueur collé contre) : on le ramène devant le mur
+	var v := mz - o
+	var L := v.length()
+	if L > 1e-3:
+		var t := Grid.ray_t(o, v / L, L)
+		if t < L: mz = o + v / L * maxf(0.05, t - 0.08)
+	return mz
+
+## Ce que touche le centre de l'écran : distance (mur, sol, zombie) et zombie touché.
+func aim_hit(o: Vector3, d: Vector3, maxd := 80.0) -> Dictionary:
+	var best := Grid.ray_t(o, d, maxd)
+	var bz = null
+	for zb in G.zombies:
+		if zb.dead: continue
+		var h = zb.ray_hit(o, d)
+		if h != null and h.t < best: best = h.t; bz = zb
+	var Hd = G.act2.horde if G.act2 else null
+	if Hd and Hd.visible:
+		var hh = Hd.ray_hit(o, d, best)
+		if hh != null and hh.t < best: best = hh.t; bz = null
+	return {"t": best, "z": bz}
+
 func fire(w: Dictionary, g: Dictionary) -> void:
 	if w.has("craft") and w.craft != "rivet":
 		# armes bricolées (bricole.gd) ; la masse ne consomme rien
@@ -691,16 +757,15 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 	if w.get("blast", 0):
 		blast(w); return
 	var cam: Camera3D = G.camera
-	var moving: bool = sqrt(P.vx * P.vx + P.vz * P.vz) > 1.0
-	var spread: float = lerpf(w.spr, w.ads, P.ads) * (1.35 if moving else 1.0) * (1.0 if P.on_ground else 2.0) + P.spread_boost
+	var spread: float = spread_now(w, G.time - last_fire)
+	last_fire = G.time
 	var o := cam.global_position
-	var pt: float = P.pitch + P.recoil
-	var cp := cos(pt)
-	var base := Vector3(-sin(P.yaw) * cp, sin(pt), -cos(P.yaw) * cp)
-	var rgt := Vector3(cos(P.yaw), 0, -sin(P.yaw))
-	var up := rgt.cross(base)
+	var ab := aim_basis()
+	var base: Vector3 = ab.d
+	var rgt: Vector3 = ab.rgt
+	var up: Vector3 = ab.up
 	var acc := {}
-	var mz = o + base * 0.7 + rgt * (0.16 * (1.0 - P.ads)) + up * (-0.12 + 0.07 * P.ads)   # bout du canon
+	var mz := muzzle_world()   # bout du canon, là où on le voit à l'écran
 	var pel: int = w.get("pel", 1)
 	for i in pel:
 		var a := randf() * TAU
@@ -717,9 +782,10 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 		var e2: Dictionary = acc[zb]
 		if zb is Zombie: damage_zombie(zb, e2.dmg, e2.head, "gun", e2.pt)
 		else: G.act2.horde.damage(zb, e2.dmg, e2.head, e2.pt, base)
-	# recul : la visée monte et revient toute seule, un peu de dérive sur le côté
+	# recul : la visée monte et revient toute seule ; le petit écart sur le côté revient aussi (plus de dérive)
 	var rk: float = w.rec * (1.0 - P.ads * 0.45)
-	P.recoil += rk; P.yaw += randf_range(-1, 1) * rk * 0.3; P.spread_boost = minf(0.04, P.spread_boost + rk * 0.35)
+	P.recoil += rk; P.recoil_h += randf_range(-1, 1) * rk * 0.3 * (1.0 - P.ads * 0.5)
+	P.spread_boost = minf(0.04, P.spread_boost + rk * 0.35)
 	kick = minf(1.0, kick + (1.0 if w.get("pel", 0) else (0.4 if w.auto else 0.75))); kick_r = randf_range(-1, 1)
 	if cur_m != null and cur_m.get("pack", false) and cur_m.ap:
 		var interval: float = 60.0 / (w.rpm * P.rof_k)
@@ -918,15 +984,16 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 		var t: float = smoothstep(0.0, 1.0, P.ads)
 		(m.sc as Node3D).transform = Transform3D(Basis((m.qh as Quaternion).slerp(m.qa, t)).scaled(Vector3.ONE * m.k), (m.ph as Vector3).lerp(m.pa, t))
 		_align_sights(m, t)
-	var am: float = 1.0 - P.ads * 0.85
+	var am: float = 1.0 - P.ads * 0.96          # en visée l'arme ne flotte presque plus : la mire reste sur le centre
 	if pk and m.loop == "walk": am *= 0.4          # le pas est déjà dans l'animation
 	var br := sin(G.time * 1.6) * 0.003 * am
 	var heavy: bool = w.get("pel", 0) or zoom
 	pos.x += bob_x * 0.6 * am + sway.x * 0.006 * am
 	pos.y += -bob_y * 0.35 * am + br - sway.y * 0.005 * am
 	var kk: float = kick * (0.45 if pk else 1.0)     # packs : le recul est aussi dans l'animation de tir
-	pos.z += kk * (0.08 if heavy else 0.045) * (1.0 - P.ads * 0.5); pos.y += kk * 0.008
-	var rx: float = kk * (0.16 if heavy else 0.06) * (1.0 - P.ads * 0.6) - sway.y * 0.012 * am
+	# en visée le recul pousse l'arme vers l'arrière (la mire reste au centre) ; la visée qui monte, c'est la caméra
+	pos.z += kk * (0.08 if heavy else 0.045) * (1.0 - P.ads * 0.3); pos.y += kk * 0.008 * (1.0 - P.ads * 0.8)
+	var rx: float = kk * (0.16 if heavy else 0.06) * (1.0 - P.ads * 0.85) - sway.y * 0.012 * am
 	var ry: float = (0.0 if pk else 0.035) * (1.0 - P.ads) + sway.x * 0.02 * am
 	var rz: float = kick_r * kk * 0.03 - (0.0 if pk else 0.03) * (1.0 - P.ads) + sway.x * 0.03 * am
 	if P.sprinting and not (pk and m.clips.has("run")):

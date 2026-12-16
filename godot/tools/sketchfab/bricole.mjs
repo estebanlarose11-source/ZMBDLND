@@ -34,7 +34,7 @@ export const ITEMS = {
   impulsion: { uid: 'e2c072b89454484bace2b7675f7577a2', by: 'ChristianRudorff', name: 'Improvised Lightgun',
                rot: [0, 0], len: 0.62, tex: 1024, tris: 18000 },
   acide:     { uid: '9c46e3ec5a01483ca1000beca4620a93', by: 'PabloDebusschere', name: 'Chemical Launcher',
-               rot: [0, 180], len: 0.62, drop: /(^|\|)(round|lenses)_lowpoly(\||$)/, tex: 1024, tris: 18000, glass: [0.3, 1.0, 0.2] },
+               rot: [0, 180], len: 0.62, drop: /(^|\|)(round|lenses|scope_rear_plate|scope_front_plate)_lowpoly(\||$)/, tex: 1024, tris: 18000, glass: [0.3, 1.0, 0.2] },
   chalumeau: { uid: '5054829f46a14bf28f70f27424327c71', by: 'skudgee', name: 'Flamethrower',
                rot: [0, 180], len: 0.80, tex: 1024 },
   arbalete:  { uid: 'd480e45befc84d9bb56f52a4b516c122', by: 'Badboy17Aiden', name: 'Crossbow rigged and animated',
