@@ -11,6 +11,7 @@ const GREEN := Color("#8cff5c")
 var boss_p: Control                    # barre de vie du Colosse (en haut de l'écran)
 var boss_fill: ColorRect
 var boss_lag: ColorRect
+var boss_name: Label
 var boss_shown := 0.0
 var sub_who: Label                     # qui parle à la radio (Roussel ou la docteure Valcourt)
 var root: Control
@@ -294,6 +295,7 @@ func _build_hud() -> void:
 	boss_p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(boss_p)
 	var bl := _label(boss_p, "LE COLOSSE", _ls("bebas", 30, Color("#ff5a40"), 3), HORIZONTAL_ALIGNMENT_CENTER)
+	boss_name = bl
 	_at(bl, 0, 0, 0, -6, 720, 30)
 	var bg := ColorRect.new(); bg.color = Color(0, 0, 0, 0.6)
 	_at(bg, 0, 0, 0, 28, 720, 14)
@@ -304,6 +306,9 @@ func _build_hud() -> void:
 	boss_fill = ColorRect.new(); boss_fill.color = Color("#c81e14")
 	_at(boss_fill, 0, 0, 2, 30, 716, 10)
 	boss_p.add_child(boss_fill)
+	var mid := ColorRect.new(); mid.color = Color(1, 1, 1, 0.55)      # 50 % : la phase enragée commence là
+	_at(mid, 0, 0, 359, 27, 2, 16)
+	boss_p.add_child(mid)
 	boss_p.modulate.a = 0.0
 	# inventaire (en haut à droite)
 	var inv := VBoxContainer.new()
@@ -1217,6 +1222,7 @@ func _boss_bar(dt: float) -> void:
 	boss_fill.size.x = 716.0 * k
 	boss_lag.size.x = 716.0 * boss_shown
 	boss_fill.color = Color("#ffd84a") if C.boss.stun > 0.0 else Color("#c81e14")
+	boss_name.text = "LE COLOSSE · ENRAGÉ" if C.boss.rage else "LE COLOSSE"
 
 func tick(dt: float, prompt) -> void:
 	var P = G.player

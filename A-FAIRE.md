@@ -177,6 +177,27 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
 
 ## Reste à faire, dans cet ordre
 
+### Améliorations demandées le 16 décembre 2026 (« tout ce que t'as dit, tu le fais »)
+9. **Corrections vues au tournage** — FAIT :
+   - pistolet de départ : en visée, l'œil est plus loin derrière les mires (`back` 0,28 → 0,36 dans `PACKS`) : l'arme
+     et la manche prennent moins de place et le centre reste dégagé ;
+   - coup au sol du Colosse annoncé (`_boss_tick` de `zombie.gd`) : 1,05 s d'annonce (`SLAM_WIND`) pendant laquelle
+     les bras montent au ralenti, un cercle rouge de 7 m s'allume au sol (anneau qui se resserre jusqu'au coup), le
+     sol gronde ; un coup du Bâton pendant l'annonce l'annule ;
+   - Colosse plus long : 30 000 PV (25 000 avant), Bâton ×1,6 sur lui (×4,5 avant : il tombait en 3 s), étourdi
+     puis 3,5 s sans pouvoir l'être (`stun_imm`) ; **phase enragée** à mi-vie (`rage`) : rugissement, « LE COLOSSE
+     EST ENRAGÉ », 5 zombies en renfort (8 en Compliqué, `boss_rage` de `campagne.gd`), +35 % de vitesse, coups au
+     sol toutes les 4 à 6 s ; barre « LE COLOSSE · ENRAGÉ » avec un repère à 50 % ;
+   - salle des machines : 2 projecteurs de chantier sur trépied tournés vers la turbine (sans ombre), néons un peu
+     plus forts. Essais : `--only=armes --armes=xd`, `--only=colosse` (capture `colosse_annonce`), `--only=machines`.
+10. **Rythme de peur** : moments de calme et pics de tension ; batterie de lampe qui faiblit ; néons qui clignotent ;
+    apparitions préparées ; sons des zombies en 3D (on les entend dans son dos).
+11. **Zombies spéciaux** (originaux) : hurleur (appelle la horde), gonflé (nuage toxique à sa mort), rampant.
+12. **Sensation de tir** : marque de touche (et de tir à la tête), zombie qui titube, dégâts visibles.
+13. **Vraie fin** : après le Colosse, l'extraction (hélicoptère, tenir la zone), scène finale et générique.
+14. **Score et options** : score et meilleur temps par difficulté ; champ de vision, sensibilité, touches, taille des
+    sous-titres.
+
 ### 5 bis. Vrais modèles Sketchfab (demande du propriétaire)
 Établi et 8 armes bricolées : faits (voir plus haut). Reste : les 25 pièces de craft (`part_model` de `craft.gd`), même
 outil (`godot/tools/sketchfab/bricole.mjs`). Clé d'API Sketchfab enregistrée dans l'environnement (hôte

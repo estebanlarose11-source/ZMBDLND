@@ -20,7 +20,7 @@
     "chalumeau": {"name": "Chalumeau", "snd": "chalumeau", "auto": 1, "rpm": 600, "dmg": 26, "head": 1, "mag": 120, "res": 360, "rel": 3.0, "spr": 0, "ads": 0, "rec": 0.002, "pen": 99, "range": 5.5, "craft": "flamme"},
     "arbalete": {"name": "Arbalète", "snd": "arbalete", "auto": 0, "rpm": 55, "dmg": 400, "head": 2, "mag": 1, "res": 24, "rel": 1.6, "spr": 0.002, "ads": 0.0, "rec": 0.05, "pen": 1, "range": 60, "sdmg": 1100, "splash": 3.6, "craft": "carreau"},
     "masse":    {"name": "Masse électrique", "snd": "masse", "auto": 0, "rpm": 85, "dmg": 520, "head": 1, "mag": 1, "res": 0, "rel": 1, "spr": 0, "ads": 0, "rec": 0.0, "pen": 1, "range": 2.6, "melee": 1, "noads": 1, "craft": "masse"},
-    "baton":    {"name": "Bâton Électrique", "snd": "baton", "auto": 0, "rpm": 160, "dmg": 650, "head": 1, "mag": 10, "res": 0, "rel": 1, "spr": 0, "ads": 0, "rec": 0.02, "pen": 1, "range": 28, "energy": 1.1, "boss_k": 4.5, "noads": 1, "craft": "eclair"}
+    "baton":    {"name": "Bâton Électrique", "snd": "baton", "auto": 0, "rpm": 160, "dmg": 650, "head": 1, "mag": 10, "res": 0, "rel": 1, "spr": 0, "ads": 0, "rec": 0.02, "pen": 1, "range": 28, "energy": 1.1, "boss_k": 1.6, "noads": 1, "craft": "eclair"}
   },
   "START_WEAPON": "xd",
   "BOX_POOL": [["kdw", 10], ["spas12", 10], ["m4a1", 10], ["ak74", 9], ["sniper", 6], ["m134", 8], ["saiga", 9], ["scorpion", 9], ["deagle", 8], ["fulg", 5], ["souffleur", 2]],

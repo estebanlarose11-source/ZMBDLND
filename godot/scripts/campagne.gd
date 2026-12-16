@@ -469,10 +469,22 @@ func tick(dt: float, t: float) -> void:
 func _spawn_boss(px: float, pz: float) -> void:
 	var s = _spawn_far(px, pz, 16.0, 45.0)
 	var at := Vector2(s.x + 0.5, s.z + 0.5) if s else Vector2(px, pz + 20.0)
-	boss = G.director.spawn(at.x, at.y, {"kind": "walk", "speed": 1.25, "hp": 25000.0, "level": G.director.level, "type": "brute", "boss": true})
+	boss = G.director.spawn(at.x, at.y, {"kind": "walk", "speed": 1.25, "hp": 30000.0, "level": G.director.level, "type": "brute", "boss": true})
 	G.director.spike(3.0, "colosse")
 	G.player.rumble(0.6, 0.5, 0.6)
 	G.say("LE COLOSSE", Color("#ff4a3a"))
+
+## Phase enragée du Colosse (moitié de sa vie) : 5 zombies (8 en Compliqué) arrivent en courant.
+func boss_rage(b) -> void:
+	G.say("LE COLOSSE EST ENRAGÉ", Color("#ff4a3a"))
+	var n := 5 if G.diff == "normal" else 8
+	for i in n:
+		var s = _spawn_far(G.player.x, G.player.z, 12.0, 30.0)
+		if s == null: continue
+		var m := G.md()
+		var st: Dictionary = G.director.zombie_stats(G.director.curves(maxf(G.director.level, 6.0), m), m)
+		st.kind = "run"
+		G.director.spawn(s.x + 0.5, s.z + 0.5, st)
 
 ## Après la victoire, quelques secondes pour savourer, puis l'écran de fin.
 func after_win(dt: float) -> bool:

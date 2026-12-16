@@ -1058,12 +1058,19 @@ func _tour() -> void:
 		bz.z = P.z + 5.0; bz.slam_cd = 0.0
 		var hp0: float = P.hp
 		var t0 := 0
-		for i in 120:
+		var shot_w := false
+		var shot_f := false
+		for i in 240:
 			await get_tree().process_frame
 			if bz.state == "slam" and t0 == 0: t0 = i
-			if i == t0 + 18 and t0 > 0:
+			if t0 > 0 and not shot_w and bz.slam_t > 0.75:
+				shot_w = true
+				await _snap("colosse_annonce", 1)       # bras levés au ralenti, cercle rouge au sol
+			if t0 > 0 and not shot_f and bz.slam_done:
+				shot_f = true
 				await _snap("colosse_frappe", 1)
 			if bz.state == "chase" and t0 > 0: break
+		print("COLOSSE enragé %s · vitesse %.2f · zombies en renfort %d" % [bz.rage, bz.speed, G.director.alive_count() - 1])
 		print("COLOSSE frappe au sol : vie %.0f → %.0f · recul (%.1f, %.1f) · distance %.1f m · PV du boss %.0f / %.0f" % [hp0, P.hp, P.vx, P.vz, Vector2(bz.x - P.x, bz.z - P.z).length(), bz.hp, bz.max_hp])
 		G.cheat.god = true
 		P.hp = 100.0

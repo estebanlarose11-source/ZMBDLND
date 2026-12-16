@@ -17,7 +17,7 @@ const VM_FOV := 58.0
 ## Valeurs mesurées sur des vues de côté / de dessus quadrillées et des vues à la 1re personne du pack.
 const PACKS := {
 	"xd": {"k": 1.0, "eye": Vector3(0.08, 0.205, 0.035), "pitch": -3.0, "fov": 58.0, "shine": [1.7, 0.55, 0.42],
-		"rear": Vector3(-0.045, 0.147, 0.335), "front": Vector3(-0.045, 0.148, 0.50), "back": 0.28,
+		"rear": Vector3(-0.045, 0.147, 0.335), "front": Vector3(-0.045, 0.148, 0.50), "back": 0.36,
 		"muzzle": Vector3(-0.045, 0.118, 0.52), "center": Vector3(-0.045, 0.1, 0.42), "gun": "PBody",
 		"clips": {"idle": "Idle", "walk": "Walk", "fire": "Fire", "reload": "Reload_easy", "reload_empty": "Reload_full"}},
 	"deagle": {"k": 1.0, "eye": Vector3(0.05, 1.63, 0.15), "pitch": -6.0, "fov": 50.0,

@@ -466,7 +466,10 @@ func _lightning(w: Dictionary, a: Dictionary) -> void:
 		var p := Vector3(zb.x, minf(1.3 * zb.scale_k, zb.H * 0.6), zb.z)
 		G.fx.zap(prev, p)
 		var dm: float = w.dmg * pow(0.85, i) * (w.boss_k if zb.boss else 1.0)
-		if zb.boss: zb.stun = maxf(zb.stun, 1.4)
+		if zb.boss and zb.stun_imm <= 0.0:
+			# étourdi, puis il y résiste quelques secondes (sinon le Bâton le tiendrait sans fin)
+			zb.stun = maxf(zb.stun, 0.9 if zb.rage else 1.4)
+			zb.stun_imm = 3.5
 		G.weapons.damage_zombie(zb, dm, false, "zap", p)
 		prev = p
 	Sfx.play3d("zap_charge", prev, -4.0)

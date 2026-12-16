@@ -68,7 +68,7 @@ var _base := {}                   # réglages de l'ambiance du dedans (pour le m
 static func extend_data(D: Dictionary) -> void:
 	D.ZONES["technique"] = {"name": "SECTEUR D · SALLE DES MACHINES", "open": false}
 	D.ZONES["ville"] = {"name": "DEHORS · LA VILLE", "open": false}
-	D.ROOMS.append({"zone": "technique", "r": ROOM, "ceil": 7.5, "lamps": {"sp": 5.5, "red": 0.0, "broken": 0.08, "y": 5.3, "k": 1.45, "dim": false}})
+	D.ROOMS.append({"zone": "technique", "r": ROOM, "ceil": 7.5, "lamps": {"sp": 5.5, "red": 0.0, "broken": 0.08, "y": 5.3, "k": 1.7, "dim": false}})
 	for d in D.DOORS:
 		if d.id == "l1":
 			d.erase("locked")
@@ -361,6 +361,9 @@ func _machine_room() -> void:
 		vg.add_child(wl)
 		_label("VANNE %d" % (k + 1), 44, Color("#ffd84a"), Vector3(0, 2.05, 0.02), 0.0, vg)
 		valves.append({"at": at + n * 0.9, "n": n, "open": false, "anim": 0.0, "wheel": wheel, "lamp": lamp, "pos": Vector3(at.x, 1.3, at.y) + Vector3(n.x, 0, n.y) * 0.5})
+	# projecteurs de chantier sur trépied, tournés vers la turbine : la salle reste lisible avant la purge
+	for f in [[Vector3(20.6, 0, 13.2), Vector3(26.0, 2.4, 6.5)], [Vector3(35.6, 0, -1.6), Vector3(31.0, 2.4, 6.5)]]:
+		_floodlight(f[0], f[1])
 	# monte-charge de secours (coin nord-est) : cage grillagée, plateforme
 	var cage := Node3D.new()
 	cage.position = Vector3(35, 0, -1)
@@ -1276,6 +1279,32 @@ func valves_open() -> int:
 
 func turbine_left() -> float:
 	return maxf(0.0, HOLD - hold_t)
+
+## Projecteur de chantier : trépied, caisson, vitre allumée et une lumière sans ombre (légère pour le PC sans carte).
+func _floodlight(at: Vector3, target: Vector3) -> void:
+	var g := Node3D.new()
+	g.position = at
+	add_child(g)
+	for k in 3:
+		var a := k * TAU / 3.0
+		_mi(_cyl(0.025, 0.025, 1.75, 6), M.pipe, Vector3(sin(a) * 0.32, 0.82, cos(a) * 0.32), Vector3(cos(a) * 0.38, 0, -sin(a) * 0.38), g)
+	_mi(_cyl(0.03, 0.03, 0.5, 6), M.pipe, Vector3(0, 1.85, 0), Vector3.ZERO, g)
+	var head := Node3D.new()
+	head.position = Vector3(0, 2.15, 0)
+	g.add_child(head)
+	head.look_at(target, Vector3.UP)
+	_mi(_box(0.46, 0.34, 0.2), M.pipe, Vector3(0, 0, 0.02), Vector3.ZERO, head)
+	_mi(_box(0.4, 0.28, 0.02), M.sodium, Vector3(0, 0, -0.09), Vector3.ZERO, head)
+	var sl := SpotLight3D.new()
+	sl.position = Vector3(0, 0, -0.15)
+	sl.light_color = Color(1.0, 0.86, 0.66)
+	sl.light_energy = 4.0
+	sl.spot_range = 17.0
+	sl.spot_angle = 38.0
+	sl.spot_attenuation = 0.8
+	sl.light_volumetric_fog_energy = 0.6
+	sl.shadow_enabled = false
+	head.add_child(sl)
 
 ## Repères pour la radio et la mini-carte
 func near_valve() -> Variant:

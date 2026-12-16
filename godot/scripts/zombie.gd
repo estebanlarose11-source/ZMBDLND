@@ -288,8 +288,13 @@ var slam_cd := 4.0
 var slam_t := -1.0
 var slam_done := false
 var stun := 0.0                       # étourdi (Bâton Électrique) : il ne bouge plus et ne frappe plus
+var stun_imm := 0.0                   # après un étourdissement, il y résiste un moment (pas d'étourdi sans fin)
+var slam_a := 0.0                     # où en est le geste du coup au sol (s d'animation)
+var rage := false                     # phase enragée (moins de la moitié de sa vie)
+var ring: MeshInstance3D              # cercle rouge au sol : le coup au sol arrive
 const BOSS_K := 2.2
 const SLAM_R := 7.0                   # portée de l'onde de choc (m)
+const SLAM_WIND := 1.05               # temps d'annonce avant le coup au sol (bras levés lentement, cercle rouge)
 # marionnette
 var skel: Skeleton3D
 var tilt: Node3D
@@ -551,6 +556,7 @@ func die(head: bool) -> void:
 	dead_t = 0.0; atk_t = -1.0
 	Sfx.play3d("zdie", Vector3(x, 1.2, z), -3.0)
 	if boss:
+		_ring_off()
 		# le Colosse s'écroule : le sol tremble, beaucoup de sang
 		Sfx.play3d("thud", Vector3(x, 0.5, z), 8.0)
 		G.player.shake = maxf(G.player.shake, 0.9)
@@ -627,6 +633,7 @@ func flying(dt: float) -> void:
 
 func remove() -> void:
 	gone = true
+	if ring: ring.queue_free(); ring = null
 	queue_free()
 
 # ------------------------------------------------------------------ animation (port de Puppet.update)
@@ -653,6 +660,7 @@ func _animate_model(dt: float, v: float, run: bool) -> void:
 			tilt.position.y = -0.12 * f
 	elif atk_t >= 0.0:
 		want = M.attack; spd = M.atk_speed
+		if boss and state == "slam" and slam_t < SLAM_WIND: spd *= 0.3     # annonce du coup au sol : au ralenti
 	elif not rising and v > 0.12:
 		if (run or v > 1.7 * scale_k) and M.run != "":
 			want = M.run; spd = clampf(v / (M.run_v * scale_k), 0.7, 2.3)
@@ -765,20 +773,73 @@ func animate(dt: float, v: float, run: bool) -> void:
 ## Toutes les 6 à 9 s, s'il est à moins de 9 m : il s'arrête, lève les bras et frappe le sol. L'onde de choc blesse
 ## et repousse le joueur jusqu'à SLAM_R mètres (plus fort de près) ; poussière en anneau, le sol tremble.
 func _boss_tick(dt: float, d: float, dx: float, dz: float) -> void:
+	stun_imm = maxf(0.0, stun_imm - dt)
+	# phase enragée : à mi-vie il rugit, appelle des renforts, va plus vite et frappe plus souvent
+	if not rage and hp < max_hp * 0.5:
+		rage = true
+		speed *= 1.35
+		slam_cd = minf(slam_cd, 1.5)
+		Sfx.play3d("thud", Vector3(x, 1.0, z), 6.0)
+		Sfx.play3d_on(voice, "zatk")
+		G.player.shake = maxf(G.player.shake, 0.5)
+		G.player.rumble(0.8, 0.7, 0.9)
+		if G.campagne and G.campagne.has_method("boss_rage"): G.campagne.boss_rage(self)
 	if state == "slam":
 		slam_t += dt
-		if not slam_done and slam_t >= atk_at * 1.15:
+		# l'annonce : le geste avance au ralenti, puis le coup part à pleine vitesse
+		slam_a += dt * (0.3 if slam_t < SLAM_WIND else 1.0)
+		atk_t = slam_a; atk_dur = atk_len * 1.3
+		if not slam_done: _ring_tick(clampf(slam_t / SLAM_WIND, 0.0, 1.0))
+		if stun > 0.0 and not slam_done:
+			state = "chase"; atk_t = -1.0; slam_cd = randf_range(2.5, 4.0); _ring_off()   # étourdi : coup annulé
+			return
+		if not slam_done and slam_a >= atk_at * 1.15:
 			slam_done = true
+			_ring_off()
 			_slam(d, dx, dz)
-		if slam_t >= atk_len * 1.3:
-			state = "chase"
-			slam_cd = randf_range(6.0, 9.0)
+		if slam_a >= atk_len * 1.3:
+			state = "chase"; atk_t = -1.0
+			slam_cd = randf_range(4.0, 6.0) if rage else randf_range(6.0, 9.0)
 		return
 	slam_cd -= dt
 	if stun <= 0.0 and state == "chase" and slam_cd <= 0.0 and d < 9.0 and d > 2.2:
-		state = "slam"; slam_t = 0.0; slam_done = false
+		state = "slam"; slam_t = 0.0; slam_a = 0.0; slam_done = false
 		atk_t = 0.0; atk_dur = atk_len * 1.3
 		Sfx.play3d_on(voice, "zatk")
+		Sfx.play3d("thud", Vector3(x, 0.3, z), -6.0)
+		G.player.rumble(0.25, 0.15, SLAM_WIND)
+
+## Cercle rouge au sol pendant l'annonce : le bord marque la portée, un anneau se resserre jusqu'au coup.
+const RING_SH := """shader_type spatial;
+render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
+uniform float prog = 0.0;
+void fragment() {
+	float r = length(UV - vec2(0.5)) * 2.0;
+	float edge = smoothstep(0.035, 0.0, abs(r - 0.97));
+	float wave = smoothstep(0.05, 0.0, abs(r - (1.0 - prog))) * 0.8;
+	float fill = (1.0 - smoothstep(0.9, 1.0, r)) * (0.10 + 0.22 * prog);
+	float a = (edge * (0.6 + 0.4 * prog) + wave + fill) * step(r, 1.02);
+	ALBEDO = vec3(1.0, 0.12, 0.05) * a;
+}"""
+static var ring_mat: ShaderMaterial
+
+func _ring_tick(k: float) -> void:
+	if ring == null:
+		if ring_mat == null:
+			var sh := Shader.new(); sh.code = RING_SH
+			ring_mat = ShaderMaterial.new(); ring_mat.shader = sh
+		ring = MeshInstance3D.new()
+		var q := PlaneMesh.new(); q.size = Vector2(SLAM_R * 2.0, SLAM_R * 2.0)
+		ring.mesh = q
+		ring.material_override = ring_mat.duplicate()
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		get_parent().add_child(ring)
+	ring.visible = true
+	ring.position = Vector3(x, (ground_fn.call(x, z) if ground_fn.is_valid() else 0.0) + 0.06, z)
+	ring.material_override.set_shader_parameter("prog", k)
+
+func _ring_off() -> void:
+	if ring: ring.visible = false
 
 func _slam(d: float, dx: float, dz: float) -> void:
 	var pos := Vector3(x, 0.1, z)
