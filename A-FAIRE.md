@@ -177,6 +177,11 @@ ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'inst
 
 ## Reste à faire, dans cet ordre
 
+**Règle du PC léger, pour toutes les étapes qui restent** (décision du propriétaire du 16 décembre 2026, pour avancer
+plus vite) : à chaque étape, **vérifier seulement que le PC léger marche**. Le jeu se lance, l'image reste lisible et il
+n'y a pas de grosse chute d'images par seconde. Pas de réglages fins pour lui : tout se règle en une fois à l'étape 19 (puis un dernier passage après l'étape 24).
+On garde le PC léger (son PC portable n'a pas de carte graphique).
+
 ### Améliorations demandées le 16 décembre 2026 (« tout ce que t'as dit, tu le fais »)
 9. **Corrections vues au tournage** — FAIT :
    - pistolet de départ : en visée, l'œil est plus loin derrière les mires (`back` 0,28 → 0,36 dans `PACKS`) : l'arme
@@ -250,7 +255,7 @@ Ce qui fait ce rendu sur sa photo :
 **Règles pour ces étapes** :
 - Il joue sur un **PC portable sans carte graphique**.
   - Le plus beau rendu sera en HAUTE et ULTRA.
-  - En PC léger, garder les moulures, les textures et la lumière précalculée.
+  - En PC léger : seulement vérifier qu'il marche (règle plus haut) ; ses réglages fins se font à l'étape 19.
   - Mesurer les images par seconde avant et après chaque étape (`--only=bench`).
 - Lui envoyer des photos avant / après à chaque étape et attendre sa validation.
 - L'installateur (≈ 890 Mo) va grossir : pas de nouvel installateur sans sa demande.
@@ -313,6 +318,7 @@ La maison de la docteure Valcourt (`HOUSE` de `campagne.gd`, bâtie en code) : l
 Au loin, la ville reste simple (`_skyline`).
 
 ### 19. Mesure et réglages pour le PC léger
+C'est ici que le PC léger est réglé finement, **pour tout ce qui a été ajouté depuis l'étape 9** (jeu et graphismes).
 - `--only=bench` sur toutes les vues.
 - Réglages par qualité : kit simplifié au loin, lumière précalculée plus petite en BASSE et PC léger.
 - Taille de l'installateur.
@@ -327,8 +333,8 @@ en décide autrement. Le but : qu'on ait l'impression de **survivre** dans un mo
 **Règles pour ces étapes** :
 - **Pas de faim ni de soif**, et **pas de cycle jour-nuit complet** (jugés pénibles ou trop lourds pour son PC).
 - Tout en français, tout original (textes, notes, voix, dessins).
-- Léger pour son **PC portable sans carte graphique** : mesurer avant et après (`--only=bench`) ; en « PC léger »,
-  moins de particules et d'effets.
+- Léger pour son **PC portable sans carte graphique** : mesurer avant et après (`--only=bench`) ; PC léger :
+  seulement vérifier qu'il marche (règle plus haut), ses réglages en un seul passage après l'étape 24.
 - Une étape à la fois : captures ou courte vidéo au propriétaire, attendre sa validation avant la suivante.
 - Tout ce qui se trouve ou s'ouvre (pièces fouillées, documents lus, objets à lancer) va dans la sauvegarde
   (`sauvegarde.gd`), comme les pièces de craft.
