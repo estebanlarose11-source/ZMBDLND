@@ -118,6 +118,9 @@ func _build() -> void:
 	G.speciaux = preload("res://scripts/speciaux.gd").new()
 	G.speciaux.name = "Speciaux"
 	add_child(G.speciaux)
+	G.extraction = preload("res://scripts/extraction.gd").new()
+	G.extraction.name = "Extraction"
+	add_child(G.extraction)
 	G.weapons = preload("res://scripts/weapons.gd").new()
 	add_child(G.weapons)
 	Zombie.build_shared()
@@ -263,6 +266,7 @@ func apply_settings() -> void:
 	G.level.shadow_lights = [0, 4, 8, 14][q]
 	G.level.set_quality(q)
 	G.level._pool_t = 0.0
+	if hud: hud.apply_subs()
 	G.player.torch.light_volumetric_fog_energy = 0.55 if q >= 1 else 0.0
 	# BASSE : la lampe torche n'a plus d'ombres (une passe de moins pour tout ce qu'elle éclaire)
 	G.player.torch.shadow_enabled = q >= 1
@@ -314,6 +318,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.time = 0.0
 	G.kills = 0
 	G.heads = 0
+	G.cheated = false
 	G.win = false
 	G.zone = ""
 	G.guns_got = [G.D.START_WEAPON]
@@ -325,6 +330,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.loot.reset()
 	G.peur.reset()
 	G.speciaux.reset()
+	G.extraction.reset()
 	G.act2.reset()
 	G.campagne.reset()
 	G.craft.reset()
@@ -373,6 +379,7 @@ func to_title() -> void:
 	G.mode = "title"
 	clear_zombies()
 	G.fx.clear()
+	G.extraction.reset()
 	hud.show_screen("title")
 	Sfx.music("title")
 	_capture(false)
@@ -393,6 +400,7 @@ func _notification(what: int) -> void:
 
 func set_cheat(k: String, on: bool) -> void:
 	G.cheat[k] = on
+	if on and G.mode != "title": G.cheated = true        # pas de record pour cette partie (étape 14)
 	if k == "pts" and on and G.mode != "title":
 		G.player.points = maxi(G.player.points, G.D.TEST_PTS)
 	if k == "noz" and on:
@@ -487,6 +495,8 @@ func _interact() -> Variant:
 		it = G.act2.interact()
 	if it == null:
 		it = G.campagne.interact()
+	if it == null:
+		it = G.extraction.interact()
 	if it == null:
 		it = G.box.interact()
 	if it == null:
@@ -590,7 +600,7 @@ func _process(delta: float) -> void:
 			if I.b_p:
 				to_title()
 		"pause":
-			if I.pause_p or I.b_p:
+			if (I.pause_p or I.b_p) and not hud.key_busy():
 				resume()
 		"etabli":
 			if I.pause_p or I.b_p:
@@ -598,6 +608,9 @@ func _process(delta: float) -> void:
 		"play":
 			if I.pause_p:
 				pause()
+		"fin":
+			if I.pause_p or I.b_p or I.a_p:
+				G.extraction.skip()
 	var dt := raw * 0.4 if G.mode == "dead" else raw
 	var prompt = null
 	if G.mode == "play" or G.mode == "dead":
@@ -642,9 +655,12 @@ func _process(delta: float) -> void:
 		G.loot.tick(dt)
 		G.peur.tick(dt)
 		G.speciaux.tick(dt)
+		G.extraction.tick(dt)
 		G.fx.tick(dt)
 		P.update_camera(dt)
 		hud.tick(raw, prompt)
+	elif G.mode == "fin":
+		G.extraction.outro(raw)
 	elif G.mode == "title":
 		attract(raw)
 	elif G.mode == "pause" or G.mode == "over" or G.mode == "etabli":
@@ -659,6 +675,22 @@ func _check() -> void:
 	G.act2.done_now()
 	for d in G.D.DOORS:
 		if d.id == "portail" and not d.open: G.shop.open_door(d)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--grille="):
+			# plan vu de dessus (1 pixel = 1 m) : murs, obstacles, grillage, pièces couvertes, sol libre
+			var img := Image.create(Grid.NX, Grid.NZ, false, Image.FORMAT_RGB8)
+			for j in Grid.NZ:
+				for i in Grid.NX:
+					var c := Grid.idx(i, j)
+					var col := Color(0.16, 0.17, 0.16)
+					if Grid.fence[c] == 1: col = Color(0.95, 0.75, 0.2)
+					elif Grid.solid[c] >= 2.5: col = Color(0.05, 0.05, 0.06)
+					elif Grid.solid[c] > 0.0: col = Color(0.45, 0.33, 0.25)
+					elif Grid.ceil[c] > 0.0: col = Color(0.5, 0.55, 0.6)
+					else: col = Color(0.72, 0.72, 0.68)
+					img.set_pixel(i, j, col)
+			img.save_png(a.substr(9))
+			print("GRILLE %d × %d depuis (%d, %d)" % [Grid.NX, Grid.NZ, Grid.OX, Grid.OZ])
 	# toutes les cases qu'on atteint à pied depuis le sas
 	var seen := {}
 	var q := [Grid.cell_at(G.D.START.x, G.D.START.z)]
@@ -904,6 +936,99 @@ func _tour() -> void:
 		await _snap("sp_rampant_cote", 6)
 		G.weapons.damage_zombie(r, 9999.0, false, "test", Vector3(r.x, 0.3, r.z))
 		await _snap("sp_rampant_mort", 40)
+	if only.contains("options"):        # étape 14 : records sur l'écran titre, touches, sous-titres, score de fin
+		G.cheat.noz = true
+		G.records = {"normal": {"score": 18450, "time": 2712.0}, "hard": {"score": 9120, "time": 0.0}}
+		hud.show_screen("title")
+		await _snap("opt_titre", 10)
+		hud.show_screen("")
+		pause()
+		hud._key_ask("lampe")
+		var ev := InputEventKey.new()
+		ev.physical_keycode = KEY_T; ev.keycode = KEY_T; ev.pressed = true
+		hud._input(ev)
+		print("OPTIONS lampe → %s · busy %s" % [G.key_name("lampe"), hud.key_busy()])
+		await _snap("opt_pause", 10)
+		G.settings.keys = {}
+		resume()
+		G.settings.subs = 1.5
+		apply_settings()
+		G.radio.say("intro", true)
+		await _snap("opt_soustitres", 120)
+		G.settings.subs = 1.0
+		apply_settings()
+		var was_demo := G.demo
+		G.demo = false
+		for k in G.cheat:
+			G.cheat[k] = false
+		G.cheated = false
+		G.win = true; G.kills = 214; G.heads = 77; G.time = 2410.0
+		G.mode = "over"
+		hud.show_over()
+		print("OPTIONS score %d · records %s" % [G.score(), G.records])
+		await _snap("opt_score", 10)
+		G.demo = was_demo
+		G.win = false; G.mode = "play"
+		hud.show_screen("")
+	if only.contains("fin"):            # étape 13 : fusée verte, hélicoptère, tenir la zone, monter, scène finale, générique
+		G.cheat.god = true
+		G.cheat.noz = true
+		G.act2.done_now()
+		var E = G.extraction
+		var face := func(tx: float, tz: float, pitch: float):
+			P.yaw = atan2(P.x - tx, P.z - tz); P.pitch = pitch
+		G.campagne.final = 2
+		G.director.final = true
+		E.begin()
+		P.x = E.LZ.x + 4.0; P.z = E.LZ.y + 16.0
+		face.call(E.LZ.x, E.LZ.y, -0.12)
+		await _snap("fin_fusee", 110)
+		print("FIN fumée : %d particules" % G.fx.SMOKE.n)
+		# dans la zone : l'hélicoptère arrive (placé tout de suite sur son orbite pour l'essai)
+		G.cheat.noz = false
+		P.x = E.LZ.x + 3.0; P.z = E.LZ.y + 4.0
+		for i in 3: await get_tree().process_frame
+		print("FIN dans la zone %s · étape %d" % [E.in_zone(), E.st])
+		E.orb = 0.6
+		E.hpos = Vector3(E.LZ.x + cos(E.orb) * 24.0, 28.0, E.LZ.y + sin(E.orb) * 24.0)
+		E.phase = "orbite"
+		E.hold = 30.0
+		E.spawn_t = 0.0
+		for i in 90: await get_tree().process_frame
+		face.call(E.hpos.x, E.hpos.z, 0.0)
+		P.pitch = atan2(E.hpos.y - 1.6, Vector2(E.hpos.x - P.x, E.hpos.z - P.z).length())
+		await _snap("fin_orbite", 2)
+		print("FIN tenu %.0f / %.0f s · zombies %d" % [E.hold, E.hold_max, G.director.alive_count()])
+		# la fin du temps : il se pose
+		E.hold = E.hold_max - 0.5
+		E.phase = "stationnaire"
+		E.hpos = Vector3(E.LZ.x, 14.0, E.LZ.y)
+		for i in 40: await get_tree().process_frame
+		E.desc_t = 5.5
+		for i in 90:
+			await get_tree().process_frame
+			if E.st == 3: break
+		G.cheat.noz = true
+		clear_zombies()
+		var dr: Vector3 = E._door()
+		var side: Vector3 = (dr - E.heli.global_position).normalized()
+		P.x = E.heli.global_position.x + side.x * 9.0 + 3.0; P.z = E.heli.global_position.z + side.z * 9.0
+		face.call(E.heli.global_position.x, E.heli.global_position.z, -0.05)
+		await _snap("fin_pose", 20)
+		P.x = dr.x; P.z = dr.z
+		for i in 3: await get_tree().process_frame
+		var it = E.interact()
+		print("FIN posé %s · étape %d · « %s »" % [E.phase, E.st, it.text.call() if it else "rien"])
+		if it: it.use.call()
+		await _snap("fin_cabine", 75)
+		await _snap("fin_envol", 150)
+		E.skip()
+		await _snap("fin_epilogue", 25)
+		E.skip()
+		await _snap("fin_generique", 300)
+		E.skip()
+		await _snap("fin_victoire", 10)
+		print("FIN mode %s · victoire %s" % [G.mode, G.win])
 	if only.contains("tir"):            # étape 12 : marque de touche (tête), il titube, il boite, blessures qui restent
 		G.cheat.noz = true
 		G.cheat.god = true

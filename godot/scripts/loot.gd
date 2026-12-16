@@ -124,7 +124,7 @@ func _take(kind: String) -> bool:
 			return false
 		P.meds += 1
 		Sfx.play("pickup", -6.0)
-		G.say("TROUSSE DE SOIN +1 · %s POUR SE SOIGNER" % ("CROIX BAS" if G.inp.dev == "pad" else "H"), Color("#7ee08a"))
+		G.say("TROUSSE DE SOIN +1 · %s POUR SE SOIGNER" % ("CROIX BAS" if G.inp.dev == "pad" else G.key_name("soin")), Color("#7ee08a"))
 		return true
 	if kind == "pile":
 		if not P.add_battery(60.0):

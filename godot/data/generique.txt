@@ -1,0 +1,77 @@
+= ZMBLAND · LA BRÈCHE
+
+# Un jeu fait pour son propriétaire, en 2026
+Conception et demandes	le propriétaire
+Programmation, sons, voix, niveaux	Claude
+
+
+# Zombies en modèle 3D
+Zombie Soldier	Peter_D
+Zombie Hazmat	LxNazarov
+Zombie (Male 1) et Zombie (Female 1)	LokitoBlu
+Medic undead | Zombie medic	UndeadWorld
+Buffed Mutant	Luka25876
+Undead businessman | Zombie businessman	UndeadWorld
+Male Zombie	PJ8080!
+Old Man Police Zombie	Saqib Ali
+Zombie Worker	ancestralthz
+GORETHAX // The Chainbound Devourer	Atahan3D
+
+# La ville de l'acte 2 et ses épaves
+Low Poly City v2	Riyan
+Burned-out Cars	kryik1023
+Sandbag Wall 02	PieterSnauwaert
+Wooden barricade	BlackMike
+Rubble Pile	meerschaumdigital
+Brick Pile	3dwalkabout
+Paper debris	sousinho
+
+# Forêts et rochers de la vallée
+Pine Tree [Game-ready]	Oskar « K1TT3N » Adamczyk
+Coniferous Forest Assets Pack	Dari
+
+# Armes en main de 2026 : bras, armes et animations
+FPS pistol animations	Cransh
+FPS AK-74m animations	Cransh
+FPS animations sniper rifle	Cransh
+SMG FPS Animations	Cransh
+FPS Saiga animations	Cransh
+FPS Character Animation Pack Saps-12	Cristian David Duque Camacho
+M4 - FPS Weapon Animations Pack (v.1)	barcodegames
+Desert Eagle | First Person Animations	1Matzh
+Scorpion | First Person Animations (2026 Remake)	1Matzh
+Minigun M-134 | First Person Animations	1Matzh
+
+# Établi et armes bricolées
+Old Work Bench	Oliver Triplett
+Silent Nail Gun	kutejnikov
+R.I.P. Saw	Andrew Jepson
+Improvised Lightgun	Christian Rudorff
+Chemical Launcher	PabloDebusschere
+Flamethrower	Willy Decarpentrie
+CROSSBOW RIGGED AND ANIMATED	Pieter Ferreira
+Electric Melee Weapons	Lagst
+Cyber-Futuristic Staff	KyleMan
+
+# Véhicules de 2026 et mobilier du laboratoire
+Generic passenger car pack	Comrade1280
+Generic civil service vehicles pack	Comrade1280
+Free Burned Police Cars	Renafox
+Server Rack	Spellkaze
+Desktop Computer	Tytan
+Office Chair Modern	thethieme
+Microscope	VeeRuby Technologies
+Warning Signs | Virus Laboratory et Laboratory Cabinet Storage	Naked Singularity Studio
+Gas Mask "Hamster"	DenisKorablyov
+Modern Fire Extinguisher	louis-muir
+
+# Voix de la radio
+Voix « pierre » (fr_FR-upmc-medium), synthèse Piper	Université Pierre-et-Marie-Curie
+
+# Décors, textures et éclairage
+Poly Haven	textures et modèles libres (CC0)
+ambientCG	textures et modèles libres (CC0)
+
+
+# Merci d'avoir joué
+

@@ -109,13 +109,21 @@ var bloods := []
 var blood_i := 0
 var rings := []
 
+var smoke_m: ShaderMaterial
+
+## Dehors (o de 0 à 1) : le soleil n'éclaire pas les particules (calque 1, réservé au complexe), la fumée y paraissait
+## noire ou disparaissait. Elle prend alors un peu de lumière propre, comme le jour autour d'elle.
+func outdoor(o: float) -> void:
+	if smoke_m: smoke_m.set_shader_parameter("self_light", lerpf(0.06, 0.55, o))
+
 func _ready() -> void:
 	var sh: Shader = load("res://shaders/particle.gdshader")
 	var blob := _blob_tex(64, 2.2)
 	var smoke_t := _smoke_tex(128)
 	var drop := _blob_tex(32, 3.5)
 	SPARK = Pool.new(self, _pmat(sh, blob, 0.0, 6.0, 0.0, BaseMaterial3D.BLEND_MODE_ADD), 700)
-	SMOKE = Pool.new(self, _pmat(sh, smoke_t, 0.06, 0.0, 1.0, BaseMaterial3D.BLEND_MODE_MIX), 500)
+	smoke_m = _pmat(sh, smoke_t, 0.06, 0.0, 1.0, BaseMaterial3D.BLEND_MODE_MIX)
+	SMOKE = Pool.new(self, smoke_m, 500)
 	GORE = Pool.new(self, _pmat(sh, drop, 0.0, 0.0, 1.0, BaseMaterial3D.BLEND_MODE_MIX), 900)
 	DEBRIS = Pool.new(self, _pmat(sh, _chip_tex(32), 0.0, 0.0, 1.0, BaseMaterial3D.BLEND_MODE_MIX), 300)
 	GORE.floor_stop = true

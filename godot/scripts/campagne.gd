@@ -21,7 +21,7 @@ const FINAL_N := {"normal": 14, "hard": 22}   # dernière vague (en plus du Colo
 
 var vaccine := 0                       # 0 dans la glacière, 1 porté, 2 livré
 var house_in := false                  # le joueur est déjà entré dans la maison
-var final := 0                         # 0 pas commencé, 1 combat du Colosse, 2 victoire
+var final := 0                         # 0 pas commencé, 1 combat du Colosse, 2 Colosse tombé (extraction.gd)
 var final_left := 0                    # zombies de la dernière vague encore à venir
 var final_t := 0.0
 var boss = null                        # le Colosse (Zombie)
@@ -459,12 +459,10 @@ func tick(dt: float, t: float) -> void:
 		final_left = 0
 	# victoire : le Colosse est mort et il n'en reste plus un seul
 	if boss != null and not boss_alive() and boss_t <= 0.0 and final_left == 0 and G.director.alive_count() == 0:
+		# étape 13 : pas encore fini, il faut rejoindre la zone d'atterrissage et tenir jusqu'à l'hélicoptère
 		final = 2
-		win_t = 0.0
-		G.win = true
-		if G.sauve: G.sauve.erase()          # partie finie : plus rien à continuer
-		G.say("ZONE LIBÉRÉE", Color("#8cff5c"))
-		G.radio.say("victoire", true)
+		G.say("LE COLOSSE EST TOMBÉ", Color("#8cff5c"))
+		if G.extraction: G.extraction.begin()
 
 func _spawn_boss(px: float, pz: float) -> void:
 	var s = _spawn_far(px, pz, 16.0, 45.0)
@@ -488,6 +486,6 @@ func boss_rage(b) -> void:
 
 ## Après la victoire, quelques secondes pour savourer, puis l'écran de fin.
 func after_win(dt: float) -> bool:
-	if final != 2: return false
+	if final != 3: return false            # plus utilisé : la fin passe par extraction.gd (étape 13)
 	win_t += dt
 	return win_t > 9.0

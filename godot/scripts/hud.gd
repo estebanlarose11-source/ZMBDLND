@@ -77,6 +77,12 @@ var load_l: Label
 var mode_cards := {}
 var sel_mode := "normal"
 var cont_desc: Label                 # écran titre : ce que contient la sauvegarde
+var rec_l := {}                       # écran titre : record de chaque mode (étape 14)
+var kb_box: Control                   # écran titre : tableau des touches du clavier (refait si on les change)
+var key_btns := {}                    # pause : un bouton par touche à changer
+var key_wait := ""                    # action dont on attend la nouvelle touche
+var key_ms := 0                       # quand la touche a été prise (l'Échap ne doit pas fermer la pause en même temps)
+var over_rec: Label
 var save_b: Button                   # pause : Sauvegarder
 var set_rows := {}
 var over_title: Label
@@ -607,6 +613,8 @@ func _build_title() -> void:
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if k == "cont": cont_desc = d
 		d.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		if k == "normal" or k == "hard":
+			rec_l[k] = _label(inner, "", _ls("inter_b", 14, OBJ_GOLD, 1))
 		_label(inner, "Touche " + keyt, _ls("inter_b", 14, Color("#8f8670"), 1))
 		b.pressed.connect(_pick_mode.bind(k))
 		b.focus_entered.connect(_focus_mode.bind(k))
@@ -619,7 +627,9 @@ func _build_title() -> void:
 	var ctl := _center(v)
 	ctl.add_theme_constant_override("separation", 70)
 	_ctl_table(ctl, "MANETTE", [["Stick gauche", "Bouger · clic = sprint"], ["Stick droit", "Viser"], ["LT / RT", "Viser / tirer"], ["A", "Sauter"], ["X", "Recharger · acheter · ouvrir"], ["Y", "Changer d'arme"], ["B / RB", "Couteau"], ["Start", "Pause"]])
-	_ctl_table(ctl, "CLAVIER · SOURIS", [["Z Q S D / flèches", "Bouger"], ["Souris", "Viser · clic gauche tirer · droit viser"], ["Maj", "Sprint"], ["Espace", "Sauter"], ["R / E", "Recharger / acheter · ouvrir"], ["1 2 / molette", "Changer d'arme"], ["V", "Couteau"], ["Échap", "Pause"]])
+	kb_box = VBoxContainer.new()
+	ctl.add_child(kb_box)
+	_kb_table()
 	_gap(v, 18)
 	_label(v, "VERSION DÉMO · PC · N° %d du %s" % [G.BUILD, G.BUILD_DATE], _ls("inter_s", 13, Color(0.85, 0.8, 0.7, 0.45), 0), HORIZONTAL_ALIGNMENT_CENTER)
 	# licence CC BY des modèles 3D : nommer leurs auteurs
@@ -676,6 +686,24 @@ func _update_answer(result: int, code: int, _h: PackedStringArray, body: PackedB
 	_upd_box.add_child(b)
 	_upd_box.visible = true
 
+
+## Le tableau des touches du clavier, avec les touches choisies dans les options.
+func _kb_table() -> void:
+	if kb_box == null: return
+	for c in kb_box.get_children(): c.queue_free()
+	var K := func(a: String) -> String: return G.key_name(a)
+	var mv: String = "%s %s %s %s / flèches" % [K.call("avancer"), K.call("gauche"), K.call("reculer"), K.call("droite")]
+	_ctl_table(kb_box, "CLAVIER · SOURIS", [[mv, "Bouger"], ["Souris", "Viser · clic gauche tirer · droit viser"], [K.call("courir"), "Sprint"],
+		[K.call("sauter"), "Sauter"], ["%s / %s" % [K.call("recharger"), K.call("utiliser")], "Recharger / acheter · ouvrir"], ["1 2 / molette", "Changer d'arme"],
+		[K.call("couteau"), "Couteau"], ["%s / %s" % [K.call("soin"), K.call("lampe")], "Trousse / lampe"], ["Échap", "Pause"]])
+
+static func _thousands(n: int) -> String:
+	var t := str(n)
+	var out := ""
+	while t.length() > 3:
+		out = "\u202f" + t.substr(t.length() - 3) + out
+		t = t.substr(0, t.length() - 3)
+	return t + out
 
 func _ctl_table(parent: Control, title: String, rows: Array) -> void:
 	var v := VBoxContainer.new()
@@ -771,14 +799,48 @@ func _build_pause() -> void:
 	_slider(g, "bright", "Luminosité", 0.6, 1.8, 0.05, "%")
 	_slider(g, "vol", "Volume", 0.0, 1.0, 0.05, "%")
 	_slider(g, "music", "Musique et ambiance", 0.0, 1.0, 0.05, "%")
-	_check(g, "invert", "Inverser l'axe vertical", G.settings)
-	_check(g, "fullscreen", "Plein écran", G.settings)
+	_slider(g, "subs", "Taille des sous-titres", 0.8, 1.6, 0.05, "x")
 	_label(g, "Qualité graphique", _ls("inter_s", 17, Color("#dddddd"), 1))
 	# une liste (demande du propriétaire : avant, chaque clic passait au cran suivant et rechargeait tout)
 	q_btn = _quality_list(g)
 	q_note = _label(g, "", _ls("inter", 14, SAND))
+	# cases à cocher deux par ligne (le menu tient en hauteur à l'écran, même en démo)
+	var cg := GridContainer.new()
+	cg.columns = 6
+	cg.add_theme_constant_override("h_separation", 14)
+	cg.add_theme_constant_override("v_separation", 6)
+	_gap(v, 6)
+	_center(v).add_child(cg)
+	_check(cg, "invert", "Inverser l'axe vertical", G.settings)
+	_check(cg, "fullscreen", "Plein écran", G.settings)
 	for c in [["pts", "Z-Dollars illimités (80 000 Ƶ)"], ["god", "Invincible"], ["noz", "Sans zombies (balade)"], ["see", "Repérer les 3 pièces"]]:
-		_check(g, c[0], c[1], G.cheat, true)
+		_check(cg, c[0], c[1], G.cheat, true)
+	# les touches du clavier (étape 14) : clic sur une touche, puis appuyer sur la nouvelle (Échap : annuler)
+	_gap(v, 12)
+	_label(v, "TOUCHES DU CLAVIER · clique puis appuie sur la nouvelle touche", _ls("inter_k", 15, SAND, 1), HORIZONTAL_ALIGNMENT_CENTER)
+	var kg := GridContainer.new()
+	kg.columns = 6
+	kg.add_theme_constant_override("h_separation", 12)
+	kg.add_theme_constant_override("v_separation", 6)
+	_center(v).add_child(kg)
+	for a in G.KEYS:
+		_label(kg, G.KEYS[a][0], _ls("inter_s", 15, Color("#dddddd"), 1))
+		var kb := Button.new()
+		kb.custom_minimum_size = Vector2(110, 30)
+		kb.focus_mode = Control.FOCUS_ALL
+		kb.pressed.connect(_key_ask.bind(a))
+		kg.add_child(kb)
+		key_btns[a] = kb
+	_label(kg, "", _ls("inter_s", 15, SAND, 1))
+	var kd_b := Button.new()
+	kd_b.text = "Par défaut"
+	kd_b.custom_minimum_size = Vector2(110, 30)
+	kd_b.pressed.connect(func():
+		G.settings.keys = {}
+		G.save_settings()
+		_paint_keys())
+	kg.add_child(kd_b)
+	_paint_keys()
 	_gap(v, 18)
 	var b := _center(v)
 	b.add_theme_constant_override("separation", 14)
@@ -801,6 +863,45 @@ func _slider(g: GridContainer, key: String, text: String, lo: float, hi: float, 
 	l.custom_minimum_size = Vector2(60, 0)
 	s.value_changed.connect(_on_slide.bind(key))
 	set_rows[key] = {"s": s, "l": l, "unit": unit}
+
+func _paint_keys() -> void:
+	for a in key_btns:
+		key_btns[a].text = "…" if a == key_wait else G.key_name(a)
+
+func _key_ask(a: String) -> void:
+	key_wait = a
+	_paint_keys()
+
+## La touche attendue : elle remplace l'ancienne ; si une autre action l'avait, elles échangent leurs touches.
+func _input(e: InputEvent) -> void:
+	if key_wait == "" or not (e is InputEventKey) or not e.pressed or e.echo: return
+	get_viewport().set_input_as_handled()
+	var k: Key = e.physical_keycode
+	key_ms = Time.get_ticks_msec()
+	if k == KEY_ESCAPE or k == KEY_NONE:
+		key_wait = ""
+		_paint_keys()
+		return
+	var old := G.key_of(key_wait)
+	var keys: Dictionary = G.settings.keys.duplicate()
+	for a in G.KEYS:
+		if a != key_wait and G.key_of(a) == k: keys[a] = int(old)
+	keys[key_wait] = int(k)
+	G.settings.keys = keys
+	G.save_settings()
+	key_wait = ""
+	_paint_keys()
+
+## Une touche vient d'être prise (ou on l'attend) : la pause ne se ferme pas sur cet Échap-là.
+func key_busy() -> bool:
+	return key_wait != "" or Time.get_ticks_msec() - key_ms < 400
+
+## Taille des sous-titres (options).
+func apply_subs() -> void:
+	var k: float = float(G.settings.get("subs", 1.0))
+	if sub_l: sub_l.label_settings.font_size = int(round(21 * k))
+	if sub_who: sub_who.label_settings.font_size = int(round(14 * k))
+	if sub_l: sub_l.text = ""          # la boîte se recalcule au prochain sous-titre
 
 func _on_slide(val: float, key: String) -> void:
 	G.settings[key] = val
@@ -1086,6 +1187,16 @@ func show_over() -> void:
 		["Armes obtenues", " · ".join(guns)],
 		["Z-Dollars", G.money(P.points)],
 	]
+	# score et records du mode (étape 14)
+	var R: Dictionary = G.end_records()
+	var rec: Dictionary = G.records.get(G.diff, {})
+	rows.append(["Score", _thousands(int(R.score)) + ("   NOUVEAU RECORD !" if R.new_score else "")])
+	if R.ok:
+		rows.append(["Record du mode", _thousands(int(rec.get("score", 0)))])
+		if float(rec.get("time", 0.0)) > 0.0:
+			rows.append(["Meilleur temps (victoire)", G.fmt_time(float(rec.time)) + ("   NOUVEAU RECORD !" if R.new_time else "")])
+	else:
+		rows.append(["Record", "pas de record en démo ou avec une triche"])
 	for r in rows:
 		_label(over_grid, r[0], _ls("inter", 21, Color("#a89e88"), 1))
 		_label(over_grid, r[1], _ls("inter_b", 21, Color("#e8dcc0"), 1))
@@ -1126,6 +1237,11 @@ func show_screen(nm: String) -> void:
 		if has:
 			cont_desc.text = "Reprendre la dernière partie sauvegardée.\n" + G.sauve.summary()
 		if sel_mode == "cont" and not has: sel_mode = "normal"
+		for k in rec_l:
+			var r: Dictionary = G.records.get(k, {})
+			var sc := int(r.get("score", 0)); var tm := float(r.get("time", 0.0))
+			rec_l[k].text = ("Record : %s points" % _thousands(sc) + (" · victoire en %s" % G.fmt_time(tm) if tm > 0.0 else "")) if sc > 0 else "Pas encore de record"
+		_kb_table()
 		mode_cards[sel_mode].grab_focus.call_deferred()
 	elif nm == "over":
 		_grab(screens.over, "Rejouer")
@@ -1269,12 +1385,12 @@ func tick(dt: float, prompt) -> void:
 	var hpk: float = P.hp / P.hp_max
 	hp_back.modulate.a = move_toward(hp_back.modulate.a, 1.0 if P.hp < P.hp_max - 1.0 else 0.0, dt * 2.5)
 	hp_fill.size.x = 260.0 * hpk
-	var hk := "croix bas" if G.inp.dev == "pad" else "H"
+	var hk := "croix bas" if G.inp.dev == "pad" else G.key_name("soin")
 	med_l.text = ("TROUSSE" if P.meds < 2 else "TROUSSES") + " \u00d7%d" % P.meds + ("   ·   %s : se soigner" % hk if P.meds > 0 and hpk < 0.5 and G.mode == "play" else "")
 	med_l.label_settings.font_color = Color("#7ee08a") if P.meds > 0 else Color(0.6, 0.6, 0.6, 0.7)
 	med_l.modulate.a = move_toward(med_l.modulate.a, 1.0 if (P.hp < P.hp_max - 1.0 or P.heal_left > 0.0 or P.meds > 0) else 0.35, dt * 2.5)
 	# lampe : bleu, orange sous 25 %, rouge vide ; éteinte = gris
-	var bk := "CROIX HAUT" if G.inp.dev == "pad" else "L"
+	var bk := "CROIX HAUT" if G.inp.dev == "pad" else G.key_name("lampe")
 	bat_l.text = ("LAMPE %d %%" % ceili(P.battery)) + ("" if P.torch_on else "   ·   ÉTEINTE (%s)" % bk) + (("   ·   PILES VIDES" if P.battery <= 0.0 else "   ·   PILES FAIBLES") if P.battery <= 25.0 and P.torch_on else "")
 	bat_l.label_settings.font_color = Color(0.6, 0.6, 0.6, 0.8) if not P.torch_on else (Color("#8ad0ff") if P.battery > 25.0 else (Color("#ffb040") if P.battery > 0.0 else Color("#ff5a40")))
 	bat_l.modulate.a = move_toward(bat_l.modulate.a, 1.0 if (P.battery < 60.0 or not P.torch_on) else 0.45, dt * 2.5)
@@ -1336,6 +1452,8 @@ func tick(dt: float, prompt) -> void:
 			sub_who.label_settings.font_color = Color("#6fd0ff") if who == "VALCOURT" else Color("#f0b040")
 			sub_p.reset_size()
 			sub_p.position.x = (root.size.x - sub_p.size.x) / 2.0
+			# le bas de la boîte reste au même endroit, au-dessus de « TROUSSE · LAMPE », quelle que soit la taille
+			sub_p.position.y = root.size.y - 120.0 - sub_p.size.y
 		sub_p.modulate.a = move_toward(sub_p.modulate.a, 1.0, dt * 6.0)
 	else:
 		sub_p.modulate.a = move_toward(sub_p.modulate.a, 0.0, dt * 3.0)

@@ -74,7 +74,14 @@ func _input(e: InputEvent) -> void:
 func _k(code: Key) -> bool:
 	return Input.is_physical_key_pressed(code)
 
+var _edge := {}                       # fronts de cette image (une touche peut servir à deux actions)
 func _ke(code: Key) -> bool:
+	if _edge.has(code): return _edge[code]
+	var r := _ke_raw(code)
+	_edge[code] = r
+	return r
+
+func _ke_raw(code: Key) -> bool:
 	var now := Input.is_physical_key_pressed(code)
 	var was: bool = _kprev.get(code, false)
 	_kprev[code] = now
@@ -97,21 +104,26 @@ static func _dz(v: float, d := 0.14) -> float:
 
 var _trig_prev := false
 func poll() -> void:
+	_edge.clear()
 	var pads := Input.get_connected_joypads()
 	_pad = pads[0] if pads.size() > 0 else -1
 	# clavier (front montant calculé ici : marche même si la fenêtre perd une image)
-	var kw := _ke(KEY_W); var ks := _ke(KEY_S); var ka := _ke(KEY_A); var kd := _ke(KEY_D)
+	# touches qu'on peut changer (options, étape 14) : G.key_of(action)
+	var KW := G.key_of("avancer"); var KS := G.key_of("reculer"); var KA := G.key_of("gauche"); var KD := G.key_of("droite")
+	var kw := _ke(KW); var ks := _ke(KS); var ka := _ke(KA); var kd := _ke(KD)
 	var kup := _ke(KEY_UP); var kdn := _ke(KEY_DOWN); var klt := _ke(KEY_LEFT); var krt := _ke(KEY_RIGHT)
-	var kspace := _ke(KEY_SPACE); var ke := _ke(KEY_E); var kf := _ke(KEY_F); var kr := _ke(KEY_R)
-	var k1 := _ke(KEY_1); var k2 := _ke(KEY_2); var k3 := _ke(KEY_3); var kv := _ke(KEY_V)
+	var kspace := _ke(KEY_SPACE); var kjump := _ke(G.key_of("sauter")) if G.key_of("sauter") != KEY_SPACE else kspace
+	var ke := _ke(G.key_of("utiliser")); var kf := _ke(KEY_F) if G.key_of("utiliser") == KEY_E else false
+	var kr := _ke(G.key_of("recharger"))
+	var k1 := _ke(KEY_1); var k2 := _ke(KEY_2); var k3 := _ke(KEY_3); var kv := _ke(G.key_of("couteau"))
 	var kc := _ke(KEY_C) or _ke(KEY_4)
 	var kp := _ke(KEY_P); var kesc := _ke(KEY_ESCAPE); var kent := _ke(KEY_ENTER) or _ke(KEY_KP_ENTER)
-	var kshift := _ke(KEY_SHIFT)
+	var kshift := _ke(G.key_of("courir"))
 	var kq := _ke(KEY_Q)
-	var kh := _ke(KEY_H)
-	var kl := _ke(KEY_L)
-	mx = (1.0 if _k(KEY_D) or _k(KEY_RIGHT) else 0.0) - (1.0 if _k(KEY_A) or _k(KEY_LEFT) else 0.0)
-	mz = (1.0 if _k(KEY_W) or _k(KEY_UP) else 0.0) - (1.0 if _k(KEY_S) or _k(KEY_DOWN) else 0.0)
+	var kh := _ke(G.key_of("soin"))
+	var kl := _ke(G.key_of("lampe"))
+	mx = (1.0 if _k(KD) or _k(KEY_RIGHT) else 0.0) - (1.0 if _k(KA) or _k(KEY_LEFT) else 0.0)
+	mz = (1.0 if _k(KW) or _k(KEY_UP) else 0.0) - (1.0 if _k(KS) or _k(KEY_DOWN) else 0.0)
 	pad_lx = 0.0; pad_ly = 0.0
 	var pa := _be(JOY_BUTTON_A); var pb := _be(JOY_BUTTON_B); var px := _be(JOY_BUTTON_X); var py := _be(JOY_BUTTON_Y)
 	var pstart := _be(JOY_BUTTON_START); var pback := _be(JOY_BUTTON_BACK)
@@ -139,7 +151,7 @@ func poll() -> void:
 	_trig_prev = trig
 	_mouse_l_edge = false
 	ads = (Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or lt > 0.35
-	jump_p = kspace or pa
+	jump_p = kjump or pa
 	use_p = ke or kf
 	x_p = px
 	reload_p = kr
@@ -152,7 +164,7 @@ func poll() -> void:
 	heal_p = kh or pdd
 	torch_p = kl or pdu
 	sprint_p = pls
-	sprint_k = _k(KEY_SHIFT)
+	sprint_k = _k(G.key_of("courir"))
 	pause_p = kp or kesc or pstart or pback
 	a_p = kent or kspace or pa
 	b_p = kesc or pb

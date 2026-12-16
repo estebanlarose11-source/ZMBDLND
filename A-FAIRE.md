@@ -234,11 +234,37 @@ On garde le PC léger (son PC portable n'a pas de carte graphique).
     - **dégâts visibles** : chaque balle (et carreau, couteau, coup) laisse une plaie sombre et luisante avec une coulure,
       posée sur la peau (ramenée depuis l'os le plus proche) et accrochée à l'os : elle suit le corps, même quand il tombe
       en poupée (8 au plus, 4 en qualité basse). Essai `--only=tir`.
-13. **Vraie fin** : après le Colosse, l'extraction (hélicoptère, tenir la zone), scène finale et générique.
-14. **Score et options** : score et meilleur temps par difficulté ; champ de vision, sensibilité, touches, taille des
-    sous-titres.
+13. **Vraie fin** — FAIT (`scripts/extraction.gd` nouveau, `G.extraction`) :
+    - le Colosse et sa vague tombés, Roussel fait tirer une **fusée verte** sur l'avenue près de la place (`LZ` =
+      (44, 78), cercle de 8 m sans obstacle) : cercle vert au sol, fumée verte, lueur ; objectif et repère ;
+    - dans le cercle, l'**hélicoptère** arrive (fait en formes simples, dessin propre au jeu : cellule kaki, verrière,
+      poutre de queue, rotors qui tournent, patins, gyrophare, phare qui suit le joueur ; bruit en boucle `helico`) et
+      tourne au-dessus ; il faut **tenir la zone** 90 s (120 s en Compliqué) : le temps n'avance que dans le cercle
+      (barre « HÉLICOPTÈRE · 0:57 », « HORS DE LA ZONE » sinon), les morts arrivent de plus en plus serrés (coureurs,
+      spéciaux), une grosse vague à mi-temps ;
+    - il descend et se pose (poussière, il écarte joueur et zombies) : « Monter dans l'hélicoptère » à la porte ;
+    - **scène finale** : vue depuis la porte ouverte, il décolle au-dessus de la ville, fondu au noir, **épilogue** en
+      4 phrases (la dernière ouvre sur les égouts de l'étape 14 bis), **générique** (`data/generique.txt`, tiré de
+      CREDITS.md par `tools/generique.py`), puis l'écran de victoire ; Entrée / Échap passent ;
+    - 6 nouvelles phrases de radio (`victoire` refaite, `r_lz`, `lz`, `lz_dehors`, `lz_vague`, `helico_pose`, `a_bord`
+      par la docteure Valcourt) ; une sauvegarde faite après le Colosse reprend à la fusée verte ;
+    - **correction au passage** : en « PC léger » (OpenGL), toutes les particules (fumée, poussière, sang, étincelles)
+      étaient presque invisibles : `shaders/particle.gdshader` lisait une texture de profondeur que l'OpenGL ne
+      remplit pas (en OpenGL, plus de fondu près des murs), et dehors le soleil n'éclaire pas les particules (calque 1,
+      celui du complexe) : la fumée prend maintenant un peu de lumière propre dehors (`fx.outdoor()`). Essai `--only=fin`.
+14. **Score et options** — FAIT :
+    - **score** (`G.score()`) : 10 par zombie, 15 par tête, et à la victoire 5 000 (8 000 en Compliqué) plus un bonus de
+      rapidité ; **records par mode** (`user://records.cfg`) : meilleur score et meilleur temps de victoire, montrés sur
+      l'écran de fin (« NOUVEAU RECORD ! ») et sur les cartes Normal / Compliqué de l'écran titre ; pas de record en
+      démo ni si une triche a servi ;
+    - champ de vision et sensibilité : déjà là ; **touches du clavier** à changer dans la pause (11 actions, clic puis
+      la nouvelle touche, échange si elle était prise, « Par défaut ») : tout le jeu suit (aides à l'écran, tableau
+      de l'écran titre) ; **taille des sous-titres** (×0,8 à ×1,6). Essai `--only=options`.
 14 bis. **La carte agrandie** (pharmacie, commissariat, supermarché, école, hôpital, égouts et métro, 8 quêtes) : voir
     la section « la carte agrandie, étape 14 bis » plus bas. À faire avant les graphismes 15 à 19.
+    - **proposition faite, en attente de validation** : l'histoire et les 8 quêtes en tête de `HISTOIRE.md`, le plan
+      vu de dessus dans `HISTOIRE-carte-14bis.png` (refait par `godot/tools/plan_carte.py` depuis
+      `godot --headless --path . -- --check --grille=<fichier.png>`). Ne rien construire avant sa réponse.
 
 ### 5 bis. Vrais modèles Sketchfab (demande du propriétaire)
 Établi et 8 armes bricolées : faits (voir plus haut). Reste : les 25 pièces de craft (`part_model` de `craft.gd`), même

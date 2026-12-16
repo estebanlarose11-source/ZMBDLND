@@ -102,6 +102,10 @@ func load_game() -> bool:
 	C.house_in = bool(d.camp.house)
 	if int(d.camp.vaccine) >= 1 or int(d.camp.final) >= 1: C.give_vaccine()
 	if int(d.camp.vaccine) >= 2 or int(d.camp.final) >= 1: C.deliver()
+	if int(d.camp.final) >= 2:
+		# sauvé après le Colosse : on reprend à la fusée verte (sans le Colosse ni sa vague)
+		C.final = 2; C.boss_t = -1.0; C.final_left = 0
+		G.extraction.begin()
 	# craft
 	var K = G.craft
 	for pid in d.craft.parts:

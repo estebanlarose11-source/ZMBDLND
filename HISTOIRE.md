@@ -1,5 +1,78 @@
 # ZMBLAND · La Brèche : l'histoire, étape par étape
 
+## La carte agrandie (étape 14 bis) : proposition du 16 décembre 2026, À VALIDER
+
+Rien n'est encore construit : c'est la proposition demandée avant de bâtir. Le plan vu de dessus est dans
+**`HISTOIRE-carte-14bis.png`** (nord en haut, refait par `godot/tools/plan_carte.py`).
+
+![Plan de la carte agrandie](HISTOIRE-carte-14bis.png)
+
+### Le but
+Une partie de **60 à 75 minutes** en Normal (aujourd'hui 30 à 45), sans agrandir la ville : on remplit celle qui existe
+avec des **bâtiments où l'on entre**, un **souterrain**, **8 quêtes** au lieu de 5 et des **chemins plus durs**.
+Enseignes sans marque (« PHARMACIE », « SUPERMARCHÉ »…), un seul niveau par bâtiment, intérieurs dessinés seulement quand
+on est près.
+
+### Ce qui change dans l'histoire
+Le jeu d'aujourd'hui : on sort du complexe, on prend le vaccin chez la docteure Valcourt, on le livre au camp médical,
+le Colosse sort des égouts, l'hélicoptère nous récupère. Avec la carte agrandie :
+- **le vaccin n'est pas fini** : dans la glacière, Valcourt n'a laissé qu'une première dose. Il lui manque un
+  **stabilisant** (à la pharmacie) et il faut finir la préparation au **labo de recherche de l'hôpital**, où elle
+  travaillait avant l'évacuation ;
+- **l'armée a fermé la ville en deux** : un **barrage** (béton, sacs de sable, barbelés) coupe toutes les rues devant
+  le camp médical. Les soldats ont ordre de tirer sur tout ce qui approche, et **la horde** s'est entassée contre lui ;
+- **la seule route vers le camp passe sous la ville** : les égouts, puis une station de métro fermée, qui ressort
+  derrière le barrage. On y découvre d'où viennent les zombies des bouches d'égout (la brume de la Brèche coule dans
+  les égouts), et c'est par là que le Colosse arrivera.
+
+### Les 8 quêtes
+| | Quête | Ce qu'on fait | Durée visée |
+|---|---|---|---|
+| 1 | **Sortir du confinement** | inchangée (sas, galeries, labo 1) | 5 à 7 min |
+| 2 | **La purge du réacteur** | inchangée (couloirs, 3 pièces, salle des machines, vannes, 60 s) | 10 à 12 min |
+| 3 | **La maison de la docteure** | la rue directe est bloquée (épaves en feu, bus couché) : le **grand tour** par l'ouest, ou le **raccourci dangereux** à travers l'école. Dans la glacière, une seule dose et ses notes : « il manque le stabilisant ». | 5 à 6 min |
+| 4 | **La pharmacie** | comptoir, rayons renversés ; le stabilisant est dans la **réserve fermée à clé**. La clé est sur **le pharmacien** (un zombie en blouse blanche qui erre dans le quartier). | 6 à 8 min |
+| 5 | **L'hôpital** | l'entrée des urgences est condamnée par l'armée : passer par **l'arrière, le quai de livraison**, tout près du barrage et de la horde. Urgences, couloirs, chambres, bloc, puis le **labo de recherche** : lancer la machine qui finit le vaccin et **tenir 90 s** pendant qu'elle tourne. | 10 à 12 min |
+| 6 | **Le commissariat** | accueil, bureaux, cellules. Le **plan des égouts** et la **clé de la plaque d'égout** scellée par la police. L'**armurerie** (armes au mur) est fermée par un code : la récompense de ceux qui le trouvent. | 6 à 8 min |
+| 7 | **Le souterrain** | la plaque devant le commissariat → **les égouts** (galeries basses, eau au sol, noir, la lampe compte, coupures et apparitions) → un mur cassé → **la station de métro** (quai, rame arrêtée qu'on traverse, 3 escaliers dont un seul ouvert) → on ressort **derrière le barrage**, près du camp. | 8 à 10 min |
+| 8 | **Livrer le vaccin, le Colosse** | le sas de dépôt du camp (comme aujourd'hui), puis le Colosse sort des égouts avec la dernière vague. | 6 à 8 min |
+| F | **L'hélicoptère** | l'extraction de l'étape 13 ; la zone d'atterrissage passe **côté camp** (cercle vert « H » du plan), puisque le reste de la ville est derrière le barrage. | 3 à 4 min |
+
+Total du chemin principal : **environ 60 à 75 minutes**.
+
+### À côté, au choix du joueur (pas obligatoires)
+- **Le supermarché et sa station-service** : grand plateau sombre, rayons hauts qui cachent la vue, caisses, réserve.
+  À la station, un **jerrican de carburant** : porté jusqu'au camp, il allume les **projecteurs** du combat contre le
+  Colosse (on y voit beaucoup mieux).
+- **L'école** : couloir, classes, cantine, et le **gymnase barricadé** où se cache **un survivant**. Il rejoint le camp
+  et donne le **code de l'armurerie** du commissariat.
+
+### Les chemins plus durs
+- **Rues bloquées** (rouge sur le plan) : épaves en feu dans l'avenue nord, un bus couché dans la rue est, l'entrée des
+  urgences condamnée : il faut faire des détours.
+- **Le barrage de l'armée** coupe la ville en deux : on ne le passe pas, on passe dessous.
+- **La horde** (violet) : entassée contre le barrage, entre le supermarché et l'hôpital. Elle dort tant qu'on ne fait
+  pas de bruit (l'étape 20 lui donnera toute sa force ; d'ici là, elle se réveille si on tire tout près).
+- **Le raccourci dangereux** (orange) : à travers l'école, pleine de zombies qui errent.
+- Toujours un repère clair : la radio et l'objectif à l'écran, comme aujourd'hui.
+
+### Questions au propriétaire
+1. Les 8 quêtes et l'ordre te vont ? (3 maison → 4 pharmacie → 5 hôpital → 6 commissariat → 7 souterrain → 8 camp)
+2. La zone d'atterrissage de l'hélicoptère passe côté camp (en haut à gauche du plan) : d'accord ?
+3. Le supermarché et l'école en quêtes au choix (pas obligatoires) : d'accord, ou tu les veux dans le chemin principal ?
+
+### Comment ce sera construit (après ta validation), par morceaux
+a. les rues bloquées et le barrage ; b. la pharmacie et le commissariat ; c. l'hôpital ; d. le supermarché et l'école ;
+e. les égouts et le métro ; f. les 8 quêtes, la radio, la sauvegarde et la durée d'une partie. Captures et validation à
+chaque morceau.
+
+---
+
+## L'histoire de départ (proposition du 14 décembre 2026)
+
+Gardée pour mémoire. Le jeu d'aujourd'hui suit les 5 quêtes de `A-FAIRE.md` (étape 2) et la fin en hélicoptère
+(étape 13).
+
 Proposition du 14 décembre 2026, **à valider par le propriétaire** avant d'être construite. Les étapes 1 à 7 sont déjà
 dans le jeu ; les étapes 8 à 14 sont à construire, une à la fois.
 

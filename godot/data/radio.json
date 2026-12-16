@@ -199,9 +199,45 @@
  },
  {
   "id": "victoire",
-  "txt": "Le Colosse est tombé, et il n'en reste plus un seul. La zone est libérée ! Bravo. L'hélicoptère arrive.",
-  "dur": 8.12,
+  "txt": "Le Colosse est tombé ! Bravo. L'hélicoptère arrive, mais il ne se posera pas au milieu de ces choses. Rejoignez l'avenue, au centre de la ville : j'y ai fait tirer une fusée verte.",
+  "dur": 12.37,
   "who": "ROUSSEL"
+ },
+ {
+  "id": "r_lz",
+  "txt": "La zone d'atterrissage est sur l'avenue, au centre de la ville. Suivez la fumée verte.",
+  "dur": 5.83,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "lz",
+  "txt": "Vous y êtes, le pilote vous voit. Tenez la zone jusqu'à ce qu'il se pose, et restez près de la fumée verte !",
+  "dur": 7.18,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "lz_dehors",
+  "txt": "Revenez dans la zone ! Il ne se posera pas sans vous.",
+  "dur": 3.83,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "lz_vague",
+  "txt": "Le bruit du rotor les attire tous. Ils arrivent de partout, tenez bon !",
+  "dur": 5.38,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "helico_pose",
+  "txt": "Il est posé ! Montez à bord, vite !",
+  "dur": 3.58,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "a_bord",
+  "txt": "Merci. Grâce à vous, le vaccin va sauver des milliers de gens. Rentrez, maintenant.",
+  "dur": 6.22,
+  "who": "VALCOURT"
  },
  {
   "id": "blesse",

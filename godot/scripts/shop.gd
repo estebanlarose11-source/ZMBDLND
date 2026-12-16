@@ -36,7 +36,7 @@ func pay(cost: int) -> bool:
 static func key() -> String:
 	if G.inp.dev == "pad":
 		return "[bgcolor=#2f7fd6][color=#ffffff][b] X [/b][/color][/bgcolor]"
-	return "[bgcolor=#e8e0c8][color=#101010][b] E [/b][/color][/bgcolor]"
+	return "[bgcolor=#e8e0c8][color=#101010][b] %s [/b][/color][/bgcolor]" % G.key_name("utiliser")
 
 const NO := "[color=#ff7060]"
 const EM := "[color=#ffd84a]"

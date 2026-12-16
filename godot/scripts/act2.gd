@@ -1526,6 +1526,7 @@ func _ambience(dt: float, P, zone: String) -> void:
 			"vf": e.volumetric_fog_density, "vf_alb": e.volumetric_fog_albedo, "glow": e.glow_intensity,
 			"vf_len": e.volumetric_fog_length, "vf_ani": e.volumetric_fog_anisotropy, "vf_amb": e.volumetric_fog_ambient_inject}
 	_o_applied = o
+	G.fx.outdoor(o)
 	var out := o > 0.02
 	if out != _sky_out:
 		_sky_out = out

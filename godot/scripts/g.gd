@@ -53,7 +53,8 @@ var quest: Node
 var box: Node
 var loot: Node3D                      # munitions et trousses lâchées par les zombies (loot.gd)
 var peur: Node                        # apparitions préparées pendant les accalmies (peur.gd)
-var speciaux: Node3D                  # zombies spéciaux : hurleur, gonflé, rampant (speciaux.gd)
+var speciaux: Node3D
+var extraction: Node3D                  # zombies spéciaux : hurleur, gonflé, rampant (speciaux.gd)
 var act2: Node3D
 var campagne: Node3D                  # quêtes 3 à 5 : maison du docteur, vaccin, camp médical, le Colosse (campagne.gd)
 var craft: Node                       # pièces de craft et établi (craft.gd)
@@ -68,7 +69,70 @@ var inp: Node
 var settings := {
 	"sens_mouse": 1.0, "sens_pad": 1.0, "invert": false, "vol": 0.85, "music": 0.6, "bright": 1.0,
 	"quality": 2, "fullscreen": true, "fov": 75.0, "mode": "normal",
+	"subs": 1.0,                                  # taille des sous-titres (étape 14)
+	"keys": {},                                   # touches changées par le joueur (action → touche physique)
 }
+## Touches du clavier qu'on peut changer (étape 14) : action → [nom affiché, touche physique par défaut]. Ce sont des
+## touches physiques : la place de la touche compte, pas la lettre (ZQSD en AZERTY = WASD en QWERTY).
+const KEYS := {
+	"avancer": ["Avancer", KEY_W], "reculer": ["Reculer", KEY_S], "gauche": ["Aller à gauche", KEY_A],
+	"droite": ["Aller à droite", KEY_D], "sauter": ["Sauter", KEY_SPACE], "courir": ["Courir", KEY_SHIFT],
+	"utiliser": ["Utiliser, acheter", KEY_E], "recharger": ["Recharger", KEY_R], "couteau": ["Couteau", KEY_V],
+	"soin": ["Trousse de soin", KEY_H], "lampe": ["Lampe torche", KEY_L],
+}
+## Records par mode (user://records.cfg) : meilleur score, meilleur temps de victoire (0 = pas encore gagné).
+var records := {}
+var cheated := false                          # une triche a servi pendant la partie : pas de record
+
+func key_of(action: String) -> Key:
+	return int(settings.keys.get(action, KEYS[action][1])) as Key
+
+## Le nom de la touche tel qu'il est écrit dessus (selon la disposition du clavier : Z en AZERTY pour W).
+func key_name(action: String) -> String:
+	var k := key_of(action)
+	var lab := KEY_NONE
+	if DisplayServer.get_name() != "headless":   # le mode sans écran ne connaît pas la disposition du clavier
+		lab = DisplayServer.keyboard_get_label_from_physical(k)
+	var n := OS.get_keycode_string(lab if lab != KEY_NONE else k)
+	match n:
+		"Space": return "Espace"
+		"Shift": return "Maj"
+		"Ctrl": return "Ctrl"
+		"Alt": return "Alt"
+		"Tab": return "Tab"
+	return n.to_upper()
+
+## Score de la partie : zombies, têtes, et à la victoire un bonus (plus fort en Compliqué) et un bonus de rapidité.
+func score() -> int:
+	var s := kills * 10 + heads * 15
+	if win:
+		var hard := diff != "normal"
+		s += int(5000 * (1.6 if hard else 1.0)) + maxi(0, int((5400.0 - time) * 2.0))
+	return s
+
+func load_records() -> void:
+	var c := ConfigFile.new()
+	if c.load("user://records.cfg") == OK:
+		for k in c.get_sections():
+			records[k] = {"score": int(c.get_value(k, "score", 0)), "time": float(c.get_value(k, "time", 0.0))}
+
+## Fin de partie : met à jour le record du mode. Renvoie {score, new_score, new_time, ok} (ok = record possible).
+func end_records() -> Dictionary:
+	var sc := score()
+	var any_cheat := cheated
+	for k in cheat:
+		if cheat[k]: any_cheat = true
+	var out := {"score": sc, "new_score": false, "new_time": false, "ok": not demo and not any_cheat}
+	if not out.ok: return out
+	var r: Dictionary = records.get(diff, {"score": 0, "time": 0.0})
+	if sc > int(r.score): r.score = sc; out.new_score = true
+	if win and (float(r.time) <= 0.0 or time < float(r.time)): r.time = time; out.new_time = true
+	records[diff] = r
+	var c := ConfigFile.new()
+	for k in records:
+		c.set_value(k, "score", records[k].score); c.set_value(k, "time", records[k].time)
+	c.save("user://records.cfg")
+	return out
 const QUALITY_NAMES := ["BASSE", "MOYENNE", "HAUTE", "ULTRA"]
 const ITEMS_2026 := {"fusible": ["Le fusible haute tension", "fusible HT"], "lampe": ["La carte de commande", "carte"],
 	"bobine": ["La batterie de secours", "batterie"]}
@@ -93,6 +157,7 @@ func _ready() -> void:
 	THREAT = D.THREAT
 	POINTS = D.POINTS
 	load_settings()
+	load_records()
 
 func load_settings() -> void:
 	var c := ConfigFile.new()

@@ -28,10 +28,16 @@ void vertex() {
 
 void fragment() {
 	vec4 t = texture(tex, UV);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	// OpenGL (PC léger) : la texture de profondeur n'y est pas remplie (elle lit 0 : tout semblait « derrière le
+	// mur » et les particules disparaissaient). Pas de fondu près des murs ici : seulement près de la caméra.
+	float fade = 1.0;
+#else
 	float d = texture(depth_tex, SCREEN_UV).r;
 	vec4 up = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, d, 1.0);
 	float scene_z = -up.z / up.w;
 	float fade = clamp((scene_z - vdepth) / soft, 0.0, 1.0);
+#endif
 	fade *= clamp((vdepth - 0.08) / 0.3, 0.0, 1.0);
 	ALBEDO = t.rgb * COLOR.rgb * lit;
 	EMISSION = t.rgb * COLOR.rgb * (self_light + emission);

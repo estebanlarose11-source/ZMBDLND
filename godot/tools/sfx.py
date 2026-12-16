@@ -1240,10 +1240,44 @@ def make_tir():
     write('tick_headkill', verb(y, IR_SMALL, 0.15, dur=0.5) * 0.75)
 
 
+# ------------------------------------------------------------------ la vraie fin (étape 13, extraction.gd)
+def make_extraction():
+    """L'hélicoptère (boucle 6 s, jouée en 3D) : coups de pales graves (17 par seconde, un sur deux plus fort), souffle
+    du rotor, sifflement de turbine, bourdon du rotor de queue. La fusée verte : allumage et chuintement."""
+    rng = np.random.default_rng(1313)
+    d = 8.0
+    n = N(d)
+    t = tt(n)
+    x = np.zeros(n)
+    f_bl = 17.0
+    k = 0
+    tb = 0.0
+    while tb < d - 0.1:
+        m = N(0.05)
+        a = 1.0 if k % 2 == 0 else 0.62
+        a *= 0.85 + 0.15 * np.sin(2 * np.pi * 0.7 * tb)
+        thump = np.sin(2 * np.pi * 55 * tt(m)) * env(m, 0.002, 0.025) * 1.2
+        slap = lp(noise(m, rng), 900) * env(m, 0.001, 0.012) * 0.9
+        place(x, (thump + slap) * a, tb)
+        tb += 1.0 / f_bl * rng.uniform(0.985, 1.015)
+        k += 1
+    x += bp(noise(n, rng), 200, 1400) * (0.22 + 0.08 * np.sin(2 * np.pi * f_bl / 2 * t))      # souffle du rotor
+    wh = np.sin(2 * np.pi * 2350 * t + 0.002 * np.cumsum(rng.standard_normal(n))) * 0.035
+    wh += np.sin(2 * np.pi * 4700 * t) * 0.012
+    x += wh                                                                                   # turbine
+    x += np.sign(np.sin(2 * np.pi * 92 * t)) * 0.04 * (0.7 + 0.3 * np.sin(2 * np.pi * 3 * t))  # rotor de queue
+    x = loopify(sat(x * 1.4, 1.5), 1.5)[0]
+    write_ogg('helico', x)
+    n = N(3.0)
+    y = hp(noise(n, rng), 1800) * env(n, 0.02, 2.6) * 0.5 + bp(noise(n, rng), 600, 3000) * env(n, 0.005, 0.3) * 0.8
+    y += click(n, 1400, 0.01, rng) * 0.6
+    write('fusee', y)
+
+
 if __name__ == '__main__':
     import sys
-    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir']
+    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction']
     for k in only:
         print('…', k, flush=True)
-        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir}[k]()
+        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction}[k]()
     print('ok', len(os.listdir(OUT)), 'fichiers')
