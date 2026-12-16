@@ -970,6 +970,36 @@ func _tour() -> void:
 		G.demo = was_demo
 		G.win = false; G.mode = "play"
 		hud.show_screen("")
+	if only.contains("barrage"):        # étape 14 bis a : le barrage de l'armée et les rues bloquées
+		G.cheat.god = true
+		G.cheat.noz = true
+		G.act2.done_now()
+		clear_zombies()
+		var look := func(px: float, pz: float, tx: float, tz: float, pitch: float):
+			P.x = px; P.z = pz
+			P.yaw = atan2(px - tx, pz - tz); P.pitch = pitch
+		if only.contains("bus"):        # seulement le bus (essai rapide)
+			pass
+		elif only.contains("est"):      # seulement le barrage est (essai rapide)
+			look.call(83.0, 100.0, 88.0, 116.0, 0.0)
+			await _snap("barrage_est", 30)
+		else:
+			look.call(28.0, 96.0, 28.0, 120.0, 0.02)
+			await _snap("barrage_milieu", 40)
+			look.call(-24.0, 104.0, -31.0, 118.0, 0.0)
+			await _snap("barrage_ouest", 30)
+			look.call(83.0, 100.0, 88.0, 116.0, 0.0)
+			await _snap("barrage_est", 30)
+			look.call(27.0, 40.0, 27.0, 56.0, -0.05)
+			await _snap("bloque_avenue", 40)
+		look.call(84.0, 42.0, 85.0, 56.0, -0.05)
+		await _snap("bloque_bus", 30)
+		var bus_n = G.act2.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.global_position.distance_to(Vector3(85, 1, 55.5)) < 8.0)
+		print("BARRAGE bus : %d morceaux près de (85, 55)" % bus_n.size())
+		var cb := Grid.cell_at(27.5, 116.5)
+		var cw := Grid.cell_at(0.5, 116.5)
+		var ca := Grid.cell_at(27.5, 55.5)
+		print("BARRAGE passage %.1f · grillage %.1f · avenue %.1f" % [Grid.solid[cb], Grid.solid[cw], Grid.solid[ca]])
 	if only.contains("fin"):            # étape 13 : fusée verte, hélicoptère, tenir la zone, monter, scène finale, générique
 		G.cheat.god = true
 		G.cheat.noz = true

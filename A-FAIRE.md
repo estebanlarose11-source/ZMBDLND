@@ -264,7 +264,16 @@ On garde le PC léger (son PC portable n'a pas de carte graphique).
     la section « la carte agrandie, étape 14 bis » plus bas. À faire avant les graphismes 15 à 19.
     - **proposition faite, en attente de validation** : l'histoire et les 8 quêtes en tête de `HISTOIRE.md`, le plan
       vu de dessus dans `HISTOIRE-carte-14bis.png` (refait par `godot/tools/plan_carte.py` depuis
-      `godot --headless --path . -- --check --grille=<fichier.png>`). Ne rien construire avant sa réponse.
+      `godot --headless --path . -- --check --grille=<fichier.png>`).
+    - **validée par le propriétaire le 16 décembre 2026** (telle quelle : hélicoptère côté camp, supermarché et école
+      au choix). Construction par morceaux, capture et validation à chaque morceau :
+      - **a. rues bloquées et barrage** — fait, en attente de validation : grillage de l'armée d'un bord à l'autre
+        (`BARRAGE_Z` de `act2.gd`, z = 116,5) avec 3 barrages de rue (blocs de béton, sacs de sable, véhicules côté
+        camp) et 3 panneaux ; carambolage en feu sur l'avenue nord et bus couché dans la rue est (`BLOCKED`). Le passage
+        du milieu reste ouvert (`BARRAGE_OPEN`) tant que le souterrain n'existe pas : il se fermera au morceau f.
+        Essai `--only=barrage` ;
+      - b. pharmacie et commissariat ; c. hôpital ; d. supermarché, station et école ; e. égouts et métro ;
+        f. les 8 quêtes, la radio, la sauvegarde, l'hélicoptère côté camp, la durée d'une partie.
 
 ### 5 bis. Vrais modèles Sketchfab (demande du propriétaire)
 Établi et 8 armes bricolées : faits (voir plus haut). Reste : les 25 pièces de craft (`part_model` de `craft.gd`), même

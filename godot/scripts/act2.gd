@@ -14,6 +14,13 @@ extends Node3D
 const ROOM := [19, -3, 37, 16]                # salle des machines
 const PORTAL := [25, 16, 31, 17]              # grand portail (face nord du complexe, sur la ville)
 const PLAY := [-38, 17, 94, 151]              # partie de la ville où l'on peut aller (le reste est bouclé)
+## Étape 14 bis : le barrage de l'armée coupe la ville en deux devant le camp médical (grillage d'un bord à l'autre,
+## barrages de rue). Le passage du milieu reste ouvert tant que le souterrain (égouts, métro) n'est pas construit.
+const BARRAGE_Z := 116                         # rangée de cases du grillage (le grillage est à z = 116,5)
+const BARRAGE_OPEN := true
+const BARRAGE_GAP := [26, 30]                  # cases x laissées ouvertes (passage du milieu)
+## Rues bloquées (épaves en feu sur l'avenue nord, bus couché dans la rue est) : x0, z0, x1, z1 des cases pleines.
+const BLOCKED := [[17, 54, 39, 57], [78, 54, 94, 57]]
 const TURB := [22, 4, 35, 9]                  # turbine + volant (obstacle)
 const HOLD := 60.0
 const S := 20.0
@@ -115,6 +122,16 @@ static func stamp_city() -> void:
 			_fence_cell(x, z)
 	for x in range(PLAY[0], PLAY[2]):
 		_fence_cell(x, PLAY[3] - 1)
+	for x in range(PLAY[0] + 1, PLAY[2] - 1):
+		if BARRAGE_OPEN and x >= BARRAGE_GAP[0] and x < BARRAGE_GAP[1]:
+			continue
+		_fence_cell(x, BARRAGE_Z)
+	for r in BLOCKED:
+		for z in range(r[1], r[3]):
+			for x in range(r[0], r[2]):
+				var c := Grid.cell_at(x + 0.5, z + 0.5)
+				if c >= 0 and Grid.zone_of[c] == "ville":
+					Grid.solid[c] = maxf(Grid.solid[c], 1.6)
 
 static func _fence_cell(x: int, z: int) -> void:
 	var c := Grid.cell_at(x + 0.5, z + 0.5)
@@ -704,6 +721,8 @@ func _props() -> void:
 			_wet(put(c[0], c[1], c[2], c[3], c[4]))
 	# cordon de l'armée : grillage tout autour, et barrages là où les rues continuent
 	_fence()
+	_barrage()
+	_blocked_streets()
 	for b in [[PLAY[0] - 2.5, 24.0, PI / 2], [PLAY[0] - 2.5, 84.0, PI / 2], [PLAY[0] - 2.5, 144.0, PI / 2],
 			[PLAY[2] + 2.5, 24.0, PI / 2], [PLAY[2] + 2.5, 84.0, PI / 2], [PLAY[2] + 2.5, 144.0, PI / 2],
 			[-32.0, PLAY[3] + 2.5, 0.0], [28.0, PLAY[3] + 2.5, 0.0], [88.0, PLAY[3] + 2.5, 0.0]]:
@@ -814,6 +833,12 @@ func _fence() -> void:
 	var lines := [[Vector2(PLAY[0] + 0.5, PLAY[1] + 0.6), Vector2(PLAY[0] + 0.5, PLAY[3] - 0.5)],
 		[Vector2(PLAY[2] - 0.5, PLAY[1] + 0.6), Vector2(PLAY[2] - 0.5, PLAY[3] - 0.5)],
 		[Vector2(PLAY[0] + 0.5, PLAY[3] - 0.5), Vector2(PLAY[2] - 0.5, PLAY[3] - 0.5)]]
+	var bz := BARRAGE_Z + 0.5
+	if BARRAGE_OPEN:
+		lines.append([Vector2(PLAY[0] + 1.0, bz), Vector2(BARRAGE_GAP[0], bz)])
+		lines.append([Vector2(BARRAGE_GAP[1], bz), Vector2(PLAY[2] - 1.0, bz)])
+	else:
+		lines.append([Vector2(PLAY[0] + 1.0, bz), Vector2(PLAY[2] - 1.0, bz)])
 	var posts := MultiMesh.new()
 	posts.transform_format = MultiMesh.TRANSFORM_3D
 	posts.mesh = post
@@ -874,7 +899,8 @@ func _fence() -> void:
 	wm.layers = 1 | LAYER_OUT
 	add_child(wm)
 	# panneaux de l'armée sur le grillage
-	for s in [[PLAY[0] + 0.62, 60.0, PI / 2], [PLAY[2] - 0.62, 110.0, -PI / 2], [10.0, PLAY[3] - 0.62, PI], [60.0, PLAY[3] - 0.62, PI]]:
+	for s in [[PLAY[0] + 0.62, 60.0, PI / 2], [PLAY[2] - 0.62, 110.0, -PI / 2], [10.0, PLAY[3] - 0.62, PI], [60.0, PLAY[3] - 0.62, PI],
+			[-34.0, BARRAGE_Z + 0.38, PI], [38.0, BARRAGE_Z + 0.38, PI], [84.0, BARRAGE_Z + 0.38, PI]]:
 		var g := Node3D.new()
 		g.position = Vector3(s[0], 1.5, s[1])
 		g.rotation.y = s[2]
@@ -901,6 +927,45 @@ func _chain_tex() -> ImageTexture:
 				img.set_pixel(x, y, Color(0.55 * k, 0.57 * k, 0.58 * k, 1.0))
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
+
+## Étape 14 bis : devant le grillage du barrage, dans les 3 rues qui montent vers le camp, des blocs de béton et des
+## sacs de sable (côté joueur), et derrière, côté camp, les véhicules de l'armée. Le passage du milieu reste libre tant
+## que BARRAGE_OPEN (le souterrain n'est pas encore construit).
+func _barrage() -> void:
+	var z := BARRAGE_Z - 1.8
+	for b in [[-31.0, ""], [28.0, "police"], [87.0, "carcasses"]]:
+		var x: float = b[0]
+		var mid: bool = absf(x - 28.0) < 1.0
+		for k in 4:
+			if mid and BARRAGE_OPEN and (k == 1 or k == 2):
+				continue
+			put("concrete_road_barrier", 2.4, x + (k - 1.5) * 2.7, z + rng.randf_range(-0.15, 0.15), rng.randf_range(-0.1, 0.1))
+		var sx := 4.6 if mid and BARRAGE_OPEN else 3.0
+		put("sacs", 4.2, x - sx, z + 1.15, PI)
+		put("sacs", 4.2, x + sx, z + 1.15, PI)
+		var tx := (sx + 1.2) * (1.0 if rng.randf() < 0.5 else -1.0) if mid and BARRAGE_OPEN else rng.randf_range(-3.0, 3.0)
+		put("treteau", 1.7, x + tx, z - 1.6, rng.randf_range(-0.3, 0.3))
+		if b[1] != "":
+			var w := put(b[1], 5.0, x - 6.0, BARRAGE_Z + 4.5, PI / 2 + rng.randf_range(-0.3, 0.3))
+			if b[1] == "police": _gyro(_wet(w), "police", false)
+			else: _soak(w, 0.55)
+
+## Étape 14 bis : les rues bloquées qui obligent à faire un détour (BLOCKED : la grille est déjà pleine dessous).
+func _blocked_streets() -> void:
+	# l'avenue nord : un carambolage qui brûle encore (carcasses, voiture de police brûlée, gravats)
+	_soak(put("carcasses", 9.0, 26.5, 55.4, 0.08), 0.55)
+	_soak(put("police_brulee", 5.0, 19.6, 55.6, PI / 2 - 0.35), 0.6)
+	_soak(put("carcasses", 6.5, 35.2, 55.3, -0.25), 0.55)
+	for g in [[22.8, 54.2, 2.6], [31.8, 56.6, 2.4], [37.8, 54.6, 1.8], [17.8, 54.3, 1.6]]:
+		put("gravats", g[2], g[0], g[1], rng.randf() * TAU)
+	# la rue est : un bus de ligne couché sur le flanc, en travers, et une voiture encastrée dessous
+	var bus := put("bus", 10.0, 85.0, 55.5, PI / 2 + 0.12, Vector3(0, 0, -PI / 2))   # roulé sur son grand axe (z du modèle)
+	var bb: AABB = bus.transform * L.aabb_of(bus)      # boîte dans le monde (aabb_of la donne dans le repère du bus)
+	bus.position += Vector3(85.0 - bb.get_center().x, -bb.position.y, 55.5 - bb.get_center().z)
+	_wet(bus)
+	_soak(put("compacte", 3.4, 91.6, 56.0, PI / 2 + 0.5, Vector3(0, 0, 0.12)), 0.7)
+	put("gravats", 2.2, 79.6, 55.0, rng.randf() * TAU)
+	put("briques", 1.8, 80.8, 57.0, rng.randf() * TAU)
 
 ## Barrage de l'armée en travers d'une rue : sacs de sable, blocs de béton, tréteaux, épave.
 func _roadblock(x: float, z: float, ry: float) -> void:
@@ -972,7 +1037,8 @@ func _lights() -> void:
 	var fire_sh: Shader = load("res://shaders/fire.gdshader")
 	var smoke_tex := _soft_tex()
 	for f in [[20.5, 31.0, true], [36.5, 70.0, true], [-25.0, 88.0, true], [68.0, 89.5, true], [4.0, 139.0, true], [83.0, 138.5, true],
-			[29.0, 87.0, false], [34.0, 58.0, false], [-20.0, 26.0, true], [50.0, 27.5, true]]:
+			[29.0, 87.0, false], [34.0, 58.0, false], [-20.0, 26.0, true], [50.0, 27.5, true],
+			[25.0, 55.6, false], [33.5, 55.0, false]]:
 		var pos := Vector3(f[0], 0, f[1])
 		var top := 0.95
 		if f[2]:
