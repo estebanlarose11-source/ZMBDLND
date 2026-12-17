@@ -564,8 +564,13 @@ func _sewer_details() -> void:
 	_light(Vector3(-14.6, 2.4, 3.0), Color(1.0, 0.72, 0.42), 2.0, 8.0, "dim")
 	_prop("industrial_caged_sconce", Vector3(0.25, 0.35, 0.25), Vector3(-14.18, 2.45, 3.0), -PI / 2)
 	# collecteur : bordures de la cunette, tuyaux d'eau potable, câbles, plaques des rues, grilles de la rue au-dessus
-	for zb in [2.0, 4.0]:
-		_mi(_boxm(Vector3(36.0, 0.08, 0.22)), M.conc, Vector3(-39.0, 0.0, zb + (0.11 if zb == 2.0 else -0.11)))
+	# R2 e : bords de la cunette = profil de quai du kit (béton et cornière d'acier sur l'arête), ramené à 60 cm
+	var kb := Kit.Batch.new()
+	var edge := {"beton": M.conc, "metal": M.rust_dark}
+	for zb: float in [2.0, 4.0]:
+		var out := Vector3(0, 0, 1) if zb == 2.0 else Vector3(0, 0, -1)
+		kb.run("quai", Vector3(-57.0, -0.6, zb + out.z * 0.01), Vector3(-21.0, -0.6, zb + out.z * 0.01), out, edge, Vector3(1, 0.6 / 1.205, 1))
+	kb.commit(root, "Kit_egouts")
 	for p in [[0.4, 0.16, M.rust], [0.78, 0.1, M.rust_dark]]:
 		_pipe(Vector3(-57.9, p[0], 4.72), Vector3(-20.1, p[0], 4.72), p[1], p[2])
 	for x in range(-57, -20, 3):
@@ -717,8 +722,11 @@ func _rubble(at: Vector3, r: float, n: int, rng: RandomNumberGenerator) -> void:
 func _metro_details() -> void:
 	var rng := RandomNumberGenerator.new(); rng.seed = 404
 	# bords des quais : margelle claire et bande d'éveil
+	# R2 e : nez de quai du kit (béton, cornière d'acier) devant la margelle claire, bande d'éveil
+	var kb := Kit.Batch.new()
 	for e in [[-50.0, 1.0], [-54.0, -1.0]]:
-		_mi(_boxm(Vector3(46.0, 0.06, 0.3)), M.edge, Vector3(-47.0, -0.02, e[0] + e[1] * 0.15))
+		var out := Vector3(0, 0, -e[1])
+		kb.run("quai", Vector3(-70.0, -1.2, e[0] - e[1] * 0.01), Vector3(-24.0, -1.2, e[0] - e[1] * 0.01), out, {"beton": M.edge, "metal": M.steel})
 		_mi(_boxm(Vector3(46.0, 0.012, 0.4)), M.dots, Vector3(-47.0, 0.006, e[0] + e[1] * 0.55))
 	# les voies : traverses, rails, rail de traction sous son capot
 	var sl := []
@@ -776,7 +784,10 @@ func _metro_details() -> void:
 	L.floor_decal("blood_drag", -52.5, -48.0, 1.8, 0.4, Color(1, 1, 1, 0.85), true)
 	L.floor_decal("blood_drag", -33.0, -55.6, 1.5, 2.1, Color(1, 1, 1, 0.8), true)
 	# sorties : rideau de fer baissé (place du Marché), éboulement (rue des Tanneurs), panneaux « SORTIE » qui brillent
-	_mi(_boxm(Vector3(3.0, 2.6, 0.08)), M.shutter, Vector3(-58.5, 1.3, -44.1))
+	for j in 3:                                     # rideau de fer baissé : lames ondulées du kit
+		kb.run("rideau_fer", Vector3(-60.0, 2.6 * j / 3.0, -44.1), Vector3(-57.0, 2.6 * j / 3.0, -44.1), Vector3(0, 0, -1),
+			{"metal": M.shutter}, Vector3(1, 2.6 / 3.0, 1))
+	kb.commit(root, "Kit_metro")
 	_text("STATION FERMÉE\nPAR ORDRE DE LA PRÉFECTURE", 40, Color(0.95, 0.95, 0.92), Vector3(-58.5, 1.9, -44.16), PI)
 	_text("Sortie Place du Marché", 34, Color(0.95, 0.95, 0.92), Vector3(-58.5, 2.35, -45.95), PI)
 	_rubble(Vector3(-36.5, 0.0, -44.6), 1.4, 20, rng)

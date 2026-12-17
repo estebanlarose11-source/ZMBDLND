@@ -723,6 +723,15 @@ propriétaire la veut. Images d'exemple : la photo déjà montrée, et la charte
   avis d'évacuation collé) ; poubelles à roulettes sorties devant les jardins (couvercle fermé, entrouvert ou ouvert,
   certaines couchées avec des sacs) ; lierre sur les murs de côté et de derrière des maisons et sur le grand mur du
   complexe (`tools/lierre.py`, feuilles photographiées d'ambientCG). Reste pour Sketchfab : voir la liste.
+- **R2 e fait** (17 décembre) : le kit dans les intérieurs. Maison Valcourt (`scripts/valcourt.gd`, mêmes cases) :
+  murs de planches percés (embrasures sur toute l'épaisseur), plâtre sale dedans, cloison du bureau, toit d'ardoises
+  à quatre pans avec débords, gouttières, descentes et cheminée, soubassement, planches d'angle, fenêtres condamnées
+  (appui, cadre du kit, vitre cassée, planches clouées avec des jours), porte d'entrée à deux battants (l'un pend,
+  l'autre enfoncé par terre), battant ouvert au bureau, chambranles, plinthes et moulures (`kit_peinture_sale`).
+  Complexe : les liserés en pavés remplacés par plinthe (inox au labo), cimaise à 1,10 m et moulure au plafond des
+  salles récentes, posées par longueurs de mur. Égouts : bords de cunette en béton à cornière d'acier (profil de quai
+  du kit). Métro : nez de quai béton et cornière, rideau de fer à lames sur la sortie fermée. Les 5 bâtiments de 14 bis
+  avaient déjà le kit (R1). Reste à R5 : bancs, néons et rails du métro en vrais modèles.
 
 ### R3. Armes et caméra
 
