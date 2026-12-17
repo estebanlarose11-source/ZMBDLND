@@ -34,7 +34,22 @@ const PACKS = [
   ['labo', '6c5d3bde09dd4f55ad973d8429441190', { armoire_labo: null }, 1024, false],         // Laboratory Cabinet Storage, nakedsingularity
   ['labo', '81f4750839c74cb0bb088de8ff79cd11', { masque_gaz: null }, 1024, false],           // Gas Mask "Hamster", DenisKorablyov
   ['labo', 'd5aa2d0ead914e8794a7d46acc12d2d9', { extincteur: null }, 1024, false],           // Modern Fire Extinguisher, louir-muir
+  // le souterrain (étape 14 bis e, décembre 2026)
+  ['souterrain', 'eeccd33aab144e76937c1ebdbc1faa74', { rame: null }, 1024, false],          // Subway Car (R62A), subink
 ];
+
+// Objaverse (allenai/objaverse sur Hugging Face) : les modèles Sketchfab publiés sous licence libre, avec la même uid.
+// Sert quand l'API de Sketchfab refuse la clé : même modèle, même licence (vérifiée dans ses métadonnées).
+const OBJAVERSE = 'https://huggingface.co/datasets/allenai/objaverse/resolve/main/';
+let objPaths = null;
+function objaversePath(uid) {
+  if (!objPaths) {
+    const f = path.join(CACHE, 'object-paths.json.gz');
+    if (!fs.existsSync(f)) execFileSync('curl', ['-sfL', '-o', f, OBJAVERSE + 'object-paths.json.gz']);
+    objPaths = JSON.parse(execFileSync('gzip', ['-dc', f], { maxBuffer: 1 << 28 }).toString());
+  }
+  return objPaths[uid];
+}
 
 async function download(uid) {
   // curl : passe par le proxy du réseau s'il y en a un (fetch de Node ne le fait pas)
@@ -42,9 +57,16 @@ async function download(uid) {
   if (fs.existsSync(raw) && fs.statSync(raw).size > 0) return raw;
   fs.mkdirSync(CACHE, { recursive: true });
   const h = process.env.SKETCHFAB_TOKEN ? ['-H', 'Authorization: Token ' + process.env.SKETCHFAB_TOKEN] : [];
-  const j = JSON.parse(execFileSync('curl', ['-sf', ...h, `https://api.sketchfab.com/v3/models/${uid}/download`]).toString());
-  if (!j.glb) throw new Error(`${uid} : pas de version glb`);
-  execFileSync('curl', ['-sfL', '-o', raw, j.glb.url]);
+  try {
+    const j = JSON.parse(execFileSync('curl', ['-sf', ...h, `https://api.sketchfab.com/v3/models/${uid}/download`]).toString());
+    if (!j.glb) throw new Error(`${uid} : pas de version glb`);
+    execFileSync('curl', ['-sfL', '-o', raw, j.glb.url]);
+  } catch (e) {
+    const p = objaversePath(uid);
+    if (!p) throw new Error(`${uid} : ni Sketchfab ni Objaverse`);
+    console.log(`${uid} : par Objaverse`);
+    execFileSync('curl', ['-sfL', '-o', raw, OBJAVERSE + p]);
+  }
   return raw;
 }
 

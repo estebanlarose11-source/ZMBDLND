@@ -25,6 +25,9 @@ TEXTURES = [
     'asphalt_02', 'cracked_concrete', 'dirty_concrete',
     # les maisons de près : bardage de planches usé, toits en bardeaux
     'weathered_plank_siding', 'grey_roof_01',
+    # le souterrain (étape 14 bis e) : égouts en brique, collecteur en béton, grilles, quai, voie
+    'brick_moss_001', 'brick_wall_02', 'concrete_wall_004', 'concrete_floor_damaged_01', 'metal_grate_rusty',
+    'granite_tile_02', 'rusty_metal_02', 'gravel_floor', 'concrete_moss', 'dirty_concrete',
 ]
 MODELS = [
     'mounted_fluorescent_lights', 'industrial_caged_sconce', 'caged_hanging_light', 'modular_industrial_pipes_01',
@@ -42,18 +45,23 @@ MODELS = [
     # acte 2 : la ville (décembre 2026)
     'street_lamp_01', 'modular_chainlink_fence', 'fire_hydrant', 'concrete_road_barrier_02',
     'water_manhole_cover', 'barrel_stove', 'utility_box_02', 'covered_car', 'rusted_wheel_rim_01',
+    # le souterrain (étape 14 bis e)
+    'modular_pipes', 'industrial_wall_lamp', 'hanging_industrial_lamp', 'ladder_sectioned_01', 'pipe_wrench',
+    'vintage_flashlight', 'plastic_crate_03', 'wooden_crate_02',
 ]
 # murs, sols, plafonds : aussi en 4K
 TEX4K = ['concrete_floor_worn_001', 'damaged_concrete_floor', 'floor_tiles_06', 'hangar_concrete_floor', 'garage_floor',
-         'concrete_wall_006', 'concrete_block_wall', 'green_metal_rust', 'dirty_tiles', 'concrete_slab_wall']
+         'concrete_wall_006', 'concrete_block_wall', 'green_metal_rust', 'dirty_tiles', 'concrete_slab_wall',
+         'brick_moss_001', 'brick_wall_02', 'concrete_wall_004', 'concrete_floor_damaged_01', 'granite_tile_02']
 HDRI = 'debris_basement_corridor'       # couloir de sous-sol, néons : les reflets des métaux
 HDRI_OUT = 'kiara_7_late-afternoon'    # acte 2, dehors : ciel clair de fin d'après-midi (2K suffit : ciel lisse, le soleil est dessiné)
 ACG = ['Leaking001', 'Leaking003', 'Leaking005', 'Leaking006', 'AsphaltDamage001']
 # 2026 : textures récentes d'ambientCG (CC0), rangées comme celles de Poly Haven (_diff, _nor, _arm)
 ACG_TEX = ['PaintedPlaster017', 'Concrete034', 'Concrete046', 'Concrete048', 'MetalPlates017A', 'Metal009', 'Tiles133A',
            'Tiles040', 'OfficeCeiling003', 'Plastic010', 'Plastic006', 'Rubber004',
-           'Facade021A', 'Facade022A', 'Facade023A', 'Facade024A', 'Facade025A', 'Road007', 'Asphalt031']
-ACG_TEX4K = ['PaintedPlaster017', 'Concrete048', 'MetalPlates017A', 'Tiles133A', 'Tiles040', 'OfficeCeiling003']
+           'Facade021A', 'Facade022A', 'Facade023A', 'Facade024A', 'Facade025A', 'Road007', 'Asphalt031',
+           'Tiles133D', 'Tiles134D']        # carrelage du métro : blanc biseauté sale et cassé, bandeau bleu
+ACG_TEX4K = ['PaintedPlaster017', 'Concrete048', 'MetalPlates017A', 'Tiles133A', 'Tiles040', 'OfficeCeiling003', 'Tiles133D']
 
 
 def get(url, out):

@@ -427,12 +427,19 @@ armes, ennemis, boss et chaque objet. **Zéro style « blocs » ou jouet**. Ce q
 entièrement (bilan plus bas). La refonte se fait par priorité, sans tout casser d'un coup :
 architecture propre → environnement et éclairage → armes et caméra → ennemis et boss → objets et détails.
 
+**Règles du propriétaire du 17 décembre 2026 (à suivre jusqu'à la fin de la refonte)** :
+- **Validation automatique** : prendre les meilleurs modèles 3D et assets qui existent, sous licence gratuite (CC0 ou
+  CC BY), et avancer sans attendre sa validation. La liste des assets et les captures lui sont quand même envoyées à
+  chaque étape ; il demandera les modifications après.
+- **Rien au hasard** : aucun point de la ville ni de la carte n'est laissé au hasard. On avance point par point, objet
+  par objet, aussi longtemps qu'il faut, et on pousse chaque chose au maximum. Le but : un jeu 100 % réaliste.
+
 **Comment on avance, à chaque étape** :
 1. Envoyer au propriétaire la **liste exacte des assets et fichiers** à importer ou à créer (nom, source, licence,
    taille, où il sert).
-2. Attendre sa validation de la liste.
+2. Validation automatique (règle ci-dessus) : on n'attend pas, il corrige après.
 3. Importer, puis coder l'intégration.
-4. Envoyer des captures avant / après et la mesure des images par seconde (`--only=bench`), puis attendre sa validation.
+4. Envoyer des captures avant / après et la mesure des images par seconde (`--only=bench`).
 
 **Le but final** : un beau jeu avec un effet réaliste partout. En arrivant aux graphismes, vérifier que chaque étape
 va dans ce sens, sinon l'adapter. Les étapes 15 à 19 plus bas sont reprises dans cette refonte (correspondance à la fin
