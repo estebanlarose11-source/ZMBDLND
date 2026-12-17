@@ -595,5 +595,12 @@
   "rugosite": 0.75,
   "uv": 1.0,
   "note": "porte blindée de l'armurerie"
+ },
+ "rue_bordure": {
+  "tex": "concrete_floor_worn_001",
+  "couleur": "#a6a5a1",
+  "rugosite": 0.9,
+  "uv": 0.5,
+  "note": "bordures de trottoir en béton (le granit de Poly Haven est rose-orangé)"
  }
 }

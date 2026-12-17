@@ -234,6 +234,10 @@ var doll: Poupee = null
 var push_v := Vector3.ZERO
 var push_pt := Vector3.ZERO
 var ground_fn := Callable()           # la horde : hauteur du terrain hors de la grille
+
+## Hauteur du sol sous le zombie : le terrain pour la horde, les trottoirs de la ville (Rues) sinon.
+func gy() -> float:
+	return ground_fn.call(x, z) if ground_fn.is_valid() else Rues.floor_y(x, z)
 const CORPSE_T := 25.0                # le corps reste ce temps-là, puis s'enfonce dans le sol
 
 func setup(px: float, pz: float, stats: Dictionary) -> void:
@@ -364,7 +368,7 @@ func tick(dt: float, playing: bool) -> void:
 		# apparition : immobile, il fixe le joueur (peur.gd le fait disparaître)
 		statue -= dt
 		yaw += wrapf(atan2(dx, dz) - yaw, -PI, PI) * minf(1.0, dt * 3.0)
-		position = Vector3(x, 0, z)
+		position = Vector3(x, gy(), z)
 		animate(dt, 0.0, false)
 		return
 	if state == "rise":
@@ -446,7 +450,7 @@ func tick(dt: float, playing: bool) -> void:
 	if groan_t <= 0.0:
 		groan_t = randf_range(2.5, 6.5)
 		if state != "attack": Sfx.play3d_on(voice, "zrun" if kind == "run" else "groan")
-	position = Vector3(x, 0, z)
+	position = Vector3(x, gy(), z)
 	# il se tourne vers là où il marche ; de près (ou en frappant), vers le joueur
 	var spd := sqrt(vx * vx + vz * vz)
 	# ses pas, tout près (on l'entend venir, surtout dans le dos : plus fort derrière le joueur)
@@ -473,7 +477,7 @@ func _dormant_tick(dt: float, d: float) -> bool:
 			groan_t = 0.0
 			if G.batiments: G.batiments.horde_wake(x, z)
 			return false
-	position = Vector3(x, 0, z)
+	position = Vector3(x, gy(), z)
 	if d < 45.0: animate(dt, 0.0, false)      # loin : figé, pas d'animation à calculer
 	return true
 
@@ -539,7 +543,7 @@ func die(head: bool) -> void:
 		doll.impulse(push_v * 0.4)
 		_doll_limits()
 	elif ap != null:
-		doll = Poupee.make(self, skel, push_v, push_pt, ground_fn)
+		doll = Poupee.make(self, skel, push_v, push_pt, ground_fn if ground_fn.is_valid() else Rues.floor_y)
 		if doll != null:
 			_doll_limits()
 			for m in model.find_children("*", "MeshInstance3D", true, false):
@@ -920,7 +924,7 @@ func _special_tick(dt: float, d: float, playing: bool) -> bool:
 			if crawl_wait:
 				crawl_wait = false
 				anim.step(0.0)
-				doll = Poupee.make(self, skel, Vector3.ZERO, Vector3.ZERO, ground_fn)
+				doll = Poupee.make(self, skel, Vector3.ZERO, Vector3.ZERO, ground_fn if ground_fn.is_valid() else Rues.floor_y)
 				if doll == null:
 					special = ""
 				else:
@@ -949,7 +953,7 @@ func _special_tick(dt: float, d: float, playing: bool) -> bool:
 				if cri_t >= 2.2:
 					state = "chase"; atk_t = -1.0; cri_cd = randf_range(14.0, 18.0)
 					G.speciaux.scream_done(self)
-				position = Vector3(x, 0, z)
+				position = Vector3(x, gy(), z)
 				animate(dt, 0.0, false)
 				return true
 			if playing and cri_cd <= 0.0 and state == "chase" and d < 14.0 and d > 3.0 and \

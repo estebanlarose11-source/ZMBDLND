@@ -66,6 +66,8 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     python3 tools/sfx.py             # fabrique les 154 sons (assets/sfx/, non versionné ; numpy, scipy, ffmpeg)
     python3 tools/souterrain_sons.py # ambiances des égouts et du métro, gouttes (assets/sfx/, non versionné)
     python3 tools/blender/kit/kit.py # le kit modulaire du décor → assets/kit/*.glb (module bpy : pip install bpy)
+    python3 tools/rues.py            # R2 : plan et sol de la ville → data/rues.json, assets/rues/sol.glb + sol.png (trimesh, scipy, scikit-image, shapely, mapbox_earcut)
+    python3 tools/papiers.py         # R2 : atlas des papiers au sol → assets/rues/papiers.png
     python3 tools/catalogue.py       # catalogue des modèles → data/assets.json (à refaire après chaque modèle ajouté)
     godot --headless --script tools/materiaux.gd   # bibliothèque des matières data/materiaux.json → assets/materiaux/*.tres
     godot --headless --import && python3 tools/imports.py && godot --headless --import

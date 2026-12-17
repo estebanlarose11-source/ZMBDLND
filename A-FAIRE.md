@@ -668,6 +668,26 @@ mobilier partent à R5.
 Avec la lumière précalculée (deux états du courant dans le complexe) et l'étalonnage des couleurs (bleu-gris, contrasté,
 peu saturé).
 
+**Réponses décidées (validation automatique, 17 décembre 2026)** : la ville reste **de jour** (demande « en plein jour »
+de la version 7), mais **fin d'après-midi d'automne, ciel couvert**, image bleu-gris peu saturée (plus proche de la photo
+d'exemple). **Pas de pluie** pour l'instant (sol encore mouillé, flaques) : la pluie reste pour l'étape 24, si le
+propriétaire la veut. Images d'exemple : la photo déjà montrée, et la charte réaliste.
+
+**Avancement** :
+- **R2 a fait** (17 décembre) : ciel Poly Haven « Kloppenheim 07 pure sky » (couvert), soleil voilé à 38° (ombres
+  douces), lumière surtout du ciel, brume grise qui commence à 14 m, poussière qui flotte autour du joueur (dedans et
+  dehors, `fx.gd`), étalonnage bleu-gris plus contrasté (`grade_lut`, contraste 1,13, saturation 0,8).
+- **R2 b fait** (17 décembre) : le sol de la ville refait. `tools/rues.py` tire une fois du modèle « Low Poly City v2 »
+  le plan des rues (3 × 3 rues de 12 m), les contours de la chaussée et les emprises des 47 maisons (`data/rues.json`), et
+  fabrique `assets/rues/sol.glb` (trottoirs et parcelles 12 cm au-dessus de la chaussée, troués pour les bâtiments de
+  14 bis, la maison et le camp, la bouche de métro ; bordures en béton tout le long, coins arrondis) et la carte du sol
+  `assets/rues/sol.png`. `scripts/rues.gd` : chaussée `shaders/route.gdshader` (bitume usé, plaques abîmées et
+  rapiécées, caniveaux de 30 cm, ligne du milieu et passages piétons usés, flaques, taches d'huile, feuilles mortes
+  contre les bordures), trottoirs `shaders/sol_ville.gdshader` (dalles, pelouses à l'abandon, allées en béton rainuré,
+  mousse, feuilles), plaques d'égout (Poly Haven), papiers au sol (`tools/papiers.py` : avis d'évacuation, journal
+  local, avis de disparition, ticket, cahier, carton, prospectus, enveloppe). `Rues.floor_y` : le joueur, les zombies,
+  leurs corps et les objets posés par `act2.put()` montent sur les trottoirs.
+
 ### R3. Armes et caméra
 
 **Pour chaque arme** :

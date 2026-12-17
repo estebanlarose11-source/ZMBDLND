@@ -7,6 +7,7 @@ const HIP_FOV := 75.0
 var x := 0.0
 var z := 0.0
 var y := 0.0
+var eye_y := 0.0                    # hauteur des yeux suivie en douceur (bordures de trottoir)
 var vx := 0.0
 var vy := 0.0
 var vz := 0.0
@@ -267,11 +268,15 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 		vy = 5.4; on_ground = false
 		Sfx.play("jump", -14.0)
 	vy -= 17.0 * dt; y += vy * dt
-	if y <= 0.0:
+	# le sol de la ville : trottoirs 12 cm au-dessus de la chaussée (Rues.floor_y) ; on monte sur la bordure d'un pas
+	var fy := Rues.floor_y(x, z)
+	if on_ground and y > fy and y - fy < 0.2:
+		y = fy
+	if y <= fy:
 		if not on_ground:
 			if vy < -4.0: shake = maxf(shake, 0.08)
 			Sfx.play("land", -8.0)
-		y = 0.0; vy = 0.0; on_ground = true
+		y = fy; vy = 0.0; on_ground = true
 	var hs := sqrt(vx * vx + vz * vz)
 	var was := bob
 	bob += dt * hs * (1.55 if sprint_on else 1.9)
@@ -355,7 +360,9 @@ func update_camera(dt: float) -> void:
 	var bob_x := cos(bob) * 0.025
 	shake = maxf(0.0, shake - dt)
 	var sh := shake * 0.12
-	cam.position = Vector3(x + right.x * bob_x * 0.3 + randf_range(-sh, sh), 1.62 + y + bob_y * 0.4 + randf_range(-sh, sh), z + right.z * bob_x * 0.3)
+	# la marche d'un trottoir : l'œil suit en douceur (le saut, lui, reste direct)
+	eye_y = G.damp(eye_y, y, 16.0, dt) if absf(y - eye_y) < 0.25 else y
+	cam.position = Vector3(x + right.x * bob_x * 0.3 + randf_range(-sh, sh), 1.62 + eye_y + bob_y * 0.4 + randf_range(-sh, sh), z + right.z * bob_x * 0.3)
 	var roll := (vx * right.x + vz * right.z) * -0.004
 	if G.mode == "dead":
 		var k := G.smooth(dead_t / 1.5)

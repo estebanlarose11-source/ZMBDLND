@@ -70,6 +70,7 @@ var floods: Array = []
 var gyros: Array = []             # {light, blue_only} : gyrophares des véhicules de secours (vraies lumières, peu nombreuses)
 var steam: Array = []
 var city_root: Node3D
+var rues: Rues                   # R2 : le sol de la ville (chaussée, trottoirs, bordures)
 var city_mats: Array = []         # matériaux de la ville (fenêtres qui s'allument avec le courant)
 var _win_on := -1.0               # fenêtres allumées dans la ville (0 → 1, une à une)
 var _base := {}                   # réglages de l'ambiance du dedans (pour le mélange)
@@ -167,6 +168,12 @@ func build() -> void:
 	for f in [[250.0, 900.0, 1.8, 30.0], [-520.0, 560.0, 1.4, 22.0], [760.0, 260.0, 1.2, 18.0]]:
 		_smoke_column(Vector3(f[0], nature.h_at(f[0], f[1]) + 4.0, f[1]), f[2], f[3])
 	_city()
+	rues = Rues.new()
+	rues.name = "Rues"
+	add_child(rues)
+	rues.build(L, int(G.settings.quality))
+	for mi in rues.find_children("*", "MeshInstance3D", true, false):
+		mi.layers = 1 | LAYER_OUT
 	_skyline()
 	_props()
 	_lights()
@@ -575,6 +582,9 @@ func _split(mesh: Mesh, s: int, rel: Transform3D, n: int) -> Array:
 		var ty := maxf(V[I[t]].y, maxf(V[I[t + 1]].y, V[I[t + 2]].y))
 		if (ty > 0.07 and Batiments.covers(OXC + S * c.x, OZC + S * c.z, 1.2)) or (ty > 0.003 and Batiments.covers(OXC + S * c.x, OZC + S * c.z, -0.3)):
 			continue
+		# R2 : le sol du modèle (tout ce qui est bas) est remplacé par rues.gd dans sa boîte
+		if ty <= 0.0605 and Rues.BOX.has_point(Vector2(OXC + S * c.x, OZC + S * c.z)):
+			continue
 		var ci := clampi(int((c.x - lo.x) / span * n), 0, n - 1)
 		var cj := clampi(int((c.z - lo.y) / span * n), 0, n - 1)
 		var p: PackedInt32Array = parts[cj * n + ci]
@@ -652,7 +662,7 @@ func put(name: String, length: float, x: float, z: float, ry := 0.0, tilt := Vec
 	o.scale = Vector3.ONE * k
 	var c := bb.get_center() * k
 	o.position = Vector3(-c.x, -bb.position.y * k - sink, -c.z)
-	g.position = Vector3(x, 0, z)
+	g.position = Vector3(x, Rues.floor_y(x, z), z)       # sur le trottoir : 12 cm plus haut que la chaussée
 	g.rotation = Vector3(tilt.x, ry, tilt.z)
 	add_child(g)
 	for mi in g.find_children("*", "MeshInstance3D", true, false):

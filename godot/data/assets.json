@@ -1381,6 +1381,23 @@
   "titre": "crowbar_01",
   "triangles": 2300
  },
+ "ph/dandelion_01": {
+  "adresse": "https://polyhaven.com/a/dandelion_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/dandelion_01/dandelion_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   4.214,
+   0.17,
+   0.258
+  ],
+  "titre": "dandelion_01",
+  "triangles": 54764
+ },
  "ph/fire_alarm": {
   "adresse": "https://polyhaven.com/a/fire_alarm",
   "auteur": "Poly Haven",
@@ -1431,6 +1448,23 @@
   ],
   "titre": "flood_lights",
   "triangles": 76868
+ },
+ "ph/grass_medium_01": {
+  "adresse": "https://polyhaven.com/a/grass_medium_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/grass_medium_01/grass_medium_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   5.605,
+   0.343,
+   0.327
+  ],
+  "titre": "grass_medium_01",
+  "triangles": 24730
  },
  "ph/hand_truck": {
   "adresse": "https://polyhaven.com/a/hand_truck",
@@ -1738,6 +1772,23 @@
   "titre": "modular_electric_cables",
   "triangles": 42078
  },
+ "ph/modular_electricity_poles": {
+  "adresse": "https://polyhaven.com/a/modular_electricity_poles",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/modular_electricity_poles/modular_electricity_poles.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   13.119,
+   7.0,
+   1.957
+  ],
+  "titre": "modular_electricity_poles",
+  "triangles": 200610
+ },
  "ph/modular_industrial_pipes_01": {
   "adresse": "https://polyhaven.com/a/modular_industrial_pipes_01",
   "auteur": "Poly Haven",
@@ -1754,6 +1805,23 @@
   ],
   "titre": "modular_industrial_pipes_01",
   "triangles": 12340
+ },
+ "ph/modular_metal_gutter": {
+  "adresse": "https://polyhaven.com/a/modular_metal_gutter",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/modular_metal_gutter/modular_metal_gutter.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   2.268,
+   1.843,
+   1.515
+  ],
+  "titre": "modular_metal_gutter",
+  "triangles": 16490
  },
  "ph/modular_pipes": {
   "adresse": "https://polyhaven.com/a/modular_pipes",
@@ -1772,6 +1840,23 @@
   "titre": "modular_pipes",
   "triangles": 94856
  },
+ "ph/modular_street_seating": {
+  "adresse": "https://polyhaven.com/a/modular_street_seating",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/modular_street_seating/modular_street_seating.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   4.34,
+   0.95,
+   0.77
+  ],
+  "titre": "modular_street_seating",
+  "triangles": 25156
+ },
  "ph/mounted_fluorescent_lights": {
   "adresse": "https://polyhaven.com/a/mounted_fluorescent_lights",
   "auteur": "Poly Haven",
@@ -1788,6 +1873,23 @@
   ],
   "titre": "mounted_fluorescent_lights",
   "triangles": 17820
+ },
+ "ph/nettle_plant": {
+  "adresse": "https://polyhaven.com/a/nettle_plant",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/nettle_plant/nettle_plant.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.083,
+   0.218,
+   0.095
+  ],
+  "titre": "nettle_plant",
+  "triangles": 31304
  },
  "ph/office_notepads": {
   "adresse": "https://polyhaven.com/a/office_notepads",
@@ -1908,6 +2010,23 @@
   "titre": "pipe_wrench",
   "triangles": 10746
  },
+ "ph/planter_box_01": {
+  "adresse": "https://polyhaven.com/a/planter_box_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/planter_box_01/planter_box_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.913,
+   0.425,
+   0.414
+  ],
+  "titre": "planter_box_01",
+  "triangles": 8094
+ },
  "ph/plastic_crate_02": {
   "adresse": "https://polyhaven.com/a/plastic_crate_02",
   "auteur": "Poly Haven",
@@ -2010,6 +2129,23 @@
   "titre": "retro_multimeter",
   "triangles": 8948
  },
+ "ph/rollershutter_window_01": {
+  "adresse": "https://polyhaven.com/a/rollershutter_window_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/rollershutter_window_01/rollershutter_window_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   5.1,
+   1.851,
+   0.3
+  ],
+  "titre": "rollershutter_window_01",
+  "triangles": 1104
+ },
  "ph/rusted_wheel_rim_01": {
   "adresse": "https://polyhaven.com/a/rusted_wheel_rim_01",
   "auteur": "Poly Haven",
@@ -2060,6 +2196,40 @@
   ],
   "titre": "security_light",
   "triangles": 4668
+ },
+ "ph/shrub_01": {
+  "adresse": "https://polyhaven.com/a/shrub_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/shrub_01/shrub_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   2.587,
+   0.396,
+   0.219
+  ],
+  "titre": "shrub_01",
+  "triangles": 156012
+ },
+ "ph/shrub_02": {
+  "adresse": "https://polyhaven.com/a/shrub_02",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/shrub_02/shrub_02.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   6.573,
+   2.548,
+   2.536
+  ],
+  "titre": "shrub_02",
+  "triangles": 27254
  },
  "ph/sledgehammer_01": {
   "adresse": "https://polyhaven.com/a/sledgehammer_01",
@@ -2145,6 +2315,23 @@
   ],
   "titre": "street_lamp_01",
   "triangles": 30610
+ },
+ "ph/street_lamp_02": {
+  "adresse": "https://polyhaven.com/a/street_lamp_02",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/street_lamp_02/street_lamp_02.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.386,
+   1.675,
+   0.807
+  ],
+  "titre": "street_lamp_02",
+  "triangles": 20338
  },
  "ph/tool_cart": {
   "adresse": "https://polyhaven.com/a/tool_cart",
@@ -2299,6 +2486,23 @@
   "titre": "water_manhole_cover",
   "triangles": 6301
  },
+ "ph/weed_plant_02": {
+  "adresse": "https://polyhaven.com/a/weed_plant_02",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/weed_plant_02/weed_plant_02.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   2.125,
+   0.075,
+   0.291
+  ],
+  "titre": "weed_plant_02",
+  "triangles": 11116
+ },
  "ph/wooden_crate_01": {
   "adresse": "https://polyhaven.com/a/wooden_crate_01",
   "auteur": "Poly Haven",
@@ -2366,6 +2570,21 @@
   ],
   "titre": "worn_metal_rack",
   "triangles": 6372
+ },
+ "rues/sol": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/rues/sol.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (tools/rues.py, d'après le plan de « Low Poly City v2 »)",
+  "taille": [
+   280.0,
+   0.142,
+   205.0
+  ],
+  "triangles": 5814
  },
  "souterrain/rame": {
   "adresse": "https://sketchfab.com/models/eeccd33aab144e76937c1ebdbc1faa74",

@@ -32,6 +32,11 @@ TEXTURES = [
     # et corniches en béton peint, tôle nervurée) et les sols des intérieurs de R2 (linoléum)
     'wood_cabinet_worn_long', 'plywood', 'rusty_metal_shutter', 'painted_concrete', 'box_profile_metal_sheet',
     'old_linoleum_flooring_01', 'linoleum_brown', 'rubber_tiles',
+    # R2 : la ville réaliste. Sol : dalles de trottoir, allées, herbe sèche, chaussée abîmée, feuilles mortes
+    'concrete_pavement', 'grooved_concrete_driveway', 'withered_grass', 'road_damaged', 'dry_decay_leaves',
+    # maisons : brique, enduits, bardage, tuiles et ardoises, volets, porte de garage
+    'red_brick', 'white_plaster_rough_01', 'yellow_plaster', 'worn_cracked_plaster', 'exterior_wall_cladding',
+    'clay_roof_tiles_02', 'grey_roof_tiles', 'wood_shutter', 'wooden_garage_door',
 ]
 MODELS = [
     'mounted_fluorescent_lights', 'industrial_caged_sconce', 'caged_hanging_light', 'modular_industrial_pipes_01',
@@ -52,6 +57,10 @@ MODELS = [
     # le souterrain (étape 14 bis e)
     'modular_pipes', 'industrial_wall_lamp', 'hanging_industrial_lamp', 'ladder_sectioned_01', 'pipe_wrench',
     'vintage_flashlight', 'plastic_crate_03', 'wooden_crate_02',
+    # R2 : la ville réaliste (gouttières, volets roulants, lampadaire, poteaux, banc, bac, végétation sauvage)
+    'modular_metal_gutter', 'rollershutter_window_01', 'street_lamp_02', 'modular_electricity_poles',
+    'modular_street_seating', 'planter_box_01', 'shrub_01', 'shrub_02', 'weed_plant_02', 'grass_medium_01',
+    'nettle_plant', 'dandelion_01',
 ]
 # murs, sols, plafonds : aussi en 4K
 TEX4K = ['concrete_floor_worn_001', 'damaged_concrete_floor', 'floor_tiles_06', 'hangar_concrete_floor', 'garage_floor',

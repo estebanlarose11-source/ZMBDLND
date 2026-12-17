@@ -37,6 +37,7 @@ DOSSIERS = {
     "souterrain": (SKF, CC_BY, "grille", 0),
     "game":       ("ancien jeu web (à remplacer, R3)", "maison", "aucune", 0),
     "kit":        ("fait pour le jeu (Blender, tools/blender/kit/kit.py)", "maison", "grille", 0),
+    "rues":       ("fait pour le jeu (tools/rues.py, d'après le plan de « Low Poly City v2 »)", "maison", "grille", 0),
 }
 
 # fichier → (titre d'origine, auteur, adresse) ; repris de CREDITS.md (à tenir à jour ensemble)
@@ -226,7 +227,7 @@ def main():
             e.update({"titre": name, "auteur": "Poly Haven", "adresse": "https://polyhaven.com/a/" + name.lower()})
         elif d == "game":
             e.update({"auteur": "jeu web d'origine"})
-        elif d == "kit":
+        elif d in ("kit", "rues"):
             e.update({"auteur": "ZMBDLND"})
         else:
             print("ATTENTION : pas d'auteur pour", key, file=sys.stderr)
