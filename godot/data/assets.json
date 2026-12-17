@@ -349,10 +349,10 @@
   "licence": "CC0",
   "source": "Poly Haven"
  },
- "hdri/kiara_7_late-afternoon": {
-  "adresse": "https://polyhaven.com/a/kiara_7_late-afternoon",
+ "hdri/kloppenheim_07_puresky": {
+  "adresse": "https://polyhaven.com/a/kloppenheim_07_puresky",
   "auteur": "Poly Haven",
-  "fichier": "res://assets/ph/hdri/kiara_7_late-afternoon.hdr",
+  "fichier": "res://assets/ph/hdri/kloppenheim_07_puresky.hdr",
   "licence": "CC0",
   "source": "Poly Haven"
  },
@@ -514,7 +514,7 @@
   "collision": "grille",
   "fichier": "res://assets/kit/appui.glb",
   "licence": "maison",
-  "lod": false,
+  "lod": true,
   "qualite_min": 0,
   "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
   "taille": [
@@ -529,7 +529,7 @@
   "collision": "grille",
   "fichier": "res://assets/kit/barreau.glb",
   "licence": "maison",
-  "lod": false,
+  "lod": true,
   "qualite_min": 0,
   "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
   "taille": [
@@ -544,7 +544,7 @@
   "collision": "grille",
   "fichier": "res://assets/kit/butoir.glb",
   "licence": "maison",
-  "lod": false,
+  "lod": true,
   "qualite_min": 0,
   "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
   "taille": [
@@ -559,7 +559,7 @@
   "collision": "grille",
   "fichier": "res://assets/kit/chambranle.glb",
   "licence": "maison",
-  "lod": false,
+  "lod": true,
   "qualite_min": 0,
   "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
   "taille": [
@@ -574,7 +574,7 @@
   "collision": "grille",
   "fichier": "res://assets/kit/corniche.glb",
   "licence": "maison",
-  "lod": false,
+  "lod": true,
   "qualite_min": 0,
   "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
   "taille": [
@@ -589,7 +589,7 @@
   "collision": "grille",
   "fichier": "res://assets/kit/escalier.glb",
   "licence": "maison",
-  "lod": false,
+  "lod": true,
   "qualite_min": 0,
   "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
   "taille": [
@@ -604,7 +604,7 @@
   "collision": "grille",
   "fichier": "res://assets/kit/moulure.glb",
   "licence": "maison",
-  "lod": false,
+  "lod": true,
   "qualite_min": 0,
   "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
   "taille": [
@@ -619,7 +619,7 @@
   "collision": "grille",
   "fichier": "res://assets/kit/plinthe.glb",
   "licence": "maison",
-  "lod": false,
+  "lod": true,
   "qualite_min": 0,
   "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
   "taille": [
@@ -634,7 +634,7 @@
   "collision": "grille",
   "fichier": "res://assets/kit/poignee.glb",
   "licence": "maison",
-  "lod": false,
+  "lod": true,
   "qualite_min": 0,
   "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
   "taille": [
@@ -649,7 +649,7 @@
   "collision": "grille",
   "fichier": "res://assets/kit/porte.glb",
   "licence": "maison",
-  "lod": false,
+  "lod": true,
   "qualite_min": 0,
   "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
   "taille": [
@@ -664,7 +664,7 @@
   "collision": "grille",
   "fichier": "res://assets/kit/profil_fenetre.glb",
   "licence": "maison",
-  "lod": false,
+  "lod": true,
   "qualite_min": 0,
   "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
   "taille": [
@@ -679,7 +679,7 @@
   "collision": "grille",
   "fichier": "res://assets/kit/profil_vitrine.glb",
   "licence": "maison",
-  "lod": false,
+  "lod": true,
   "qualite_min": 0,
   "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
   "taille": [
@@ -694,7 +694,7 @@
   "collision": "grille",
   "fichier": "res://assets/kit/quai.glb",
   "licence": "maison",
-  "lod": false,
+  "lod": true,
   "qualite_min": 0,
   "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
   "taille": [
@@ -709,7 +709,7 @@
   "collision": "grille",
   "fichier": "res://assets/kit/rail_plafond.glb",
   "licence": "maison",
-  "lod": false,
+  "lod": true,
   "qualite_min": 0,
   "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
   "taille": [
@@ -724,7 +724,7 @@
   "collision": "grille",
   "fichier": "res://assets/kit/rideau_fer.glb",
   "licence": "maison",
-  "lod": false,
+  "lod": true,
   "qualite_min": 0,
   "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
   "taille": [

@@ -110,17 +110,72 @@ var blood_i := 0
 var rings := []
 
 var smoke_m: ShaderMaterial
+## poussière qui flotte dans l'air autour de la caméra (dedans et dehors), éclairée par les lampes et le ciel
+var motes: GPUParticles3D
+var motes_m: StandardMaterial3D
 
 ## Dehors (o de 0 à 1) : le soleil n'éclaire pas les particules (calque 1, réservé au complexe), la fumée y paraissait
 ## noire ou disparaissait. Elle prend alors un peu de lumière propre, comme le jour autour d'elle.
 func outdoor(o: float) -> void:
 	if smoke_m: smoke_m.set_shader_parameter("self_light", lerpf(0.06, 0.55, o))
+	# dehors : plus de grains, plus grands (pollen, cendres) ; dedans : la poussière qu'on voit dans le faisceau
+	if motes_m: motes_m.albedo_color = Color(0.9, 0.88, 0.84, lerpf(0.5, 0.3, o))
+	if motes: motes.amount_ratio = lerpf(0.55, 1.0, o)
+
+func _motes() -> void:
+	motes = GPUParticles3D.new()
+	motes.name = "Poussiere"
+	motes.amount = 420
+	motes.lifetime = 9.0
+	motes.preprocess = 9.0
+	motes.local_coords = false
+	motes.visibility_aabb = AABB(Vector3(-10, -5, -10), Vector3(20, 10, 20))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(7.0, 3.0, 7.0)
+	pm.gravity = Vector3(0.0, -0.006, 0.0)
+	pm.direction = Vector3(1, 0.1, 0.3)
+	pm.spread = 180.0
+	pm.initial_velocity_min = 0.01
+	pm.initial_velocity_max = 0.06
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.35
+	pm.turbulence_noise_scale = 3.0
+	pm.turbulence_noise_speed_random = 0.4
+	pm.turbulence_influence_min = 0.02
+	pm.turbulence_influence_max = 0.06
+	pm.scale_min = 0.5
+	pm.scale_max = 1.4
+	# apparaît et disparaît en douceur (pas de grain qui surgit)
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 0)); g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.2, Color(1, 1, 1, 1)); g.add_point(0.8, Color(1, 1, 1, 1))
+	var gt := GradientTexture1D.new(); gt.gradient = g
+	pm.color_ramp = gt
+	motes.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.011, 0.011)
+	motes_m = StandardMaterial3D.new()
+	motes_m.albedo_texture = _blob_tex(16, 2.0)
+	motes_m.albedo_color = Color(0.9, 0.88, 0.84, 0.5)
+	motes_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	motes_m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	motes_m.vertex_color_use_as_albedo = true
+	motes_m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	motes_m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	motes_m.distance_fade_min_distance = 0.15
+	motes_m.distance_fade_max_distance = 0.6
+	q.material = motes_m
+	motes.draw_pass_1 = q
+	motes.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(motes)
 
 func _ready() -> void:
 	var sh: Shader = load("res://shaders/particle.gdshader")
 	var blob := _blob_tex(64, 2.2)
 	var smoke_t := _smoke_tex(128)
 	var drop := _blob_tex(32, 3.5)
+	_motes()
 	SPARK = Pool.new(self, _pmat(sh, blob, 0.0, 6.0, 0.0, BaseMaterial3D.BLEND_MODE_ADD), 700)
 	smoke_m = _pmat(sh, smoke_t, 0.06, 0.0, 1.0, BaseMaterial3D.BLEND_MODE_MIX)
 	SMOKE = Pool.new(self, smoke_m, 500)
@@ -443,6 +498,9 @@ func tick(dt: float) -> void:
 	SPARK.tick(dt); SMOKE.tick(dt); GORE.tick(dt); DEBRIS.tick(dt)
 	# traçantes : ruban tourné vers la caméra
 	var cam: Vector3 = G.camera.global_position
+	if motes:
+		motes.global_position = cam
+		motes.emitting = int(G.settings.get("quality", 2)) >= 1 or RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	var k := 0
 	var i := 0
 	while i < tr_a.size():

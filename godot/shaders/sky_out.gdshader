@@ -1,6 +1,6 @@
 shader_type sky;
 // Ciel du dehors (acte 2, plein jour, demande du propriétaire du 15 décembre 2026 : « en plein jour comme sur l'image ») :
-// la photo d'un ciel clair de fin d'après-midi (Poly Haven « Kiara 7 late afternoon », CC0), tournée pour que le soleil
+// la photo d'un ciel couvert de fin d'après-midi (Poly Haven « Kloppenheim 07 pure sky », CC0, depuis R2), tournée pour que la trouée
 // soit devant à gauche quand on sort du complexe. Sous 9° : plus la photo (ses montagnes du désert) mais une brume chaude
 // tirée du ciel juste au-dessus ; nos montagnes et nos forêts s'y découpent. Le soleil est dessiné à partir de la vraie
 // lumière (LIGHT0) : il est toujours là où les ombres le disent.

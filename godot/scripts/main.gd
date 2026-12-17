@@ -246,13 +246,15 @@ func make_env() -> Environment:
 	e.volumetric_fog_length = 40.0
 	e.volumetric_fog_gi_inject = 0.12
 	e.adjustment_enabled = true
-	e.adjustment_contrast = 1.08
-	e.adjustment_saturation = 0.92
+	# R2 : image bleu-gris, contrastée, peu saturée (la photo d'exemple du propriétaire)
+	e.adjustment_contrast = 1.13
+	e.adjustment_saturation = 0.8
 	e.adjustment_color_correction = grade_lut()
 	return e
 
 
-## Étalonnage (table 32³) : ombres froides, bleutées ; hautes lumières chaudes ; peau et sang gardent leur teinte.
+## Étalonnage (table 32³) : ombres froides, bleu-gris ; hautes lumières à peine chaudes ; tons moyens un peu ternis
+## (sauf les rouges : le sang et les voyants gardent leur teinte).
 func grade_lut() -> ImageTexture3D:
 	var N := 32
 	var imgs: Array[Image] = []
@@ -266,8 +268,12 @@ func grade_lut() -> ImageTexture3D:
 				var L := c.dot(Vector3(0.2126, 0.7152, 0.0722))
 				var sh := (1.0 - L) * (1.0 - L) * (1.0 - L)
 				var hi := L * L
-				c += Vector3(-0.018, 0.004, 0.05) * sh * 0.9
-				c += Vector3(0.045, 0.016, -0.035) * hi
+				c += Vector3(-0.024, 0.006, 0.058) * sh
+				c += Vector3(0.022, 0.012, -0.012) * hi
+				# tons moyens : un peu vers le gris (sauf ce qui est franchement rouge)
+				var red := smoothstep(0.15, 0.4, c.x - maxf(c.y, c.z))
+				var mid := 4.0 * L * (1.0 - L)
+				c = c.lerp(Vector3(L, L, L) * Vector3(0.97, 1.0, 1.04), 0.12 * mid * (1.0 - red))
 				# léger relèvement des noirs vers le bleu-vert (pas de noir bouché)
 				c += Vector3(0.0, 0.006, 0.012) * (1.0 - smoothstep(0.0, 0.12, L))
 				data[i] = clampi(roundi(c.x * 255.0), 0, 255)

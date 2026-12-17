@@ -1252,15 +1252,16 @@ func _puff_tex() -> ImageTexture:
 
 
 # ------------------------------------------------------------------ soleil et ciel
-## Le soleil de fin d'après-midi : bas (11°), devant à gauche quand on sort du complexe (contre-jour, longues ombres).
-const SUN_DIR := Vector3(0.3987, 0.1908, 0.897)
-## la photo du ciel tournée pour que son soleil soit dans la même direction (son soleil : u = 0,6162 de la photo)
-const SKY_ROT := -0.3172
+## Fin d'après-midi d'automne, ciel couvert (R2, 17 décembre 2026) : le soleil voilé est à 38° derrière les nuages,
+## devant à gauche quand on sort du complexe (même direction vue d'en haut qu'avant : nature.SUN_XZ). Ombres douces.
+const SUN_DIR := Vector3(0.3197, 0.6157, 0.7201)
+## la photo du ciel tournée pour que la trouée du soleil soit dans cette direction (trouée : u = 0,5956 de la photo)
+const SKY_ROT := -0.3378
 
 func _weather() -> void:
 	sun = DirectionalLight3D.new()
 	sun.basis = Basis.looking_at(-SUN_DIR, Vector3.UP)
-	sun.light_color = Color(1.0, 0.84, 0.64)
+	sun.light_color = Color(1.0, 0.93, 0.84)
 	sun.light_energy = 0.0
 	sun.light_cull_mask = LAYER_OUT | 4 | 2 | 8192          # 8192 = la horde (horde.gd)
 	sun.shadow_enabled = true
@@ -1272,21 +1273,28 @@ func _weather() -> void:
 	sun.directional_shadow_blend_splits = true
 	sun.shadow_bias = 0.04
 	sun.shadow_normal_bias = 1.2
-	sun.light_angular_distance = 0.8
-	sun.light_volumetric_fog_energy = 0.7
+	sun.light_angular_distance = 4.0          # soleil voilé : ombres floues
+	sun.light_volumetric_fog_energy = 0.35
 	sun.visible = false
 	add_child(sun)
 
 func _make_sky() -> Sky:
-	var hdr := Cat.path("hdri/kiara_7_late-afternoon")
+	var hdr := Cat.path("hdri/kloppenheim_07_puresky")
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://shaders/sky_out.gdshader")
 	if ResourceLoader.exists(hdr):
 		sm.set_shader_parameter("pano", load(hdr))
 	sm.set_shader_parameter("rot", SKY_ROT)
 	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	sm.set_shader_parameter("energy", 2.6 if not gl else 2.2)
-	sm.set_shader_parameter("tint", Vector3(1.0, 0.97, 0.93))
+	sm.set_shader_parameter("energy", 2.2 if not gl else 1.85)
+	sm.set_shader_parameter("tint", Vector3(0.97, 0.98, 1.0))
+	# ciel couvert : pas de disque de soleil, un halo faible dans la trouée, brume grise à l'horizon
+	sm.set_shader_parameter("disc", 0.0)
+	sm.set_shader_parameter("mie_k", 0.3)
+	sm.set_shader_parameter("haze", Color(0.8, 0.78, 0.74))
+	sm.set_shader_parameter("haze_mix", 0.35)
+	sm.set_shader_parameter("sat", 0.8)
+	sm.set_shader_parameter("below", Color(0.3, 0.3, 0.29))
 	var sky := Sky.new()
 	sky.sky_material = sm
 	sky.radiance_size = Sky.RADIANCE_SIZE_256
@@ -1609,34 +1617,33 @@ func _ambience(dt: float, P, zone: String) -> void:
 		e.volumetric_fog_anisotropy = 0.55 if out else _base.vf_ani
 		e.volumetric_fog_ambient_inject = 0.1 if out else _base.vf_amb
 	if out:
-		# fin d'après-midi : soleil doré, ombres remplies par le bleu du ciel, brume chaude qui monte au loin
-		# (le bleu du ciel seul rendait les ombres violettes : on le mélange à un gris chaud, la lumière renvoyée par le sol)
-		e.ambient_light_sky_contribution = 0.6
-		e.ambient_light_color = Color(0.6, 0.58, 0.53)
-		e.ambient_light_energy = lerpf(0.3, 1.0, o)
+		# ciel couvert de fin d'après-midi : la lumière vient surtout du ciel (gris bleuté, douce), le soleil voilé ne
+		# fait que des ombres légères ; brume grise qui commence près et mange le fond de la vallée
+		e.ambient_light_sky_contribution = 0.8
+		e.ambient_light_color = Color(0.55, 0.56, 0.57)
+		e.ambient_light_energy = lerpf(0.3, 1.15, o)
 		e.fog_mode = Environment.FOG_MODE_DEPTH
-		e.fog_light_color = Color(0.66, 0.7, 0.76)
+		e.fog_light_color = Color(0.6, 0.63, 0.67)
 		e.fog_light_energy = 1.0
-		# survival-horror : un peu plus de brume (on garde le plein jour), qui commence plus près
-		e.fog_depth_begin = 22.0
-		e.fog_depth_end = 2200.0
-		e.fog_depth_curve = 0.55
-		e.fog_density = 0.92 * o
-		e.fog_aerial_perspective = 0.5
+		e.fog_depth_begin = 14.0
+		e.fog_depth_end = 1500.0
+		e.fog_depth_curve = 0.5
+		e.fog_density = 0.95 * o
+		e.fog_aerial_perspective = 0.6
 		e.fog_sky_affect = 0.0
-		e.fog_sun_scatter = 0.12
-		sun.light_energy = 2.3 * o * (1.0 - 0.75 * dusk)
-		sun.light_color = Color(1.0, 0.84, 0.64).lerp(Color(1.0, 0.5, 0.28), dusk)
+		e.fog_sun_scatter = 0.05
+		sun.light_energy = 1.0 * o * (1.0 - 0.6 * dusk)
+		sun.light_color = Color(1.0, 0.93, 0.84).lerp(Color(1.0, 0.55, 0.32), dusk)
 		e.ambient_light_energy *= 1.0 - 0.6 * dusk
 		e.fog_light_color = e.fog_light_color.lerp(Color(0.2, 0.22, 0.3), dusk)
 		var sm := sky_out.sky_material as ShaderMaterial
 		if _sky_e0 < 0.0: _sky_e0 = float(sm.get_shader_parameter("energy"))
 		sm.set_shader_parameter("energy", _sky_e0 * (1.0 - 0.6 * dusk))
-		sm.set_shader_parameter("tint", Vector3(1.0, 0.97, 0.93).lerp(Vector3(1.0, 0.58, 0.42), dusk))
+		sm.set_shader_parameter("tint", Vector3(0.97, 0.98, 1.0).lerp(Vector3(1.0, 0.62, 0.48), dusk))
 		sun.shadow_enabled = q >= 1 or not gl
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if q >= 2 and not gl else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		sun.directional_shadow_max_distance = 160.0 if q >= 2 else 90.0
-		e.tonemap_exposure = lerpf(_base.exp, _base.exp * (0.78 if not gl else 0.72), o)
+		e.tonemap_exposure = lerpf(_base.exp, _base.exp * (0.7 if not gl else 0.64), o)
 	else:
 		e.ambient_light_color = _base.amb_c
 		e.ambient_light_energy = _base.amb_e
@@ -1655,8 +1662,8 @@ func _ambience(dt: float, P, zone: String) -> void:
 			e.fog_aerial_perspective = 0.0
 			e.fog_sky_affect = 0.0
 			e.fog_sun_scatter = 0.0
-	e.volumetric_fog_density = lerpf(_base.vf, 0.0032, o)
-	e.volumetric_fog_albedo = _base.vf_alb.lerp(Color(0.92, 0.86, 0.78), o)
+	e.volumetric_fog_density = lerpf(_base.vf, 0.0055, o)
+	e.volumetric_fog_albedo = _base.vf_alb.lerp(Color(0.84, 0.85, 0.87), o)
 
 ## Les réglages de l'ambiance du dedans ont changé (qualité, luminosité) : on les reprend.
 func settings_changed() -> void:

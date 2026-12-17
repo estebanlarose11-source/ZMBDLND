@@ -58,7 +58,7 @@ TEX4K = ['concrete_floor_worn_001', 'damaged_concrete_floor', 'floor_tiles_06', 
          'concrete_wall_006', 'concrete_block_wall', 'green_metal_rust', 'dirty_tiles', 'concrete_slab_wall',
          'brick_moss_001', 'brick_wall_02', 'concrete_wall_004', 'concrete_floor_damaged_01', 'granite_tile_02']
 HDRI = 'debris_basement_corridor'       # couloir de sous-sol, néons : les reflets des métaux
-HDRI_OUT = 'kiara_7_late-afternoon'    # acte 2, dehors : ciel clair de fin d'après-midi (2K suffit : ciel lisse, le soleil est dessiné)
+HDRI_OUT = 'kloppenheim_07_puresky'   # acte 2, dehors : ciel couvert de fin d'après-midi (R2 ; 2K suffit, ciel lisse)
 ACG = ['Leaking001', 'Leaking003', 'Leaking005', 'Leaking006', 'AsphaltDamage001']
 # 2026 : textures récentes d'ambientCG (CC0), rangées comme celles de Poly Haven (_diff, _nor, _arm)
 ACG_TEX = ['PaintedPlaster017', 'Concrete034', 'Concrete046', 'Concrete048', 'MetalPlates017A', 'Metal009', 'Tiles133A',

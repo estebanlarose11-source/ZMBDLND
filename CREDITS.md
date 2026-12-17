@@ -170,7 +170,7 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
 ## Décors, textures et éclairage (CC0)
 
 - Poly Haven (https://polyhaven.com) : textures, modèles du décor, photos HDRI (dont le ciel de l'acte 2,
-  « Kiara 7 late afternoon » ; le sol de la vallée : grass_ground, forrest_ground_03, rocky_terrain_03, aerial_grass_rock ;
+  « Kloppenheim 07 (pure sky) », ciel couvert depuis R2 (avant : « Kiara 7 late afternoon ») ; le sol de la vallée : grass_ground, forrest_ground_03, rocky_terrain_03, aerial_grass_rock ;
   ce qui pousse au sol : grass_medium_01 et 02 (herbes hautes), fern_02 (fougères), shrub_03 (buissons),
   dry_branches_medium_01 (branches mortes), tree_stump_01 (souches), allégés par `godot/tools/blender/nature/sol.py`).
 - ambientCG (https://ambientcg.com) : textures, décalcomanies et façades des tours de bureaux au loin (Facade021A, 022A, 024A, 025A) ;
