@@ -56,6 +56,7 @@ var peur: Node                        # apparitions préparées pendant les acca
 var speciaux: Node3D
 var extraction: Node3D                  # zombies spéciaux : hurleur, gonflé, rampant (speciaux.gd)
 var act2: Node3D
+var batiments: Node3D                 # bâtiments où l'on entre : pharmacie, commissariat… (batiments.gd, étape 14 bis)
 var campagne: Node3D                  # quêtes 3 à 5 : maison du docteur, vaccin, camp médical, le Colosse (campagne.gd)
 var craft: Node                       # pièces de craft et établi (craft.gd)
 var sauve: Node                       # sauvegarde de la partie (sauvegarde.gd)

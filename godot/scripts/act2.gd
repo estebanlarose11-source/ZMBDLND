@@ -11,6 +11,7 @@ extends Node3D
 ##
 ## Grille de la ville : data/ville.json (tools/ville.py). Ambiance du dehors : ciel, soleil, brume, vent (tick()).
 
+const Batiments := preload("res://scripts/batiments.gd")
 const ROOM := [19, -3, 37, 16]                # salle des machines
 const PORTAL := [25, 16, 31, 17]              # grand portail (face nord du complexe, sur la ville)
 const PLAY := [-38, 17, 94, 151]              # partie de la ville où l'on peut aller (le reste est bouclé)
@@ -581,6 +582,10 @@ func _split(mesh: Mesh, s: int, rel: Transform3D, n: int) -> Array:
 		parts.append(PackedInt32Array())
 	for t in range(0, I.size(), 3):
 		var c := (V[I[t]] + V[I[t + 1]] + V[I[t + 2]]) / 3.0
+		# les maisons remplacées par les bâtiments où l'on entre (pharmacie, commissariat…) : on garde le sol seulement
+		var ty := maxf(V[I[t]].y, maxf(V[I[t + 1]].y, V[I[t + 2]].y))
+		if (ty > 0.07 and Batiments.covers(OXC + S * c.x, OZC + S * c.z, 1.2)) or (ty > 0.003 and Batiments.covers(OXC + S * c.x, OZC + S * c.z, -0.3)):
+			continue
 		var ci := clampi(int((c.x - lo.x) / span * n), 0, n - 1)
 		var cj := clampi(int((c.z - lo.y) / span * n), 0, n - 1)
 		var p: PackedInt32Array = parts[cj * n + ci]
@@ -1571,6 +1576,7 @@ func _ambience(dt: float, P, zone: String) -> void:
 		want = 1.0
 		# dans la maison du docteur : plus sombre (lumière du ciel et exposition à moitié)
 		if G.campagne and G.campagne.inside(): want = 0.45
+		elif G.batiments and G.batiments.inside(): want = 0.4
 	elif zone == "technique" and portal.get("open", false):
 		want = clampf((P.z - 8.0) / 8.0, 0.0, 1.0) * 0.55
 	elif zone == "" and portal.get("open", false) and P.z > 15.5 and absf(P.x - 28.0) < 3.5:

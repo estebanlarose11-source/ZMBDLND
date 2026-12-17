@@ -267,12 +267,23 @@ On garde le PC léger (son PC portable n'a pas de carte graphique).
       `godot --headless --path . -- --check --grille=<fichier.png>`).
     - **validée par le propriétaire le 16 décembre 2026** (telle quelle : hélicoptère côté camp, supermarché et école
       au choix). Construction par morceaux, capture et validation à chaque morceau :
-      - **a. rues bloquées et barrage** — fait, en attente de validation : grillage de l'armée d'un bord à l'autre
+      - **a. rues bloquées et barrage** — fait, validé le 17 décembre 2026 : grillage de l'armée d'un bord à l'autre
         (`BARRAGE_Z` de `act2.gd`, z = 116,5) avec 3 barrages de rue (blocs de béton, sacs de sable, véhicules côté
         camp) et 3 panneaux ; carambolage en feu sur l'avenue nord et bus couché dans la rue est (`BLOCKED`). Le passage
         du milieu reste ouvert (`BARRAGE_OPEN`) tant que le souterrain n'existe pas : il se fermera au morceau f.
         Essai `--only=barrage` ;
-      - b. pharmacie et commissariat ; c. hôpital ; d. supermarché, station et école ; e. égouts et métro ;
+      - **b. pharmacie et commissariat** — fait, en attente de validation : `godot/scripts/batiments.gd` (`G.batiments`),
+        bâtis à la place des maisons des deux pâtés au sud de la rue z = 84 (les maisons de `ville.glb` y sont retirées
+        dans `_split` de `act2.gd`). Chaque bâtiment est décrit par ses murs en cases de 1 m (`BUILDINGS`) : la grille
+        (`stamp()`) et le dessin viennent de la même description, et l'hôpital, l'école et le supermarché s'y ajouteront.
+        Pharmacie (x 0–18, z 58–73) : rideau de fer tagué, vitrine brisée, croix verte lumineuse, comptoir, rayons
+        pillés, gondole renversée, réserve fermée à clé (étagères pleines). Commissariat (x -20 à -2, z 57–72) : façade
+        à deux niveaux (un seul où l'on entre), enseigne « POLICE », drapeau, sacs de sable, voiture de police ; accueil à
+        guichet, bureaux, couloir, deux cellules à barreaux (une ouverte), armurerie derrière une porte blindée à code
+        (râtelier presque vide). Le dedans (meubles, lumières) n'est dessiné qu'à moins de 30 m ; il n'est pas éclairé
+        par le soleil (calque 1 seul, comme le complexe) ; ambiance assombrie dedans. Les deux portes fermées disent
+        seulement « fermé » : la clé de la réserve et le code de l'armurerie arrivent au morceau f. Essai `--only=batiments` ;
+      - c. hôpital ; d. supermarché, station et école ; e. égouts et métro ;
         f. les 8 quêtes, la radio, la sauvegarde, l'hélicoptère côté camp, la durée d'une partie.
 
 ### 5 bis. Vrais modèles Sketchfab (demande du propriétaire)

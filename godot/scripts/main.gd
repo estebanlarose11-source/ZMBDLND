@@ -9,6 +9,7 @@ const GOTO := {"etabli": [42.0, -65.6, 0.0], "labo": [47.5, -30.0, 0.0], "plan":
 	"machines": [28.0, 13.5, 0.0], "ville": [28.0, 22.0, PI], "maison": [68.0, 75.0, 0.0], "camp": [18.0, 133.5, PI]}
 const Act2 := preload("res://scripts/act2.gd")
 const Campagne := preload("res://scripts/campagne.gd")
+const Batiments := preload("res://scripts/batiments.gd")
 const CELL := 1.5
 const SEP_R := 0.95
 const GREEN := Color("#8cff5c")
@@ -67,6 +68,7 @@ func _build() -> void:
 	_ml("Grid.build")
 	Act2.stamp_city()
 	Campagne.stamp()
+	Batiments.stamp()
 	var we := WorldEnvironment.new()
 	env = make_env()
 	we.environment = env
@@ -92,6 +94,10 @@ func _build() -> void:
 	G.campagne.name = "Campagne"
 	add_child(G.campagne)
 	G.campagne.build()
+	G.batiments = Batiments.new()
+	G.batiments.name = "Batiments"
+	add_child(G.batiments)
+	G.batiments.build()
 	zroot = Node3D.new()
 	zroot.name = "Zombies"
 	add_child(zroot)
@@ -270,6 +276,9 @@ func apply_settings() -> void:
 	G.player.torch.light_volumetric_fog_energy = 0.55 if q >= 1 else 0.0
 	# BASSE : la lampe torche n'a plus d'ombres (une passe de moins pour tout ce qu'elle éclaire)
 	G.player.torch.shadow_enabled = q >= 1
+	# OpenGL (« PC léger ») : sans ce décalage, les grands murs plats des bâtiments de la ville se couvrent de rayures
+	G.player.torch.shadow_bias = 0.35 if gl else 0.03
+	G.player.torch.shadow_normal_bias = 2.2 if gl else 1.0
 	G.weapons.muzzle_light.shadow_enabled = q >= 2 and not gl
 	# BASSE : modèles simplifiés plus tôt au loin, filtrage des textures allégé
 	vp.mesh_lod_threshold = [5.0, 2.0, 1.0, 1.0][q]
@@ -496,6 +505,8 @@ func _interact() -> Variant:
 	if it == null:
 		it = G.campagne.interact()
 	if it == null:
+		it = G.batiments.interact()
+	if it == null:
 		it = G.extraction.interact()
 	if it == null:
 		it = G.box.interact()
@@ -645,6 +656,7 @@ func _process(delta: float) -> void:
 		G.quest.tick(dt, now)
 		G.act2.tick(dt, now)
 		G.campagne.tick(dt, now)
+		G.batiments.tick(dt, now)
 		if G.mode == "play" and G.campagne.after_win(dt):
 			G.mode = "over"
 			hud.show_over()
@@ -1000,6 +1012,41 @@ func _tour() -> void:
 		var cw := Grid.cell_at(0.5, 116.5)
 		var ca := Grid.cell_at(27.5, 55.5)
 		print("BARRAGE passage %.1f · grillage %.1f · avenue %.1f" % [Grid.solid[cb], Grid.solid[cw], Grid.solid[ca]])
+	if only.contains("batiments"):      # étape 14 bis b : la pharmacie et le commissariat, dehors et dedans
+		G.cheat.god = true
+		G.cheat.noz = true
+		G.act2.done_now()
+		clear_zombies()
+		var look := func(px: float, pz: float, tx: float, tz: float, pitch: float):
+			P.x = px; P.z = pz
+			P.yaw = atan2(px - tx, pz - tz); P.pitch = pitch
+		var B = G.batiments
+		for v in [["rue", 24.0, 92.0, -4.0, 70.0, 0.02], ["pharma_facade", 9.0, 84.0, 9.0, 72.0, 0.08],
+				["pharma_dedans", 9.0, 71.0, 5.0, 64.0, -0.12], ["pharma_rayons", 15.6, 65.2, 4.0, 70.5, -0.1],
+				["pharma_reserve", 2.2, 61.6, 14.0, 60.2, -0.08], ["police_facade", -11.5, 86.0, -11.5, 71.0, 0.16],
+				["police_accueil", -10.6, 70.6, -17.5, 66.0, -0.1], ["police_cellules", -12.6, 64.2, -6.5, 59.0, -0.08],
+				["police_bureaux", -14.8, 63.8, -18.5, 59.0, -0.1], ["police_armurerie", -6.5, 67.6, -3.0, 70.4, -0.12]]:
+			if only.contains("vite") and not ["rue", "pharma_dedans", "police_cellules"].has(v[0]): continue
+			if only.contains("facade") and not v[0].ends_with("facade"): continue
+			if only.contains("armu") and v[0] != "police_armurerie": continue
+			look.call(v[1], v[2], v[3], v[4], v[5])
+			await _snap(v[0], 30 if v[0].ends_with("facade") or v[0] == "rue" else 80)
+			print("BATIMENTS %s : dedans %s · pharmacie dessinée %s · commissariat dessiné %s" % [v[0], B.inside(), B.inn.pharmacie.visible, B.inn.commissariat.visible])
+		var cells := []
+		for c in [[8.5, 72.5], [4.5, 72.5], [12.5, 63.5], [-11.5, 71.5], [-11.5, 65.5], [-9.5, 59.5], [-9.5, 62.5], [-8.5, 67.5], [-13.5, 61.5]]:
+			cells.append("%.0f" % Grid.solid[Grid.cell_at(c[0], c[1])])
+		print("BATIMENTS grille (porte pharma, vitrine, réserve, porte police, couloir, cellule 1 ouverte, cellule 2, armurerie, bureau) : ", " ".join(cells))
+		for lk in B.LOCKS:
+			P.x = lk[1].x; P.z = lk[1].y
+			var it = B.interact()
+			print("BATIMENTS porte fermée : ", it.text.call() if it else "rien")
+		var sp := 0
+		for s in G.D.SPAWNS:
+			if s.zone == "ville" and B.covers(s.x + 0.5, s.z + 0.5, 0.0): sp += 1
+		print("BATIMENTS arrivées de zombies dans les bâtiments : ", sp)
+		look.call(60.0, 120.0, 60.0, 130.0, 0.0)
+		B.tick(0.016, 0.0)
+		print("BATIMENTS loin : pharmacie dessinée %s · commissariat dessiné %s" % [B.inn.pharmacie.visible, B.inn.commissariat.visible])
 	if only.contains("fin"):            # étape 13 : fusée verte, hélicoptère, tenir la zone, monter, scène finale, générique
 		G.cheat.god = true
 		G.cheat.noz = true
