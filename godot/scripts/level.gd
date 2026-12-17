@@ -296,6 +296,7 @@ func ceil_mat_of(room) -> String:
 
 func build_shell() -> void:
 	var B := {}
+	var runs := {}
 	for k in ["f_sas", "f_gal", "f_labo", "f_hangar", "f_c", "wall", "wall_raw", "wall_block", "low", "low_raw", "low_tiles", "ceil", "ceil_raw", "trim"]:
 		B[k] = Bucket.new()
 	for j in Grid.NZ:
@@ -328,11 +329,12 @@ func build_shell() -> void:
 						var ao1 := 0.85 if k == 2 else 1.0
 						(B[wm[0]] if k == 0 else B[wm[1]]).quad(Vector3(a.x, y0, a.y), Vector3(b.x, y0, b.y), Vector3(b.x, y1, b.y), Vector3(a.x, y1, a.y), n,
 							1.0 if (k == 0 and wm[0] == "low_tiles") else 2.0, [ao0, ao0, ao1, ao1])
-					# liseré métallique entre le bas du mur et le béton
-					var m := (a + b) * 0.5 + Vector2(n.x, n.z) * 0.012
-					var size := Vector3(absf(b.x - a.x) + 0.024 * absf(n.z), 0.06, absf(b.y - a.y) + 0.024 * absf(n.x))
-					size.x = maxf(size.x, 0.024); size.z = maxf(size.z, 0.024)
-					B.trim.box(Vector3(m.x, 1.1, m.y), size, 63 - 32)
+					# R2 e : plinthe, cimaise (entre le bas du mur et le haut) et moulure du plafond : profils du kit,
+					# posés plus bas par longueurs de mur entières
+					var line := a.x if absf(n.x) > 0.5 else a.y
+					var key := "%d|%d|%.2f|%.2f|%s" % [int(n.x), int(n.z), line, h, room.zone if room else "-"]
+					if not runs.has(key): runs[key] = []
+					runs[key].append(minf(a.y, b.y) if absf(n.x) > 0.5 else minf(a.x, b.x))
 				elif Grid.ceil[nc] < h - 0.01 and Grid.zone_of[nc] != "ville":
 					var y0b: float = Grid.ceil[nc]
 					B[wm[1]].quad(Vector3(a.x, y0b, a.y), Vector3(b.x, y0b, b.y), Vector3(b.x, h, b.y), Vector3(a.x, h, a.y), n, 2.0)
@@ -340,6 +342,36 @@ func build_shell() -> void:
 		var mi: MeshInstance3D = B[k].mesh(self, MAT[k], k != "trim")
 		if mi:
 			mi.name = "shell_" + k
+	_shell_trims(runs)
+
+## Les profils du kit le long des murs du complexe : runs = {« normale|ligne|hauteur|zone » : [début de chaque mètre]}.
+func _shell_trims(runs: Dictionary) -> void:
+	var kb := Kit.Batch.new()
+	var trim := {"peinture": MAT.trim, "metal": MAT.trim}
+	var inox := {"peinture": Mat.of("kit_inox")}
+	var sale := {"peinture": Mat.of("kit_peinture_sale")}
+	var dark := {"peinture": MAT.dark}
+	for key: String in runs:
+		var p := key.split("|")
+		var n := Vector3(float(p[0]), 0, float(p[1]))
+		var line := float(p[2])
+		var h := float(p[3])
+		var zone := p[4]
+		var starts: Array = runs[key]
+		starts.sort()
+		var segs := []
+		for s: float in starts:
+			if not segs.is_empty() and absf(segs[-1][1] - s) < 0.01: segs[-1][1] = s + 1.0
+			else: segs.append([s, s + 1.0])
+		var modern := MODERN.has(zone)
+		for sg in segs:
+			var a := Vector3(line, 0, sg[0]) if absf(n.x) > 0.5 else Vector3(sg[0], 0, line)
+			var b := Vector3(line, 0, sg[1]) if absf(n.x) > 0.5 else Vector3(sg[1], 0, line)
+			kb.run("plinthe", a, b, n, inox if zone == "labo" else (sale if modern else dark))
+			kb.run("moulure", a + Vector3(0, 1.08, 0), b + Vector3(0, 1.08, 0), n, trim)
+			if modern:
+				kb.run("moulure", a + Vector3(0, h - 0.07, 0), b + Vector3(0, h - 0.07, 0), n, sale)
+	kb.commit(self, "Kit_coque")
 
 # ------------------------------------------------------------------ néons
 var TUBE_ON: StandardMaterial3D
