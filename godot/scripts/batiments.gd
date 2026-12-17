@@ -4,6 +4,9 @@ extends Node3D
 ##  commissariat (accueil, bureaux, deux cellules, armurerie derrière une porte blindée à code).
 ##  Morceau c · l'hôpital (urgences condamnées par l'armée, entrée par le quai de livraison à l'arrière, couloir, chambres,
 ##  bloc opératoire, salle de soins, labo de recherche) et la horde endormie dans l'avenue d'à côté.
+##  Morceau d · le supermarché (caisses, rayons hauts, chambre froide, stock, quai), la station-service (auvent, pompes,
+##  boutique) et l'école (hall, classes, cantine, cuisine, gymnase barricadé où se cache un survivant), avec des
+##  zombies endormis dans l'école et le supermarché (le raccourci dangereux).
 ## Les clés et le code ouvrent les portes au morceau f (les 8 quêtes) ; pour l'instant elles disent seulement qu'elles
 ## sont fermées. Un seul niveau par bâtiment ; le dedans (meubles, lumières) n'est dessiné que quand le joueur est près.
 ## La grille et le dessin viennent de la même description des murs, en cases de 1 m.
@@ -47,10 +50,37 @@ const BUILDINGS := {
 			["z", 106, 41, 77, [[44, 46, "door"], [52, 54, "door"], [58, 60, "door"], [64, 66, "door"]]],
 			["x", 51, 98, 103, []], ["x", 67, 98, 103, []],
 			["x", 50, 107, 112, []], ["x", 56, 107, 112, []], ["x", 62, 107, 112, []]]},
+	# le supermarché : grande surface sur la même rue que l'hôpital ; caisses devant, rayons hauts, au fond la chambre
+	# froide (x -19 à -5) et le stock (x -3 à 16) avec un quai sur la ruelle du barrage
+	"supermarche": {"rect": [-20, 97, 18, 113], "h": 4.2, "top": 6.4, "mats": ["super_ext", "super_in", "super_floor"],
+		"s": [[-18, -10, "glass"], [-8, -4, "broken"], [-3, 1, "door"], [2, 6, "broken"], [8, 16, "shutter"]],
+		"n": [[3, 6, "dock"]], "w": [[100, 104, "boarded"]], "e": [[100, 104, "glass"]],
+		"walls": [
+			["z", 107, -19, 17, [[-16, -14, "door"], [10, 12, "door"]]],
+			["x", -4, 108, 112, [[109, 111, "door"]]]]},
+	# la boutique de la station-service (les pompes et l'auvent sont devant, au sud)
+	"station": {"rect": [-35, 104, -27, 111], "h": 3.0, "top": 3.7, "mats": ["kiosk_ext", "super_in", "super_floor"],
+		"s": [[-34, -31, "glass"], [-31, -29, "door"]], "n": [], "w": [], "e": [[106, 109, "broken"]], "walls": []},
+	# l'école : entrée au sud (rue z 30–37), sortie au nord (rue z 54–58) : le hall (x 48–50) est le raccourci.
+	# Ouest : classes A et B ; est : cantine et cuisine au sud, couloir, classe C, et le gymnase barricadé
+	"ecole": {"rect": [38, 37, 78, 54], "h": 3.3, "top": 7.0, "mats": ["ecole_ext", "ecole_in", "ecole_floor"],
+		"s": [[40, 43, "window"], [44, 47, "window"], [48, 51, "door"], [53, 56, "window"], [58, 61, "window"], [63, 66, "window"],
+			[69, 72, "boarded"], [73, 76, "boarded"]],
+		"n": [[40, 43, "window"], [44, 46, "window"], [48, 51, "door"], [54, 57, "window"], [63, 66, "barwin"], [70, 73, "barwin"]],
+		"w": [[40, 43, "window"], [47, 50, "window"]], "e": [[39, 42, "barwin"], [47, 50, "boarded"]],
+		"walls": [
+			["x", 47, 38, 53, [[40, 43, "door"], [48, 51, "door"]]],
+			["z", 45, 39, 47, []],
+			["x", 51, 38, 53, [[40, 43, "door"], [45, 47, "door"]]],
+			["z", 44, 52, 77, [[57, 60, "door"]]],
+			["x", 67, 38, 44, [[40, 42, "door"]]],
+			["z", 47, 52, 60, [[55, 57, "door"]]],
+			["x", 60, 45, 53, [[45, 47, "locked", "GYMNASE"]]]]},
 }
 ## Portes fermées : [bâtiment, centre (x, z) devant la porte, ce qu'on lit]
 const LOCKS := [["pharmacie", Vector2(13.0, 64.4), "Réserve de la pharmacie : fermée à clé"],
-	["commissariat", Vector2(-9.9, 68.0), "Armurerie : porte blindée, il faut le code"]]
+	["commissariat", Vector2(-9.9, 68.0), "Armurerie : porte blindée, il faut le code"],
+	["ecole", Vector2(59.3, 46.0), "Gymnase : barricadé de l'intérieur… quelqu'un bouge derrière"]]
 
 var L: Node3D
 var M := {}
@@ -198,6 +228,19 @@ func build() -> void:
 	M.blue = _plain(Color("#172f63"), 0.6)
 	M.wood = _world(L.pbr("weathered_plank_siding", {"color": "#6e5a44"}), 0.7)
 	M.concrete = _world(L.pbr("concrete_wall_006", {"color": "#7c7a76"}), 0.5)
+	M.super_ext = _world(L.pbr("concrete_wall_006", {"color": "#8a8a84"}), 0.3)
+	M.super_in = _world(L.pbr("PaintedPlaster017", {"color": "#5c5e5a"}), 0.5)
+	M.super_floor = _world(L.pbr("Tiles040", {"color": "#7d7e79"}), 0.35)
+	M.kiosk_ext = _world(L.pbr("PaintedPlaster017", {"color": "#6f7270"}), 0.4)
+	M.ecole_ext = _world(L.pbr("PaintedPlaster017", {"color": "#7d6c52"}), 0.4)
+	M.ecole_in = _world(L.pbr("PaintedPlaster017", {"color": "#68654f"}), 0.5)
+	M.ecole_floor = _world(L.pbr("floor_tiles_06", {"color": "#6e6a5e"}), 0.45)
+	M.gym_floor = _world(L.pbr("weathered_plank_siding", {"color": "#8a6a44"}), 0.9)
+	M.board = _plain(Color("#1d3528"), 0.9)
+	M.cart = _plain(Color("#8d9296"), 0.4, 0.8)
+	M.fridge = _plain(Color("#c9ccc8"), 0.5)
+	M.mat_blue = _plain(Color("#1d3f78"), 0.85)
+	M.orange = _plain(Color("#c4561a"), 0.6)
 	M.hosp_ext = _world(L.pbr("PaintedPlaster017", {"color": "#686b66"}), 0.35)
 	M.hosp_in = _world(L.pbr("PaintedPlaster017", {"color": "#5b6762"}), 0.5)
 	M.hosp_floor = _world(L.pbr("floor_tiles_06", {"color": "#6f7774"}), 0.45)
@@ -230,7 +273,7 @@ func build() -> void:
 	M.sand = _plain(Color("#6e6249"), 0.95)
 	# OpenGL (« PC léger ») : les grandes façades plates se couvrent de rayures d'ombre du soleil ; elles n'en reçoivent pas
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
-		for k in ["pharma_ext", "police_ext", "hosp_ext", "base", "shutter", "green", "police_sign", "roof", "plank", "plywood", "red", "hblue", "sand"]:
+		for k in ["pharma_ext", "police_ext", "hosp_ext", "base", "shutter", "green", "police_sign", "roof", "plank", "plywood", "red", "hblue", "sand", "super_ext", "kiosk_ext", "ecole_ext"]:
 			M[k].disable_receive_shadows = true
 	for id in BUILDINGS:
 		var g := Node3D.new(); g.name = id.capitalize(); add_child(g)
@@ -241,6 +284,9 @@ func build() -> void:
 	_pharmacie(inn.pharmacie, get_node("Pharmacie"))
 	_commissariat(inn.commissariat, get_node("Commissariat"))
 	_hopital(inn.hopital, get_node("Hopital"))
+	_supermarche(inn.supermarche, get_node("Supermarche"))
+	_station(inn.station, get_node("Station"))
+	_ecole(inn.ecole, get_node("Ecole"))
 	# dehors : façades éclairées par le soleil ; dedans (murs intérieurs, sol, plafond, meubles) : pas de soleil, seulement
 	# le ciel atténué, les tubes et la lampe du joueur (comme les salles du complexe)
 	for mi in find_children("*", "GeometryInstance3D", true, false):
@@ -517,7 +563,7 @@ func _tube(parent: Node3D, at: Vector3, ry: float, mat: Material) -> MeshInstanc
 	_mi(_box(1.25, 0.05, 0.2), M.steel, at + Vector3(0, 0.03, 0), Vector3(0, ry, 0), parent)
 	return _mi(_box(1.2, 0.03, 0.12), mat, at, Vector3(0, ry, 0), parent)
 
-func _lamp(id: String, parent: Node3D, at: Vector3, col: Color, energy: float, rng_: float, tube_mat: Material) -> void:
+func _lamp(id: String, parent: Node3D, at: Vector3, col: Color, energy: float, rng_: float, tube_mat: Material, steady := false) -> void:
 	var l := OmniLight3D.new()
 	l.light_color = col
 	l.light_energy = energy
@@ -526,7 +572,7 @@ func _lamp(id: String, parent: Node3D, at: Vector3, col: Color, energy: float, r
 	l.shadow_enabled = false
 	parent.add_child(l)
 	if not lights.has(id): lights[id] = []
-	lights[id].append([l, tube_mat, energy])
+	lights[id].append([l, tube_mat, energy, steady])
 
 func _papers(x: float, z: float, ry: float, parent: Node3D = null) -> void:
 	if not G.act2: return
@@ -1113,29 +1159,364 @@ func _pallet(parent: Node3D, at: Vector3, ry: float, layers: int, rng: RandomNum
 	_block(at, Vector3(1.05, 0.15 + layers * 0.4, 1.2), ry)
 
 
+# ------------------------------------------------------------------ le supermarché
+const PAL_SUPER := [Color("#a33a2c"), Color("#d1b23a"), Color("#3d6aa3"), Color("#e0ddd2"), Color("#4f8a4a"), Color("#c46d2a"), Color("#7a4a8a"), Color("#9aa3a8")]
+
+## Chariot de courses (panier en fil de fer : juste les arêtes) ; repère : poignée en -z.
+func _cart(parent: Node3D, at: Vector3, ry: float, fallen := false) -> void:
+	var n := Node3D.new(); n.position = at; n.rotation.y = ry; parent.add_child(n)
+	if fallen:
+		n.rotation.z = PI / 2 - 0.12; n.position.y = 0.3
+	var t := 0.022
+	for y in [0.5, 0.95]:
+		for x in [-0.27, 0.27]:
+			_mi(_box(t, t, 0.85), M.cart, Vector3(x, y, 0.05), Vector3.ZERO, n)
+		for z in [-0.37, 0.47]:
+			_mi(_box(0.56, t, t), M.cart, Vector3(0, y, z), Vector3.ZERO, n)
+	for x in [-0.27, -0.09, 0.09, 0.27]:
+		for z in [-0.37, 0.47]:
+			_mi(_box(t, 0.45, t), M.cart, Vector3(x, 0.725, z), Vector3.ZERO, n)
+	for z in [-0.15, 0.05, 0.25]:
+		for x in [-0.27, 0.27]:
+			_mi(_box(t, 0.45, t), M.cart, Vector3(x, 0.725, z), Vector3.ZERO, n)
+	_mi(_box(0.6, 0.035, 0.035), M.red, Vector3(0, 1.02, -0.47), Vector3.ZERO, n)
+	for x in [-0.22, 0.22]:
+		_mi(_box(0.03, 0.5, 0.03), M.cart, Vector3(x, 0.25, -0.3), Vector3(0.2, 0, 0), n)
+		_mi(_box(0.03, 0.5, 0.03), M.cart, Vector3(x, 0.25, 0.35), Vector3(-0.15, 0, 0), n)
+		for z in [-0.35, 0.4]:
+			_mi(_box(0.04, 0.08, 0.08), M.rubber, Vector3(x, 0.04, z), Vector3.ZERO, n)
+
+## Rangée de frigos vitrés (contre un mur le long de x, ouverts vers -z).
+func _fridges(parent: Node3D, x0: float, x1: float, zb: float) -> void:
+	_slab(Vector3(x0, 0, zb - 0.8), Vector3(x1, 2.2, zb), M.fridge, parent)
+	_slab(Vector3(x0 + 0.05, 0.15, zb - 0.82), Vector3(x1 - 0.05, 2.0, zb - 0.8), M.dark, parent)
+	var x := x0
+	while x < x1 - 0.1:
+		_slab(Vector3(x, 0.12, zb - 0.86), Vector3(x + 0.05, 2.05, zb - 0.82), M.steel, parent)
+		x += 1.1
+	var sh := Node3D.new(); sh.position = Vector3((x0 + x1) / 2.0, 0, zb - 0.45); parent.add_child(sh)
+	var rng := RandomNumberGenerator.new(); rng.seed = int(x0 * 13.0)
+	for y in [0.25, 0.75, 1.25, 1.7]:
+		_mi(_box(x1 - x0 - 0.1, 0.02, 0.6), M.steel, Vector3(0, y, 0), Vector3.ZERO, sh)
+		_products(sh, -(x1 - x0) / 2.0 + 0.1, (x1 - x0) / 2.0 - 0.1, y + 0.01, -0.15, 0.3, 0.3, rng, PAL_SUPER)
+	var g := _mi(_box(x1 - x0, 1.9, 0.02), M.glass, Vector3((x0 + x1) / 2.0, 1.08, zb - 0.87), Vector3.ZERO, parent)
+	g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	L.block(x0, zb - 0.9, x1, zb, 2.2)
+
+func _supermarche(d: Node3D, g: Node3D) -> void:
+	_prod_t = []; _prod_c = []
+	var rng := RandomNumberGenerator.new(); rng.seed = 211
+	# ---- façade : bandeau rouge, grandes lettres, horaires ; chariots et une voiture devant
+	_slab(Vector3(-19.9, 4.5, 96.95), Vector3(17.9, 5.9, 97.2), M.red, g)
+	_text("SUPERMARCHÉ", 330, Color("#f4f1e8"), Vector3(-1.0, 5.2, 96.89), PI, g, 12)
+	_text("OUVERT 7 JOURS SUR 7 · 8 H – 21 H", 70, Color("#e4e0d4"), Vector3(-1.0, 3.0, 97.0), PI, g, 6)
+	_text("FERMÉ", 140, Color("#c23a2a"), Vector3(12.0, 1.6, 96.86), PI, g)          # tagué sur le rideau de fer
+	for c in [[-6.0, 94.5, 0.4, false], [-7.2, 93.6, 2.1, true], [3.5, 95.2, -0.3, false], [9.0, 92.0, 1.2, true], [-13.0, 94.0, 2.8, false]]:
+		_cart(g, Vector3(c[0], 0, c[1]), c[2], c[3])
+	if G.act2:
+		G.act2.put("berline", 4.6, 12.5, 91.0, PI / 2 + 0.15)
+	_papers(-1.0, 94.0, 0.4)
+	_papers(6.0, 92.8, 2.2)
+	# ---- dedans : les caisses devant, des rayons hauts qui cachent la vue, les frigos au fond
+	for x in [-15.0, -11.0, -7.0, 5.0, 9.0, 13.0]:
+		_counter(d, Vector3(x - 0.35, 0, 98.4), Vector3(x + 0.35, 0, 100.4), M.red, 0.85)
+		_slab(Vector3(x - 0.3, 0.85, 98.5), Vector3(x + 0.3, 0.88, 99.7), M.dark, d)
+		_mi(_box(0.36, 0.18, 0.3), M.dark, Vector3(x, 0.97, 100.0), Vector3(0, rng.randf_range(-0.3, 0.3), 0), d)
+		_slab(Vector3(x - 0.03, 0.85, 100.3), Vector3(x + 0.03, 2.2, 100.36), M.steel, d)
+		_mi(_box(0.3, 0.3, 0.04), M.hblue, Vector3(x, 2.2, 100.33), Vector3.ZERO, d)
+	for i in 6:
+		_text(str(i + 1), 60, Color("#f0f0f0"), Vector3([-15.0, -11.0, -7.0, 5.0, 9.0, 13.0][i], 2.2, 100.38), 0.0, d)
+	var k := 0
+	for x in [-16.0, -12.5, -9.0, -5.5, 5.5, 9.0, 12.5]:
+		k += 1
+		if k == 3:
+			_gondola(d, Vector3(x + 0.6, 0.47, 103.0), PI / 2, 5.0, true, 0.2, PAL_SUPER, 40 + k, 2.3, PI / 2 - 0.05)
+			_block(Vector3(x + 1.0, 0, 103.0), Vector3(1.9, 1.0, 5.1), 0.0)
+		else:
+			_gondola(d, Vector3(x, 0, 103.0), PI / 2, 5.0, true, 0.4, PAL_SUPER, 40 + k, 2.3)
+			_block(Vector3(x, 0, 103.0), Vector3(1.0, 2.3, 5.1), 0.0)
+	_gondola(d, Vector3(-19.12, 0, 102.0), PI / 2, 5.6, false, 0.3, PAL_SUPER, 60, 2.3)
+	L.block(-19.2, 99.2, -18.6, 104.8, 2.3)
+	_fridges(d, -13.2, 9.2, 107.33)
+	# panneaux suspendus au-dessus des allées
+	for sg in [["ÉPICERIE", -14.2], ["HYGIÈNE", -7.2], ["BOISSONS", 7.2], ["SURGELÉS", 10.8]]:
+		var hs := Node3D.new(); hs.position = Vector3(sg[1], 3.2, 103.0); d.add_child(hs)
+		_mi(_box(0.03, 0.9, 0.03), M.steel, Vector3(0, 0.55, 0), Vector3.ZERO, hs)
+		_mi(_box(1.8, 0.4, 0.04), M.red, Vector3.ZERO, Vector3.ZERO, hs)
+		_text(sg[0], 50, Color("#f4f1e8"), Vector3(0, 0, -0.05), PI, hs)
+		_text(sg[0], 50, Color("#f4f1e8"), Vector3(0, 0, 0.05), 0.0, hs)
+	# le pillage : produits par terre, chariots renversés, sang
+	for i in 140:
+		var p := Vector3(rng.randf_range(-18.5, 16.5), 0.0, rng.randf_range(100.6, 106.2))
+		var s := rng.randf_range(0.7, 1.3)
+		var b := Basis(Vector3.UP, rng.randf() * TAU)
+		if rng.randf() < 0.6: b = b.rotated(b.x, PI / 2)
+		_prod_t.append(Transform3D(b.scaled(Vector3.ONE * s), p + Vector3(0, 0.06 * s, 0)))
+		_prod_c.append(PAL_SUPER[rng.randi() % PAL_SUPER.size()])
+	_cart(d, Vector3(-1.0, 0, 104.2), 2.6, true)
+	_cart(d, Vector3(2.4, 0, 101.4), 0.5)
+	L.floor_decal("blood_drag", 0.5, 103.0, 2.2, 0.0, Color.WHITE, true)
+	L.floor_decal("blood_floor_0", -3.0, 105.6, 1.4, 0.6, Color.WHITE, true)
+	for dd in [[-10.0, 101.0], [8.0, 105.0], [-2.0, 99.0], [14.0, 101.5]]:
+		L.floor_decal("dirt_0" if dd[0] < 0 else "dirt_1", dd[0], dd[1], 3.2, dd[1], Color.WHITE, true)
+	_papers(-4.0, 101.5, 1.0, d)
+	var fl: MeshInstance3D = _tube(d, Vector3(-1.0, 4.14, 100.0), 0.0, M.tube.duplicate())
+	_lamp("supermarche", d, Vector3(-1.0, 3.6, 100.0), Color(0.85, 1.0, 0.92), 1.4, 11.0, fl.material_override)
+	for t in [[-12.0, 101.0], [-12.0, 105.0], [8.0, 101.0], [8.0, 105.0], [-1.0, 105.0]]:
+		_tube(d, Vector3(t[0], 4.14, t[1]), PI / 2, M.tube_off)
+	# ---- au fond : la chambre froide (cartons, carcasses de frigos) et le stock (étagères, palettes, quai)
+	var rr := RandomNumberGenerator.new(); rr.seed = 17
+	for x in [-17.5, -15.0, -12.5, -10.0, -7.5]:
+		_rack(d, Vector3(x, 0, 112.15), PI, 2.2, 0.6, 2.0, 0.35, rr, PAL_BOX)
+	_slab(Vector3(-18.0, 3.9, 108.0), Vector3(-6.0, 4.2, 108.3), M.steel, d)          # évaporateur
+	_pallet(d, Vector3(-11.0, 0, 109.4), 0.1, 2, rr)
+	for x in [-1.0, 1.5, 8.5, 11.0, 13.5]:
+		_rack(d, Vector3(x, 0, 112.15), PI, 2.2, 0.6, 2.0, 0.5, rr, PAL_BOX)
+	_pallet(d, Vector3(6.5, 0, 109.2), 0.3, 3, rr)
+	_pallet(d, Vector3(14.6, 0, 108.9), -0.2, 1, rr)
+	_prop("hand_truck", Vector3(0.6, 1.3, 0.5), Vector3(4.0, 0, 108.6), 0.4, d)
+	_exit(d, Vector3(4.5, 3.1, 112.15), PI)
+	_multi(_box(0.12, 0.18, 0.1), M.prod, _prod_t, _prod_c, d)
+
+
+# ------------------------------------------------------------------ la station-service
+func _station(d: Node3D, g: Node3D) -> void:
+	# auvent sur quatre poteaux, deux îlots de pompes, panneau des prix
+	for p in [Vector2(-34.6, 96.6), Vector2(-25.4, 96.6), Vector2(-34.6, 102.6), Vector2(-25.4, 102.6)]:
+		_slab(Vector3(p.x - 0.18, 0, p.y - 0.18), Vector3(p.x + 0.18, 4.8, p.y + 0.18), M.white, g)
+		L.block(p.x - 0.2, p.y - 0.2, p.x + 0.2, p.y + 0.2, 4.8)
+	_slab(Vector3(-36.0, 4.8, 95.6), Vector3(-24.0, 5.4, 103.6), M.white, g)
+	_slab(Vector3(-36.05, 4.85, 95.55), Vector3(-23.95, 5.15, 103.65), M.red, g)
+	_text("CARBURANTS", 120, Color("#f4f1e8"), Vector3(-30.0, 5.0, 95.49), PI, g, 8)
+	for x in [-32.0, -28.0]:
+		_slab(Vector3(x - 0.45, 0, 98.6), Vector3(x + 0.45, 0.18, 100.8), M.concrete, g)
+		for z in [99.1, 100.3]:
+			_slab(Vector3(x - 0.3, 0.18, z - 0.25), Vector3(x + 0.3, 1.75, z + 0.25), M.white, g)
+			_slab(Vector3(x - 0.31, 1.25, z - 0.2), Vector3(x + 0.31, 1.5, z + 0.2), M.dark, g)
+			_slab(Vector3(x - 0.31, 1.6, z - 0.26), Vector3(x + 0.31, 1.75, z + 0.26), M.red, g)
+		L.block(x - 0.45, 98.6, x + 0.45, 100.8, 1.75)
+		var hose := _mi(_box(0.04, 0.04, 1.2), M.rubber, Vector3(x + 0.6, 0.05, 99.0), Vector3(0, 0.4, 0), g)
+		hose.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# le totem des prix, au coin ouest, tourné vers l'avenue
+	_slab(Vector3(-38.6, 0, 94.6), Vector3(-36.8, 3.2, 95.0), M.white, g)
+	_slab(Vector3(-38.65, 2.4, 94.55), Vector3(-36.75, 3.2, 95.05), M.red, g)
+	_text("CARBURANTS", 44, Color("#f4f1e8"), Vector3(-37.7, 2.8, 94.52), PI, g)
+	_text("GAZOLE  2,19", 50, Color("#2b2d2f"), Vector3(-37.7, 1.9, 94.55), PI, g)
+	_text("SP95  2,31", 50, Color("#2b2d2f"), Vector3(-37.7, 1.5, 94.55), PI, g)
+	L.block(-38.6, 94.6, -36.8, 95.0, 3.2)
+	# une voiture restée à la pompe, des bidons (le jerrican de la quête du supermarché : morceau f)
+	if G.act2:
+		G.act2.put("compacte", 4.0, -30.0, 101.3, PI / 2 + 0.05)
+	_prop("metal_jerrycan", Vector3(0.35, 0.45, 0.2), Vector3(-31.2, 0, 98.2), 0.6, g)
+	_prop("oil_tin", Vector3(0.25, 0.35, 0.25), Vector3(-27.3, 0, 98.3), 0.0, g)
+	# la boutique : comptoir, rayon, frigo à boissons
+	_text("BOUTIQUE", 90, Color("#f4f1e8"), Vector3(-31.0, 2.85, 104.14), PI, g, 6)
+	_counter(d, Vector3(-29.6, 0, 107.6), Vector3(-27.9, 0, 108.3), M.red, 1.0)
+	_mi(_box(0.36, 0.16, 0.3), M.dark, Vector3(-28.7, 1.08, 108.0), Vector3(0, 0.3, 0), d)
+	_gondola(d, Vector3(-33.2, 0, 107.2), PI / 2, 2.4, true, 0.25, PAL_SUPER, 77, 1.5)
+	_block(Vector3(-33.2, 0, 107.2), Vector3(1.0, 1.5, 2.5), 0.0)
+	_fridges(d, -34.6, -31.2, 110.18)
+	L.floor_decal("dirt_1", -31.0, 107.0, 2.4, 0.2, Color.WHITE, true)
+	_papers(-30.5, 106.0, 0.8, d)
+	_multi(_box(0.12, 0.18, 0.1), M.prod, _prod_t, _prod_c, d)
+	_prod_t = []; _prod_c = []
+
+
+# ------------------------------------------------------------------ l'école
+## Une classe : tableau (avec ce qui y est écrit), bureau du maître, pupitres et chaises (un MultiMesh par pièce).
+## face = sens où regardent les élèves (vers le tableau) ; c = centre des pupitres.
+func _classroom(d: Node3D, c: Vector3, face: float, board_at: Vector3, chalk: String, rng: RandomNumberGenerator) -> void:
+	var bn := Node3D.new(); bn.position = board_at; bn.rotation.y = face + PI; d.add_child(bn)
+	_mi(_box(3.4, 1.2, 0.03), M.board, Vector3(0, 1.55, 0), Vector3.ZERO, bn)
+	_mi(_box(3.5, 0.05, 0.08), M.wood, Vector3(0, 0.93, 0.04), Vector3.ZERO, bn)
+	var lb := _text(chalk, 72, Color("#e6e8e0"), Vector3(0, 1.58, 0.04), 0.0, bn)
+	lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lb.width = 3.0 / lb.pixel_size
+	var bs := Basis(Vector3.UP, face)
+	_prop("metal_office_desk", Vector3(1.4, 0.76, 0.7), board_at + bs * Vector3(0.9, 0, -1.3), face + PI, d, true)
+	var tops := []; var legs := []; var seats := []; var backs := []
+	for r in 3:
+		for col in 4:
+			if rng.randf() < 0.12: continue
+			var p := c + bs * Vector3((col - 1.5) * 1.35, 0, -(r - 1) * 1.45)
+			var y := face + rng.randf_range(-0.12, 0.12)
+			var t := Transform3D(Basis(Vector3.UP, y), p)
+			tops.append(t * Transform3D(Basis(), Vector3(0, 0.7, 0)))
+			for lx in [-0.5, 0.5]:
+				for lz in [-0.2, 0.2]:
+					legs.append(t * Transform3D(Basis(), Vector3(lx, 0.35, lz)))
+			var ch := t * Transform3D(Basis(Vector3.UP, rng.randf_range(-0.4, 0.4)), Vector3(rng.randf_range(-0.2, 0.2), 0, -0.55 - rng.randf_range(0.0, 0.3)))
+			if rng.randf() < 0.2:
+				ch = ch * Transform3D(Basis(Vector3.RIGHT, -PI / 2), Vector3(0, 0.2, 0))
+			seats.append(ch * Transform3D(Basis(), Vector3(0, 0.42, 0)))
+			backs.append(ch * Transform3D(Basis(), Vector3(0, 0.66, -0.2)))
+			legs.append(ch * Transform3D(Basis(), Vector3(0, 0.21, 0)))
+			L.block(p.x - 0.55, p.z - 0.55, p.x + 0.55, p.z + 0.55, 0.75)
+	_multi(_box(1.15, 0.04, 0.52), M.wood, tops, [], d)
+	_multi(_box(0.035, 0.7, 0.035), M.steel, legs, [], d)
+	_multi(_box(0.38, 0.03, 0.36), M.seat, seats, [], d)
+	_multi(_box(0.38, 0.3, 0.025), M.seat, backs, [], d)
+
+## Dessins d'enfants punaisés au mur (le long de x ou de z), de toutes les couleurs.
+func _drawings(d: Node3D, a: Vector3, b: Vector3, n_: Vector3, count: int, rng: RandomNumberGenerator) -> void:
+	for i in count:
+		var p := a.lerp(b, (i + 0.5) / float(count)) + Vector3(0, rng.randf_range(-0.2, 0.2), 0) + n_ * 0.012
+		var col := Color.from_hsv(rng.randf(), rng.randf_range(0.35, 0.7), rng.randf_range(0.55, 0.85))
+		var sz := Vector3(0.42, 0.3, 0.008) if absf(n_.z) > 0.5 else Vector3(0.008, 0.3, 0.42)
+		_mi(_box(sz.x, sz.y, sz.z), _plain(col, 0.95), p, Vector3(rng.randf_range(-0.1, 0.1) * absf(n_.x), 0, rng.randf_range(-0.1, 0.1) * absf(n_.z)), d)
+
+func _ecole(d: Node3D, g: Node3D) -> void:
+	_prod_t = []; _prod_c = []
+	var rng := RandomNumberGenerator.new(); rng.seed = 404
+	# ---- façade sud (entrée) : nom de l'école, devise, drapeau
+	_text("GROUPE SCOLAIRE DES TILLEULS", 190, Color("#efe9da"), Vector3(57.0, 3.8, 37.12), PI, g, 8)
+	_text("LIBERTÉ · ÉGALITÉ · FRATERNITÉ", 60, Color("#2b2d2f"), Vector3(49.5, 2.7, 37.14), PI, g)
+	var fg := Node3D.new(); fg.position = Vector3(52.2, 3.3, 37.15); fg.rotation = Vector3(0, PI, 0); g.add_child(fg)
+	var fp := Node3D.new(); fp.rotation.x = -0.6; fg.add_child(fp)
+	_mi(_box(0.04, 0.04, 2.0), M.steel, Vector3(0, 0, 1.0), Vector3.ZERO, fp)
+	for i in 3:
+		var col: Color = [Color("#23408f"), Color("#d8d8d2"), Color("#b52a24")][i]
+		_mi(_box(0.02, 0.75, 0.36), _plain(col, 0.9), Vector3(0, -0.4, 0.5 + 0.36 * i), Vector3(0.6, 0, 0), fp)
+	_text("ÉCOLE", 110, Color("#efe9da"), Vector3(49.5, 3.8, 53.86), 0.0, g, 8)        # au nord, sur l'autre rue
+	_papers(49.0, 34.5, 1.4)
+	_papers(50.0, 55.6, 0.3)
+	# ---- le hall (x 48–50) : portemanteaux, petits sacs, dessins, panneau d'affichage
+	var bags := []; var cols := []
+	for side in [[47.68, 1.0], [51.32, -1.0]]:
+		_slab(Vector3(side[0] - 0.02, 1.25, 43.2), Vector3(side[0] + 0.02, 1.32, 47.8), M.wood, d)
+		for i in 9:
+			if rng.randf() < 0.45: continue
+			var z := 43.4 + i * 0.5
+			bags.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.3, 0.3)), Vector3(side[0] + side[1] * 0.13, 1.05, z)))
+			cols.append(Color.from_hsv(rng.randf(), 0.6, 0.6))
+	var bm := _multi(_box(0.22, 0.3, 0.28), M.prod, bags, cols, d)
+	bm.name = "Sacs"
+	_drawings(d, Vector3(47.67, 1.9, 38.4), Vector3(47.67, 1.9, 42.6), Vector3(1, 0, 0), 6, rng)
+	_drawings(d, Vector3(51.33, 1.9, 48.4), Vector3(51.33, 1.9, 52.6), Vector3(-1, 0, 0), 6, rng)
+	_slab(Vector3(51.29, 1.1, 38.5), Vector3(51.34, 2.1, 39.9), M.wood, d)
+	_paper_wall(d, Vector3(51.27, 1.6, 39.2), 1.2, 0.8, 7)
+	_prop("chaise_bureau", Vector3(0.5, 0.85, 0.5), Vector3(49.2, 0.25, 44.0), 1.2, d).rotation.z = PI / 2
+	L.floor_decal("blood_drag", 49.4, 47.5, 2.0, PI / 2, Color.WHITE, true)
+	L.floor_decal("dirt_0", 49.5, 41.0, 2.6, 0.0, Color.WHITE, true)
+	_papers(48.8, 50.0, 0.9, d)
+	_exit(d, Vector3(49.5, 2.7, 53.17), PI)
+	_exit(d, Vector3(49.5, 2.7, 37.83), 0.0)
+	# ---- les classes
+	_classroom(d, Vector3(43.0, 0, 40.6), 0.0, Vector3(43.0, 0, 45.33), "Lundi — dictée : « Le printemps revient sur la ville. »", rng)
+	_classroom(d, Vector3(43.0, 0, 49.6), PI, Vector3(43.0, 0, 45.67), "ÉVACUATION : on se retrouve tous au gymnase. Restez calmes.", rng)
+	_classroom(d, Vector3(55.6, 0, 50.0), PI / 2, Vector3(60.33, 0, 50.0), "Vos parents viennent vous chercher. Ne sortez pas seuls.", rng)
+	_drawings(d, Vector3(39.0, 1.8, 37.81), Vector3(46.0, 1.8, 37.81), Vector3(0, 0, 1), 8, rng)
+	_drawings(d, Vector3(51.67, 1.8, 48.3), Vector3(51.67, 1.8, 52.8), Vector3(1, 0, 0), 6, rng)
+	# ---- la cantine (x 52–66, z 38–43) : longues tables, bancs, plateaux par terre ; la cuisine à côté
+	var tb := []; var bn := []
+	for z in [39.6, 41.8]:
+		for x0 in [53.0, 59.5]:
+			tb.append(Transform3D(Basis(), Vector3(x0 + 2.4, 0.72, z)))
+			for dz in [-0.6, 0.6]:
+				bn.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.05, 0.05)), Vector3(x0 + 2.4, 0.42, z + dz)))
+			L.block(x0, z - 0.45, x0 + 4.8, z + 0.45, 0.75)
+	_multi(_box(4.8, 0.05, 0.8), M.wood, tb, [], d)
+	_multi(_box(4.6, 0.05, 0.3), M.seat, bn, [], d)
+	for t in tb:
+		for e in [-2.2, 2.2]:
+			_mi(_box(0.06, 0.7, 0.6), M.steel, t.origin + Vector3(e, -0.36, 0), Vector3.ZERO, d)
+	for i in 30:
+		_prod_t.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(3.0, 0.12, 2.0)), Vector3(rng.randf_range(52.5, 66.0), 0.012, rng.randf_range(38.3, 43.2))))
+		_prod_c.append(Color("#c7c2b4") if i % 3 else Color("#3f6f8f"))
+	_slab(Vector3(65.4, 0, 38.2), Vector3(66.2, 0.95, 43.2), M.steel, d)            # le self
+	_slab(Vector3(65.35, 0.95, 38.2), Vector3(66.25, 1.0, 43.2), M.steel, d)
+	L.block(65.4, 38.2, 66.2, 43.2, 1.0)
+	_text("CANTINE", 60, Color("#2b2d2f"), Vector3(58.5, 2.55, 44.69), 0.0, d)
+	_slab(Vector3(68.0, 0, 42.6), Vector3(76.6, 0.92, 43.3), M.steel, d)            # la cuisine
+	_slab(Vector3(76.0, 0, 38.0), Vector3(76.75, 0.92, 42.5), M.steel, d)
+	L.block(68.0, 42.6, 76.6, 43.3, 0.92)
+	L.block(76.0, 38.0, 76.75, 42.5, 0.92)
+	for p in [[70.0, 42.95], [72.4, 42.95], [76.4, 40.0]]:
+		_mi(_cyl(0.28, 0.4), M.steel, Vector3(p[0], 1.12, p[1]), Vector3.ZERO, d)
+	_mi(_cyl(0.25, 0.35), M.steel, Vector3(71.2, 0.18, 40.0), Vector3(PI / 2, 0.4, 0), d)
+	L.floor_decal("blood_floor_1", 72.0, 40.5, 1.3, 0.3, Color.WHITE, true)
+	# ---- le couloir est et la porte du gymnase, barricadée de l'intérieur
+	_drawings(d, Vector3(52.5, 1.8, 44.67), Vector3(59.5, 1.8, 44.67), Vector3(0, 0, 1), 7, rng)
+	_text("NE PAS OUVRIR", 90, Color("#b81d14"), Vector3(60.29, 1.2, 46.0), -PI / 2, d)
+	L.floor_decal("blood_floor_0", 58.0, 45.8, 1.2, 0.0, Color.WHITE, true)
+	# ---- le gymnase (x 61–76, z 45–52) : parquet, paniers, espaliers, tapis, et le camp du survivant
+	_slab(Vector3(60.66, 0.02, 44.66), Vector3(77.18, 0.035, 53.18), M.gym_floor, d)
+	for ln in [[68.9, 45.0, 69.1, 52.9], [61.0, 48.9, 77.0, 49.1]]:
+		_slab(Vector3(ln[0], 0.036, ln[1]), Vector3(ln[2], 0.04, ln[3]), M.white, d)
+	for e in [[61.0, 1.0], [76.85, -1.0]]:
+		_slab(Vector3(e[0] - 0.02 * e[1], 2.0, 48.2), Vector3(e[0] + 0.06 * e[1], 3.0, 49.8), M.white, d)
+		_mi(_box(0.45, 0.03, 0.45), M.orange, Vector3(e[0] + 0.32 * e[1], 2.45, 49.0), Vector3.ZERO, d)
+	var rungs := []
+	for i in 6:
+		for j in 9:
+			rungs.append(Transform3D(Basis(), Vector3(63.0 + i * 0.9, 0.25 + j * 0.3, 44.75)))
+	_multi(_box(0.85, 0.035, 0.035), M.wood, rungs, [], d)
+	for i in 7:
+		_slab(Vector3(62.55 + i * 0.9, 0, 44.66), Vector3(62.6 + i * 0.9, 2.8, 44.84), M.wood, d)
+	for m in [[71.0, 45.8, 0.1, 0.0], [71.05, 45.8, 0.06, 0.14], [73.2, 46.0, 0.0, 0.3]]:
+		_mi(_box(2.0, 0.08, 1.0), M.mat_blue, Vector3(m[0], m[2] + 0.04 + m[3], m[1]), Vector3(0, m[2], 0), d)
+	L.block(70.0, 45.2, 74.3, 46.5, 0.3)
+	# la barricade contre la porte : tables, bancs, chariot de ballons
+	for b in [[61.3, 45.6, 0.3, 0.7], [61.8, 46.4, -0.4, 1.2], [62.4, 45.3, 1.2, 0.0]]:
+		_mi(_box(1.6, 0.05, 0.8), M.wood, Vector3(b[0], 0.75, b[1]), Vector3(b[3], b[2], 0), d)
+	_slab(Vector3(61.0, 0, 46.8), Vector3(63.6, 0.45, 47.1), M.wood, d)
+	_mi(_box(0.8, 0.7, 0.6), M.cart, Vector3(62.9, 0.35, 46.0), Vector3(0, 0.3, 0), d)
+	L.block(60.7, 45.0, 63.8, 47.2, 1.0)
+	# le camp du survivant : sac de couchage, conserves, lampe de camping (on voit sa lueur sous la porte)
+	_mi(_box(0.8, 0.12, 2.0), _plain(Color("#3e4d2c"), 0.95), Vector3(74.6, 0.06, 51.2), Vector3(0, 0.2, 0), d)
+	_mi(_box(0.5, 0.15, 0.35), _plain(Color("#5d4a3a"), 0.9), Vector3(74.8, 0.12, 52.4), Vector3(0, 0.1, 0), d)
+	for i in 7:
+		_mi(_cyl(0.045, 0.11), M.steel, Vector3(72.6 + (i % 4) * 0.13, 0.06, 52.4 + (i / 4) * 0.13), Vector3.ZERO, d)
+	_prop("vintage_radio_transceiver", Vector3(0.4, 0.25, 0.25), Vector3(73.3, 0, 51.3), 0.6, d)
+	_prop("Barrel_01", Vector3(0.55, 0.85, 0.55), Vector3(76.3, 0, 45.4), 0.0, d, true)
+	var lamp := _mi(_cyl(0.08, 0.22), _plain(Color(1.0, 0.8, 0.5), 0.4, 0.0, 3.0), Vector3(73.9, 0.11, 50.4), Vector3.ZERO, d)
+	_lamp("ecole", d, Vector3(73.9, 0.6, 50.4), Color(1.0, 0.72, 0.42), 0.9, 7.0, lamp.material_override, true)
+	_text("ILS ENTENDENT TOUT", 70, Color("#b81d14"), Vector3(77.16, 1.7, 51.0), -PI / 2, d)
+	# lumières de l'école : un tube grésille dans le hall, le reste éteint
+	var fl: MeshInstance3D = _tube(d, Vector3(49.5, 3.24, 45.5), PI / 2, M.tube.duplicate())
+	_lamp("ecole", d, Vector3(49.5, 2.8, 45.5), Color(0.85, 1.0, 0.92), 1.1, 8.0, fl.material_override)
+	var gt: MeshInstance3D = _tube(d, Vector3(68.5, 3.24, 48.5), PI / 2, M.tube.duplicate())      # le gymnase : un seul tube tient encore
+	_lamp("ecole", d, Vector3(68.5, 2.9, 48.5), Color(0.85, 0.95, 1.0), 0.7, 11.0, gt.material_override)
+	for t in [[43.0, 41.0], [43.0, 49.0], [56.0, 41.0], [62.0, 41.0], [55.6, 50.0], [56.0, 45.8], [64.0, 48.5], [73.0, 48.5]]:
+		_tube(d, Vector3(t[0], 3.24, t[1]), 0.0, M.tube_off)
+	_multi(_box(0.12, 0.18, 0.1), M.prod, _prod_t, _prod_c, d)
+
+
 # ------------------------------------------------------------------ la horde endormie (avenue entre le supermarché et l'hôpital)
-## Elle dort debout, serrée contre le barrage. Un coup de feu à moins de 24 m, un pas trop près, une balle : elle se réveille,
-## et chaque réveillé réveille ses voisins. Mise en place quand le joueur arrive en ville, assez loin d'elle.
+## Les groupes endormis. La horde de l'avenue dort debout, serrée contre le barrage ; d'autres dorment dans l'école
+## et dans le supermarché. Un coup de feu à moins de 24 m, un pas trop près, une balle : ils se réveillent,
+## et chaque réveillé réveille ses voisins. Un groupe est mis en place quand le joueur arrive en ville, assez loin de lui.
 const HORDE := Rect2(20.5, 100.0, 17.0, 13.0)
-const HORDE_N := [8, 14, 20, 26]          # selon la qualité (Basse → Ultra)
-var horde: Array = []
-var _horde_on := false
-var _horde_q: Array = []
-var _horde_n := 0
-var _horde_kills := 0
+const GROUPS := {
+	"avenue": {"rects": [HORDE], "n": [8, 14, 20, 26], "seed": 113, "dense": true, "far": 40.0},
+	"ecole": {"rects": [Rect2(39.2, 38.2, 6.8, 5.6), Rect2(39.2, 46.2, 6.8, 5.6), Rect2(52.4, 38.4, 12.6, 4.4),
+		Rect2(52.4, 48.3, 6.8, 3.8)], "n": [4, 6, 8, 10], "seed": 51, "dense": false, "far": 35.0},
+	"supermarche": {"rects": [Rect2(-18.8, 98.4, 35.0, 8.2), Rect2(-18.6, 108.2, 13.0, 3.4)], "n": [3, 5, 7, 8], "seed": 97, "dense": false, "far": 35.0},
+}
+var horde: Array = []                     # tous les endormis (ou réveillés) de tous les groupes
+var _grp: Dictionary = {}                 # id → {on, q, n, kills, list}
 var _horde_chk := 0.0
 var _hrng := RandomNumberGenerator.new()
 
-func spawn_horde() -> void:
-	_horde_on = true
-	horde = []; _horde_kills = 0
-	var rng := RandomNumberGenerator.new(); rng.seed = 113
-	var n: int = HORDE_N[clampi(int(G.settings.quality), 0, 3)]
+func _gcenter(id: String) -> Vector2:
+	var rs: Array = GROUPS[id].rects
+	var c := Vector2.ZERO
+	for r in rs: c += (r as Rect2).get_center()
+	return c / rs.size()
+
+## La horde de l'avenue, tout de suite (tours de vérification).
+func spawn_horde(id := "avenue") -> void:
+	var gd: Dictionary = GROUPS[id]
+	var rng := RandomNumberGenerator.new(); rng.seed = gd.seed
+	var n: int = gd.n[clampi(int(G.settings.quality), 0, 3)]
+	var rs: Array = gd.rects
 	var pts: Array = []
 	var tries := 0
 	while pts.size() < n and tries < 3000:
 		tries += 1
-		var p := Vector2(rng.randf_range(HORDE.position.x, HORDE.end.x), HORDE.end.y - pow(rng.randf(), 1.7) * HORDE.size.y)
+		var r: Rect2 = rs[rng.randi() % rs.size()]
+		var p := Vector2(rng.randf_range(r.position.x, r.end.x), rng.randf_range(r.position.y, r.end.y))
+		if gd.dense: p.y = r.end.y - pow(rng.randf(), 1.7) * r.size.y      # serrés contre le barrage
 		var c := Grid.cell_at(p.x, p.y)
 		if c < 0 or Grid.solid[c] > 0.0: continue
 		var ok := true
@@ -1144,41 +1525,58 @@ func spawn_horde() -> void:
 				ok = false
 				break
 		if ok: pts.append(p)
-	_horde_q = pts
-	_horde_n = pts.size()
+	_grp[id] = {"on": true, "q": pts, "n": pts.size(), "kills": 0, "list": []}
 
 func _horde_tick(dt: float) -> void:
 	var P = G.player
-	if not _horde_on:
-		if G.mode == "play" and not G.t_on("noz") and Grid.zone_at(P.x, P.z) == "ville" and Vector2(P.x, P.z).distance_to(HORDE.get_center()) > 40.0:
-			spawn_horde()
-		return
-	# deux par image (pas d'à-coup)
-	for i in 2:
-		if _horde_q.is_empty(): break
-		var p: Vector2 = _horde_q.pop_back()
-		var Dr = G.director
-		var m: Dictionary = G.md()
-		var st: Dictionary = Dr.zombie_stats(Dr.curves(maxf(Dr.level, 3.0), m), m)
-		st.asleep = true
-		st.yaw = _hrng.randf_range(-0.7, 0.7)          # tournés vers le barrage
-		horde.append(Dr.spawn(p.x, p.y, st))
+	var me := Vector2(P.x, P.z)
+	for id in GROUPS:
+		if _grp.has(id) and _grp[id].on: continue
+		if G.mode == "play" and not G.t_on("noz") and Grid.zone_at(P.x, P.z) == "ville" and me.distance_to(_gcenter(id)) > GROUPS[id].far:
+			spawn_horde(id)
+	var pending := false
+	for id in _grp:
+		var gr: Dictionary = _grp[id]
+		# deux par image (pas d'à-coup)
+		for i in 2:
+			if gr.q.is_empty(): break
+			var p: Vector2 = gr.q.pop_back()
+			var Dr = G.director
+			var m: Dictionary = G.md()
+			var st: Dictionary = Dr.zombie_stats(Dr.curves(maxf(Dr.level, 3.0), m), m)
+			st.asleep = true
+			st.yaw = _hrng.randf_range(-0.7, 0.7) if GROUPS[id].dense else _hrng.randf() * TAU    # la horde : tournée vers le barrage
+			var zb = Dr.spawn(p.x, p.y, st)
+			gr.list.append(zb); horde.append(zb)
+		if not gr.q.is_empty(): pending = true
 	_horde_chk -= dt
-	if _horde_chk > 0.0 or not _horde_q.is_empty(): return
+	if _horde_chk > 0.0 or pending: return
 	_horde_chk = 1.0
 	for i in range(horde.size() - 1, -1, -1):
-		var zb = horde[i]
-		if not is_instance_valid(zb) or zb.gone or zb.dead:
-			if is_instance_valid(zb) and zb.dead: _horde_kills += 1
-			horde.remove_at(i)
-	# effacée sans avoir été tuée (le joueur est mort, partie rechargée, mode démo) : elle reviendra
-	if horde.is_empty() and _horde_kills < _horde_n / 2: _horde_on = false
+		if not is_instance_valid(horde[i]) or horde[i].gone or horde[i].dead: horde.remove_at(i)
+	for id in _grp:
+		var gr: Dictionary = _grp[id]
+		if not gr.on: continue
+		for i in range(gr.list.size() - 1, -1, -1):
+			var zb = gr.list[i]
+			if not is_instance_valid(zb) or zb.gone or zb.dead:
+				if is_instance_valid(zb) and zb.dead: gr.kills += 1
+				gr.list.remove_at(i)
+		# effacé sans avoir été tué (le joueur est mort, partie rechargée, mode démo) : il reviendra
+		if gr.list.is_empty() and gr.kills < gr.n / 2: gr.on = false
 
 ## Un zombie de la horde se réveille : ses voisins suivent, un peu après.
 func horde_wake(x: float, z: float) -> void:
 	for zb in horde:
 		if is_instance_valid(zb) and zb.dormant and Vector2(zb.x - x, zb.z - z).length() < 11.0:
 			zb.wake(_hrng.randf_range(0.15, 1.1))
+
+func group_sleeping(id: String) -> int:
+	var n := 0
+	if _grp.has(id):
+		for zb in _grp[id].list:
+			if is_instance_valid(zb) and zb.dormant: n += 1
+	return n
 
 func horde_sleeping() -> int:
 	var n := 0
@@ -1189,8 +1587,8 @@ func horde_sleeping() -> int:
 
 # ------------------------------------------------------------------ jeu
 func reset() -> void:
-	_horde_on = false
-	horde = []; _horde_q = []; _horde_kills = 0
+	_grp = {}
+	horde = []
 
 ## Le joueur est-il dans un des bâtiments ?
 func inside() -> bool:
@@ -1222,6 +1620,7 @@ func tick(dt: float, _now: float) -> void:
 			var ph := _t * (7.0 + k * 3.0) + k * 1.7
 			if sin(ph * 0.37) > 0.82 and sin(ph * 5.3) > -0.2: on = 0.08
 			if k == 1 and id == "commissariat": on = 0.75 + 0.25 * sin(_t * 2.2)      # secours rouge : lent
+			if lt[3]: on = 0.92 + 0.08 * sin(_t * 1.7)                                 # lampe de camping : stable
 			lt[0].light_energy = lt[2] * on
 			var m: StandardMaterial3D = lt[1]
 			if m: m.emission_energy_multiplier = 0.15 + 3.0 * on

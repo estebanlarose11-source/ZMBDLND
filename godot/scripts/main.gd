@@ -1098,6 +1098,63 @@ func _tour() -> void:
 		look.call(-30.0, 140.0, -30.0, 150.0, 0.0)
 		B.tick(0.016, 0.0)
 		print("HOPITAL loin : dessiné %s" % B.inn.hopital.visible)
+	if only.contains("lieux"):          # étape 14 bis d : supermarché, station-service, école (et leurs endormis)
+		G.cheat.god = true
+		G.cheat.noz = true
+		G.act2.done_now()
+		clear_zombies()
+		var look := func(px: float, pz: float, tx: float, tz: float, pitch: float):
+			P.x = px; P.z = pz
+			P.yaw = atan2(px - tx, pz - tz); P.pitch = pitch
+		var B = G.batiments
+		B.reset()
+		B.spawn_horde("ecole")
+		B.spawn_horde("supermarche")
+		hud.sub_p.visible = false
+		look.call(10.0, 75.0, 10.0, 80.0, 0.0)
+		for i in 20:
+			B._horde_tick(0.02)
+			await get_tree().process_frame
+		print("LIEUX endormis : %d zombies, %d endormis" % [B.horde.size(), B.horde_sleeping()])
+		for v in [["super_facade", 0.0, 85.5, -1.0, 97.0, 0.14], ["super_allee", -1.0, 98.0, -0.5, 107.0, -0.06],
+				["super_rayons", -2.2, 100.2, -17.5, 104.5, -0.08], ["super_frigos", 2.5, 101.0, 8.0, 106.8, -0.1],
+				["super_stock", 9.0, 109.6, -2.5, 110.2, -0.1], ["station", -20.0, 90.0, -31.0, 103.0, 0.1],
+				["station_dedans", -28.3, 105.0, -33.5, 109.8, -0.14], ["ecole_facade", 50.0, 29.5, 54.0, 37.0, 0.16],
+				["ecole_hall", 49.5, 38.6, 49.5, 52.5, -0.04], ["ecole_classe", 45.6, 51.6, 41.0, 46.4, -0.2],
+				["ecole_classe_c", 52.8, 51.6, 60.0, 49.0, -0.16], ["ecole_cantine", 52.9, 42.6, 66.0, 39.4, -0.12],
+				["ecole_porte_gym", 53.0, 45.6, 60.5, 46.0, -0.02], ["ecole_gym", 75.8, 52.2, 62.0, 46.0, -0.14],
+				["ecole_camp", 68.0, 47.0, 76.5, 51.0, -0.22]]:
+			if only.contains("vite") and not ["super_facade", "super_rayons", "station", "ecole_facade", "ecole_classe", "ecole_camp"].has(v[0]): continue
+			look.call(v[1], v[2], v[3], v[4], v[5])
+			hud.msg_l.text = ""
+			await _snap(v[0], 30 if v[0].ends_with("facade") or v[0] == "station" else 80)
+			print("LIEUX %s : dedans %s · super %s · station %s · école %s · endormis %d" % [v[0], B.inside(), B.inn.supermarche.visible, B.inn.station.visible, B.inn.ecole.visible, B.horde_sleeping()])
+		var cells := []
+		for c in [[-1.5, 97.5], [-14.5, 97.5], [12.5, 97.5], [-15.5, 107.5], [-4.5, 109.5], [4.5, 112.5], [-30.5, 104.5], [-27.5, 107.5],
+				[49.5, 37.5], [49.5, 53.5], [60.5, 46.5], [58.5, 44.5], [47.5, 41.5]]:
+			cells.append("%.0f" % Grid.solid[Grid.cell_at(c[0], c[1])])
+		print("LIEUX grille (super : porte, vitrine, rideau, cloison, stock, quai · station : porte, vitre cassée · école : sud, nord, gymnase, cantine, classe A) : ", " ".join(cells))
+		for lk in B.LOCKS:
+			P.x = lk[1].x; P.z = lk[1].y
+			var it = B.interact()
+			print("LIEUX porte fermée : ", it.text.call() if it else "rien")
+		var sp := 0
+		for s in G.D.SPAWNS:
+			if s.zone == "ville" and B.covers(s.x + 0.5, s.z + 0.5, 0.0): sp += 1
+		print("LIEUX arrivées de zombies dans les bâtiments : ", sp)
+		look.call(52.0, 46.0, 45.0, 49.0, 0.0)
+		var e0: int = B.group_sleeping("ecole")
+		var s0: int = B.group_sleeping("supermarche")
+		G.cheat.noz = false
+		G.shot_t = G.time
+		for i in 10: await get_tree().process_frame
+		var a: int = B.group_sleeping("ecole")
+		for i in 120: await get_tree().process_frame
+		print("LIEUX tir dans l'école : école endormis %d → %d → %d · supermarché (loin) %d → %d" % [e0, a, B.group_sleeping("ecole"), s0, B.group_sleeping("supermarche")])
+		G.cheat.noz = true
+		look.call(-60.0, 30.0, -60.0, 20.0, 0.0)
+		B.tick(0.016, 0.0)
+		print("LIEUX loin : super %s · station %s · école %s" % [B.inn.supermarche.visible, B.inn.station.visible, B.inn.ecole.visible])
 	if only.contains("fin"):            # étape 13 : fusée verte, hélicoptère, tenir la zone, monter, scène finale, générique
 		G.cheat.god = true
 		G.cheat.noz = true

@@ -283,7 +283,8 @@ On garde le PC léger (son PC portable n'a pas de carte graphique).
         (râtelier presque vide). Le dedans (meubles, lumières) n'est dessiné qu'à moins de 30 m ; il n'est pas éclairé
         par le soleil (calque 1 seul, comme le complexe) ; ambiance assombrie dedans. Les deux portes fermées disent
         seulement « fermé » : la clé de la réserve et le code de l'armurerie arrivent au morceau f. Essai `--only=batiments` ;
-      - **c. l'hôpital et la horde endormie** — fait, en attente de validation : ajouté à `BUILDINGS` de
+      - **c. l'hôpital et la horde endormie** — fait, validé le 17 décembre 2026 (le propriétaire : le gros du graphisme sera
+        refait aux étapes 15 à 19, donc pour les morceaux suivants, l'effort va sur le plan et le jeu) : ajouté à `BUILDINGS` de
         `batiments.gd` (x 40–78, z 97–113, trois niveaux de façade, un seul où l'on entre). Façade des urgences sur la
         rue z = 84–96 : enseigne rouge « URGENCES », panneau « H », portes vitrées condamnées par l'armée (planches,
         « ZONE CONDAMNÉE »), mur de sacs de sable, blocs de béton, ambulance abandonnée. On entre par l'arrière, le
@@ -298,7 +299,26 @@ On garde le PC léger (son PC portable n'a pas de carte graphique).
         directeur ; elle revient si elle a été effacée sans être tuée. La masse électrique ne fait plus de « coup de
         feu » (`G.shot_t`). Les fenêtres condamnées montrent les planches de dedans (plus de trou noir). Essai
         `--only=hopital` ;
-      - d. supermarché, station et école ; e. égouts et métro ;
+      - **d. supermarché, station-service et école** — fait, en attente de validation : trois entrées de plus dans
+        `BUILDINGS`. **Supermarché** (x -20 à 18, z 97–113, en face de l'hôpital de l'autre côté de l'avenue) : grand
+        bandeau rouge « SUPERMARCHÉ » (pas de marque), vitrines, une porte, deux vitres cassées, rideau de fer tagué
+        « FERMÉ », chariots et voiture devant. Dedans : 6 caisses, 7 gondoles hautes (2,3 m : elles cachent la vue, une
+        est renversée), allée centrale dégagée, frigos vitrés au fond, panneaux d'allée suspendus, produits par terre,
+        traînée de sang, un tube qui grésille ; derrière la cloison, chambre froide et stock (étagères, palettes) avec
+        le quai `dock` sur la ruelle. **Station-service** (boutique x -35 à -27, z 104–111) : auvent rouge
+        « CARBURANTS », deux îlots de pompes, totem des prix (gazole 2,19 · SP95 2,31), voiture restée à la pompe,
+        bidons ; boutique avec comptoir, rayon, frigo à boissons (le jerrican de la quête vient au morceau f).
+        **École** (« Groupe scolaire des Tilleuls », x 38–78, z 37–54) : deux portes (sud et nord) reliées par le hall,
+        un **raccourci** entre les deux rues ; drapeau, devise ; trois classes (pupitres, tableaux à la craie :
+        « ÉVACUATION : on se retrouve tous au gymnase »), dessins d'enfants, portemanteaux et petits sacs, cantine
+        (longues tables, plateaux par terre) et cuisine, couloir ; le **gymnase** est barricadé de l'intérieur (porte
+        fermée « NE PAS OUVRIR », `LOCKS`) : dedans, parquet, paniers, espaliers, tapis, la barricade et le camp du
+        survivant (lampe de camping, conserves, radio) ; le survivant lui-même arrive au morceau f. **Groupes
+        endormis** : la horde est devenue des groupes (`GROUPS` de `batiments.gd`) : l'avenue (8 à 26), l'école
+        (4 à 10, dans les classes et la cantine), le supermarché (3 à 8, dans les rayons et la chambre froide), chacun
+        mis en place quand le joueur est en ville à plus de 35–40 m. Effort mis sur le plan et le jeu, le graphisme
+        fin attend les étapes 15 à 19. Essai `--only=lieux` ;
+      - e. égouts et métro ;
         f. les 8 quêtes, la radio, la sauvegarde, l'hélicoptère côté camp, la durée d'une partie.
 
 ### 5 bis. Vrais modèles Sketchfab (demande du propriétaire)
