@@ -1,0 +1,599 @@
+{
+ "coque_f_sas": {
+  "coque": true,
+  "tex": "Concrete034",
+  "taille": 3.0,
+  "uv_maillage": 2.0,
+  "teinte": "#a2a6a8",
+  "macro": 0.2
+ },
+ "coque_f_gal": {
+  "coque": true,
+  "tex": "damaged_concrete_floor",
+  "taille": 4.5,
+  "uv_maillage": 2.0,
+  "teinte": "#a8a8a4",
+  "macro": 0.3
+ },
+ "coque_f_labo": {
+  "coque": true,
+  "tex": "Tiles040",
+  "taille": 2.4,
+  "uv_maillage": 2.0,
+  "teinte": "#f2f3f2",
+  "macro": 0.15,
+  "grille": true
+ },
+ "coque_f_hangar": {
+  "coque": true,
+  "tex": "hangar_concrete_floor",
+  "taille": 2.0,
+  "uv_maillage": 2.0,
+  "teinte": "#c4c6c8",
+  "macro": 0.3
+ },
+ "coque_f_c": {
+  "coque": true,
+  "tex": "garage_floor",
+  "taille": 1.89,
+  "uv_maillage": 2.0,
+  "teinte": "#9c9c98",
+  "macro": 0.3
+ },
+ "coque_wall": {
+  "coque": true,
+  "tex": "PaintedPlaster017",
+  "taille": 2.5,
+  "uv_maillage": 2.0,
+  "teinte": "#dfe4e7",
+  "crasse": 0.2,
+  "macro": 0.22
+ },
+ "coque_wall_raw": {
+  "coque": true,
+  "tex": "concrete_wall_006",
+  "taille": 2.0,
+  "uv_maillage": 2.0,
+  "teinte": "#d8d6cc",
+  "macro": 0.3
+ },
+ "coque_wall_block": {
+  "coque": true,
+  "tex": "concrete_block_wall",
+  "taille": 2.0,
+  "uv_maillage": 2.0,
+  "teinte": "#d2d3d0",
+  "macro": 0.3
+ },
+ "coque_low": {
+  "coque": true,
+  "tex": "Metal009",
+  "taille": 1.0,
+  "uv_maillage": 2.0,
+  "teinte": "#a3a9ad",
+  "metal": 1.0,
+  "crasse": 0.22,
+  "macro": 0.3
+ },
+ "coque_low_raw": {
+  "coque": true,
+  "tex": "green_metal_rust",
+  "taille": 1.0,
+  "uv_maillage": 2.0,
+  "teinte": "#c6ccc2",
+  "metal": 1.0,
+  "crasse": 0.35,
+  "macro": 0.3
+ },
+ "coque_low_tiles": {
+  "coque": true,
+  "tex": "Tiles133A",
+  "taille": 1.2,
+  "uv_maillage": 1.0,
+  "teinte": "#eef3f3",
+  "crasse": 0.22,
+  "macro": 0.3,
+  "grille": true
+ },
+ "coque_ceil": {
+  "coque": true,
+  "tex": "OfficeCeiling003",
+  "taille": 2.4,
+  "uv_maillage": 3.0,
+  "teinte": "#e6e9eb",
+  "macro": 0.12,
+  "grille": true
+ },
+ "coque_ceil_raw": {
+  "coque": true,
+  "tex": "concrete_slab_wall",
+  "taille": 2.3,
+  "uv_maillage": 3.0,
+  "teinte": "#9a9a96",
+  "macro": 0.15
+ },
+ "coque_s_brick": {
+  "coque": true,
+  "tex": "brick_wall_02",
+  "taille": 2.2,
+  "uv_maillage": 2.0,
+  "teinte": "#7d6c60",
+  "crasse": 0.5,
+  "macro": 0.4
+ },
+ "coque_s_pave": {
+  "coque": true,
+  "tex": "brick_moss_001",
+  "taille": 2.0,
+  "uv_maillage": 2.0,
+  "teinte": "#8a857a",
+  "macro": 0.3
+ },
+ "coque_s_conc": {
+  "coque": true,
+  "tex": "concrete_wall_004",
+  "taille": 3.0,
+  "uv_maillage": 2.0,
+  "teinte": "#8a877e",
+  "crasse": 0.45,
+  "macro": 0.35
+ },
+ "coque_s_floor": {
+  "coque": true,
+  "tex": "concrete_floor_damaged_01",
+  "taille": 3.0,
+  "uv_maillage": 2.0,
+  "teinte": "#a29e94",
+  "macro": 0.25
+ },
+ "coque_s_silt": {
+  "coque": true,
+  "tex": "concrete_moss",
+  "taille": 2.0,
+  "uv_maillage": 2.0,
+  "teinte": "#5e5c48",
+  "macro": 0.3
+ },
+ "coque_s_tile": {
+  "coque": true,
+  "tex": "Tiles133D",
+  "taille": 1.8,
+  "uv_maillage": 2.0,
+  "teinte": "#d4d0c4",
+  "crasse": 0.35,
+  "macro": 0.3,
+  "grille": true
+ },
+ "coque_s_tile_b": {
+  "coque": true,
+  "tex": "Tiles134D",
+  "taille": 2.0,
+  "uv_maillage": 2.0,
+  "teinte": "#b4b0a6",
+  "crasse": 0.3,
+  "macro": 0.3,
+  "grille": true
+ },
+ "coque_s_quai": {
+  "coque": true,
+  "tex": "granite_tile_02",
+  "taille": 3.0,
+  "uv_maillage": 2.0,
+  "teinte": "#a0968c",
+  "macro": 0.25,
+  "grille": true
+ },
+ "coque_s_gravel": {
+  "coque": true,
+  "tex": "gravel_floor",
+  "taille": 1.5,
+  "uv_maillage": 2.0,
+  "teinte": "#6c6860",
+  "macro": 0.3
+ },
+ "coque_s_dirty": {
+  "coque": true,
+  "tex": "dirty_concrete",
+  "taille": 2.5,
+  "uv_maillage": 2.0,
+  "teinte": "#7c7a72",
+  "crasse": 0.3,
+  "macro": 0.3
+ },
+ "batiments_pharma_ext": {
+  "tex": "PaintedPlaster017",
+  "couleur": "#6f685d",
+  "monde": 0.45
+ },
+ "batiments_pharma_in": {
+  "tex": "PaintedPlaster017",
+  "couleur": "#5e6058",
+  "monde": 0.5
+ },
+ "batiments_pharma_floor": {
+  "tex": "Tiles040",
+  "couleur": "#8b8d88",
+  "monde": 0.45
+ },
+ "batiments_police_ext": {
+  "tex": "concrete_wall_006",
+  "couleur": "#a7abb0",
+  "monde": 0.3
+ },
+ "batiments_police_in": {
+  "tex": "PaintedPlaster017",
+  "couleur": "#4f555c",
+  "monde": 0.5
+ },
+ "batiments_police_floor": {
+  "tex": "floor_tiles_06",
+  "couleur": "#77746f",
+  "monde": 0.4
+ },
+ "batiments_ceiling": {
+  "tex": "OfficeCeiling003",
+  "couleur": "#5f5f5b",
+  "monde": 0.4
+ },
+ "batiments_roof": {
+  "tex": "concrete_floor_worn_001",
+  "couleur": "#6c6c68",
+  "monde": 0.3
+ },
+ "batiments_base": {
+  "tex": "concrete_wall_006",
+  "couleur": "#6d6a66",
+  "monde": 0.5
+ },
+ "batiments_shutter": {
+  "tex": "painted_metal_shutter",
+  "couleur": "#6d7375",
+  "metal": 1.0,
+  "monde": 0.5
+ },
+ "batiments_door": {
+  "tex": "painted_metal_shutter",
+  "couleur": "#5d6a73",
+  "metal": 1.0,
+  "monde": 0.5
+ },
+ "batiments_plank": {
+  "tex": "weathered_plank_siding",
+  "couleur": "#9e9385",
+  "monde": 0.5
+ },
+ "batiments_plank_in": {
+  "tex": "weathered_plank_siding",
+  "couleur": "#3a352f",
+  "monde": 0.5
+ },
+ "batiments_wood": {
+  "tex": "weathered_plank_siding",
+  "couleur": "#6e5a44",
+  "monde": 0.7
+ },
+ "batiments_concrete": {
+  "tex": "concrete_wall_006",
+  "couleur": "#7c7a76",
+  "monde": 0.5
+ },
+ "batiments_super_ext": {
+  "tex": "concrete_wall_006",
+  "couleur": "#8a8a84",
+  "monde": 0.3
+ },
+ "batiments_super_in": {
+  "tex": "PaintedPlaster017",
+  "couleur": "#5c5e5a",
+  "monde": 0.5
+ },
+ "batiments_super_floor": {
+  "tex": "Tiles040",
+  "couleur": "#7d7e79",
+  "monde": 0.35
+ },
+ "batiments_kiosk_ext": {
+  "tex": "PaintedPlaster017",
+  "couleur": "#6f7270",
+  "monde": 0.4
+ },
+ "batiments_ecole_ext": {
+  "tex": "PaintedPlaster017",
+  "couleur": "#7d6c52",
+  "monde": 0.4
+ },
+ "batiments_ecole_in": {
+  "tex": "PaintedPlaster017",
+  "couleur": "#68654f",
+  "monde": 0.5
+ },
+ "batiments_ecole_floor": {
+  "tex": "floor_tiles_06",
+  "couleur": "#6e6a5e",
+  "monde": 0.45
+ },
+ "batiments_gym_floor": {
+  "tex": "weathered_plank_siding",
+  "couleur": "#8a6a44",
+  "monde": 0.9
+ },
+ "batiments_hosp_ext": {
+  "tex": "PaintedPlaster017",
+  "couleur": "#686b66",
+  "monde": 0.35
+ },
+ "batiments_hosp_in": {
+  "tex": "PaintedPlaster017",
+  "couleur": "#5b6762",
+  "monde": 0.5
+ },
+ "batiments_hosp_floor": {
+  "tex": "floor_tiles_06",
+  "couleur": "#6f7774",
+  "monde": 0.45
+ },
+ "batiments_bloc_wall": {
+  "tex": "Tiles040",
+  "couleur": "#4f6d66",
+  "monde": 0.6
+ },
+ "batiments_plywood": {
+  "tex": "weathered_plank_siding",
+  "couleur": "#b09a74",
+  "monde": 0.6
+ },
+ "campagne_siding": {
+  "tex": "weathered_plank_siding",
+  "couleur": "#b9b2a6",
+  "monde": 0.4
+ },
+ "campagne_plaster": {
+  "tex": "PaintedPlaster017",
+  "couleur": "#4f4a42",
+  "monde": 0.5
+ },
+ "campagne_floor": {
+  "tex": "dirty_tiles",
+  "couleur": "#7a7062",
+  "monde": 0.5
+ },
+ "campagne_roof": {
+  "tex": "grey_roof_01",
+  "monde": 0.35,
+  "double_face": true
+ },
+ "campagne_white": {
+  "tex": "painted_metal_shutter",
+  "couleur": "#e3e6e4",
+  "metal": 1.0,
+  "monde": 0.5
+ },
+ "campagne_canvas": {
+  "tex": "Rubber004",
+  "couleur": "#5d6143",
+  "monde": 0.5,
+  "double_face": true
+ },
+ "campagne_gable": {
+  "tex": "weathered_plank_siding",
+  "couleur": "#b9b2a6",
+  "monde": 0.4,
+  "double_face": true
+ },
+ "souterrain_rust": {
+  "tex": "rusty_metal_02",
+  "couleur": "#7a6e62",
+  "metal": 1.0,
+  "monde": 1.0
+ },
+ "souterrain_rust_dark": {
+  "tex": "rusty_metal_02",
+  "couleur": "#4a423a",
+  "metal": 1.0,
+  "monde": 1.2
+ },
+ "souterrain_steel": {
+  "tex": "Metal009",
+  "couleur": "#6a7074",
+  "metal": 1.0,
+  "monde": 1.0
+ },
+ "souterrain_grate": {
+  "tex": "metal_grate_rusty",
+  "couleur": "#9c8a78",
+  "metal": 1.0,
+  "monde": 1.0
+ },
+ "souterrain_conc": {
+  "tex": "concrete_wall_004",
+  "couleur": "#7a7870",
+  "monde": 0.4
+ },
+ "souterrain_edge": {
+  "tex": "dirty_concrete",
+  "couleur": "#c8c4b8",
+  "monde": 0.8
+ },
+ "souterrain_wood": {
+  "tex": "weathered_plank_siding",
+  "couleur": "#7a6248",
+  "monde": 0.8
+ },
+ "souterrain_shutter": {
+  "tex": "painted_metal_shutter",
+  "couleur": "#5e676b",
+  "metal": 1.0,
+  "monde": 0.5
+ },
+ "souterrain_tile": {
+  "tex": "Tiles133D",
+  "couleur": "#cfcbc0",
+  "monde": 0.55
+ },
+ "souterrain_sleeper": {
+  "tex": "concrete_wall_006",
+  "couleur": "#6a6862",
+  "monde": 1.0
+ },
+ "souterrain_rubble": {
+  "tex": "concrete_wall_006",
+  "couleur": "#77736c",
+  "monde": 1.6
+ },
+ "souterrain_debris": {
+  "tex": "concrete_debris",
+  "couleur": "#6a665f",
+  "monde": 1.0
+ },
+ "souterrain_brick": {
+  "tex": "brick_wall_02",
+  "couleur": "#8a7466",
+  "monde": 2.5
+ },
+ "souterrain_margelle": {
+  "tex": "concrete_wall_006",
+  "couleur": "#9a968c",
+  "monde": 0.8
+ },
+ "ville_machine": {
+  "tex": "green_metal_rust",
+  "couleur": "#a3b09c",
+  "metal": 1.0,
+  "monde": 0.35
+ },
+ "ville_rouge": {
+  "tex": "painted_metal_shutter",
+  "couleur": "#b0241c",
+  "metal": 1.0,
+  "triplanaire": true,
+  "emission": [
+   "#990d05",
+   0.06
+  ]
+ },
+ "ville_tuyau": {
+  "tex": "metal_plate",
+  "couleur": "#5d6a6e",
+  "metal": 1.0,
+  "triplanaire": true
+ },
+ "ville_beton": {
+  "tex": "concrete_wall_006",
+  "couleur": "#c9c5ba",
+  "monde": 0.22
+ },
+ "ville_sol": {
+  "tex": "concrete_floor_worn_001",
+  "couleur": "#3a3b3d",
+  "monde": 0.15,
+  "repli": "concrete_debris"
+ },
+ "complexe_trim": {
+  "tex": "Metal009",
+  "couleur": "#7f868b",
+  "metal": 1.0,
+  "triplanaire": true
+ },
+ "complexe_metal": {
+  "tex": "Metal009",
+  "couleur": "#c2c8cc",
+  "metal": 1.0,
+  "triplanaire": true
+ },
+ "complexe_door": {
+  "tex": "painted_metal_shutter",
+  "couleur": "#c4c8ca",
+  "metal": 1.0
+ },
+ "complexe_dark": {
+  "tex": "metal_plate",
+  "couleur": "#3e4348",
+  "metal": 1.0
+ },
+ "complexe_painted": {
+  "tex": "Plastic010",
+  "couleur": "#4a525b",
+  "rugosite": 0.8
+ },
+ "complexe_cab": {
+  "tex": "Plastic010",
+  "couleur": "#f1f3f3",
+  "rugosite": 0.75,
+  "monde": 0.5
+ },
+ "complexe_cab2": {
+  "tex": "Plastic010",
+  "couleur": "#ccd2d5",
+  "rugosite": 0.75,
+  "monde": 0.5
+ },
+ "complexe_grate": {
+  "tex": "rusty_metal_grid",
+  "metal": 1.0
+ },
+ "complexe_rubble": {
+  "tex": "concrete_debris"
+ },
+ "complexe_rubble2": {
+  "tex": "concrete_wall_006",
+  "couleur": "#8c8a84"
+ },
+ "kit_peinture": {
+  "tex": "PaintedPlaster017",
+  "couleur": "#efede7",
+  "rugosite": 0.6,
+  "uv": 2.0,
+  "note": "boiseries et portes peintes (plinthes, chambranles, moulures)"
+ },
+ "kit_metal": {
+  "tex": "Metal009",
+  "couleur": "#5d6367",
+  "metal": 1.0,
+  "uv": 1.0,
+  "note": "alu et acier laqué (profilés, rails, barreaux, rideaux)"
+ },
+ "kit_pierre": {
+  "tex": "painted_concrete",
+  "couleur": "#bdb9b0",
+  "uv": 0.5,
+  "note": "corniches et appuis en béton peint"
+ },
+ "kit_caoutchouc": {
+  "tex": "Rubber004",
+  "couleur": "#2c2c2c",
+  "uv": 2.0
+ },
+ "kit_inox": {
+  "tex": "Metal009",
+  "couleur": "#c9ced1",
+  "metal": 1.0,
+  "rugosite": 0.55,
+  "uv": 4.0,
+  "note": "poignées"
+ },
+ "kit_beton": {
+  "tex": "concrete_wall_006",
+  "couleur": "#9a978f",
+  "uv": 0.5
+ },
+ "kit_rideau": {
+  "tex": "rusty_metal_shutter",
+  "couleur": "#d2d2cc",
+  "metal": 1.0,
+  "uv": 0.42,
+  "note": "rideaux de fer : texture de 1,90 m (24 lames) ramenée au pas de 10 cm des lames du kit"
+ },
+ "kit_contreplaque": {
+  "tex": "plywood",
+  "uv": 0.8,
+  "note": "fenêtres condamnées"
+ },
+ "kit_porte_acier": {
+  "tex": "Metal009",
+  "couleur": "#55606a",
+  "metal": 1.0,
+  "rugosite": 0.75,
+  "uv": 1.0,
+  "note": "porte blindée de l'armurerie"
+ }
+}

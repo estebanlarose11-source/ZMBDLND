@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface.gdshader" id="1_bautv"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Concrete034_arm.jpg" id="2_yrqjf"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Concrete034_diff.jpg" id="3_sikhq"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Concrete034_nor.jpg" id="4_2glmw"]
+
+[resource]
+resource_name = "coque_f_sas"
+render_priority = 0
+shader = ExtResource("1_bautv")
+shader_parameter/tex_diff = ExtResource("3_sikhq")
+shader_parameter/tex_nor = ExtResource("4_2glmw")
+shader_parameter/tex_arm = ExtResource("2_yrqjf")
+shader_parameter/tint = Color(0.63529414, 0.6509804, 0.65882355, 1)
+shader_parameter/uv_mul = 0.6666666666666666
+shader_parameter/normal_scale = null
+shader_parameter/rough_k = null
+shader_parameter/metal_k = 0.0
+shader_parameter/ao_light = null
+shader_parameter/anti_tile = 1.0
+shader_parameter/macro_k = 0.2
+shader_parameter/grime_k = 0.0

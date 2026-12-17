@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/OfficeCeiling003_diff.jpg" id="1_5ysfg"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/OfficeCeiling003_arm.jpg" id="2_lbp75"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/OfficeCeiling003_nor.jpg" id="3_qsvwf"]
+
+[resource]
+resource_name = "batiments_ceiling"
+albedo_color = Color(0.37254903, 0.37254903, 0.35686275, 1)
+albedo_texture = ExtResource("1_5ysfg")
+roughness_texture = ExtResource("2_lbp75")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_qsvwf")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_lbp75")
+uv1_scale = Vector3(0.4, 0.4, 0.4)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5

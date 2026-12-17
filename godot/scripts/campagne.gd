@@ -95,17 +95,14 @@ func _text(t: String, size: int, col: Color, pos: Vector3, ry: float, parent: No
 
 func build() -> void:
 	L = G.level
-	M.siding = _world(L.pbr("weathered_plank_siding", {"color": "#b9b2a6"}), 0.4)
+	M.siding = Mat.of("campagne_siding")
 	# dedans : plâtre sale et sol terne (la lumière du ciel entre partout en « PC léger » : on assombrit les matières)
-	M.plaster = _world(L.pbr("PaintedPlaster017", {"color": "#4f4a42"}), 0.5)
-	M.floor = _world(L.pbr("dirty_tiles", {"color": "#7a7062"}), 0.5)
-	M.roof = _world(L.pbr("grey_roof_01"), 0.35)
-	M.roof.cull_mode = BaseMaterial3D.CULL_DISABLED
-	M.gable = M.siding.duplicate()
-	M.gable.cull_mode = BaseMaterial3D.CULL_DISABLED
-	M.white = _world(L.pbr("painted_metal_shutter", {"metal": 1.0, "color": "#e3e6e4"}), 0.5)
-	M.canvas = _world(L.pbr("Rubber004", {"color": "#5d6143"}), 0.5)
-	M.canvas.cull_mode = BaseMaterial3D.CULL_DISABLED
+	M.plaster = Mat.of("campagne_plaster")
+	M.floor = Mat.of("campagne_floor")
+	M.roof = Mat.of("campagne_roof")
+	M.gable = Mat.of("campagne_gable")
+	M.white = Mat.of("campagne_white")
+	M.canvas = Mat.of("campagne_canvas")
 	M.dark = _plain(Color(0.02, 0.022, 0.025), 0.95)
 	M.red = _plain(Color("#b51d17"), 0.5)
 	M.steel = L.MAT.metal

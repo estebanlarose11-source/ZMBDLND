@@ -28,6 +28,10 @@ TEXTURES = [
     # le souterrain (étape 14 bis e) : égouts en brique, collecteur en béton, grilles, quai, voie
     'brick_moss_001', 'brick_wall_02', 'concrete_wall_004', 'concrete_floor_damaged_01', 'metal_grate_rusty',
     'granite_tile_02', 'rusty_metal_02', 'gravel_floor', 'concrete_moss', 'dirty_concrete',
+    # R1 : le kit modulaire (portes et boiseries peintes, contreplaqué des fenêtres condamnées, rideaux de fer, appuis
+    # et corniches en béton peint, tôle nervurée) et les sols des intérieurs de R2 (linoléum)
+    'wood_cabinet_worn_long', 'plywood', 'rusty_metal_shutter', 'painted_concrete', 'box_profile_metal_sheet',
+    'old_linoleum_flooring_01', 'linoleum_brown', 'rubber_tiles',
 ]
 MODELS = [
     'mounted_fluorescent_lights', 'industrial_caged_sconce', 'caged_hanging_light', 'modular_industrial_pipes_01',

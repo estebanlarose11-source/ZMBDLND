@@ -213,21 +213,10 @@ func _mat(col: Color, metal: float, rough: float, emis := Color.BLACK, e := 0.0)
 	return m
 
 func _materials() -> void:
-	M.machine = L.pbr("green_metal_rust", {"metal": 1.0, "color": "#a3b09c"})
-	M.machine.uv1_triplanar = true
-	M.machine.uv1_world_triplanar = true
-	M.machine.uv1_scale = Vector3(0.35, 0.35, 0.35)
-	M.red = L.pbr("painted_metal_shutter", {"metal": 1.0, "color": "#b0241c"})
-	M.red.uv1_triplanar = true
-	M.red.emission_enabled = true
-	M.red.emission = Color(0.6, 0.05, 0.02)
-	M.red.emission_energy_multiplier = 0.06
-	M.pipe = L.pbr("metal_plate", {"metal": 1.0, "color": "#5d6a6e"})
-	M.pipe.uv1_triplanar = true
-	M.concrete = L.pbr("concrete_wall_006", {"color": "#c9c5ba"})   # plus clair : le mur du complexe se voit de la rue
-	M.concrete.uv1_triplanar = true
-	M.concrete.uv1_world_triplanar = true
-	M.concrete.uv1_scale = Vector3(0.22, 0.22, 0.22)
+	M.machine = Mat.of("ville_machine")
+	M.red = Mat.of("ville_rouge")
+	M.pipe = Mat.of("ville_tuyau")
+	M.concrete = Mat.of("ville_beton")   # plus clair : le mur du complexe se voit de la rue
 	M.olive = _mat(Color("#4b5236"), 0.1, 0.75)
 	M.strap = _mat(Color("#2a2620"), 0.0, 0.9)
 	M.gauge = _mat(Color("#e8e2cc"), 0.0, 0.5)
@@ -241,10 +230,7 @@ func _materials() -> void:
 	M.gyro_r = _mat(Color(0.5, 0.06, 0.05), 0.0, 0.3, Color("#ff1a12"), 0.4)
 	M.gyro_b = _mat(Color(0.06, 0.1, 0.5), 0.0, 0.3, Color("#1a4dff"), 0.4)
 	M.gyro_c = _mat(Color(0.06, 0.1, 0.5), 0.0, 0.3, Color("#2a5cff"), 0.4)
-	M.ground = L.pbr("concrete_floor_worn_001" if L.tex("concrete_floor_worn_001_diff") else "concrete_debris", {"color": "#3a3b3d"})
-	M.ground.uv1_triplanar = true
-	M.ground.uv1_world_triplanar = true
-	M.ground.uv1_scale = Vector3(0.15, 0.15, 0.15)
+	M.ground = Mat.of("ville_sol")
 
 
 func _mi(mesh: Mesh, mat: Material, pos := Vector3.ZERO, rot := Vector3.ZERO, parent: Node3D = null) -> MeshInstance3D:
@@ -473,7 +459,7 @@ func _outside_wall() -> void:
 
 # ------------------------------------------------------------------ la ville du propriétaire
 func _city() -> void:
-	var ps: PackedScene = load("res://assets/ville/ville.glb")
+	var ps: PackedScene = Cat.scene("ville/ville")
 	if ps == null:
 		return
 	var src := ps.instantiate()
@@ -630,8 +616,7 @@ func _split(mesh: Mesh, s: int, rel: Transform3D, n: int) -> Array:
 var _glb := {}
 func glb(name: String) -> Node3D:
 	if not _glb.has(name):
-		var p := "res://assets/ville/%s.glb" % name
-		_glb[name] = load(p) if ResourceLoader.exists(p) else null
+		_glb[name] = Cat.scene("ville/" + name)
 		if _glb[name] and VILLE_TEX.has(name):
 			L._retex(_glb[name], VILLE_TEX[name], "res://assets/ville_fr/")
 	var ps: PackedScene = _glb[name]
@@ -658,7 +643,7 @@ const GYRO := {"police": [Vector3(0, 1.56, 0.30), 1.08, 5.17], "ambulance": [Vec
 
 ## Un modèle posé au sol, centré, mis à la longueur voulue (plus grande dimension horizontale).
 func put(name: String, length: float, x: float, z: float, ry := 0.0, tilt := Vector3.ZERO, sink := 0.0) -> Node3D:
-	var o: Node3D = glb(name) if ResourceLoader.exists("res://assets/ville/%s.glb" % name) else L.prop(name)
+	var o: Node3D = glb(name) if Cat.has("ville/" + name) else L.prop(name)
 	var bb: AABB = L.aabb_of(o)
 	# longueur négative = hauteur voulue (lampadaires)
 	var k := length / maxf(0.001, maxf(bb.size.x, bb.size.z)) if length > 0.0 else -length / maxf(0.001, bb.size.y)
@@ -824,7 +809,7 @@ func _free(x: float, z: float, r: float) -> bool:
 
 func _fence() -> void:
 	var ps: PackedScene = null
-	var p: String = L.PH + "models/modular_chainlink_fence/modular_chainlink_fence.gltf"
+	var p: String = Cat.path("ph/modular_chainlink_fence")
 	if ResourceLoader.exists(p):
 		ps = load(p)
 	var post := _box(0.1, 2.6, 0.1)
@@ -1293,7 +1278,7 @@ func _weather() -> void:
 	add_child(sun)
 
 func _make_sky() -> Sky:
-	var hdr := "res://assets/ph/hdri/kiara_7_late-afternoon.hdr"
+	var hdr := Cat.path("hdri/kiara_7_late-afternoon")
 	var sm := ShaderMaterial.new()
 	sm.shader = load("res://shaders/sky_out.gdshader")
 	if ResourceLoader.exists(hdr):

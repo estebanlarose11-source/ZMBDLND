@@ -65,6 +65,9 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     node tools/prepare.mjs           # armes, objets, zombies de la version web → assets/game/ (non versionné)
     python3 tools/sfx.py             # fabrique les 154 sons (assets/sfx/, non versionné ; numpy, scipy, ffmpeg)
     python3 tools/souterrain_sons.py # ambiances des égouts et du métro, gouttes (assets/sfx/, non versionné)
+    python3 tools/blender/kit/kit.py # le kit modulaire du décor → assets/kit/*.glb (module bpy : pip install bpy)
+    python3 tools/catalogue.py       # catalogue des modèles → data/assets.json (à refaire après chaque modèle ajouté)
+    godot --headless --script tools/materiaux.gd   # bibliothèque des matières data/materiaux.json → assets/materiaux/*.tres
     godot --headless --import && python3 tools/imports.py && godot --headless --import
     # ↑ à refaire après CHAQUE ajout d'images (armes, labo, ville…) : sans imports.py, les nouvelles textures partent non
     #   compressées (version 6 : installateur passé de 0,75 à 1,5 Go avant correction). Images et modèles plus utilisés :
@@ -226,6 +229,25 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     `state()` / `restore()` pour la sauvegarde, `give()` pour la démo), étapes dans `_steps()` de `radio.gd`. Essai
     pas à pas : `--only=quetes` (sans image : `--headless … "--only=quetes,vues:aucune"`, lire les lignes `QUETES`) ;
     `--check` donne aussi les trajets du chemin principal et vérifie que chaque objet se rejoint à pied.
+
+## Architecture (R1 de la refonte « 100 % réaliste », 17 décembre 2026)
+- **Catalogue des modèles** `data/assets.json` (fait par `tools/catalogue.py` : fichier, source, licence, auteur,
+  taille mesurée, triangles, LOD, collision, qualité min). Les scripts chargent par id avec `Cat` (`scripts/cat.gd`) :
+  `Cat.inst("ville/taxi")`, `Cat.scene("zombies3d/civil")`, `Cat.path("hdri/…")`. Plus aucun chemin de modèle en dur.
+- **Bibliothèque des matières** `data/materiaux.json` → `assets/materiaux/<nom>.tres` (par `tools/materiaux.gd`) ;
+  les scripts prennent `Mat.of("batiments_pharma_ext")` (`scripts/mat.gd`). Coques du complexe : entrées `coque_…`
+  (shader `surface.gdshader`, textures 4K posées par level.gd selon la qualité). Une nouvelle surface = une entrée
+  JSON + relancer l'outil. Les couleurs unies qui restent (`_plain`, `_mat`) sont à remplacer d'ici R5.
+- **Kit modulaire** `assets/kit/` (Blender, `tools/blender/kit/kit.py`, vraies mesures) : plinthe, gorge, chambranle,
+  corniche, appui, profilés de fenêtre et de vitrine, rail de faux plafond, barreau, rideau de fer, quai, porte,
+  béquille, butoir, escalier. `Kit.run/place/put` (`scripts/kit.gd`) ; `Kit.Batch` fusionne les pièces fixes d'un
+  bâtiment en un maillage par matière (batiments.gd : `_kit(nœud)`, `_kit_commit()`).
+- **Animations** : `Anim` (`scripts/anim.gd`), un AnimationTree à machine à états (fondus, morceaux, vitesse par état,
+  avancé à la main) pour les zombies, le Colosse (`zombie.gd`) et les armes en main (`weapons.gd`).
+- **Audit** `godot --headless --path . -- --audit` (ou `--only=audit` dans une visite) : maillages, modèles, pavés et
+  couleurs unies par partie du jeu → `user://audit.json`. But : 0 pavé et 0 couleur unie visibles à la fin de R5.
+- **Ménage** : plus de zombies « marionnettes » ni de caisses `p_*.glb` du jeu web ; les anciennes armes du jeu web
+  (`assets/game/models/gun_*.glb`, `arms.glb`) servent encore à 10 armes : elles partent en R3.
 
 ## Ensuite (à faire, après accord du propriétaire)
 L'histoire jusqu'à la fin, étape par étape, est proposée dans `HISTOIRE.md` (radio, feuillets, secteur technique et

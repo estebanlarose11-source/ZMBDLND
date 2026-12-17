@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Rubber004_diff.jpg" id="1_h4h3y"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Rubber004_arm.jpg" id="2_p0gnh"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Rubber004_nor.jpg" id="3_qehq6"]
+
+[resource]
+resource_name = "kit_caoutchouc"
+albedo_color = Color(0.17254902, 0.17254902, 0.17254902, 1)
+albedo_texture = ExtResource("1_h4h3y")
+roughness_texture = ExtResource("2_p0gnh")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_qehq6")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_p0gnh")
+uv1_scale = Vector3(2, 2, 2)
+texture_filter = 5

@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_wall_006_diff.jpg" id="1_xnwfw"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_wall_006_arm.jpg" id="2_2d73g"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_wall_006_nor.jpg" id="3_yvson"]
+
+[resource]
+resource_name = "souterrain_sleeper"
+albedo_color = Color(0.41568628, 0.40784314, 0.38431373, 1)
+albedo_texture = ExtResource("1_xnwfw")
+roughness_texture = ExtResource("2_2d73g")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_yvson")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_2d73g")
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5

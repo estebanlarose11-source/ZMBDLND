@@ -1,0 +1,22 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Rubber004_diff.jpg" id="1_ganj0"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Rubber004_arm.jpg" id="2_r48j1"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Rubber004_nor.jpg" id="3_im34i"]
+
+[resource]
+resource_name = "campagne_canvas"
+cull_mode = 2
+albedo_color = Color(0.3647059, 0.38039216, 0.2627451, 1)
+albedo_texture = ExtResource("1_ganj0")
+roughness_texture = ExtResource("2_r48j1")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_im34i")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_r48j1")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5

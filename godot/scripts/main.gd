@@ -205,7 +205,7 @@ func make_env() -> Environment:
 	e.tonemap_exposure = BASE_EXPOSURE
 	e.tonemap_white = 6.0
 	# reflets : la photo d'un sous-sol en ruine (Poly Haven), seulement pour les reflets ; le fond reste noir
-	var hdr := "res://assets/ph/hdri/debris_basement_corridor.hdr"
+	var hdr := Cat.path("hdri/debris_basement_corridor")
 	if ResourceLoader.exists(hdr):
 		var sm := PanoramaSkyMaterial.new()
 		sm.panorama = load(hdr)
@@ -833,6 +833,11 @@ func _check() -> void:
 		total += maxf(0.0, wd)
 		print("CHECK trajet %s : %.0f m" % [lg[0], wd])
 	print("CHECK chemin principal à pied : %.0f m · %.1f min de marche pure" % [total, total / 4.2 / 60.0])
+	# le catalogue des modèles (data/assets.json) : chaque fichier existe, chaque id demandé est connu
+	var absents := Cat.ids().filter(func(k): return not Cat.has(k))
+	print("CHECK catalogue : %d modèles · fichiers absents %s · ids inconnus demandés %s" % [Cat.ids().size(), absents, Cat.missing])
+	var sans := Mat.names().filter(func(n): return not ResourceLoader.exists(Mat.file(n)))
+	print("CHECK matières : %d dans la bibliothèque · fichiers absents %s · noms inconnus demandés %s" % [Mat.names().size(), sans, Mat.missing])
 	G.batiments.reset()
 
 

@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface.gdshader" id="1_ijpxj"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/granite_tile_02_arm.jpg" id="2_0o6qb"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/granite_tile_02_diff.jpg" id="3_aflu0"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/granite_tile_02_nor.jpg" id="4_31bl1"]
+
+[resource]
+resource_name = "coque_s_quai"
+render_priority = 0
+shader = ExtResource("1_ijpxj")
+shader_parameter/tex_diff = ExtResource("3_aflu0")
+shader_parameter/tex_nor = ExtResource("4_31bl1")
+shader_parameter/tex_arm = ExtResource("2_0o6qb")
+shader_parameter/tint = Color(0.627451, 0.5882353, 0.54901963, 1)
+shader_parameter/uv_mul = 0.6666666666666666
+shader_parameter/normal_scale = null
+shader_parameter/rough_k = null
+shader_parameter/metal_k = 0.0
+shader_parameter/ao_light = null
+shader_parameter/anti_tile = 0.0
+shader_parameter/macro_k = 0.25
+shader_parameter/grime_k = 0.0

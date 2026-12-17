@@ -23,69 +23,11 @@ func tex(name: String) -> Texture2D:
 	var p := PH + "tex/" + name + ".jpg"
 	return load(p) if ResourceLoader.exists(p) else null
 
-func pbr(name: String, o := {}) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = tex(name + "_diff")
-	var n := tex(name + "_nor")
-	if n:
-		m.normal_enabled = true
-		m.normal_texture = n
-		m.normal_scale = o.get("ns", 1.0)
-	var arm := tex(name + "_arm")
-	if arm:
-		m.ao_enabled = true
-		m.ao_texture = arm
-		m.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-		m.ao_light_affect = 0.6
-		m.roughness_texture = arm
-		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
-		m.roughness = o.get("rough", 1.0)
-		if o.get("metal", 0.0) > 0.0:
-			m.metallic_texture = arm
-			m.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
-			m.metallic = 1.0
-	else:
-		m.roughness = o.get("rough", 0.9)
-		m.metallic = o.get("metal", 0.0)
-	if o.has("color"):
-		m.albedo_color = Color(o.color)
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	if o.get("vcol", false):
-		m.vertex_color_use_as_albedo = true
-	if o.has("uv"):
-		m.uv1_scale = Vector3(o.uv, o.uv, o.uv)
-	return m
-
-## Murs, sols, plafonds : [texture (Poly Haven ou ambientCG), taille réelle en mètres, mètres par UV du maillage, teinte, options]
+## Murs, sols, plafonds : texture (Poly Haven ou ambientCG), taille réelle en mètres, mètres par UV du maillage, teinte,
+## métal, crasse, macro, grille (carrelage ou dalles alignés : pas de double lecture décalée, elle doublerait les joints).
 ## 2026 : le complexe est récent (plâtre peint blanc, inox brossé, carrelage clinique, dalles de faux plafond) ;
 ## seules les galeries de service et les couloirs techniques gardent le béton brut.
-## Option grid : carrelage ou dalles alignés (pas de double lecture décalée, elle doublerait les joints).
-const SHELL := {
-	"f_sas": ["Concrete034", 3.0, 2.0, "#a2a6a8", {"macro": 0.2}],
-	"f_gal": ["damaged_concrete_floor", 4.5, 2.0, "#a8a8a4", {}],
-	"f_labo": ["Tiles040", 2.4, 2.0, "#f2f3f2", {"grid": true, "macro": 0.15}],
-	"f_hangar": ["hangar_concrete_floor", 2.0, 2.0, "#c4c6c8", {}],
-	"f_c": ["garage_floor", 1.89, 2.0, "#9c9c98", {}],
-	"wall": ["PaintedPlaster017", 2.5, 2.0, "#dfe4e7", {"grime": 0.2, "macro": 0.22}],
-	"wall_raw": ["concrete_wall_006", 2.0, 2.0, "#d8d6cc", {}],
-	"wall_block": ["concrete_block_wall", 2.0, 2.0, "#d2d3d0", {}],
-	"low": ["Metal009", 1.0, 2.0, "#a3a9ad", {"metal": 1.0, "grime": 0.22}],
-	"low_raw": ["green_metal_rust", 1.0, 2.0, "#c6ccc2", {"metal": 1.0, "grime": 0.35}],
-	"low_tiles": ["Tiles133A", 1.2, 1.0, "#eef3f3", {"grid": true, "grime": 0.22}],
-	"ceil": ["OfficeCeiling003", 2.4, 3.0, "#e6e9eb", {"grid": true, "macro": 0.12}],
-	"ceil_raw": ["concrete_slab_wall", 2.3, 3.0, "#9a9a96", {"macro": 0.15}],
-	# étape 14 bis e : les égouts et le métro (souterrain.gd ; maillages en unités de 2 m)
-	"s_brick": ["brick_wall_02", 2.2, 2.0, "#7d6c60", {"grime": 0.5, "macro": 0.4}],
-	"s_pave": ["brick_moss_001", 2.0, 2.0, "#8a857a", {"macro": 0.3}],
-	"s_conc": ["concrete_wall_004", 3.0, 2.0, "#8a877e", {"grime": 0.45, "macro": 0.35}],
-	"s_floor": ["concrete_floor_damaged_01", 3.0, 2.0, "#a29e94", {"macro": 0.25}],
-	"s_silt": ["concrete_moss", 2.0, 2.0, "#5e5c48", {}],
-	"s_tile": ["Tiles133D", 1.8, 2.0, "#d4d0c4", {"grid": true, "grime": 0.35, "macro": 0.3}],
-	"s_tile_b": ["Tiles134D", 2.0, 2.0, "#b4b0a6", {"grid": true, "grime": 0.3}],
-	"s_quai": ["granite_tile_02", 3.0, 2.0, "#a0968c", {"grid": true, "macro": 0.25}],
-	"s_gravel": ["gravel_floor", 1.5, 2.0, "#6c6860", {}],
-	"s_dirty": ["dirty_concrete", 2.5, 2.0, "#7c7a72", {"grime": 0.3, "macro": 0.3}],
-}
+var SHELL := {}       # rempli depuis la bibliothèque des matières (data/materiaux.json, entrées « coque_… »)
 ## « PC léger » (OpenGL) : l'image est éclaircie pour compenser l'éclairage indirect absent ; le carrelage blanc du labo et
 ## les dalles du plafond y devenaient blanc pur (sans texture). Ces surfaces très claires sont un peu assombries dans ce mode.
 const GL_DIM := {"f_labo": 0.66, "ceil": 0.8, "low_tiles": 0.82, "s_tile": 0.8}
@@ -113,21 +55,6 @@ func shell_tex(name: String, hi: bool) -> Texture2D:
 			return load(p)
 	return tex(name)
 
-func shell_mat(key: String) -> ShaderMaterial:
-	var d: Array = SHELL[key]
-	var o: Dictionary = d[4]
-	var m := ShaderMaterial.new()
-	m.shader = SURF
-	m.set_shader_parameter("tex_noise", NOISE)
-	m.set_shader_parameter("tint", Color(d[3]))
-	m.set_shader_parameter("uv_mul", float(d[2]) / float(d[1]))
-	m.set_shader_parameter("metal_k", o.get("metal", 0.0))
-	m.set_shader_parameter("grime_k", o.get("grime", 0.0))
-	m.set_shader_parameter("macro_k", o.get("macro", 0.3))
-	m.set_shader_parameter("anti_tile", 0.0 if o.get("grid", false) else 1.0)
-	_shell_textures(m, d[0], tex_hi)
-	return m
-
 func _shell_textures(m: ShaderMaterial, name: String, hi: bool) -> void:
 	m.set_shader_parameter("tex_diff", shell_tex(name + "_diff", hi))
 	m.set_shader_parameter("tex_nor", shell_tex(name + "_nor", hi))
@@ -139,12 +66,12 @@ func set_quality(q: int) -> void:
 	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	for k in SHELL:
 		var m: ShaderMaterial = MAT[k]
-		var c := Color(SHELL[k][3])
+		var c := Color(SHELL[k].teinte)
 		var dim: float = GL_DIM.get(k, 1.0) if gl else 1.0
 		m.set_shader_parameter("tint", Color(c.r * dim, c.g * dim, c.b * dim, c.a))
-		m.set_shader_parameter("anti_tile", 1.0 if q >= 1 and not SHELL[k][4].get("grid", false) else 0.0)
+		m.set_shader_parameter("anti_tile", 1.0 if q >= 1 and not SHELL[k].get("grille", false) else 0.0)
 		if hi != tex_hi:
-			_shell_textures(m, SHELL[k][0], hi)
+			_shell_textures(m, SHELL[k].tex, hi)
 	tex_hi = hi
 	for p in probes:
 		p.visible = q >= 2
@@ -175,32 +102,22 @@ func make_materials() -> void:
 	SURF = load("res://shaders/surface.gdshader")
 	NOISE = noise_tex()
 	tex_hi = int(G.settings.get("quality", 2)) >= 2
-	for k in SHELL:
-		MAT[k] = shell_mat(k)
-	# inox brossé (liserés, plans de travail, boîtiers des LED), texture plaquée à l'échelle réelle
-	for k in [["trim", "#7f868b"], ["metal", "#c2c8cc"]]:
-		var mm := pbr("Metal009", {"metal": 1.0, "color": k[1]})
-		mm.uv1_triplanar = true
-		mm.uv1_scale = Vector3(1.0, 1.0, 1.0)
-		MAT[k[0]] = mm
-	MAT.door = pbr("painted_metal_shutter", {"metal": 1.0, "color": "#c4c8ca"})
-	MAT.dark = pbr("metal_plate", {"metal": 1.0, "color": "#3e4348"})
-	# bureaux : stratifié anthracite ; paillasses du labo : stratifié blanc et gris clair (pas de métal nu)
-	MAT.painted = pbr("Plastic010", {"color": "#4a525b", "rough": 0.8})
-	for k in [["cab", "#f1f3f3"], ["cab2", "#ccd2d5"]]:
-		var cm := pbr("Plastic010", {"color": k[1], "rough": 0.75})
-		cm.uv1_triplanar = true
-		cm.uv1_world_triplanar = true
-		cm.uv1_scale = Vector3(0.5, 0.5, 0.5)
-		MAT[k[0]] = cm
+	for n in Mat.names("coque_"):
+		var k: String = n.trim_prefix("coque_")
+		SHELL[k] = Mat.info(n)
+		MAT[k] = Mat.of(n)
+		MAT[k].set_shader_parameter("tex_noise", NOISE)        # bruit fait au démarrage (pas un fichier)
+		if tex_hi: _shell_textures(MAT[k], SHELL[k].tex, true)
+	# inox brossé (liserés, plans de travail, boîtiers des LED), bureaux et paillasses : bibliothèque des matières
+	for k in ["trim", "metal", "door", "dark", "painted", "cab", "cab2"]:
+		MAT[k] = Mat.of("complexe_" + k)
 	var led := StandardMaterial3D.new()
 	led.albedo_color = Color(0.9, 0.92, 0.93)
 	led.roughness = 0.45
 	led.metallic = 0.3
 	MAT.led = led
-	MAT.grate = pbr("rusty_metal_grid", {"metal": 1.0})
-	MAT.rubble = pbr("concrete_debris")
-	MAT.rubble2 = pbr("concrete_wall_006", {"color": "#8c8a84"})
+	for k in ["grate", "rubble", "rubble2"]:
+		MAT[k] = Mat.of("complexe_" + k)
 	for k in MAT:
 		if MAT[k] is StandardMaterial3D:
 			MAT[k].resource_name = k
@@ -751,10 +668,10 @@ func update_doors(dt: float) -> void:
 # ------------------------------------------------------------------ obstacles et accessoires
 func prop(name: String) -> Node3D:
 	if not _props.has(name):
-		var p := PH + "models/%s/%s.gltf" % [name, name]
-		if not ResourceLoader.exists(p):
-			p = "res://assets/labo/%s.glb" % name          # mobilier de 2026 (Sketchfab, CC BY)
-		_props[name] = load(p) if ResourceLoader.exists(p) else null
+		# Poly Haven (CC0), sinon le mobilier de 2026 du labo (Sketchfab, CC BY) : par le catalogue (cat.gd)
+		var id := Cat.first(["ph/" + name, "labo/" + name])
+		_props[name] = Cat.scene(id) if id != "" else null
+		if id == "": Cat.path("ph/" + name)          # noté comme manquant pour --check
 		if _props[name] and LABO_TEX.has(name):
 			_retex(_props[name], LABO_TEX[name])
 	var ps: PackedScene = _props[name]

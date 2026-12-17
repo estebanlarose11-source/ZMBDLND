@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface.gdshader" id="1_8iy0r"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_moss_arm.jpg" id="2_64an8"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_moss_diff.jpg" id="3_khiag"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_moss_nor.jpg" id="4_x3gef"]
+
+[resource]
+resource_name = "coque_s_silt"
+render_priority = 0
+shader = ExtResource("1_8iy0r")
+shader_parameter/tex_diff = ExtResource("3_khiag")
+shader_parameter/tex_nor = ExtResource("4_x3gef")
+shader_parameter/tex_arm = ExtResource("2_64an8")
+shader_parameter/tint = Color(0.36862746, 0.36078432, 0.28235295, 1)
+shader_parameter/uv_mul = 1.0
+shader_parameter/normal_scale = null
+shader_parameter/rough_k = null
+shader_parameter/metal_k = 0.0
+shader_parameter/ao_light = null
+shader_parameter/anti_tile = 1.0
+shader_parameter/macro_k = 0.3
+shader_parameter/grime_k = 0.0

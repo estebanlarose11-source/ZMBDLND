@@ -154,7 +154,7 @@ func _skf_model(id: String) -> Node3D:
 	root.add_child(g)
 	var s: Dictionary = SKF[id]
 	var off: Vector3 = RH_AT - (s.rh as Vector3)
-	var m: Node3D = load("res://assets/bricole/%s.glb" % id).instantiate()
+	var m: Node3D = Cat.inst("bricole/" + id)
 	m.position = off
 	g.add_child(m)
 	# vitres et lueurs (matériaux transparents) : dessinées après une passe de profondeur, sinon elles se mélangent mal
@@ -177,7 +177,7 @@ func _skf_model(id: String) -> Node3D:
 
 # ------------------------------------------------------------------ les 8 modèles faits en code (s'il manque le .glb)
 func model(id: String) -> Node3D:
-	if SKF.has(id) and ResourceLoader.exists("res://assets/bricole/%s.glb" % id): return _skf_model(id)
+	if SKF.has(id) and Cat.has("bricole/" + id): return _skf_model(id)
 	var root := Node3D.new()
 	var g := Node3D.new(); g.name = "gun_%s_root" % id; g.scale = Vector3.ONE * 0.72
 	root.add_child(g)

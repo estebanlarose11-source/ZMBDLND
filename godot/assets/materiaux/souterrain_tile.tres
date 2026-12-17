@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Tiles133D_diff.jpg" id="1_8rg7f"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Tiles133D_arm.jpg" id="2_j8hhx"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Tiles133D_nor.jpg" id="3_sntq3"]
+
+[resource]
+resource_name = "souterrain_tile"
+albedo_color = Color(0.8117647, 0.79607844, 0.7529412, 1)
+albedo_texture = ExtResource("1_8rg7f")
+roughness_texture = ExtResource("2_j8hhx")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_sntq3")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_j8hhx")
+uv1_scale = Vector3(0.55, 0.55, 0.55)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5

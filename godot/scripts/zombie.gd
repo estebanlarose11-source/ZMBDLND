@@ -12,40 +12,40 @@ static var SHARED := {}
 const MODELS := {
 	# civil, femme, blouse, brute : modèles Sketchfab sans squelette, recalés sur le squelette du soldat et animés
 	# avec ses animations par tools/blender/zombies/ (mêmes noms d'animations, en mètres)
-	"civil": {"file": "res://assets/zombies3d/civil.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.9,
+	"civil": {"id": "zombies3d/civil", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.9,
 		"run": "zombie_02_Run", "run_v": 1.6, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.85,
 		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.25},
-	"femme": {"file": "res://assets/zombies3d/femme.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.85,
+	"femme": {"id": "zombies3d/femme", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.85,
 		"run": "zombie_02_Run", "run_v": 1.5, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.85,
 		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.23},
-	"blouse": {"file": "res://assets/zombies3d/blouse.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.9,
+	"blouse": {"id": "zombies3d/blouse", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.9,
 		"run": "zombie_02_Run", "run_v": 1.6, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.85,
 		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.26},
-	"brute": {"file": "res://assets/zombies3d/brute.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 1.08,
+	"brute": {"id": "zombies3d/brute", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 1.08,
 		"run": "zombie_02_Run", "run_v": 1.9, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.6,
 		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 1.7, "r": 0.34, "tint": Color(0.74, 0.74, 0.72)},
 	# costume, ouvrier, policier, employee : 2e série (décembre 2026), même chemin que civil (CREDITS.md)
-	"costume": {"file": "res://assets/zombies3d/costume.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.9,
+	"costume": {"id": "zombies3d/costume", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.9,
 		"run": "zombie_02_Run", "run_v": 1.6, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.85,
 		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.25},
-	"ouvrier": {"file": "res://assets/zombies3d/ouvrier.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.92,
+	"ouvrier": {"id": "zombies3d/ouvrier", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.92,
 		"run": "zombie_02_Run", "run_v": 1.62, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.8,
 		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.27},
-	"policier": {"file": "res://assets/zombies3d/policier.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.88,
+	"policier": {"id": "zombies3d/policier", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.88,
 		"run": "zombie_02_Run", "run_v": 1.56, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.8,
 		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.26},
-	"employee": {"file": "res://assets/zombies3d/employee.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.84,
+	"employee": {"id": "zombies3d/employee", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.84,
 		"run": "zombie_02_Run", "run_v": 1.48, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.85,
 		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.23},
-	"soldat": {"file": "res://assets/zombies3d/soldat.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.9,
+	"soldat": {"id": "zombies3d/soldat", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.9,
 		"run": "zombie_02_Run", "run_v": 1.6, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.85,
 		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.26},
 	# le Colosse (boss de la quête 5) : modèle Sketchfab sans squelette (CREDITS.md), recalé sur le squelette du soldat
 	# par tools/blender/zombies/colosse.sh ; pas un type de zombie (pas dans ZTYPES) : « h » = sa hauteur avant BOSS_K
-	"colosse": {"file": "res://assets/zombies3d/colosse.glb", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 1.0,
+	"colosse": {"id": "zombies3d/colosse", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 1.0,
 		"run": "zombie_02_Run", "run_v": 1.75, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.5,
 		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 1.3, "r": 0.55, "h": 1.75, "tint": Color(0.86, 0.84, 0.82)},
-	"hazmat": {"file": "res://assets/zombies3d/hazmat.glb", "idle": "Zombie_Idle", "walk": "Zombie_Walk_Root", "walk_v": 0.45,
+	"hazmat": {"id": "zombies3d/hazmat", "idle": "Zombie_Idle", "walk": "Zombie_Walk_Root", "walk_v": 0.45,
 		"run": "", "run_v": 1.0, "attack": "Zombie_Skill", "atk_from": 0.55, "atk_speed": 1.6, "death": "", "death_from": 0.0, "death_speed": 1.0, "r": 0.3},
 }
 const ATK_AT := 0.6        # modèles 3D : le coup porte à 0,6 s (geste plus ample)
@@ -73,7 +73,7 @@ static func _bone(sk: Skeleton3D, part: String) -> int:
 ## Modèle 3D : boucles des animations, marche sur place (le bassin n'avance plus), taille ramenée à celle du type.
 static func _model_info(id: String) -> Dictionary:
 	var M: Dictionary = MODELS[id]
-	var ps: PackedScene = load(M.file)
+	var ps: PackedScene = Cat.scene(M.id)
 	var root: Node3D = ps.instantiate()
 	var sk: Skeleton3D = root.find_children("*", "Skeleton3D", true, false)[0]
 	var ap: AnimationPlayer = root.find_children("*", "AnimationPlayer", true, false)[0]
@@ -225,6 +225,7 @@ var mkey := ""                        # modèle montré (le type, ou « colosse 
 var ap: AnimationPlayer
 var model: Node3D
 var cur_anim := ""
+var anim: Anim                 # contrôleur d'animation (anim.gd)
 var anim_acc := 0.0
 var atk_at := 0.42
 var atk_len := ATK
@@ -313,9 +314,16 @@ func _setup_model(info: Dictionary) -> void:
 		if mi == null: mi = m
 	atk_at = ATK_AT
 	atk_len = ATK_3D
-	ap.play(MODELS[mkey].idle)
-	ap.seek(randf() * ap.current_animation_length, true)
-	cur_anim = MODELS[mkey].idle
+	# contrôleur commun (anim.gd) : repos, marche, course, coup, mort, en fondus
+	var M: Dictionary = MODELS[mkey]
+	var st := {"idle": [M.idle, -1.0, -1.0, true], "walk": [M.walk, -1.0, -1.0, true],
+		"attack": [M.attack, M.atk_from, -1.0, false]}
+	if M.run != "": st["run"] = [M.run, -1.0, -1.0, true]
+	if M.death != "": st["death"] = [M.death, M.death_from, -1.0, false]
+	anim = Anim.make(ap, "zombie_" + mkey, st, {"attack": 0.1, "death": 0.1, "idle": 0.3, "walk": 0.3, "run": 0.3})
+	anim.go("idle")
+	anim.step(randf() * float(anim.lengths.idle))      # chacun à un moment différent de son attente
+	cur_anim = "idle"
 
 var active: bool:
 	get: return not dead and state != "rise"
@@ -700,49 +708,42 @@ func _animate_model(dt: float, v: float, run: bool) -> void:
 	if dead_t < 0.0:
 		rotation.y = yaw
 	p_flinch = maxf(0.0, p_flinch - dt * 5.0)
-	var want: String = M.idle
+	var want := "idle"
 	var spd := 1.0
 	if dead_t >= 0.0:
 		dead_t += dt
 		if M.death != "":
-			want = M.death; spd = M.death_speed
+			want = "death"; spd = M.death_speed
 		else:
 			# pas d'animation de mort : il bascule d'un bloc, les jambes lâchent
-			want = M.idle; spd = 0.25
+			want = "idle"; spd = 0.25
 			var f := clampf(dead_t * fall_k / 0.75, 0.0, 1.0)
 			tilt.rotation.x = fall_dir * f * f * 1.52
 			tilt.position.y = -0.12 * f
 	elif atk_t >= 0.0:
-		want = M.attack; spd = M.atk_speed
+		want = "attack"; spd = M.atk_speed
 		if boss and state == "slam" and slam_t < SLAM_WIND: spd *= 0.3     # annonce du coup au sol : au ralenti
 		if state == "cri": spd *= 0.32                                         # le hurleur : bras levés, il hurle
 	elif not rising and v > 0.12:
 		if (run or v > 1.7 * scale_k) and M.run != "":
-			want = M.run; spd = clampf(v / (M.run_v * scale_k), 0.7, 2.3)
+			want = "run"; spd = clampf(v / (M.run_v * scale_k), 0.7, 2.3)
 		else:
-			want = M.walk; spd = clampf(v / (M.walk_v * scale_k), 0.6, 2.2)
-	if want != cur_anim:
-		var to_hit: bool = want == M.attack or want == M.death
-		ap.play(want, 0.1 if to_hit else 0.3)
-		if want == M.attack:
-			ap.seek(M.atk_from, false)
-		elif want == M.death:
-			ap.seek(M.death_from, false)
-		cur_anim = want
-	ap.speed_scale = spd
+			want = "walk"; spd = clampf(v / (M.walk_v * scale_k), 0.6, 2.2)
+	anim.go(want, spd)
+	cur_anim = want
 	# touché : il part en arrière d'un bloc ; il titube : buste rejeté en arrière puis il se rattrape ; il boite
 	if dead_t < 0.0:
 		var sg := stag_lean()
 		tilt.rotation.x = -p_flinch * 0.16 - sg * 0.3
 		tilt.rotation.z = hit_side * p_flinch * 0.12 + stag_side * sg * 0.16 * sin(stag_t * 14.0) + (0.07 if lame else 0.0)
-		if stag_t > 0.0: spd *= 0.45
+		if stag_t > 0.0: anim.speed(want, spd * 0.45)        # il titube : le geste ralentit
 	# BASSE : les zombies loin de toi bougent un peu moins souvent (le processeur respire)
 	anim_acc += dt
 	if int(G.settings.quality) == 0 and anim_acc < 0.05 and dead_t < 0.0:
 		var c: Vector3 = G.camera.global_position
 		if (x - c.x) * (x - c.x) + (z - c.z) * (z - c.z) > 14.0 * 14.0:
 			return
-	ap.advance(anim_acc)
+	anim.step(anim_acc)
 	anim_acc = 0.0
 
 func animate(dt: float, v: float, run: bool) -> void:
@@ -918,12 +919,12 @@ func _special_tick(dt: float, d: float, playing: bool) -> bool:
 		"rampant":
 			if crawl_wait:
 				crawl_wait = false
-				ap.advance(0.0)
+				anim.step(0.0)
 				doll = Poupee.make(self, skel, Vector3.ZERO, Vector3.ZERO, ground_fn)
 				if doll == null:
 					special = ""
 				else:
-					ap.active = false
+					anim.set_active(false)
 					doll.start_crawl()
 		"gonfle":
 			# au contact, il éclate tout seul

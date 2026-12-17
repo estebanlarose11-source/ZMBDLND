@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/PaintedPlaster017_diff.jpg" id="1_u4e2q"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/PaintedPlaster017_arm.jpg" id="2_bt557"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/PaintedPlaster017_nor.jpg" id="3_0vt6b"]
+
+[resource]
+resource_name = "campagne_plaster"
+albedo_color = Color(0.30980393, 0.2901961, 0.25882354, 1)
+albedo_texture = ExtResource("1_u4e2q")
+roughness_texture = ExtResource("2_bt557")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_0vt6b")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_bt557")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5

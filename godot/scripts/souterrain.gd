@@ -325,21 +325,21 @@ func build() -> void:
 	L = G.level
 	root = Node3D.new(); root.name = "Dessous"; add_child(root)
 	edicule = Node3D.new(); edicule.name = "BoucheMetro"; add_child(edicule)
-	M.rust = _world(L.pbr("rusty_metal_02", {"metal": 1.0, "color": "#7a6e62"}), 1.0)
-	M.rust_dark = _world(L.pbr("rusty_metal_02", {"metal": 1.0, "color": "#4a423a"}), 1.2)
-	M.steel = _world(L.pbr("Metal009", {"metal": 1.0, "color": "#6a7074"}), 1.0)
-	M.grate = _world(L.pbr("metal_grate_rusty", {"metal": 1.0, "color": "#9c8a78"}), 1.0)
-	M.conc = _world(L.pbr("concrete_wall_004", {"color": "#7a7870"}), 0.4)
-	M.edge = _world(L.pbr("dirty_concrete", {"color": "#c8c4b8"}), 0.8)
-	M.wood = _world(L.pbr("weathered_plank_siding", {"color": "#7a6248"}), 0.8)
-	M.shutter = _world(L.pbr("painted_metal_shutter", {"metal": 1.0, "color": "#5e676b"}), 0.5)
-	M.tile = _world(L.pbr("Tiles133D", {"color": "#cfcbc0"}), 0.55)
-	M.sleeper = _world(L.pbr("concrete_wall_006", {"color": "#6a6862"}), 1.0)
+	M.rust = Mat.of("souterrain_rust")
+	M.rust_dark = Mat.of("souterrain_rust_dark")
+	M.steel = Mat.of("souterrain_steel")
+	M.grate = Mat.of("souterrain_grate")
+	M.conc = Mat.of("souterrain_conc")
+	M.edge = Mat.of("souterrain_edge")
+	M.wood = Mat.of("souterrain_wood")
+	M.shutter = Mat.of("souterrain_shutter")
+	M.tile = Mat.of("souterrain_tile")
+	M.sleeper = Mat.of("souterrain_sleeper")
 	M.cable = _plain(Color(0.07, 0.07, 0.065), 0.55)
 	M.hole = L.MAT.hole
-	M.rubble = _world(L.pbr("concrete_wall_006", {"color": "#77736c"}), 1.6)
-	M.debris = _world(L.pbr("concrete_debris", {"color": "#6a665f"}), 1.0)
-	M.brick = _world(L.pbr("brick_wall_02", {"color": "#8a7466"}), 2.5)
+	M.rubble = Mat.of("souterrain_rubble")
+	M.debris = Mat.of("souterrain_debris")
+	M.brick = Mat.of("souterrain_brick")
 	M.day = _plain(Color(0.78, 0.84, 0.92), 0.9, 0.0, 2.2)
 	M.tube = _plain(Color(0.9, 0.95, 1.0), 0.3, 0.0, 3.0)
 	M.tube_off = _plain(Color(0.42, 0.44, 0.45), 0.3)
@@ -808,9 +808,8 @@ func _hang_sign(at: Vector3, ry: float) -> void:
 
 # ------------------------------------------------------------------ la rame
 func _train() -> void:
-	var p := "res://assets/souterrain/rame.glb"
-	if not ResourceLoader.exists(p): return
-	var ps: PackedScene = load(p)
+	if not Cat.has("souterrain/rame"): return
+	var ps: PackedScene = Cat.scene("souterrain/rame")
 	var cars := []
 	for cx in CARS:
 		var model: Node3D = ps.instantiate()
@@ -1017,7 +1016,7 @@ func _edicule() -> void:
 	# le passage continue sous la rue : du noir au bas de l'escalier
 	_mi(QuadMesh.new(), M.hole, Vector3(x1 - 0.01, -1.15, zc), Vector3(0, -PI / 2, 0), g).scale = Vector3(2.2, 1.5, 1)
 	# margelle de pierre et balustrade (nord, sud, est)
-	var stone := _world(L.pbr("concrete_wall_006", {"color": "#9a968c"}), 0.8)
+	var stone := Mat.of("souterrain_margelle")
 	for e in [[Vector3((x0 + x1) / 2, 0.04, z0 - 0.15), Vector3(x1 - x0 + 0.6, 0.08, 0.3)], [Vector3((x0 + x1) / 2, 0.04, z1 + 0.15), Vector3(x1 - x0 + 0.6, 0.08, 0.3)],
 			[Vector3(x1 + 0.15, 0.04, zc), Vector3(0.3, 0.08, z1 - z0)]]:
 		_mi(_boxm(e[1]), stone, e[0], Vector3.ZERO, g)

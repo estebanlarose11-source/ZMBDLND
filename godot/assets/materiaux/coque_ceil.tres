@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface.gdshader" id="1_yhqog"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/OfficeCeiling003_arm.jpg" id="2_bgvro"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/OfficeCeiling003_diff.jpg" id="3_qgd2s"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/OfficeCeiling003_nor.jpg" id="4_avga3"]
+
+[resource]
+resource_name = "coque_ceil"
+render_priority = 0
+shader = ExtResource("1_yhqog")
+shader_parameter/tex_diff = ExtResource("3_qgd2s")
+shader_parameter/tex_nor = ExtResource("4_avga3")
+shader_parameter/tex_arm = ExtResource("2_bgvro")
+shader_parameter/tint = Color(0.9019608, 0.9137255, 0.92156863, 1)
+shader_parameter/uv_mul = 1.25
+shader_parameter/normal_scale = null
+shader_parameter/rough_k = null
+shader_parameter/metal_k = 0.0
+shader_parameter/ao_light = null
+shader_parameter/anti_tile = 0.0
+shader_parameter/macro_k = 0.12
+shader_parameter/grime_k = 0.0

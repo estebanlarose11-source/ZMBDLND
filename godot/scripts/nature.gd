@@ -278,7 +278,7 @@ func _tree_mesh(name: String) -> Array:
 	## [maillage, repère du maillage dans son modèle] ; feuillage passé au shader des aiguilles
 	if _meshes.has(name):
 		return _meshes[name]
-	var ps: PackedScene = load("res://assets/nature/%s.glb" % name)
+	var ps: PackedScene = Cat.scene("nature/" + name)
 	var root: Node3D = ps.instantiate()
 	var mi: MeshInstance3D = root.find_children("*", "MeshInstance3D", true, false)[0]
 	var rel: Transform3D = L._rel(root, mi)

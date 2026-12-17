@@ -274,10 +274,10 @@ func _build_bench() -> void:
 	G.level.add_child(g)
 	var D := 0.78
 	var sign_y := 2.38
-	if ResourceLoader.exists("res://assets/bricole/etabli.glb"):
+	if Cat.has("bricole/etabli"):
 		# vrai établi (Sketchfab, CC BY, voir CREDITS.md) : 2,05 m de long, plateau à 0,80 m, panneau à outils contre le
 		# mur (-z), étau, servante rouge, réglette lumineuse ; reculé pour que son panneau touche le mur comme l'ancien
-		var eb: Node3D = load("res://assets/bricole/etabli.glb").instantiate()
+		var eb: Node3D = Cat.inst("bricole/etabli")
 		eb.position = Vector3(0, 0, -0.1)
 		g.add_child(eb)
 		sign_y = 1.98

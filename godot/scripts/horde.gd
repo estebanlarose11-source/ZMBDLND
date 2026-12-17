@@ -170,14 +170,17 @@ func h_at(x: float, z: float) -> float:
 func _types() -> void:
 	var sh: Shader = load("res://shaders/horde.gdshader")
 	for id in TYPES:
-		var J = JSON.parse_string(FileAccess.get_file_as_string("res://assets/horde/%s.json" % id))
-		if J == null or not ResourceLoader.exists("res://assets/horde/%s.glb" % id):
+		if not Cat.has("horde/" + id):
 			continue
-		var root: Node = (load("res://assets/horde/%s.glb" % id) as PackedScene).instantiate()
+		var base := Cat.path("horde/" + id).get_basename()      # à côté du modèle : .json, _pos.res, _nrm.res
+		var J = JSON.parse_string(FileAccess.get_file_as_string(base + ".json"))
+		if J == null:
+			continue
+		var root: Node = Cat.inst("horde/" + id)
 		var src: MeshInstance3D = root.find_children("*", "MeshInstance3D", true, false)[0]
 		var mesh: Mesh = src.mesh
-		var pos: Texture2D = load("res://assets/horde/%s_pos.res" % id)
-		var nrm: Texture2D = load("res://assets/horde/%s_nrm.res" % id)
+		var pos: Texture2D = load(base + "_pos.res")
+		var nrm: Texture2D = load(base + "_nrm.res")
 		var am := ArrayMesh.new()
 		for s in mesh.get_surface_count():
 			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesh.surface_get_arrays(s))

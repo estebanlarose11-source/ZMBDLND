@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface.gdshader" id="1_74h47"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Metal009_arm.jpg" id="2_76t3k"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Metal009_diff.jpg" id="3_rgpkk"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Metal009_nor.jpg" id="4_b7q3b"]
+
+[resource]
+resource_name = "coque_low"
+render_priority = 0
+shader = ExtResource("1_74h47")
+shader_parameter/tex_diff = ExtResource("3_rgpkk")
+shader_parameter/tex_nor = ExtResource("4_b7q3b")
+shader_parameter/tex_arm = ExtResource("2_76t3k")
+shader_parameter/tint = Color(0.6392157, 0.6627451, 0.6784314, 1)
+shader_parameter/uv_mul = 2.0
+shader_parameter/normal_scale = null
+shader_parameter/rough_k = null
+shader_parameter/metal_k = 1.0
+shader_parameter/ao_light = null
+shader_parameter/anti_tile = 1.0
+shader_parameter/macro_k = 0.3
+shader_parameter/grime_k = 0.22

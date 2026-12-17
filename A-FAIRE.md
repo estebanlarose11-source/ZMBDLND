@@ -511,12 +511,22 @@ de cette section) ; leur texte est gardé pour le détail.
 **Ordre** :
 - 14 bis e (égouts et métro), construit directement selon la charte ci-dessous — fait le 17 décembre 2026 ;
 - 14 bis f (quêtes, radio, sauvegarde, durée : surtout du jeu) — fait le 17 décembre 2026 ;
-- puis R1, R2, R3, R4, R5, R6 ;
+- R1 — fait le 17 décembre 2026 ;
+- puis R2, R3, R4, R5, R6 ;
 - puis les étapes 20 à 24.
 
 **Sketchfab** : la refonte en a besoin pour la plupart des modèles. Le 17 décembre 2026, la clé enregistrée était
 refusée (401) ; une nouvelle a été demandée au propriétaire (secret « Clé d'API Sketchfab » de l'environnement, hôte
 `api.sketchfab.com`, mot `Token` devant la clé). À vérifier au début de chaque étape : `curl https://api.sketchfab.com/v3/me`.
+
+**En attente de Sketchfab** (liste à donner au propriétaire à la fin de tout, demande du 17 décembre 2026 : « s'il y a
+des choses sur Sketchfab que tu ne peux pas faire parce que ça ne répond pas, tu me feras la liste à la fin ») :
+- 17 déc., 17 h 50 : `api.sketchfab.com` répond 504 (serveurs de Sketchfab, pas le réseau d'ici) ; avant, la clé était
+  refusée (401).
+- 17 déc., fin de R1 : de nouveau 401 (clé refusée). R1 n'avait besoin d'aucun modèle Sketchfab (le kit est fait dans
+  Blender).
+- 5 bis : les 25 pièces de craft en vrais modèles → en attente.
+- (chaque étape R2 à R5 ajoute ici les modèles qu'elle n'a pas pu prendre, avec ce qui les remplace en attendant)
 
 ### La charte réaliste (pour tout ce qui est fait à partir du 17 décembre 2026)
 
@@ -593,6 +603,24 @@ refusée (401) ; une nouvelle a été demandée au propriétaire (secret « Clé
 | Interface (menus, barre du bas) | 2D | hors refonte | — |
 
 ### R1. Architecture propre (rien de nouveau à l'écran, tout le reste s'appuie dessus)
+
+**Fait le 17 décembre 2026** :
+- catalogue `data/assets.json` (188 entrées) écrit par `tools/catalogue.py`, lu par `scripts/cat.gd` (`Cat.scene`,
+  `Cat.path`…) ; le `--check` liste les fichiers absents et les ids inconnus (0 et 0) ;
+- 96 matières `assets/materiaux/*.tres` écrites par `tools/materiaux.gd` depuis `data/materiaux.json`, lues par
+  `scripts/mat.gd` (`Mat.of`) ; plus de `pbr()` ni de `SHELL` en code ; une matière absente donne une matière rose
+  « manquante » et une erreur ;
+- kit de 15 pièces (`tools/blender/kit/kit.py` → `assets/kit/*.glb`, `scripts/kit.gd`) : plinthe, moulure,
+  chambranle, corniche, appui, profils de fenêtre et de vitrine, rail de plafond, barreau, rideau de fer, quai, porte,
+  poignée, butoir, escalier ; posé dans les 5 bâtiments (corniches, plinthes, moulures, chambranles, portes à deux
+  battants, vitrines, fenêtres à barreaux ronds, rideaux de fer, butoirs de quai) ;
+- `scripts/anim.gd` : AnimationTree à machine à états pour les zombies et les bras des armes ;
+- `--audit` écrit `user://audit.json` (pavés et couleurs unies par partie) : 7 616 pavés et 7 229 couleurs unies au
+  début de R1, 7 151 et 6 764 à la fin (bâtiments 5 831 / 5 548, complexe 546 / 651, souterrain 359 / 291) ;
+- ménage : zombies « pantins » du jeu web, `ZGEN`, `ZBONES`, `zombie.gdshader`, modèles `p_*` retirés.
+
+Reste pour plus tard : les anciennes armes du jeu web servent encore à 10 armes (retirées à R3) ; les couleurs unies du
+mobilier partent à R5.
 
 - **Catalogue unique** `data/assets.json`. Pour chaque asset : id, fichier, source, licence, auteur, taille réelle,
   niveaux de détail, collision, qualité minimale. Le jeu charge par id : plus de chemins écrits en dur dans les scripts.

@@ -91,7 +91,7 @@ var signs: Array = []          # enseignes lumineuses : [matériau, énergie]
 var _prod_t: Array = []        # produits des rayons (un seul MultiMesh par bâtiment)
 var _prod_c: Array = []
 var _t := 0.0
-var leaves := {}               # portes fermées : texte → pivot du battant
+var leaves := {}               # portes fermées : texte → pivots des deux battants
 var unlocked := {}             # portes ouvertes (texte → vrai)
 
 
@@ -148,6 +148,21 @@ func _piece(axis: String, lo: float, hi: float, s0: float, s1: float, y0: float,
 
 func _at(axis: String, line: float, s: float, y: float) -> Vector3:
 	return Vector3(s, y, line) if axis == "z" else Vector3(line, y, s)
+
+## Normale d'une face de mur (le long de l'axe du mur : ±Z pour un mur « z », ±X pour un mur « x »).
+func _nrm(axis: String, sgn: float) -> Vector3:
+	return Vector3(0, 0, sgn) if axis == "z" else Vector3(sgn, 0, 0)
+
+## Le kit (scripts/kit.gd) : pièces fixes d'un même nœud fusionnées en un maillage par matière (_kit_commit).
+var _kb := {}
+func _kit(n: Node3D) -> Kit.Batch:
+	if not _kb.has(n): _kb[n] = Kit.Batch.new()
+	return _kb[n]
+
+func _kit_commit() -> void:
+	for n in _kb:
+		(_kb[n] as Kit.Batch).commit(n)
+	_kb = {}
 
 func _world(m: StandardMaterial3D, k: float) -> StandardMaterial3D:
 	m.uv1_triplanar = true
@@ -206,19 +221,19 @@ func _multi(mesh: Mesh, mat: Material, xf: Array, cols: Array, parent: Node3D) -
 func build() -> void:
 	L = G.level
 	# dedans, la lumière du ciel entre partout en « PC léger » : matières assombries (comme la maison de Valcourt)
-	M.pharma_ext = _world(L.pbr("PaintedPlaster017", {"color": "#6f685d"}), 0.45)
-	M.pharma_in = _world(L.pbr("PaintedPlaster017", {"color": "#5e6058"}), 0.5)
-	M.pharma_floor = _world(L.pbr("Tiles040", {"color": "#8b8d88"}), 0.45)
-	M.police_ext = _world(L.pbr("concrete_wall_006", {"color": "#a7abb0"}), 0.3)
-	M.police_in = _world(L.pbr("PaintedPlaster017", {"color": "#4f555c"}), 0.5)
-	M.police_floor = _world(L.pbr("floor_tiles_06", {"color": "#77746f"}), 0.4)
-	M.ceiling = _world(L.pbr("OfficeCeiling003", {"color": "#5f5f5b"}), 0.4)
-	M.roof = _world(L.pbr("concrete_floor_worn_001", {"color": "#6c6c68"}), 0.3)
-	M.base = _world(L.pbr("concrete_wall_006", {"color": "#6d6a66"}), 0.5)
-	M.shutter = _world(L.pbr("painted_metal_shutter", {"metal": 1.0, "color": "#6d7375"}), 0.5)
-	M.door = _world(L.pbr("painted_metal_shutter", {"metal": 1.0, "color": "#5d6a73"}), 0.5)
-	M.plank = _world(L.pbr("weathered_plank_siding", {"color": "#9e9385"}), 0.5)
-	M.plank_in = _world(L.pbr("weathered_plank_siding", {"color": "#3a352f"}), 0.5)
+	M.pharma_ext = Mat.of("batiments_pharma_ext")
+	M.pharma_in = Mat.of("batiments_pharma_in")
+	M.pharma_floor = Mat.of("batiments_pharma_floor")
+	M.police_ext = Mat.of("batiments_police_ext")
+	M.police_in = Mat.of("batiments_police_in")
+	M.police_floor = Mat.of("batiments_police_floor")
+	M.ceiling = Mat.of("batiments_ceiling")
+	M.roof = Mat.of("batiments_roof")
+	M.base = Mat.of("batiments_base")
+	M.shutter = Mat.of("batiments_shutter")
+	M.door = Mat.of("batiments_door")
+	M.plank = Mat.of("batiments_plank")
+	M.plank_in = Mat.of("batiments_plank_in")
 	M.frame = _plain(Color("#25292c"), 0.5, 0.7)
 	M.steel = _plain(Color("#5b6064"), 0.45, 0.8)
 	M.bars = _plain(Color("#3b3f42"), 0.55, 0.9)
@@ -229,26 +244,26 @@ func build() -> void:
 	M.white = _plain(Color("#7e817c"), 0.65)
 	M.green = _plain(Color("#0a3a1a"), 0.8)
 	M.blue = _plain(Color("#172f63"), 0.6)
-	M.wood = _world(L.pbr("weathered_plank_siding", {"color": "#6e5a44"}), 0.7)
-	M.concrete = _world(L.pbr("concrete_wall_006", {"color": "#7c7a76"}), 0.5)
-	M.super_ext = _world(L.pbr("concrete_wall_006", {"color": "#8a8a84"}), 0.3)
-	M.super_in = _world(L.pbr("PaintedPlaster017", {"color": "#5c5e5a"}), 0.5)
-	M.super_floor = _world(L.pbr("Tiles040", {"color": "#7d7e79"}), 0.35)
-	M.kiosk_ext = _world(L.pbr("PaintedPlaster017", {"color": "#6f7270"}), 0.4)
-	M.ecole_ext = _world(L.pbr("PaintedPlaster017", {"color": "#7d6c52"}), 0.4)
-	M.ecole_in = _world(L.pbr("PaintedPlaster017", {"color": "#68654f"}), 0.5)
-	M.ecole_floor = _world(L.pbr("floor_tiles_06", {"color": "#6e6a5e"}), 0.45)
-	M.gym_floor = _world(L.pbr("weathered_plank_siding", {"color": "#8a6a44"}), 0.9)
+	M.wood = Mat.of("batiments_wood")
+	M.concrete = Mat.of("batiments_concrete")
+	M.super_ext = Mat.of("batiments_super_ext")
+	M.super_in = Mat.of("batiments_super_in")
+	M.super_floor = Mat.of("batiments_super_floor")
+	M.kiosk_ext = Mat.of("batiments_kiosk_ext")
+	M.ecole_ext = Mat.of("batiments_ecole_ext")
+	M.ecole_in = Mat.of("batiments_ecole_in")
+	M.ecole_floor = Mat.of("batiments_ecole_floor")
+	M.gym_floor = Mat.of("batiments_gym_floor")
 	M.board = _plain(Color("#1d3528"), 0.9)
 	M.cart = _plain(Color("#8d9296"), 0.4, 0.8)
 	M.fridge = _plain(Color("#c9ccc8"), 0.5)
 	M.mat_blue = _plain(Color("#1d3f78"), 0.85)
 	M.orange = _plain(Color("#c4561a"), 0.6)
-	M.hosp_ext = _world(L.pbr("PaintedPlaster017", {"color": "#686b66"}), 0.35)
-	M.hosp_in = _world(L.pbr("PaintedPlaster017", {"color": "#5b6762"}), 0.5)
-	M.hosp_floor = _world(L.pbr("floor_tiles_06", {"color": "#6f7774"}), 0.45)
-	M.bloc_wall = _world(L.pbr("Tiles040", {"color": "#4f6d66"}), 0.6)
-	M.plywood = _world(L.pbr("weathered_plank_siding", {"color": "#b09a74"}), 0.6)
+	M.hosp_ext = Mat.of("batiments_hosp_ext")
+	M.hosp_in = Mat.of("batiments_hosp_in")
+	M.hosp_floor = Mat.of("batiments_hosp_floor")
+	M.bloc_wall = Mat.of("batiments_bloc_wall")
+	M.plywood = Mat.of("batiments_plywood")
 	M.sheet = _plain(Color("#8e9893"), 0.95)
 	M.sheet_g = _plain(Color("#2f5a52"), 0.95)
 	M.curtain = _plain(Color("#2f4f4b"), 0.95)
@@ -290,6 +305,7 @@ func build() -> void:
 	_supermarche(inn.supermarche, get_node("Supermarche"))
 	_station(inn.station, get_node("Station"))
 	_ecole(inn.ecole, get_node("Ecole"))
+	_kit_commit()
 	# dehors : façades éclairées par le soleil ; dedans (murs intérieurs, sol, plafond, meubles) : pas de soleil, seulement
 	# le ciel atténué, les tubes et la lampe du joueur (comme les salles du complexe)
 	for mi in find_children("*", "GeometryInstance3D", true, false):
@@ -319,6 +335,14 @@ func _shell(id: String, g: Node3D, gi: Node3D) -> void:
 	for e in [[x0 + 0.1, z0 + 0.1, x1 - 0.1, z0 + 0.9], [x0 + 0.1, z1 - 0.9, x1 - 0.1, z1 - 0.1],
 			[x0 + 0.1, z0 + 0.1, x0 + 0.9, z1 - 0.1], [x1 - 0.9, z0 + 0.1, x1 - 0.1, z1 - 0.1]]:
 		_slab(Vector3(e[0], top, e[1]), Vector3(e[2], top + 0.12, e[3]), M.base, g)
+	# corniche moulurée sous la couvertine, sur les quatre façades (kit : 30 cm, 15 cm de saillie)
+	var kb := _kit(g)
+	var cm := {"pierre": M.base}
+	var fx0 := x0 + 0.2; var fx1 := x1 - 0.2; var fz0 := z0 + 0.2; var fz1 := z1 - 0.2
+	kb.run("corniche", Vector3(fx0 - 0.15, top - 0.3, fz0), Vector3(fx1 + 0.15, top - 0.3, fz0), Vector3(0, 0, -1), cm)
+	kb.run("corniche", Vector3(fx0 - 0.15, top - 0.3, fz1), Vector3(fx1 + 0.15, top - 0.3, fz1), Vector3(0, 0, 1), cm)
+	kb.run("corniche", Vector3(fx0, top - 0.3, fz0), Vector3(fx0, top - 0.3, fz1), Vector3(-1, 0, 0), cm)
+	kb.run("corniche", Vector3(fx1, top - 0.3, fz0), Vector3(fx1, top - 0.3, fz1), Vector3(1, 0, 0), cm)
 
 ## Un mur et ses ouvertures. wl = [axe, rangée, de, à, ouvertures, côté du dedans (-1, 1, 0 = cloison)].
 func _wall(go: Node3D, gi: Node3D, wl: Array, mat: Material, inm: Material, H: float, top: float, upper: bool) -> void:
@@ -349,6 +373,27 @@ func _wall(go: Node3D, gi: Node3D, wl: Array, mat: Material, inm: Material, H: f
 			var a0 := maxf(rn[0], float(wl[2]) + 0.8); var a1 := minf(rn[1], float(wl[3]) - 0.8)
 			_inner(gi, axis, lo, hi, inner, a0, a1, 0.0, H, inm)
 			_piece(axis, minf(outer, outer + osign * 0.05), maxf(outer, outer + osign * 0.05), rn[0], rn[1], 0.0, 0.45, M.base, g)
+	# plinthes (10 cm) au pied et gorge (7 cm) sous le plafond, sur chaque face du dedans ; les plinthes s'arrêtent aux
+	# portes (contre le chambranle), les gorges passent au-dessus
+	var faces := [[lo - 0.02, -1.0]] if inner < 0 else ([[hi + 0.02, 1.0]] if inner > 0 else [[lo, -1.0], [hi, 1.0]])
+	var f0 := float(wl[2]) + (0.8 if ext else -0.18)
+	var f1 := float(wl[3]) - (0.8 if ext else -0.18)
+	var kb := _kit(gi)
+	for fc in faces:
+		var n := _nrm(axis, fc[1])
+		var p := f0
+		for h in holes:
+			if not (str(h[2]) in ["door", "locked", "dock", "bars", "cellopen"]): continue
+			var e0 := float(h[0]) - 0.06
+			if e0 > p + 0.05: kb.run("plinthe", _at(axis, fc[0], p, 0.0), _at(axis, fc[0], e0, 0.0), n)
+			p = float(h[1]) + 0.06
+		if f1 > p + 0.05: kb.run("plinthe", _at(axis, fc[0], p, 0.0), _at(axis, fc[0], f1, 0.0), n)
+		p = f0
+		for h in holes:
+			if not (str(h[2]) in ["bars", "cellopen"]): continue        # grilles de cellule : pas de mur en haut
+			if float(h[0]) > p + 0.05: kb.run("moulure", _at(axis, fc[0], p, H - 0.07), _at(axis, fc[0], float(h[0]), H - 0.07), n)
+			p = float(h[1])
+		if f1 > p + 0.05: kb.run("moulure", _at(axis, fc[0], p, H - 0.07), _at(axis, fc[0], f1, H - 0.07), n)
 	for h in holes:
 		if ext:
 			# plâtre dedans autour de l'ouverture (allège et linteau)
@@ -383,59 +428,96 @@ func _opening(g: Node3D, d: Node3D, axis: String, lo: float, hi: float, mid: flo
 	var len_ := s1 - s0
 	var sc := (s0 + s1) / 2.0
 	var wt := top
+	var kb := _kit(g)                     # pièces du kit vues de dehors (ou dans une cloison)
+	var kd := _kit(d)                     # pièces du kit vues de dedans
+	var on := _nrm(axis, osign)           # vers la rue (cloison : vers le côté « lo »)
+	var sv := _nrm("x" if axis == "z" else "z", 1.0)          # le long du mur
+	var rid := {"metal": Mat.of("kit_rideau")}
 	match kind:
 		"door", "locked":
 			_piece(axis, lo, hi, s0, s1, 2.3, wt, mat, g)
+			# huisserie en bois peint (dormant de 8 cm) et chambranles moulurés sur les faces du dedans
+			var pm: Material = Mat.of("kit_peinture")
 			for e in [s0, s1 - 0.08]:
-				_piece(axis, lo - 0.02, hi + 0.02, e, e + 0.08, 0.0, 2.3, M.frame, g)
-			_piece(axis, lo - 0.02, hi + 0.02, s0, s1, 2.22, 2.3, M.frame, g)
+				_piece(axis, lo - 0.02, hi + 0.02, e, e + 0.08, 0.0, 2.3, pm, g)
+			_piece(axis, lo - 0.02, hi + 0.02, s0, s1, 2.22, 2.3, pm, g)
+			var fcs := [[lo - 0.02, -1.0], [hi + 0.02, 1.0]]
+			if ext: fcs = [[lo - 0.02, -1.0]] if osign > 0 else [[hi + 0.02, 1.0]]
+			for fc in fcs:
+				var n := _nrm(axis, fc[1])
+				var c: float = fc[0]
+				kd.place("chambranle", _at(axis, c, s0 - 0.06, 0.0), _at(axis, c, s0 - 0.06, 2.36), sv, n)
+				kd.place("chambranle", _at(axis, c, s1 + 0.06, 0.0), _at(axis, c, s1 + 0.06, 2.36), -sv, n)
+				kd.place("chambranle", _at(axis, c, s0 - 0.06, 2.36), _at(axis, c, s1 + 0.06, 2.36), Vector3.DOWN, n)
 			if kind == "locked":
-				# le battant tourne sur ses gonds (côté s0) quand on l'ouvre (quêtes, morceau f : open_lock)
-				var hinge := _at(axis, mid, s0 + 0.08, 0.0)
-				var pv := Node3D.new(); pv.position = hinge; g.add_child(pv)
-				var parts := [_piece(axis, mid - 0.03, mid + 0.03, s0 + 0.08, s1 - 0.08, 0.0, 2.22, M.door, g)]
-				for sd in [-1.0, 1.0]:
-					var hp := _at(axis, mid + sd * 0.07, s1 - 0.35, 1.05)
-					parts.append(_mi(_box(0.05, 0.05, 0.05), M.steel, hp, Vector3.ZERO, g))
-					var lb := _text(txt, 44, Color("#e6e0cf"), _at(axis, mid + sd * 0.05, sc, 1.75), 0.0, g)
-					lb.rotation.y = (0.0 if sd > 0 else PI) if axis == "z" else (PI / 2 if sd > 0 else -PI / 2)
-					parts.append(lb)
-				for n in parts:
-					g.remove_child(n); pv.add_child(n); n.position -= hinge
-				leaves[txt] = pv
+				# porte à deux battants de 40 mm (kit), béquilles en inox ; chaque battant tourne sur ses gonds quand on
+				# ouvre (quêtes, morceau f : open_lock)
+				var lw := (len_ - 0.16) / 2.0
+				var dm := {"peinture": Mat.of("kit_porte_acier")} if txt == "ARMURERIE" else {}
+				var pvs := []
+				for sd in [1.0, -1.0]:
+					var hinge := _at(axis, mid, (s0 + 0.08) if sd > 0 else (s1 - 0.08), 0.0)
+					var pv := Node3D.new(); pv.position = hinge; g.add_child(pv)
+					var xv: Vector3 = sv * sd
+					Kit.put(pv, "porte", Transform3D(Basis(xv * (lw / 0.9), Vector3.UP * (2.22 / 2.1), xv.cross(Vector3.UP)), Vector3.ZERO), dm)
+					Kit.put(pv, "poignee", Transform3D(Basis(xv, Vector3.UP, xv.cross(Vector3.UP)), xv * (lw - 0.065) + Vector3(0, 1.05, 0)))
+					pvs.append(pv)
+				for sdn in [-1.0, 1.0]:
+					var lb := _text(txt, 36, Color("#e6e0cf"), Vector3.ZERO, 0.0, pvs[0])
+					lb.position = sv * (lw / 2.0) + Vector3(0, 1.62, 0) + _nrm(axis, sdn) * 0.026
+					lb.rotation.y = (0.0 if sdn > 0 else PI) if axis == "z" else (PI / 2 if sdn > 0 else -PI / 2)
+				leaves[txt] = pvs
 		"glass", "broken", "shutter":
 			_piece(axis, lo, hi, s0, s1, 0.0, 0.45, M.base, g)
 			_piece(axis, lo, hi, s0, s1, 2.7, wt, mat, g)
+			# vitrine : montants et traverses en aluminium 50 x 120 (kit), un montant tous les 2,2 m au plus
+			var pl := mid - osign * 0.06
 			var n := maxi(1, int(ceil(len_ / 2.2)))
 			for i in n + 1:
 				var e := s0 + len_ * float(i) / float(n)
-				_piece(axis, mid - 0.06, mid + 0.06, e - 0.05, e + 0.05, 0.45, 2.7, M.frame, g)
-			_piece(axis, mid - 0.06, mid + 0.06, s0, s1, 0.45, 0.52, M.frame, g)
+				kb.place("profil_vitrine", _at(axis, pl, e - 0.025, 0.45), _at(axis, pl, e - 0.025, 2.7), sv, on)
+			kb.run("profil_vitrine", _at(axis, pl, s0, 0.45), _at(axis, pl, s1, 0.45), on)
+			kb.place("profil_vitrine", _at(axis, pl, s0, 2.7), _at(axis, pl, s1, 2.7), Vector3.DOWN, on)
 			if kind == "glass":
-				_piece(axis, mid - 0.01, mid + 0.01, s0, s1, 0.52, 2.7, M.glass, g)
+				_piece(axis, mid - 0.01, mid + 0.01, s0, s1, 0.5, 2.65, M.glass, g)
 			elif kind == "broken":
-				_shards(g, axis, mid, s0, s1, 0.52, 2.7)
+				_shards(g, axis, mid, s0, s1, 0.5, 2.65)
 			else:
-				# rideau de fer baissé côté rue, son caisson en haut
+				# rideau de fer baissé côté rue (lames ondulées du kit), son caisson en haut
 				var o := outer + osign * 0.12
-				_piece(axis, minf(o, o + osign * 0.03), maxf(o, o + osign * 0.03), s0 - 0.05, s1 + 0.05, 0.0, 2.75, M.shutter, g)
-				_piece(axis, minf(o, o + osign * 0.3), maxf(o, o + osign * 0.3), s0 - 0.1, s1 + 0.1, 2.75, 3.05, M.steel, g)
+				for j in 3:
+					kb.run("rideau_fer", _at(axis, o, s0 - 0.05, 2.75 * j / 3.0), _at(axis, o, s1 + 0.05, 2.75 * j / 3.0), on, rid,
+						Vector3(1, 2.75 / 3.0, 1))
+				_piece(axis, minf(o, o + osign * 0.3), maxf(o, o + osign * 0.3), s0 - 0.1, s1 + 0.1, 2.75, 3.05, rid.metal, g)
 				_piece(axis, mid - 0.01, mid + 0.01, s0, s1, 0.52, 2.7, M.dark, g)
 		"window", "barwin", "boarded":
 			_piece(axis, lo, hi, s0, s1, 0.0, 1.0, mat, g)
 			_piece(axis, lo, hi, s0, s1, 2.2, wt, mat, g)
-			_piece(axis, lo - 0.03, hi + 0.03, s0 - 0.05, s1 + 0.05, 0.94, 1.0, M.base, g)
+			if ext:
+				# appui de fenêtre en béton dehors (kit), tablette dedans
+				kb.run("appui", _at(axis, outer, s0 - 0.05, 0.94), _at(axis, outer, s1 + 0.05, 0.94), on, {"pierre": M.base})
+				var fi := lo - 0.02 if osign > 0 else hi + 0.02
+				_piece(axis, minf(mid, fi - osign * 0.03), maxf(mid, fi - osign * 0.03), s0 - 0.05, s1 + 0.05, 0.96, 1.0, M.base, g)
+			else:
+				_piece(axis, lo - 0.03, hi + 0.03, s0 - 0.05, s1 + 0.05, 0.94, 1.0, M.base, g)
 			_piece(axis, mid - 0.015, mid + 0.015, s0, s1, 1.0, 2.2, M.glass if kind == "window" else (M.plank_in if kind == "boarded" else M.dark), g)
-			for e in [s0, s1 - 0.06]:
-				_piece(axis, mid - 0.05, mid + 0.05, e, e + 0.06, 1.0, 2.2, M.frame, g)
+			# dormant de fenêtre (profilés du kit, 60 x 70), meneau au milieu des grandes baies
+			var pf := mid - osign * 0.035
+			kb.run("profil_fenetre", _at(axis, pf, s0, 1.0), _at(axis, pf, s1, 1.0), on)
+			kb.place("profil_fenetre", _at(axis, pf, s0, 2.2), _at(axis, pf, s1, 2.2), Vector3.DOWN, on)
+			kb.place("profil_fenetre", _at(axis, pf, s0, 1.0), _at(axis, pf, s0, 2.2), sv, on)
+			kb.place("profil_fenetre", _at(axis, pf, s1, 1.0), _at(axis, pf, s1, 2.2), -sv, on)
+			if len_ > 1.4:
+				kb.place("profil_fenetre", _at(axis, pf, sc - 0.03, 1.0), _at(axis, pf, sc - 0.03, 2.2), sv, on)
 			if kind == "barwin":
+				# barreaux ronds Ø 16 mm au pas de 12 cm, deux traverses
 				var o := outer + osign * 0.06
-				var k := s0 + 0.12
+				var k := s0 + 0.1
 				while k < s1 - 0.05:
-					_piece(axis, o - 0.02, o + 0.02, k - 0.02, k + 0.02, 1.0, 2.2, M.bars, g)
-					k += 0.16
+					kb.add("barreau", Transform3D(Basis(Vector3(0, 1.3, 0), sv, Vector3.UP.cross(sv)), _at(axis, o, k, 0.95)))
+					k += 0.12
 				for y in [1.25, 1.95]:
-					_piece(axis, o - 0.02, o + 0.02, s0, s1, y - 0.02, y + 0.02, M.bars, g)
+					kb.run("barreau", _at(axis, o, s0, y), _at(axis, o, s1, y), on)
 			elif kind == "boarded":
 				var o := outer + osign * 0.05
 				for b in [[1.3, 0.12], [1.62, -0.08], [1.95, 0.05]]:
@@ -443,7 +525,7 @@ func _opening(g: Node3D, d: Node3D, axis: String, lo: float, hi: float, mid: flo
 					if axis == "z": p.rotation.z = b[1]
 					else: p.rotation.x = b[1]
 		"dock":
-			# quai de livraison : grand rideau de fer à moitié levé, montants rayés jaune et noir, butoirs en caoutchouc
+			# quai de livraison : grand rideau de fer à moitié levé (kit), montants rayés jaune et noir, butoirs de quai
 			_piece(axis, lo, hi, s0, s1, 2.9, wt, mat, g)
 			_piece(axis, lo - 0.02, hi + 0.02, s0, s1, 2.82, 2.9, M.frame, g)
 			for e in [s0, s1 - 0.12]:
@@ -453,10 +535,10 @@ func _opening(g: Node3D, d: Node3D, axis: String, lo: float, hi: float, mid: flo
 					_piece(axis, minf(outer, outer + osign * 0.035), maxf(outer, outer + osign * 0.035), e, e + 0.12, y, y + 0.16, M.rubber, g)
 					y += 0.4
 			var o := outer + osign * 0.1
-			_piece(axis, minf(o, o + osign * 0.03), maxf(o, o + osign * 0.03), s0 + 0.1, s1 - 0.1, 2.05, 2.85, M.shutter, g)
-			_piece(axis, minf(o, o + osign * 0.35), maxf(o, o + osign * 0.35), s0 - 0.05, s1 + 0.05, 2.85, 3.2, M.steel, g)
-			for e in [s0 - 0.35, s1 + 0.05]:
-				_piece(axis, minf(outer, outer + osign * 0.25), maxf(outer, outer + osign * 0.25), e, e + 0.3, 0.25, 0.7, M.rubber, g)
+			kb.run("rideau_fer", _at(axis, o, s0 + 0.1, 2.05), _at(axis, o, s1 - 0.1, 2.05), on, rid, Vector3(1, 0.8, 1))
+			_piece(axis, minf(o, o + osign * 0.35), maxf(o, o + osign * 0.35), s0 - 0.05, s1 + 0.05, 2.85, 3.2, rid.metal, g)
+			for e in [s0 - 0.2, s1 + 0.2]:
+				kb.add("butoir", Transform3D(Basis(Vector3.UP.cross(on), Vector3.UP, on), _at(axis, outer, e, 0.22)))
 		"bars", "cellopen":
 			_piece(axis, mid - 0.06, mid + 0.06, s0, s1, H - 0.12, H, M.bars, g)
 			if kind == "bars":
@@ -470,18 +552,18 @@ func _opening(g: Node3D, d: Node3D, axis: String, lo: float, hi: float, mid: flo
 				_bars(leaf, "z", 0.0, 0.05, len_ - 0.05, 2.25)
 				_piece(axis, mid - 0.05, mid + 0.05, s0, s0 + 0.05, 0.0, H, M.bars, g)
 
-## Barreaux de cellule : un seul MultiMesh par grille.
+## Barreaux de cellule (kit : ronds Ø 16 mm au pas de 12 cm) et leurs trois traverses, en un seul MultiMesh par grille.
 func _bars(g: Node3D, axis: String, mid: float, s0: float, s1: float, h: float) -> void:
+	var sv := _nrm("x" if axis == "z" else "z", 1.0)
 	var xf := []
 	var k := s0 + 0.08
 	while k < s1 - 0.03:
-		xf.append(Transform3D(Basis(), _at(axis, mid, k, h / 2.0)))
-		k += 0.14
-	var rod := _box(0.035, h, 0.035)
-	_multi(rod, M.bars, xf, [], g)
+		xf.append(Transform3D(Basis(Vector3(0, h, 0), sv, Vector3.UP.cross(sv)), _at(axis, mid, k, 0.0)))
+		k += 0.12
 	for y in [0.06, 1.1, h - 0.15]:
-		var a := _at(axis, mid, s0, y); var b := _at(axis, mid, s1, y)
-		_slab(a - Vector3(0.03, 0.03, 0.03), b + Vector3(0.03, 0.03, 0.03), M.bars, g)
+		var a := _at(axis, mid, s0, y)
+		xf.append(Transform3D(Basis(sv * (s1 - s0) * 1.0, Vector3.UP, sv.cross(Vector3.UP)), a))
+	Kit.many(g, "barreau", xf)
 
 ## Vitrine brisée : des éclats encore pris dans le cadre, le reste par terre.
 func _shards(g: Node3D, axis: String, mid: float, s0: float, s1: float, y0: float, y1: float) -> void:
@@ -1604,8 +1686,7 @@ func reset() -> void:
 	_grp = {}
 	horde = []
 	for txt in unlocked:
-		var pv: Node3D = leaves.get(txt)
-		if pv: pv.rotation.y = 0.0
+		for pv in leaves.get(txt, []): pv.rotation.y = 0.0
 		_lock_cells(txt, W)
 	unlocked = {}
 
@@ -1662,13 +1743,16 @@ func open_lock(txt: String, now := false) -> void:
 	if unlocked.has(txt): return
 	unlocked[txt] = true
 	_lock_cells(txt, 0.0)
-	var pv: Node3D = leaves.get(txt)
-	if pv:
-		if now: pv.rotation.y = 1.65
+	var pvs: Array = leaves.get(txt, [])
+	for i in pvs.size():
+		var pv: Node3D = pvs[i]
+		var ang := 1.65 if i == 0 else -1.65          # les deux battants s'ouvrent du même côté
+		if now: pv.rotation.y = ang
 		else:
 			var tw := create_tween()
-			tw.tween_property(pv, "rotation:y", 1.65, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-			Sfx.play3d("door", pv.global_position + Vector3(0, 1.0, 0), -2.0)
+			tw.tween_property(pv, "rotation:y", ang, 1.3 + 0.15 * i).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if pvs.size() > 0 and not now:
+		Sfx.play3d("door", pvs[0].global_position + Vector3(0, 1.0, 0), -2.0)
 	if G.player: Grid.flow_now(G.player.x, G.player.z)
 	if G.hud: G.hud.map_dirty = true
 

@@ -1,0 +1,3167 @@
+{
+ "armes/ak74": {
+  "adresse": "https://sketchfab.com/models/94be8385c402474cacd39bc096c6ca14",
+  "animations": 8,
+  "auteur": "Cransh (arme : creationwasteland, bras : DJMaesen)",
+  "collision": "aucune",
+  "fichier": "res://assets/armes/ak74.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   1.323,
+   2.758,
+   0.768
+  ],
+  "titre": "FPS AK-74m animations",
+  "triangles": 40023
+ },
+ "armes/deagle": {
+  "adresse": "https://sketchfab.com/models/09a213d8510a42d1b747135e85712eff",
+  "animations": 7,
+  "auteur": "1Matzh (arme : ELIZION, bras : Blue-Spirit)",
+  "collision": "aucune",
+  "fichier": "res://assets/armes/deagle.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   1.034,
+   0.896,
+   0.621
+  ],
+  "titre": "Desert Eagle | First Person Animations",
+  "triangles": 37148
+ },
+ "armes/kdw": {
+  "adresse": "https://sketchfab.com/models/ca37ea9148dc4fcc9cc632175d311b23",
+  "animations": 7,
+  "auteur": "Cransh (arme : eNse7en, bras : DJMaesen)",
+  "collision": "aucune",
+  "fichier": "res://assets/armes/kdw.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   1.315,
+   1.389,
+   0.906
+  ],
+  "titre": "SMG FPS Animations",
+  "triangles": 29282
+ },
+ "armes/m134": {
+  "adresse": "https://sketchfab.com/models/be0238198a6742faaac6055dd24ef90e",
+  "animations": 8,
+  "auteur": "1Matzh (arme : nik_vega, bras : NoneCG)",
+  "collision": "aucune",
+  "fichier": "res://assets/armes/m134.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   0.54,
+   0.465,
+   0.868
+  ],
+  "titre": "Minigun M-134 | First Person Animations",
+  "triangles": 42846
+ },
+ "armes/m4a1": {
+  "adresse": "https://sketchfab.com/models/662fc74dda2646cfb48fc610705768ef",
+  "animations": 5,
+  "auteur": "barcodegames",
+  "collision": "aucune",
+  "fichier": "res://assets/armes/m4a1.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   1.885,
+   0.422,
+   1.01
+  ],
+  "titre": "M4 - FPS Weapon Animations Pack (v.1)",
+  "triangles": 14814
+ },
+ "armes/saiga": {
+  "adresse": "https://sketchfab.com/models/8c911e4dbe9145dfaf7b269bb351f6b4",
+  "animations": 5,
+  "auteur": "Cransh (arme : rwroclav, bras : DJMaesen)",
+  "collision": "aucune",
+  "fichier": "res://assets/armes/saiga.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   145.481,
+   247.867,
+   97.685
+  ],
+  "titre": "FPS Saiga animations",
+  "triangles": 35786
+ },
+ "armes/scorpion": {
+  "adresse": "https://sketchfab.com/models/f2bdfac775344004ad38d0318f0664a4",
+  "animations": 7,
+  "auteur": "1Matzh (arme : AlexFinsher, bras : Blue-Spirit)",
+  "collision": "aucune",
+  "fichier": "res://assets/armes/scorpion.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   1.034,
+   1.0,
+   0.692
+  ],
+  "titre": "Scorpion | First Person Animations (2026 Remake)",
+  "triangles": 33573
+ },
+ "armes/sniper": {
+  "adresse": "https://sketchfab.com/models/c15ae8393d824f5b929e3f69691cdd31",
+  "animations": 6,
+  "auteur": "Cransh (arme : Oleg Anufriev, bras : DJMaesen)",
+  "collision": "aucune",
+  "fichier": "res://assets/armes/sniper.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   0.664,
+   1.059,
+   0.467
+  ],
+  "titre": "FPS animations sniper rifle",
+  "triangles": 34812
+ },
+ "armes/spas12": {
+  "adresse": "https://sketchfab.com/models/3e5ebbd4ace24f2e92eadb7252927b31",
+  "animations": 6,
+  "auteur": "Cristian David Duque Camacho",
+  "collision": "aucune",
+  "fichier": "res://assets/armes/spas12.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   3.079,
+   2.018,
+   3.839
+  ],
+  "titre": "FPS Character Animation Pack Saps-12",
+  "triangles": 50816
+ },
+ "armes/xd": {
+  "adresse": "https://sketchfab.com/models/0d7a343dcb6f401197a73c91aee93f6d",
+  "animations": 5,
+  "auteur": "Cransh (arme : raimeiyonke, bras : DJMaesen)",
+  "collision": "aucune",
+  "fichier": "res://assets/armes/xd.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   0.664,
+   0.69,
+   0.323
+  ],
+  "titre": "FPS pistol animations",
+  "triangles": 32670
+ },
+ "bricole/acide": {
+  "adresse": "https://sketchfab.com/3d-models/chemical-launcher-9c46e3ec5a01483ca1000beca4620a93",
+  "auteur": "PabloDebusschere",
+  "collision": "aucune",
+  "fichier": "res://assets/bricole/acide.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.132,
+   0.241,
+   0.62
+  ],
+  "titre": "Chemical Launcher",
+  "triangles": 18152
+ },
+ "bricole/arbalete": {
+  "adresse": "https://sketchfab.com/3d-models/crossbow-rigged-and-animated-d480e45befc84d9bb56f52a4b516c122",
+  "auteur": "Pieter Ferreira",
+  "collision": "aucune",
+  "fichier": "res://assets/bricole/arbalete.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.339,
+   0.212,
+   0.78
+  ],
+  "titre": "CROSSBOW RIGGED AND ANIMATED",
+  "triangles": 15999
+ },
+ "bricole/baton": {
+  "adresse": "https://sketchfab.com/3d-models/cyber-futuristic-staff-40539f43c4d247f981b90303406847c8",
+  "auteur": "KyleMan",
+  "collision": "aucune",
+  "fichier": "res://assets/bricole/baton.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.267,
+   0.26,
+   1.15
+  ],
+  "titre": "Cyber-Futuristic Staff",
+  "triangles": 32613
+ },
+ "bricole/chalumeau": {
+  "adresse": "https://sketchfab.com/3d-models/flamethrower-5054829f46a14bf28f70f27424327c71",
+  "auteur": "Willy Decarpentrie",
+  "collision": "aucune",
+  "fichier": "res://assets/bricole/chalumeau.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.084,
+   0.213,
+   0.8
+  ],
+  "titre": "Flamethrower",
+  "triangles": 3514
+ },
+ "bricole/etabli": {
+  "adresse": "https://sketchfab.com/3d-models/old-work-bench-9fbc30ba31a546fe9370e6de2dcc0707",
+  "auteur": "Oliver Triplett",
+  "collision": "aucune",
+  "fichier": "res://assets/bricole/etabli.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.05,
+   1.758,
+   0.575
+  ],
+  "titre": "Old Work Bench",
+  "triangles": 24886
+ },
+ "bricole/impulsion": {
+  "adresse": "https://sketchfab.com/3d-models/improvised-lightgun-e2c072b89454484bace2b7675f7577a2",
+  "auteur": "Christian Rudorff",
+  "collision": "aucune",
+  "fichier": "res://assets/bricole/impulsion.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.119,
+   0.306,
+   0.62
+  ],
+  "titre": "Improvised Lightgun",
+  "triangles": 18020
+ },
+ "bricole/lancescie": {
+  "adresse": "https://sketchfab.com/3d-models/rip-saw-7bb1e97f5f204c449a87fd7305d8aa83",
+  "auteur": "Andrew Jepson",
+  "collision": "aucune",
+  "fichier": "res://assets/bricole/lancescie.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.202,
+   0.188,
+   0.66
+  ],
+  "titre": "R.I.P. Saw",
+  "triangles": 13346
+ },
+ "bricole/masse": {
+  "adresse": "https://sketchfab.com/3d-models/electric-melee-weapons-3561fa37547045bbaa663b54ef52fb16",
+  "auteur": "Lagst",
+  "collision": "aucune",
+  "fichier": "res://assets/bricole/masse.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.086,
+   0.3,
+   0.802
+  ],
+  "titre": "Electric Melee Weapons",
+  "triangles": 1380
+ },
+ "bricole/riveteuse": {
+  "adresse": "https://sketchfab.com/3d-models/silent-nail-gun-92469b95a180407e87d2eb7dbc12c6f1",
+  "auteur": "kutejnikov",
+  "collision": "aucune",
+  "fichier": "res://assets/bricole/riveteuse.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.061,
+   0.26,
+   0.4
+  ],
+  "titre": "Silent Nail Gun",
+  "triangles": 5775
+ },
+ "hdri/debris_basement_corridor": {
+  "adresse": "https://polyhaven.com/a/debris_basement_corridor",
+  "auteur": "Poly Haven",
+  "fichier": "res://assets/ph/hdri/debris_basement_corridor.hdr",
+  "licence": "CC0",
+  "source": "Poly Haven"
+ },
+ "hdri/kiara_7_late-afternoon": {
+  "adresse": "https://polyhaven.com/a/kiara_7_late-afternoon",
+  "auteur": "Poly Haven",
+  "fichier": "res://assets/ph/hdri/kiara_7_late-afternoon.hdr",
+  "licence": "CC0",
+  "source": "Poly Haven"
+ },
+ "horde/blouse": {
+  "adresse": "https://sketchfab.com/3d-models/medic-undead-zombie-medic-9457320a7ab94d819877c48f1e131709",
+  "auteur": "UndeadWorld",
+  "collision": "aucune",
+  "fichier": "res://assets/horde/blouse.glb",
+  "licence": "CC BY 4.0",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.95,
+   1.814,
+   0.381
+  ],
+  "titre": "Medic undead | Zombie medic",
+  "triangles": 10394
+ },
+ "horde/brute": {
+  "adresse": "https://sketchfab.com/3d-models/buffed-mutant-c8ff306e9898424691ae516d2d151b28",
+  "auteur": "Luka25876",
+  "collision": "aucune",
+  "fichier": "res://assets/horde/brute.glb",
+  "licence": "CC BY 4.0",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.094,
+   2.218,
+   0.425
+  ],
+  "titre": "Buffed Mutant",
+  "triangles": 3199
+ },
+ "horde/civil": {
+  "adresse": "https://sketchfab.com/3d-models/zombie-male-1-f40dda49b8b94f2faedf58679f676763",
+  "auteur": "LokitoBlu",
+  "collision": "aucune",
+  "fichier": "res://assets/horde/civil.glb",
+  "licence": "CC BY 4.0",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.874,
+   1.778,
+   0.341
+  ],
+  "titre": "Zombie (Male 1)",
+  "triangles": 3195
+ },
+ "horde/costume": {
+  "adresse": "https://sketchfab.com/3d-models/undead-businessman-zombie-businessman-66c454fa8eb84ee099197f2ffdc6b5cd",
+  "auteur": "UndeadWorld",
+  "collision": "aucune",
+  "fichier": "res://assets/horde/costume.glb",
+  "licence": "CC BY 4.0",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.993,
+   1.827,
+   0.398
+  ],
+  "titre": "Undead businessman | Zombie businessman",
+  "triangles": 2713
+ },
+ "horde/employee": {
+  "adresse": "https://sketchfab.com/3d-models/zombie-worker-cc477591cc2840beac0a5d964060ae58",
+  "auteur": "ancestralthz",
+  "collision": "aucune",
+  "fichier": "res://assets/horde/employee.glb",
+  "licence": "CC BY 4.0",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.873,
+   1.768,
+   0.353
+  ],
+  "titre": "Zombie Worker",
+  "triangles": 3200
+ },
+ "horde/femme": {
+  "adresse": "https://sketchfab.com/3d-models/zombie-female-1-ce037bf3c08e40eea92df46e4ec32b16",
+  "auteur": "LokitoBlu",
+  "collision": "aucune",
+  "fichier": "res://assets/horde/femme.glb",
+  "licence": "CC BY 4.0",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.75,
+   1.66,
+   0.315
+  ],
+  "titre": "Zombie (Female 1)",
+  "triangles": 3199
+ },
+ "horde/ouvrier": {
+  "adresse": "https://sketchfab.com/3d-models/male-zombie-549da820841b4c4d82d7f8b879cfa682",
+  "auteur": "PJ8080!",
+  "collision": "aucune",
+  "fichier": "res://assets/horde/ouvrier.glb",
+  "licence": "CC BY 4.0",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.032,
+   1.796,
+   0.411
+  ],
+  "titre": "Male Zombie",
+  "triangles": 3200
+ },
+ "horde/policier": {
+  "adresse": "https://sketchfab.com/3d-models/old-man-police-zombie-d6831709893d438db66d41f50bed3de5",
+  "auteur": "Saqib Ali",
+  "collision": "aucune",
+  "fichier": "res://assets/horde/policier.glb",
+  "licence": "CC BY 4.0",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.859,
+   1.822,
+   0.376
+  ],
+  "titre": "Old Man Police Zombie",
+  "triangles": 3187
+ },
+ "horde/soldat": {
+  "adresse": "https://sketchfab.com/models/176e930e63d144cc8f615b8dd3a8c74f",
+  "auteur": "Peter_D",
+  "collision": "aucune",
+  "fichier": "res://assets/horde/soldat.glb",
+  "licence": "CC BY 4.0",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   946.029,
+   1837.534,
+   340.107
+  ],
+  "titre": "Zombie Soldier",
+  "triangles": 3199
+ },
+ "kit/appui": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/kit/appui.glb",
+  "licence": "maison",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
+  "taille": [
+   1.0,
+   0.058,
+   0.11
+  ],
+  "triangles": 32
+ },
+ "kit/barreau": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/kit/barreau.glb",
+  "licence": "maison",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
+  "taille": [
+   1.0,
+   0.016,
+   0.016
+  ],
+  "triangles": 44
+ },
+ "kit/butoir": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/kit/butoir.glb",
+  "licence": "maison",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
+  "taille": [
+   0.25,
+   0.5,
+   0.118
+  ],
+  "triangles": 188
+ },
+ "kit/chambranle": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/kit/chambranle.glb",
+  "licence": "maison",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
+  "taille": [
+   1.0,
+   0.07,
+   0.018
+  ],
+  "triangles": 40
+ },
+ "kit/corniche": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/kit/corniche.glb",
+  "licence": "maison",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
+  "taille": [
+   1.0,
+   0.3,
+   0.15
+  ],
+  "triangles": 72
+ },
+ "kit/escalier": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/kit/escalier.glb",
+  "licence": "maison",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
+  "taille": [
+   1.0,
+   1.7,
+   2.8
+  ],
+  "triangles": 168
+ },
+ "kit/moulure": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/kit/moulure.glb",
+  "licence": "maison",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
+  "taille": [
+   1.0,
+   0.07,
+   0.07
+  ],
+  "triangles": 44
+ },
+ "kit/plinthe": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/kit/plinthe.glb",
+  "licence": "maison",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
+  "taille": [
+   1.0,
+   0.1,
+   0.016
+  ],
+  "triangles": 40
+ },
+ "kit/poignee": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/kit/poignee.glb",
+  "licence": "maison",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
+  "taille": [
+   0.151,
+   0.052,
+   0.15
+  ],
+  "triangles": 584
+ },
+ "kit/porte": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/kit/porte.glb",
+  "licence": "maison",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
+  "taille": [
+   0.9,
+   2.1,
+   0.04
+  ],
+  "triangles": 628
+ },
+ "kit/profil_fenetre": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/kit/profil_fenetre.glb",
+  "licence": "maison",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
+  "taille": [
+   1.0,
+   0.06,
+   0.07
+  ],
+  "triangles": 32
+ },
+ "kit/profil_vitrine": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/kit/profil_vitrine.glb",
+  "licence": "maison",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
+  "taille": [
+   1.0,
+   0.05,
+   0.12
+  ],
+  "triangles": 60
+ },
+ "kit/quai": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/kit/quai.glb",
+  "licence": "maison",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
+  "taille": [
+   1.0,
+   1.205,
+   0.606
+  ],
+  "triangles": 32
+ },
+ "kit/rail_plafond": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/kit/rail_plafond.glb",
+  "licence": "maison",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
+  "taille": [
+   1.0,
+   0.038,
+   0.024
+  ],
+  "triangles": 44
+ },
+ "kit/rideau_fer": {
+  "auteur": "ZMBDLND",
+  "collision": "grille",
+  "fichier": "res://assets/kit/rideau_fer.glb",
+  "licence": "maison",
+  "lod": false,
+  "qualite_min": 0,
+  "source": "fait pour le jeu (Blender, tools/blender/kit/kit.py)",
+  "taille": [
+   1.0,
+   1.0,
+   0.007
+  ],
+  "triangles": 1284
+ },
+ "labo/armoire_labo": {
+  "adresse": "https://sketchfab.com/models/6c5d3bde09dd4f55ad973d8429441190",
+  "animations": 1,
+  "auteur": "Naked Singularity Studio",
+  "collision": "grille",
+  "fichier": "res://assets/labo/armoire_labo.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.482,
+   1.8,
+   0.961
+  ],
+  "titre": "Laboratory Cabinet Storage",
+  "triangles": 576
+ },
+ "labo/baie_serveurs": {
+  "adresse": "https://sketchfab.com/models/62f6779cb7e448b19aaf58544c3c7218",
+  "auteur": "Spellkaze",
+  "collision": "grille",
+  "fichier": "res://assets/labo/baie_serveurs.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.647,
+   2.0,
+   0.647
+  ],
+  "titre": "Server Rack",
+  "triangles": 744
+ },
+ "labo/chaise_bureau": {
+  "adresse": "https://sketchfab.com/models/675f34f7304e4d92812a41e9750539aa",
+  "auteur": "thethieme",
+  "collision": "grille",
+  "fichier": "res://assets/labo/chaise_bureau.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.72,
+   0.966,
+   0.76
+  ],
+  "titre": "Office Chair Modern",
+  "triangles": 1234
+ },
+ "labo/extincteur": {
+  "adresse": "https://sketchfab.com/models/d5aa2d0ead914e8794a7d46acc12d2d9",
+  "auteur": "louis-muir",
+  "collision": "grille",
+  "fichier": "res://assets/labo/extincteur.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   54.129,
+   99.768,
+   34.916
+  ],
+  "titre": "Modern Fire Extinguisher",
+  "triangles": 2356
+ },
+ "labo/masque_gaz": {
+  "adresse": "https://sketchfab.com/models/81f4750839c74cb0bb088de8ff79cd11",
+  "auteur": "DenisKorablyov",
+  "collision": "grille",
+  "fichier": "res://assets/labo/masque_gaz.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   5.358,
+   2.845,
+   2.818
+  ],
+  "titre": "Gas Mask \"Hamster\"",
+  "triangles": 15940
+ },
+ "labo/microscope": {
+  "adresse": "https://sketchfab.com/models/2435e338bf7541a4b919e53df50eeeea",
+  "auteur": "VeeRuby Technologies",
+  "collision": "grille",
+  "fichier": "res://assets/labo/microscope.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.759,
+   1.605,
+   1.41
+  ],
+  "titre": "Microscope",
+  "triangles": 4668
+ },
+ "labo/ordinateur": {
+  "adresse": "https://sketchfab.com/models/561abc2fc95941609fc7bc6f232895c2",
+  "auteur": "Tytan",
+  "collision": "grille",
+  "fichier": "res://assets/labo/ordinateur.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.002,
+   0.654,
+   0.652
+  ],
+  "titre": "Desktop Computer",
+  "triangles": 794
+ },
+ "labo/panneaux_virus": {
+  "adresse": "https://sketchfab.com/models/4759b716961d4e9d904088ddb5ff8360",
+  "auteur": "Naked Singularity Studio",
+  "collision": "grille",
+  "fichier": "res://assets/labo/panneaux_virus.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.75,
+   0.406,
+   0.004
+  ],
+  "titre": "Warning Signs | Virus Laboratory",
+  "triangles": 186
+ },
+ "nature/branches": {
+  "adresse": "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd",
+  "auteur": "Dari",
+  "collision": "grille",
+  "fichier": "res://assets/nature/branches.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.32,
+   0.34,
+   1.297
+  ],
+  "titre": "Coniferous Forest Assets Pack",
+  "triangles": 899
+ },
+ "nature/buisson": {
+  "adresse": "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd",
+  "auteur": "Dari",
+  "collision": "grille",
+  "fichier": "res://assets/nature/buisson.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.441,
+   0.886,
+   0.333
+  ],
+  "titre": "Coniferous Forest Assets Pack",
+  "triangles": 900
+ },
+ "nature/fougere": {
+  "adresse": "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd",
+  "auteur": "Dari",
+  "collision": "grille",
+  "fichier": "res://assets/nature/fougere.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.138,
+   0.492,
+   1.028
+  ],
+  "titre": "Coniferous Forest Assets Pack",
+  "triangles": 2384
+ },
+ "nature/fougere2": {
+  "adresse": "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd",
+  "auteur": "Dari",
+  "collision": "grille",
+  "fichier": "res://assets/nature/fougere2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.962,
+   0.384,
+   0.842
+  ],
+  "titre": "Coniferous Forest Assets Pack",
+  "triangles": 2248
+ },
+ "nature/mort": {
+  "adresse": "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd",
+  "auteur": "Dari",
+  "collision": "grille",
+  "fichier": "res://assets/nature/mort.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.492,
+   1.0,
+   0.507
+  ],
+  "titre": "Coniferous Forest Assets Pack",
+  "triangles": 1484
+ },
+ "nature/mort2": {
+  "adresse": "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd",
+  "auteur": "Dari",
+  "collision": "grille",
+  "fichier": "res://assets/nature/mort2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.432,
+   1.0,
+   0.311
+  ],
+  "titre": "Coniferous Forest Assets Pack",
+  "triangles": 580
+ },
+ "nature/pin": {
+  "adresse": "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd",
+  "auteur": "Dari",
+  "collision": "grille",
+  "fichier": "res://assets/nature/pin.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.642,
+   1.0,
+   0.628
+  ],
+  "titre": "Coniferous Forest Assets Pack",
+  "triangles": 2195
+ },
+ "nature/rocher": {
+  "adresse": "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd",
+  "auteur": "Dari",
+  "collision": "grille",
+  "fichier": "res://assets/nature/rocher.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   7.272,
+   4.697,
+   6.273
+  ],
+  "titre": "Coniferous Forest Assets Pack",
+  "triangles": 2599
+ },
+ "nature/rocher2": {
+  "adresse": "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd",
+  "auteur": "Dari",
+  "collision": "grille",
+  "fichier": "res://assets/nature/rocher2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   3.398,
+   2.885,
+   3.356
+  ],
+  "titre": "Coniferous Forest Assets Pack",
+  "triangles": 768
+ },
+ "nature/sapin": {
+  "adresse": "https://sketchfab.com/3d-models/pine-tree-game-ready-dc3fbd9205cf4027a4455d1f415e0478",
+  "auteur": "Oskar « K1TT3N » Adamczyk",
+  "collision": "grille",
+  "fichier": "res://assets/nature/sapin.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.778,
+   1.0,
+   0.764
+  ],
+  "titre": "Pine Tree [Game-ready]",
+  "triangles": 1650
+ },
+ "nature/sapin2": {
+  "adresse": "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd",
+  "auteur": "Dari",
+  "collision": "grille",
+  "fichier": "res://assets/nature/sapin2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.466,
+   1.0,
+   0.468
+  ],
+  "titre": "Coniferous Forest Assets Pack",
+  "triangles": 1662
+ },
+ "nature/sapin_noble": {
+  "adresse": "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd",
+  "auteur": "Dari",
+  "collision": "grille",
+  "fichier": "res://assets/nature/sapin_noble.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.708,
+   1.0,
+   0.677
+  ],
+  "titre": "Coniferous Forest Assets Pack",
+  "triangles": 1761
+ },
+ "nature/souche": {
+  "adresse": "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd",
+  "auteur": "Dari",
+  "collision": "grille",
+  "fichier": "res://assets/nature/souche.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.425,
+   0.571,
+   1.59
+  ],
+  "titre": "Coniferous Forest Assets Pack",
+  "triangles": 2400
+ },
+ "nature/tronc": {
+  "adresse": "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd",
+  "auteur": "Dari",
+  "collision": "grille",
+  "fichier": "res://assets/nature/tronc.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   5.879,
+   0.777,
+   5.275
+  ],
+  "titre": "Coniferous Forest Assets Pack",
+  "triangles": 320
+ },
+ "ph/Barrel_01": {
+  "adresse": "https://polyhaven.com/a/barrel_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/Barrel_01/Barrel_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.563,
+   0.88,
+   0.563
+  ],
+  "titre": "Barrel_01",
+  "triangles": 2682
+ },
+ "ph/ammo_box": {
+  "adresse": "https://polyhaven.com/a/ammo_box",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/ammo_box/ammo_box.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.087,
+   0.177,
+   0.258
+  ],
+  "titre": "ammo_box",
+  "triangles": 4382
+ },
+ "ph/barrel_03": {
+  "adresse": "https://polyhaven.com/a/barrel_03",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/barrel_03/barrel_03.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.634,
+   0.93,
+   0.639
+  ],
+  "titre": "barrel_03",
+  "triangles": 1473
+ },
+ "ph/barrel_stove": {
+  "adresse": "https://polyhaven.com/a/barrel_stove",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/barrel_stove/barrel_stove.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.593,
+   0.856,
+   0.593
+  ],
+  "titre": "barrel_stove",
+  "triangles": 9216
+ },
+ "ph/binder_notebook": {
+  "adresse": "https://polyhaven.com/a/binder_notebook",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/binder_notebook/binder_notebook.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.584,
+   0.025,
+   0.2
+  ],
+  "titre": "binder_notebook",
+  "triangles": 18077
+ },
+ "ph/bunsen_burner": {
+  "adresse": "https://polyhaven.com/a/bunsen_burner",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/bunsen_burner/bunsen_burner.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.139,
+   0.173,
+   0.139
+  ],
+  "titre": "bunsen_burner",
+  "triangles": 8434
+ },
+ "ph/caged_hanging_light": {
+  "adresse": "https://polyhaven.com/a/caged_hanging_light",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/caged_hanging_light/caged_hanging_light.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.162,
+   0.75,
+   0.315
+  ],
+  "titre": "caged_hanging_light",
+  "triangles": 22893
+ },
+ "ph/can_rusted": {
+  "adresse": "https://polyhaven.com/a/can_rusted",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/can_rusted/can_rusted.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.125,
+   0.151,
+   0.125
+  ],
+  "titre": "can_rusted",
+  "triangles": 3520
+ },
+ "ph/cardboard_box_01": {
+  "adresse": "https://polyhaven.com/a/cardboard_box_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/cardboard_box_01/cardboard_box_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.387,
+   0.342,
+   0.516
+  ],
+  "titre": "cardboard_box_01",
+  "triangles": 16952
+ },
+ "ph/cement_bag": {
+  "adresse": "https://polyhaven.com/a/cement_bag",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/cement_bag/cement_bag.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.462,
+   0.18,
+   0.7
+  ],
+  "titre": "cement_bag",
+  "triangles": 844
+ },
+ "ph/chemistry_set": {
+  "adresse": "https://polyhaven.com/a/chemistry_set",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/chemistry_set/chemistry_set.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.078,
+   0.429,
+   0.354
+  ],
+  "titre": "chemistry_set",
+  "triangles": 41958
+ },
+ "ph/clipboard": {
+  "adresse": "https://polyhaven.com/a/clipboard",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/clipboard/clipboard.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.229,
+   0.042,
+   0.337
+  ],
+  "titre": "clipboard",
+  "triangles": 6176
+ },
+ "ph/concrete_road_barrier": {
+  "adresse": "https://polyhaven.com/a/concrete_road_barrier",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/concrete_road_barrier/concrete_road_barrier.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.545,
+   0.831,
+   0.639
+  ],
+  "titre": "concrete_road_barrier",
+  "triangles": 60928
+ },
+ "ph/concrete_road_barrier_02": {
+  "adresse": "https://polyhaven.com/a/concrete_road_barrier_02",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/concrete_road_barrier_02/concrete_road_barrier_02.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.565,
+   1.112,
+   0.442
+  ],
+  "titre": "concrete_road_barrier_02",
+  "triangles": 23822
+ },
+ "ph/covered_car": {
+  "adresse": "https://polyhaven.com/a/covered_car",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/covered_car/covered_car.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.789,
+   1.411,
+   4.38
+  ],
+  "titre": "covered_car",
+  "triangles": 12592
+ },
+ "ph/crowbar_01": {
+  "adresse": "https://polyhaven.com/a/crowbar_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/crowbar_01/crowbar_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.04,
+   0.555,
+   0.128
+  ],
+  "titre": "crowbar_01",
+  "triangles": 2300
+ },
+ "ph/fire_alarm": {
+  "adresse": "https://polyhaven.com/a/fire_alarm",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/fire_alarm/fire_alarm.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.099,
+   0.144,
+   0.026
+  ],
+  "titre": "fire_alarm",
+  "triangles": 2705
+ },
+ "ph/fire_hydrant": {
+  "adresse": "https://polyhaven.com/a/fire_hydrant",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/fire_hydrant/fire_hydrant.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.875,
+   0.799,
+   0.318
+  ],
+  "titre": "fire_hydrant",
+  "triangles": 86316
+ },
+ "ph/flood_lights": {
+  "adresse": "https://polyhaven.com/a/flood_lights",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/flood_lights/flood_lights.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   4.607,
+   1.811,
+   2.113
+  ],
+  "titre": "flood_lights",
+  "triangles": 76868
+ },
+ "ph/hand_truck": {
+  "adresse": "https://polyhaven.com/a/hand_truck",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/hand_truck/hand_truck.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.593,
+   1.403,
+   0.693
+  ],
+  "titre": "hand_truck",
+  "triangles": 13220
+ },
+ "ph/hanging_industrial_lamp": {
+  "adresse": "https://polyhaven.com/a/hanging_industrial_lamp",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/hanging_industrial_lamp/hanging_industrial_lamp.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.55,
+   1.355,
+   0.55
+  ],
+  "titre": "hanging_industrial_lamp",
+  "triangles": 9530
+ },
+ "ph/industrial_caged_sconce": {
+  "adresse": "https://polyhaven.com/a/industrial_caged_sconce",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/industrial_caged_sconce/industrial_caged_sconce.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.21,
+   0.913,
+   0.389
+  ],
+  "titre": "industrial_caged_sconce",
+  "triangles": 26576
+ },
+ "ph/industrial_pastic_container": {
+  "adresse": "https://polyhaven.com/a/industrial_pastic_container",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/industrial_pastic_container/industrial_pastic_container.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.476,
+   0.423,
+   0.631
+  ],
+  "titre": "industrial_pastic_container",
+  "triangles": 7118
+ },
+ "ph/industrial_storage_cart": {
+  "adresse": "https://polyhaven.com/a/industrial_storage_cart",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/industrial_storage_cart/industrial_storage_cart.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.603,
+   1.377,
+   1.103
+  ],
+  "titre": "industrial_storage_cart",
+  "triangles": 18902
+ },
+ "ph/industrial_wall_lamp": {
+  "adresse": "https://polyhaven.com/a/industrial_wall_lamp",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/industrial_wall_lamp/industrial_wall_lamp.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.273,
+   0.43,
+   0.14
+  ],
+  "titre": "industrial_wall_lamp",
+  "triangles": 4446
+ },
+ "ph/korean_fire_extinguisher_01": {
+  "adresse": "https://polyhaven.com/a/korean_fire_extinguisher_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/korean_fire_extinguisher_01/korean_fire_extinguisher_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.28,
+   0.659,
+   0.367
+  ],
+  "titre": "korean_fire_extinguisher_01",
+  "triangles": 9913
+ },
+ "ph/ladder_sectioned_01": {
+  "adresse": "https://polyhaven.com/a/ladder_sectioned_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/ladder_sectioned_01/ladder_sectioned_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.662,
+   2.135,
+   0.178
+  ],
+  "titre": "ladder_sectioned_01",
+  "triangles": 29140
+ },
+ "ph/medical_box": {
+  "adresse": "https://polyhaven.com/a/medical_box",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/medical_box/medical_box.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.525,
+   0.098,
+   0.35
+  ],
+  "titre": "medical_box",
+  "triangles": 3718
+ },
+ "ph/metal_jerrycan": {
+  "adresse": "https://polyhaven.com/a/metal_jerrycan",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/metal_jerrycan/metal_jerrycan.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.35,
+   0.455,
+   0.172
+  ],
+  "titre": "metal_jerrycan",
+  "triangles": 20022
+ },
+ "ph/metal_jerrycan_green": {
+  "adresse": "https://polyhaven.com/a/metal_jerrycan_green",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/metal_jerrycan_green/metal_jerrycan_green.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.374,
+   0.501,
+   0.171
+  ],
+  "titre": "metal_jerrycan_green",
+  "triangles": 9636
+ },
+ "ph/metal_office_desk": {
+  "adresse": "https://polyhaven.com/a/metal_office_desk",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/metal_office_desk/metal_office_desk.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   2.0,
+   0.788,
+   0.947
+  ],
+  "titre": "metal_office_desk",
+  "triangles": 6898
+ },
+ "ph/metal_tool_chest": {
+  "adresse": "https://polyhaven.com/a/metal_tool_chest",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/metal_tool_chest/metal_tool_chest.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.685,
+   0.652,
+   0.407
+  ],
+  "titre": "metal_tool_chest",
+  "triangles": 13360
+ },
+ "ph/metal_toolbox": {
+  "adresse": "https://polyhaven.com/a/metal_toolbox",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/metal_toolbox/metal_toolbox.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.4,
+   0.347,
+   0.292
+  ],
+  "titre": "metal_toolbox",
+  "triangles": 14228
+ },
+ "ph/metal_trash_can": {
+  "adresse": "https://polyhaven.com/a/metal_trash_can",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/metal_trash_can/metal_trash_can.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.847,
+   0.906,
+   0.556
+  ],
+  "titre": "metal_trash_can",
+  "triangles": 13960
+ },
+ "ph/modular_airduct_rectangular_01": {
+  "adresse": "https://polyhaven.com/a/modular_airduct_rectangular_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/modular_airduct_rectangular_01/modular_airduct_rectangular_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   7.664,
+   1.256,
+   2.587
+  ],
+  "titre": "modular_airduct_rectangular_01",
+  "triangles": 45090
+ },
+ "ph/modular_chainlink_fence": {
+  "adresse": "https://polyhaven.com/a/modular_chainlink_fence",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/modular_chainlink_fence/modular_chainlink_fence.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   8.115,
+   2.523,
+   2.149
+  ],
+  "titre": "modular_chainlink_fence",
+  "triangles": 89232
+ },
+ "ph/modular_electric_cables": {
+  "adresse": "https://polyhaven.com/a/modular_electric_cables",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/modular_electric_cables/modular_electric_cables.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   2.077,
+   0.757,
+   0.215
+  ],
+  "titre": "modular_electric_cables",
+  "triangles": 42078
+ },
+ "ph/modular_industrial_pipes_01": {
+  "adresse": "https://polyhaven.com/a/modular_industrial_pipes_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/modular_industrial_pipes_01/modular_industrial_pipes_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.403,
+   1.955,
+   0.308
+  ],
+  "titre": "modular_industrial_pipes_01",
+  "triangles": 12340
+ },
+ "ph/modular_pipes": {
+  "adresse": "https://polyhaven.com/a/modular_pipes",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/modular_pipes/modular_pipes.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   4.187,
+   2.435,
+   0.458
+  ],
+  "titre": "modular_pipes",
+  "triangles": 94856
+ },
+ "ph/mounted_fluorescent_lights": {
+  "adresse": "https://polyhaven.com/a/mounted_fluorescent_lights",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/mounted_fluorescent_lights/mounted_fluorescent_lights.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.912,
+   0.035,
+   0.645
+  ],
+  "titre": "mounted_fluorescent_lights",
+  "triangles": 17820
+ },
+ "ph/office_notepads": {
+  "adresse": "https://polyhaven.com/a/office_notepads",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/office_notepads/office_notepads.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.103,
+   0.022,
+   0.66
+  ],
+  "titre": "office_notepads",
+  "triangles": 666
+ },
+ "ph/oil_tin": {
+  "adresse": "https://polyhaven.com/a/oil_tin",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/oil_tin/oil_tin.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.115,
+   0.205,
+   0.154
+  ],
+  "titre": "oil_tin",
+  "triangles": 2834
+ },
+ "ph/old_gas_mask": {
+  "adresse": "https://polyhaven.com/a/old_gas_mask",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/old_gas_mask/old_gas_mask.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.211,
+   1.126,
+   0.309
+  ],
+  "titre": "old_gas_mask",
+  "triangles": 18900
+ },
+ "ph/old_military_compressor": {
+  "adresse": "https://polyhaven.com/a/old_military_compressor",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/old_military_compressor/old_military_compressor.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.598,
+   1.179,
+   1.676
+  ],
+  "titre": "old_military_compressor",
+  "triangles": 79042
+ },
+ "ph/old_military_crate": {
+  "adresse": "https://polyhaven.com/a/old_military_crate",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/old_military_crate/old_military_crate.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.815,
+   0.301,
+   0.979
+  ],
+  "titre": "old_military_crate",
+  "triangles": 20952
+ },
+ "ph/old_tyre": {
+  "adresse": "https://polyhaven.com/a/old_tyre",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/old_tyre/old_tyre.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.6,
+   0.6,
+   0.165
+  ],
+  "titre": "old_tyre",
+  "triangles": 2880
+ },
+ "ph/pipe_wrench": {
+  "adresse": "https://polyhaven.com/a/pipe_wrench",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/pipe_wrench/pipe_wrench.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.084,
+   0.405,
+   0.034
+  ],
+  "titre": "pipe_wrench",
+  "triangles": 10746
+ },
+ "ph/plastic_crate_02": {
+  "adresse": "https://polyhaven.com/a/plastic_crate_02",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/plastic_crate_02/plastic_crate_02.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.506,
+   0.254,
+   0.406
+  ],
+  "titre": "plastic_crate_02",
+  "triangles": 5840
+ },
+ "ph/plastic_crate_03": {
+  "adresse": "https://polyhaven.com/a/plastic_crate_03",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/plastic_crate_03/plastic_crate_03.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.481,
+   0.266,
+   0.265
+  ],
+  "titre": "plastic_crate_03",
+  "triangles": 21740
+ },
+ "ph/portable_generator": {
+  "adresse": "https://polyhaven.com/a/portable_generator",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/portable_generator/portable_generator.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.818,
+   0.577,
+   0.564
+  ],
+  "titre": "portable_generator",
+  "triangles": 26419
+ },
+ "ph/power_box_01": {
+  "adresse": "https://polyhaven.com/a/power_box_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/power_box_01/power_box_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.463,
+   0.503,
+   0.402
+  ],
+  "titre": "power_box_01",
+  "triangles": 21272
+ },
+ "ph/propane_tank": {
+  "adresse": "https://polyhaven.com/a/propane_tank",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/propane_tank/propane_tank.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.337,
+   0.554,
+   0.337
+  ],
+  "titre": "propane_tank",
+  "triangles": 5238
+ },
+ "ph/retro_multimeter": {
+  "adresse": "https://polyhaven.com/a/retro_multimeter",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/retro_multimeter/retro_multimeter.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.216,
+   0.279,
+   0.203
+  ],
+  "titre": "retro_multimeter",
+  "triangles": 8948
+ },
+ "ph/rusted_wheel_rim_01": {
+  "adresse": "https://polyhaven.com/a/rusted_wheel_rim_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/rusted_wheel_rim_01/rusted_wheel_rim_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.405,
+   0.405,
+   0.15
+  ],
+  "titre": "rusted_wheel_rim_01",
+  "triangles": 16440
+ },
+ "ph/security_camera_01": {
+  "adresse": "https://polyhaven.com/a/security_camera_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/security_camera_01/security_camera_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.17,
+   0.286,
+   0.554
+  ],
+  "titre": "security_camera_01",
+  "triangles": 13571
+ },
+ "ph/security_light": {
+  "adresse": "https://polyhaven.com/a/security_light",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/security_light/security_light.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.323,
+   0.531,
+   0.417
+  ],
+  "titre": "security_light",
+  "triangles": 4668
+ },
+ "ph/sledgehammer_01": {
+  "adresse": "https://polyhaven.com/a/sledgehammer_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/sledgehammer_01/sledgehammer_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.208,
+   1.006,
+   0.09
+  ],
+  "titre": "sledgehammer_01",
+  "triangles": 2596
+ },
+ "ph/small_lpg_tank": {
+  "adresse": "https://polyhaven.com/a/small_lpg_tank",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/small_lpg_tank/small_lpg_tank.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.41,
+   0.642,
+   0.409
+  ],
+  "titre": "small_lpg_tank",
+  "triangles": 15042
+ },
+ "ph/steel_frame_shelves_01": {
+  "adresse": "https://polyhaven.com/a/steel_frame_shelves_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/steel_frame_shelves_01/steel_frame_shelves_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   10.974,
+   21.405,
+   5.021
+  ],
+  "titre": "steel_frame_shelves_01",
+  "triangles": 4348
+ },
+ "ph/stick_grenade": {
+  "adresse": "https://polyhaven.com/a/stick_grenade",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/stick_grenade/stick_grenade.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.081,
+   0.379,
+   0.081
+  ],
+  "titre": "stick_grenade",
+  "triangles": 4612
+ },
+ "ph/street_lamp_01": {
+  "adresse": "https://polyhaven.com/a/street_lamp_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/street_lamp_01/street_lamp_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.704,
+   3.871,
+   0.386
+  ],
+  "titre": "street_lamp_01",
+  "triangles": 30610
+ },
+ "ph/tool_cart": {
+  "adresse": "https://polyhaven.com/a/tool_cart",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/tool_cart/tool_cart.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.273,
+   0.965,
+   0.754
+  ],
+  "titre": "tool_cart",
+  "triangles": 29394
+ },
+ "ph/trashbag": {
+  "adresse": "https://polyhaven.com/a/trashbag",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/trashbag/trashbag.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.528,
+   0.575,
+   0.463
+  ],
+  "titre": "trashbag",
+  "triangles": 4482
+ },
+ "ph/utility_box_01": {
+  "adresse": "https://polyhaven.com/a/utility_box_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/utility_box_01/utility_box_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.52,
+   1.12,
+   0.432
+  ],
+  "titre": "utility_box_01",
+  "triangles": 4404
+ },
+ "ph/utility_box_02": {
+  "adresse": "https://polyhaven.com/a/utility_box_02",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/utility_box_02/utility_box_02.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.92,
+   1.12,
+   0.432
+  ],
+  "titre": "utility_box_02",
+  "triangles": 6268
+ },
+ "ph/vintage_flashlight": {
+  "adresse": "https://polyhaven.com/a/vintage_flashlight",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/vintage_flashlight/vintage_flashlight.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.096,
+   0.144,
+   0.305
+  ],
+  "titre": "vintage_flashlight",
+  "triangles": 10562
+ },
+ "ph/vintage_microscope": {
+  "adresse": "https://polyhaven.com/a/vintage_microscope",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/vintage_microscope/vintage_microscope.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.107,
+   0.4,
+   0.182
+  ],
+  "titre": "vintage_microscope",
+  "triangles": 20631
+ },
+ "ph/vintage_radio_transceiver": {
+  "adresse": "https://polyhaven.com/a/vintage_radio_transceiver",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/vintage_radio_transceiver/vintage_radio_transceiver.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.618,
+   0.434,
+   0.418
+  ],
+  "titre": "vintage_radio_transceiver",
+  "triangles": 42350
+ },
+ "ph/wall_clock": {
+  "adresse": "https://polyhaven.com/a/wall_clock",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/wall_clock/wall_clock.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.32,
+   0.32,
+   0.047
+  ],
+  "titre": "wall_clock",
+  "triangles": 3658
+ },
+ "ph/water_manhole_cover": {
+  "adresse": "https://polyhaven.com/a/water_manhole_cover",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/water_manhole_cover/water_manhole_cover.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.691,
+   0.068,
+   0.691
+  ],
+  "titre": "water_manhole_cover",
+  "triangles": 6301
+ },
+ "ph/wooden_crate_01": {
+  "adresse": "https://polyhaven.com/a/wooden_crate_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/wooden_crate_01/wooden_crate_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.825,
+   0.35,
+   0.409
+  ],
+  "titre": "wooden_crate_01",
+  "triangles": 6576
+ },
+ "ph/wooden_crate_02": {
+  "adresse": "https://polyhaven.com/a/wooden_crate_02",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/wooden_crate_02/wooden_crate_02.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.529,
+   0.464,
+   1.166
+  ],
+  "titre": "wooden_crate_02",
+  "triangles": 5176
+ },
+ "ph/wooden_military_crate": {
+  "adresse": "https://polyhaven.com/a/wooden_military_crate",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/wooden_military_crate/wooden_military_crate.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.242,
+   0.465,
+   0.52
+  ],
+  "titre": "wooden_military_crate",
+  "triangles": 22986
+ },
+ "ph/worn_metal_rack": {
+  "adresse": "https://polyhaven.com/a/worn_metal_rack",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/worn_metal_rack/worn_metal_rack.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.915,
+   1.9,
+   0.6
+  ],
+  "titre": "worn_metal_rack",
+  "triangles": 6372
+ },
+ "souterrain/rame": {
+  "adresse": "https://sketchfab.com/models/eeccd33aab144e76937c1ebdbc1faa74",
+  "auteur": "subink",
+  "collision": "grille",
+  "fichier": "res://assets/souterrain/rame.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   4529.882,
+   1035.624,
+   786.971
+  ],
+  "titre": "Subway Car (R62A)",
+  "triangles": 180060
+ },
+ "ville/ambulance": {
+  "adresse": "https://sketchfab.com/models/8ff2a13f30914932a70c7950cfa58465",
+  "auteur": "Comrade1280",
+  "collision": "grille",
+  "fichier": "res://assets/ville/ambulance.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   7.366,
+   2.574,
+   4.792
+  ],
+  "titre": "Generic civil service vehicles pack",
+  "triangles": 9404
+ },
+ "ville/berline": {
+  "adresse": "https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5",
+  "auteur": "Comrade1280",
+  "collision": "grille",
+  "fichier": "res://assets/ville/berline.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.942,
+   1.342,
+   4.359
+  ],
+  "titre": "Generic passenger car pack",
+  "triangles": 7122
+ },
+ "ville/briques": {
+  "adresse": "https://sketchfab.com/models/a61ea99ff8da40c8998741afb8a57a84",
+  "auteur": "3dwalkabout",
+  "collision": "grille",
+  "fichier": "res://assets/ville/briques.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.455,
+   0.827,
+   2.303
+  ],
+  "titre": "Brick Pile",
+  "triangles": 4822
+ },
+ "ville/bus": {
+  "adresse": "https://sketchfab.com/models/8ff2a13f30914932a70c7950cfa58465",
+  "auteur": "Comrade1280",
+  "collision": "grille",
+  "fichier": "res://assets/ville/bus.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.535,
+   2.516,
+   9.951
+  ],
+  "titre": "Generic civil service vehicles pack",
+  "triangles": 9062
+ },
+ "ville/carcasses": {
+  "adresse": "https://sketchfab.com/models/701066df6b914fd08318524c7ccd96a7",
+  "auteur": "kryik1023",
+  "collision": "grille",
+  "fichier": "res://assets/ville/carcasses.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   282.23,
+   86.622,
+   294.735
+  ],
+  "titre": "Burned-out Cars",
+  "triangles": 3451
+ },
+ "ville/citadine": {
+  "adresse": "https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5",
+  "auteur": "Comrade1280",
+  "collision": "grille",
+  "fichier": "res://assets/ville/citadine.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   3.695,
+   1.352,
+   4.239
+  ],
+  "titre": "Generic passenger car pack",
+  "triangles": 6808
+ },
+ "ville/compacte": {
+  "adresse": "https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5",
+  "auteur": "Comrade1280",
+  "collision": "grille",
+  "fichier": "res://assets/ville/compacte.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   3.234,
+   1.315,
+   3.572
+  ],
+  "titre": "Generic passenger car pack",
+  "triangles": 7257
+ },
+ "ville/coupe": {
+  "adresse": "https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5",
+  "auteur": "Comrade1280",
+  "collision": "grille",
+  "fichier": "res://assets/ville/coupe.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   4.203,
+   1.278,
+   2.503
+  ],
+  "titre": "Generic passenger car pack",
+  "triangles": 6022
+ },
+ "ville/familiale": {
+  "adresse": "https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5",
+  "auteur": "Comrade1280",
+  "collision": "grille",
+  "fichier": "res://assets/ville/familiale.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   4.127,
+   1.38,
+   4.703
+  ],
+  "titre": "Generic passenger car pack",
+  "triangles": 6982
+ },
+ "ville/gravats": {
+  "adresse": "https://sketchfab.com/models/0e6f85da3433468db226866bd43a43e7",
+  "auteur": "meerschaumdigital",
+  "collision": "grille",
+  "fichier": "res://assets/ville/gravats.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.566,
+   0.365,
+   1.165
+  ],
+  "titre": "Rubble Pile",
+  "triangles": 1536
+ },
+ "ville/monospace": {
+  "adresse": "https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5",
+  "auteur": "Comrade1280",
+  "collision": "grille",
+  "fichier": "res://assets/ville/monospace.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   4.964,
+   1.763,
+   3.236
+  ],
+  "titre": "Generic passenger car pack",
+  "triangles": 7450
+ },
+ "ville/papiers": {
+  "adresse": "https://sketchfab.com/models/457624d2526744d8890d50d811ef45d7",
+  "auteur": "sousinho",
+  "collision": "grille",
+  "fichier": "res://assets/ville/papiers.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   33.478,
+   28.802,
+   137.883
+  ],
+  "titre": "Paper debris",
+  "triangles": 1598
+ },
+ "ville/pickup": {
+  "adresse": "https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5",
+  "auteur": "Comrade1280",
+  "collision": "grille",
+  "fichier": "res://assets/ville/pickup.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.068,
+   1.698,
+   5.18
+  ],
+  "titre": "Generic passenger car pack",
+  "triangles": 6918
+ },
+ "ville/police": {
+  "adresse": "https://sketchfab.com/models/8ff2a13f30914932a70c7950cfa58465",
+  "auteur": "Comrade1280",
+  "collision": "grille",
+  "fichier": "res://assets/ville/police.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   4.852,
+   1.878,
+   5.242
+  ],
+  "titre": "Generic civil service vehicles pack",
+  "triangles": 8430
+ },
+ "ville/police_brulee": {
+  "adresse": "https://sketchfab.com/models/ad16f7085cb047b494997cf9efed5059",
+  "auteur": "Renafox",
+  "collision": "grille",
+  "fichier": "res://assets/ville/police_brulee.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   376.937,
+   153.072,
+   619.806
+  ],
+  "titre": "Free Burned Police Cars",
+  "triangles": 11229
+ },
+ "ville/police_retournee": {
+  "adresse": "https://sketchfab.com/models/ad16f7085cb047b494997cf9efed5059",
+  "auteur": "Renafox",
+  "collision": "grille",
+  "fichier": "res://assets/ville/police_retournee.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   310.794,
+   297.622,
+   598.554
+  ],
+  "titre": "Free Burned Police Cars",
+  "triangles": 10349
+ },
+ "ville/pompiers": {
+  "adresse": "https://sketchfab.com/models/8ff2a13f30914932a70c7950cfa58465",
+  "auteur": "Comrade1280",
+  "collision": "grille",
+  "fichier": "res://assets/ville/pompiers.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   6.909,
+   2.933,
+   8.322
+  ],
+  "titre": "Generic civil service vehicles pack",
+  "triangles": 12110
+ },
+ "ville/sacs": {
+  "adresse": "https://sketchfab.com/models/6ab8f2c7db3d46f49b5b58ae0b686e2e",
+  "auteur": "PieterSnauwaert",
+  "collision": "grille",
+  "fichier": "res://assets/ville/sacs.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   48.631,
+   36.077,
+   146.489
+  ],
+  "titre": "Sandbag Wall 02",
+  "triangles": 1176
+ },
+ "ville/suv": {
+  "adresse": "https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5",
+  "auteur": "Comrade1280",
+  "collision": "grille",
+  "fichier": "res://assets/ville/suv.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   5.025,
+   1.733,
+   3.392
+  ],
+  "titre": "Generic passenger car pack",
+  "triangles": 7951
+ },
+ "ville/taxi": {
+  "adresse": "https://sketchfab.com/models/8ff2a13f30914932a70c7950cfa58465",
+  "auteur": "Comrade1280",
+  "collision": "grille",
+  "fichier": "res://assets/ville/taxi.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   4.8,
+   1.504,
+   5.18
+  ],
+  "titre": "Generic civil service vehicles pack",
+  "triangles": 7282
+ },
+ "ville/tout_terrain": {
+  "adresse": "https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5",
+  "auteur": "Comrade1280",
+  "collision": "grille",
+  "fichier": "res://assets/ville/tout_terrain.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   4.352,
+   1.57,
+   3.082
+  ],
+  "titre": "Generic passenger car pack",
+  "triangles": 6502
+ },
+ "ville/treteau": {
+  "adresse": "https://sketchfab.com/models/4de45fef6da2497c828ef76d195e9f7f",
+  "auteur": "BlackMike",
+  "collision": "grille",
+  "fichier": "res://assets/ville/treteau.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   66.331,
+   107.198,
+   58.888
+  ],
+  "titre": "Wooden barricade",
+  "triangles": 96
+ },
+ "ville/ville": {
+  "adresse": "https://sketchfab.com/3d-models/low-poly-city-v2-9c06dab22dfa4292b5d6390a5148dda4",
+  "auteur": "Riyan",
+  "collision": "grille",
+  "fichier": "res://assets/ville/ville.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   16.926,
+   0.48,
+   16.779
+  ],
+  "titre": "Low Poly City v2",
+  "triangles": 21631
+ },
+ "web/arms": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/arms.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.416,
+   0.398,
+   0.535
+  ],
+  "triangles": 30774
+ },
+ "web/gun_bar": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_bar.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.047,
+   0.212,
+   1.288
+  ],
+  "triangles": 5756
+ },
+ "web/gun_dbl": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_dbl.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.05,
+   0.18,
+   0.997
+  ],
+  "triangles": 3492
+ },
+ "web/gun_fulg": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_fulg.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.092,
+   0.234,
+   0.855
+  ],
+  "triangles": 7924
+ },
+ "web/gun_knife": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_knife.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.029,
+   0.062,
+   0.309
+  ],
+  "triangles": 1732
+ },
+ "web/gun_mg42": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_mg42.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.121,
+   0.219,
+   1.02
+  ],
+  "triangles": 12202
+ },
+ "web/gun_mosin": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_mosin.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.062,
+   0.183,
+   1.231
+  ],
+  "triangles": 9000
+ },
+ "web/gun_p38": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_p38.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.032,
+   0.129,
+   0.222
+  ],
+  "triangles": 7556
+ },
+ "web/gun_ppsh": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_ppsh.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.053,
+   0.226,
+   0.781
+  ],
+  "triangles": 5220
+ },
+ "web/gun_stg44": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_stg44.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.056,
+   0.307,
+   0.921
+  ],
+  "triangles": 5648
+ },
+ "web/gun_thompson": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_thompson.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.043,
+   0.247,
+   0.98
+  ],
+  "triangles": 9100
+ },
+ "web/gun_trench": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_trench.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.047,
+   0.191,
+   1.096
+  ],
+  "triangles": 7016
+ },
+ "zombies3d/blouse": {
+  "adresse": "https://sketchfab.com/3d-models/medic-undead-zombie-medic-9457320a7ab94d819877c48f1e131709",
+  "animations": 6,
+  "auteur": "UndeadWorld",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/blouse.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   0.948,
+   1.812,
+   0.384
+  ],
+  "titre": "Medic undead | Zombie medic",
+  "triangles": 40000
+ },
+ "zombies3d/brute": {
+  "adresse": "https://sketchfab.com/3d-models/buffed-mutant-c8ff306e9898424691ae516d2d151b28",
+  "animations": 6,
+  "auteur": "Luka25876",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/brute.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   1.092,
+   2.222,
+   0.426
+  ],
+  "titre": "Buffed Mutant",
+  "triangles": 33372
+ },
+ "zombies3d/civil": {
+  "adresse": "https://sketchfab.com/3d-models/zombie-male-1-f40dda49b8b94f2faedf58679f676763",
+  "animations": 6,
+  "auteur": "LokitoBlu",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/civil.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   0.873,
+   1.777,
+   0.337
+  ],
+  "titre": "Zombie (Male 1)",
+  "triangles": 23890
+ },
+ "zombies3d/colosse": {
+  "adresse": "https://sketchfab.com/3d-models/gorethax-the-chainbound-devourer-eb3b33890c1a49e48518ff5728de2c39",
+  "animations": 6,
+  "auteur": "Atahan3D",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/colosse.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   1.723,
+   2.25,
+   0.856
+  ],
+  "titre": "GORETHAX // The Chainbound Devourer",
+  "triangles": 50000
+ },
+ "zombies3d/costume": {
+  "adresse": "https://sketchfab.com/3d-models/undead-businessman-zombie-businessman-66c454fa8eb84ee099197f2ffdc6b5cd",
+  "animations": 6,
+  "auteur": "UndeadWorld",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/costume.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   0.993,
+   1.827,
+   0.398
+  ],
+  "titre": "Undead businessman | Zombie businessman",
+  "triangles": 2714
+ },
+ "zombies3d/employee": {
+  "adresse": "https://sketchfab.com/3d-models/zombie-worker-cc477591cc2840beac0a5d964060ae58",
+  "animations": 6,
+  "auteur": "ancestralthz",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/employee.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   0.871,
+   1.768,
+   0.356
+  ],
+  "titre": "Zombie Worker",
+  "triangles": 9944
+ },
+ "zombies3d/femme": {
+  "adresse": "https://sketchfab.com/3d-models/zombie-female-1-ce037bf3c08e40eea92df46e4ec32b16",
+  "animations": 6,
+  "auteur": "LokitoBlu",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/femme.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   0.753,
+   1.657,
+   0.311
+  ],
+  "titre": "Zombie (Female 1)",
+  "triangles": 24231
+ },
+ "zombies3d/hazmat": {
+  "adresse": "https://sketchfab.com/models/49b3b4307f6a4d2386fdb02354158d04",
+  "animations": 4,
+  "auteur": "LxNazarov",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/hazmat.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   0.017,
+   0.018,
+   0.004
+  ],
+  "titre": "Zombie Hazmat",
+  "triangles": 15521
+ },
+ "zombies3d/ouvrier": {
+  "adresse": "https://sketchfab.com/3d-models/male-zombie-549da820841b4c4d82d7f8b879cfa682",
+  "animations": 6,
+  "auteur": "PJ8080!",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/ouvrier.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   1.031,
+   1.794,
+   0.409
+  ],
+  "titre": "Male Zombie",
+  "triangles": 29998
+ },
+ "zombies3d/policier": {
+  "adresse": "https://sketchfab.com/3d-models/old-man-police-zombie-d6831709893d438db66d41f50bed3de5",
+  "animations": 6,
+  "auteur": "Saqib Ali",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/policier.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   0.857,
+   1.824,
+   0.376
+  ],
+  "titre": "Old Man Police Zombie",
+  "triangles": 29999
+ },
+ "zombies3d/soldat": {
+  "adresse": "https://sketchfab.com/models/176e930e63d144cc8f615b8dd3a8c74f",
+  "animations": 6,
+  "auteur": "Peter_D",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/soldat.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   0.947,
+   0.341,
+   1.837
+  ],
+  "titre": "Zombie Soldier",
+  "triangles": 7176
+ }
+}

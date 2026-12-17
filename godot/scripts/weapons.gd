@@ -84,7 +84,7 @@ func _ready() -> void:
 	P = G.player
 	vm_root = Node3D.new()
 	G.camera.add_child(vm_root)
-	var ar: Node3D = load("res://assets/game/models/arms.glb").instantiate()
+	var ar: Node3D = Cat.inst("web/arms")
 	for mi in ar.find_children("*", "MeshInstance3D", true, false):
 		arms[String(mi.name)] = mi
 	add_child(ar)
@@ -113,7 +113,7 @@ func _ready() -> void:
 	#  et le jeu restait figé au démarrage ; les armes se chargent une par image pendant l'écran titre, _process)
 
 static func _pack_path(id: String) -> String:
-	return "res://assets/armes/%s.glb" % id
+	return Cat.path("armes/" + id)
 
 ## Arme d'un pack sans les bras (poste d'achat, caisse mystère) ou avec (arme en main).
 func _pack_instance(id: String, hands: bool) -> Dictionary:
@@ -188,6 +188,16 @@ func _pack_instance(id: String, hands: bool) -> Dictionary:
 		d["muzzle"] = (Basis(Vector3.UP, PI) * ((cfg.muzzle as Vector3) - c)) * k
 	d["sx"] = 0.0; d["sy"] = 0.0; d["sz"] = 0.0
 	d["clips"] = _clips(ap, cfg)
+	if hands and ap:
+		# arme en main : contrôleur d'animation commun (anim.gd), un état par geste du pack
+		var st := {}
+		for key in d.clips:
+			var cl: Array = d.clips[key]
+			st[key] = [cl[0], cl[1], cl[2], key in ["idle", "walk", "run", "fire_loop"]]
+		var xf := {}
+		for key in st:
+			xf[key] = 0.25 if key in ["idle", "walk", "run", "fire_loop"] else (0.04 if key.begins_with("fire") else 0.12)
+		d["anim"] = Anim.make(ap, "arme_" + id, st, xf)
 	d["loop"] = ""
 	d["act"] = ""
 	d["act_t"] = 0.0
@@ -196,7 +206,7 @@ func _pack_instance(id: String, hands: bool) -> Dictionary:
 		g.tree_entered.connect(func():
 			var cl = d.clips.get("idle")
 			if cl:
-				_play_clip(d, cl, 0.0, 1.0)
+				_play_clip(d, "idle", 0.0, 1.0)
 				ap.seek(cl[1] if cl[1] >= 0.0 else 0.0, true)
 			ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 			# le chargeur de rechange (pour le rechargement) flotte à côté de l'arme posée : caché
@@ -228,8 +238,13 @@ static func _clip_len(ap: AnimationPlayer, cl: Array) -> float:
 	if cl[1] >= 0.0: return cl[2] - cl[1]
 	return ap.get_animation(cl[0]).length
 
-func _play_clip(m: Dictionary, cl: Array, blend: float, speed: float) -> void:
+## Joue le geste « key » : par le contrôleur commun (arme en main), ou directement (arme posée, image figée).
+func _play_clip(m: Dictionary, key: String, blend: float, speed: float, restart := false) -> void:
+	if m.has("anim"):
+		(m.anim as Anim).go(key, speed, restart)
+		return
 	var ap: AnimationPlayer = m.ap
+	var cl: Array = m.clips[key]
 	if cl[1] >= 0.0:
 		ap.play_section(cl[0], cl[1], cl[2], blend, speed)
 	else:
@@ -247,7 +262,7 @@ func pack_act(m: Dictionary, what: String, dur: float = 0.0) -> void:
 	if cl == null: return
 	var ln := _clip_len(m.ap, cl)
 	var sp := 1.0 if dur <= 0.0 else clampf(ln / dur, 0.35, 4.0)
-	_play_clip(m, cl, 0.04 if what.begins_with("fire") else 0.12, sp)
+	_play_clip(m, what, 0.04 if what.begins_with("fire") else 0.12, sp, true)
 	m.act = what; m.act_t = ln / sp; m.loop = ""
 
 ## Attente, marche, course : quand aucun geste n'est en cours.
@@ -262,8 +277,7 @@ func _pack_loop(m: Dictionary, dt: float) -> void:
 	elif spd > 1.2 and P.on_ground and m.clips.has("walk") and P.ads < 0.5: want = "walk"
 	if not m.clips.has(want): want = "idle"
 	if not m.clips.has(want) or m.loop == want: return
-	var cl: Array = m.clips[want]
-	_play_clip(m, cl, 0.25, 1.0)
+	_play_clip(m, want, 0.25, 1.0)
 	m.loop = want
 
 ## Étoile de la flamme du canon (dessinée ici).
@@ -316,7 +330,7 @@ func gun_instance(id: String, hands: bool) -> Dictionary:
 	elif G.bricole and G.bricole.has_model(id):
 		sc = G.bricole.model(id)
 	else:
-		sc = load("res://assets/game/models/gun_%s.glb" % id).instantiate()
+		sc = Cat.inst("web/gun_" + id)
 	var a := anchors_of(sc)
 	var g := Node3D.new()
 	g.add_child(sc)
@@ -406,8 +420,9 @@ func _pack_muzzle(m: Dictionary) -> void:
 	if bi < 0: return
 	var cl = m.clips.get("idle")
 	if cl:
-		_play_clip(m, cl, 0.0, 1.0)
-		m.ap.seek(cl[1] if cl[1] >= 0.0 else 0.0, true)
+		_play_clip(m, "idle", 0.0, 1.0, true)
+		if m.has("anim"): (m.anim as Anim).step(0.0)
+		else: m.ap.seek(cl[1] if cl[1] >= 0.0 else 0.0, true)
 		m.loop = "idle"
 	var ba := BoneAttachment3D.new()
 	ba.bone_idx = bi
@@ -982,14 +997,14 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 	if cur_m != m:
 		if cur_m != null:
 			cur_m.g.visible = false
-			if cur_m.get("pack", false) and cur_m.ap: cur_m.ap.active = false
+			if cur_m.get("pack", false) and cur_m.has("anim"): (cur_m.anim as Anim).set_active(false)
 		cur_m = m; m.g.visible = true
-		if pk and m.ap:
-			m.ap.active = true
+		if pk and m.has("anim"):
+			(m.anim as Anim).set_active(true)
 			m.loop = ""
 			pack_act(m, "draw", 0.45)
 	if pk: _pack_loop(m, dt)
-	if pk and m.ap: m.ap.advance(dt)
+	if pk and m.has("anim"): (m.anim as Anim).step(dt)
 	if pk and m.cfg.get("scope", false):
 		m.g.visible = P.ads < 0.9 or P.reload > 0.0
 	kick = maxf(0.0, kick - dt * 9.0)
