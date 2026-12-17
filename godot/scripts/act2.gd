@@ -144,6 +144,7 @@ static func stamp_city() -> void:
 				var c := Grid.cell_at(x + 0.5, z + 0.5)
 				if c >= 0 and Grid.zone_of[c] == "ville":
 					Grid.solid[c] = maxf(Grid.solid[c], 1.6)
+					Grid.mat[c] = Grid.M_METAL       # R3 : barrages (véhicules, barrières)
 
 static func _fence_cell(x: int, z: int) -> void:
 	var c := Grid.cell_at(x + 0.5, z + 0.5)

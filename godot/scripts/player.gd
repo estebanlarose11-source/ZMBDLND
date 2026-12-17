@@ -29,6 +29,7 @@ var battery := 100.0
 var torch_on := true
 var torch_k := 1.0                  # intensité affichée (piles, clignotement, coupures)
 var torch_e0 := 7.5                 # intensité pleine (réglée par la qualité dans main.gd)
+var torch_near := 1.0               # R3 : plus faible quand un mur est tout près
 var torch_cut := 0.0                # coupure (peur.gd) : la lampe grésille et s'éteint ce temps-là
 const BATT_S := 360.0
 var spd_k := 1.0
@@ -50,6 +51,7 @@ var knife := 0.0
 var knife_hit := false
 var bob := 0.0
 var shake := 0.0
+var breath := 1.0                   # R3 : souffle (plus fort après une course, retenu en visée)
 var spread_boost := 0.0
 var heart_t := 0.0
 var on_ground := true
@@ -70,11 +72,11 @@ func _ready() -> void:
 	cam = G.camera
 	# lampe torche : un vrai projecteur avec ombres et rayon dans la poussière
 	torch = SpotLight3D.new()
-	torch.light_color = Color(1.0, 0.93, 0.82)
+	torch.light_color = Color(1.0, 0.88, 0.72)       # R3 : ampoule plus chaude
 	torch.light_energy = 7.5          # survival-horror : la lampe compte (6,5 avant)
 	torch.spot_range = 34.0
-	torch.spot_angle = 27.0
-	torch.spot_angle_attenuation = 1.6
+	torch.spot_angle = 33.0
+	torch.spot_angle_attenuation = 0.6         # R3 : bord du faisceau fondu (exposant < 1)
 	torch.spot_attenuation = 1.2
 	torch.shadow_enabled = true
 	torch.shadow_bias = 0.03
@@ -122,11 +124,13 @@ func _torch_cookie() -> ImageTexture:
 			var dx := (i - n / 2.0) / (n / 2.0)
 			var dy := (j - n / 2.0) / (n / 2.0)
 			var r := sqrt(dx * dx + dy * dy)
-			var v := 0.55 + 0.45 * exp(-r * r * 9.0)
-			v += 0.12 * exp(-pow((r - 0.62) * 9.0, 2.0))
-			v *= clampf((1.0 - r) * 3.0, 0.0, 1.0)
-			v *= 1.0 + (sin(atan2(dy, dx) * 7.0 + r * 20.0) * 0.03)
-			img.set_pixel(i, j, Color(v, v * 0.98, v * 0.95))
+			# R3 : centre chaud, halo qui s'éteint doucement jusqu'au bord (plus de disque blanc à bord net sur les murs)
+			var v := 0.38 * exp(-r * r * 6.0) + 0.62 * exp(-r * r * 2.6)
+			v += 0.05 * exp(-pow((r - 0.55) * 8.0, 2.0))
+			v *= 1.0 - smoothstep(0.55, 1.0, r)
+			v *= 1.0 + (sin(atan2(dy, dx) * 7.0 + r * 20.0) * 0.025)
+			# le bord du faisceau tire sur le jaune (réflecteur), le centre est plus blanc
+			img.set_pixel(i, j, Color(v, v * lerpf(0.97, 0.88, r), v * lerpf(0.92, 0.72, r)))
 	return ImageTexture.create_from_image(img)
 
 const MEDS_MAX := 3
@@ -346,7 +350,11 @@ func _torch_tick(dt: float, I) -> void:
 		torch_cut -= dt
 		want *= 0.0 if (torch_cut > 0.25 and sin(G.time * 41.0) + sin(G.time * 17.0) < 1.2) else 1.0
 	torch_k = G.damp(torch_k, want, 30.0, dt)
-	torch.light_energy = torch_e0 * torch_k
+	# R3 : contre un mur proche, la tache ne « brûle » plus (l'œil s'habitue : moins fort à moins de 3 m)
+	var fwd := -cam.global_transform.basis.z
+	var wd := Grid.ray_t(cam.global_position, fwd, 6.0)
+	torch_near = G.damp(torch_near, clampf(pow(wd / 4.0, 1.3), 0.25, 1.0), 8.0, dt)
+	torch.light_energy = torch_e0 * torch_k * torch_near
 	torch.visible = torch_k > 0.01
 	torch_fill.visible = torch_on
 
@@ -364,15 +372,30 @@ func update_camera(dt: float) -> void:
 	eye_y = G.damp(eye_y, y, 16.0, dt) if absf(y - eye_y) < 0.25 else y
 	cam.position = Vector3(x + right.x * bob_x * 0.3 + randf_range(-sh, sh), 1.62 + eye_y + bob_y * 0.4 + randf_range(-sh, sh), z + right.z * bob_x * 0.3)
 	var roll := (vx * right.x + vz * right.z) * -0.004
+	# R3 : la tête suit le pas (petite bascule), et on respire : lent au repos, plus ample après avoir couru,
+	# presque retenu en visée
+	var moving := minf(1.0, Vector2(vx, vz).length() / 3.0) * (1.0 if on_ground else 0.0)
+	roll += cos(bob) * 0.0045 * moving
+	breath = G.damp(breath, 2.4 if sprinting else 1.0, 0.5 if sprinting else 0.25, dt)
+	var bk := breath * (1.0 - ads * 0.75)
+	var bt := G.time * TAU * (0.21 + (breath - 1.0) * 0.12)
+	var br_p := sin(bt) * 0.0022 * bk
+	var br_y := sin(bt * 0.5 + 1.1) * 0.0011 * bk
 	if G.mode == "dead":
 		var k := G.smooth(dead_t / 1.5)
 		cam.position.y = lerpf(y + 1.62, y + 0.35, k)
 		cam.rotation = Vector3(pitch + k * 0.6, yaw, k * 0.9)
 	else:
-		cam.rotation = Vector3(pitch + recoil, yaw + recoil_h, roll)
+		cam.rotation = Vector3(pitch + recoil + br_p, yaw + recoil_h + br_y, roll)
 	var W: Dictionary = G.weapons.update_viewmodel(dt, bob_x, bob_y)
 	var fov := HIP_FOV - ads * (55.0 if W.get("zoom", 0) else 16.0)
 	cam.fov = fov * G.settings.fov / HIP_FOV
+	# R3 : flou de profondeur en visée (HAUTE et ULTRA) : l'arrière de l'arme et les mains se brouillent un peu,
+	# l'œil est sur les mires et la cible
+	var ca := cam.attributes as CameraAttributesPractical
+	if ca:
+		ca.dof_blur_near_enabled = ads > 0.05 and not W.get("zoom", 0)
+		ca.dof_blur_amount = 0.045 * ads
 	# alarme : lueur rouge sur l'arme
 	vm_rim.light_energy = 0.55 * minf(1.0, G.director.alarm_t / 2.0)
 	# la lampe suit le regard avec un petit retard (plus vivant)

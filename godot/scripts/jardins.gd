@@ -186,11 +186,13 @@ static func stamp() -> void:
 				var c := Grid.cell_at(p.x, p.y)
 				if c >= 0 and Grid.zone_of[c] == "ville":
 					Grid.solid[c] = maxf(Grid.solid[c], 1.3)
+					Grid.mat[c] = Grid.M_BOIS
 	for line in poles():
 		for pl in line:
 			var c := Grid.cell_at(pl[0].x, pl[0].z)
 			if c >= 0 and Grid.zone_of[c] == "ville" and Grid.solid[c] < 0.3:
 				Grid.solid[c] = 6.0
+				Grid.mat[c] = Grid.M_BOIS        # poteau électrique en bois
 
 ## ------------------------------------------------------------------ la construction
 var _multi := {}                      # [modèle, pièce, ancre] (en texte) → transformations

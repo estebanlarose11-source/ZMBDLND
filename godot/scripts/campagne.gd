@@ -48,6 +48,7 @@ static func stamp() -> void:
 			var part := z == PART_Z and not (x >= PART_DOOR[0] and x < PART_DOOR[1])
 			var door := z == HOUSE[3] - 1 and x >= HOUSE_DOOR[0] and x < HOUSE_DOOR[1]
 			Grid.solid[c] = W if (edge and not door) or part else 0.0
+			Grid.mat[c] = Grid.M_BOIS            # R3 : murs de planches et plancher
 	for z in range(DEPOT[1], DEPOT[3]):
 		for x in range(DEPOT[0], DEPOT[2]):
 			var c := Grid.cell_at(x + 0.5, z + 0.5)

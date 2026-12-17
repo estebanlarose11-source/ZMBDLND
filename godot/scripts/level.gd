@@ -967,6 +967,9 @@ func build_obstacles() -> void:
 		g.position = Vector3(cx, 0, cz)
 		add_child(g)
 		var ry := rng.randf() * 0.3 - 0.15
+		# R3 : la matière pour les impacts (cartons et bacs : bois, sonore et sourd ; fûts, meubles et étagères : métal)
+		var om: int = {"crate": Grid.M_BOIS, "crate2": Grid.M_BOIS, "crates": Grid.M_BOIS, "box": Grid.M_BOIS}.get(o.kind, Grid.M_BETON if o.kind == "rubble" else Grid.M_METAL)
+		Grid.set_mat(r[0], r[1], r[2], r[3], om)
 		match o.kind:
 			"crate":
 				# deux bacs en plastique empilés

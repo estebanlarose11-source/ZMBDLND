@@ -531,6 +531,10 @@ des choses sur Sketchfab que tu ne peux pas faire parce que ça ne répond pas, 
   boîtes aux lettres, vélos abandonnés, balançoires et jeux d'enfants des jardins, mauvaises herbes en touffes (les
   modèles Poly Haven sortaient noirs : remplacées par les touffes d'herbe de la vallée et de petits buissons), et de
   vrais modèles d'abribus et de poubelles à roulettes pour remplacer ceux faits ici.
+- 17 déc., début de R3 : 401 (clé refusée). À prendre sur Sketchfab : le Souffleur en vrai modèle avec bras et
+  animations (il reste le modèle fait ici) ; les armes bricolées en vrais modèles animés (avec 5 bis) ; des packs plus
+  complets pour le pistolet XD, le fusil de précision, la Saiga et le M4A1 (geste de course et de sortie de l'arme,
+  faits par le jeu en attendant).
 - (chaque étape R2 à R5 ajoute ici les modèles qu'elle n'a pas pu prendre, avec ce qui les remplace en attendant)
 
 ### La charte réaliste (pour tout ce qui est fait à partir du 17 décembre 2026)
@@ -761,6 +765,21 @@ propriétaire la veut. Images d'exemple : la photo déjà montrée, et la charte
 **La lampe torche** (vu au morceau 14 bis e) : sur un mur proche, elle fait un disque blanc à bord net (le mur
 « brûle ») ; il faut une tache plus douce, plus chaude, qui faiblit avec la distance. Et les gouttes de sang (`fx.gd`)
 brillent dans le noir de la rame quand un zombie frappe : elles doivent rester sombres hors de la lumière.
+
+**Avancement R3** :
+- **R3 a fait** (17 décembre) : la lampe torche (ampoule plus chaude, tache au centre doux qui s'éteint jusqu'au bord,
+  bord du faisceau fondu, plus faible quand un mur est à moins de 4 m : le mur ne « brûle » plus) ; le sang (gouttes plus
+  sombres, lumière plafonnée dans `particle.gdshader` : plus de lueur rouge sous la lampe) ; les impacts selon la
+  matière (`Grid.mat`, `Grid.mat_at`) : béton (éclats gris, poussière, quelques étincelles), métal (portes blindées,
+  fûts, meubles, barrages : gerbe d'étincelles, ricochet, petit trou net), bois (cartons, bacs, maison Valcourt,
+  clôtures, poteaux : échardes, sciure, bruit sourd), chair (sang et sons déjà faits) ; la caméra : respiration (lente
+  au repos, ample après une course, retenue en visée), tête qui bascule avec le pas, flou de profondeur en visée
+  (HAUTE et ULTRA) ; la course des armes sans geste de course dans leur pack (pistolet XD, fusil de précision, Saiga,
+  M4A1) : l'arme se baisse en douceur et bat la mesure des pas.
+- Déjà là d'avant (étapes 7 et 12) : packs bras + arme animés (sortie, repos, marche, course, tir, rechargement chargeur
+  plein et vide selon le pack), recul, balancement, flamme, lumière du canon, douilles, fumée, visée sur les vraies
+  mires. Les gestes qui manquent dans un pack (sortie de l'arme, course, rechargement à vide) sont faits par le jeu.
+- En attente de Sketchfab (clé refusée, 401) : voir la liste.
 
 ### R4. Ennemis et boss
 

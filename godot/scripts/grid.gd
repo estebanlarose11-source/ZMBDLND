@@ -12,6 +12,10 @@ var fence := PackedByteArray()        # 1 = grillage de l'armée (il arrête les
 var ceil := PackedFloat32Array()      # hauteur du plafond (0 = pas une pièce)
 var zone_of: Array = []               # nom de la zone de chaque case
 var door_of: Array = []               # porte qui occupe la case
+var mat := PackedByteArray()          # R3 : matière de ce qui bloque (impacts et sons des balles) : M_BETON, M_METAL, M_BOIS
+const M_BETON := 0
+const M_METAL := 1
+const M_BOIS := 2
 var dist := PackedInt32Array()        # champ de distances au joueur (×10)
 var _queue := PackedInt32Array()
 var _nav_cell := -2
@@ -40,6 +44,7 @@ func build() -> void:
 	ceil.resize(NX * NZ); ceil.fill(0.0)
 	zone_of.resize(NX * NZ); zone_of.fill("")
 	door_of.resize(NX * NZ); door_of.fill(null)
+	mat.resize(NX * NZ); mat.fill(M_BETON)
 	dist.resize(NX * NZ); dist.fill(-1)
 	_queue.resize(NX * NZ * 8)
 	for room in G.D.ROOMS:
@@ -302,3 +307,22 @@ func next_step(x: float, z: float) -> Variant:
 func walk_dist(x: float, z: float) -> float:
 	var c := cell_at(x, z)
 	return -1.0 if (c < 0 or dist[c] < 0) else dist[c] / 10.0
+
+## R3 : pose la matière m sur les cases du rectangle (x0, z0) – (x1, z1).
+func set_mat(x0: float, z0: float, x1: float, z1: float, m: int) -> void:
+	for j in range(floori(z0), ceili(z1)):
+		for i in range(floori(x0), ceili(x1)):
+			var c := cell_at(i + 0.5, j + 0.5)
+			if c >= 0: mat[c] = m
+
+## R3 : matière touchée par une balle au point p (normale n) : la case derrière le point. Sol : béton (bois dans
+## la maison Valcourt) ; portes blindées : métal.
+func mat_at(p: Vector3, n: Vector3) -> int:
+	if n.y > 0.5:
+		var cf := cell_at(p.x, p.z)
+		if cf >= 0 and solid[cf] > 0.0 and absf(p.y - solid[cf]) < 0.05 and solid[cf] < WALL: return mat[cf]
+		return M_BOIS if (cf >= 0 and mat[cf] == M_BOIS and zone_of[cf] == "ville" and solid[cf] == 0.0) else M_BETON
+	var c := cell_at(p.x - n.x * 0.05, p.z - n.z * 0.05)
+	if c < 0: return M_BETON
+	if door_of[c] != null: return M_METAL
+	return mat[c]

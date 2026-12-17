@@ -67,6 +67,7 @@ var models := {}
 var cur_m = null
 var knife_m: Dictionary
 var kick := 0.0
+var sprint_k := 0.0                 # R3 : pose de course (0 → 1, en douceur)
 var kick_r := 0.0
 var flash_t := 0.0
 var sway := Vector2.ZERO
@@ -801,7 +802,7 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 			G.fx.zap(mz, e); splash(e, w)
 		else:
 			if randf() < (0.25 if pel > 1 else 0.6): G.fx.tracer(mz, e)
-			if not res.zombie and res.end < 150.0: G.fx.impact(e, d, res.normal)
+			if not res.zombie and res.end < 150.0: G.fx.impact(e, d, res.normal, Grid.mat_at(e, res.normal))
 	for zb in acc:
 		var e2: Dictionary = acc[zb]
 		if zb is Zombie: damage_zombie(zb, e2.dmg, e2.head, "gun", e2.pt)
@@ -1037,8 +1038,11 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 	var rx: float = kk * (0.16 if heavy else 0.06) * (1.0 - P.ads * 0.85) - sway.y * 0.012 * am
 	var ry: float = (0.0 if pk else 0.035) * (1.0 - P.ads) + sway.x * 0.02 * am
 	var rz: float = kick_r * kk * 0.03 - (0.0 if pk else 0.03) * (1.0 - P.ads) + sway.x * 0.03 * am
-	if P.sprinting and not (pk and m.clips.has("run")):
-		pos += Vector3(0.02, -0.05, 0); ry += 0.75; rx -= 0.2; rz += 0.25
+	# course sans geste dans le pack : l'arme se baisse et pivote en douceur, et bat la mesure des pas (R3)
+	sprint_k = G.damp(sprint_k, 1.0 if (P.sprinting and not (pk and m.clips.has("run"))) else 0.0, 9.0, dt)
+	if sprint_k > 0.001:
+		pos += Vector3(0.02 + bob_x * 0.9, -0.05 - bob_y * 0.7, 0) * sprint_k
+		ry += 0.75 * sprint_k; rx -= (0.2 - bob_y * 0.8) * sprint_k; rz += (0.25 + bob_x * 0.9) * sprint_k
 	if P.reload > 0.0 and not (pk and m.clips.has("reload")):
 		var k: float = 1.0 - P.reload / P.rel_dur
 		var s := sin(minf(1.0, k * 1.15) * PI)

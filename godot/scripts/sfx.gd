@@ -157,7 +157,7 @@ func play(n: String, db := 0.0, pitch := 1.0) -> void:
 	a.play()
 
 
-func play3d(n: String, pos: Vector3, db := 0.0) -> void:
+func play3d(n: String, pos: Vector3, db := 0.0, pitch := 1.0) -> void:
 	var s := pick(n)
 	if s == null:
 		return
@@ -167,7 +167,7 @@ func play3d(n: String, pos: Vector3, db := 0.0) -> void:
 	a.bus = "SFX"
 	a.global_position = pos
 	_occlude(a, pos, db)
-	a.pitch_scale = randf_range(0.95, 1.05)
+	a.pitch_scale = pitch * randf_range(0.95, 1.05)
 	a.play()
 
 

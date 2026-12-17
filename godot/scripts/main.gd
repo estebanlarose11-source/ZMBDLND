@@ -311,6 +311,16 @@ func apply_settings() -> void:
 	G.player.torch.shadow_bias = 0.35 if gl else 0.03
 	G.player.torch.shadow_normal_bias = 2.2 if gl else 1.0
 	G.weapons.muzzle_light.shadow_enabled = q >= 2 and not gl
+	# R3 : flou de profondeur en visée (HAUTE et ULTRA, pas en OpenGL)
+	if q >= 2 and not gl:
+		if cam.attributes == null:
+			var ca := CameraAttributesPractical.new()
+			ca.dof_blur_near_distance = 0.24
+			ca.dof_blur_near_transition = 0.18
+			ca.dof_blur_amount = 0.0
+			cam.attributes = ca
+	else:
+		cam.attributes = null
 	# BASSE : modèles simplifiés plus tôt au loin, filtrage des textures allégé
 	vp.mesh_lod_threshold = [5.0, 2.0, 1.0, 1.0][q]
 	vp.anisotropic_filtering_level = [Viewport.ANISOTROPY_2X, Viewport.ANISOTROPY_4X, Viewport.ANISOTROPY_8X, Viewport.ANISOTROPY_8X][q]

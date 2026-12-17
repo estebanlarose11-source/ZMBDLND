@@ -179,7 +179,9 @@ func _ready() -> void:
 	SPARK = Pool.new(self, _pmat(sh, blob, 0.0, 6.0, 0.0, BaseMaterial3D.BLEND_MODE_ADD), 700)
 	smoke_m = _pmat(sh, smoke_t, 0.06, 0.0, 1.0, BaseMaterial3D.BLEND_MODE_MIX)
 	SMOKE = Pool.new(self, smoke_m, 500)
-	GORE = Pool.new(self, _pmat(sh, drop, 0.0, 0.0, 1.0, BaseMaterial3D.BLEND_MODE_MIX), 900)
+	var gore_m := _pmat(sh, drop, 0.0, 0.0, 1.0, BaseMaterial3D.BLEND_MODE_MIX)
+	gore_m.set_shader_parameter("light_max", 0.9)       # R3 : gouttes sombres, même sous la lampe (sang mat, pas de lueur)
+	GORE = Pool.new(self, gore_m, 900)
 	DEBRIS = Pool.new(self, _pmat(sh, _chip_tex(32), 0.0, 0.0, 1.0, BaseMaterial3D.BLEND_MODE_MIX), 300)
 	GORE.floor_stop = true
 	# traçantes
@@ -386,24 +388,40 @@ func tracer(a: Vector3, b: Vector3, col := Color(1, 0.8, 0.45), life := 0.06, w 
 	if tr_a.size() >= 120: tr_a.pop_front()
 	tr_a.append({"a": a, "b": b, "c": col, "t": 0.0, "d": life, "w": w})
 
-func impact(p: Vector3, d: Vector3, n: Vector3) -> void:
+## Impact de balle selon la matière (R3) : béton (éclats gris, poussière, quelques étincelles), métal (gerbe
+## d'étincelles, ricochet qui siffle, pas de poussière), bois (échardes brunes, sciure, bruit sourd).
+func impact(p: Vector3, d: Vector3, n: Vector3, m := 0) -> void:
 	var refl := (d - 2.0 * d.dot(n) * n).normalized()
-	for i in 7:
-		spark(p + n * 0.01, (refl * randf_range(1.5, 5.0) + Vector3(randf_range(-1.5, 1.5), randf_range(0.5, 3.0), randf_range(-1.5, 1.5))), randf_range(0.12, 0.35), 0.035, Color(1, 0.8, 0.4, 1), Color(1, 0.35, 0.1, 1))
-	for i in 4:
-		DEBRIS.emit(p + n * 0.02, n * randf_range(1.0, 3.0) + Vector3(randf_range(-1, 1), randf_range(0.5, 2.5), randf_range(-1, 1)), randf_range(0.5, 0.9), randf_range(0.015, 0.03), 0.01, Color(0.45, 0.44, 0.42, 1), Color(0.3, 0.3, 0.29, 1), 9.8, 0.3)
-	smoke(p + n * 0.05, n * 0.7 + Vector3(0, 0.3, 0), randf_range(0.8, 1.3), 0.12, 0.6, Color(0.55, 0.53, 0.5, 0.55))
-	smoke(p + n * 0.05, n * 1.6, 0.5, 0.06, 0.3, Color(0.65, 0.62, 0.58, 0.5))
-	# trou dans le mur ou le sol
+	var ns: int = [5, 14, 0][m]
+	for i in ns:
+		spark(p + n * 0.01, (refl * randf_range(1.5, 6.0 if m == 1 else 5.0) + Vector3(randf_range(-1.5, 1.5), randf_range(0.5, 3.0), randf_range(-1.5, 1.5))), randf_range(0.12, 0.4 if m == 1 else 0.3), 0.03 if m == 1 else 0.035, Color(1, 0.85, 0.5, 1), Color(1, 0.35, 0.1, 1))
+	if m == 2:
+		# échardes et sciure
+		for i in 6:
+			DEBRIS.emit(p + n * 0.02, n * randf_range(1.0, 2.6) + Vector3(randf_range(-1, 1), randf_range(0.4, 2.0), randf_range(-1, 1)), randf_range(0.6, 1.0), randf_range(0.012, 0.035), 0.01, Color(0.46, 0.33, 0.2, 1), Color(0.3, 0.2, 0.12, 1), 9.8, 0.3)
+		smoke(p + n * 0.05, n * 0.6 + Vector3(0, 0.2, 0), randf_range(0.6, 1.0), 0.08, 0.4, Color(0.55, 0.45, 0.33, 0.45))
+	elif m == 0:
+		for i in 4:
+			DEBRIS.emit(p + n * 0.02, n * randf_range(1.0, 3.0) + Vector3(randf_range(-1, 1), randf_range(0.5, 2.5), randf_range(-1, 1)), randf_range(0.5, 0.9), randf_range(0.015, 0.03), 0.01, Color(0.45, 0.44, 0.42, 1), Color(0.3, 0.3, 0.29, 1), 9.8, 0.3)
+		smoke(p + n * 0.05, n * 0.7 + Vector3(0, 0.3, 0), randf_range(0.8, 1.3), 0.12, 0.6, Color(0.55, 0.53, 0.5, 0.55))
+		smoke(p + n * 0.05, n * 1.6, 0.5, 0.06, 0.3, Color(0.65, 0.62, 0.58, 0.5))
+	else:
+		smoke(p + n * 0.04, n * 0.9, 0.35, 0.04, 0.15, Color(0.6, 0.6, 0.6, 0.3))
+	# trou dans le mur ou le sol (plus petit et net dans le métal)
 	var dc: Decal = holes[hole_i]; hole_i = (hole_i + 1) % holes.size()
 	dc.visible = true
 	dc.global_transform = Transform3D(_basis_y(n).rotated(n, randf() * TAU), p)
-	var s := randf_range(0.8, 1.25)
+	var s := randf_range(0.8, 1.25) * (0.6 if m == 1 else 1.0)
 	dc.size = Vector3(0.11 * s, 0.1, 0.11 * s)
-	if randf() < 0.35:
-		Sfx.play3d("ric", p, -10.0)
-	else:
-		Sfx.play3d("hit_wall", p, -8.0)
+	match m:
+		1:
+			if randf() < 0.6: Sfx.play3d("ric", p, -7.0)
+			else: Sfx.play3d("hit_wall", p, -6.0, 1.35)
+		2:
+			Sfx.play3d("thud", p, -9.0, randf_range(1.15, 1.4))
+		_:
+			if randf() < 0.25: Sfx.play3d("ric", p, -10.0)
+			else: Sfx.play3d("hit_wall", p, -8.0)
 
 static func _basis_y(n: Vector3) -> Basis:
 	var y := n.normalized()
@@ -425,7 +443,7 @@ func casing(p: Vector3, v: Vector3) -> void:
 func blood_burst(p: Vector3, n: int, k: float) -> void:
 	for i in n:
 		GORE.emit(p, Vector3(randf_range(-1.6, 1.6) * k, randf_range(-0.5, 2.5) * k, randf_range(-1.6, 1.6) * k), randf_range(0.35, 0.8),
-			randf_range(0.03, 0.07), 0.025, Color(0.42, 0.015, 0.01, 0.95), Color(0.25, 0.01, 0.01, 0.9), 9.8, 0.6)
+			randf_range(0.03, 0.07), 0.025, Color(0.3, 0.012, 0.008, 0.95), Color(0.16, 0.008, 0.006, 0.9), 9.8, 0.6)
 	for i in maxi(1, n / 6):
 		smoke(p, Vector3(randf_range(-0.6, 0.6), randf_range(0.0, 0.6), randf_range(-0.6, 0.6)), randf_range(0.4, 0.7), 0.08, 0.35, Color(0.35, 0.02, 0.02, 0.45), 0.5, 2.0)
 

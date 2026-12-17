@@ -9,6 +9,7 @@ uniform float soft = 0.25;          // fondu près des murs et du sol (m)
 uniform float self_light = 0.0;     // un peu de lumière propre (fumée claire, poussière)
 uniform float emission = 0.0;       // étincelles : brillent dans le noir
 uniform float lit = 1.0;
+uniform float light_max = 1000.0;   // R3 : le sang ne brille pas sous la lampe collée à la caméra (lumière plafonnée)
 
 varying float vdepth;
 
@@ -43,4 +44,10 @@ void fragment() {
 	EMISSION = t.rgb * COLOR.rgb * (self_light + emission);
 	ALPHA = t.a * COLOR.a * fade;
 	ROUGHNESS = 0.9;
+}
+
+void light() {
+	float w = max(0.0, (dot(NORMAL, LIGHT) + 0.9) / 3.61);      // même enveloppe que diffuse_lambert_wrap (rugosité 0,9)
+	vec3 l = ATTENUATION * LIGHT_COLOR / PI;
+	DIFFUSE_LIGHT += w * min(l, vec3(light_max));
 }
