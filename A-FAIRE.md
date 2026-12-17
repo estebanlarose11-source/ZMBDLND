@@ -687,6 +687,18 @@ propriétaire la veut. Images d'exemple : la photo déjà montrée, et la charte
   mousse, feuilles), plaques d'égout (Poly Haven), papiers au sol (`tools/papiers.py` : avis d'évacuation, journal
   local, avis de disparition, ticket, cahier, carton, prospectus, enveloppe). `Rues.floor_y` : le joueur, les zombies,
   leurs corps et les objets posés par `act2.put()` montent sur les trottoirs.
+- **R2 c fait** (17 décembre) : les maisons refaites. `tools/rues.py` tire de l'ancien modèle le plan de 39 maisons
+  (corps principal et une ou deux annexes, 1 ou 2 niveaux, côté de la rue, style, toit) ; `scripts/maisons.gd` les bâtit
+  aux vraies mesures : murs en brique, enduit blanc, jaune ou fissuré, bardage ou planches peintes écaillées, teintés
+  maison par maison, salis au pied ; soubassement ; vraies ouvertures (embrasures de 20 cm) : fenêtres à dormant et
+  meneau (kit), appui de béton, vitre `shaders/vitre.gdshader` (verre sale qui reflète le ciel, rideaux, vitres
+  cassées, quelques fenêtres allumées quand le courant revient), volets battants (ouverts, fermés, de travers) ou
+  volets roulants à moitié baissés, fenêtres condamnées de contreplaqué ; porte d'entrée peinte (kit) sur perron de
+  deux marches, parfois ouverte sur un vestibule sombre ; porte de garage sur l'annexe ; toits à deux ou quatre pans
+  (tuiles ou ardoises), débords, rives, gouttières et descentes (Poly Haven), cheminées. Les maisons de l'ancien modèle
+  disparaissent. Les bâtiments de 14 bis ont de vraies façades (brique pour l'école, enduits pour la pharmacie, le
+  commissariat et l'hôpital, bardage pour le supermarché) et de vraies fenêtres à l'étage (encadrement de béton,
+  appui, dormant, vitre, volets roulants, planches) au lieu des carrés noirs.
 
 ### R3. Armes et caméra
 

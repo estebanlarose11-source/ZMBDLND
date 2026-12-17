@@ -163,6 +163,18 @@ func _kit_commit() -> void:
 	for n in _kb:
 		(_kb[n] as Kit.Batch).commit(n)
 	_kb = {}
+	if not _gl.is_empty() and glass_up == null:
+		glass_up = ShaderMaterial.new()
+		glass_up.shader = load("res://shaders/vitre.gdshader")
+		glass_up.set_shader_parameter("noise_tex", G.level.NOISE if G.level else null)
+	for n in _gl:
+		var st: SurfaceTool = _gl[n]
+		var mi := MeshInstance3D.new()
+		mi.name = "Vitres"
+		mi.mesh = st.commit()
+		mi.material_override = glass_up
+		(n as Node3D).add_child(mi)
+	_gl = {}
 
 func _world(m: StandardMaterial3D, k: float) -> StandardMaterial3D:
 	m.uv1_triplanar = true
@@ -403,20 +415,91 @@ func _wall(go: Node3D, gi: Node3D, wl: Array, mat: Material, inm: Material, H: f
 			_inner(gi, axis, lo, hi, inner, float(h[0]), float(h[1]), 0.0, y0, inm)
 			_inner(gi, axis, lo, hi, inner, float(h[0]), float(h[1]), y1, H, inm)
 		_opening(g, gi, axis, lo, hi, mid, outer, osign, float(h[0]), float(h[1]), str(h[2]), str(h[3]) if h.size() > 3 else "", mat, H, top, ext)
-	# fenêtres de l'étage (dessinées sur la façade : le bâtiment n'a qu'un niveau où l'on entre)
+	# fenêtres de l'étage (le bâtiment n'a qu'un niveau où l'on entre) : vraies fenêtres posées en façade (R2 c) —
+	# encadrement de béton en saillie, appui, dormant et meneau, vitre sombre (rideaux, éclats, lumière du courant),
+	# parfois un volet roulant à moitié baissé ou des planches clouées
 	if upper and ext:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(str(axis) + str(line) + str(wl[2]))
+		var n_out := _nrm(axis, osign)
+		var t := Vector3(1, 0, 0) if axis == "z" else Vector3(0, 0, 1)
+		var kb2 := _kit(g)
 		var y := H + 1.75
 		while y + 0.75 < top - 0.4:
 			var k := s_lo + 1.7
 			while k < s_hi - 1.3:
-				var c := _at(axis, outer + osign * 0.03, k, y)
-				var w := _mi(_box(1.25, 1.5, 0.05) if axis == "z" else _box(0.05, 1.5, 1.25), M.dark, c, Vector3.ZERO, g)
-				w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				_mi(_box(1.45, 0.08, 0.16) if axis == "z" else _box(0.16, 0.08, 1.45), M.base, c + Vector3(0, -0.79, 0), Vector3.ZERO, g)
-				for t in [-0.65, 0.65]:
-					_mi(_box(0.07, 1.5, 0.08) if axis == "z" else _box(0.08, 1.5, 0.07), M.frame, c + _at(axis, 0.0, t, 0.0), Vector3.ZERO, g)
+				_upper_window(g, kb2, _at(axis, outer, k, y), t, n_out, 1.25, 1.5, rng)
 				k += 3.0
 			y += 3.4
+
+## Une fenêtre d'étage posée sur une façade pleine : c = centre sur la face du mur, t = le long du mur, n = dehors.
+func _upper_window(g: Node3D, kb: Kit.Batch, c: Vector3, t: Vector3, n: Vector3, w: float, h: float, rng: RandomNumberGenerator) -> void:
+	var bl := c - t * (w * 0.5) - Vector3(0, h * 0.5, 0)        # coin bas gauche
+	var br := bl + t * w
+	var tl := bl + Vector3(0, h, 0)
+	var tr := br + Vector3(0, h, 0)
+	var surround := {"pierre": M.base}
+	# encadrement : 12 cm de large, 6 cm de saillie
+	var e := 0.12
+	_box_at(g, (tl + tr) * 0.5 + Vector3(0, e * 0.5, 0) + n * 0.03, t * (w * 0.5 + e), Vector3(0, e * 0.5, 0), n * 0.03, M.base)
+	_box_at(g, bl + Vector3(0, h * 0.5, 0) - t * (e * 0.5) + n * 0.03, t * (e * 0.5), Vector3(0, h * 0.5, 0), n * 0.03, M.base)
+	_box_at(g, br + Vector3(0, h * 0.5, 0) + t * (e * 0.5) + n * 0.03, t * (e * 0.5), Vector3(0, h * 0.5, 0), n * 0.03, M.base)
+	kb.run("appui", bl - t * 0.17, br + t * 0.17, n, surround)
+	# vitre (couleur des sommets : numéro, cassée, rideau) et dormant
+	var st := _glass_st(g)
+	var gc := Color(rng.randf(), 1.0 if rng.randf() < 0.18 else 0.0, 1.0 if rng.randf() < 0.5 else 0.0)
+	var o := n * 0.012
+	var order := [0, 1, 2, 0, 2, 3]
+	if (br - bl).cross(tr - bl).dot(n) > 0.0:        # Godot : face avant = sens horaire vue de devant
+		order = [0, 2, 1, 0, 3, 2]
+	for kk in order:
+		var P: Vector3 = [bl, br, tr, tl][kk] + o
+		st.set_normal(n)
+		st.set_uv([Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)][kk])
+		st.set_color(gc)
+		st.add_vertex(P)
+	var fm := {"metal": M.frame}
+	var d := n * 0.07
+	kb.place("profil_fenetre", bl + d, br + d, Vector3.UP, -n, fm)
+	kb.place("profil_fenetre", tl + d, tr + d, Vector3.DOWN, -n, fm)
+	kb.place("profil_fenetre", bl + d, tl + d, t, -n, fm)
+	kb.place("profil_fenetre", br + d, tr + d, -t, -n, fm)
+	kb.place("profil_fenetre", (bl + br) * 0.5 - t * 0.03 + d, (tl + tr) * 0.5 - t * 0.03 + d, t, -n, fm, Vector3(1, 1, 0.8))
+	var r := rng.randf()
+	if r < 0.12:
+		# condamnée : planches de contreplaqué clouées en travers
+		var ply: Material = M.plywood
+		for i in 3:
+			var py := bl.y + h * (i + 0.5) / 3.0
+			var cc := (bl + br) * 0.5 + Vector3(0, py - bl.y, 0) + n * 0.1
+			var tilt := rng.randf_range(-0.15, 0.15)
+			var ax := (t * cos(tilt) + Vector3.UP * sin(tilt)) * (w * 0.5 + 0.15)
+			_box_at(g, cc, ax, n.cross(ax).normalized() * 0.1, n * 0.012, ply)
+	elif r < 0.55:
+		# volet roulant : coffre en haut, lames baissées en partie
+		var down := rng.randf_range(0.15, 1.0)
+		var y1 := tl.y
+		var y0 := y1 - h * down
+		var cc := (bl + br) * 0.5 + Vector3(0, (y0 + y1) * 0.5 - bl.y, 0) + n * 0.09
+		_box_at(g, cc, t * (w * 0.5), Vector3(0, (y1 - y0) * 0.5, 0), n * 0.01, Mat.of("maison_rouleau"))
+		_box_at(g, (tl + tr) * 0.5 + Vector3(0, 0.1, 0) + n * 0.1, t * (w * 0.5 + 0.02), Vector3(0, 0.1, 0), n * 0.08, M.base)
+
+## Un pavé orienté (centre, demi-axes) dans le maillage du nœud (même mesh que _mi, mais tourné).
+func _box_at(g: Node3D, c: Vector3, ax: Vector3, ay: Vector3, az: Vector3, mat: Material) -> void:
+	var m := _mi(_box(2.0 * ax.length(), 2.0 * ay.length(), 2.0 * az.length()), mat, Vector3.ZERO, Vector3.ZERO, g)
+	var bx := Basis(ax.normalized(), ay.normalized(), az.normalized())
+	if bx.determinant() < 0.0: bx.x = -bx.x
+	m.transform = Transform3D(bx, c)
+
+## Les vitres des étages d'un nœud : un seul maillage (vitre.gdshader), fait dans _kit_commit.
+var _gl := {}
+var glass_up: ShaderMaterial
+func _glass_st(g: Node3D) -> SurfaceTool:
+	if not _gl.has(g):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		_gl[g] = st
+	return _gl[g]
 
 ## Doublage de plâtre sur la face du dedans d'un mur extérieur.
 func _inner(gi: Node3D, axis: String, lo: float, hi: float, inner: int, s0: float, s1: float, y0: float, y1: float, inm: Material) -> void:

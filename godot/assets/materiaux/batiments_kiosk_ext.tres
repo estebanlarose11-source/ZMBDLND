@@ -1,12 +1,12 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/ph/tex/PaintedPlaster017_diff.jpg" id="1_j6hsi"]
-[ext_resource type="Texture2D" path="res://assets/ph/tex/PaintedPlaster017_arm.jpg" id="2_l5h5t"]
-[ext_resource type="Texture2D" path="res://assets/ph/tex/PaintedPlaster017_nor.jpg" id="3_jdb4a"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/worn_cracked_plaster_diff.jpg" id="1_j6hsi"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/worn_cracked_plaster_arm.jpg" id="2_l5h5t"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/worn_cracked_plaster_nor.jpg" id="3_jdb4a"]
 
 [resource]
 resource_name = "batiments_kiosk_ext"
-albedo_color = Color(0.43529412, 0.44705883, 0.4392157, 1)
+albedo_color = Color(0.8392157, 0.8156863, 0.76862746, 1)
 albedo_texture = ExtResource("1_j6hsi")
 roughness_texture = ExtResource("2_l5h5t")
 roughness_texture_channel = 1
@@ -15,7 +15,7 @@ normal_texture = ExtResource("3_jdb4a")
 ao_enabled = true
 ao_light_affect = 0.6
 ao_texture = ExtResource("2_l5h5t")
-uv1_scale = Vector3(0.4, 0.4, 0.4)
+uv1_scale = Vector3(0.55, 0.55, 0.55)
 uv1_triplanar = true
 uv1_world_triplanar = true
 texture_filter = 5

@@ -201,9 +201,10 @@
   "macro": 0.3
  },
  "batiments_pharma_ext": {
-  "tex": "PaintedPlaster017",
-  "couleur": "#6f685d",
-  "monde": 0.45
+  "tex": "white_plaster_rough_01",
+  "couleur": "#e4ded2",
+  "monde": 1.0,
+  "note": "pharmacie : enduit blanc cassé"
  },
  "batiments_pharma_in": {
   "tex": "PaintedPlaster017",
@@ -216,9 +217,10 @@
   "monde": 0.45
  },
  "batiments_police_ext": {
-  "tex": "concrete_wall_006",
-  "couleur": "#a7abb0",
-  "monde": 0.3
+  "tex": "yellow_plaster",
+  "couleur": "#e6dfcf",
+  "monde": 0.5,
+  "note": "commissariat : enduit ocre clair"
  },
  "batiments_police_in": {
   "tex": "PaintedPlaster017",
@@ -241,9 +243,10 @@
   "monde": 0.3
  },
  "batiments_base": {
-  "tex": "concrete_wall_006",
-  "couleur": "#6d6a66",
-  "monde": 0.5
+  "tex": "concrete_floor_worn_001",
+  "couleur": "#b3b0a9",
+  "monde": 0.5,
+  "note": "soubassements, couvertines, encadrements des fenêtres"
  },
  "batiments_shutter": {
   "tex": "painted_metal_shutter",
@@ -278,9 +281,10 @@
   "monde": 0.5
  },
  "batiments_super_ext": {
-  "tex": "concrete_wall_006",
-  "couleur": "#8a8a84",
-  "monde": 0.3
+  "tex": "exterior_wall_cladding",
+  "couleur": "#d0d2ce",
+  "monde": 0.5,
+  "note": "supermarché : bardage"
  },
  "batiments_super_in": {
   "tex": "PaintedPlaster017",
@@ -293,14 +297,16 @@
   "monde": 0.35
  },
  "batiments_kiosk_ext": {
-  "tex": "PaintedPlaster017",
-  "couleur": "#6f7270",
-  "monde": 0.4
+  "tex": "worn_cracked_plaster",
+  "couleur": "#d6d0c4",
+  "monde": 0.55,
+  "note": "station : enduit fissuré"
  },
  "batiments_ecole_ext": {
-  "tex": "PaintedPlaster017",
-  "couleur": "#7d6c52",
-  "monde": 0.4
+  "tex": "red_brick",
+  "couleur": "#e2dad4",
+  "monde": 0.714,
+  "note": "école : brique"
  },
  "batiments_ecole_in": {
   "tex": "PaintedPlaster017",
@@ -318,9 +324,10 @@
   "monde": 0.9
  },
  "batiments_hosp_ext": {
-  "tex": "PaintedPlaster017",
-  "couleur": "#686b66",
-  "monde": 0.35
+  "tex": "white_plaster_rough_01",
+  "couleur": "#d8dbd7",
+  "monde": 1.0,
+  "note": "hôpital : enduit blanc"
  },
  "batiments_hosp_in": {
   "tex": "PaintedPlaster017",
@@ -602,5 +609,86 @@
   "rugosite": 0.9,
   "uv": 0.5,
   "note": "bordures de trottoir en béton (le granit de Poly Haven est rose-orangé)"
+ },
+ "maison_brique": {
+  "tex": "red_brick",
+  "uv": 0.7143,
+  "couleur": "#d8d2cc",
+  "teinte_sommets": true,
+  "note": "brique (Poly Haven red_brick, 1,4 m)"
+ },
+ "maison_enduit": {
+  "tex": "white_plaster_rough_01",
+  "uv": 1.0,
+  "teinte_sommets": true,
+  "note": "enduit gratté blanc, teinté par maison"
+ },
+ "maison_enduit_jaune": {
+  "tex": "yellow_plaster",
+  "uv": 0.5,
+  "couleur": "#ece6dc",
+  "teinte_sommets": true
+ },
+ "maison_enduit_use": {
+  "tex": "worn_cracked_plaster",
+  "uv": 0.5556,
+  "teinte_sommets": true,
+  "note": "enduit fissuré, écaillé"
+ },
+ "maison_bardage": {
+  "tex": "exterior_wall_cladding",
+  "uv": 0.5,
+  "teinte_sommets": true
+ },
+ "maison_planches": {
+  "tex": "distressed_painted_planks",
+  "uv": 0.625,
+  "teinte_sommets": true,
+  "note": "maison en planches peintes, écaillées (Poly Haven distressed_painted_planks, 1,6 m)"
+ },
+ "maison_soubassement": {
+  "tex": "concrete_wall_006",
+  "uv": 1.0,
+  "couleur": "#8d8b86"
+ },
+ "maison_tuiles": {
+  "tex": "clay_roof_tiles_02",
+  "uv": 0.4,
+  "teinte_sommets": true,
+  "note": "tuiles mécaniques (2,5 m)"
+ },
+ "maison_ardoise": {
+  "tex": "grey_roof_tiles",
+  "uv": 0.3333,
+  "teinte_sommets": true,
+  "note": "ardoises (3 m)"
+ },
+ "maison_volet": {
+  "tex": "wood_shutter",
+  "uv": 1.0,
+  "teinte_sommets": true,
+  "note": "volets battants en bois peint"
+ },
+ "maison_garage": {
+  "tex": "wooden_garage_door",
+  "uv": 0.5051,
+  "teinte_sommets": true
+ },
+ "maison_rouleau": {
+  "tex": "painted_metal_shutter",
+  "uv": 0.6667,
+  "teinte_sommets": true,
+  "note": "volets roulants, rideaux de garage"
+ },
+ "maison_bois": {
+  "tex": "wood_cabinet_worn_long",
+  "uv": 1.0,
+  "teinte_sommets": true,
+  "note": "rives de toit, portes d'entrée"
+ },
+ "maison_perron": {
+  "tex": "concrete_floor_worn_001",
+  "uv": 1.0,
+  "couleur": "#b0ada6"
  }
 }

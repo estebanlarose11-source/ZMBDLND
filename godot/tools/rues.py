@@ -356,12 +356,69 @@ def export_glb(road_poly, slab, cut, cat, road):
     print('sol.glb : %d triangles de trottoirs, %d de bordures' % (len(F), len(kf)))
 
 
+def plan_houses(maisons, axes_):
+    """Chaque maison du modèle réduite à un corps principal et une ou deux annexes (murs à 35 cm sous le bord du toit),
+    avec le côté de la rue, le nombre d'étages et un style tiré au hasard (graine fixe)."""
+    cut = [sbox(r[0] - 1.0, r[1] - 1.0, r[2] + 1.0, r[3] + 1.0) for r in cutouts()]
+    xs = [(a + b) / 2 for a, b in axes_['x']]
+    zs = [(a + b) / 2 for a, b in axes_['z']]
+    rnd = np.random.default_rng(2026)
+    out = []
+    area = lambda r: (r[2] - r[0]) * (r[3] - r[1])
+    for h in maisons:
+        parts = sorted(h['parts'], key=lambda p: -area(p['r']))
+        main = parts[0]
+        if area(main['r']) < 24:
+            continue
+        mb = sbox(*main['r'])
+        if any(mb.intersects(c) for c in cut):
+            continue
+        keep = [main]
+        for p in parts[1:]:
+            r = p['r']
+            if area(r) < 0.14 * area(main['r']) or min(r[2] - r[0], r[3] - r[1]) < 2.6 or len(keep) >= 3:
+                continue
+            pb = sbox(*r)
+            if any(pb.intersection(sbox(*k['r'])).area > 0.3 * pb.area for k in keep):
+                continue
+            if any(pb.intersects(c) for c in cut):
+                continue
+            keep.append(p)
+        boxes = []
+        for i, p in enumerate(keep):
+            x0, z0, x1, z1 = p['r']
+            ins = [0.35, 0.35, 0.35, 0.35]
+            # l'annexe touche le corps principal : pas de retrait de ce côté (elle s'y colle)
+            if i > 0:
+                m0, n0, m1, n1 = keep[0]['r']
+                if abs(x0 - m1) < 0.8: ins[0] = -0.35
+                if abs(x1 - m0) < 0.8: ins[2] = -0.35
+                if abs(z0 - n1) < 0.8: ins[1] = -0.35
+                if abs(z1 - n0) < 0.8: ins[3] = -0.35
+            boxes.append([round(x0 + ins[0], 2), round(z0 + ins[1], 2), round(x1 - ins[2], 2), round(z1 - ins[3], 2)])
+        x0, z0, x1, z1 = boxes[0]
+        cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+        # le côté de la rue la plus proche : 0 = nord (-z), 1 = est (+x), 2 = sud (+z), 3 = ouest (-x)
+        best = (1e9, 2)
+        for ax in xs:
+            d = abs(cx - ax)
+            if d < best[0]: best = (d, 1 if ax > cx else 3)
+        for az in zs:
+            d = abs(cz - az)
+            if d < best[0]: best = (d, 2 if az > cz else 0)
+        style = int(rnd.integers(0, 6))
+        out.append({'b': boxes, 'et': 2 if main['ridge'] >= 6.0 else 1, 'rue': best[1], 'style': style,
+                    'toit': 'ardoise' if rnd.random() < 0.35 else 'tuiles', 'graine': int(rnd.integers(0, 1 << 30))})
+    return out
+
+
 def main():
     V, F, uv, tex = load()
     top, col = raster(V, F, uv, tex)
     road, walk, path, grass, bld, low = classes(top, col)
     data = {'box': [X0, Z0, X1, Z1], 'res': R, 'axes': axes(road), 'bordures': kerbs(road),
             'maisons': houses(bld, top, col), 'clotures': fences(low, col)}
+    data['plan'] = plan_houses(data['maisons'], data['axes'])
     (ROOT / 'data' / 'rues.json').write_text(json.dumps(data, separators=(',', ':')))
     # carte du sol (pour le shader) : 0 rien, 1 chaussée, 2 trottoir, 3 allée, 4 pelouse, 5 maison, 6 muret
     cat = np.zeros(top.shape, np.uint8)
@@ -370,8 +427,8 @@ def main():
     Image.fromarray(cat * 40).save(ROOT / 'tools' / 'rues.png')
     road_poly, slab, cut = ground(road)
     export_glb(road_poly, slab, cut, cat, road)
-    print('rues.json : %d bordures, %d maisons (%d rectangles), %d clôtures ; axes %s' % (
-        len(data['bordures']), len(data['maisons']), sum(len(h['parts']) for h in data['maisons']),
+    print('rues.json : %d bordures, %d maisons (%d rectangles) → %d à bâtir, %d clôtures ; axes %s' % (
+        len(data['bordures']), len(data['maisons']), sum(len(h['parts']) for h in data['maisons']), len(data['plan']),
         len(data['clotures']), data['axes']))
 
 

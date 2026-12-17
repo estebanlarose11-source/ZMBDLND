@@ -1,12 +1,12 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/ph/tex/PaintedPlaster017_diff.jpg" id="1_24per"]
-[ext_resource type="Texture2D" path="res://assets/ph/tex/PaintedPlaster017_arm.jpg" id="2_iu6wn"]
-[ext_resource type="Texture2D" path="res://assets/ph/tex/PaintedPlaster017_nor.jpg" id="3_jii0l"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/white_plaster_rough_01_diff.jpg" id="1_24per"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/white_plaster_rough_01_arm.jpg" id="2_iu6wn"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/white_plaster_rough_01_nor.jpg" id="3_jii0l"]
 
 [resource]
 resource_name = "batiments_pharma_ext"
-albedo_color = Color(0.43529412, 0.40784314, 0.3647059, 1)
+albedo_color = Color(0.89411765, 0.87058824, 0.8235294, 1)
 albedo_texture = ExtResource("1_24per")
 roughness_texture = ExtResource("2_iu6wn")
 roughness_texture_channel = 1
@@ -15,7 +15,6 @@ normal_texture = ExtResource("3_jii0l")
 ao_enabled = true
 ao_light_affect = 0.6
 ao_texture = ExtResource("2_iu6wn")
-uv1_scale = Vector3(0.45, 0.45, 0.45)
 uv1_triplanar = true
 uv1_world_triplanar = true
 texture_filter = 5

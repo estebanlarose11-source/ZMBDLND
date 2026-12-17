@@ -1,12 +1,12 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_wall_006_diff.jpg" id="1_0q3bf"]
-[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_wall_006_arm.jpg" id="2_3yvo4"]
-[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_wall_006_nor.jpg" id="3_3l2vo"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_floor_worn_001_diff.jpg" id="1_0q3bf"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_floor_worn_001_arm.jpg" id="2_3yvo4"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_floor_worn_001_nor.jpg" id="3_3l2vo"]
 
 [resource]
 resource_name = "batiments_base"
-albedo_color = Color(0.42745098, 0.41568628, 0.4, 1)
+albedo_color = Color(0.7019608, 0.6901961, 0.6627451, 1)
 albedo_texture = ExtResource("1_0q3bf")
 roughness_texture = ExtResource("2_3yvo4")
 roughness_texture_channel = 1

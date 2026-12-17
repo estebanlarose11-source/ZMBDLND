@@ -172,7 +172,10 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
 - Poly Haven (https://polyhaven.com) : textures, modèles du décor, photos HDRI (dont le ciel de l'acte 2,
   « Kloppenheim 07 (pure sky) », ciel couvert depuis R2 (avant : « Kiara 7 late afternoon ») ; le sol de la vallée : grass_ground, forrest_ground_03, rocky_terrain_03, aerial_grass_rock ;
   ce qui pousse au sol : grass_medium_01 et 02 (herbes hautes), fern_02 (fougères), shrub_03 (buissons),
-  dry_branches_medium_01 (branches mortes), tree_stump_01 (souches), allégés par `godot/tools/blender/nature/sol.py`).
+  dry_branches_medium_01 (branches mortes), tree_stump_01 (souches), allégés par `godot/tools/blender/nature/sol.py` ;
+  les maisons de la ville (R2) : red_brick, white_plaster_rough_01, yellow_plaster, worn_cracked_plaster,
+  exterior_wall_cladding, distressed_painted_planks, clay_roof_tiles_02, grey_roof_tiles, wood_shutter,
+  wooden_garage_door, modular_metal_gutter).
 - ambientCG (https://ambientcg.com) : textures, décalcomanies et façades des tours de bureaux au loin (Facade021A, 022A, 024A, 025A) ;
   carrelage du métro (Tiles133D, Tiles134D).
 - Ambiances du souterrain (eau, tunnel, gouttes) : faites par le jeu à partir de bruit filtré (`godot/tools/souterrain_sons.py`).

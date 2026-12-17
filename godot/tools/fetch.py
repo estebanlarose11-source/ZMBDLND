@@ -36,7 +36,7 @@ TEXTURES = [
     'concrete_pavement', 'grooved_concrete_driveway', 'withered_grass', 'road_damaged', 'dry_decay_leaves',
     # maisons : brique, enduits, bardage, tuiles et ardoises, volets, porte de garage
     'red_brick', 'white_plaster_rough_01', 'yellow_plaster', 'worn_cracked_plaster', 'exterior_wall_cladding',
-    'clay_roof_tiles_02', 'grey_roof_tiles', 'wood_shutter', 'wooden_garage_door',
+    'clay_roof_tiles_02', 'grey_roof_tiles', 'wood_shutter', 'wooden_garage_door', 'distressed_painted_planks',
 ]
 MODELS = [
     'mounted_fluorescent_lights', 'industrial_caged_sconce', 'caged_hanging_light', 'modular_industrial_pipes_01',

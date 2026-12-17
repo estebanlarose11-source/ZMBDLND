@@ -11,6 +11,7 @@ extends SceneTree
 ##   triplanaire  plaquage sur les 3 axes dans le repère de l'objet
 ##   uv           répétitions par mètre sur un maillage dont les coordonnées de texture sont en mètres (le kit)
 ##   double_face  dessinée des deux côtés ; emission [couleur, énergie]
+##   teinte_sommets  la couleur des sommets du maillage multiplie la texture (une teinte par maison, par volet…)
 ##   coque        murs, sols et plafonds du complexe (shaders/surface.gdshader) : taille réelle (m), uv_maillage
 ##                (mètres par UV du maillage), teinte, metal, crasse, macro, grille
 
@@ -62,6 +63,8 @@ func _pbr(e: Dictionary) -> StandardMaterial3D:
 		m.uv1_scale = Vector3.ONE * float(e.uv)          # maillages en mètres (le kit) : répétitions par mètre
 	if e.get("double_face", false):
 		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if e.get("teinte_sommets", false):
+		m.vertex_color_use_as_albedo = true
 	if e.has("emission"):
 		m.emission_enabled = true
 		m.emission = Color(e.emission[0])

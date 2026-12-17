@@ -71,6 +71,7 @@ var gyros: Array = []             # {light, blue_only} : gyrophares des véhicul
 var steam: Array = []
 var city_root: Node3D
 var rues: Rues                   # R2 : le sol de la ville (chaussée, trottoirs, bordures)
+var maisons: Maisons             # R2 c : les maisons de la ville, refaites
 var city_mats: Array = []         # matériaux de la ville (fenêtres qui s'allument avec le courant)
 var _win_on := -1.0               # fenêtres allumées dans la ville (0 → 1, une à une)
 var _base := {}                   # réglages de l'ambiance du dedans (pour le mélange)
@@ -174,6 +175,13 @@ func build() -> void:
 	rues.build(L, int(G.settings.quality))
 	for mi in rues.find_children("*", "MeshInstance3D", true, false):
 		mi.layers = 1 | LAYER_OUT
+	maisons = Maisons.new()
+	maisons.name = "Maisons"
+	add_child(maisons)
+	maisons.build(L, int(G.settings.quality))
+	for gi in maisons.find_children("*", "GeometryInstance3D", true, false):
+		gi.layers = 1 | LAYER_OUT
+	city_mats.append(maisons.glass_mat)
 	_skyline()
 	_props()
 	_lights()
@@ -584,6 +592,9 @@ func _split(mesh: Mesh, s: int, rel: Transform3D, n: int) -> Array:
 			continue
 		# R2 : le sol du modèle (tout ce qui est bas) est remplacé par rues.gd dans sa boîte
 		if ty <= 0.0605 and Rues.BOX.has_point(Vector2(OXC + S * c.x, OZC + S * c.z)):
+			continue
+		# R2 c : les maisons de l'ancien modèle, rebâties par maisons.gd
+		if ty > 0.0605 and Maisons.covers(OXC + S * c.x, OZC + S * c.z, 0.7):
 			continue
 		var ci := clampi(int((c.x - lo.x) / span * n), 0, n - 1)
 		var cj := clampi(int((c.z - lo.y) / span * n), 0, n - 1)
@@ -1347,6 +1358,8 @@ func _windows(v: float) -> void:
 	_win_on = v
 	for cm in city_mats:
 		cm.set_shader_parameter("lights_on", v)
+	if G.batiments and G.batiments.glass_up:
+		G.batiments.glass_up.set_shader_parameter("lights_on", v)
 
 func valves_open() -> int:
 	var n := 0
