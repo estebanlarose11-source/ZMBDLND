@@ -1,6 +1,7 @@
 // Prépare la version PC (Godot) à partir du jeu web : mêmes données, mêmes modèles.
 //   node godot/tools/prepare.mjs
-// → godot/data/game.json (plan du complexe, réglages, armes, zombies) et copie des modèles / images des zombies.
+// → godot/data/game.json (plan du complexe, réglages, armes, zombies) et copie des armes du jeu web.
+// ATTENTION : outil du tout début. data/game.json a été retouché depuis (10 types de zombies, etc.) : ne pas le relancer tel quel.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -11,7 +12,6 @@ const imp = (p) => import(pathToFileURL(path.join(ROOT, p)).href);
 
 const L = await imp('src/world/layout.js');
 const C = await imp('src/game/config.js');
-const Z = await imp('src/game/zgen.js');
 
 // les 5 zombies (copie de ZTYPES de src/game/puppet.js)
 const ZTYPES = {
@@ -28,11 +28,10 @@ const data = {
   SPAWNS: L.SPAWNS, ITEMS: L.ITEMS, SERUMS: L.SERUMS, PLAN_WALL: L.PLAN_WALL, BOX: L.BOX, START: L.START,
   MODES: C.MODES, THREAT: C.THREAT, POINTS: C.POINTS, TEST_PTS: C.TEST_PTS, TEST_LOW: C.TEST_LOW, WEAPONS: C.WEAPONS,
   BOX_COST: C.BOX_COST, BOX_POOL: C.BOX_POOL, START_WEAPON: C.START_WEAPON, MAX_GUNS: C.MAX_GUNS,
-  ZTYPES, ZBONES: Z.ZBONES, ZGEN: Z.ZGEN,
+  ZTYPES,   // les zombies sont de vrais modèles 3D (zombie.gd MODELS) : plus de ZGEN / ZBONES
 };
 fs.writeFileSync(path.join(G, 'data/game.json'), JSON.stringify(data));
 
 const copy = (from, to) => { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); };
-for (const f of fs.readdirSync(path.join(ROOT, 'assets/models'))) if (f.endsWith('.glb')) copy(path.join(ROOT, 'assets/models', f), path.join(G, 'assets/game/models', f));
-for (const f of fs.readdirSync(path.join(ROOT, 'assets/zombies'))) if (f.endsWith('.webp')) copy(path.join(ROOT, 'assets/zombies', f), path.join(G, 'assets/game/zombies', f));
+for (const f of fs.readdirSync(path.join(ROOT, 'assets/models'))) if (f.endsWith('.glb') && !f.startsWith('p_')) copy(path.join(ROOT, 'assets/models', f), path.join(G, 'assets/game/models', f));
 console.log('ok', (fs.statSync(path.join(G, 'data/game.json')).size / 1024).toFixed(0) + ' Ko');

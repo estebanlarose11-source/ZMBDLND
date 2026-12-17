@@ -57,6 +57,10 @@ func _ready() -> void:
 		_check()
 		get_tree().quit()
 		return
+	if "--audit" in OS.get_cmdline_user_args():
+		audit()
+		get_tree().quit()
+		return
 	to_title()
 	if tour != "":
 		_tour()
@@ -80,6 +84,7 @@ func _build() -> void:
 	add_child(we)
 	G.world_env = we
 	cam = Camera3D.new()
+	cam.name = "Camera"
 	cam.fov = 75
 	cam.near = 0.03
 	cam.far = 200
@@ -87,6 +92,7 @@ func _build() -> void:
 	cam.current = true
 	G.camera = cam
 	G.level = preload("res://scripts/level.gd").new()
+	G.level.name = "Complexe"
 	add_child(G.level)
 	G.level.build()
 	_ml("G.level.build")
@@ -118,16 +124,20 @@ func _build() -> void:
 	G.inp = preload("res://scripts/inp.gd").new()
 	add_child(G.inp)
 	G.fx = preload("res://scripts/fx.gd").new()
+	G.fx.name = "Effets"
 	add_child(G.fx)
 	G.player = preload("res://scripts/player.gd").new()
+	G.player.name = "Joueur"
 	add_child(G.player)
 	G.director = preload("res://scripts/director.gd").new()
 	add_child(G.director)
 	G.shop = preload("res://scripts/shop.gd").new()
 	add_child(G.shop)
 	G.quest = preload("res://scripts/quest.gd").new()
+	G.quest.name = "PiecesPlan"
 	add_child(G.quest)
 	G.box = preload("res://scripts/mystery.gd").new()
+	G.box.name = "CaisseMystere"
 	add_child(G.box)
 	G.loot = preload("res://scripts/loot.gd").new()
 	G.loot.name = "Butin"
@@ -142,6 +152,7 @@ func _build() -> void:
 	G.extraction.name = "Extraction"
 	add_child(G.extraction)
 	G.weapons = preload("res://scripts/weapons.gd").new()
+	G.weapons.name = "Armes"
 	add_child(G.weapons)
 	Zombie.build_shared()
 	_ml("Zombie.build_shared")
@@ -855,6 +866,68 @@ func _nuage(id: String, nm: String) -> void:
 	await _snap("arme_%s_nuage_%s" % [id, nm], 1)
 	cl.queue_free()
 
+## R1 · audit de la charte réaliste : dans toute la scène construite, ce qui est encore un pavé (forme simple de
+## Godot : boîte, cylindre, sphère… qui n'est pas une dalle plate texturée) et ce qui est encore une couleur unie
+## (matière sans image, ni voyant ni écran). Rangé par partie du jeu (le nœud sous main = le script qui l'a fait).
+## But : 0 et 0 à la fin de R5. `--audit` (sans image) ou `--only=audit` ; résultat aussi dans user://audit.json.
+func audit() -> Dictionary:
+	var parts := {}
+	var tops := get_children()
+	for top in tops:
+		var row := {"maillages": 0, "modeles": 0, "paves": 0, "unies": 0, "detail": {}}
+		for n in top.find_children("*", "GeometryInstance3D", true, false) + ([top] if top is GeometryInstance3D else []):
+			if n is Label3D or n is GPUParticles3D or n is CPUParticles3D: continue
+			var mesh: Mesh = null
+			var k := 1
+			if n is MeshInstance3D: mesh = n.mesh
+			elif n is MultiMeshInstance3D and n.multimesh:
+				mesh = n.multimesh.mesh
+				k = n.multimesh.visible_instance_count if n.multimesh.visible_instance_count >= 0 else n.multimesh.instance_count
+			if mesh == null or k <= 0: continue
+			row.maillages += k
+			var mats := []
+			if n.material_override: mats.append(n.material_override)
+			else:
+				for i in mesh.get_surface_count():
+					var m: Material = n.get_surface_override_material(i) if n is MeshInstance3D else null
+					if m == null: m = mesh.surface_get_material(i)
+					if m: mats.append(m)
+			var textured := false
+			var plain := false
+			for m in mats:
+				if m is StandardMaterial3D:
+					var sm := m as StandardMaterial3D
+					if sm.albedo_texture or sm.normal_texture: textured = true
+					elif not sm.emission_enabled: plain = true
+				else:
+					textured = true            # shader : ville, sol, eau, ciel…
+			if mesh is PrimitiveMesh:
+				var flat := false
+				var bb := mesh.get_aabb().size
+				var lo := minf(bb.x, minf(bb.y, bb.z))
+				var hi := maxf(bb.x, maxf(bb.y, bb.z))
+				if mesh is PlaneMesh or mesh is QuadMesh or (hi > 0.0 and lo / hi < 0.08): flat = true
+				if not (flat and textured):
+					row.paves += k
+					var key: String = mesh.get_class()
+					row.detail[key] = row.detail.get(key, 0) + k
+			else:
+				row.modeles += k
+			if plain: row.unies += k
+		if row.maillages > 0: parts[String(top.name)] = row
+	var tot := {"maillages": 0, "modeles": 0, "paves": 0, "unies": 0}
+	print("AUDIT partie · maillages · modèles · pavés · couleurs unies · (formes)")
+	var names := parts.keys()
+	names.sort_custom(func(a, b): return parts[a].paves + parts[a].unies > parts[b].paves + parts[b].unies)
+	for nm in names:
+		var r: Dictionary = parts[nm]
+		for kk in tot: tot[kk] += r[kk]
+		print("AUDIT %-14s %6d %6d %6d %6d  %s" % [nm, r.maillages, r.modeles, r.paves, r.unies, r.detail])
+	print("AUDIT TOTAL          %6d %6d %6d %6d" % [tot.maillages, tot.modeles, tot.paves, tot.unies])
+	var f := FileAccess.open("user://audit.json", FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify({"parties": parts, "total": tot}, "\t"))
+	return tot
+
 func _want(only: String, k: String) -> bool:
 	return only == "" or k in only.split(",")
 
@@ -870,6 +943,8 @@ func _tour() -> void:
 	if _want(only, "titre"):
 		await _snap("titre", 40)
 	start_game("normal", true)
+	if only.split(",").has("audit"):
+		audit()
 	if _want(only, "sas"):
 		await _snap("sas", 40)
 	if _want(only, "sas2"):

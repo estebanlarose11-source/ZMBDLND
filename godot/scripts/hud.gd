@@ -1273,6 +1273,7 @@ func make_icons() -> void:
 		vp.transparent_bg = true
 		vp.msaa_3d = Viewport.MSAA_4X
 		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		vp.name = "Icone_" + String(one.id)
 		G.main.add_child(vp)
 		var env := Environment.new()
 		env.background_mode = Environment.BG_CLEAR_COLOR

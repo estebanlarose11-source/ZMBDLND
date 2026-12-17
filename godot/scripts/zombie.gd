@@ -1,12 +1,8 @@
 class_name Zombie
 extends Node3D
-## Un zombie : un des 5 personnages du propriétaire (images devenues volumes fermés par art/zombies/relief.py, données
-## dans data/game.json ZGEN), déformé par un petit squelette animé ici (marche, course, bras tendus, attaque, chute).
-## Même comportement que src/game/zombies.js + puppet.js du jeu web.
+## Un zombie : un vrai modèle 3D animé (MODELS, assets/zombies3d), ragdoll à la mort (doll.gd).
 
 const ATK := 0.95   # durée d'un coup (s) ; le coup porte à 0,42 s
-const PARENT := {"root": "", "pelvis": "root", "chest": "pelvis", "head": "chest", "shL": "chest", "elL": "shL", "shR": "chest",
-	"elR": "shR", "hipL": "pelvis", "knL": "hipL", "hipR": "pelvis", "knR": "hipR"}
 static var SHARED := {}
 
 # ------------------------------------------------------------------ maillage partagé par type
@@ -56,40 +52,9 @@ const ATK_AT := 0.6        # modèles 3D : le coup porte à 0,6 s (geste plus am
 const ATK_3D := 1.15
 
 static func build_shared() -> void:
-	var sh: Shader = load("res://shaders/zombie.gdshader")
 	for id in G.D.ZTYPES:
-		if MODELS.has(id):
-			SHARED[id] = _model_info(id)
-			continue
-		var info := _info(id)
-		var m := ShaderMaterial.new()
-		m.shader = sh
-		m.set_shader_parameter("albedo_tex", load("res://assets/game/zombies/%s.webp" % id))
-		m.set_shader_parameter("normal_tex", load("res://assets/game/zombies/%s-n.webp" % id))
-		var g: Dictionary = G.D.ZGEN[id]
-		var sc: Array = g.scalp
-		m.set_shader_parameter("scalp", Color(sc[0], sc[1], sc[2]))
-		m.set_shader_parameter("neck_v", g.j.head[1] / g.h)
-		m.set_shader_parameter("eye_v", (g.j.head[1] + 0.02 * g.h) / g.h)
-		info.mat = m
-		info.mesh = _geometry(id, float(G.D.ZTYPES[id].h))
-		SHARED[id] = info
+		SHARED[id] = _model_info(id)          # chaque type a son modèle 3D animé (MODELS)
 	SHARED["colosse"] = _model_info("colosse")       # le boss : prêt dès le début (pas d'à-coup quand il sort)
-
-static func _info(id: String) -> Dictionary:
-	var g: Dictionary = G.D.ZGEN[id]
-	var H: float = G.D.ZTYPES[id].h
-	var s: float = H / g.h
-	var cx: float = g.j.root[0]
-	var at := func(n: String) -> Vector3: return Vector3((g.j[n][0] - cx) * s, (g.h - g.j[n][1]) * s, 0.0)
-	var rest := {}
-	for n in G.D.ZBONES:
-		var p: Vector3 = at.call(n)
-		if PARENT[n] != "":
-			p -= at.call(PARENT[n])
-		rest[n] = p
-	return {"rest": rest, "head_off": (g.j.head[1] - g.wr.nose[1]) * s * 1.15,
-		"body_r": maxf(0.24, (g.j.shL[0] - g.j.shR[0]) * s * 0.42), "neck_y": (g.h - g.j.head[1]) * s, "H": H}
 
 static func _chain(root: Node, n: Node) -> Transform3D:
 	var t := Transform3D()
@@ -152,94 +117,7 @@ static func _model_info(id: String) -> Dictionary:
 	var H: float = M.h if M.has("h") else G.D.ZTYPES[id].h
 	var k := H / (head_y + 0.17)
 	return {"scene": ps, "k": k, "H": H, "head": head, "neck": neck, "body_r": M.r, "neck_y": neck_y * k,
-		"head_off": 0.1 * k, "rest": {}}
-
-static func _geometry(id: String, H: float) -> ArrayMesh:
-	var g: Dictionary = G.D.ZGEN[id]
-	var s := H / float(g.h)
-	var cx: float = g.j.root[0]
-	var NX: int = g.nx
-	var NY: int = g.ny
-	var vb := Marshalls.base64_to_raw(g.v)
-	var qb := Marshalls.base64_to_raw(g.q)
-	var n := vb.size() / 11
-	var pos := PackedVector3Array(); pos.resize(n * 2)
-	var uv := PackedVector2Array(); uv.resize(n * 2)
-	var uv2 := PackedVector2Array(); uv2.resize(n * 2)
-	var bones := PackedInt32Array(); bones.resize(n * 8)
-	var wts := PackedFloat32Array(); wts.resize(n * 8)
-	var cols := PackedInt32Array(); cols.resize(n)
-	var rows := PackedInt32Array(); rows.resize(n)
-	for k in n:
-		var o := k * 11
-		var c := vb[o]
-		var r := vb[o + 1]
-		var zf := vb.decode_s16(o + 2) * 1e-4
-		var zb := vb.decode_s16(o + 4) * 1e-4
-		var sd := vb.decode_s16(o + 6) * 1e-4
-		var x = (float(c) / (NX - 1) * g.w - cx) * s
-		var y = (g.h - float(r) / (NY - 1) * g.h) * s
-		var u := float(c) / (NX - 1)
-		var v := float(r) / (NY - 1)
-		cols[k] = c; rows[k] = r
-		var w0 := vb[o + 10] / 255.0
-		for side in 2:
-			var m := k + side * n
-			pos[m] = Vector3(x, y, zf if side == 0 else zb)
-			uv[m] = Vector2(u, v)
-			uv2[m] = Vector2(sd, float(side))
-			bones[m * 4] = vb[o + 8]; bones[m * 4 + 1] = vb[o + 9]; bones[m * 4 + 2] = 0; bones[m * 4 + 3] = 0
-			wts[m * 4] = w0; wts[m * 4 + 1] = 1.0 - w0; wts[m * 4 + 2] = 0.0; wts[m * 4 + 3] = 0.0
-	# carreaux de chaque région : devant (vers +z) et dos
-	var tris := PackedInt32Array()      # dans le sens du jeu web (inverse des aiguilles)
-	var at := PackedInt32Array(); at.resize(NX * NY)
-	var vo := 0
-	var qo := 0
-	for cnt in g.cnt:
-		var nv: int = cnt[0]
-		var nq: int = cnt[1]
-		at.fill(-1)
-		for k in range(vo, vo + nv):
-			at[rows[k] * NX + cols[k]] = k
-		for q in range(qo, qo + nq):
-			var c: int = qb[q * 2]
-			var r: int = qb[q * 2 + 1]
-			var a := at[r * NX + c]
-			var b := at[r * NX + c + 1]
-			var d := at[(r + 1) * NX + c]
-			var e := at[(r + 1) * NX + c + 1]
-			tris.append_array([a, d, b, b, d, e, n + a, n + b, n + d, n + b, n + e, n + d])
-		vo += nv; qo += nq
-	var nrm := PackedVector3Array(); nrm.resize(n * 2)
-	for t in range(0, tris.size(), 3):
-		var p0 := pos[tris[t]]
-		var fn := (pos[tris[t + 1]] - p0).cross(pos[tris[t + 2]] - p0)
-		nrm[tris[t]] += fn; nrm[tris[t + 1]] += fn; nrm[tris[t + 2]] += fn
-	var tan := PackedFloat32Array(); tan.resize(n * 2 * 4)
-	for m in n * 2:
-		var nn := nrm[m].normalized()
-		if nn.length_squared() < 0.5:
-			nn = Vector3(0, 0, 1) if m < n else Vector3(0, 0, -1)
-		nrm[m] = nn
-		var t3 := (Vector3.RIGHT - nn * nn.x).normalized()
-		tan[m * 4] = t3.x; tan[m * 4 + 1] = t3.y; tan[m * 4 + 2] = t3.z
-		tan[m * 4 + 3] = 1.0 if nn.cross(t3).y >= 0.0 else -1.0
-	var idx := PackedInt32Array(); idx.resize(tris.size())
-	for t in range(0, tris.size(), 3):      # Godot : sens des aiguilles d'une montre
-		idx[t] = tris[t]; idx[t + 1] = tris[t + 2]; idx[t + 2] = tris[t + 1]
-	var arr := []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = pos
-	arr[Mesh.ARRAY_NORMAL] = nrm
-	arr[Mesh.ARRAY_TANGENT] = tan
-	arr[Mesh.ARRAY_TEX_UV] = uv
-	arr[Mesh.ARRAY_TEX_UV2] = uv2
-	arr[Mesh.ARRAY_BONES] = bones
-	arr[Mesh.ARRAY_WEIGHTS] = wts
-	arr[Mesh.ARRAY_INDEX] = idx
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return mesh
+		"head_off": 0.1 * k}
 
 static func pick_type(level: float, brutes: int) -> String:
 	if level >= 2.0 and brutes < 1 + int(level / 5.0) and randf() < minf(0.14, 0.04 + level * 0.012):
@@ -325,7 +203,6 @@ var tilt: Node3D
 var mi: MeshInstance3D
 var voice: AudioStreamPlayer3D
 var bi := {}
-var rest := {}
 var head_off := 0.0
 var ph := 0.0
 var arms := 0.0
@@ -390,13 +267,9 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	body_r = info.body_r * scale_k
 	body_h = info.neck_y * scale_k
 	head_off = info.head_off
-	rest = info.rest
 	# root (tourné vers où il va) → tilt (chute) → squelette + maillage
 	tilt = Node3D.new(); add_child(tilt)
-	if info.has("scene"):
-		_setup_model(info)
-	else:
-		_setup_puppet(info)
+	_setup_model(info)
 	scale = Vector3.ONE * scale_k
 	voice = AudioStreamPlayer3D.new()
 	voice.position.y = 1.5
@@ -443,24 +316,6 @@ func _setup_model(info: Dictionary) -> void:
 	ap.play(MODELS[mkey].idle)
 	ap.seek(randf() * ap.current_animation_length, true)
 	cur_anim = MODELS[mkey].idle
-
-func _setup_puppet(info: Dictionary) -> void:
-	skel = Skeleton3D.new(); tilt.add_child(skel)
-	for n in G.D.ZBONES:
-		var b := skel.add_bone(n)
-		bi[n] = b
-		if PARENT[n] != "":
-			skel.set_bone_parent(b, bi[PARENT[n]])
-		skel.set_bone_rest(b, Transform3D(Basis(), rest[n]))
-	skel.reset_bone_poses()
-	mi = MeshInstance3D.new()
-	mi.mesh = info.mesh
-	mi.material_override = info.mat
-	mi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	mi.layers = 4          # calque à part : ni les taches du décor ni les sondes de reflets ne les touchent
-	skel.add_child(mi)
-	mi.skeleton = NodePath("..")
-	mi.custom_aabb = AABB(Vector3(-1.2, -0.2, -1.2), Vector3(2.4, H + 0.6, 2.4))
 
 var active: bool:
 	get: return not dead and state != "rise"
@@ -895,89 +750,7 @@ func animate(dt: float, v: float, run: bool) -> void:
 		rotation.y = 0.0               # la poupée travaille dans le monde : le nœud ne tourne pas
 		doll.tick(dt)
 		return
-	if ap != null:
-		_animate_model(dt, v, run)
-		return
-	if dead_t < 0.0:
-		rotation.y = yaw
-	var stride := 1.25 if run else 0.62
-	ph += dt * (v / stride) * PI * 0.95 + dt * 0.4
-	var sn := sin(ph)
-	var amp := clampf(v / (3.2 if run else 1.1), 0.0, 1.5 if run else 1.15)
-	arms_t -= dt
-	if arms_t <= 0.0:
-		arms_want = 0.0 if arms_want > 0.0 else (1.0 if randf() < 0.55 else 0.0)
-		arms_t = randf_range(1.2, 3.0) if arms_want > 0.0 else randf_range(2.0, 6.0)
-	arms += ((0.0 if run else arms_want) - arms) * minf(1.0, dt * 3.5)
-	p_flinch = maxf(0.0, p_flinch - dt * 5.0)
-	var R := {}       # [position, rx, ry, rz] par os
-	for n in G.D.ZBONES:
-		R[n] = [rest[n], 0.0, 0.0, 0.0]
-	var pel: Vector3 = rest.pelvis
-	pel.y += absf(sn) * 0.035 * amp - 0.02 * amp
-	R.pelvis = [pel, 0.0, 0.0, sn * 0.06 * amp + limp * 0.12]
-	var ch := [lean + (0.18 if run else 0.0), sn * 0.12 * amp, -sn * 0.07 * amp - limp * 0.1]
-	var hd := [0.1 + sin(ph * 0.7) * 0.06, 0.0, tilt_head + sin(ph * 0.5 + 1.0) * 0.1]
-	var hs := 0.42 * amp
-	R.hipL = [rest.hipL, -sn * hs, 0.0, 0.03 + sn * 0.04 * amp]
-	R.hipR = [rest.hipR, sn * hs, 0.0, -0.03 + sn * 0.04 * amp]
-	R.knL = [rest.knL, maxf(0.0, sin(ph + 0.7)) * 0.85 * amp, 0.0, 0.0]
-	R.knR = [rest.knR, maxf(0.0, -sin(ph + 0.7)) * 0.85 * amp, 0.0, 0.0]
-	var up := arms
-	var hi := up if rising else 0.0
-	var fw := 0.0 if rising else maxf(reach * 0.8, up)
-	var shL: Array; var shR: Array; var elL: Array; var elR: Array
-	if run:
-		shL = [sn * 0.9 - 0.25, 0.0, 0.32]; shR = [-sn * 0.9 - 0.25, 0.0, -0.32]
-		elL = [-1.1, 0.0, 0.2]; elR = [-1.1, 0.0, -0.2]
-	else:
-		var sw := 0.12 * amp * (1.0 - fw * 0.7)
-		var wob := sin(ph * 0.5) * 0.06
-		shL = [sn * sw - fw * (1.32 + sin(ph * 0.9) * 0.1), 0.0, lerpf(0.07 + fw * 0.06, 2.15, hi) + wob]
-		shR = [-sn * sw - fw * (1.26 + sin(ph * 0.9 + 1.3) * 0.1), 0.0, -lerpf(0.07 + fw * 0.06, 2.05, hi) - wob]
-		elL = [-0.18 - fw * (0.22 + sin(ph * 1.3) * 0.12), 0.0, lerpf(0.05, 0.75 + sin(ph * 1.3) * 0.2, hi)]
-		elR = [-0.18 - fw * (0.22 + sin(ph * 1.3 + 1.0) * 0.12), 0.0, -lerpf(0.05, 0.7 + sin(ph * 1.3 + 1.0) * 0.2, hi)]
-	# respiration et balancement, même à l'arrêt
-	ch[0] += sin(ph * 0.35 + 1.0) * 0.025; ch[2] += sin(ph * 0.23) * 0.03
-	# attaque : les bras montent devant lui, puis s'abattent (coup au milieu du geste)
-	if atk_t >= 0.0:
-		var tt := atk_t / atk_dur
-		var raise := G.smooth(tt / 0.42) if tt < 0.42 else 1.0 - G.smooth(clampf((tt - 0.42) / 0.2, 0.0, 1.0)) * 1.12
-		var k := minf(1.0, minf(tt, 1.0 - tt) * 8.0)
-		shL[0] = lerpf(shL[0], -0.75 - raise * 1.85, k); shR[0] = lerpf(shR[0], -0.7 - raise * 1.85, k)
-		shL[2] = lerpf(shL[2], 0.25 + raise * 0.3, k); shR[2] = lerpf(shR[2], -0.25 - raise * 0.3, k)
-		elL[0] = lerpf(elL[0], -0.55 + raise * 0.3, k); elR[0] = lerpf(elR[0], -0.55 + raise * 0.3, k)
-		ch[0] += (0.4 if tt > 0.42 else -0.15) * k; hd[0] += (0.3 if tt > 0.42 else -0.25) * k
-		pel.z += (0.08 if tt > 0.42 else -0.03) * k
-		R.pelvis[0] = pel
-	# touché : le buste et la tête partent en arrière
-	if p_flinch > 0.0:
-		ch[0] -= p_flinch * 0.5; hd[0] -= p_flinch * 0.6; ch[2] += hit_side * p_flinch * 0.35
-	var sg := stag_lean()
-	if sg > 0.0:
-		ch[0] -= sg * 0.7; hd[0] -= sg * 0.5; ch[2] += stag_side * sg * 0.3
-		shL[2] += sg * 0.8; shR[2] -= sg * 0.8
-	# mort : il tombe (en arrière le plus souvent), les membres lâchent
-	if dead_t >= 0.0:
-		dead_t += dt
-		var f := clampf(dead_t * fall_k / 0.75, 0.0, 1.0)
-		var fall := f * f
-		tilt.rotation.x = fall_dir * fall * 1.52
-		tilt.position.y = sin(fall * PI) * 0.05
-		R.knL[1] = 0.9 * f; R.knR[1] = 0.6 * f; R.hipL[1] = -0.5 * f
-		shL = [0.0, 0.0, lerpf(shL[2], 1.9, f)]; shR = [0.0, 0.0, lerpf(shR[2], -1.5, f)]
-		ch = [0.0, 0.0, limp * f]; hd = [-0.3 * f, 0.0, tilt_head + 0.4 * f]
-		if dead_t > 0.75 and dead_t < 0.95:
-			tilt.position.y = sin((dead_t - 0.75) / 0.2 * PI) * 0.04
-	R.chest = [rest.chest, ch[0], ch[1], ch[2]]
-	R.head = [rest.head, hd[0], hd[1], hd[2]]
-	R.shL = [rest.shL, shL[0], shL[1], shL[2]]; R.shR = [rest.shR, shR[0], shR[1], shR[2]]
-	R.elL = [rest.elL, elL[0], elL[1], elL[2]]; R.elR = [rest.elR, elR[0], elR[1], elR[2]]
-	for n in R:
-		var e: Array = R[n]
-		var b: int = bi[n]
-		skel.set_bone_pose_position(b, e[0])
-		skel.set_bone_pose_rotation(b, _q(e[1], e[2], e[3]))
+	_animate_model(dt, v, run)
 
 # ------------------------------------------------------------------ le Colosse : il frappe le sol
 ## Toutes les 6 à 9 s, s'il est à moins de 9 m : il s'arrête, lève les bras et frappe le sol. L'onde de choc blesse

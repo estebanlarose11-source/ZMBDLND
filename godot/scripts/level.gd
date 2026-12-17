@@ -754,8 +754,6 @@ func prop(name: String) -> Node3D:
 		var p := PH + "models/%s/%s.gltf" % [name, name]
 		if not ResourceLoader.exists(p):
 			p = "res://assets/labo/%s.glb" % name          # mobilier de 2026 (Sketchfab, CC BY)
-		if not ResourceLoader.exists(p):
-			p = "res://assets/game/models/p_%s.glb" % name.to_lower()
 		_props[name] = load(p) if ResourceLoader.exists(p) else null
 		if _props[name] and LABO_TEX.has(name):
 			_retex(_props[name], LABO_TEX[name])
