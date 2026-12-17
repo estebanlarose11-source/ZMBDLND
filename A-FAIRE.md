@@ -349,7 +349,40 @@ On garde le PC léger (son PC portable n'a pas de carte graphique).
         quai ; les plaques d'égout de la rue n'ont plus de grille carrée sous le couvercle), deux groupes endormis de plus (`GROUPS` de `batiments.gd` : chambre des vannes et alcôve, la rame et les
         quais) ; la ville est cachée quand on est dessous ; ambiances faites par le jeu (eau, tunnel, gouttes,
         `godot/tools/souterrain_sons.py`). Images : `godot/tools/souterrain_textures.py`. Essai `--only=souterrain` ;
-        f. les 8 quêtes, la radio, la sauvegarde, l'hélicoptère côté camp, la durée d'une partie.
+      - **f. les 8 quêtes, la radio, la sauvegarde, l'hélicoptère côté camp, la durée d'une partie** — fait le 17 décembre
+        2026 (validation automatique). `godot/scripts/quetes.gd` (G.quetes) : **quête 3** la maison (la glacière ne
+        contient que la **première dose**) ; **quête 4** la pharmacie : la clé de la réserve est sur **le pharmacien**, un
+        zombie en blouse blanche trois fois plus solide qui erre dans le quartier (il revient s'il disparaît) ; tué, il lâche
+        la clé (lueur dorée) ; « Ouvrir la réserve avec la clé » (le battant pivote, les cases s'ouvrent) ; le
+        **stabilisant** est une mallette blanche à bande bleue sur les cartons ; **quête 5** l'hôpital par le quai de
+        livraison, la **machine de synthèse** du labo (écran « SYNTHÈSE xx % », voyant orange qui clignote, puis vert
+        « TERMINÉ », flacon bleu derrière la vitre) : 90 s à tenir, la machine fait du bruit (la horde l'entend) et
+        12 zombies arrivent (20 en Compliqué) ; « Prendre le vaccin fini » ; **quête 6** le commissariat : le plan des
+        égouts et la clé de la plaque sur un bureau ; **quête 7** le souterrain : la plaque devant le commissariat est
+        **scellée** tant qu'on n'a pas la clé, puis égouts → métro → escalier derrière le barrage ; **quête 8** le sas du
+        camp (refuse la première dose : « il faut le vaccin fini »), le Colosse, l'extraction. **À côté** : frapper à la
+        porte du **gymnase** → le survivant parle (sa voix : celle de Roussel baissée et ralentie) et donne le **code
+        4071** → « Taper le code » ouvre l'**armurerie** ; le **jerrican** de la station → le **groupe électrogène** du
+        camp → trois **projecteurs** sur mâts éclairent la place du combat final. **Le barrage est fermé**
+        (`BARRAGE_OPEN = false`) : le camp ne se rejoint que par le métro (vérifié par `--check` : chaque objet de quête
+        atteint à pied depuis le sas ou depuis la sortie du métro) ; les arrivées de zombies du combat final et de
+        l'extraction ne viennent que des bouches d'où l'on peut rejoindre le joueur. **L'hélicoptère** se pose sur le
+        terrain vague après les tentes du camp (x 70, z 142 ; le taxi qui y était est parti contre le grillage est).
+        **Radio** : 27 messages nouveaux ou refaits (`tools/radio.py`, Piper), 8 titres de quête, une étape ne compte que
+        si ce dont elle dépend est fait (l'objectif montre toujours ce qui manque vraiment) ; le plafond du directeur
+        monte quête par quête (`CAP` à 8 valeurs). **Écran** : une fois le courant revenu, le cadre des pièces du plan
+        montre les **objets portés** (dose ou vaccin fini, clé, stabilisant, plan, code, jerrican). **Sauvegarde** :
+        tout l'état des quêtes (portes ouvertes, objets, machine, projecteurs) ; une ancienne sauvegarde se relit (vaccin
+        déjà livré : tout est fait). **Mode démo** : Q4 pharmacie, Q5 hôpital, Q6 commissariat, Q7 égouts, Q8 camp.
+        Essai `--only=quetes` (tout le chemin pas à pas, sauvegarde écrite puis relue). Le soir tombe en 40 s quand le
+        vaccin est livré (soleil, ciel et brume baissent : les projecteurs comptent pendant le Colosse et l'hélicoptère).
+        **Durée** (estimation, pas encore une partie jouée de bout en bout) : `--check` mesure le chemin principal en
+        ville et dessous, environ 610 m de marche depuis le sas (portail → maison 71 m, → pharmacie 77 m, → quai de
+        l'hôpital 90 m, → machine 37 m, → commissariat 140 m, → plaque 29 m, égouts 94 m, métro 27 m, → sas 18 m),
+        soit 2 à 3 min de marche pure ;
+        avec les combats, la chasse au pharmacien, les 90 s de la machine, les hordes endormies du souterrain et les
+        quêtes à côté : environ **20 à 30 min de plus** que la partie à 5 quêtes (30 à 45 min), donc **55 à 70 min** en
+        Normal. À mesurer pour de vrai à R6 / étape 19 (partie complète chronométrée).
 
 ### 5 bis. Vrais modèles Sketchfab (demande du propriétaire)
 Établi et 8 armes bricolées : faits (voir plus haut). Reste : les 25 pièces de craft (`part_model` de `craft.gd`), même
@@ -477,7 +510,7 @@ de cette section) ; leur texte est gardé pour le détail.
 
 **Ordre** :
 - 14 bis e (égouts et métro), construit directement selon la charte ci-dessous — fait le 17 décembre 2026 ;
-- 14 bis f (quêtes, radio, sauvegarde, durée : surtout du jeu) ;
+- 14 bis f (quêtes, radio, sauvegarde, durée : surtout du jeu) — fait le 17 décembre 2026 ;
 - puis R1, R2, R3, R4, R5, R6 ;
 - puis les étapes 20 à 24.
 

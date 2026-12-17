@@ -13,7 +13,7 @@ var alarm_t := 0.0
 var first_done := false
 var calm_t := 0.0                   # moment calme après une quête : plus d'arrivées pendant ce temps
 ## Plafond de la menace pendant chaque quête (1 à 5), pour que le rythme suive l'histoire ; +1,5 en COMPLIQUÉ.
-const CAP := [0.0, 3.2, 5.6, 7.4, 8.8, 99.0]
+const CAP := [0.0, 3.2, 5.6, 6.6, 7.2, 7.8, 8.2, 8.6, 99.0]   # par quête (8 quêtes, étape 14 bis f)
 var final := false                    # dernière bataille (campagne.gd) : plus d'arrivées normales
 var T: Dictionary
 ## survival-horror : un bruit lointain au hasard (cri, métal qui gémit, coups, souffle) toutes les 25 à 60 s
@@ -164,7 +164,7 @@ func tick(dt: float, px: float, pz: float) -> void:
 	base = (G.time / 60.0) * m.perMin + G.kills * m.perKill
 	spike_v *= exp(-dt * 3.0 / T.spikeDecay)
 	var act: int = G.radio.steps[G.radio.cur].act if G.radio and G.radio.cur >= 0 else 1
-	var cap: float = CAP[clampi(act, 1, 5)] + (1.5 if G.diff == "hard" else 0.0)
+	var cap: float = CAP[clampi(act, 1, 8)] + (1.5 if G.diff == "hard" else 0.0)
 	calm_t = maxf(0.0, calm_t - dt)
 	# le cycle avance pendant la partie (pas pendant le calme d'après quête ni au combat final)
 	if G.mode == "play" and calm_t <= 0.0 and not final:

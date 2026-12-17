@@ -2,7 +2,8 @@ extends Node
 ## Sauvegarde de la partie dans user://sauvegarde.json (G.sauve).
 ## Écrite toute seule à chaque nouvelle étape de la radio (radio.gd), et à la main depuis la pause.
 ## On recharge en repartant d'une partie neuve puis en remettant chaque chose en place (comme demo_do de main.gd) :
-## joueur, portes, courant, pièces du plan, acte 2, campagne, pièces de craft et armes fabriquées.
+## joueur, portes, courant, pièces du plan, acte 2, campagne, quêtes 4 à 7 (clé, stabilisant, machine, plan, portes
+## ouvertes, jerrican), pièces de craft et armes fabriquées.
 ## Pas de sauvegarde en mode démo ; effacée à la victoire.
 
 const PATH := "user://sauvegarde.json"
@@ -22,9 +23,10 @@ func summary() -> String:
 	var d = _read()
 	if d == null: return ""
 	var q: int = d.get("act", 1)
+	if not d.has("quetes") and q == 5: q = RADIO.LAST_ACT      # sauvegarde d'avant les 8 quêtes : le Colosse est la quête 8
 	var t: int = int(d.get("time", 0.0))
 	var md: Dictionary = G.MODES.get(d.get("diff", "normal"), {"name": ""})
-	return "%s · %d min de jeu · %s" % [RADIO.QUESTS[clampi(q, 1, 5)], t / 60, md.name]
+	return "%s · %d min de jeu · %s" % [RADIO.QUESTS[clampi(q, 1, RADIO.LAST_ACT)], t / 60, md.name]
 
 func _read() -> Variant:
 	if not exists(): return null
@@ -49,6 +51,7 @@ func write(why := "") -> bool:
 		"quest": {"power": G.quest.power, "items": {}},
 		"act2": {"valves": G.act2.valves.map(func(v): return v.open), "turbine": G.act2.turbine, "city": G.act2.city_seen},
 		"camp": {"vaccine": G.campagne.vaccine, "house": G.campagne.house_in, "final": G.campagne.final},
+		"quetes": G.quetes.state(),
 		"craft": {"made": G.craft.made.duplicate(), "parts": {}},
 		"director": {"level": G.director.level, "base": G.director.base}}
 	for one in G.D.ITEMS:
@@ -101,6 +104,9 @@ func load_game() -> bool:
 	var C = G.campagne
 	C.house_in = bool(d.camp.house)
 	if int(d.camp.vaccine) >= 1 or int(d.camp.final) >= 1: C.give_vaccine()
+	# quêtes 4 à 7 (étape 14 bis f) ; une sauvegarde d'avant elles, vaccin déjà livré : tout est fait
+	if d.has("quetes"): G.quetes.restore(d.quetes)
+	elif int(d.camp.vaccine) >= 2 or int(d.camp.final) >= 1: G.quetes.give("plan")
 	if int(d.camp.vaccine) >= 2 or int(d.camp.final) >= 1: C.deliver()
 	if int(d.camp.final) >= 2:
 		# sauvé après le Colosse : on reprend à la fusée verte (sans le Colosse ni sa vague)

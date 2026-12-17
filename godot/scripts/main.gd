@@ -6,11 +6,13 @@ extends Node3D
 
 const BASE_EXPOSURE := 1.15
 const GOTO := {"etabli": [42.0, -65.6, 0.0], "labo": [47.5, -30.0, 0.0], "plan": [54.0, -59.0, 0.0], "forte": [39.5, -61.0, 0.0],
-	"machines": [28.0, 13.5, 0.0], "ville": [28.0, 22.0, PI], "maison": [68.0, 75.0, 0.0], "camp": [18.0, 133.5, PI]}
+	"machines": [28.0, 13.5, 0.0], "ville": [28.0, 22.0, PI], "maison": [68.0, 75.0, 0.0], "camp": [18.0, 133.5, PI],
+	"pharmacie": [9.0, 76.5, 0.0], "hopital": [70.5, 114.6, 0.0], "commissariat": [-11.5, 73.6, 0.0], "egouts": [-5.5, 86.6, 0.0]}
 const Act2 := preload("res://scripts/act2.gd")
 const Campagne := preload("res://scripts/campagne.gd")
 const Batiments := preload("res://scripts/batiments.gd")
 const Souterrain := preload("res://scripts/souterrain.gd")
+const Quetes := preload("res://scripts/quetes.gd")
 const CELL := 1.5
 const SEP_R := 0.95
 const GREEN := Color("#8cff5c")
@@ -106,6 +108,10 @@ func _build() -> void:
 	add_child(G.souterrain)
 	G.souterrain.build()
 	_ml("G.souterrain.build")
+	G.quetes = Quetes.new()
+	G.quetes.name = "Quetes"
+	add_child(G.quetes)
+	G.quetes.build()
 	zroot = Node3D.new()
 	zroot.name = "Zombies"
 	add_child(zroot)
@@ -352,6 +358,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.campagne.reset()
 	G.batiments.reset()
 	G.souterrain.reset()
+	G.quetes.reset()
 	G.craft.reset()
 	G.bricole.reset()
 	G.radio.reset()
@@ -459,20 +466,37 @@ func demo_do(id: String) -> void:
 			_open_doors()
 			G.act2.done_now()
 			_goto(id)
-		"maison", "camp":                # quêtes 3 et 4 : devant la maison du docteur, au camp médical
+		"maison", "camp":                # quête 3 : devant la maison du docteur ; quête 8 : au camp médical (vaccin fini)
 			G.quest.power_now()
 			_open_doors()
 			G.act2.done_now()
 			G.act2.city_seen = true
+			if id == "camp":
+				G.campagne.house_in = true
+				G.campagne.give_vaccine()
+				G.quetes.give("plan")
+				G.quetes.sous = 3
 			_goto(id)
 		"vaccin":
 			G.campagne.give_vaccine()
-		"colosse":                       # quête 5 : vaccin livré, le Colosse arrive
+		"pharmacie", "hopital", "commissariat", "egouts":   # quêtes 4 à 7 (étape 14 bis f) : ce qu'il faut pour en être là
+			G.quest.power_now()
+			_open_doors()
+			G.act2.done_now()
+			G.act2.city_seen = true
+			G.campagne.house_in = true
+			G.campagne.give_vaccine()
+			var need := {"pharmacie": "", "hopital": "stab", "commissariat": "fini", "egouts": "plan"}
+			if need[id] != "": G.quetes.give(need[id])
+			_goto(id)
+		"colosse":                       # quête 8 : vaccin livré, le Colosse arrive
 			G.quest.power_now()
 			_open_doors()
 			G.act2.done_now()
 			G.act2.city_seen = true
 			G.campagne.give_vaccine()
+			G.quetes.give("plan")
+			G.quetes.sous = 3
 			_goto("camp")
 			G.campagne.deliver()
 	if id != "zed" and id != "wind" and G.radio:
@@ -514,6 +538,8 @@ func _interact() -> Variant:
 		it = G.act2.interact()
 	if it == null:
 		it = G.campagne.interact()
+	if it == null:
+		it = G.quetes.interact()
 	if it == null:
 		it = G.batiments.interact()
 	if it == null:
@@ -670,6 +696,7 @@ func _process(delta: float) -> void:
 		G.campagne.tick(dt, now)
 		G.batiments.tick(dt, now)
 		G.souterrain.tick(dt, now)
+		G.quetes.tick(dt, now)
 		if G.mode == "play" and G.campagne.after_win(dt):
 			G.mode = "over"
 			hud.show_over()
@@ -716,26 +743,30 @@ func _check() -> void:
 					img.set_pixel(i, j, col)
 			img.save_png(a.substr(9))
 			print("GRILLE %d × %d depuis (%d, %d)" % [Grid.NX, Grid.NZ, Grid.OX, Grid.OZ])
-	# toutes les cases qu'on atteint à pied depuis le sas
-	var seen := {}
-	var q := [Grid.cell_at(G.D.START.x, G.D.START.z)]
-	seen[q[0]] = true
-	var h := 0
-	while h < q.size():
-		var c: int = q[h]; h += 1
-		var i := c % Grid.NX
-		var j := c / Grid.NX
-		for e in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
-			var n := Grid.idx(i + e[0], j + e[1])
-			if n >= 0 and not seen.has(n) and Grid.walkable(n):
-				seen[n] = true
-				q.append(n)
-	var near := func(x: float, z: float) -> float:
+	# toutes les cases qu'on atteint à pied depuis le sas, puis depuis la sortie du métro derrière le barrage
+	var flood := func(from: Vector2) -> Dictionary:
+		var got := {}
+		var q := [Grid.cell_at(from.x, from.y)]
+		got[q[0]] = true
+		var h := 0
+		while h < q.size():
+			var c: int = q[h]; h += 1
+			var i := c % Grid.NX
+			var j := c / Grid.NX
+			for e in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
+				var n := Grid.idx(i + e[0], j + e[1])
+				if n >= 0 and not got.has(n) and Grid.walkable(n):
+					got[n] = true
+					q.append(n)
+		return got
+	var seen: Dictionary = flood.call(Vector2(G.D.START.x, G.D.START.z))
+	var camp: Dictionary = flood.call(Vector2(35.0, 126.5))
+	var near := func(x: float, z: float, from := seen) -> float:
 		var best := 99.0
 		for dz in range(-3, 4):
 			for dx in range(-3, 4):
 				var c := Grid.cell_at(x + dx, z + dz)
-				if c >= 0 and seen.has(c):
+				if c >= 0 and from.has(c):
 					best = minf(best, Vector2(Grid.OX + c % Grid.NX + 0.5 - x, Grid.OZ + c / Grid.NX + 0.5 - z).length())
 		return best
 	print("CHECK cases atteintes : %d" % seen.size())
@@ -744,6 +775,54 @@ func _check() -> void:
 	for v in G.act2.valves:
 		print("CHECK vanne %d : %.2f m" % [v.at.x, near.call(v.at.x, v.at.y)])
 	print("CHECK ville : %.2f m · salle des machines : %.2f m" % [near.call(28.0, 22.0), near.call(28.0, 13.5)])
+	# étape 14 bis f : chaque objet de quête se rejoint à pied (le barrage est fermé : le camp seulement par le métro)
+	var Qt = G.quetes
+	for p in [["clé réserve", Qt.RESERVE], ["stabilisant", Vector2(Qt.STAB.x, Qt.STAB.z)], ["machine", Vector2(Qt.MACHINE.x - 0.8, Qt.MACHINE.z)],
+			["plan", Vector2(Qt.PLAN.x, Qt.PLAN.z)], ["plaque", Qt.MANHOLE], ["armurerie", Qt.ARMORY], ["gymnase", Qt.GYM],
+			["jerrican", Vector2(Qt.JERRY.x, Qt.JERRY.z)], ["groupe électrogène", Qt.GENE], ["sas du camp", G.campagne.HATCH],
+			["zone d'atterrissage", G.extraction.LZ]]:
+		print("CHECK quête %s : %.2f m · depuis le métro : %.2f m" % [p[0], near.call(p[1].x, p[1].y), near.call(p[1].x, p[1].y, camp)])
+	var lz: Vector2 = G.extraction.LZ
+	var busy := 0
+	for dz in range(-8, 9):
+		for dx in range(-8, 9):
+			if dx * dx + dz * dz > 64: continue
+			var c := Grid.cell_at(lz.x + dx, lz.y + dz)
+			if c < 0 or not Grid.walkable(c): busy += 1
+	print("CHECK zone d'atterrissage : %d cases prises dans 8 m" % busy)
+	# la longueur du chemin principal à pied (pour estimer la durée d'une partie : marche à 4,2 m/s)
+	G.batiments.open_lock("RÉSERVE", true)
+	var legs := [["sas → portail", Vector2(G.D.START.x, G.D.START.z), Vector2(28.0, 22.0)], ["portail → maison", Vector2(28.0, 23.5), Vector2(68.0, 71.0)],
+		["maison → pharmacie (réserve)", Vector2(68.0, 71.0), Vector2(Qt.STAB.x, Qt.STAB.z + 0.9)], ["pharmacie → quai de l'hôpital", Vector2(Qt.STAB.x, Qt.STAB.z + 0.9), Qt.DOCK],
+		["quai → machine", Qt.DOCK, Vector2(Qt.MACHINE.x - 0.8, Qt.MACHINE.z)], ["machine → plan du commissariat", Vector2(Qt.MACHINE.x - 0.8, Qt.MACHINE.z), Vector2(Qt.PLAN.x + 0.3, Qt.PLAN.z - 1.0)],
+		["plan → plaque", Vector2(Qt.PLAN.x + 0.3, Qt.PLAN.z - 1.0), Qt.MANHOLE], ["regard → mur cassé", Vector2(-16.5, 4.9), Vector2(-65.0, -44.0)],
+		["mur cassé → escalier", Vector2(-65.0, -44.0), Vector2(-46.5, -59.5)], ["bouche de métro → sas du camp", Vector2(35.0, 126.5), G.campagne.HATCH]]
+	# distance à pied sans la limite de 65 m du champ des zombies : parcours en largeur (8 voisins, coins non coupés)
+	var steps := func(a: Vector2, b: Vector2) -> float:
+		var s0 := Grid.cell_at(a.x, a.y)
+		var goal := Grid.cell_at(b.x, b.y)
+		var dd := {s0: 0}
+		var q := [s0]
+		var h := 0
+		while h < q.size():
+			var c: int = q[h]; h += 1
+			if c == goal: return dd[c] * 1.08
+			var i := c % Grid.NX
+			var j := c / Grid.NX
+			for e in Grid.N8:
+				var n := Grid.idx(i + e[0], j + e[1])
+				if n < 0 or dd.has(n) or not Grid.walkable(n): continue
+				if e[0] != 0 and e[1] != 0 and (not Grid.walkable(Grid.idx(i + e[0], j)) or not Grid.walkable(Grid.idx(i, j + e[1]))): continue
+				dd[n] = dd[c] + 1
+				q.append(n)
+		return -1.0
+	var total := 0.0
+	for lg in legs:
+		var wd: float = steps.call(lg[1], lg[2])
+		total += maxf(0.0, wd)
+		print("CHECK trajet %s : %.0f m" % [lg[0], wd])
+	print("CHECK chemin principal à pied : %.0f m · %.1f min de marche pure" % [total, total / 4.2 / 60.0])
+	G.batiments.reset()
 
 
 # ------------------------------------------------------------------ captures d'essai (--tour=prefixe)
@@ -1218,6 +1297,138 @@ func _tour() -> void:
 		print("SOUS à pied du quai 1 au quai 2 par la rame : %.0f m · du quai 1 au mur cassé des égouts : %.0f m" % [Grid.walk_dist(-50.0, -56.0), Grid.walk_dist(-65.0, -42.0)])
 		Grid.flow_now(-42.5, -36.0)
 		print("SOUS à pied de la chambre des vannes au collecteur : %.0f m · au quai 1 : %.0f m" % [Grid.walk_dist(-43.0, 1.5), Grid.walk_dist(-60.0, -48.0)])
+	if only.contains("quetes"):         # étape 14 bis f : les quêtes 4 à 8, pas à pas (clé, réserve, machine, plan, plaque…)
+		G.cheat.god = true
+		G.act2.done_now()
+		G.act2.city_seen = true
+		clear_zombies()
+		hud.sub_p.visible = false
+		var X = G.quetes
+		var C = G.campagne
+		var look := func(px: float, pz: float, tx: float, tz: float, pitch: float):
+			P.x = px; P.z = pz
+			P.yaw = atan2(px - tx, pz - tz); P.pitch = pitch
+			Grid.flow_now(px, pz)
+		var use := func(px: float, pz: float) -> String:
+			P.x = px; P.z = pz
+			var it = _interact()
+			if it == null: return "rien"
+			var t: String = it.text.call()
+			it.use.call()
+			return t
+		var want := func(nm: String) -> bool:
+			return not only.contains("vues:") or only.get_slice("vues:", 1).split("+").has(nm)
+		var obj := func(): print("QUETES objectif : ", G.radio.steps[G.radio._current()].act, " · ", G.radio.objective())
+		C.house_in = true
+		C.give_vaccine()
+		obj.call()
+		# quête 4 : le pharmacien
+		G.cheat.noz = false
+		look.call(9.0, 86.0, 9.0, 76.0, -0.05)
+		for i in 5: await get_tree().process_frame
+		if X.pharmacist == null: X._spawn_pharmacist()
+		var ph = X.pharmacist
+		print("QUETES pharmacien : %s · type %s · vie %d · en (%.1f, %.1f)" % [ph != null, ph.type if ph else "", ph.hp if ph else 0, ph.x if ph else 0.0, ph.z if ph else 0.0])
+		G.cheat.noz = true
+		if ph:
+			ph.t = 0.0
+			look.call(ph.x + 3.0, ph.z + 3.0, ph.x, ph.z, -0.1)
+			if want.call("q_pharmacien"): await _snap("q_pharmacien", 70)
+			ph.die(false)
+		for i in 4: await get_tree().process_frame
+		print("QUETES clé tombée : %d en (%.1f, %.1f)" % [X.key, X.key_at.x, X.key_at.z])
+		obj.call()
+		look.call(X.key_at.x + 1.6, X.key_at.z + 1.2, X.key_at.x, X.key_at.z, -0.5)
+		if want.call("q_cle"): await _snap("q_cle", 50)
+		print("QUETES ", use.call(X.key_at.x + 0.4, X.key_at.z + 0.3))
+		print("QUETES ", use.call(X.RESERVE.x, X.RESERVE.y))
+		for i in 90: await get_tree().process_frame
+		obj.call()
+		look.call(13.0, 64.6, 13.5, 60.0, -0.3)
+		if want.call("q_reserve"): await _snap("q_reserve", 60)
+		print("QUETES ", use.call(13.5, 60.9))
+		obj.call()
+		# quête 5 : l'hôpital, la machine
+		look.call(70.5, 116.0, 70.5, 110.0, 0.0)
+		if want.call("q_quai"): await _snap("q_quai", 60)
+		look.call(48.3, 100.9, 51.0, 100.9, -0.1)
+		for i in 3: await get_tree().process_frame
+		obj.call()
+		if want.call("q_machine"): await _snap("q_machine", 60)
+		print("QUETES ", use.call(49.6, 100.9))
+		obj.call()
+		X.machine_t = 40.0
+		look.call(48.3, 100.9, 51.0, 100.9, -0.1)
+		for i in 30: await get_tree().process_frame
+		print("QUETES machine : %d · reste %.0f s · vagues encore %d · écran « %s »" % [X.machine, X.machine_t, X.wave_left, X.screen.text])
+		if want.call("q_synthese"): await _snap("q_synthese", 40)
+		X.machine_t = 0.05
+		for i in 3: await get_tree().process_frame
+		obj.call()
+		if want.call("q_vaccin_fini"): await _snap("q_vaccin_fini", 40)
+		print("QUETES ", use.call(49.6, 100.9))
+		print("QUETES fini %s · sac : %s" % [X.fini(), ", ".join(X.bag())])
+		obj.call()
+		# quête 6 : le commissariat (la plaque est scellée tant qu'on n'a pas la clé)
+		var lk = G.souterrain.LINKS[0]
+		P.x = lk[0].x; P.z = lk[0].y
+		var it0 = _interact()
+		print("QUETES plaque avant le plan : ", it0.text.call() if it0 else "rien")
+		look.call(-16.6, 62.9, X.PLAN.x, X.PLAN.z, -0.5)
+		if want.call("q_plan"): await _snap("q_plan", 60)
+		print("QUETES ", use.call(-17.2, 63.2))
+		obj.call()
+		P.x = lk[0].x; P.z = lk[0].y
+		it0 = _interact()
+		print("QUETES plaque avec le plan : ", it0.text.call() if it0 else "rien")
+		# quête 7 : le souterrain (passages)
+		G.souterrain._jump(lk[3])
+		for i in 3: await get_tree().process_frame
+		obj.call()
+		P.x = -65.0; P.z = -47.0
+		for i in 3: await get_tree().process_frame
+		obj.call()
+		G.souterrain._jump(G.souterrain.LINKS[2][3])
+		for i in 3: await get_tree().process_frame
+		obj.call()
+		# à côté : le survivant, l'armurerie, le jerrican, les projecteurs
+		print("QUETES ", use.call(X.GYM.x, X.GYM.y))
+		print("QUETES ", use.call(X.ARMORY.x, X.ARMORY.y))
+		for i in 90: await get_tree().process_frame
+		look.call(-12.2, 68.0, -6.0, 68.0, -0.05)
+		if want.call("q_armurerie"): await _snap("q_armurerie", 50)
+		look.call(-29.5, 99.6, X.JERRY.x, X.JERRY.z, -0.35)
+		if want.call("q_jerrican"): await _snap("q_jerrican", 50)
+		print("QUETES ", use.call(X.JERRY.x + 0.6, X.JERRY.z + 0.5))
+		print("QUETES sac : ", ", ".join(X.bag()))
+		print("QUETES ", use.call(X.GENE.x - 1.2, X.GENE.y - 0.6))
+		for i in 60: await get_tree().process_frame
+		print("QUETES projecteurs : ", X.floods.map(func(f): return snappedf(f.light_energy, 0.1)))
+		# le barrage fermé, vu de la ville ; la zone d'atterrissage côté camp
+		look.call(28.0, 108.0, 28.0, 118.0, -0.02)
+		if want.call("q_barrage"): await _snap("q_barrage", 60)
+		look.call(52.0, 140.0, 70.0, 142.0, -0.1)
+		if want.call("q_lz"): await _snap("q_lz", 60)
+		# quête 8 : le sas
+		print("QUETES ", use.call(C.HATCH.x, C.HATCH.y + 0.6))
+		for i in 3: await get_tree().process_frame
+		obj.call()
+		# le soir tombe pendant le combat final : les projecteurs éclairent la place
+		G.act2.dusk = 1.0
+		look.call(10.0, 135.0, 30.0, 139.0, 0.06)
+		if want.call("q_projecteurs"): await _snap("q_projecteurs", 80)
+		print("QUETES soir %.2f · Colosse %s" % [G.act2.dusk, C.boss != null])
+		# la sauvegarde : écrite, relue, tout revient
+		G.demo = false
+		var st0: Dictionary = X.state()
+		print("QUETES sauvegarde écrite : ", G.sauve.write("essai"), " · ", G.sauve.summary())
+		G.sauve.load_game()
+		for i in 3: await get_tree().process_frame
+		var st1: Dictionary = X.state()
+		print("QUETES état avant : ", st0)
+		print("QUETES état relu  : ", st1)
+		print("QUETES portes ouvertes relues : ", G.batiments.unlocked.keys(), " · vaccin ", C.vaccine, " · objectif ", G.radio.objective())
+		G.sauve.erase()
 	if only.contains("fin"):            # étape 13 : fusée verte, hélicoptère, tenir la zone, monter, scène finale, générique
 		G.cheat.god = true
 		G.cheat.noz = true
@@ -1228,7 +1439,7 @@ func _tour() -> void:
 		G.campagne.final = 2
 		G.director.final = true
 		E.begin()
-		P.x = E.LZ.x + 4.0; P.z = E.LZ.y + 16.0
+		P.x = E.LZ.x - 17.0; P.z = E.LZ.y + 1.0
 		face.call(E.LZ.x, E.LZ.y, -0.12)
 		await _snap("fin_fusee", 110)
 		print("FIN fumée : %d particules" % G.fx.SMOKE.n)

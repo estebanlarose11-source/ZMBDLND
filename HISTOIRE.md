@@ -1,8 +1,8 @@
 # ZMBLAND · La Brèche : l'histoire, étape par étape
 
-## La carte agrandie (étape 14 bis) : proposition du 16 décembre 2026, À VALIDER
+## La carte agrandie (étape 14 bis) : proposée le 16 décembre 2026, validée, construite (morceaux a à f, 17 décembre 2026)
 
-Rien n'est encore construit : c'est la proposition demandée avant de bâtir. Le plan vu de dessus est dans
+C'est l'histoire que le jeu suit aujourd'hui (`godot/scripts/radio.gd`, `quetes.gd`). Le plan vu de dessus est dans
 **`HISTOIRE-carte-14bis.png`** (nord en haut, refait par `godot/tools/plan_carte.py`).
 
 ![Plan de la carte agrandie](HISTOIRE-carte-14bis.png)
@@ -44,8 +44,8 @@ Total du chemin principal : **environ 60 à 75 minutes**.
 - **Le supermarché et sa station-service** : grand plateau sombre, rayons hauts qui cachent la vue, caisses, réserve.
   À la station, un **jerrican de carburant** : porté jusqu'au camp, il allume les **projecteurs** du combat contre le
   Colosse (on y voit beaucoup mieux).
-- **L'école** : couloir, classes, cantine, et le **gymnase barricadé** où se cache **un survivant**. Il rejoint le camp
-  et donne le **code de l'armurerie** du commissariat.
+- **L'école** : couloir, classes, cantine, et le **gymnase barricadé** où se cache **un survivant**. Il ne sort pas : à
+  travers la porte, il donne le **code de l'armurerie** du commissariat (4071).
 
 ### Les chemins plus durs
 - **Rues bloquées** (rouge sur le plan) : épaves en feu dans l'avenue nord, un bus couché dans la rue est, l'entrée des
@@ -56,12 +56,12 @@ Total du chemin principal : **environ 60 à 75 minutes**.
 - **Le raccourci dangereux** (orange) : à travers l'école, pleine de zombies qui errent.
 - Toujours un repère clair : la radio et l'objectif à l'écran, comme aujourd'hui.
 
-### Questions au propriétaire
+### Questions au propriétaire (réponses : oui aux trois, 16–17 décembre 2026)
 1. Les 8 quêtes et l'ordre te vont ? (3 maison → 4 pharmacie → 5 hôpital → 6 commissariat → 7 souterrain → 8 camp)
 2. La zone d'atterrissage de l'hélicoptère passe côté camp (en haut à gauche du plan) : d'accord ?
 3. Le supermarché et l'école en quêtes au choix (pas obligatoires) : d'accord, ou tu les veux dans le chemin principal ?
 
-### Comment ce sera construit (après ta validation), par morceaux
+### Comment c'est construit, par morceaux (tous faits)
 a. les rues bloquées et le barrage ; b. la pharmacie et le commissariat ; c. l'hôpital ; d. le supermarché et l'école ;
 e. les égouts et le métro ; f. les 8 quêtes, la radio, la sauvegarde et la durée d'une partie. Captures et validation à
 chaque morceau.

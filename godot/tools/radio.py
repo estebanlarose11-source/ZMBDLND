@@ -30,8 +30,9 @@ VOICE = os.environ.get('PIPER_VOICE', 'fr_FR-upmc-medium.onnx')
 SPEAKER = '1'           # 0 = jessica (la docteure Valcourt), 1 = pierre (le lieutenant Roussel)
 
 V = '0'                 # la docteure Valcourt (voix « jessica ») ; sans 4e élément : Roussel (« pierre »)
+S = 'S'                 # le survivant du gymnase : voix « pierre » plus grave et plus lente (ffmpeg)
 
-# Chaque ligne : (id, texte dit, texte affiché[, locuteur]). Les 5 quêtes de la campagne (15 décembre 2026).
+# Chaque ligne : (id, texte dit, texte affiché[, locuteur]). Les 8 quêtes de la carte agrandie (étape 14 bis f).
 L = [
     # ---------------------------------------------------------------- quête 1 · sortir du confinement
     ('intro',
@@ -152,16 +153,87 @@ L = [
     ('r_glaciere',
      "La glacière médicale est dans le bureau du fond, sur la table.",
      "La glacière médicale est dans le bureau du fond, sur la table.", V),
-    # ---------------------------------------------------------------- quête 4 · livrer le vaccin
-    ('vaccin',
-     "Vous l'avez ! Apportez-le à la zone de recherche : le camp médical, au nord de la ville, contre le grillage. "
-     "Déposez-le dans le sas de dépôt, à côté de la vitre.",
-     "Vous l'avez ! Apportez-le à la zone de recherche : le camp médical, au nord de la ville, contre le grillage. "
-     "Déposez-le dans le sas de dépôt, à côté de la vitre.", V),
+    # ---------------------------------------------------------------- quête 4 · la pharmacie (étape 14 bis f)
+    ('pharmacie',
+     "Une seule dose ? Alors mes notes disent vrai : il manque le stabilisant. Il y en a dans la réserve de la pharmacie du quartier, mais elle est fermée à clé. Le pharmacien gardait la clé sur lui. Il erre encore dans les rues, en blouse blanche.",
+     "Une seule dose ? Alors mes notes disent vrai : il manque le stabilisant. Il y en a dans la réserve de la pharmacie du quartier, mais elle est fermée à clé. Le pharmacien gardait la clé sur lui. Il erre encore dans les rues, en blouse blanche.", V),
+    ('r_pharmacien',
+     "Le pharmacien porte une blouse blanche. Il a la clé de la réserve sur lui : abattez-le.",
+     "Le pharmacien porte une blouse blanche. Il a la clé de la réserve sur lui : abattez-le."),
+    ('cle_tombee',
+     "Il a lâché quelque chose en tombant. C'est la clé de la réserve, ramassez-la !",
+     "Il a lâché quelque chose en tombant. C'est la clé de la réserve, ramassez-la !"),
+    ('cle',
+     "C'est la bonne clé. La réserve est derrière le comptoir de la pharmacie. Le stabilisant est dans une mallette blanche à bande bleue.",
+     "C'est la bonne clé. La réserve est derrière le comptoir de la pharmacie. Le stabilisant est dans une mallette blanche à bande bleue.", V),
+    ('r_reserve',
+     "La réserve est derrière le comptoir. Cherchez la mallette blanche à bande bleue.",
+     "La réserve est derrière le comptoir. Cherchez la mallette blanche à bande bleue.", V),
+    # ---------------------------------------------------------------- quête 5 · l'hôpital
+    ('hopital',
+     "Vous l'avez. Maintenant, il faut finir le vaccin. La machine de synthèse est dans mon labo de recherche, à l'hôpital. L'entrée des urgences est condamnée par l'armée : passez par l'arrière, le quai de livraison. Attention, c'est tout près du barrage, et la horde est là.",
+     "Vous l'avez. Maintenant, il faut finir le vaccin. La machine de synthèse est dans mon labo de recherche, à l'hôpital. L'entrée des urgences est condamnée par l'armée : passez par l'arrière, le quai de livraison. Attention, c'est tout près du barrage, et la horde est là.", V),
+    ('r_hopital',
+     "Le quai de livraison est à l'arrière de l'hôpital, côté barrage. Le labo de recherche est à l'autre bout du bâtiment.",
+     "Le quai de livraison est à l'arrière de l'hôpital, côté barrage. Le labo de recherche est à l'autre bout du bâtiment."),
+    ('machine',
+     "C'est mon labo. Mettez la dose et le stabilisant dans la machine de synthèse, et lancez-la. Elle met une minute et demie, et elle fait du bruit. Beaucoup de bruit.",
+     "C'est mon labo. Mettez la dose et le stabilisant dans la machine de synthèse, et lancez-la. Elle met une minute et demie, et elle fait du bruit. Beaucoup de bruit.", V),
+    ('r_machine',
+     "La machine de synthèse est contre le mur du labo, avec l'écran. Mettez-y la dose et le stabilisant.",
+     "La machine de synthèse est contre le mur du labo, avec l'écran. Mettez-y la dose et le stabilisant.", V),
+    ('tenir_machine',
+     "Ils entendent la machine, ils arrivent de partout ! Tenez le labo jusqu'à la fin de la synthèse !",
+     "Ils entendent la machine, ils arrivent de partout ! Tenez le labo jusqu'à la fin de la synthèse !"),
+    ('machine_finie',
+     "La synthèse est terminée ! Prenez le flacon dans la machine. Cette fois, c'est le vrai vaccin.",
+     "La synthèse est terminée ! Prenez le flacon dans la machine. Cette fois, c'est le vrai vaccin.", V),
+    ('r_machine_finie',
+     "Le vaccin fini est dans la machine, derrière la vitre. Prenez-le.",
+     "Le vaccin fini est dans la machine, derrière la vitre. Prenez-le.", V),
+    # ---------------------------------------------------------------- quête 6 · le commissariat
+    ('commissariat',
+     "Bien joué. Le problème, c'est le barrage : mes hommes tirent sur tout ce qui approche, je ne peux pas vous faire passer. Il reste les égouts. La police a scellé les plaques. Le plan des égouts et la clé sont au commissariat.",
+     "Bien joué. Le problème, c'est le barrage : mes hommes tirent sur tout ce qui approche, je ne peux pas vous faire passer. Il reste les égouts. La police a scellé les plaques. Le plan des égouts et la clé sont au commissariat."),
+    ('r_commissariat',
+     "Le plan des égouts et la clé de la plaque sont sur un bureau du commissariat.",
+     "Le plan des égouts et la clé de la plaque sont sur un bureau du commissariat."),
+    # ---------------------------------------------------------------- quête 7 · le souterrain
+    ('egouts',
+     "Vous avez le plan. La plaque est dans la rue, juste devant le commissariat. Descendez, et suivez le collecteur jusqu'à la station de métro.",
+     "Vous avez le plan. La plaque est dans la rue, juste devant le commissariat. Descendez, et suivez le collecteur jusqu'à la station de métro."),
+    ('r_egouts',
+     "La plaque d'égout est dans la rue, devant le commissariat.",
+     "La plaque d'égout est dans la rue, devant le commissariat."),
+    ('sous',
+     "Vous êtes dans les égouts. Suivez le grand collecteur. Plus loin, un mur s'est effondré sur la station de métro. Gardez votre lampe allumée.",
+     "Vous êtes dans les égouts. Suivez le grand collecteur. Plus loin, un mur s'est effondré sur la station de métro. Gardez votre lampe allumée."),
+    ('r_sous',
+     "Suivez le collecteur jusqu'au mur effondré : la station de métro est derrière.",
+     "Suivez le collecteur jusqu'au mur effondré : la station de métro est derrière."),
+    ('metro',
+     "La station Bellevigne. Traversez le quai, passez par la rame s'il le faut. Un seul escalier est ouvert : il ressort derrière le barrage, à côté du camp.",
+     "La station Bellevigne. Traversez le quai, passez par la rame s'il le faut. Un seul escalier est ouvert : il ressort derrière le barrage, à côté du camp."),
+    ('r_metro',
+     "Un seul escalier de la station est ouvert, au bout du quai. Il ressort derrière le barrage.",
+     "Un seul escalier de la station est ouvert, au bout du quai. Il ressort derrière le barrage."),
+    # ---------------------------------------------------------------- à côté : le survivant, le jerrican
+    ('survivant',
+     "Qui est là ? N'entrez pas ! Vous n'êtes pas l'un d'eux. Écoutez, moi je ne sors pas d'ici. Au commissariat, l'armurerie est fermée par un code : quatre, zéro, sept, un. Prenez ce qu'il y a dedans.",
+     "Qui est là ? N'entrez pas ! Vous n'êtes pas l'un d'eux. Écoutez, moi je ne sors pas d'ici. Au commissariat, l'armurerie est fermée par un code : 4071. Prenez ce qu'il y a dedans.", S),
+    ('jerrican',
+     "Du carburant ! Le groupe électrogène du camp est à sec. Apportez ce jerrican au camp, et on rallume les projecteurs.",
+     "Du carburant ! Le groupe électrogène du camp est à sec. Apportez ce jerrican au camp, et on rallume les projecteurs."),
+    ('projecteurs',
+     "Les projecteurs sont allumés. Si quelque chose sort des égouts, au moins, on le verra venir.",
+     "Les projecteurs sont allumés. Si quelque chose sort des égouts, au moins, on le verra venir."),
+    # ---------------------------------------------------------------- quête 8 · le camp et le Colosse
+    ('camp',
+     "Vous êtes passé derrière le barrage ! Le camp médical est juste là. Déposez le vaccin dans le sas de dépôt, sur la façade du module blanc.",
+     "Vous êtes passé derrière le barrage ! Le camp médical est juste là. Déposez le vaccin dans le sas de dépôt, sur la façade du module blanc.", V),
     ('r_depot',
-     "Le camp médical est au nord de la ville, contre le grillage. Le sas de dépôt est sur la façade du module blanc.",
-     "Le camp médical est au nord de la ville, contre le grillage. Le sas de dépôt est sur la façade du module blanc.", V),
-    # ---------------------------------------------------------------- quête 5 · le Colosse
+     "Le sas de dépôt est sur la façade du module blanc du camp, juste derrière le barrage.",
+     "Le sas de dépôt est sur la façade du module blanc du camp, juste derrière le barrage.", V),
     ('depot_ok',
      "Je l'ai ! Le vaccin est intact. Merci. Nous commençons tout de suite.",
      "Je l'ai ! Le vaccin est intact. Merci. Nous commençons tout de suite.", V),
@@ -174,12 +246,12 @@ L = [
      "Ne restez pas à portée du Colosse, et visez la tête !",
      "Ne restez pas à portée du Colosse, et visez la tête !"),
     ('victoire',
-     "Le Colosse est tombé ! Bravo. L'hélicoptère arrive, mais il ne se posera pas au milieu de ces choses. Rejoignez l'avenue, au centre de la ville : j'y ai fait tirer une fusée verte.",
-     "Le Colosse est tombé ! Bravo. L'hélicoptère arrive, mais il ne se posera pas au milieu de ces choses. Rejoignez l'avenue, au centre de la ville : j'y ai fait tirer une fusée verte."),
+     "Le Colosse est tombé ! Bravo. L'hélicoptère arrive, mais il ne se posera pas au milieu de ces choses. Rejoignez le terrain vague, après les tentes du camp : j'y ai fait tirer une fusée verte.",
+     "Le Colosse est tombé ! Bravo. L'hélicoptère arrive, mais il ne se posera pas au milieu de ces choses. Rejoignez le terrain vague, après les tentes du camp : j'y ai fait tirer une fusée verte."),
     # ---------------------------------------------------------------- la vraie fin · l'extraction (étape 13)
     ('r_lz',
-     "La zone d'atterrissage est sur l'avenue, au centre de la ville. Suivez la fumée verte.",
-     "La zone d'atterrissage est sur l'avenue, au centre de la ville. Suivez la fumée verte."),
+     "La zone d'atterrissage est sur le terrain vague, après les tentes du camp. Suivez la fumée verte.",
+     "La zone d'atterrissage est sur le terrain vague, après les tentes du camp. Suivez la fumée verte."),
     ('lz',
      "Vous y êtes, le pilote vous voit. Tenez la zone jusqu'à ce qu'il se pose, et restez près de la fumée verte !",
      "Vous y êtes, le pilote vous voit. Tenez la zone jusqu'à ce qu'il se pose, et restez près de la fumée verte !"),
@@ -259,9 +331,15 @@ def main():
                 out.append(old[key])
                 continue
             raw = os.path.join(tmp, key + '.wav')
-            synth(said, raw, who)
+            if who == S:
+                # une autre voix d'homme : « pierre » baissée d'environ deux demi-tons, un peu plus lente
+                synth(said, raw + '.0.wav', '1')
+                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw + '.0.wav', '-af',
+                                'asetrate=22050*0.89,aresample=22050,atempo=1.04', raw], check=True)
+            else:
+                synth(said, raw, who)
             t = radio(raw, os.path.join(OUT, key + '.ogg'))
-            out.append({'id': key, 'txt': shown, 'dur': round(t, 2), 'who': 'VALCOURT' if who == V else 'ROUSSEL'})
+            out.append({'id': key, 'txt': shown, 'dur': round(t, 2), 'who': {V: 'VALCOURT', S: 'SURVIVANT'}.get(who, 'ROUSSEL')})
             print(f'{key:12s} {t:5.1f} s')
     with open(DATA, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)

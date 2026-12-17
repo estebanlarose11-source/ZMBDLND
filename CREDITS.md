@@ -164,6 +164,8 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
 - Voix française « pierre » du modèle `fr_FR-upmc-medium` (Université Pierre-et-Marie-Curie), synthèse Piper
   (https://github.com/rhasspy/piper). Les phrases de Roussel (`godot/assets/radio/`, fabriquées par
   `godot/tools/radio.py`) passent dans un filtre « radio » ; elles sont sous la même licence CC BY-SA 4.0.
+- Voix « jessica » du même modèle pour la docteure Valcourt ; le survivant du gymnase est la voix « pierre » baissée
+  et ralentie (ffmpeg), même licence.
 
 ## Décors, textures et éclairage (CC0)
 

@@ -81,6 +81,7 @@ const BUILDINGS := {
 const LOCKS := [["pharmacie", Vector2(13.0, 64.4), "Réserve de la pharmacie : fermée à clé"],
 	["commissariat", Vector2(-9.9, 68.0), "Armurerie : porte blindée, il faut le code"],
 	["ecole", Vector2(59.3, 46.0), "Gymnase : barricadé de l'intérieur… quelqu'un bouge derrière"]]
+const LOCK_TXT := {"pharmacie": "RÉSERVE", "commissariat": "ARMURERIE", "ecole": "GYMNASE"}
 
 var L: Node3D
 var M := {}
@@ -90,6 +91,8 @@ var signs: Array = []          # enseignes lumineuses : [matériau, énergie]
 var _prod_t: Array = []        # produits des rayons (un seul MultiMesh par bâtiment)
 var _prod_c: Array = []
 var _t := 0.0
+var leaves := {}               # portes fermées : texte → pivot du battant
+var unlocked := {}             # portes ouvertes (texte → vrai)
 
 
 # ------------------------------------------------------------------ la grille (après Act2.stamp_city)
@@ -387,12 +390,19 @@ func _opening(g: Node3D, d: Node3D, axis: String, lo: float, hi: float, mid: flo
 				_piece(axis, lo - 0.02, hi + 0.02, e, e + 0.08, 0.0, 2.3, M.frame, g)
 			_piece(axis, lo - 0.02, hi + 0.02, s0, s1, 2.22, 2.3, M.frame, g)
 			if kind == "locked":
-				_piece(axis, mid - 0.03, mid + 0.03, s0 + 0.08, s1 - 0.08, 0.0, 2.22, M.door, g)
+				# le battant tourne sur ses gonds (côté s0) quand on l'ouvre (quêtes, morceau f : open_lock)
+				var hinge := _at(axis, mid, s0 + 0.08, 0.0)
+				var pv := Node3D.new(); pv.position = hinge; g.add_child(pv)
+				var parts := [_piece(axis, mid - 0.03, mid + 0.03, s0 + 0.08, s1 - 0.08, 0.0, 2.22, M.door, g)]
 				for sd in [-1.0, 1.0]:
 					var hp := _at(axis, mid + sd * 0.07, s1 - 0.35, 1.05)
-					_mi(_box(0.05, 0.05, 0.05), M.steel, hp, Vector3.ZERO, g)
+					parts.append(_mi(_box(0.05, 0.05, 0.05), M.steel, hp, Vector3.ZERO, g))
 					var lb := _text(txt, 44, Color("#e6e0cf"), _at(axis, mid + sd * 0.05, sc, 1.75), 0.0, g)
 					lb.rotation.y = (0.0 if sd > 0 else PI) if axis == "z" else (PI / 2 if sd > 0 else -PI / 2)
+					parts.append(lb)
+				for n in parts:
+					g.remove_child(n); pv.add_child(n); n.position -= hinge
+				leaves[txt] = pv
 		"glass", "broken", "shutter":
 			_piece(axis, lo, hi, s0, s1, 0.0, 0.45, M.base, g)
 			_piece(axis, lo, hi, s0, s1, 2.7, wt, mat, g)
@@ -631,8 +641,9 @@ func _pharmacie(d: Node3D, g: Node3D) -> void:
 	_prop("cardboard_box_01", Vector3(0.6, 0.5, 0.6), Vector3(10.4, 0, 60.0), 0.4, d, true)
 	_prop("cardboard_box_01", Vector3(0.6, 0.5, 0.6), Vector3(10.5, 0.5, 60.1), 1.1, d)
 	_prop("cardboard_box_01", Vector3(0.6, 0.5, 0.6), Vector3(11.3, 0, 59.6), 0.1, d, true)
-	_prop("medical_box", Vector3(0.45, 0.3, 0.35), Vector3(13.5, 0, 60.0), 0.2, d)
-	_prop("medical_box", Vector3(0.45, 0.3, 0.35), Vector3(14.1, 0, 59.7), -0.3, d)
+	_prop("cardboard_box_01", Vector3(0.6, 0.5, 0.6), Vector3(13.4, 0, 60.1), 0.05, d, true)   # le stabilisant est posé dessus (quetes.gd)
+	_prop("medical_box", Vector3(0.45, 0.3, 0.35), Vector3(14.3, 0, 60.4), -0.3, d)
+	_prop("medical_box", Vector3(0.45, 0.3, 0.35), Vector3(12.6, 0, 60.5), 0.5, d)
 	_slab(Vector3(15.3, 0, 59.2), Vector3(16.4, 1.9, 59.9), M.white, d)       # frigo à vaccins
 	_slab(Vector3(15.36, 0.15, 59.9), Vector3(16.34, 1.8, 59.93), M.glass, d)
 	L.block(15.3, 59.2, 16.4, 59.9, 1.9)
@@ -1307,7 +1318,7 @@ func _station(d: Node3D, g: Node3D) -> void:
 	# une voiture restée à la pompe, des bidons (le jerrican de la quête du supermarché : morceau f)
 	if G.act2:
 		G.act2.put("compacte", 4.0, -30.0, 101.3, PI / 2 + 0.05)
-	_prop("metal_jerrycan", Vector3(0.35, 0.45, 0.2), Vector3(-31.2, 0, 98.2), 0.6, g)
+	# (le jerrican lui-même est posé par quetes.gd : on le ramasse)
 	_prop("oil_tin", Vector3(0.25, 0.35, 0.25), Vector3(-27.3, 0, 98.3), 0.0, g)
 	# la boutique : comptoir, rayon, frigo à boissons
 	_text("BOUTIQUE", 90, Color("#f4f1e8"), Vector3(-31.0, 2.85, 104.14), PI, g, 6)
@@ -1592,6 +1603,11 @@ func horde_sleeping() -> int:
 func reset() -> void:
 	_grp = {}
 	horde = []
+	for txt in unlocked:
+		var pv: Node3D = leaves.get(txt)
+		if pv: pv.rotation.y = 0.0
+		_lock_cells(txt, W)
+	unlocked = {}
 
 ## Le joueur est-il dans un des bâtiments ?
 func inside() -> bool:
@@ -1632,10 +1648,35 @@ func tick(dt: float, _now: float) -> void:
 		var on := 0.25 if sin(_t * 1.3) > 0.93 and sin(_t * 17.0) > 0.0 else 1.0
 		sg[0].emission_energy_multiplier = sg[1] * on
 
+func _lock_cells(txt: String, v: float) -> void:
+	for id in BUILDINGS:
+		for wl in walls_of(BUILDINGS[id]):
+			for h in wl[4]:
+				if h.size() > 3 and h[2] == "locked" and h[3] == txt:
+					for k in range(h[0], h[1]):
+						var c := Grid.cell_at((k if wl[0] == "z" else wl[1]) + 0.5, (wl[1] if wl[0] == "z" else k) + 0.5)
+						if c >= 0: Grid.solid[c] = v
+
+## Ouvrir une porte fermée (« RÉSERVE », « ARMURERIE », « GYMNASE ») : le battant tourne, la grille s'ouvre.
+func open_lock(txt: String, now := false) -> void:
+	if unlocked.has(txt): return
+	unlocked[txt] = true
+	_lock_cells(txt, 0.0)
+	var pv: Node3D = leaves.get(txt)
+	if pv:
+		if now: pv.rotation.y = 1.65
+		else:
+			var tw := create_tween()
+			tw.tween_property(pv, "rotation:y", 1.65, 1.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			Sfx.play3d("door", pv.global_position + Vector3(0, 1.0, 0), -2.0)
+	if G.player: Grid.flow_now(G.player.x, G.player.z)
+	if G.hud: G.hud.map_dirty = true
+
 func interact() -> Variant:
 	var P = G.player
 	var me := Vector2(P.x, P.z)
 	for lk in LOCKS:
+		if unlocked.has(LOCK_TXT[lk[0]]): continue
 		if me.distance_to(lk[1]) < 1.6:
 			var txt: String = lk[2]
 			return {"text": func(): return G.shop.key() + "  " + txt, "use": _locked}

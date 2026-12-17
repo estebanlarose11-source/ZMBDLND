@@ -52,14 +52,19 @@ func _door(id: String) -> Variant:
 		if d.id == id: return d.mesh.center
 	return null
 
-## Les 5 quêtes (demande du propriétaire du 15 décembre 2026). « act » = numéro de la quête (titres dans QUESTS).
-const QUESTS := ["", "QUÊTE 1 · SORTIR DU CONFINEMENT", "QUÊTE 2 · LA PURGE DU RÉACTEUR", "QUÊTE 3 · LE VACCIN",
-	"QUÊTE 4 · LIVRER LE VACCIN", "QUÊTE 5 · LE COLOSSE"]
+## Les 8 quêtes (carte agrandie, étape 14 bis f ; HISTOIRE.md). « act » = numéro de la quête (titres dans QUESTS).
+## Une étape n'est faite que si celles dont elle dépend le sont (on peut faire les choses dans le désordre, mais
+## l'objectif montre toujours ce qui manque vraiment : le plan des égouts ne sert à rien sans le vaccin fini).
+const QUESTS := ["", "QUÊTE 1 · SORTIR DU CONFINEMENT", "QUÊTE 2 · LA PURGE DU RÉACTEUR", "QUÊTE 3 · LA MAISON DE LA DOCTEURE",
+	"QUÊTE 4 · LA PHARMACIE", "QUÊTE 5 · L'HÔPITAL", "QUÊTE 6 · LE COMMISSARIAT", "QUÊTE 7 · LE SOUTERRAIN",
+	"QUÊTE 8 · LE CAMP ET LE COLOSSE"]
+const LAST_ACT := 8
 
 func _steps() -> Array:
 	var Q = G.quest
 	var A = G.act2
 	var C = G.campagne
+	var X = G.quetes
 	return [
 		# ---- Q1 · Sortir du confinement
 		{"act": 1, "t": "Ouvrir la porte des galeries de service (750 Ƶ)",
@@ -92,7 +97,7 @@ func _steps() -> Array:
 		{"act": 2, "t": "Tenir 60 secondes pendant la purge du réacteur",
 			"obj": func(): return "Tenir pendant la purge du réacteur · %d s" % ceili(A.turbine_left()),
 			"done": func(): return A.turbine >= 2, "say": "tenir", "re": func(): return "", "at": A.turbine_at},
-		# ---- Q3 · Le vaccin
+		# ---- Q3 · La maison de la docteure
 		{"act": 3, "t": "Sortir dans la ville par le grand portail",
 			"obj": func(): return "Sortir dans la ville par le grand portail",
 			"done": func(): return A.city_seen, "say": "portail", "re": func(): return "r_portail", "at": A.portal_at},
@@ -102,30 +107,63 @@ func _steps() -> Array:
 		{"act": 3, "t": "Prendre le vaccin dans la glacière médicale du bureau",
 			"obj": func(): return "Prendre le vaccin dans la glacière médicale du bureau",
 			"done": func(): return C.vaccine > 0, "say": "maison", "re": func(): return "r_glaciere", "at": C.cooler_at},
-		# ---- Q4 · Livrer le vaccin
-		{"act": 4, "t": "Porter le vaccin au sas de dépôt du camp médical, au nord",
-			"obj": func(): return "Porter le vaccin au sas de dépôt du camp médical, au nord",
-			"done": func(): return C.vaccine >= 2, "say": "vaccin", "re": func(): return "r_depot", "at": C.depot_at},
-		# ---- Q5 · Le Colosse
-		{"act": 5, "t": "Abattre le Colosse et les derniers zombies",
+		# ---- Q4 · La pharmacie
+		{"act": 4, "t": "Trouver le pharmacien (blouse blanche) : il a la clé de la réserve",
+			"obj": func(): return "Ramasser la clé de la réserve" if X.key == 2 else "Trouver le pharmacien en blouse blanche · il a la clé de la réserve",
+			"done": func(): return X.key >= 3 or X.stab >= 1, "say": "pharmacie", "re": func(): return "r_pharmacien", "at": X.pharmacist_at},
+		{"act": 4, "t": "Ouvrir la réserve de la pharmacie et prendre le stabilisant",
+			"obj": func(): return "Ouvrir la réserve de la pharmacie · prendre le stabilisant",
+			"done": func(): return X.stab >= 1, "say": "cle", "re": func(): return "r_reserve", "at": X.reserve_at},
+		# ---- Q5 · L'hôpital
+		{"act": 5, "t": "Entrer dans l'hôpital par le quai de livraison et rejoindre le labo de recherche",
+			"obj": func(): return "Rejoindre le labo de recherche de l'hôpital · par le quai de livraison",
+			"done": func(): return X.stab >= 1 and (X.lab_seen or X.machine >= 1), "say": "hopital", "re": func(): return "r_hopital", "at": X.hospital_at},
+		{"act": 5, "t": "Mettre la dose et le stabilisant dans la machine de synthèse",
+			"obj": func(): return "Lancer la machine de synthèse · la dose et le stabilisant",
+			"done": func(): return X.machine >= 1, "say": "machine", "re": func(): return "r_machine", "at": X.machine_at},
+		{"act": 5, "t": "Tenir 90 secondes pendant que la machine finit le vaccin",
+			"obj": X.machine_obj,
+			"done": func(): return X.machine >= 2, "say": "tenir_machine", "re": func(): return "", "at": X.machine_at},
+		{"act": 5, "t": "Prendre le vaccin fini dans la machine",
+			"obj": func(): return "Prendre le vaccin fini dans la machine",
+			"done": func(): return X.machine >= 3, "say": "machine_finie", "re": func(): return "r_machine_finie", "at": X.machine_at},
+		# ---- Q6 · Le commissariat
+		{"act": 6, "t": "Prendre le plan des égouts et la clé de la plaque au commissariat",
+			"obj": func(): return "Commissariat · prendre le plan des égouts et la clé de la plaque",
+			"done": func(): return X.plan and X.fini(), "say": "commissariat", "re": func(): return "r_commissariat", "at": X.plan_at},
+		# ---- Q7 · Le souterrain
+		{"act": 7, "t": "Descendre dans les égouts par la plaque devant le commissariat",
+			"obj": func(): return "Descendre dans les égouts · plaque devant le commissariat",
+			"done": func(): return X.sous >= 1 and X.plan and X.fini(), "say": "egouts", "re": func(): return "r_egouts", "at": X.manhole_at},
+		{"act": 7, "t": "Suivre le collecteur jusqu'au mur effondré de la station de métro",
+			"obj": func(): return "Suivre le collecteur jusqu'à la station de métro",
+			"done": func(): return X.sous >= 2 and X.plan and X.fini(), "say": "sous", "re": func(): return "r_sous", "at": X.metro_at},
+		{"act": 7, "t": "Traverser le métro et remonter derrière le barrage",
+			"obj": func(): return "Traverser la station · le seul escalier ouvert remonte derrière le barrage",
+			"done": func(): return X.sous >= 3 and X.fini(), "say": "metro", "re": func(): return "r_metro", "at": X.stairs_at},
+		# ---- Q8 · Le camp et le Colosse
+		{"act": 8, "t": "Déposer le vaccin dans le sas du camp médical",
+			"obj": func(): return "Déposer le vaccin dans le sas de dépôt du camp médical",
+			"done": func(): return C.vaccine >= 2, "say": "camp", "re": func(): return "r_depot", "at": C.depot_at},
+		{"act": 8, "t": "Abattre le Colosse et les derniers zombies",
 			"obj": _final_obj,
 			"done": func(): return C.final >= 2, "say": "colosse", "re": func(): return "r_colosse", "at": C.boss_at},
 		# ---- la vraie fin : l'extraction (étape 13, extraction.gd)
-		{"act": 5, "t": "Rejoindre la zone d'atterrissage (fumée verte)",
-			"obj": func(): return "Rejoindre la zone d'atterrissage · fumée verte sur l'avenue",
+		{"act": 8, "t": "Rejoindre la zone d'atterrissage (fumée verte)",
+			"obj": func(): return "Rejoindre la zone d'atterrissage · fumée verte, après les tentes du camp",
 			"done": func(): return G.extraction.st >= 2, "say": "victoire", "re": func(): return "r_lz", "at": func(): return G.extraction.lz_at()},
-		{"act": 5, "t": "Tenir la zone jusqu'à ce que l'hélicoptère se pose",
+		{"act": 8, "t": "Tenir la zone jusqu'à ce que l'hélicoptère se pose",
 			"obj": func(): return G.extraction.hold_obj(),
 			"done": func(): return G.extraction.st >= 3, "say": "lz", "re": func(): return "", "at": func(): return G.extraction.lz_at()},
-		{"act": 5, "t": "Monter dans l'hélicoptère",
+		{"act": 8, "t": "Monter dans l'hélicoptère",
 			"obj": func(): return "Monter dans l'hélicoptère · porte de côté",
 			"done": func(): return G.extraction.st >= 4, "say": "helico_pose", "re": func(): return "helico_pose", "at": func(): return G.extraction.door_at()},
-		{"act": 5, "t": "Zone libérée",
+		{"act": 8, "t": "Zone libérée",
 			"obj": func(): return "ZONE LIBÉRÉE · VICTOIRE",
 			"done": func(): return false, "say": "", "re": func(): return "", "at": func(): return null},
 	]
 
-## Quête 5 : le Colosse d'abord, puis le compte des derniers zombies.
+## Quête 8 : le Colosse d'abord, puis le compte des derniers zombies.
 func _final_obj() -> String:
 	var C = G.campagne
 	var n: int = C.final_left + G.director.alive_count() - (1 if C.boss_alive() else 0)

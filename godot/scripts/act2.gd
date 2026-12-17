@@ -18,7 +18,7 @@ const PLAY := [-38, 17, 94, 151]              # partie de la ville où l'on peut
 ## Étape 14 bis : le barrage de l'armée coupe la ville en deux devant le camp médical (grillage d'un bord à l'autre,
 ## barrages de rue). Le passage du milieu reste ouvert tant que le souterrain (égouts, métro) n'est pas construit.
 const BARRAGE_Z := 116                         # rangée de cases du grillage (le grillage est à z = 116,5)
-const BARRAGE_OPEN := true
+const BARRAGE_OPEN := false                     # étape 14 bis f : le barrage est fermé, on passe par le souterrain
 const BARRAGE_GAP := [26, 30]                  # cases x laissées ouvertes (passage du milieu)
 ## Rues bloquées (épaves en feu sur l'avenue nord, bus couché dans la rue est) : x0, z0, x1, z1 des cases pleines.
 const BLOCKED := [[17, 54, 39, 57], [78, 54, 94, 57]]
@@ -43,6 +43,9 @@ var portal: Dictionary
 var city_seen := false
 var outside := 0.0                # 0 dedans → 1 dehors
 var _o_applied := -1.0
+var dusk := 0.0                    # étape 14 bis f : le soir tombe pendant le combat final (les projecteurs du camp comptent)
+var _dusk_applied := 0.0
+var _sky_e0 := -1.0
 var _sky_out := false
 var _spike_t := 0.0
 var _lamps_t := -1.0              # allumage des lampadaires (s depuis l'ouverture du portail)
@@ -715,7 +718,7 @@ func _props() -> void:
 	_wet(put("suv", 4.7, 86.5, 60.0, PI - 0.2))
 	_gyro(_wet(put("pompiers", 7.4, 53.5, 86.0, PI / 2 + 0.35)), "pompiers", true)
 	put("police_retournee", 5.0, 4.0, 22.5, PI / 2 - 0.2)
-	_wet(put("taxi", 4.9, 74.0, 141.0, PI / 2 + 0.3, Vector3(0, 0, 0.04)))
+	_wet(put("taxi", 4.9, 86.5, 131.0, PI / 2 + 0.3, Vector3(0, 0, 0.04)))   # hors de la zone d'atterrissage (70, 142)
 	put("police_brulee", 5.0, -24.0, 146.5, -PI / 2 + 0.15)
 	_wet(put("familiale", 4.5, 31.5, 124.0, 0.25))
 	# voitures abandonnées au bord des trottoirs, et un bus de ligne en travers de la rue
@@ -935,7 +938,7 @@ func _chain_tex() -> ImageTexture:
 
 ## Étape 14 bis : devant le grillage du barrage, dans les 3 rues qui montent vers le camp, des blocs de béton et des
 ## sacs de sable (côté joueur), et derrière, côté camp, les véhicules de l'armée. Le passage du milieu reste libre tant
-## que BARRAGE_OPEN (le souterrain n'est pas encore construit).
+## que BARRAGE_OPEN (fermé depuis le morceau f : on passe sous le barrage par les égouts et le métro).
 func _barrage() -> void:
 	var z := BARRAGE_Z - 1.8
 	for b in [[-31.0, ""], [28.0, "police"], [87.0, "carcasses"]]:
@@ -1591,8 +1594,12 @@ func _ambience(dt: float, P, zone: String) -> void:
 		wind_snd.volume_db = wv
 		if wv > -79.0 and not wind_snd.playing: wind_snd.play()
 		elif wv <= -79.0 and wind_snd.playing: wind_snd.stop()
-	if absf(o - _o_applied) < 0.01 and not (o == 0.0 and _o_applied != 0.0):
+	# le soir tombe en 40 s quand le vaccin est livré (combat du Colosse, puis l'hélicoptère)
+	var dusk_want := 1.0 if G.campagne and G.campagne.final >= 1 else 0.0
+	dusk = move_toward(dusk, dusk_want, dt / 40.0) if G.mode == "play" else dusk_want
+	if absf(o - _o_applied) < 0.01 and not (o == 0.0 and _o_applied != 0.0) and absf(dusk - _dusk_applied) < 0.01:
 		return
+	_dusk_applied = dusk
 	if _base.is_empty() or _o_applied < 0.0:
 		_base = {"amb_c": e.ambient_light_color, "amb_e": e.ambient_light_energy, "exp": e.tonemap_exposure,
 			"vf": e.volumetric_fog_density, "vf_alb": e.volumetric_fog_albedo, "glow": e.glow_intensity,
@@ -1633,7 +1640,14 @@ func _ambience(dt: float, P, zone: String) -> void:
 		e.fog_aerial_perspective = 0.5
 		e.fog_sky_affect = 0.0
 		e.fog_sun_scatter = 0.12
-		sun.light_energy = 2.3 * o
+		sun.light_energy = 2.3 * o * (1.0 - 0.75 * dusk)
+		sun.light_color = Color(1.0, 0.84, 0.64).lerp(Color(1.0, 0.5, 0.28), dusk)
+		e.ambient_light_energy *= 1.0 - 0.6 * dusk
+		e.fog_light_color = e.fog_light_color.lerp(Color(0.2, 0.22, 0.3), dusk)
+		var sm := sky_out.sky_material as ShaderMaterial
+		if _sky_e0 < 0.0: _sky_e0 = float(sm.get_shader_parameter("energy"))
+		sm.set_shader_parameter("energy", _sky_e0 * (1.0 - 0.6 * dusk))
+		sm.set_shader_parameter("tint", Vector3(1.0, 0.97, 0.93).lerp(Vector3(1.0, 0.58, 0.42), dusk))
 		sun.shadow_enabled = q >= 1 or not gl
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if q >= 2 and not gl else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		sun.directional_shadow_max_distance = 160.0 if q >= 2 else 90.0

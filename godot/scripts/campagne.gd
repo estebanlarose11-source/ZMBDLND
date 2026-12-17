@@ -379,6 +379,8 @@ func interact() -> Variant:
 	if vaccine == 0 and me.distance_to(Vector2(COOLER.x, COOLER.z)) < 1.7:
 		return {"text": func(): return k + "  Prendre le vaccin dans la glacière", "use": take_vaccine}
 	if vaccine == 1 and me.distance_to(HATCH) < 1.9:
+		if G.quetes and not G.quetes.fini():
+			return {"text": func(): return "Sas de dépôt · la première dose ne suffit pas : il faut le vaccin fini", "use": func(): Sfx.play("deny", -4.0)}
 		return {"text": func(): return k + "  Déposer le vaccin dans le sas", "use": deliver}
 	return null
 
@@ -392,7 +394,7 @@ func take_vaccine() -> void:
 	cooler_light.light_color = Color(1.0, 0.35, 0.25)
 	Sfx.play("pickup", -2.0)
 	G.player.rumble(0.3, 0.2, 0.15)
-	G.say("VACCIN VX-26 · À LIVRER AU CAMP MÉDICAL", Color("#6fd0ff"))
+	G.say("PREMIÈRE DOSE DU VACCIN · IL MANQUE LE STABILISANT", Color("#6fd0ff"))
 	G.director.spike(1.5, "vaccin")
 
 ## Le vaccin est livré : la dernière bataille commence (le Colosse et une dernière vague, plus d'autres arrivées).
@@ -418,7 +420,8 @@ func _spawn_far(px: float, pz: float, dmin: float, dmax: float) -> Variant:
 	for s in G.D.SPAWNS:
 		if s.zone != "ville": continue
 		var d := Vector2(s.x + 0.5 - px, s.z + 0.5 - pz).length()
-		if d >= dmin and d <= dmax: pool.append(s)
+		# le barrage est fermé : seulement les brèches d'où l'on peut rejoindre le joueur à pied
+		if d >= dmin and d <= dmax and Grid.walk_dist(s.x + 0.5, s.z + 0.5) >= 0.0: pool.append(s)
 	if pool.size() > 0: best = pool.pick_random()
 	return best
 
@@ -466,7 +469,9 @@ func tick(dt: float, t: float) -> void:
 
 func _spawn_boss(px: float, pz: float) -> void:
 	var s = _spawn_far(px, pz, 16.0, 45.0)
-	var at := Vector2(s.x + 0.5, s.z + 0.5) if s else Vector2(px, pz + 20.0)
+	if s == null: s = _spawn_far(px, pz, 6.0, 90.0)
+	# en dernier recours : il remonte par la bouche de métro (derrière le barrage, comme le camp)
+	var at := Vector2(s.x + 0.5, s.z + 0.5) if s else Vector2(38.5, 121.5)
 	boss = G.director.spawn(at.x, at.y, {"kind": "walk", "speed": 1.25, "hp": 30000.0, "level": G.director.level, "type": "brute", "boss": true})
 	G.director.spike(3.0, "colosse")
 	G.player.rumble(0.6, 0.5, 0.6)

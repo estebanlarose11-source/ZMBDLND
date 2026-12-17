@@ -168,15 +168,153 @@
   "who": "VALCOURT"
  },
  {
-  "id": "vaccin",
-  "txt": "Vous l'avez ! Apportez-le à la zone de recherche : le camp médical, au nord de la ville, contre le grillage. Déposez-le dans le sas de dépôt, à côté de la vitre.",
-  "dur": 9.99,
+  "id": "pharmacie",
+  "txt": "Une seule dose ? Alors mes notes disent vrai : il manque le stabilisant. Il y en a dans la réserve de la pharmacie du quartier, mais elle est fermée à clé. Le pharmacien gardait la clé sur lui. Il erre encore dans les rues, en blouse blanche.",
+  "dur": 15.22,
+  "who": "VALCOURT"
+ },
+ {
+  "id": "r_pharmacien",
+  "txt": "Le pharmacien porte une blouse blanche. Il a la clé de la réserve sur lui : abattez-le.",
+  "dur": 5.99,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "cle_tombee",
+  "txt": "Il a lâché quelque chose en tombant. C'est la clé de la réserve, ramassez-la !",
+  "dur": 5.12,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "cle",
+  "txt": "C'est la bonne clé. La réserve est derrière le comptoir de la pharmacie. Le stabilisant est dans une mallette blanche à bande bleue.",
+  "dur": 8.42,
+  "who": "VALCOURT"
+ },
+ {
+  "id": "r_reserve",
+  "txt": "La réserve est derrière le comptoir. Cherchez la mallette blanche à bande bleue.",
+  "dur": 5.63,
+  "who": "VALCOURT"
+ },
+ {
+  "id": "hopital",
+  "txt": "Vous l'avez. Maintenant, il faut finir le vaccin. La machine de synthèse est dans mon labo de recherche, à l'hôpital. L'entrée des urgences est condamnée par l'armée : passez par l'arrière, le quai de livraison. Attention, c'est tout près du barrage, et la horde est là.",
+  "dur": 16.71,
+  "who": "VALCOURT"
+ },
+ {
+  "id": "r_hopital",
+  "txt": "Le quai de livraison est à l'arrière de l'hôpital, côté barrage. Le labo de recherche est à l'autre bout du bâtiment.",
+  "dur": 7.43,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "machine",
+  "txt": "C'est mon labo. Mettez la dose et le stabilisant dans la machine de synthèse, et lancez-la. Elle met une minute et demie, et elle fait du bruit. Beaucoup de bruit.",
+  "dur": 10.64,
+  "who": "VALCOURT"
+ },
+ {
+  "id": "r_machine",
+  "txt": "La machine de synthèse est contre le mur du labo, avec l'écran. Mettez-y la dose et le stabilisant.",
+  "dur": 6.25,
+  "who": "VALCOURT"
+ },
+ {
+  "id": "tenir_machine",
+  "txt": "Ils entendent la machine, ils arrivent de partout ! Tenez le labo jusqu'à la fin de la synthèse !",
+  "dur": 5.91,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "machine_finie",
+  "txt": "La synthèse est terminée ! Prenez le flacon dans la machine. Cette fois, c'est le vrai vaccin.",
+  "dur": 6.68,
+  "who": "VALCOURT"
+ },
+ {
+  "id": "r_machine_finie",
+  "txt": "Le vaccin fini est dans la machine, derrière la vitre. Prenez-le.",
+  "dur": 4.84,
+  "who": "VALCOURT"
+ },
+ {
+  "id": "commissariat",
+  "txt": "Bien joué. Le problème, c'est le barrage : mes hommes tirent sur tout ce qui approche, je ne peux pas vous faire passer. Il reste les égouts. La police a scellé les plaques. Le plan des égouts et la clé sont au commissariat.",
+  "dur": 13.92,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "r_commissariat",
+  "txt": "Le plan des égouts et la clé de la plaque sont sur un bureau du commissariat.",
+  "dur": 4.7,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "egouts",
+  "txt": "Vous avez le plan. La plaque est dans la rue, juste devant le commissariat. Descendez, et suivez le collecteur jusqu'à la station de métro.",
+  "dur": 9.31,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "r_egouts",
+  "txt": "La plaque d'égout est dans la rue, devant le commissariat.",
+  "dur": 4.1,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "sous",
+  "txt": "Vous êtes dans les égouts. Suivez le grand collecteur. Plus loin, un mur s'est effondré sur la station de métro. Gardez votre lampe allumée.",
+  "dur": 9.11,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "r_sous",
+  "txt": "Suivez le collecteur jusqu'au mur effondré : la station de métro est derrière.",
+  "dur": 4.9,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "metro",
+  "txt": "La station Bellevigne. Traversez le quai, passez par la rame s'il le faut. Un seul escalier est ouvert : il ressort derrière le barrage, à côté du camp.",
+  "dur": 10.01,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "r_metro",
+  "txt": "Un seul escalier de la station est ouvert, au bout du quai. Il ressort derrière le barrage.",
+  "dur": 6.0,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "survivant",
+  "txt": "Qui est là ? N'entrez pas ! Vous n'êtes pas l'un d'eux. Écoutez, moi je ne sors pas d'ici. Au commissariat, l'armurerie est fermée par un code : 4071. Prenez ce qu'il y a dedans.",
+  "dur": 15.19,
+  "who": "SURVIVANT"
+ },
+ {
+  "id": "jerrican",
+  "txt": "Du carburant ! Le groupe électrogène du camp est à sec. Apportez ce jerrican au camp, et on rallume les projecteurs.",
+  "dur": 7.86,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "projecteurs",
+  "txt": "Les projecteurs sont allumés. Si quelque chose sort des égouts, au moins, on le verra venir.",
+  "dur": 6.63,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "camp",
+  "txt": "Vous êtes passé derrière le barrage ! Le camp médical est juste là. Déposez le vaccin dans le sas de dépôt, sur la façade du module blanc.",
+  "dur": 9.31,
   "who": "VALCOURT"
  },
  {
   "id": "r_depot",
-  "txt": "Le camp médical est au nord de la ville, contre le grillage. Le sas de dépôt est sur la façade du module blanc.",
-  "dur": 7.42,
+  "txt": "Le sas de dépôt est sur la façade du module blanc du camp, juste derrière le barrage.",
+  "dur": 5.95,
   "who": "VALCOURT"
  },
  {
@@ -199,14 +337,14 @@
  },
  {
   "id": "victoire",
-  "txt": "Le Colosse est tombé ! Bravo. L'hélicoptère arrive, mais il ne se posera pas au milieu de ces choses. Rejoignez l'avenue, au centre de la ville : j'y ai fait tirer une fusée verte.",
-  "dur": 12.37,
+  "txt": "Le Colosse est tombé ! Bravo. L'hélicoptère arrive, mais il ne se posera pas au milieu de ces choses. Rejoignez le terrain vague, après les tentes du camp : j'y ai fait tirer une fusée verte.",
+  "dur": 12.3,
   "who": "ROUSSEL"
  },
  {
   "id": "r_lz",
-  "txt": "La zone d'atterrissage est sur l'avenue, au centre de la ville. Suivez la fumée verte.",
-  "dur": 5.83,
+  "txt": "La zone d'atterrissage est sur le terrain vague, après les tentes du camp. Suivez la fumée verte.",
+  "dur": 5.88,
   "who": "ROUSSEL"
  },
  {

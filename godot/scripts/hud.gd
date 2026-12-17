@@ -64,6 +64,9 @@ var bat_l: Label                     # piles de la lampe (LAMPE 64 %)
 var med_hint_t := 0.0
 var inv_h: Label
 var inv_slots := {}
+var inv_row: HBoxContainer            # les 3 pièces du plan (cachées une fois le courant revenu)
+var bag_l: Label                      # étape 14 bis f : les objets de quête portés (clé, stabilisant, plan…)
+var bag_shown := "-"
 var perks_box: HBoxContainer
 var craft_box: VBoxContainer          # pièces de craft (craft.gd) : une ligne par arme commencée
 var craft_sig := "-"
@@ -343,6 +346,9 @@ func _build_hud() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_END
 	row.add_theme_constant_override("separation", 10)
 	inv.add_child(row)
+	inv_row = row
+	bag_l = _label(inv, "", _ls("inter_s", 14, SAND, 1), HORIZONTAL_ALIGNMENT_RIGHT)
+	bag_l.visible = false
 	for one in G.D.ITEMS:
 		var p := PanelContainer.new()
 		p.custom_minimum_size = Vector2(84, 96)
@@ -779,12 +785,15 @@ func _build_pause() -> void:
 	r4.add_theme_constant_override("separation", 8)
 	var r5 := _center(demo_row)
 	r5.add_theme_constant_override("separation", 8)
+	var r6 := _center(demo_row)
+	r6.add_theme_constant_override("separation", 8)
 	_gap(demo_row, 4)
 	for d in [["doors", "Ouvrir les portes", r1], ["items", "Donner les 3 pièces", r1], ["power", "Rétablir le courant", r1], ["wind", "Le Souffleur en main", r1],
 			["labo", "Aller : labo", r2], ["plan", "Aller : salle du plan", r2], ["forte", "Aller : salle forte", r2], ["zed", "Un zombie devant moi", r2],
 			["machines", "Acte 2 : salle des machines", r3], ["turbine", "Lancer la turbine", r3], ["ville", "Aller : la ville", r3],
-			["maison", "Aller : maison du docteur", r4], ["vaccin", "Donner le vaccin", r4], ["camp", "Aller : camp médical", r4], ["colosse", "Livrer : le Colosse", r4],
-			["pieces", "Donner les 25 pièces de craft", r5], ["etabli", "Aller : l'établi", r5]]:
+			["maison", "Aller : maison du docteur", r4], ["vaccin", "Donner le vaccin", r4], ["camp", "Q8 : camp médical", r4], ["colosse", "Livrer : le Colosse", r4],
+			["pharmacie", "Q4 : la pharmacie", r5], ["hopital", "Q5 : l'hôpital", r5], ["commissariat", "Q6 : le commissariat", r5], ["egouts", "Q7 : les égouts", r5],
+			["pieces", "Donner les 25 pièces de craft", r6], ["etabli", "Aller : l'établi", r6]]:
 		_btn(d[2], d[1], _demo.bind(d[0]), true)
 	_gap(v, 14)
 	var g := GridContainer.new()
@@ -1448,8 +1457,8 @@ func tick(dt: float, prompt) -> void:
 		if sub_l.text != st:
 			sub_l.text = st
 			var who: String = G.radio.speaker()
-			sub_who.text = ("DR VALCOURT · ZONE DE RECHERCHE" if who == "VALCOURT" else "ROUSSEL · RADIO")
-			sub_who.label_settings.font_color = Color("#6fd0ff") if who == "VALCOURT" else Color("#f0b040")
+			sub_who.text = {"VALCOURT": "DR VALCOURT · ZONE DE RECHERCHE", "SURVIVANT": "UN SURVIVANT · GYMNASE DE L'ÉCOLE"}.get(who, "ROUSSEL · RADIO")
+			sub_who.label_settings.font_color = {"VALCOURT": Color("#6fd0ff"), "SURVIVANT": Color("#c8c0a8")}.get(who, Color("#f0b040"))
 			sub_p.reset_size()
 			sub_p.position.x = (root.size.x - sub_p.size.x) / 2.0
 			# le bas de la boîte reste au même endroit, au-dessus de « TROUSSE · LAMPE », quelle que soit la taille
@@ -1597,6 +1606,16 @@ func _paint_inv() -> void:
 			s.tex.modulate = Color.WHITE; s.l.modulate.a = 1.0
 	var placed: int = G.quest.placed()
 	inv_h.text = ("PLAN · %d/3 POSÉES" % placed) if placed > 0 else ("PIÈCES DU PLAN · %d/3" % n)
+	# le courant est revenu : les pièces du plan ne servent plus, on montre les objets de quête portés
+	var after: bool = G.act2.turbine >= 2 or G.act2.city_seen
+	inv_row.visible = not after
+	var bag: Array = G.quetes.bag() if after and G.quetes else []
+	var txt := "\n".join(bag)
+	if txt != bag_shown:
+		bag_shown = txt
+		bag_l.text = txt
+	bag_l.visible = after and not bag.is_empty()
+	if after: inv_h.text = "OBJETS PORTÉS" if not bag.is_empty() else ""
 	_paint_craft()
 	var pk := ",".join(G.player.perks)
 	if pk != perks_shown:

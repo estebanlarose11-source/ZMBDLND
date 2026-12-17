@@ -221,6 +221,11 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     puis un MP4 par plan), puis `python3 tools/bande_montage.py <dossier> [police.ttf]` → `ZMBLAND-gameplay.mp4`
     (avec textes) et `ZMBLAND-gameplay-sans-texte.mp4`. Coupes et textes : liste `CLIPS` de `bande_montage.py`.
     En mode film, les sous-titres radio, le bloc menace et la sauvegarde sont cachés ; `quiet` cache aussi les bandeaux.
+  - **Les 8 quêtes** (étape 14 bis f, 17 décembre 2026) : `scripts/quetes.gd` (G.quetes : pharmacien et clé,
+    stabilisant, machine du labo, plan et clé de la plaque, survivant et code 4071, jerrican et projecteurs ;
+    `state()` / `restore()` pour la sauvegarde, `give()` pour la démo), étapes dans `_steps()` de `radio.gd`. Essai
+    pas à pas : `--only=quetes` (sans image : `--headless … "--only=quetes,vues:aucune"`, lire les lignes `QUETES`) ;
+    `--check` donne aussi les trajets du chemin principal et vérifie que chaque objet se rejoint à pied.
 
 ## Ensuite (à faire, après accord du propriétaire)
 L'histoire jusqu'à la fin, étape par étape, est proposée dans `HISTOIRE.md` (radio, feuillets, secteur technique et

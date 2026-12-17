@@ -1115,6 +1115,9 @@ func interact() -> Variant:
 	var me := Vector2(P.x, P.z)
 	for lk in LINKS:
 		if me.distance_to(lk[0]) < lk[1]:
+			if lk == LINKS[0] and G.quetes and not G.quetes.plan:
+				var no := "Plaque scellée par la police : la clé est au commissariat"
+				return {"text": func(): return G.shop.key() + "  " + no, "use": _deny.bind(no)}
 			var txt: String = lk[2]
 			var to: Vector3 = lk[3]
 			return {"text": func(): return G.shop.key() + "  " + txt, "use": go.bind(to)}

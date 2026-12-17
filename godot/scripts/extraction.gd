@@ -1,6 +1,6 @@
 extends Node3D
 ## La vraie fin (étape 13, demande du propriétaire du 16 décembre 2026) : après le Colosse, l'extraction.
-##  1. Roussel fait tirer une fusée verte sur l'avenue, au centre de la ville : la zone d'atterrissage (LZ).
+##  1. Roussel fait tirer une fusée verte sur le terrain vague à l'est du camp, derrière le barrage : la zone d'atterrissage (LZ).
 ##  2. Le joueur la rejoint ; l'hélicoptère arrive et tourne au-dessus. Il faut TENIR LA ZONE (90 s, 120 s en
 ##     Compliqué) : le temps n'avance que dans le cercle vert. Le bruit du rotor attire les morts, de plus en plus.
 ##  3. L'hélicoptère se pose : « Monter dans l'hélicoptère » à la porte de côté.
@@ -8,7 +8,7 @@ extends Node3D
 ##     (data/generique.txt, tiré de CREDITS.md par tools/generique.py), puis l'écran de victoire.
 ## L'hélicoptère est fait ici, en formes simples (cellule, verrière, poutre de queue, rotors, patins, phare).
 
-const LZ := Vector2(44.0, 78.0)        # centre de la zone d'atterrissage (avenue dégagée près de la place : 8 m sans obstacle)
+const LZ := Vector2(70.0, 142.0)       # centre de la zone d'atterrissage : le terrain vague à l'est du camp, derrière le barrage (8 m sans obstacle)
 const LZ_R := 8.0
 const HOLD := {"normal": 90.0, "hard": 120.0}
 const ROTOR_R := 5.8
