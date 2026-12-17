@@ -526,10 +526,11 @@ des choses sur Sketchfab que tu ne peux pas faire parce que ça ne répond pas, 
 - 17 déc., fin de R1 : de nouveau 401 (clé refusée). R1 n'avait besoin d'aucun modèle Sketchfab (le kit est fait dans
   Blender).
 - 5 bis : les 25 pièces de craft en vrais modèles → en attente.
-- 17 déc., début de R2 d : 401 (clé refusée). R2 d est fait avec Poly Haven ; manquent, à prendre sur Sketchfab quand la
-  clé marchera : abribus, panneaux de signalisation, boîtes aux lettres, poubelles de rue à couvercle, vélos abandonnés,
-  balançoires et jeux d'enfants des jardins, mauvaises herbes en touffes (les modèles Poly Haven sortaient noirs :
-  remplacées par les touffes d'herbe de la vallée et de petits buissons).
+- 17 déc., début de R2 d et de R2 e : 401 (clé refusée). R2 d est fait avec Poly Haven, ambientCG et des modèles faits
+  ici (panneaux, abribus, poubelles à roulettes : `scripts/mobilier.gd`). À prendre sur Sketchfab quand la clé marchera :
+  boîtes aux lettres, vélos abandonnés, balançoires et jeux d'enfants des jardins, mauvaises herbes en touffes (les
+  modèles Poly Haven sortaient noirs : remplacées par les touffes d'herbe de la vallée et de petits buissons), et de
+  vrais modèles d'abribus et de poubelles à roulettes pour remplacer ceux faits ici.
 - (chaque étape R2 à R5 ajoute ici les modèles qu'elle n'a pas pu prendre, avec ce qui les remplace en attendant)
 
 ### La charte réaliste (pour tout ce qui est fait à partir du 17 décembre 2026)
@@ -714,6 +715,14 @@ propriétaire la veut. Images d'exemple : la photo déjà montrée, et la charte
   bloquent (grille de déplacement). Tout ce qui restait de l'ancien modèle dans la zone jouable est retiré. Les images
   téléchargées depuis R2 c n'avaient pas de mipmaps (moiré sur la brique au loin) : `tools/imports.py` relancé, à
   refaire après chaque téléchargement.
+- **R2 d bis fait** (17 décembre) : ce qui manquait de la liste R2. `scripts/mobilier.gd` : panneaux aux carrefours sur
+  poteaux galvanisés (stop sur les rues qui coupent l'avenue, cédez le passage ailleurs, sens interdit devant les rues
+  barrées par l'armée, 30 rue des Écoles, passages pour piétons), dos en tôle grise, quelques poteaux tordus ; plaques
+  de rue émaillées à un coin de chaque carrefour (rue des Tilleuls, de la Gare, du Marché, des Écoles, avenue des
+  Platanes, rue des Lilas ; `tools/panneaux.py`) ; 4 abribus (acier, verre clair sale, vitres cassées en éclats, banc,
+  avis d'évacuation collé) ; poubelles à roulettes sorties devant les jardins (couvercle fermé, entrouvert ou ouvert,
+  certaines couchées avec des sacs) ; lierre sur les murs de côté et de derrière des maisons et sur le grand mur du
+  complexe (`tools/lierre.py`, feuilles photographiées d'ambientCG). Reste pour Sketchfab : voir la liste.
 
 ### R3. Armes et caméra
 

@@ -180,5 +180,5 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
   garden_gnome, watering_can_metal_01, exterior_aircon_unit, garden_hose_wall_mounted_01, power_box_01,
   utility_box_01, green_metal_rust).
 - ambientCG (https://ambientcg.com) : textures, décalcomanies et façades des tours de bureaux au loin (Facade021A, 022A, 024A, 025A) ;
-  carrelage du métro (Tiles133D, Tiles134D).
+  carrelage du métro (Tiles133D, Tiles134D) ; feuilles de lierre (LeafSet029, LeafSet017) pour `godot/tools/lierre.py`.
 - Ambiances du souterrain (eau, tunnel, gouttes) : faites par le jeu à partir de bruit filtré (`godot/tools/souterrain_sons.py`).

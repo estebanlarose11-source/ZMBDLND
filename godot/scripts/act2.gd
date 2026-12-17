@@ -197,6 +197,13 @@ func build() -> void:
 	_skyline()
 	_props()
 	_lights()
+	# R2 d bis : panneaux, plaques de rue, abribus, poubelles, lierre (après les lampadaires et les épaves)
+	var mob := Mobilier.new()
+	mob.name = "Mobilier"
+	add_child(mob)
+	mob.build(L, int(G.settings.quality))
+	for gi in mob.find_children("*", "GeometryInstance3D", true, false):
+		gi.layers = 1 | LAYER_OUT
 	_weather()
 	if not OS.get_cmdline_user_args().has("--nohorde"):
 		horde = preload("res://scripts/horde.gd").new()

@@ -72,7 +72,8 @@ TEX4K = ['concrete_floor_worn_001', 'damaged_concrete_floor', 'floor_tiles_06', 
          'brick_moss_001', 'brick_wall_02', 'concrete_wall_004', 'concrete_floor_damaged_01', 'granite_tile_02']
 HDRI = 'debris_basement_corridor'       # couloir de sous-sol, néons : les reflets des métaux
 HDRI_OUT = 'kloppenheim_07_puresky'   # acte 2, dehors : ciel couvert de fin d'après-midi (R2 ; 2K suffit, ciel lisse)
-ACG = ['Leaking001', 'Leaking003', 'Leaking005', 'Leaking006', 'AsphaltDamage001']
+ACG = ['Leaking001', 'Leaking003', 'Leaking005', 'Leaking006', 'AsphaltDamage001',
+       'LeafSet029', 'LeafSet017']  # R2 d bis : feuilles de lierre (tools/lierre.py)
 # 2026 : textures récentes d'ambientCG (CC0), rangées comme celles de Poly Haven (_diff, _nor, _arm)
 ACG_TEX = ['PaintedPlaster017', 'Concrete034', 'Concrete046', 'Concrete048', 'MetalPlates017A', 'Metal009', 'Tiles133A',
            'Tiles040', 'OfficeCeiling003', 'Plastic010', 'Plastic006', 'Rubber004',
