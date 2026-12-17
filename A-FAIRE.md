@@ -648,12 +648,25 @@ Construit directement selon la charte : pas de pavé de couleur.
   `water_manhole_cover` ;
 - à télécharger : `modular_pipes`, `industrial_wall_lamp`, `hanging_industrial_lamp`, `ladder_sectioned_01`.
 
-**Modèles Sketchfab (clé API nécessaire ; licence CC BY ou CC0, à choisir et lister au propriétaire)** :
-- une rame de métro abandonnée ;
-- des portillons d'accès ;
-- un distributeur de titres ;
-- des bancs de quai ;
-- une bouche d'aération.
+**Modèles Sketchfab (CC BY, téléchargeables ; la clé API sert au téléchargement)** :
+
+Candidats trouvés le 17 décembre 2026. Avant de garder un modèle, vérifier qu'il n'a ni texte anglais ni marque, sinon
+le retoucher. Les modèles lourds sont allégés par gltf-transform.
+
+| Objet | Modèle (uid) | Auteur | Faces |
+|---|---|---|---|
+| Rame de métro, 1er choix | « Subway Car » (`abc21eee368448a4884376ef1fc444fa`) | james_phan | 180 k |
+| Rame de métro, 2e choix | « Subway Car » (`16099d2bf71c4e0698a119879eae55f9`) | crow.bite | 139 k |
+| Portillons | « Subway Turnstile » (`eed7f05ffcff4251a3f1cbef98342093`) | gunnarcorrea | 1,9 k |
+| Distributeur de titres, 1er choix | « train ticket vending machine » (`bd7a03a15df947f6bd40bb89da218e77`) | neosearch | 1,4 k |
+| Distributeur de titres, 2e choix | « Vending machine 9 » (`bc874afd2e6c4bf59477c6dd04b54a92`) | Jingbari | 190 k |
+| Banc de quai | « Plastic Bench » (`af3ba1ecfaa242f3b5eadaa2d5b34932`) | cguick | 4,7 k |
+| Ventilation du tunnel | « Tunnel ventilation system » (`2056ff9f52ec47bcba45c2166e20c84d`) | roy.3dartist | 238 k |
+
+Écartés :
+- les modèles « low poly » (contraires à la charte) ;
+- ceux qui reprennent un vrai réseau ou une vraie marque (rames de New York ou de Londres, constructeur nommé) ;
+- celui tiré d'un autre jeu.
 
 **À créer (Blender `bpy` ou code)** :
 - le tunnel voûté et le collecteur (kit, aux vraies mesures) ;
