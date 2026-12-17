@@ -179,7 +179,7 @@ l'a relancée sous une forme nouvelle : la **refonte « 100 % réaliste »** de 
 
 **Règle du PC léger, pour toutes les étapes qui restent** (décision du propriétaire du 16 décembre 2026, pour avancer
 plus vite) : à chaque étape, **vérifier seulement que le PC léger marche**. Le jeu se lance, l'image reste lisible et il
-n'y a pas de grosse chute d'images par seconde. Pas de réglages fins pour lui : tout se règle en une fois à l'étape 19 (puis un dernier passage après l'étape 24).
+n'y a pas de grosse chute d'images par seconde. Pas de réglages fins pour lui (l'étape 19 est arrêtée le 17 décembre 2026 : on n'améliore plus le PC léger).
 On garde le PC léger (son PC portable n'a pas de carte graphique).
 
 ### Améliorations demandées le 16 décembre 2026 (« tout ce que t'as dit, tu le fais »)
@@ -512,7 +512,7 @@ de cette section) ; leur texte est gardé pour le détail.
 - 14 bis e (égouts et métro), construit directement selon la charte ci-dessous — fait le 17 décembre 2026 ;
 - 14 bis f (quêtes, radio, sauvegarde, durée : surtout du jeu) — fait le 17 décembre 2026 ;
 - R1 — fait le 17 décembre 2026 ;
-- puis R2, R3, R4, R5, R6 ;
+- puis R2, R3, R4, R5 (R6 arrêtée le 17 décembre 2026 : plus de réglages pour le PC léger) ;
 - puis les étapes 20 à 24.
 
 **Sketchfab** : la refonte en a besoin pour la plupart des modèles. Le 17 décembre 2026, la clé enregistrée était
@@ -535,6 +535,11 @@ des choses sur Sketchfab que tu ne peux pas faire parce que ça ne répond pas, 
   animations (il reste le modèle fait ici) ; les armes bricolées en vrais modèles animés (avec 5 bis) ; des packs plus
   complets pour le pistolet XD, le fusil de précision, la Saiga et le M4A1 (geste de course et de sortie de l'arme,
   faits par le jeu en attendant).
+- 17 déc., début de R4 : 401 (clé refusée). À prendre sur Sketchfab : des zombies avec plus d'animations (attaque à
+  deux mains, impact devant / derrière / tête, chute et relève, ramper, course différente), de nouveaux zombies si la
+  variété manque, le hurleur, le gonflé et le rampant en vrais modèles, un vrai géant pour le Colosse (marche lourde,
+  charge, frappe au sol, cri, impact, mort) et la horde refaite avec eux. En attendant : gestes en miroir, réactions
+  faites par le jeu, le Colosse reste la brute agrandie.
 - (chaque étape R2 à R5 ajoute ici les modèles qu'elle n'a pas pu prendre, avec ce qui les remplace en attendant)
 
 ### La charte réaliste (pour tout ce qui est fait à partir du 17 décembre 2026)
@@ -799,6 +804,15 @@ brillent dans le noir de la rame quand un zombie frappe : elles doivent rester s
 
 **Horde** : refaite à partir des nouveaux modèles.
 
+**Avancement R4** :
+- **R4 a fait** (17 décembre) : une deuxième façon de marcher, de frapper et de tomber pour chaque zombie : les gestes
+  du modèle en miroir, faits au chargement (`scripts/miroir.gd` : la déformation de chaque os passe à l'os symétrique,
+  6 ms par geste) ; chaque zombie tire sa marche au hasard, et le bras qui frappe et sa chute à chaque fois. Les
+  spéciaux n'ont plus de contour de couleur : peau livide aux veines bleues pour le hurleur, peau verdâtre marbrée et
+  luisante pour le gonflé, éclairées comme le reste. Déjà là : blessures qui restent, recul sous les coups, titube,
+  boite, corps qui tombe (`poupee.gd`), rampant.
+- En attente de Sketchfab (clé refusée, 401) : voir la liste.
+
 ### R5. Objets et détails
 
 **Chaque objet en vrai modèle**, animé quand il bouge (couvercle, porte, rotor) :
@@ -810,8 +824,11 @@ brillent dans le noir de la rame quand un zombie frappe : elles doivent rester s
 
 Fin de R5 : `--only=audit` doit trouver 0 pavé et 0 couleur unie visibles.
 
-### R6. Mesure et réglages pour le PC léger (= ancienne étape 19)
+### R6. Mesure et réglages pour le PC léger (= ancienne étape 19) · ARRÊTÉE
 Voir l'étape 19 plus bas, pour tout ce que la refonte a ajouté.
+**Arrêtée (demande du propriétaire du 17 décembre 2026)** : « arrête la phase 19 mesure et réglage PC léger. On va
+arrêter d'améliorer le PC léger, c'est fini. » Plus de mesures ni de réglages pour le PC léger (ni ici, ni à R6, ni
+« un dernier passage après l'étape 24 »). Ce qui est déjà fait pour lui reste tel quel.
 
 ### Correspondance avec les anciennes étapes
 - 15 (murs de l'intérieur) → R1 (le kit) et R2 (intérieurs) ;
@@ -970,7 +987,10 @@ La maison de la docteure Valcourt (`HOUSE` de `campagne.gd`, bâtie en code) et 
 refaire avec le kit de l'étape 15.
 Au loin, la ville reste simple (`_skyline`).
 
-### 19. Mesure et réglages pour le PC léger
+### 19. Mesure et réglages pour le PC léger · ARRÊTÉE
+**Arrêtée (demande du propriétaire du 17 décembre 2026)** : « arrête la phase 19 mesure et réglage PC léger. On va
+arrêter d'améliorer le PC léger, c'est fini. » Plus de mesures ni de réglages pour le PC léger (ni ici, ni à R6, ni
+« un dernier passage après l'étape 24 »). Ce qui est déjà fait pour lui reste tel quel.
 C'est ici que le PC léger est réglé finement, **pour tout ce qui a été ajouté depuis l'étape 9** (jeu et graphismes).
 - `--only=bench` sur toutes les vues.
 - Réglages par qualité : kit simplifié au loin, lumière précalculée plus petite en BASSE et PC léger.

@@ -96,6 +96,10 @@ static func _model_info(id: String) -> Dictionary:
 					var v: Vector3 = an.track_get_key_value(tr, i)
 					var f := an.track_get_key_time(tr, i) / an.length
 					an.track_set_key_value(tr, i, Vector3(v.x - drift.x * f, v.y, v.z - drift.z * f))
+	# R4 : deuxième marche, deuxième coup, deuxième chute : les mêmes gestes en miroir (miroir.gd)
+	for k in ["walk", "attack", "death"]:
+		if M.get(k, "") != "":
+			Miroir.make(ap, sk, M[k], M[k] + "_miroir")
 	# un peu moins clairs que sur Sketchfab : ils se fondent dans la pénombre du complexe comme les autres
 	for m in root.find_children("*", "MeshInstance3D", true, false):
 		for i in m.mesh.get_surface_count():
@@ -225,6 +229,9 @@ var mkey := ""                        # modèle montré (le type, ou « colosse 
 var ap: AnimationPlayer
 var model: Node3D
 var cur_anim := ""
+var gait := "walk"                    # R4 : sa façon de marcher (walk ou walk2, le miroir)
+var atk_var := "attack"               # R4 : le bras qui frappe cette fois
+var death_var := "death"
 var anim: Anim                 # contrôleur d'animation (anim.gd)
 var anim_acc := 0.0
 var atk_at := 0.42
@@ -324,7 +331,15 @@ func _setup_model(info: Dictionary) -> void:
 		"attack": [M.attack, M.atk_from, -1.0, false]}
 	if M.run != "": st["run"] = [M.run, -1.0, -1.0, true]
 	if M.death != "": st["death"] = [M.death, M.death_from, -1.0, false]
-	anim = Anim.make(ap, "zombie_" + mkey, st, {"attack": 0.1, "death": 0.1, "idle": 0.3, "walk": 0.3, "run": 0.3})
+	# R4 : les variantes en miroir (si le squelette en a donné)
+	for k in ["walk", "attack", "death"]:
+		if st.has(k) and ap.has_animation(String(M[k]) + "_miroir"):
+			var v: Array = st[k].duplicate()
+			v[0] = String(M[k]) + "_miroir"
+			st[k + "2"] = v
+	anim = Anim.make(ap, "zombie_" + mkey, st, {"attack": 0.1, "death": 0.1, "idle": 0.3, "walk": 0.3, "run": 0.3,
+		"attack2": 0.1, "death2": 0.1, "walk2": 0.3})
+	gait = "walk2" if (st.has("walk2") and randf() < 0.5) else "walk"
 	anim.go("idle")
 	anim.step(randf() * float(anim.lengths.idle))      # chacun à un moment différent de son attente
 	cur_anim = "idle"
@@ -433,6 +448,7 @@ func tick(dt: float, playing: bool) -> void:
 		var extra := (1.45 if boss else 0.15) if type == "brute" else 0.0
 		if state == "chase" and d < 1.25 + extra:
 			state = "attack"; atk = 0.0; atk_hit = false; atk_t = 0.0; atk_dur = atk_len
+			atk_var = "attack2" if (anim and anim.lengths.has("attack2") and randf() < 0.5) else "attack"
 			Sfx.play3d_on(voice, "zatk")
 		if state == "attack":
 			atk += dt
@@ -520,6 +536,7 @@ func hit(pt: Vector3, dmg := 0.0, head := false, dir := Vector3.ZERO, mark := fa
 func die(head: bool) -> void:
 	state = "dead"; dead = true; t = 0.0
 	dead_t = 0.0; atk_t = -1.0
+	death_var = "death2" if (anim and anim.lengths.has("death2") and randf() < 0.5) else "death"
 	Sfx.play3d("zdie", Vector3(x, 1.2, z), -3.0)
 	if boss:
 		_ring_off()
@@ -717,7 +734,7 @@ func _animate_model(dt: float, v: float, run: bool) -> void:
 	if dead_t >= 0.0:
 		dead_t += dt
 		if M.death != "":
-			want = "death"; spd = M.death_speed
+			want = death_var; spd = M.death_speed
 		else:
 			# pas d'animation de mort : il bascule d'un bloc, les jambes lâchent
 			want = "idle"; spd = 0.25
@@ -725,14 +742,14 @@ func _animate_model(dt: float, v: float, run: bool) -> void:
 			tilt.rotation.x = fall_dir * f * f * 1.52
 			tilt.position.y = -0.12 * f
 	elif atk_t >= 0.0:
-		want = "attack"; spd = M.atk_speed
+		want = "attack" if (boss or state == "cri") else atk_var; spd = M.atk_speed
 		if boss and state == "slam" and slam_t < SLAM_WIND: spd *= 0.3     # annonce du coup au sol : au ralenti
 		if state == "cri": spd *= 0.32                                         # le hurleur : bras levés, il hurle
 	elif not rising and v > 0.12:
 		if (run or v > 1.7 * scale_k) and M.run != "":
 			want = "run"; spd = clampf(v / (M.run_v * scale_k), 0.7, 2.3)
 		else:
-			want = "walk"; spd = clampf(v / (M.walk_v * scale_k), 0.6, 2.2)
+			want = gait; spd = clampf(v / (M.walk_v * scale_k), 0.6, 2.2)
 	anim.go(want, spd)
 	cur_anim = want
 	# touché : il part en arrière d'un bloc ; il titube : buste rejeté en arrière puis il se rattrape ; il boite
