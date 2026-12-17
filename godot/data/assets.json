@@ -1381,22 +1381,22 @@
   "titre": "crowbar_01",
   "triangles": 2300
  },
- "ph/dandelion_01": {
-  "adresse": "https://polyhaven.com/a/dandelion_01",
+ "ph/exterior_aircon_unit": {
+  "adresse": "https://polyhaven.com/a/exterior_aircon_unit",
   "auteur": "Poly Haven",
   "collision": "grille",
-  "fichier": "res://assets/ph/models/dandelion_01/dandelion_01.gltf",
+  "fichier": "res://assets/ph/models/exterior_aircon_unit/exterior_aircon_unit.gltf",
   "licence": "CC0",
   "lod": true,
   "qualite_min": 0,
   "source": "Poly Haven",
   "taille": [
-   4.214,
-   0.17,
-   0.258
+   1.8,
+   0.928,
+   0.374
   ],
-  "titre": "dandelion_01",
-  "triangles": 54764
+  "titre": "exterior_aircon_unit",
+  "triangles": 18986
  },
  "ph/fire_alarm": {
   "adresse": "https://polyhaven.com/a/fire_alarm",
@@ -1449,6 +1449,40 @@
   "titre": "flood_lights",
   "triangles": 76868
  },
+ "ph/garden_gnome": {
+  "adresse": "https://polyhaven.com/a/garden_gnome",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/garden_gnome/garden_gnome.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.258,
+   0.599,
+   0.21
+  ],
+  "titre": "garden_gnome",
+  "triangles": 28858
+ },
+ "ph/garden_hose_wall_mounted_01": {
+  "adresse": "https://polyhaven.com/a/garden_hose_wall_mounted_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/garden_hose_wall_mounted_01/garden_hose_wall_mounted_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.467,
+   0.557,
+   0.25
+  ],
+  "titre": "garden_hose_wall_mounted_01",
+  "triangles": 11684
+ },
  "ph/grass_medium_01": {
   "adresse": "https://polyhaven.com/a/grass_medium_01",
   "auteur": "Poly Haven",
@@ -1465,6 +1499,23 @@
   ],
   "titre": "grass_medium_01",
   "triangles": 24730
+ },
+ "ph/grass_medium_02": {
+  "adresse": "https://polyhaven.com/a/grass_medium_02",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/grass_medium_02/grass_medium_02.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.311,
+   0.405,
+   0.433
+  ],
+  "titre": "grass_medium_02",
+  "triangles": 7842
  },
  "ph/hand_truck": {
   "adresse": "https://polyhaven.com/a/hand_truck",
@@ -1874,23 +1925,6 @@
   "titre": "mounted_fluorescent_lights",
   "triangles": 17820
  },
- "ph/nettle_plant": {
-  "adresse": "https://polyhaven.com/a/nettle_plant",
-  "auteur": "Poly Haven",
-  "collision": "grille",
-  "fichier": "res://assets/ph/models/nettle_plant/nettle_plant.gltf",
-  "licence": "CC0",
-  "lod": true,
-  "qualite_min": 0,
-  "source": "Poly Haven",
-  "taille": [
-   1.083,
-   0.218,
-   0.095
-  ],
-  "titre": "nettle_plant",
-  "triangles": 31304
- },
  "ph/office_notepads": {
   "adresse": "https://polyhaven.com/a/office_notepads",
   "auteur": "Poly Haven",
@@ -1993,6 +2027,40 @@
   "titre": "old_tyre",
   "triangles": 2880
  },
+ "ph/outdoor_table_chair_set_01": {
+  "adresse": "https://polyhaven.com/a/outdoor_table_chair_set_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/outdoor_table_chair_set_01/outdoor_table_chair_set_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.776,
+   0.859,
+   1.831
+  ],
+  "titre": "outdoor_table_chair_set_01",
+  "triangles": 9828
+ },
+ "ph/painted_wooden_bench": {
+  "adresse": "https://polyhaven.com/a/painted_wooden_bench",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/painted_wooden_bench/painted_wooden_bench.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.165,
+   0.889,
+   0.497
+  ],
+  "titre": "painted_wooden_bench",
+  "triangles": 630
+ },
  "ph/pipe_wrench": {
   "adresse": "https://polyhaven.com/a/pipe_wrench",
   "auteur": "Poly Haven",
@@ -2027,6 +2095,23 @@
   "titre": "planter_box_01",
   "triangles": 8094
  },
+ "ph/planter_box_02": {
+  "adresse": "https://polyhaven.com/a/planter_box_02",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/planter_box_02/planter_box_02.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.252,
+   0.453,
+   0.467
+  ],
+  "titre": "planter_box_02",
+  "triangles": 10944
+ },
  "ph/plastic_crate_02": {
   "adresse": "https://polyhaven.com/a/plastic_crate_02",
   "auteur": "Poly Haven",
@@ -2060,6 +2145,23 @@
   ],
   "titre": "plastic_crate_03",
   "triangles": 21740
+ },
+ "ph/plastic_monobloc_chair_01": {
+  "adresse": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/plastic_monobloc_chair_01/plastic_monobloc_chair_01.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.642,
+   0.88,
+   0.628
+  ],
+  "titre": "plastic_monobloc_chair_01",
+  "triangles": 3356
  },
  "ph/portable_generator": {
   "adresse": "https://polyhaven.com/a/portable_generator",
@@ -2230,6 +2332,40 @@
   ],
   "titre": "shrub_02",
   "triangles": 27254
+ },
+ "ph/shrub_03": {
+  "adresse": "https://polyhaven.com/a/shrub_03",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/shrub_03/shrub_03.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   1.367,
+   0.403,
+   0.151
+  ],
+  "titre": "shrub_03",
+  "triangles": 8287
+ },
+ "ph/shrub_04": {
+  "adresse": "https://polyhaven.com/a/shrub_04",
+  "auteur": "Poly Haven",
+  "collision": "grille",
+  "fichier": "res://assets/ph/models/shrub_04/shrub_04.gltf",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Poly Haven",
+  "taille": [
+   0.584,
+   0.219,
+   0.146
+  ],
+  "titre": "shrub_04",
+  "triangles": 27327
  },
  "ph/sledgehammer_01": {
   "adresse": "https://polyhaven.com/a/sledgehammer_01",
@@ -2486,22 +2622,22 @@
   "titre": "water_manhole_cover",
   "triangles": 6301
  },
- "ph/weed_plant_02": {
-  "adresse": "https://polyhaven.com/a/weed_plant_02",
+ "ph/watering_can_metal_01": {
+  "adresse": "https://polyhaven.com/a/watering_can_metal_01",
   "auteur": "Poly Haven",
   "collision": "grille",
-  "fichier": "res://assets/ph/models/weed_plant_02/weed_plant_02.gltf",
+  "fichier": "res://assets/ph/models/watering_can_metal_01/watering_can_metal_01.gltf",
   "licence": "CC0",
   "lod": true,
   "qualite_min": 0,
   "source": "Poly Haven",
   "taille": [
-   2.125,
-   0.075,
-   0.291
+   0.191,
+   0.197,
+   0.452
   ],
-  "titre": "weed_plant_02",
-  "triangles": 11116
+  "titre": "watering_can_metal_01",
+  "triangles": 11837
  },
  "ph/wooden_crate_01": {
   "adresse": "https://polyhaven.com/a/wooden_crate_01",

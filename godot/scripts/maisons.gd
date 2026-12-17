@@ -201,51 +201,12 @@ func build(level: Node3D, quality: int) -> void:
 		node.add_child(mi)
 		kb.commit(node, "Kit")
 		_pieces(node)
-	_parts.clear()
 	print("MAISONS %d bâties" % count)
 
 ## Gouttières et descentes : morceaux du modèle Poly Haven « modular_metal_gutter », en MultiMesh.
 func _pieces(node: Node3D) -> void:
-	for spec in [["modular_metal_gutter", _gutter], ["modular_metal_gutter_section", _pipe]]:
-		var arr: Array = spec[1]
-		if arr.is_empty(): continue
-		var mesh := _part_mesh("ph/modular_metal_gutter", spec[0], Vector3(0, 1, 0) if spec[0] == "modular_metal_gutter" else Vector3(0.5, 0, 0.5))
-		if mesh == null: continue
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = mesh
-		mm.instance_count = arr.size()
-		for i in arr.size():
-			mm.set_instance_transform(i, arr[i])
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		node.add_child(mmi)
-
-## Une pièce d'un modèle, ramenée à l'origine : « anchor » = le point de sa boîte (0..1 sur chaque axe) mis en (0, 0, 0).
-static var _parts := {}
-func _part_mesh(model: String, part: String, anchor: Vector3) -> Mesh:
-	var k := model + "/" + part
-	if _parts.has(k): return _parts[k]
-	var root := Cat.inst(model)
-	var found: ArrayMesh = null
-	if root:
-		for mi in root.find_children("*", "MeshInstance3D", true, false):
-			if String(mi.name) != part: continue
-			var m: Mesh = (mi as MeshInstance3D).mesh
-			var xf := Kit._chain(root, mi)
-			var box: AABB = xf * m.get_aabb()
-			xf = Transform3D(Basis(), -(box.position + box.size * anchor)) * xf
-			found = ArrayMesh.new()
-			for si in m.get_surface_count():
-				var st := SurfaceTool.new()
-				st.begin(Mesh.PRIMITIVE_TRIANGLES)
-				st.append_from(m, si, xf)
-				st.commit(found)
-				var mat := (mi as MeshInstance3D).get_surface_override_material(si)
-				found.surface_set_material(si, mat if mat else m.surface_get_material(si))
-		root.free()
-	_parts[k] = found
-	return found
+	Kit.multi(node, Kit.part("ph/modular_metal_gutter", "modular_metal_gutter", Vector3(0, 1, 0), true), _gutter)
+	Kit.multi(node, Kit.part("ph/modular_metal_gutter", "modular_metal_gutter_section", Vector3(0.5, 0, 0.5), true), _pipe)
 
 ## ------------------------------------------------------------------ une maison
 func _house(h: Dictionary) -> void:

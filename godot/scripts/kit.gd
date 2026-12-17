@@ -135,3 +135,63 @@ class Batch:
 		parent.add_child(mi)
 		_st = {}
 		return mi
+
+## Une ou plusieurs pièces d'un modèle du catalogue (celles dont le nom commence par « prefix »), fusionnées en un
+## maillage (une surface par matière) et ramenées à l'origine : « anchor » = le point de leur boîte (0..1 sur chaque axe)
+## mis en (0, 0, 0). Pour les MultiMesh (gouttières, grillages, haies, poteaux, herbes…).
+static func part(model: String, prefix: String, anchor := Vector3(0.5, 0.0, 0.5), exact := false) -> ArrayMesh:
+	var key := model + "|" + prefix + "|" + str(anchor) + str(exact)
+	if _mesh.has(key): return _mesh[key]
+	var root := Cat.inst(model)
+	var found: ArrayMesh = null
+	if root:
+		var items := []
+		var box := AABB()
+		for mi in root.find_children("*", "MeshInstance3D", true, false):
+			var nm := String(mi.name)
+			if (exact and nm != prefix) or (not exact and not nm.begins_with(prefix)): continue
+			var m: Mesh = (mi as MeshInstance3D).mesh
+			var xf := _chain(root, mi)
+			var bb: AABB = xf * m.get_aabb()
+			box = bb if items.is_empty() else box.merge(bb)
+			items.append([mi, m, xf])
+		if not items.is_empty():
+			var shift := Transform3D(Basis(), -(box.position + box.size * anchor))
+			var by := {}
+			for it in items:
+				var m: Mesh = it[1]
+				for si in m.get_surface_count():
+					var mat: Material = (it[0] as MeshInstance3D).get_surface_override_material(si)
+					if mat == null: mat = m.surface_get_material(si)
+					if not by.has(mat):
+						var st := SurfaceTool.new()
+						st.begin(Mesh.PRIMITIVE_TRIANGLES)
+						by[mat] = st
+					(by[mat] as SurfaceTool).append_from(m, si, shift * (it[2] as Transform3D))
+			found = ArrayMesh.new()
+			for mat in by:
+				(by[mat] as SurfaceTool).commit(found)
+				found.surface_set_material(found.get_surface_count() - 1, mat)
+		root.free()
+	_mesh[key] = found
+	return found
+
+## Un MultiMesh d'une pièce (transforms : liste de Transform3D) ; distance d'affichage (0 = toujours).
+static func multi(parent: Node3D, mesh: Mesh, xf: Array, vis := 0.0, shadow := true) -> MultiMeshInstance3D:
+	if mesh == null or xf.is_empty(): return null
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xf.size()
+	for i in xf.size():
+		mm.set_instance_transform(i, xf[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	if vis > 0.0:
+		mmi.visibility_range_end = vis
+		mmi.visibility_range_end_margin = vis * 0.1
+		mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	if not shadow:
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mmi)
+	return mmi

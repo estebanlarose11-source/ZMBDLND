@@ -526,6 +526,10 @@ des choses sur Sketchfab que tu ne peux pas faire parce que ça ne répond pas, 
 - 17 déc., fin de R1 : de nouveau 401 (clé refusée). R1 n'avait besoin d'aucun modèle Sketchfab (le kit est fait dans
   Blender).
 - 5 bis : les 25 pièces de craft en vrais modèles → en attente.
+- 17 déc., début de R2 d : 401 (clé refusée). R2 d est fait avec Poly Haven ; manquent, à prendre sur Sketchfab quand la
+  clé marchera : abribus, panneaux de signalisation, boîtes aux lettres, poubelles de rue à couvercle, vélos abandonnés,
+  balançoires et jeux d'enfants des jardins, mauvaises herbes en touffes (les modèles Poly Haven sortaient noirs :
+  remplacées par les touffes d'herbe de la vallée et de petits buissons).
 - (chaque étape R2 à R5 ajoute ici les modèles qu'elle n'a pas pu prendre, avec ce qui les remplace en attendant)
 
 ### La charte réaliste (pour tout ce qui est fait à partir du 17 décembre 2026)
@@ -699,6 +703,17 @@ propriétaire la veut. Images d'exemple : la photo déjà montrée, et la charte
   disparaissent. Les bâtiments de 14 bis ont de vraies façades (brique pour l'école, enduits pour la pharmacie, le
   commissariat et l'hôpital, bardage pour le supermarché) et de vraies fenêtres à l'étage (encadrement de béton,
   appui, dormant, vitre, volets roulants, planches) au lieu des carrés noirs.
+- **R2 d fait** (17 décembre) : jardins et rues. `scripts/jardins.gd` : devant 30 maisons, une clôture sur la limite du
+  terrain (8,8 m de l'axe de la rue) et des retours le long des côtés, de cinq sortes (muret et grille de fer rouillée
+  parfois tordue, palissade de planches avec des trous et des planches penchées, haie, grillage qui pend, muret enduit) ;
+  portillon (ouvert, fermé ou arraché) devant la porte, ouverture devant le garage ; touffes d'herbe et petits buissons
+  au pied des clôtures et des façades ; dans les jardins : jardinières, chaise renversée, nain, arrosoir, banc, table et
+  chaises, sac poubelle, pneu ; climatiseur ou tuyau d'arrosage au mur. Dans les rues : poteaux électriques en bois
+  (quelques-uns penchés) tous les 30 m avec trois fils qui pendent, herbe le long des bordures et des limites de
+  terrain ; bancs et jardinières devant l'école, la pharmacie et l'hôpital (Poly Haven). Les clôtures et les poteaux
+  bloquent (grille de déplacement). Tout ce qui restait de l'ancien modèle dans la zone jouable est retiré. Les images
+  téléchargées depuis R2 c n'avaient pas de mipmaps (moiré sur la brique au loin) : `tools/imports.py` relancé, à
+  refaire après chaque téléchargement.
 
 ### R3. Armes et caméra
 

@@ -31,7 +31,7 @@ for imp in ROOT.glob('assets/**/*.import'):
         'compress/normal_map': '1' if re.search(r'(_nor|-n)\b|_nor_|_normal', src) else '0',
     }
     want['process/size_limit'] = '0'   # pleine taille partout (installateur ≈ 620 Mo, mis en ligne sur GitHub)
-    if re.search(r'loin_col|herbe_col|TreeAtlas_baseColor|BranchMat_diffuse|fern_02|shrub_03', src):
+    if re.search(r'loin_col|herbe_col|TreeAtlas_baseColor|BranchMat_diffuse|fern_02|shrub_0\d|grass_medium|moss_01', src):
         # aiguilles des sapins (transparence découpée) : les petites versions gardent autant d'aiguilles (sinon les
         # arbres maigrissent et deviennent transparents au loin)
         want['mipmaps/preserve_alpha_test_coverage'] = 'true'

@@ -122,6 +122,12 @@ static func stamp_city() -> void:
 			Grid.zone_of[c] = "ville"
 			Grid.ceil[c] = 0.0
 			Grid.solid[c] = hv if hv >= 0.3 else 0.0
+			# R2 c, d : dans la boîte des rues, l'ancien modèle n'existe plus que sous les maisons rebâties
+			var wx := x0 + i + 0.5
+			var wz := z0 + j + 0.5
+			if Rues.BOX.has_point(Vector2(wx, wz)) and not Maisons.covers(wx, wz, 0.5):
+				Grid.solid[c] = 0.0
+	Jardins.stamp()
 	# le cordon de l'armée tout autour de la partie jouable (grillage et barrages)
 	for z in range(PLAY[1], PLAY[3]):
 		for x in [PLAY[0], PLAY[2] - 1]:
@@ -182,6 +188,12 @@ func build() -> void:
 	for gi in maisons.find_children("*", "GeometryInstance3D", true, false):
 		gi.layers = 1 | LAYER_OUT
 	city_mats.append(maisons.glass_mat)
+	var jardins := Jardins.new()
+	jardins.name = "Jardins"
+	add_child(jardins)
+	jardins.build(L, int(G.settings.quality))
+	for gi in jardins.find_children("*", "GeometryInstance3D", true, false):
+		gi.layers = 1 | LAYER_OUT
 	_skyline()
 	_props()
 	_lights()
@@ -593,8 +605,9 @@ func _split(mesh: Mesh, s: int, rel: Transform3D, n: int) -> Array:
 		# R2 : le sol du modèle (tout ce qui est bas) est remplacé par rues.gd dans sa boîte
 		if ty <= 0.0605 and Rues.BOX.has_point(Vector2(OXC + S * c.x, OZC + S * c.z)):
 			continue
-		# R2 c : les maisons de l'ancien modèle, rebâties par maisons.gd
-		if ty > 0.0605 and Maisons.covers(OXC + S * c.x, OZC + S * c.z, 0.7):
+		# R2 c, d : tout ce qui reste de l'ancien modèle dans la boîte (maisons, murets, clôtures) est refait
+		# (maisons.gd, jardins.gd)
+		if Rues.BOX.has_point(Vector2(OXC + S * c.x, OZC + S * c.z)):
 			continue
 		var ci := clampi(int((c.x - lo.x) / span * n), 0, n - 1)
 		var cj := clampi(int((c.z - lo.y) / span * n), 0, n - 1)
@@ -773,6 +786,14 @@ func _props() -> void:
 			"fire_hydrant": sz = 0.5
 			"rusted_wheel_rim_01": sz = 0.6
 		put(e[0], sz, e[1], e[2], rng.randf() * TAU if e[0] != "covered_car" else PI / 2)
+	# R2 d : bancs et bacs à fleurs (laissés à l'abandon) devant l'école, la pharmacie et l'hôpital
+	for e in [["painted_wooden_bench", 1.2, 46.0, 35.4, 0.0], ["painted_wooden_bench", 1.2, 70.0, 35.6, 0.05],
+			["planter_box_02", 1.25, 42.0, 35.6, 0.0], ["planter_box_02", 1.25, 74.0, 35.6, 0.0],
+			["planter_box_01", 0.9, 2.5, 74.8, 0.0], ["planter_box_01", 0.9, 15.5, 74.8, 0.0],
+			["painted_wooden_bench", 1.2, 52.0, 95.2, PI], ["painted_wooden_bench", 1.2, 66.0, 95.4, PI + 0.1],
+			["planter_box_02", 1.25, 48.0, 95.4, 0.0], ["planter_box_02", 1.25, 70.0, 95.3, 0.0]]:
+		if _free(e[2], e[3], 1.0):
+			put(e[0], e[1], e[2], e[3], e[4])
 	# plaques d'égout (les brèches de dehors) : couvercle poussé de côté, trou noir
 	for m in MANHOLES:
 		var hole := MeshInstance3D.new()

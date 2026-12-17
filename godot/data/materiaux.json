@@ -281,10 +281,10 @@
   "monde": 0.5
  },
  "batiments_super_ext": {
-  "tex": "exterior_wall_cladding",
-  "couleur": "#d0d2ce",
-  "monde": 0.5,
-  "note": "supermarché : bardage"
+  "tex": "white_plaster_rough_01",
+  "couleur": "#cfd1cc",
+  "monde": 1.0,
+  "note": "supermarché : enduit peint"
  },
  "batiments_super_in": {
   "tex": "PaintedPlaster017",
@@ -690,5 +690,12 @@
   "tex": "concrete_floor_worn_001",
   "uv": 1.0,
   "couleur": "#b0ada6"
+ },
+ "jardin_fer": {
+  "tex": "green_metal_rust",
+  "uv": 1.0,
+  "teinte_sommets": true,
+  "rugosite": 0.7,
+  "note": "grilles et portillons en fer peint rouillé (Poly Haven green_metal_rust)"
  }
 }

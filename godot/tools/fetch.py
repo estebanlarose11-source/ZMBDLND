@@ -59,8 +59,12 @@ MODELS = [
     'vintage_flashlight', 'plastic_crate_03', 'wooden_crate_02',
     # R2 : la ville réaliste (gouttières, volets roulants, lampadaire, poteaux, banc, bac, végétation sauvage)
     'modular_metal_gutter', 'rollershutter_window_01', 'street_lamp_02', 'modular_electricity_poles',
-    'modular_street_seating', 'planter_box_01', 'shrub_01', 'shrub_02', 'weed_plant_02', 'grass_medium_01',
-    'nettle_plant', 'dandelion_01',
+    'modular_street_seating', 'planter_box_01', 'shrub_01', 'shrub_02', 'grass_medium_01',
+    # R2 d : clôtures, haies, mobilier des jardins et des rues, herbes folles
+    'shrub_03', 'shrub_04', 'grass_medium_02', 'exterior_aircon_unit',
+    'garden_hose_wall_mounted_01', 'painted_wooden_bench', 'planter_box_02', 'plastic_monobloc_chair_01',
+    'outdoor_table_chair_set_01', 'garden_gnome', 'watering_can_metal_01',
+    'power_box_01', 'utility_box_01',
 ]
 # murs, sols, plafonds : aussi en 4K
 TEX4K = ['concrete_floor_worn_001', 'damaged_concrete_floor', 'floor_tiles_06', 'hangar_concrete_floor', 'garage_floor',

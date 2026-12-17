@@ -175,7 +175,10 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
   dry_branches_medium_01 (branches mortes), tree_stump_01 (souches), allégés par `godot/tools/blender/nature/sol.py` ;
   les maisons de la ville (R2) : red_brick, white_plaster_rough_01, yellow_plaster, worn_cracked_plaster,
   exterior_wall_cladding, distressed_painted_planks, clay_roof_tiles_02, grey_roof_tiles, wood_shutter,
-  wooden_garage_door, modular_metal_gutter).
+  wooden_garage_door, modular_metal_gutter ; les jardins et les rues (R2 d) : modular_electricity_poles, shrub_02 à 04,
+  painted_wooden_bench, planter_box_01 et 02, plastic_monobloc_chair_01, outdoor_table_chair_set_01,
+  garden_gnome, watering_can_metal_01, exterior_aircon_unit, garden_hose_wall_mounted_01, power_box_01,
+  utility_box_01, green_metal_rust).
 - ambientCG (https://ambientcg.com) : textures, décalcomanies et façades des tours de bureaux au loin (Facade021A, 022A, 024A, 025A) ;
   carrelage du métro (Tiles133D, Tiles134D).
 - Ambiances du souterrain (eau, tunnel, gouttes) : faites par le jeu à partir de bruit filtré (`godot/tools/souterrain_sons.py`).
