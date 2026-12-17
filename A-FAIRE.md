@@ -2,8 +2,8 @@
 
 À lire en premier pour reprendre dans une nouvelle conversation (puis `REPRENDRE.md` pour le reste du projet).
 Version PC = `godot/` (Godot 4.8). Travail poussé directement sur `main` (choix du propriétaire).
-**La grosse amélioration des graphismes « sur plusieurs jours » est arrêtée** (demande du propriétaire) : on garde tout
-ce qui est déjà fait, mais on ne la continue pas. **Pas de version 7 de l'installateur** avant que le propriétaire le demande.
+**La grosse amélioration des graphismes « sur plusieurs jours » était arrêtée** ; le 17 décembre 2026, le propriétaire
+l'a relancée sous une forme nouvelle : la **refonte « 100 % réaliste »** de tout le jeu (section plus bas, étapes R1 à R6). **Pas de version 7 de l'installateur** avant que le propriétaire le demande.
 
 ## Les 3 demandes du propriétaire à faire ensemble
 
@@ -299,7 +299,7 @@ On garde le PC léger (son PC portable n'a pas de carte graphique).
         directeur ; elle revient si elle a été effacée sans être tuée. La masse électrique ne fait plus de « coup de
         feu » (`G.shot_t`). Les fenêtres condamnées montrent les planches de dedans (plus de trou noir). Essai
         `--only=hopital` ;
-      - **d. supermarché, station-service et école** — fait, en attente de validation : trois entrées de plus dans
+      - **d. supermarché, station-service et école** — fait, validé le 17 décembre 2026 : trois entrées de plus dans
         `BUILDINGS`. **Supermarché** (x -20 à 18, z 97–113, en face de l'hôpital de l'autre côté de l'avenue) : grand
         bandeau rouge « SUPERMARCHÉ » (pas de marque), vitrines, une porte, deux vitres cassées, rideau de fer tagué
         « FERMÉ », chariots et voiture devant. Dedans : 6 caisses, 7 gondoles hautes (2,3 m : elles cachent la vue, une
@@ -420,7 +420,251 @@ de rue du cordon (grille `ville.json`, barrages déplacés), sans plus.
 - `--only=` pour chaque lieu (`pharmacie`, `commissariat`, `supermarche`, `ecole`, `hopital`, `egouts`, `metro`).
 - `--only=bench` dans le supermarché et l'hôpital (les plus grands).
 
-## Reste à faire (suite) : graphismes réalistes, étapes 15 à 19 (demande du propriétaire du 16 décembre 2026)
+## Reste à faire (suite) : la refonte « 100 % réaliste » (demande du propriétaire du 17 décembre 2026)
+
+**La demande** : tout le jeu passe en direction artistique 100 % réaliste : ville, extérieur, intérieur, couloirs, décors,
+armes, ennemis, boss et chaque objet. **Zéro style « blocs » ou jouet**. Ce qui fait « prototype » est marqué à refaire
+entièrement (bilan plus bas). La refonte se fait par priorité, sans tout casser d'un coup :
+architecture propre → environnement et éclairage → armes et caméra → ennemis et boss → objets et détails.
+
+**Comment on avance, à chaque étape** :
+1. Envoyer au propriétaire la **liste exacte des assets et fichiers** à importer ou à créer (nom, source, licence,
+   taille, où il sert).
+2. Attendre sa validation de la liste.
+3. Importer, puis coder l'intégration.
+4. Envoyer des captures avant / après et la mesure des images par seconde (`--only=bench`), puis attendre sa validation.
+
+**Le but final** : un beau jeu avec un effet réaliste partout. En arrivant aux graphismes, vérifier que chaque étape
+va dans ce sens, sinon l'adapter. Les étapes 15 à 19 plus bas sont reprises dans cette refonte (correspondance à la fin
+de cette section) ; leur texte est gardé pour le détail.
+
+**Ordre** :
+- 14 bis e (égouts et métro), construit directement selon la charte ci-dessous ;
+- 14 bis f (quêtes, radio, sauvegarde, durée : surtout du jeu) ;
+- puis R1, R2, R3, R4, R5, R6 ;
+- puis les étapes 20 à 24.
+
+**Sketchfab** : la refonte en a besoin pour la plupart des modèles. Le 17 décembre 2026, la clé enregistrée était
+refusée (401) ; une nouvelle a été demandée au propriétaire (secret « Clé d'API Sketchfab » de l'environnement, hôte
+`api.sketchfab.com`, mot `Token` devant la clé). À vérifier au début de chaque étape : `curl https://api.sketchfab.com/v3/me`.
+
+### La charte réaliste (pour tout ce qui est fait à partir du 17 décembre 2026)
+
+**Proportions réelles, en mètres** :
+- porte 0,83 × 2,04 m ; plafond 2,5 à 3 m (commerces 3,5 à 4,5 m) ;
+- marche 17 × 28 cm ; table 75 cm ; comptoir 0,9 à 1,05 m ; assise de chaise 45 cm ;
+- voiture environ 4,3 × 1,8 m ; yeux du joueur à 1,65 m.
+
+**Matières** :
+- PBR complètes : couleur, relief (normale), occlusion, rugosité, métal ;
+- 2K en NORMALE, 4K en HAUTE et ULTRA ;
+- à la vraie échelle (une brique = 21,5 × 6,5 cm) ;
+- sources : Poly Haven et ambientCG (CC0).
+
+**Plus de couleur unie ni de pavé visible** :
+- `_plain` est réservé aux petites choses qui brillent (LED, écrans, voyants) ;
+- un pavé (`BoxMesh`) ne sert plus qu'aux collisions, ou à une surface plate et texturée (mur, dalle) ;
+- jamais pour un meuble ou un objet.
+
+**Usure partout** :
+- saleté au pied des murs, coulures, rouille, poussière, bords abîmés, traces ;
+- faite avec des décalcomanies et des masques de saleté.
+
+**Lumière** :
+- dehors : soleil, ciel HDRI, brouillard de profondeur (volumétrique en HAUTE et ULTRA) ;
+- dedans : lumière précalculée (LightmapGI), peu de lampes, du chaud contre du froid, des coins sombres ;
+- une sonde de reflets par pièce, et des ombres sur les lampes proches.
+
+**Modèles** :
+- en `.glb`, aux vraies proportions ;
+- 2 ou 3 niveaux de détail (LOD) et une collision simple ;
+- les CC BY sont crédités dans `CREDITS.md` ;
+- sources : Poly Haven et ambientCG (CC0), Sketchfab (CC BY ou CC0), Blender (`bpy`) pour ce qui n'existe pas.
+
+**Animations** : AnimationPlayer et AnimationTree (machine à états) pour tout ce qui bouge.
+
+**Toujours** :
+- tout en français ;
+- tout original : aucune marque, aucun nom ni objet d'un autre jeu ;
+- le jeu se passe en 2026.
+
+**PC portable sans carte graphique** :
+- le rendu complet est en HAUTE et ULTRA ;
+- en PC léger : mêmes modèles, niveaux de détail plus bas, lumière précalculée (elle ne coûte presque rien), pas de
+  brouillard volumétrique ;
+- à chaque étape, vérifier seulement que le jeu marche ; les réglages fins se font à R6.
+
+### Bilan au 17 décembre 2026 : ce qui est déjà réaliste, ce qui est à refaire
+
+| Élément | Aujourd'hui | Verdict | Étape |
+|---|---|---|---|
+| Ville (`assets/ville/ville.glb`) | modèle « Low Poly City v2 », style low poly | **à refaire entièrement** dans la zone jouable | R2 |
+| Sol de la ville (`city.gdshader`) | bitume en shader, sans vrais trottoirs | **à refaire** | R2 |
+| Épaves, voitures, débris de la ville | modèles Sketchfab | réalistes : garder, vérifier l'échelle | R2 |
+| Complexe du labo (`level.gd`) | textures PBR, néons, sondes, décalcomanies ; murs = pavés plats | à reprendre : plinthes, moulures, chambranles, lumière précalculée | R2 |
+| 5 bâtiments de 14 bis (`batiments.gd`) | coques en pavés texturés, environ 120 pavés et couleurs unies pour le mobilier | coques avec le kit ; **mobilier à refaire entièrement** ; plan et jeu gardés | R2, R5 |
+| Maison Valcourt (`campagne.gd`) | bâtie en code | **à refaire entièrement** | R2 |
+| Barrage de l'armée, camp médical, machine de quête (`act2.gd`) | en partie en pavés | **à refaire** | R2, R5 |
+| Hélicoptère de la fin (`extraction.gd`) | « formes simples » | **à refaire entièrement** | R5 |
+| Armes à feu (`assets/armes/`) | packs Sketchfab bras + arme + animations | réalistes : garder ; vérifier chaque animation | R3 |
+| 8 armes bricolées (`assets/bricole/`) | modèles Sketchfab | garder les modèles ; animations à compléter | R3 |
+| Le Souffleur | fait en code (`make_souffleur`) | **à refaire entièrement** | R3 |
+| Anciennes armes du jeu web (`assets/game/models/gun_*.glb`, `arms.glb`) | encore chargées en secours | à retirer si plus utilisées | R1 |
+| Sang, impacts, fumée (`fx.gd`) | particules simples | à refaire selon la matière touchée | R3 |
+| Zombies (8 modèles `assets/zombies3d/`) | Sketchfab, animations partagées : repos, marche, course, une attaque, une mort | garder les modèles ; **animations à compléter** | R4 |
+| Zombies spéciaux (`speciaux.gd`) | contours de couleur (blanc, vert) | **à refaire** : reconnaissables par la silhouette et le son, sans contour | R4 |
+| Le Colosse (`colosse.glb`) | une seule texture, animations des zombies | **à refaire entièrement** | R4 |
+| Horde (`assets/horde/`) | animations en textures, mêmes modèles | garder ; suivre les nouveaux modèles | R4 |
+| Corps qui tombent (`poupee.gd`) | Verlet | garder ; vérifier sur les nouveaux modèles | R4 |
+| Butin : munitions, trousses, piles (`loot.gd`) | pavés colorés | **à refaire entièrement** | R5 |
+| 25 pièces de craft (`craft.gd`), pièces du plan (`quest.gd`) | pavés | **à refaire entièrement** | R5 |
+| Caisse mystère (`mystery.gd`) | en partie en pavés | à vérifier, à refaire si besoin | R5 |
+| Établi (`etabli.glb`), environ 70 accessoires Poly Haven | vrais modèles | garder | — |
+| Interface (menus, barre du bas) | 2D | hors refonte | — |
+
+### R1. Architecture propre (rien de nouveau à l'écran, tout le reste s'appuie dessus)
+
+- **Catalogue unique** `data/assets.json`. Pour chaque asset : id, fichier, source, licence, auteur, taille réelle,
+  niveaux de détail, collision, qualité minimale. Le jeu charge par id : plus de chemins écrits en dur dans les scripts.
+- **Bibliothèque de matières** `assets/materiaux/*.tres`, une par surface : plâtre peint, carrelage, béton, brique,
+  bitume, métal peint, inox, bois, linoléum… En 2K ou 4K selon la qualité. Plus de matières créées en code.
+- **Kit modulaire** `assets/kit/`, fait dans Blender par `tools/blender/kit/` (bpy), aux vraies mesures :
+  - murs avec plinthes, encadrements de portes, portes ;
+  - fenêtres et vitrines, rideaux de fer, quais ;
+  - escaliers, corniches, faux plafonds.
+
+  `batiments.gd` garde le plan (`BUILDINGS`, la grille) mais pose des pièces du kit au lieu de pavés.
+- **Contrôleurs d'animation communs** :
+  - un AnimationTree pour les zombies et le boss ;
+  - un pour les armes.
+- **Audit automatique** `--only=audit` : compte, fichier par fichier, les pavés et couleurs unies encore visibles. Le
+  but est 0 à la fin de R5.
+- **Ménage** : retirer ce qui ne sert plus (anciens modèles du jeu web).
+
+### R2. Environnement et éclairage (reprend les étapes 15 à 18)
+
+**À demander au propriétaire avant de commencer** :
+- la ville le jour, le soir ou la nuit ? avec de la pluie ?
+- 2 ou 3 images d'exemple.
+
+**Ville** : dans la zone jouable, remplacer la « Low Poly City » par une ville abandonnée et en partie en ruine.
+- Sol :
+  - bitume fissuré, trottoirs à bordures, caniveaux, passages piétons ;
+  - plaques d'égout, flaques, feuilles, papiers.
+- Bâtiments :
+  - façades en brique, en enduit ou en bardage ;
+  - fenêtres avec encadrements et appuis, volets ;
+  - gouttières, perrons, clôtures.
+- Mobilier urbain : lampadaires, panneaux, abribus, poubelles.
+- Végétation sauvage : herbes dans les fissures, lierre, haies non taillées.
+- Au loin : des silhouettes simples mais réalistes.
+
+**Ciel et air** : ciel HDRI, brouillard, poussière qui flotte.
+
+**Intérieurs** : le kit de R1 partout :
+- le complexe ;
+- les 5 bâtiments de 14 bis ;
+- la maison Valcourt ;
+- les égouts et le métro.
+
+Avec la lumière précalculée (deux états du courant dans le complexe) et l'étalonnage des couleurs (bleu-gris, contrasté,
+peu saturé).
+
+### R3. Armes et caméra
+
+**Pour chaque arme** :
+- le modèle et les bras ;
+- les animations complètes : sortie, repos, marche, course, tir, visée, rechargement chargeur plein et chargeur vide ;
+- le Souffleur en vrai modèle ;
+- les armes bricolées animées comme les autres.
+
+**Le feeling** :
+- recul, balancement, inertie de la visée ;
+- flamme au bout du canon, douilles, fumée ;
+- impacts et sons selon la matière touchée (béton, métal, bois, chair).
+
+**La caméra** : mouvement de tête, respiration, secousses, flou de profondeur en visée (HAUTE et ULTRA).
+
+### R4. Ennemis et boss
+
+**Zombies** :
+- garder les 8 modèles, en ajouter si la variété manque ;
+- blessures visibles ;
+- animations dans un AnimationTree :
+  - repos ; marche (2 façons) ; course ; attaque (2 ou 3) ;
+  - impact (devant, derrière, tête) ; chute et relève ; mort (3 façons) ; ramper ;
+- le corps qui tombe (`poupee.gd`) gardé.
+
+**Spéciaux** : hurleur, gonflé et rampant en vrais modèles, sans contour de couleur.
+
+**Le Colosse** : un vrai modèle de géant, avec ses propres animations :
+- marche lourde, charge, frappe au sol ;
+- cri, impact, mort.
+
+**Horde** : refaite à partir des nouveaux modèles.
+
+### R5. Objets et détails
+
+**Chaque objet en vrai modèle**, animé quand il bouge (couvercle, porte, rotor) :
+- le butin : boîte de munitions, trousse de soin, piles, jerrican, clés, badge ;
+- les pièces du plan et les 25 pièces de craft ;
+- la caisse mystère ;
+- le mobilier des 5 bâtiments : rayons, caisses enregistreuses, frigos, lits d'hôpital, pupitres, chariots… ;
+- le barrage, le camp médical, l'hélicoptère.
+
+Fin de R5 : `--only=audit` doit trouver 0 pavé et 0 couleur unie visibles.
+
+### R6. Mesure et réglages pour le PC léger (= ancienne étape 19)
+Voir l'étape 19 plus bas, pour tout ce que la refonte a ajouté.
+
+### Correspondance avec les anciennes étapes
+- 15 (murs de l'intérieur) → R1 (le kit) et R2 (intérieurs) ;
+- 16 (lumière précalculée, couleurs) → R2 ;
+- 17 (la rue) et 18 (maisons et immeubles) → R2 (ville) ;
+- 19 (PC léger) → R6.
+
+### Morceau 14 bis e (égouts et métro) : liste des assets à valider avant de coder
+
+Construit directement selon la charte : pas de pavé de couleur.
+
+**Textures Poly Haven (CC0, 2K et 4K)** :
+
+| Texture | Où elle sert |
+|---|---|
+| `brick_moss_001` | voûtes en brique des égouts |
+| `brick_wall_02` | voûtes en brique des égouts |
+| `concrete_wall_004` | collecteur en béton |
+| `concrete_floor_damaged_01` | banquettes au bord de l'eau |
+| `rusty_metal_grid` | grilles |
+| `metal_grate_rusty` | caillebotis |
+| `dirty_tiles` | carrelage des couloirs du métro |
+| `granite_tile_02` | quai |
+| `rusty_metal_02` | portes techniques, rails |
+| `painted_metal_shutter` | grille de la station |
+
+**Modèles Poly Haven (CC0)** :
+- déjà dans le projet (`assets/ph/models/`) : `modular_industrial_pipes_01`, `modular_electric_cables`,
+  `caged_hanging_light`, `mounted_fluorescent_lights`, `trashbag`, `metal_trash_can`, `plastic_crate_02`,
+  `water_manhole_cover` ;
+- à télécharger : `modular_pipes`, `industrial_wall_lamp`, `hanging_industrial_lamp`, `ladder_sectioned_01`.
+
+**Modèles Sketchfab (clé API nécessaire ; licence CC BY ou CC0, à choisir et lister au propriétaire)** :
+- une rame de métro abandonnée ;
+- des portillons d'accès ;
+- un distributeur de titres ;
+- des bancs de quai ;
+- une bouche d'aération.
+
+**À créer (Blender `bpy` ou code)** :
+- le tunnel voûté et le collecteur (kit, aux vraies mesures) ;
+- l'eau sale (shader) ;
+- la voie : rails, traverses, ballast ;
+- le quai avec sa bande d'alerte, l'escalier de sortie ;
+- les panneaux de stations aux noms inventés et le plan du réseau (image faite par nous).
+
+## Reste à faire (suite) : graphismes réalistes, étapes 15 à 19
+
+**Reprises dans la refonte « 100 % réaliste » (R1 à R6, plus haut)** : ce texte reste pour le détail. (demande du propriétaire du 16 décembre 2026)
 
 **À faire après les étapes 9 à 14 et 14 bis (la carte agrandie), dans cet ordre.** Cette demande relance l'amélioration des graphismes arrêtée le
 15 décembre, mais seulement pour ces étapes. Le propriétaire a demandé de ne pas les commencer tout de suite : les noter
