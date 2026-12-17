@@ -149,6 +149,7 @@ func build() -> void:
 	make_materials()
 	place_lamps()
 	build_shell()
+	_bake_power()
 	build_lamps()
 	build_doors()
 	build_obstacles()
@@ -187,6 +188,7 @@ func place_lamps() -> void:
 				if Grid.solid[Grid.cell_at(x, z)] >= Grid.WALL:
 					continue
 				var u := rng.randf()
+				# R2 f : les galeries de service (anciennes) ont des réglettes blanc chaud, le reste du complexe blanc froid
 				# survival-horror : dans les couloirs (pièces étroites), plus de néons cassés, faibles ou qui clignotent
 				var corridor: bool = minf(w, d) <= 5.0
 				var broken: bool = u < room.lamps.broken + (0.17 if corridor else 0.0)
@@ -194,7 +196,7 @@ func place_lamps() -> void:
 				# un néon sur deux presque éteint : des flaques de lumière et des zones d'ombre, pas un éclairage uniforme
 				var dim: bool = (nx * nz >= 2 and (a + b) % 2 == 1 or corridor and rng.randf() < 0.3) and not red and room.lamps.get("dim", true)
 				var l := {"pos": Vector3(x, room.lamps.get("y", room.ceil - 0.06), z), "rk": room.lamps.get("k", 1.0), "along": "x" if w >= d else "z", "broken": broken, "red": red,
-					"flick": not broken and not dim and rng.randf() < (0.22 if corridor else 0.12), "col": Color(1.0, 0.16, 0.08) if red else Color(0.9, 0.95, 1.0),
+					"flick": not broken and not dim and rng.randf() < (0.22 if corridor else 0.12), "col": Color(1.0, 0.16, 0.08) if red else (Color(1.0, 0.8, 0.58) if room.zone == "galeries" else Color(0.9, 0.95, 1.0)),
 					"I": 0.0 if broken else (0.12 if dim else 1.0), "pw": false, "on": 1.0, "zone": room.zone, "dim": dim, "buzz": false,
 					"modern": room.zone in MODERN}
 				if room.get("power", false):
@@ -218,8 +220,13 @@ func place_lamps() -> void:
 class Bucket:
 	var st := SurfaceTool.new()
 	var n := 0
-	func _init() -> void:
+	var bake: Callable              # R2 f : lumière précalculée (courant coupé, rétabli) à chaque sommet
+	func _init(b := Callable()) -> void:
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		bake = b
+		if bake.is_valid():
+			st.set_custom_format(0, SurfaceTool.CUSTOM_RGBA_HALF)
+			st.set_custom_format(1, SurfaceTool.CUSTOM_RGBA_HALF)
 	## Quadrilatère a-b-c-d (sens inverse des aiguilles vu de devant), normale nrm, texture en mètres / s.
 	func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, nrm: Vector3, s := 2.0, ao := [1.0, 1.0, 1.0, 1.0]) -> void:
 		var pts := [a, b, c, d]
@@ -232,6 +239,10 @@ class Bucket:
 			else: uv = Vector2(p.x / s, -p.y / s)
 			st.set_uv(uv)
 			st.set_color(Color(ao[k], ao[k], ao[k]))
+			if bake.is_valid():
+				var e: Array = bake.call(p, nrm)
+				st.set_custom(0, e[0])
+				st.set_custom(1, e[1])
 			st.add_vertex(p)
 		# Godot : faces avant dans le sens des aiguilles d'une montre
 		st.add_index(n); st.add_index(n + 2); st.add_index(n + 1)
@@ -297,8 +308,9 @@ func ceil_mat_of(room) -> String:
 func build_shell() -> void:
 	var B := {}
 	var runs := {}
+	_bake_field()
 	for k in ["f_sas", "f_gal", "f_labo", "f_hangar", "f_c", "wall", "wall_raw", "wall_block", "low", "low_raw", "low_tiles", "ceil", "ceil_raw", "trim"]:
-		B[k] = Bucket.new()
+		B[k] = Bucket.new(_bake_at)
 	for j in Grid.NZ:
 		for i in Grid.NX:
 			var c := Grid.idx(i, j)
@@ -343,6 +355,131 @@ func build_shell() -> void:
 		if mi:
 			mi.name = "shell_" + k
 	_shell_trims(runs)
+
+# ------------------------------------------------------------------ R2 f : lumière précalculée
+## La lumière qui rebondit (sol, murs, plafond) est calculée une fois, au chargement, pour les deux états du courant :
+## pour chaque case de sol, la somme des néons qu'elle voit (la grille arrête la lumière aux murs), adoucie d'une case
+## à l'autre, teintée par le béton et la peinture qu'elle touche. Elle est rangée dans chaque sommet de la coque
+## (CUSTOM0 : courant coupé, CUSTOM1 : rétabli) ; surface.gdshader mélange les deux selon le courant et l'ajoute
+## à la lumière des néons. LightmapGI ne se calcule pas hors de l'éditeur (ni sans carte graphique) : ceci le remplace,
+## au même coût en jeu (rien).
+const BAKE_R := 11.0
+const BAKE_K := 0.7
+var _b_off := PackedColorArray()
+var _b_on := PackedColorArray()
+var bake_stats := ""
+
+func _bake_field() -> void:
+	var t0 := Time.get_ticks_msec()
+	var N := Grid.NX * Grid.NZ
+	_b_off.resize(N); _b_on.resize(N)
+	_b_off.fill(Color(0, 0, 0)); _b_on.fill(Color(0, 0, 0))
+	var nl := 0
+	for l in LAMPS:
+		var i_on: float = l.I
+		var i_off: float = l.off_I
+		if l.broken or (i_on <= 0.0 and i_off <= 0.0):
+			continue
+		nl += 1
+		var p: Vector3 = l.pos
+		var r: float = BAKE_R * l.rk
+		var c_on: Color = l.col * i_on
+		var c_off: Color = l.off_col * i_off * (1.8 if l.pw else 1.0)          # les veilleuses rouges : seule lumière, on la sent
+		for j in range(int(floor(p.z - r)) - Grid.OZ, int(ceil(p.z + r)) - Grid.OZ + 1):
+			for i in range(int(floor(p.x - r)) - Grid.OX, int(ceil(p.x + r)) - Grid.OX + 1):
+				var c := Grid.idx(i, j)
+				if c < 0 or not is_floor_like(c):
+					continue
+				var cx := Grid.OX + i + 0.5
+				var cz := Grid.OZ + j + 0.5
+				var d := Vector2(cx - p.x, cz - p.z).length()
+				if d > r or not _sees(p.x, p.z, cx, cz):
+					continue
+				var dy: float = p.y - 1.0
+				var g := 1.0 / (1.0 + (d * d + dy * dy) / 5.0) * (1.0 - smoothstep(r * 0.55, r, d))
+				_b_on[c] += c_on * g
+				_b_off[c] += c_off * g
+	# la lumière rebondie est douce : deux passes de flou entre cases de sol voisines (pas à travers les murs)
+	for _k in 2:
+		_b_on = _blur(_b_on)
+		_b_off = _blur(_b_off)
+	# teinte du rebond : le béton et la peinture beige le réchauffent (froid des néons, chaud du rebond)
+	for c in N:
+		if not is_floor_like(c):
+			continue
+		var z: String = Grid.zone_of[c]
+		var tint := Color(1.0, 0.86, 0.7) if z in ["galeries", "technique"] or z.begins_with("c") else (Color(0.95, 0.92, 0.86) if z == "labo" else Color(1.0, 0.9, 0.78))
+		_b_on[c] = _clamp_c(_b_on[c] * tint, 1.5)
+		_b_off[c] = _clamp_c(_b_off[c] * tint, 1.5)
+	bake_stats = "%d néons, %d ms" % [nl, Time.get_ticks_msec() - t0]
+	print("LUMIÈRE PRÉCALCULÉE ", bake_stats)
+
+func _clamp_c(c: Color, m: float) -> Color:
+	var k := maxf(c.r, maxf(c.g, c.b))
+	return c * (m / k) if k > m else c
+
+func _blur(a: PackedColorArray) -> PackedColorArray:
+	var o := a.duplicate()
+	for j in Grid.NZ:
+		for i in Grid.NX:
+			var c := Grid.idx(i, j)
+			if not is_floor_like(c):
+				continue
+			var acc: Color = a[c] * 2.0
+			var w := 2.0
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var nc := Grid.idx(i + d.x, j + d.y)
+				if nc >= 0 and is_floor_like(nc):
+					acc += a[nc]; w += 1.0
+			o[c] = acc / w
+	return o
+
+## Une case voit-elle le néon ? On suit la droite case par case (grille de 1 m) : un mur l'arrête.
+func _sees(x0: float, z0: float, x1: float, z1: float) -> bool:
+	var i := int(floor(x0)); var j := int(floor(z0))
+	var i1 := int(floor(x1)); var j1 := int(floor(z1))
+	var dx := x1 - x0; var dz := z1 - z0
+	var si := 1 if dx > 0 else -1
+	var sj := 1 if dz > 0 else -1
+	var tdx := absf(1.0 / dx) if absf(dx) > 1e-6 else INF
+	var tdz := absf(1.0 / dz) if absf(dz) > 1e-6 else INF
+	var tx := ((i + 1 - x0) if dx > 0 else (x0 - i)) * tdx
+	var tz := ((j + 1 - z0) if dz > 0 else (z0 - j)) * tdz
+	var guard := 64
+	while (i != i1 or j != j1) and guard > 0:
+		guard -= 1
+		if tx < tz:
+			tx += tdx; i += si
+		else:
+			tz += tdz; j += sj
+		if is_room_wall(Grid.cell_at(i + 0.5, j + 0.5)):
+			return false
+	return true
+
+## La lumière précalculée d'un sommet (position, normale) : moyenne des cases de sol devant lui.
+func _bake_at(p: Vector3, nrm: Vector3) -> Array:
+	var q := p + nrm * 0.3
+	var a := Color(0, 0, 0); var b := Color(0, 0, 0)
+	var w := 0
+	for o: Vector2 in [Vector2(-0.45, -0.45), Vector2(0.45, -0.45), Vector2(-0.45, 0.45), Vector2(0.45, 0.45)]:
+		var c := Grid.cell_at(q.x + o.x, q.z + o.y)
+		if c >= 0 and is_floor_like(c):
+			a += _b_off[c]; b += _b_on[c]; w += 1
+	if w == 0:
+		return [Color(0, 0, 0, 1), Color(0, 0, 0, 1)]
+	# le plafond reçoit moins de rebond que le sol (les réglettes éclairent vers le bas) ; le haut des murs un peu moins
+	var k := 0.4 if nrm.y < -0.5 else (1.0 if nrm.y > 0.5 else lerpf(0.95, 0.7, clampf(p.y / 4.0, 0.0, 1.0)))
+	a = a * (k / w); b = b * (k / w)
+	a.a = 1.0; b.a = 1.0
+	return [a, b]
+
+## Le courant (0 coupé → 1 rétabli) dans les matières de la coque.
+func _bake_power() -> void:
+	for k in SHELL:
+		var m = MAT.get(k)
+		if m is ShaderMaterial:
+			m.set_shader_parameter("power", power)
+			m.set_shader_parameter("bake_k", BAKE_K)
 
 ## Les profils du kit le long des murs du complexe : runs = {« normale|ligne|hauteur|zone » : [début de chaque mètre]}.
 func _shell_trims(runs: Dictionary) -> void:
@@ -509,6 +646,7 @@ func update_lights(dt: float, cam_pos: Vector3, t: float) -> void:
 		var back := _power_was >= 0.0
 		_power_was = power
 		_apply_lamps(false)
+		_bake_power()
 		if back:
 			refresh_probes()
 	_bo_tick(dt, t)
@@ -1327,6 +1465,11 @@ func build_sas() -> void:
 		var b := fit("concrete_road_barrier", 1.55, 0.83, 0.64)
 		add_at(b, Vector3(bx[k], 0, z1 - 0.55 - (0.12 if k == 3 else 0.0)), bry[k])
 	block(x0 + 6, z1 - 1, x0 + 12, z1, 0.83)
+	# R2 f : le jour du dehors passe par les jours de la porte condamnée (de chaque côté du battant, et dessous)
+	var day := Color(0.8, 0.85, 0.95)
+	for sx in [x0 + 6.08, x0 + 11.92]:
+		Rayons.beam(self, Vector3(sx, 1.45, z1 + 0.4), Vector3(0.12 if sx < x0 + 9 else -0.12, -0.3, -1.0), 0.13, 2.7, 5.5, day, 0.55)
+	Rayons.beam(self, Vector3(x0 + 9.0, 0.04, z1 + 0.4), Vector3(0, 0.02, -1.0), 5.4, 0.05, 2.6, day, 0.4)
 	# masse et pied-de-biche abandonnés au pied des barrières
 	var sl := prop("sledgehammer_01")
 	add_at(sl, Vector3(x0 + 7.6, 0.105, z1 - 1.25), 0.0)

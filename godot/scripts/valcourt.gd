@@ -23,6 +23,8 @@ const WH := 1.15
 var siding: Material
 var plaster: Material
 
+var _beams := []
+
 func build_house(level: Node3D, g: Node3D) -> void:
 	L = level
 	rng.seed = 1414
@@ -35,6 +37,7 @@ func build_house(level: Node3D, g: Node3D) -> void:
 	kb = Kit.Batch.new()
 	_gutter = []
 	_pipe = []
+	_beams = []
 	var o0 := Vector2(X0 + 0.25, Z0 + 0.25)          # faces du dehors
 	var o1 := Vector2(X1 - 0.25, Z1 - 0.25)
 	var i0 := Vector2(X0 + 0.76, Z0 + 0.76)          # faces du dedans
@@ -121,6 +124,8 @@ func build_house(level: Node3D, g: Node3D) -> void:
 	g.add_child(mi)
 	kb.commit(g, "Kit")
 	_pieces(g)
+	for b in _beams:
+		Rayons.beam(g, b[0], b[1], b[2], 0.07, 3.6, Color(0.96, 0.9, 0.8), 0.45)
 
 ## Les ouvertures d'un mur (0 nord, 1 est, 2 sud, 3 ouest) : [coordonnée du centre le long du mur, demi-largeur, bas, haut, porte].
 func _holes(side: int) -> Array:
@@ -207,6 +212,10 @@ func _win(oa: Vector2, ob: Vector2, out: Vector3, h: Array) -> void:
 		var c := _P(A, t3, cu, v, -0.03, out)
 		var tilt := rng.randf_range(-0.22, 0.22)
 		slab(siding, c, Vector3((WW + 0.35) * 0.5, 0.09, 0.015), Basis(out, tilt) * Basis(t3, Vector3.UP, out), Color.WHITE)
+	# R2 f : le jour passe entre les planches et dessine des rayons dans la poussière de la pièce
+	for k in range(1, nb):
+		var v := SILL + WH * float(k) / nb
+		_beams.append([_P(A, t3, cu, v, 0.05, out), -out + Vector3(0, -0.32, 0) + t3 * rng.randf_range(-0.12, 0.12), WW * 0.9])
 
 ## Un battant de porte (kit) : gond en « hinge », le battant part vers « dir » ; « tilt » : penché sur son gond.
 func _leaf(hinge: Vector3, dir: Vector3, w: float, h: float, tilt: float, m: Material) -> void:

@@ -732,6 +732,16 @@ propriétaire la veut. Images d'exemple : la photo déjà montrée, et la charte
   salles récentes, posées par longueurs de mur. Égouts : bords de cunette en béton à cornière d'acier (profil de quai
   du kit). Métro : nez de quai béton et cornière, rideau de fer à lames sur la sortie fermée. Les 5 bâtiments de 14 bis
   avaient déjà le kit (R1). Reste à R5 : bancs, néons et rails du métro en vrais modèles.
+- **R2 f fait** (17 décembre) : la lumière précalculée. LightmapGI ne se calcule que dans l'éditeur, avec une carte
+  graphique ; Blender n'est pas là. Le calcul est donc fait par le jeu au chargement (0,2 s, 69 néons) : pour chaque case
+  du complexe, la lumière des néons qu'elle voit (les murs l'arrêtent), adoucie de case en case et teintée par le béton
+  (rebond plus chaud que les néons). Elle est rangée dans les sommets de la coque (sols, murs, plafonds) pour les **deux
+  états du courant**, et `surface.gdshader` passe de l'un à l'autre quand le courant revient (secteur C : rebond rouge
+  des veilleuses, puis blanc). Coût en jeu : rien (gardé en PC léger). Coins sombres gardés (occlusion des coins,
+  plafonds moins éclairés). Chaud contre froid : réglettes blanc chaud dans les galeries de service, blanc froid
+  ailleurs, projecteur de chantier chaud dans le sas. Rayons de jour dans la poussière (`scripts/rayons.gd`,
+  `shaders/rayon.gdshader`) : par les jours du rideau de fer condamné du sas, et entre les planches des fenêtres de la
+  maison Valcourt. Étalonnage bleu-gris et vignettage : déjà faits en R2 a. **R2 est fini.**
 
 ### R3. Armes et caméra
 

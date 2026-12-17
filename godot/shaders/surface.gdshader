@@ -18,13 +18,17 @@ uniform float ao_light = 0.6;
 uniform float anti_tile = 1.0;     // 0 : une seule lecture (qualité BASSE)
 uniform float macro_k = 0.3;
 uniform float grime_k = 0.0;       // assombrit le pied des murs
+uniform float power = 0.0;         // R2 f : courant (0 coupé, 1 rétabli)
+uniform float bake_k = 0.0;        // force de la lumière précalculée (rangée dans CUSTOM0 / CUSTOM1)
 
 varying vec3 lpos;
 varying vec3 lnrm;
+varying vec3 baked;
 
 void vertex() {
 	lpos = VERTEX;
 	lnrm = NORMAL;
+	baked = mix(CUSTOM0.rgb, CUSTOM1.rgb, power);
 }
 
 float hash1(vec2 p) {
@@ -71,4 +75,6 @@ void fragment() {
 	AO_LIGHT_AFFECT = ao_light;
 	ROUGHNESS = clamp(arm.g * rough_k + (n2 - 0.5) * 0.12 + (1.0 - grime) * 0.15, 0.04, 1.0);
 	METALLIC = arm.b * metal_k;
+	// lumière rebondie précalculée : ne dépend pas des lampes en temps réel, l'occlusion des coins la garde dans l'ombre
+	EMISSION = ALBEDO * baked * bake_k * mix(1.0, arm.r, 0.6);
 }
