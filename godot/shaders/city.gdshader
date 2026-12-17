@@ -10,6 +10,7 @@ shader_type spatial;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform float clip_z = 17.0;
+uniform vec4 hole = vec4(0.0);   // trou dans le sol (x0, z0, x1, z1) : la trémie de la bouche de métro
 uniform float wet = 0.0;
 uniform float rain = 0.0;
 uniform float detail = 1.0;     // relief fin des sols (0 en qualité BASSE)
@@ -61,6 +62,7 @@ vec2 ripples(vec2 p, float t) {
 
 void fragment() {
 	if (wpos.z < clip_z) discard;
+	if (wpos.y < 0.4 && wpos.x > hole.x && wpos.x < hole.z && wpos.z > hole.y && wpos.z < hole.w) discard;
 	vec3 c = texture(albedo_tex, UV).rgb;
 	float lum = dot(c, vec3(0.299, 0.587, 0.114));
 	// routes (gris) ou sol ocre (trottoirs, allées, cours), lu dans la couleur du modèle

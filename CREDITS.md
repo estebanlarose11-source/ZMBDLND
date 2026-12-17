@@ -151,6 +151,14 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
 - **Gas Mask "Hamster"** par DenisKorablyov, https://sketchfab.com/models/81f4750839c74cb0bb088de8ff79cd11 → les masques à gaz.
 - **Modern Fire Extinguisher** par louis-muir (https://sketchfab.com/louir-muir), https://sketchfab.com/models/d5aa2d0ead914e8794a7d46acc12d2d9 → les extincteurs.
 
+## Le souterrain : la rame de métro (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
+
+- **Subway Car (R62A)** par subink (https://sketchfab.com/subink), https://sketchfab.com/models/eeccd33aab144e76937c1ebdbc1faa74
+  (récupéré par le jeu de données Objaverse, licence d'origine conservée) → les deux voitures arrêtées à la station
+  Bellevigne (`godot/assets/souterrain/rame.glb`). Modifiées : les deux images d'origine (affiches réelles, plan en anglais)
+  sont retirées du fichier et remplacées par nos images en français (`godot/tools/souterrain_textures.py`), deux portes
+  arrachées (triangles retirés au chargement), inox terni, vitres salies, éclairage éteint (`godot/scripts/souterrain.gd`).
+
 ## Voix de la radio (licence CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
 
 - Voix française « pierre » du modèle `fr_FR-upmc-medium` (Université Pierre-et-Marie-Curie), synthèse Piper
@@ -163,4 +171,6 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
   « Kiara 7 late afternoon » ; le sol de la vallée : grass_ground, forrest_ground_03, rocky_terrain_03, aerial_grass_rock ;
   ce qui pousse au sol : grass_medium_01 et 02 (herbes hautes), fern_02 (fougères), shrub_03 (buissons),
   dry_branches_medium_01 (branches mortes), tree_stump_01 (souches), allégés par `godot/tools/blender/nature/sol.py`).
-- ambientCG (https://ambientcg.com) : textures, décalcomanies et façades des tours de bureaux au loin (Facade021A, 022A, 024A, 025A).
+- ambientCG (https://ambientcg.com) : textures, décalcomanies et façades des tours de bureaux au loin (Facade021A, 022A, 024A, 025A) ;
+  carrelage du métro (Tiles133D, Tiles134D).
+- Ambiances du souterrain (eau, tunnel, gouttes) : faites par le jeu à partir de bruit filtré (`godot/tools/souterrain_sons.py`).

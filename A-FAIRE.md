@@ -318,7 +318,37 @@ On garde le PC léger (son PC portable n'a pas de carte graphique).
         (4 à 10, dans les classes et la cantine), le supermarché (3 à 8, dans les rayons et la chambre froide), chacun
         mis en place quand le joueur est en ville à plus de 35–40 m. Effort mis sur le plan et le jeu, le graphisme
         fin attend les étapes 15 à 19. Essai `--only=lieux` ;
-      - e. égouts et métro ;
+      - **e. égouts et métro** — fait le 17 décembre 2026 (validation automatique), construit selon la charte
+        réaliste : `godot/scripts/souterrain.gd`, dans la roche libre de la grille (x -76 à -12, z -70 à 10), au
+        niveau 0 ; on y passe par un fondu au noir. Une seule description (`ROOMS`, `SUBS`) donne la grille et le dessin.
+        **Égouts** : on descend par la plaque d'égout de la rue des Tilleuls (x -6, z 84, « Descendre dans les égouts ») ;
+        regard d'arrivée en béton (puits carré, échelle, lumière du jour qui tombe par la plaque poussée) ; collecteur
+        voûté en brique de 38 m (voûte calculée, pas de pavé), cunette d'eau sale qui coule (eau animée), trottoirs pavés,
+        passerelle en caillebotis avec garde-corps, tuyaux d'eau potable rouillés et câbles, plaques bleues des rues
+        (inventées), grilles de la rue au plafond (puits de lumière), appliques grillagées (une marche, une grésille, des
+        mortes), déversoir derrière une grille tordue ; galerie de 31 m vers le sud ; alcôve du chantier abandonné
+        (outils, masque à gaz, lampe torche restée allumée par terre, traînée de sang, éboulement) ; **chambre des
+        vannes** (5,5 m de haut) : bassin, caillebotis, vanne murale (tablier, tige, volant), échelle vers une plaque
+        **soudée par l'armée** (fermée), caisses militaires, brume verte de la Brèche qui monte du bassin ; deux galeries
+        jusqu'au **mur cassé** qui donne sur le quai du métro. **Station Bellevigne** (ligne 4, inventée) : deux quais
+        de 46 m sous une voûte carrelée (carreaux biseautés sales et cassés), margelle et bande d'éveil, voies (ballast,
+        traverses, rails, rail de traction sous capot), tunnel ouest éboulé, tunnel est noir avec un feu rouge ; noms de
+        la station sur plaques émaillées, affiches de l'épidémie (dépistage, couvre-feu, enfant disparue, évacuation,
+        concert annulé), plans de la ligne, horloge arrêtée, bancs, poubelles, caméras, rampes de néons (quatre marchent,
+        une grésille) ; l'armée est passée (caisses, projecteur renversé) ; sorties : rideau de fer baissé (place du
+        Marché, fermé), éboulement (rue des Tanneurs), et l'**escalier de l'avenue de la Gare** (20 marches, grille à
+        moitié levée, jour en haut) : « Monter vers la rue » ressort **derrière le barrage** (x 35, z 126), à la
+        **bouche de métro** de la rue (« Descendre dans le métro » pour revenir) : une trémie ouverte dans le trottoir
+        (le sol de la ville et le terrain sont percés au-dessus), dix marches, murs de béton, balustrade de fonte
+        peinte, portique bleu « MÉTRO · LIGNE 4 », grille pliante à moitié tirée, avis d'évacuation collé. **La rame** : deux voitures R62A
+        (subink, CC BY, voir CREDITS.md) arrêtées le long du quai ; les images d'origine (vraies affiches, plan en
+        anglais) sont retirées du fichier, nos bandeaux et notre plan en français les remplacent ; deux portes
+        arrachées (une côté quai 1, une côté quai 2) : on traverse la rame pour passer d'un quai à l'autre ; inox
+        terni, vitres sales, éclairage mort, une lumière qui vacille. **Jeu** : zones « egouts » et « metro » (noms
+        affichés en entrant), arrivées de zombies (bouches d'égout en bas ; dans le métro, sorties murées et bouts de
+        quai ; les plaques d'égout de la rue n'ont plus de grille carrée sous le couvercle), deux groupes endormis de plus (`GROUPS` de `batiments.gd` : chambre des vannes et alcôve, la rame et les
+        quais) ; la ville est cachée quand on est dessous ; ambiances faites par le jeu (eau, tunnel, gouttes,
+        `godot/tools/souterrain_sons.py`). Images : `godot/tools/souterrain_textures.py`. Essai `--only=souterrain` ;
         f. les 8 quêtes, la radio, la sauvegarde, l'hélicoptère côté camp, la durée d'une partie.
 
 ### 5 bis. Vrais modèles Sketchfab (demande du propriétaire)
@@ -446,7 +476,7 @@ va dans ce sens, sinon l'adapter. Les étapes 15 à 19 plus bas sont reprises da
 de cette section) ; leur texte est gardé pour le détail.
 
 **Ordre** :
-- 14 bis e (égouts et métro), construit directement selon la charte ci-dessous ;
+- 14 bis e (égouts et métro), construit directement selon la charte ci-dessous — fait le 17 décembre 2026 ;
 - 14 bis f (quêtes, radio, sauvegarde, durée : surtout du jeu) ;
 - puis R1, R2, R3, R4, R5, R6 ;
 - puis les étapes 20 à 24.
@@ -592,6 +622,10 @@ peu saturé).
 
 **La caméra** : mouvement de tête, respiration, secousses, flou de profondeur en visée (HAUTE et ULTRA).
 
+**La lampe torche** (vu au morceau 14 bis e) : sur un mur proche, elle fait un disque blanc à bord net (le mur
+« brûle ») ; il faut une tache plus douce, plus chaude, qui faiblit avec la distance. Et les gouttes de sang (`fx.gd`)
+brillent dans le noir de la rame quand un zombie frappe : elles doivent rester sombres hors de la lumière.
+
 ### R4. Ennemis et boss
 
 **Zombies** :
@@ -631,6 +665,11 @@ Voir l'étape 19 plus bas, pour tout ce que la refonte a ajouté.
 - 19 (PC léger) → R6.
 
 ### Morceau 14 bis e (égouts et métro) : liste des assets à valider avant de coder
+
+**Fait le 17 décembre 2026** (détail au morceau e de l'étape 14 bis). Gardé : la rame R62A de subink (les rames de
+james_phan et crow.bite étaient fausses de proportions ou en anglais), les textures et modèles Poly Haven ci-dessous,
+le carrelage ambientCG Tiles133D et Tiles134D. Pas gardés : portillons, distributeurs, ventilation (rendu faux ou
+photo d'une vraie machine) ; les bancs du quai sont faits par le jeu (lattes de bois, pieds d'acier).
 
 Construit directement selon la charte : pas de pavé de couleur.
 

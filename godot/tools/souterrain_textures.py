@@ -3,12 +3,13 @@
 
     python3 godot/tools/souterrain_textures.py      → godot/assets/souterrain/*.jpg
 
-- affiches_rame.jpg : le panneau d'affiches de la rame (à la place de la photo d'origine du modèle) ;
-- plan_ligne.jpg : le plan de la ligne au-dessus des fenêtres de la rame ;
+- bandeau_rame.jpg, plan_rame.jpg : les bandeaux au-dessus des fenêtres et le plan de la ligne, dans la rame (à la place
+  des images d'origine du modèle, de vraies affiches et un plan en anglais, retirées du fichier) ;
+- plan_ligne.jpg : le plan de la ligne sur les murs des quais ;
 - station.jpg : le nom de la station, plaque émaillée blanc sur bleu ;
 - affiche_1.jpg à affiche_4.jpg : les grandes affiches du quai (l'histoire de l'épidémie) ;
 - plaque_1.jpg à plaque_4.jpg : les plaques bleues des noms de rue, dans les égouts ;
-- sortie.png : le panneau « SORTIE » vert éclairé.
+- sortie.jpg : le panneau « SORTIE » vert éclairé.
 """
 import math, pathlib, random
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops, ImageOps
@@ -265,9 +266,47 @@ def sortie():
     im.save(OUT / 'sortie.jpg', quality=92)
 
 
+# ------------------------------------------------------------------ dans la rame : bandeaux au-dessus des fenêtres (3 sortes) et plan
+def bandeau_rame():
+    w, h = 1024, 180
+    out = Image.new('RGB', (w, h * 3))
+    designs = [
+        ((26, 70, 130), 'EN CAS D\'ALERTE, SUIVEZ LES CONSIGNES DU PERSONNEL', 'Préfecture · numéro vert 0 800 40 40 40', (255, 255, 255)),
+        ((235, 225, 205), 'LA VILLE DE BELLEVIGNE RECRUTE', 'agents d\'entretien · chauffeurs · infirmiers', (30, 30, 30)),
+        ((170, 30, 30), 'GARDEZ VOS DISTANCES', 'toussez dans votre coude · lavez-vous les mains', (255, 255, 255))]
+    for i, (bg, t1, t2, fg) in enumerate(designs):
+        im = Image.new('RGB', (w, h), bg); d = ImageDraw.Draw(im)
+        text_c(d, (w / 2, h * 0.4), t1, BOLD(46), fg)
+        text_c(d, (w / 2, h * 0.75), t2, SEMI(30), fg)
+        im = age(im, dirt=0.3, fade=0.2, seed=60 + i, stains=3)
+        out.paste(im, (0, i * h))
+    out.save(OUT / 'bandeau_rame.jpg', quality=90)
+
+
+def plan_rame():
+    w, h = 512, 660
+    im = Image.new('RGB', (w, h), (240, 238, 230)); d = ImageDraw.Draw(im)
+    col = (122, 46, 140)
+    d.ellipse([20, 18, 100, 98], fill=col); text_c(d, (60, 58), '4', BOLD(56), (255, 255, 255))
+    text_c(d, (118, 46), 'LIGNE 4', BOLD(40), (20, 20, 20), 'lm')
+    text_c(d, (118, 80), 'direction Porte-Neuve', SEMI(24), (60, 60, 60), 'lm')
+    x = 90; y0, y1 = 140, 620
+    d.line([x, y0, x, y1], fill=col, width=14)
+    for i, st in enumerate(LIGNE):
+        y = y0 + (y1 - y0) * i / (len(LIGNE) - 1)
+        here = st == 'Bellevigne'
+        d.ellipse([x - 13, y - 13, x + 13, y + 13], fill=(255, 255, 255), outline=col, width=6)
+        if here: d.ellipse([x - 8, y - 8, x + 8, y + 8], fill=(220, 40, 30))
+        text_c(d, (x + 32, y), st, BOLD(30) if here else SEMI(28), (20, 20, 20), 'lm')
+    im = age(im, dirt=0.35, fade=0.15, seed=19, stains=4)
+    im.save(OUT / 'plan_rame.jpg', quality=90)
+
+
 if __name__ == '__main__':
+    bandeau_rame()
+    plan_rame()
     OUT.mkdir(parents=True, exist_ok=True)
-    affiches_rame()
+
     plan_ligne()
     station()
     affiche('affiche_1.jpg', affiche_depistage, 101)

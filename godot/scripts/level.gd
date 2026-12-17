@@ -74,10 +74,23 @@ const SHELL := {
 	"low_tiles": ["Tiles133A", 1.2, 1.0, "#eef3f3", {"grid": true, "grime": 0.22}],
 	"ceil": ["OfficeCeiling003", 2.4, 3.0, "#e6e9eb", {"grid": true, "macro": 0.12}],
 	"ceil_raw": ["concrete_slab_wall", 2.3, 3.0, "#9a9a96", {"macro": 0.15}],
+	# étape 14 bis e : les égouts et le métro (souterrain.gd ; maillages en unités de 2 m)
+	"s_brick": ["brick_wall_02", 2.2, 2.0, "#7d6c60", {"grime": 0.5, "macro": 0.4}],
+	"s_pave": ["brick_moss_001", 2.0, 2.0, "#8a857a", {"macro": 0.3}],
+	"s_conc": ["concrete_wall_004", 3.0, 2.0, "#8a877e", {"grime": 0.45, "macro": 0.35}],
+	"s_floor": ["concrete_floor_damaged_01", 3.0, 2.0, "#a29e94", {"macro": 0.25}],
+	"s_silt": ["concrete_moss", 2.0, 2.0, "#5e5c48", {}],
+	"s_tile": ["Tiles133D", 1.8, 2.0, "#d4d0c4", {"grid": true, "grime": 0.35, "macro": 0.3}],
+	"s_tile_b": ["Tiles134D", 2.0, 2.0, "#b4b0a6", {"grid": true, "grime": 0.3}],
+	"s_quai": ["granite_tile_02", 3.0, 2.0, "#a0968c", {"grid": true, "macro": 0.25}],
+	"s_gravel": ["gravel_floor", 1.5, 2.0, "#6c6860", {}],
+	"s_dirty": ["dirty_concrete", 2.5, 2.0, "#7c7a72", {"grime": 0.3, "macro": 0.3}],
 }
 ## « PC léger » (OpenGL) : l'image est éclaircie pour compenser l'éclairage indirect absent ; le carrelage blanc du labo et
 ## les dalles du plafond y devenaient blanc pur (sans texture). Ces surfaces très claires sont un peu assombries dans ce mode.
-const GL_DIM := {"f_labo": 0.66, "ceil": 0.8, "low_tiles": 0.82}
+const GL_DIM := {"f_labo": 0.66, "ceil": 0.8, "low_tiles": 0.82, "s_tile": 0.8}
+## Zones dessinées par d'autres scripts (la ville : act2.gd ; les égouts et le métro : souterrain.gd)
+const OWN := ["ville", "egouts", "metro"]
 var SURF: Shader
 var NOISE: ImageTexture
 var tex_hi := false          # textures 4K (qualité HAUTE et ULTRA)
@@ -329,7 +342,7 @@ class Bucket:
 		return mi
 
 func is_floor_like(c: int) -> bool:
-	return c >= 0 and Grid.ceil[c] > 0.0
+	return c >= 0 and Grid.ceil[c] > 0.0 and not OWN.has(Grid.zone_of[c])
 
 func is_room_wall(c: int) -> bool:
 	return c < 0 or (Grid.ceil[c] == 0.0 and Grid.zone_of[c] != "ville")   # la ville (acte 2) : pas un mur
@@ -958,6 +971,7 @@ func build_spawns_and_pipes() -> void:
 	var grate := BoxMesh.new(); grate.size = Vector3(1.15, 0.04, 1.15)
 	var hole := PlaneMesh.new(); hole.size = Vector2(1.1, 1.1)
 	for s in G.D.SPAWNS:
+		if s.get("nogrille", false): continue
 		var x: float = s.x + 0.5
 		var z: float = s.z + 0.5
 		var h := MeshInstance3D.new(); h.mesh = hole; h.material_override = MAT.hole; h.position = Vector3(x, 0.004, z); add_child(h)
@@ -1005,7 +1019,7 @@ func wall_spots() -> Array:
 	for j in Grid.NZ:
 		for i in Grid.NX:
 			var c := Grid.idx(i, j)
-			if not Grid.walkable(c) or Grid.door_of[c] != null or Grid.zone_of[c] == "ville":
+			if not Grid.walkable(c) or Grid.door_of[c] != null or OWN.has(Grid.zone_of[c]):
 				continue
 			for e in [[-1, 0], [1, 0], [0, -1], [0, 1]]:
 				var nc := Grid.idx(i + e[0], j + e[1])
@@ -1210,7 +1224,7 @@ func build_decals() -> void:
 	for j in Grid.NZ:
 		for i in Grid.NX:
 			var c := Grid.idx(i, j)
-			if Grid.walkable(c) and Grid.door_of[c] == null and Grid.zone_of[c] != "ville":
+			if Grid.walkable(c) and Grid.door_of[c] == null and not OWN.has(Grid.zone_of[c]):
 				cells.append(Vector2(Grid.OX + i + 0.5, Grid.OZ + j + 0.5))
 	_shuffle(cells)
 	var nf := 0
@@ -1235,7 +1249,7 @@ func build_decals() -> void:
 	# brèches : suie et sang séché autour de la grille d'où sortent les zombies
 	for s in G.D.SPAWNS:
 		var room = room_at(s.x + 0.5, s.z + 0.5)
-		if room != null and room.zone == "sas":
+		if (room != null and room.zone == "sas") or s.get("nogrille", false):
 			continue
 		floor_decal("soot_0", s.x + 0.5, s.z + 0.5, 2.6, rng.randf() * TAU, Color(1, 1, 1, 0.8))
 		if rng.randf() < 0.5:

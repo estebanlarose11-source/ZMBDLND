@@ -1492,6 +1492,9 @@ const GROUPS := {
 	"ecole": {"rects": [Rect2(39.2, 38.2, 6.8, 5.6), Rect2(39.2, 46.2, 6.8, 5.6), Rect2(52.4, 38.4, 12.6, 4.4),
 		Rect2(52.4, 48.3, 6.8, 3.8)], "n": [4, 6, 8, 10], "seed": 51, "dense": false, "far": 35.0},
 	"supermarche": {"rects": [Rect2(-18.8, 98.4, 35.0, 8.2), Rect2(-18.6, 108.2, 13.0, 3.4)], "n": [3, 5, 7, 8], "seed": 97, "dense": false, "far": 35.0},
+	# étape 14 bis e (souterrain.gd) : la chambre des vannes et l'alcôve du chantier ; la rame et les quais du métro
+	"egouts": {"rects": [Rect2(-49.6, -41.7, 15.0, 2.3), Rect2(-49.6, -32.8, 15.0, 2.5), Rect2(-51.6, -15.8, 6.5, 1.6)], "n": [3, 4, 6, 8], "seed": 61, "dense": false, "far": 30.0},
+	"metro": {"rects": [Rect2(-61.6, -52.9, 13.2, 1.8), Rect2(-45.6, -52.9, 13.2, 1.8), Rect2(-69.0, -49.7, 44.0, 3.2), Rect2(-69.0, -57.6, 44.0, 3.2)], "n": [4, 6, 8, 10], "seed": 71, "dense": false, "far": 30.0},
 }
 var horde: Array = []                     # tous les endormis (ou réveillés) de tous les groupes
 var _grp: Dictionary = {}                 # id → {on, q, n, kills, list}

@@ -10,6 +10,7 @@ const GOTO := {"etabli": [42.0, -65.6, 0.0], "labo": [47.5, -30.0, 0.0], "plan":
 const Act2 := preload("res://scripts/act2.gd")
 const Campagne := preload("res://scripts/campagne.gd")
 const Batiments := preload("res://scripts/batiments.gd")
+const Souterrain := preload("res://scripts/souterrain.gd")
 const CELL := 1.5
 const SEP_R := 0.95
 const GREEN := Color("#8cff5c")
@@ -64,11 +65,13 @@ func _ready() -> void:
 
 func _build() -> void:
 	Act2.extend_data(G.D)        # acte 2 : salle des machines, grand portail, la ville
+	Souterrain.extend_data(G.D)  # étape 14 bis e : les égouts et la station de métro
 	Grid.build()
 	_ml("Grid.build")
 	Act2.stamp_city()
 	Campagne.stamp()
 	Batiments.stamp()
+	Souterrain.stamp()
 	var we := WorldEnvironment.new()
 	env = make_env()
 	we.environment = env
@@ -98,6 +101,11 @@ func _build() -> void:
 	G.batiments.name = "Batiments"
 	add_child(G.batiments)
 	G.batiments.build()
+	G.souterrain = Souterrain.new()
+	G.souterrain.name = "Souterrain"
+	add_child(G.souterrain)
+	G.souterrain.build()
+	_ml("G.souterrain.build")
 	zroot = Node3D.new()
 	zroot.name = "Zombies"
 	add_child(zroot)
@@ -343,6 +351,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.act2.reset()
 	G.campagne.reset()
 	G.batiments.reset()
+	G.souterrain.reset()
 	G.craft.reset()
 	G.bricole.reset()
 	G.radio.reset()
@@ -508,6 +517,8 @@ func _interact() -> Variant:
 	if it == null:
 		it = G.batiments.interact()
 	if it == null:
+		it = G.souterrain.interact()
+	if it == null:
 		it = G.extraction.interact()
 	if it == null:
 		it = G.box.interact()
@@ -658,6 +669,7 @@ func _process(delta: float) -> void:
 		G.act2.tick(dt, now)
 		G.campagne.tick(dt, now)
 		G.batiments.tick(dt, now)
+		G.souterrain.tick(dt, now)
 		if G.mode == "play" and G.campagne.after_win(dt):
 			G.mode = "over"
 			hud.show_over()
@@ -1155,6 +1167,57 @@ func _tour() -> void:
 		look.call(-60.0, 30.0, -60.0, 20.0, 0.0)
 		B.tick(0.016, 0.0)
 		print("LIEUX loin : super %s · station %s · école %s" % [B.inn.supermarche.visible, B.inn.station.visible, B.inn.ecole.visible])
+	if only.contains("souterrain"):     # étape 14 bis e : les égouts et la station de métro Bellevigne
+		G.cheat.god = true
+		G.cheat.noz = true
+		G.act2.done_now()
+		clear_zombies()
+		var look := func(px: float, pz: float, tx: float, tz: float, pitch: float):
+			P.x = px; P.z = pz
+			P.yaw = atan2(px - tx, pz - tz); P.pitch = pitch
+		var B = G.batiments
+		var S = G.souterrain
+		B.reset()
+		B.spawn_horde("egouts")
+		B.spawn_horde("metro")
+		hud.sub_p.visible = false
+		look.call(-40.0, -36.0, -40.0, -40.0, 0.0)
+		for i in 30:
+			B._horde_tick(0.02)
+			await get_tree().process_frame
+		print("SOUS endormis : égouts %d · métro %d" % [B.group_sleeping("egouts"), B.group_sleeping("metro")])
+		for v in [["sous_arrivee", -16.0, 1.2, -24.0, 3.0, 0.06], ["sous_collecteur", -22.0, 1.7, -45.0, 3.0, 0.0],
+				["sous_passerelle", -34.5, 4.5, -27.0, 2.2, -0.08], ["sous_deversoir", -49.0, 4.4, -58.0, 3.0, -0.05],
+				["sous_galerie", -43.0, -1.5, -43.0, -22.0, 0.0], ["sous_alcove", -43.6, -15.0, -51.0, -15.0, -0.18],
+				["sous_vannes", -48.8, -31.0, -38.0, -38.0, -0.12], ["sous_vannes_passerelle", -42.0, -32.0, -42.0, -41.0, -0.05],
+				["sous_mur_casse", -65.0, -41.0, -65.0, -50.0, -0.05], ["metro_quai", -69.3, -48.7, -30.0, -52.5, 0.04],
+				["metro_quai_2", -25.5, -56.5, -60.0, -52.5, 0.04], ["metro_rame_porte", -54.8, -47.8, -55.05, -52.0, 0.02],
+				["metro_rame_dedans", -61.0, -52.3, -47.0, -52.5, 0.0], ["metro_tunnel", -30.0, -49.5, -14.0, -52.0, -0.1],
+				["metro_sorties", -48.0, -49.5, -58.5, -44.0, 0.05], ["metro_escalier", -46.5, -56.5, -46.5, -66.0, 0.22],
+				["ville_bouche", 30.5, 126.5, 38.5, 126.5, 0.05], ["ville_bouche_haut", 35.2, 126.5, 39.5, 126.5, -0.55], ["ville_plaque", -8.5, 81.5, -5.5, 84.5, -0.32]]:
+			if only.contains("vite") and not ["sous_collecteur", "sous_vannes", "metro_quai", "metro_rame_dedans", "ville_bouche"].has(v[0]): continue
+			if only.contains("vues:") and not only.get_slice("vues:", 1).split("+").has(v[0]): continue
+			look.call(v[1], v[2], v[3], v[4], v[5])
+			hud.msg_l.text = ""
+			await _snap(v[0], 60 if v[0].begins_with("ville") else 90)
+			print("SOUS %s : zone %s · dessous dessiné %s · ville cachée %s" % [v[0], G.zone, S.root.visible, not G.act2.visible])
+		var cells := []
+		for c in [[-17.5, 3.5], [-30.5, 3.5], [-35.5, 2.5], [-35.5, 1.5], [-42.5, -36.5], [-45.5, -36.5], [-55.5, -48.5], [-55.5, -50.5], [-55.5, -52.5],
+				[-58.5, -50.5], [-50.5, -53.5], [-46.5, -59.5], [-46.5, -60.5], [38.5, 126.5]]:
+			cells.append("%.2f" % Grid.solid[Grid.cell_at(c[0], c[1])])
+		print("SOUS grille (regard, passerelle, cunette, trottoir, caillebotis, bassin, quai, porte de la rame, rame, paroi, porte sud, palier, escalier, bouche) : ", " ".join(cells))
+		print("SOUS plafonds : collecteur %.2f · quai %.2f · rame %.2f · chambre %.2f" % [Grid.ceil[Grid.cell_at(-35.5, 3.0)], Grid.ceil[Grid.cell_at(-47.5, -48.5)], Grid.ceil[Grid.cell_at(-55.5, -52.5)], Grid.ceil[Grid.cell_at(-42.5, -36.5)]])
+		for lk in S.LINKS:
+			P.x = lk[0].x; P.z = lk[0].y
+			var it = S.interact()
+			print("SOUS passage : ", it.text.call() if it else "rien")
+			if it:
+				S._jump(lk[3])
+				print("    → (%.1f, %.1f) zone %s · marchable %s" % [P.x, P.z, Grid.zone_at(P.x, P.z), Grid.walkable(Grid.cell_at(P.x, P.z))])
+		Grid.flow_now(-55.0, -48.0)
+		print("SOUS à pied du quai 1 au quai 2 par la rame : %.0f m · du quai 1 au mur cassé des égouts : %.0f m" % [Grid.walk_dist(-50.0, -56.0), Grid.walk_dist(-65.0, -42.0)])
+		Grid.flow_now(-42.5, -36.0)
+		print("SOUS à pied de la chambre des vannes au collecteur : %.0f m · au quai 1 : %.0f m" % [Grid.walk_dist(-43.0, 1.5), Grid.walk_dist(-60.0, -48.0)])
 	if only.contains("fin"):            # étape 13 : fusée verte, hélicoptère, tenir la zone, monter, scène finale, générique
 		G.cheat.god = true
 		G.cheat.noz = true

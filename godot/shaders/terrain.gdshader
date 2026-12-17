@@ -18,6 +18,7 @@ uniform vec3 canopy : source_color = vec3(0.075, 0.105, 0.085);
 uniform vec3 dry : source_color = vec3(0.62, 0.55, 0.40);
 
 varying vec3 wpos;
+uniform vec4 hole = vec4(0.0);   // trou dans le sol (x0, z0, x1, z1) : la trémie de la bouche de métro
 varying vec3 wnrm;
 
 void vertex() {
@@ -28,6 +29,7 @@ void vertex() {
 float n1(vec2 p) { return texture(noise_tex, p).r; }
 
 void fragment() {
+	if (wpos.x > hole.x && wpos.x < hole.z && wpos.z > hole.y && wpos.z < hole.w && wpos.y < 0.4) discard;
 	float dist = length(wpos - CAMERA_POSITION_WORLD);
 	vec2 p = wpos.xz;
 	float slope = 1.0 - clamp(wnrm.y, 0.0, 1.0);

@@ -64,6 +64,7 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     python3 tools/decals.py          # taches (humidité, fissures, saleté, sang) → assets/decals/ (non versionné)
     node tools/prepare.mjs           # armes, objets, zombies de la version web → assets/game/ (non versionné)
     python3 tools/sfx.py             # fabrique les 154 sons (assets/sfx/, non versionné ; numpy, scipy, ffmpeg)
+    python3 tools/souterrain_sons.py # ambiances des égouts et du métro, gouttes (assets/sfx/, non versionné)
     godot --headless --import && python3 tools/imports.py && godot --headless --import
     # ↑ à refaire après CHAQUE ajout d'images (armes, labo, ville…) : sans imports.py, les nouvelles textures partent non
     #   compressées (version 6 : installateur passé de 0,75 à 1,5 Go avant correction). Images et modèles plus utilisés :
