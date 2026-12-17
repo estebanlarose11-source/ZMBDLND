@@ -272,7 +272,7 @@ On garde le PC léger (son PC portable n'a pas de carte graphique).
         camp) et 3 panneaux ; carambolage en feu sur l'avenue nord et bus couché dans la rue est (`BLOCKED`). Le passage
         du milieu reste ouvert (`BARRAGE_OPEN`) tant que le souterrain n'existe pas : il se fermera au morceau f.
         Essai `--only=barrage` ;
-      - **b. pharmacie et commissariat** — fait, en attente de validation : `godot/scripts/batiments.gd` (`G.batiments`),
+      - **b. pharmacie et commissariat** — fait, validé le 17 décembre 2026 : `godot/scripts/batiments.gd` (`G.batiments`),
         bâtis à la place des maisons des deux pâtés au sud de la rue z = 84 (les maisons de `ville.glb` y sont retirées
         dans `_split` de `act2.gd`). Chaque bâtiment est décrit par ses murs en cases de 1 m (`BUILDINGS`) : la grille
         (`stamp()`) et le dessin viennent de la même description, et l'hôpital, l'école et le supermarché s'y ajouteront.
@@ -283,7 +283,22 @@ On garde le PC léger (son PC portable n'a pas de carte graphique).
         (râtelier presque vide). Le dedans (meubles, lumières) n'est dessiné qu'à moins de 30 m ; il n'est pas éclairé
         par le soleil (calque 1 seul, comme le complexe) ; ambiance assombrie dedans. Les deux portes fermées disent
         seulement « fermé » : la clé de la réserve et le code de l'armurerie arrivent au morceau f. Essai `--only=batiments` ;
-      - c. hôpital ; d. supermarché, station et école ; e. égouts et métro ;
+      - **c. l'hôpital et la horde endormie** — fait, en attente de validation : ajouté à `BUILDINGS` de
+        `batiments.gd` (x 40–78, z 97–113, trois niveaux de façade, un seul où l'on entre). Façade des urgences sur la
+        rue z = 84–96 : enseigne rouge « URGENCES », panneau « H », portes vitrées condamnées par l'armée (planches,
+        « ZONE CONDAMNÉE »), mur de sacs de sable, blocs de béton, ambulance abandonnée. On entre par l'arrière, le
+        **quai de livraison** (ouverture `dock` : rideau de fer à moitié levé) sur la ruelle du barrage. Dedans : réserve
+        (étagères, palettes, bouteilles d'oxygène), couloir est-ouest (mains courantes, brancard, panneaux), deux chambres
+        (un corps sous le drap), bloc opératoire carrelé (table, scialytique, chariot), hall des urgences (accueil,
+        sièges, brancards), salle de soins à rideaux, et au bout le **labo de recherche** avec la **machine de synthèse**
+        (elle servira à la quête 5, morceau f). **La horde endormie** (`spawn_horde`, 8 à 26 zombies selon la qualité)
+        dort debout dans l'avenue x 20–38 contre le barrage : nouvel état `dormant` de `zombie.gd` ; elle se réveille à
+        un coup de feu à moins de 24 m (`WAKE_SHOT`), si le joueur arrive à moins de 3,6 m (6,5 m en courant), si on la
+        touche, et chaque réveillé réveille ses voisins (`horde_wake`). Elle ne compte pas dans le nombre de zombies du
+        directeur ; elle revient si elle a été effacée sans être tuée. La masse électrique ne fait plus de « coup de
+        feu » (`G.shot_t`). Les fenêtres condamnées montrent les planches de dedans (plus de trou noir). Essai
+        `--only=hopital` ;
+      - d. supermarché, station et école ; e. égouts et métro ;
         f. les 8 quêtes, la radio, la sauvegarde, l'hélicoptère côté camp, la durée d'une partie.
 
 ### 5 bis. Vrais modèles Sketchfab (demande du propriétaire)

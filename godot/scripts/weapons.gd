@@ -755,8 +755,10 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 	if w.has("craft") and w.craft != "rivet":
 		# armes bricolées (bricole.gd) ; la masse ne consomme rien
 		if w.get("melee", 0) and G.bricole.swing_t > 0.0: return
-		if not w.get("melee", 0): g.mag -= 1
-		P.sprint = false; G.shot_t = G.time
+		if not w.get("melee", 0):
+			g.mag -= 1
+			G.shot_t = G.time          # la masse ne fait pas de coup de feu
+		P.sprint = false
 		G.bricole.fire(w, g)
 		return
 	g.mag -= 1; P.sprint = false

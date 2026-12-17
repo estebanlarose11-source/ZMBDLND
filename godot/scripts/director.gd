@@ -156,7 +156,7 @@ func pick_spawn(px: float, pz: float) -> Variant:
 func alive_count() -> int:
 	var n := 0
 	for zb in G.zombies:
-		if not zb.dead: n += 1
+		if not zb.dead and not zb.dormant: n += 1        # la horde endormie ne compte pas : elle attend
 	return n
 
 func tick(dt: float, px: float, pz: float) -> void:

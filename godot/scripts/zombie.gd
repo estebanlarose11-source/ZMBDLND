@@ -295,6 +295,9 @@ var slam_done := false
 var stun := 0.0                       # étourdi (Bâton Électrique) : il ne bouge plus et ne frappe plus
 var zstep := 0.0
 var statue := 0.0                     # apparition (peur.gd) : il reste immobile, tourné vers le joueur, ce temps-là
+var dormant := false                  # la horde endormie (batiments.gd) : debout sans bouger tant qu'on ne la réveille pas
+var wake_t := -1.0                    # réveil en cours : il bouge dans ce temps-là (les voisins, un peu après)
+const WAKE_SHOT := 24.0               # un coup de feu à moins de ça (m) le réveille
 var stun_imm := 0.0                   # après un étourdissement, il y résiste un moment (pas d'étourdi sans fin)
 var slam_a := 0.0                     # où en est le geste du coup au sol (s d'animation)
 var rage := false                     # phase enragée (moins de la moitié de sa vie)
@@ -408,10 +411,12 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	limp = randf_range(-0.25, 0.25); tilt_head = randf_range(-0.25, 0.25); lean = randf_range(0.05, 0.22)
 	reach = randf_range(0.4, 1.0) if randf() < 0.5 else 0.0
 	fall_dir = -1.0 if randf() < 0.6 else 1.0
-	if stats.get("corpse", false):
-		# un zombie de la horde abattu (horde.gd) : il est déjà debout, il tombe
+	if stats.get("corpse", false) or stats.get("asleep", false):
+		# un zombie de la horde abattu (horde.gd) : il est déjà debout, il tombe ; la horde endormie : déjà debout
 		state = "chase"
 		position = Vector3(x, stats.get("y", 0.0), z)
+		if stats.get("asleep", false):
+			dormant = true; yaw = stats.get("yaw", yaw); arms_want = 0.0; reach = 0.0
 		return
 	position = Vector3(x, -H, z)
 	G.fx.rise_dust(Vector3(x, 0, z))
@@ -491,6 +496,7 @@ func tick(dt: float, playing: bool) -> void:
 	var dx: float = P.x - x
 	var dz: float = P.z - z
 	var d := maxf(sqrt(dx * dx + dz * dz), 1e-4)
+	if dormant and _dormant_tick(dt, d): return
 	if statue > 0.0:
 		# apparition : immobile, il fixe le joueur (peur.gd le fait disparaître)
 		statue -= dt
@@ -591,7 +597,28 @@ func tick(dt: float, playing: bool) -> void:
 	yaw += wrapf(want - yaw, -PI, PI) * minf(1.0, dt * (9.0 if kind == "run" else 6.0))
 	animate(dt, spd, kind == "run")
 
+## La horde endormie : debout, immobile, elle se réveille à un coup de feu proche, si le joueur arrive tout près (plus
+## loin s'il court), si on la touche, ou quand ses voisins se réveillent (batiments.gd : horde_wake).
+func _dormant_tick(dt: float, d: float) -> bool:
+	var P = G.player
+	if wake_t < 0.0 and (G.time - G.shot_t < 0.3 and d < WAKE_SHOT or d < (6.5 if P.sprinting else 3.6)):
+		wake(0.0)
+	if wake_t >= 0.0:
+		wake_t -= dt
+		if wake_t <= 0.0:
+			dormant = false
+			groan_t = 0.0
+			if G.batiments: G.batiments.horde_wake(x, z)
+			return false
+	position = Vector3(x, 0, z)
+	if d < 45.0: animate(dt, 0.0, false)      # loin : figé, pas d'animation à calculer
+	return true
+
+func wake(delay: float) -> void:
+	if dormant and wake_t < 0.0: wake_t = delay
+
 func hit(pt: Vector3, dmg := 0.0, head := false, dir := Vector3.ZERO, mark := false) -> void:
+	if dormant: wake(0.0)
 	if mark: wound(pt, dir, head)
 	if boss: return             # le Colosse ne recule pas sous les balles
 	flinch = 0.16

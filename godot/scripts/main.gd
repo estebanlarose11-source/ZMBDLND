@@ -342,6 +342,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.extraction.reset()
 	G.act2.reset()
 	G.campagne.reset()
+	G.batiments.reset()
 	G.craft.reset()
 	G.bricole.reset()
 	G.radio.reset()
@@ -1047,6 +1048,56 @@ func _tour() -> void:
 		look.call(60.0, 120.0, 60.0, 130.0, 0.0)
 		B.tick(0.016, 0.0)
 		print("BATIMENTS loin : pharmacie dessinée %s · commissariat dessiné %s" % [B.inn.pharmacie.visible, B.inn.commissariat.visible])
+	if only.contains("hopital"):        # étape 14 bis c : l'hôpital (urgences condamnées, quai, dedans) et la horde endormie
+		G.cheat.god = true
+		G.cheat.noz = true
+		G.act2.done_now()
+		clear_zombies()
+		var look := func(px: float, pz: float, tx: float, tz: float, pitch: float):
+			P.x = px; P.z = pz
+			P.yaw = atan2(px - tx, pz - tz); P.pitch = pitch
+		var B = G.batiments
+		B.reset()
+		B.spawn_horde()
+		look.call(70.0, 135.0, 70.0, 140.0, 0.0)
+		for i in 20:
+			B._horde_tick(0.02)
+			await get_tree().process_frame
+		print("HOPITAL horde : %d zombies, %d endormis" % [B.horde.size(), B.horde_sleeping()])
+		for v in [["hop_quai", 75.2, 116.0, 70.0, 112.6, 0.1], ["hop_facade", 59.0, 84.5, 59.0, 97.0, 0.16],
+				["hop_reserve", 75.8, 110.9, 64.0, 108.2, -0.12], ["hop_couloir", 66.5, 104.9, 41.0, 105.0, -0.04],
+				["hop_chambre", 59.0, 106.0, 60.4, 111.0, -0.2], ["hop_bloc", 47.6, 106.9, 44.4, 110.0, -0.22],
+				["hop_urgences", 60.2, 104.6, 56.5, 99.0, -0.14], ["hop_soins", 71.0, 104.4, 73.4, 98.6, -0.16],
+				["hop_labo", 46.0, 103.2, 42.6, 99.2, -0.16], ["hop_machine", 44.0, 101.6, 50.4, 100.9, -0.1],
+				["horde_fenetre", 43.2, 104.9, 28.0, 107.0, -0.02], ["horde_rue", 30.0, 88.0, 29.0, 106.0, 0.02]]:
+			if only.contains("vite") and not ["hop_facade", "hop_couloir", "horde_rue"].has(v[0]): continue
+			if only.contains("quai") and not ["hop_quai", "hop_facade"].has(v[0]): continue
+			if only.contains("refait") and not ["hop_facade", "hop_quai", "hop_reserve", "hop_labo", "hop_machine", "horde_fenetre"].has(v[0]): continue
+			look.call(v[1], v[2], v[3], v[4], v[5])
+			hud.msg_l.text = ""
+			await _snap(v[0], 30 if v[0] == "hop_facade" or v[0] == "horde_rue" or v[0] == "hop_quai" else 80)
+			print("HOPITAL %s : dedans %s · dessiné %s · horde endormie %d" % [v[0], B.inside(), B.inn.hopital.visible, B.horde_sleeping()])
+		var cells := []
+		for c in [[70.5, 112.5], [57.5, 97.5], [46.5, 103.5], [43.5, 103.5], [59.5, 103.5], [65.5, 106.5], [40.5, 100.5], [51.5, 100.5]]:
+			cells.append("%.0f" % Grid.solid[Grid.cell_at(c[0], c[1])])
+		print("HOPITAL grille (quai, urgences condamnées, porte labo, vitre labo, hall, porte réserve, fenêtre ouest, cloison) : ", " ".join(cells))
+		var sp := 0
+		for s in G.D.SPAWNS:
+			if s.zone == "ville" and B.covers(s.x + 0.5, s.z + 0.5, 0.0): sp += 1
+		print("HOPITAL arrivées de zombies dans les bâtiments : ", sp)
+		# le réveil : un coup de feu près de la horde, les voisins suivent
+		look.call(30.0, 92.0, 29.0, 106.0, 0.0)
+		G.cheat.noz = false
+		G.shot_t = G.time
+		for i in 10: await get_tree().process_frame
+		var a: int = B.horde_sleeping()
+		for i in 120: await get_tree().process_frame
+		print("HOPITAL tir à 10 m : endormis %d → %d → %d (sur %d)" % [B.horde.size(), a, B.horde_sleeping(), B.horde.size()])
+		if not only.contains("vite"):
+			await _snap("horde_reveil", 1)
+		look.call(-30.0, 140.0, -30.0, 150.0, 0.0)
+		B.tick(0.016, 0.0)
+		print("HOPITAL loin : dessiné %s" % B.inn.hopital.visible)
 	if only.contains("fin"):            # étape 13 : fusée verte, hélicoptère, tenir la zone, monter, scène finale, générique
 		G.cheat.god = true
 		G.cheat.noz = true
