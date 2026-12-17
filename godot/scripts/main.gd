@@ -1939,6 +1939,7 @@ func _tour() -> void:
 				["ville_maison2", [-34.0, 50.0, 1.92, 0.08]], ["ville_fenetre", [-40.5, 55.0, PI / 2 + 0.2, 0.0]], ["ville_commissariat", [-30.0, 66.0, -PI / 2 + 0.35, 0.12]],
 				["ville_ecole", [33.0, 30.0, -PI / 2 - 0.5, 0.1]], ["ville_poteaux", [-27.0, 40.0, PI - 0.18, 0.12]], ["ville_abribus", [-29.0, 57.5, -2.356, 0.04]],
 				["ville_panneaux", [22.0, 66.0, PI + 0.15, 0.05]], ["ville_lierre", [64.0, 118.0, -2.18, 0.15]],
+				["ville_valcourt", [64.0, 80.0, -0.3, 0.14]], ["ville_valcourt_in", [69.6, 68.6, 0.25, 0.04]], ["ville_valcourt_bureau", [72.0, 66.8, 0.55, 0.06]],
 				["ville_lotissement", [-60.0, 27.0, PI / 2 + 0.25, 0.02]]]:
 			if vues != "" and not (v[0] in vues.split(",")):
 				continue

@@ -697,5 +697,12 @@
   "teinte_sommets": true,
   "rugosite": 0.7,
   "note": "grilles et portillons en fer peint rouillé (Poly Haven green_metal_rust)"
+ },
+ "kit_peinture_sale": {
+  "tex": "PaintedPlaster017",
+  "couleur": "#8b857a",
+  "rugosite": 0.75,
+  "uv": 2.0,
+  "note": "boiseries peintes salies (maison Valcourt, complexe) : plinthes, chambranles, moulures, cadres"
  }
 }

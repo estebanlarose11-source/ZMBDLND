@@ -36,6 +36,7 @@ var _door_mats := {}
 var glass_mat: ShaderMaterial
 var count := 0
 var _others := []                   # les autres parties de la maison (pas de fenêtre qui donne dedans)
+var reveal_d := DEPTH               # profondeur des embrasures (maison Valcourt : toute l'épaisseur du mur ; 0 : aucune)
 
 ## Les emprises (toit de l'ancien modèle compris) : act2._split y retire les maisons de l'ancien modèle.
 static var _plan: Array = []
@@ -149,15 +150,17 @@ func wall(m: Material, a: Vector2, b: Vector2, y0: float, y1: float, out: Vector
 				[_grime(va, y1, base), _grime(va, y1, base), _grime(vb, y1, base), _grime(vb, y1, base)])
 	# embrasures (tableaux, linteau, appui intérieur)
 	var rm: Material = reveal if reveal else m
-	var inn := -out * DEPTH
+	var rd := reveal_d
+	var inn := -out * rd
+	if rd <= 0.0: return
 	for h in holes:
 		var A: Vector3 = P.call(h[0], h[2]); var B: Vector3 = P.call(h[1], h[2])
 		var C: Vector3 = P.call(h[1], h[3]); var D: Vector3 = P.call(h[0], h[3])
 		var bc := _grime(h[2], y1, base) * 0.85
-		quad(rm, [A + inn, B + inn, B, A], [Vector2(0, 0), Vector2(h[1] - h[0], 0), Vector2(h[1] - h[0], DEPTH), Vector2(0, DEPTH)], Vector3.UP, [bc, bc, bc, bc])
-		quad(rm, [D, C, C + inn, D + inn], [Vector2(0, 0), Vector2(h[1] - h[0], 0), Vector2(h[1] - h[0], DEPTH), Vector2(0, DEPTH)], Vector3.DOWN, [bc * 0.8, bc * 0.8, bc * 0.8, bc * 0.8])
-		quad(rm, [A + inn, A, D, D + inn], [Vector2(0, h[2]), Vector2(DEPTH, h[2]), Vector2(DEPTH, h[3]), Vector2(0, h[3])], t3, [bc, bc, bc, bc])
-		quad(rm, [B, B + inn, C + inn, C], [Vector2(0, h[2]), Vector2(DEPTH, h[2]), Vector2(DEPTH, h[3]), Vector2(0, h[3])], -t3, [bc, bc, bc, bc])
+		quad(rm, [A + inn, B + inn, B, A], [Vector2(0, 0), Vector2(h[1] - h[0], 0), Vector2(h[1] - h[0], rd), Vector2(0, rd)], Vector3.UP, [bc, bc, bc, bc])
+		quad(rm, [D, C, C + inn, D + inn], [Vector2(0, 0), Vector2(h[1] - h[0], 0), Vector2(h[1] - h[0], rd), Vector2(0, rd)], Vector3.DOWN, [bc * 0.8, bc * 0.8, bc * 0.8, bc * 0.8])
+		quad(rm, [A + inn, A, D, D + inn], [Vector2(0, h[2]), Vector2(rd, h[2]), Vector2(rd, h[3]), Vector2(0, h[3])], t3, [bc, bc, bc, bc])
+		quad(rm, [B, B + inn, C + inn, C], [Vector2(0, h[2]), Vector2(rd, h[2]), Vector2(rd, h[3]), Vector2(0, h[3])], -t3, [bc, bc, bc, bc])
 
 ## ------------------------------------------------------------------ la ville
 func build(level: Node3D, quality: int) -> void:

@@ -120,51 +120,12 @@ func build() -> void:
 # ------------------------------------------------------------------ la maison de la docteure Valcourt
 func _house() -> void:
 	var g := Node3D.new(); g.name = "Maison"; add_child(g)
-	var x0 := 61.0; var x1 := 75.0; var z0 := 59.0; var z1 := 70.0
-	var t := 0.5          # épaisseur des murs (au milieu de leur rangée de cases)
-	var H := WALL_H
-	# murs extérieurs en planches (côté rue : la porte)
-	_slab(Vector3(x0 + 0.25, 0, z0 + 0.25), Vector3(x1 - 0.25, H, z0 + 0.75), M.siding, g)
-	_slab(Vector3(x0 + 0.25, 0, z0 + 0.25), Vector3(x0 + 0.75, H, z1 - 0.25), M.siding, g)
-	_slab(Vector3(x1 - 0.75, 0, z0 + 0.25), Vector3(x1 - 0.25, H, z1 - 0.25), M.siding, g)
-	_slab(Vector3(x0 + 0.25, 0, z1 - 0.75), Vector3(HOUSE_DOOR[0], H, z1 - 0.25), M.siding, g)
-	_slab(Vector3(HOUSE_DOOR[1], 0, z1 - 0.75), Vector3(x1 - 0.25, H, z1 - 0.25), M.siding, g)
-	_slab(Vector3(HOUSE_DOOR[0], 2.25, z1 - 0.75), Vector3(HOUSE_DOOR[1], H, z1 - 0.25), M.siding, g)
-	# plâtre à l'intérieur
-	var i0 := x0 + 0.76; var i1 := x1 - 0.76; var k0 := z0 + 0.76; var k1 := z1 - 0.76
-	_slab(Vector3(i0, 0, k0 - 0.03), Vector3(i1, H, k0), M.plaster, g)
-	_slab(Vector3(i0 - 0.03, 0, k0), Vector3(i0, H, k1), M.plaster, g)
-	_slab(Vector3(i1, 0, k0), Vector3(i1 + 0.03, H, k1), M.plaster, g)
-	_slab(Vector3(i0, 0, k1), Vector3(HOUSE_DOOR[0], H, k1 + 0.03), M.plaster, g)
-	_slab(Vector3(HOUSE_DOOR[1], 0, k1), Vector3(i1, H, k1 + 0.03), M.plaster, g)
-	# cloison du bureau du fond (passage en x 71–73)
-	_slab(Vector3(i0, 0, PART_Z + 0.3), Vector3(PART_DOOR[0], H, PART_Z + 0.7), M.plaster, g)
-	_slab(Vector3(PART_DOOR[1], 0, PART_Z + 0.3), Vector3(i1, H, PART_Z + 0.7), M.plaster, g)
-	_slab(Vector3(PART_DOOR[0], 2.2, PART_Z + 0.3), Vector3(PART_DOOR[1], H, PART_Z + 0.7), M.plaster, g)
-	# sol carrelé, plafond, toit à deux pentes en bardeaux, pignons
-	_slab(Vector3(i0, -0.02, k0), Vector3(i1, 0.02, k1), M.floor, g)
-	_slab(Vector3(x0 + 0.25, H - 0.06, z0 + 0.25), Vector3(x1 - 0.25, H, z1 - 0.25), M.plaster, g)
-	var rise := 1.8
-	var half := (z1 - z0) / 2.0 + 0.4
-	var ang := atan2(rise, half)
-	var ln := sqrt(half * half + rise * rise)
-	var zc := (z0 + z1) / 2.0
-	for s in [-1.0, 1.0]:
-		var r := _mi(_box(x1 - x0 + 1.0, 0.14, ln), M.roof, Vector3((x0 + x1) / 2.0, H + rise / 2.0, zc + s * half / 2.0), Vector3.ZERO, g)
-		r.rotation.x = -ang if s < 0 else ang
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for x in [x0 + 0.25, x1 - 0.25]:
-		var n := Vector3(-1 if x < 68 else 1, 0, 0)
-		for p in [Vector3(x, H, z0 + 0.25), Vector3(x, H + rise * (1.0 - 0.25 / half), zc), Vector3(x, H, z1 - 0.25)]:
-			st.set_normal(n); st.add_vertex(p)
-	_mi(st.commit(), M.gable, Vector3.ZERO, Vector3.ZERO, g)
-	# fenêtres condamnées par des planches
-	for w in [[63.6, z1 - 0.24, 0.0], [72.0, z1 - 0.24, 0.0], [66.0, z0 + 0.24, PI], [x1 - 0.24, 62.0, PI / 2], [x0 + 0.24, 66.5, -PI / 2]]:
-		_window(g, Vector3(w[0], 1.55, w[1]), w[2])
-	# la porte d'entrée enfoncée, à plat sur le sol
-	_mi(_box(0.95, 0.05, 2.05), M.siding, Vector3(67.7, 0.05, 67.6), Vector3(0, 0.35, 0.04), g)
-	_text("N° 14 · DR VALCOURT", 64, Color("#e8e0c8"), Vector3(70.6, 2.3, z1 - 0.2), 0.0, g)
+	# R2 e : la coque refaite comme les maisons de la ville (valcourt.gd) : murs percés, toit, fenêtres, portes, kit
+	var shell := Valcourt.new()
+	shell.name = "Coque"
+	g.add_child(shell)
+	shell.build_house(L, g)
+	_text("N° 14 · DR VALCOURT", 64, Color("#e8e0c8"), Vector3(70.6, 2.3, 69.8), 0.0, g)
 	# du sang qui mène vers le bureau
 	L.floor_decal("blood_drag", 67.9, 66.0, 1.6, 0.4, Color.WHITE, true)
 	L.floor_decal("blood_floor_0", 70.6, 64.4, 1.3, 1.1, Color.WHITE, true)
@@ -197,16 +158,6 @@ func _house() -> void:
 	house_light.position = Vector3(66.0, 2.4, 61.6)
 	house_light.shadow_enabled = false
 	g.add_child(house_light)
-
-func _window(g: Node3D, at: Vector3, ry: float) -> void:
-	var w := Node3D.new(); w.position = at; w.rotation.y = ry; g.add_child(w)
-	_mi(_box(1.3, 1.15, 0.03), M.dark, Vector3(0, 0, 0.0), Vector3.ZERO, w)
-	for f in [[0, 0.62, 1.45, 0.1], [0, -0.62, 1.45, 0.1]]:
-		_mi(_box(f[2], f[3], 0.08), M.siding, Vector3(f[0], f[1], 0.03), Vector3.ZERO, w)
-	for f in [-0.7, 0.7]:
-		_mi(_box(0.1, 1.35, 0.08), M.siding, Vector3(f, 0, 0.03), Vector3.ZERO, w)
-	for b in [[0.3, 0.35], [-0.2, -0.3], [0.05, 0.1]]:
-		_mi(_box(1.55, 0.16, 0.04), M.siding, Vector3(0, b[0], 0.08), Vector3(0, 0, b[1]), w)
 
 ## Un modèle du décor, mis à la taille voulue ; block : il bloque le passage.
 func _prop(name: String, size: Vector3, at: Vector3, ry: float, block := false) -> Node3D:
