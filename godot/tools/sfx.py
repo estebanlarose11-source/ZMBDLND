@@ -1410,10 +1410,78 @@ def make_souffle():
         write(f'secouer_{i}', small_room(x, 0.15), 0.8)
 
 
+def _loin(x, rng, lpf=2200, echoes=((0.21, 0.35), (0.47, 0.22), (0.83, 0.12))):
+    """Ce qu'on entend de loin dans une ville vide : aigus mangés par la distance, échos sur les façades."""
+    y = lp(x, lpf, 2)
+    out = np.zeros(len(y) + N(1.2))
+    place(out, y, 0.0)
+    for d, a in echoes:
+        place(out, lp(y, lpf * 0.7) * a, d + rng.uniform(-0.03, 0.03))
+    return verb(out, IR_MID, 0.25, dur=len(out) / SR + 0.3)
+
+
+def make_vivant():
+    """Étape 24 : la ville vivante. Corbeaux (cri rauque « kraa », deux à trois fois) et leur envol (battements
+    d'ailes) ; au loin : chiens qui aboient, coups de feu d'autres survivants (seuls ou en rafale)."""
+    rng = np.random.default_rng(2424)
+    for i in range(4):                                                        # cris de corbeau
+        x = np.zeros(N(1.6))
+        at = 0.0
+        for k in range(int(rng.integers(2, 4))):
+            d = rng.uniform(0.22, 0.34)
+            f = rng.uniform(480, 620)
+            v = voice(d, [(0, f * 0.92), (d * 0.3, f * 1.06), (d, f * 0.8)], [(0, 'aa'), (d * 0.5, 'ah'), (d, 'aa')],
+                      growl=0.95, breath=0.5, rng=rng, fry=0.9, jit=0.12)
+            v = hp(v, 500) * np.sin(np.pi * np.linspace(0, 1, len(v))) ** 0.6
+            place(x, v, at)
+            at += d + rng.uniform(0.18, 0.32)
+        write(f'corbeau_{i}', _loin(x[:N(at + 0.2)], rng, 7000, ((0.19, 0.18), (0.41, 0.09))), 0.85)
+    for i in range(2):                                                        # envol
+        d = 1.4
+        x = np.zeros(N(d))
+        t0 = 0.0; per = 0.09
+        while t0 < d - 0.15:
+            m = N(0.07)
+            place(x, bp(noise(m, rng), 180, 1600) * np.sin(np.pi * np.linspace(0, 1, m)) ** 2 * rng.uniform(0.6, 1.0), t0)
+            t0 += per * rng.uniform(0.9, 1.1); per *= 1.06
+        write(f'envol_{i}', _loin(x * env(N(d), 0.0, 0.9), rng, 6000, ((0.15, 0.12),)), 0.8)
+    for i in range(3):                                                        # chiens au loin
+        x = np.zeros(N(2.2))
+        at = 0.0
+        for k in range(int(rng.integers(2, 5))):
+            d = rng.uniform(0.12, 0.2)
+            f = rng.uniform(300, 430) * (1.0 if i != 2 else 1.35)
+            v = voice(d, [(0, f), (d * 0.25, f * 1.3), (d, f * 0.75)], [(0, 'uh'), (d * 0.3, 'aa'), (d, 'uh')],
+                      growl=0.6, breath=0.6, rng=rng, fry=0.5, jit=0.08)
+            place(x, v * np.sin(np.pi * np.linspace(0, 1, len(v))) ** 0.5, at)
+            at += d + rng.uniform(0.25, 0.5)
+        write(f'chien_{i}', _loin(x[:N(at + 0.2)], rng, 1800), 0.7)
+    for i in range(3):                                                        # coups de feu lointains
+        x = np.zeros(N(2.4))
+        shots = [1, 3, 6][i]
+        at = 0.0
+        for k in range(shots):
+            m = N(0.12)
+            sh = noise(m, rng) * env(m, 0.0005, 0.018) + lp(noise(m, rng), 300) * env(m, 0.002, 0.05) * 1.5
+            place(x, sh, at)
+            at += rng.uniform(0.11, 0.16) if i == 2 else rng.uniform(0.35, 0.8)
+        write(f'tirs_loin_{i}', _loin(x[:N(at + 0.3)], rng, 1500, ((0.31, 0.45), (0.62, 0.3), (1.05, 0.18), (1.5, 0.1))), 0.8)
+    for i in range(2):                                                        # sirène deux tons, très loin
+        d = 9.0
+        n = N(d)
+        t = tt(n)
+        per = [1.25, 1.1][i]
+        f = np.where((t / per) % 1.0 < 0.5, [435.0, 470.0][i], [580.0, 625.0][i])
+        ph = np.cumsum(f) / SR
+        x = (np.sin(2 * np.pi * ph) + 0.35 * np.sin(4 * np.pi * ph) + 0.15 * np.sin(6 * np.pi * ph)) * 0.5
+        x *= np.clip(np.minimum(t / 2.5, (d - t) / 3.0), 0, 1) ** 1.5 * (0.8 + 0.2 * np.sin(2 * np.pi * 0.23 * t))
+        write(f'sirene_loin_{i}', _loin(x, rng, 1600, ((0.33, 0.4), (0.71, 0.25), (1.2, 0.12))), 0.6)
+
+
 if __name__ == '__main__':
     import sys
-    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction', 'bruit', 'fouille', 'souffle']
+    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction', 'bruit', 'fouille', 'souffle', 'vivant']
     for k in only:
         print('…', k, flush=True)
-        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction, 'bruit': make_bruit, 'fouille': make_fouille, 'souffle': make_souffle}[k]()
+        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction, 'bruit': make_bruit, 'fouille': make_fouille, 'souffle': make_souffle, 'vivant': make_vivant}[k]()
     print('ok', len(os.listdir(OUT)), 'fichiers')

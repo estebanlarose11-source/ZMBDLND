@@ -66,6 +66,7 @@ var bricole: Node                     # les 8 armes bricolées : modèles et eff
 var bruit: Node3D                     # étape 20 : objets à lancer, alarmes de voiture (bruit.gd)
 var recit: Node3D                     # étape 22 : scènes figées (recit.gd)
 var docs: Node3D                      # étape 22 : documents, dictaphones, écritures (documents.gd)
+var vivant: Node3D                    # étape 24 : corbeaux, papiers au vent, hélicoptère au loin, haut-parleur (vivant.gd)
 var fouille: Node3D                   # étape 21 : meubles et corps qu'on fouille (fouille.gd)
 var radio: Node
 var world_env: WorldEnvironment

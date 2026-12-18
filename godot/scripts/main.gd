@@ -192,6 +192,11 @@ func _build() -> void:
 	add_child(G.recit)
 	G.recit.build()
 	_ml("G.recit.build")
+	G.vivant = preload("res://scripts/vivant.gd").new()
+	G.vivant.name = "Vivant"
+	add_child(G.vivant)
+	G.vivant.build()
+	_ml("G.vivant.build")
 	G.weapons.warm()
 	_ml("G.weapons.warm")
 	hud.make_icons()
@@ -399,6 +404,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.bruit.reset()
 	G.fouille.reset()
 	G.docs.reset()
+	G.vivant.reset()
 	G.peur.reset()
 	G.speciaux.reset()
 	G.extraction.reset()
@@ -766,6 +772,7 @@ func _process(delta: float) -> void:
 		G.fouille.tick(dt)
 		G.docs.tick(dt)
 		G.recit.tick(dt)
+		G.vivant.tick(dt)
 		G.peur.tick(dt)
 		G.speciaux.tick(dt)
 		G.extraction.tick(dt)
@@ -2052,6 +2059,214 @@ func _tour() -> void:
 					if a.st == 3:
 						var T = hz.types[a.t]
 						print("HORDE grillage ", T.id, " ", a.i, " ", Vector3(a.x, a.y, a.z), " mm ", T.mm.get_instance_transform(a.i).origin, " clip ", a.clip, " ", T.mm.get_instance_custom_data(a.i))
+	if _want(only, "ville") and only != "":   # étape 24 : la ville vivante (corbeaux, papiers au vent, hélicoptère, bruits lointains)
+		G.cheat.noz = true
+		G.cheat.god = true
+		clear_zombies()
+		G.act2.city_seen = true
+		var V = G.vivant
+		var step := 1.0 / 30.0
+		var run := func(sec: float) -> void:                # sans image : la ville vit à la main
+			for i in int(sec / step):
+				G.time += step
+				V.tick(step)
+		var at := func(px: float, pz: float) -> void:
+			P.x = px; P.z = pz; P.y = Rues.floor_y(px, pz); P.vx = 0.0; P.vz = 0.0
+			P.global_position = Vector3(px, P.y, pz)
+		at.call(28.0, 30.0)
+		for i in 10: await get_tree().process_frame
+		# où ils sont posés
+		var kinds := {"epave": 0, "toit": 0}
+		var bad := 0
+		var lines := []
+		for f in V.flocks:
+			var k := "toit" if f.home.y > 4.0 else "epave"
+			kinds[k] += f.birds.size()
+			for sp in f.spots:
+				var gy := Rues.floor_y(sp.x, sp.z)
+				if sp.y < gy + 0.9: bad += 1
+			lines.append("(%.0f, %.0f) %s %d à %.1f m" % [f.home.x, f.home.z, k, f.birds.size(), f.home.y])
+		print("VILLE corbeaux : %d volées, %d oiseaux (%d sur des épaves, %d sur les toits) · posés au sol par erreur %d" % [V.flocks.size(), V._count_birds(), kinds.epave, kinds.toit, bad])
+		print("VILLE volées : %s" % ", ".join(lines))
+		# on approche d'une volée
+		var f0: Dictionary = V.flocks[0]
+		var nz0 := G.noises.size()
+		at.call(f0.home.x + 6.0, f0.home.z + 3.0)
+		V.events.clear()
+		run.call(0.2)
+		var cri := 0
+		for nz in G.noises.slice(nz0):
+			if nz.k == "cri": cri += 1
+		var ev: Array = V.events.filter(func(e): return e.e == "envol")
+		print("VILLE approche à %.1f m : envol %s (%s) · cri entendu par les morts %d" % [Vector2(P.x - f0.home.x, P.z - f0.home.z).length(), ev.size() > 0, ev[0].why if ev.size() else "-", cri])
+		run.call(3.0)
+		var up := 0.0
+		for c in f0.birds: up = maxf(up, c.p.y - f0.home.y)
+		print("VILLE après 3 s : état %s · le plus haut à %.1f m au-dessus du perchoir" % [f0.st, up])
+		run.call(12.0)
+		print("VILLE après 15 s : état %s · oiseaux cachés %d/%d" % [f0.st, f0.birds.filter(func(c): return not c.n.visible).size(), f0.birds.size()])
+		# le joueur reste là : ils ne reviennent pas ; il s'éloigne : ils reviennent se poser
+		run.call(45.0)
+		print("VILLE 60 s, joueur resté à côté : état %s" % f0.st)
+		at.call(f0.home.x + 35.0, f0.home.z)
+		var back := 0.0
+		while f0.st != "perche" and back < 60.0:
+			run.call(1.0); back += 1.0
+		var off := 0.0
+		for c in f0.birds: off = maxf(off, c.p.distance_to(f0.spots[c.spot]))
+		print("VILLE joueur éloigné à 35 m : reposés après %.0f s · écart au perchoir %.3f m · évènements %s" % [back, off, V.events.map(func(e): return e.e)])
+		# un coup de feu à 30 m d'une autre volée
+		var f1: Dictionary = V.flocks[V.flocks.size() - 1]
+		at.call(f1.home.x + 30.0, f1.home.z)
+		V.events.clear()
+		G.noise(Vector3(P.x, 1.0, P.z), 40.0, "tir")
+		run.call(0.2)
+		ev = V.events.filter(func(e): return e.e == "envol")
+		print("VILLE coup de feu à 30 m : envol %s (%s)" % [ev.size() > 0, ev[0].why if ev.size() else "-"])
+		var f2: Dictionary = V.flocks[1]
+		at.call(f2.home.x + 60.0, f2.home.z)
+		V.events.clear()
+		G.noise(Vector3(P.x, 1.0, P.z), 40.0, "tir")
+		run.call(0.2)
+		print("VILLE coup de feu à 60 m : envol %s" % (V.events.size() > 0))
+		for f in V.flocks: V._land_all(f)
+		# papiers et feuilles
+		at.call(28.0, 40.0)
+		for i in 20: await get_tree().process_frame
+		var cam: Camera3D = G.camera
+		var p0 := {}
+		run.call(0.5)
+		for bi in V.bits.size(): p0[bi] = V.bits[bi].p
+		var air := 0
+		var moved := 0.0
+		for i in 30:
+			run.call(1.0)
+			for b in V.bits: if b.air: air += 1
+		var far_n := 0
+		var inside_n := 0
+		for bi in V.bits.size():
+			var b: Dictionary = V.bits[bi]
+			if b.on: moved += b.p.distance_to(p0[bi])
+			if Vector2(b.p.x - P.x, b.p.z - P.z).length() > 14.5: far_n += 1
+			if not V._outdoor(b.p.x, b.p.z): inside_n += 1
+		print("VILLE papiers et feuilles dehors (dehors %.2f) : %d actifs sur %d · en l'air %.1f en moyenne · %.1f m parcourus en moyenne en 30 s · trop loin %d · dans un mur ou une maison %d" % [G.act2.outside, V.bits.filter(func(b): return b.on).size(), V.bits.size(), air / 30.0, moved / maxf(1.0, V.bits.size()), far_n, inside_n])
+		at.call(12.0, 66.0)                       # dans la pharmacie
+		for i in 90: await get_tree().process_frame
+		print("VILLE dans la pharmacie (dehors %.2f) : papiers actifs %d" % [G.act2.outside, V.bits.filter(func(b): return b.on).size()])
+		at.call(28.0, 40.0)
+		for i in 90: await get_tree().process_frame
+		# l'hélicoptère
+		V.heli_pass(Vector3(P.x, 0, P.z))
+		var seen := 0
+		var hmin := 1e9
+		var hy := 0.0
+		for i in 30:
+			run.call(1.0)
+			if V.heli_x.heli.visible:
+				seen += 1
+				hmin = minf(hmin, V.heli_x.heli.global_position.distance_to(Vector3(P.x, 1.7, P.z)))
+				hy = V.heli_x.heli.global_position.y
+		var hf = V.events.filter(func(e): return e.e == "helico_fin")
+		print("VILLE hélicoptère : visible %d s · au plus près %.0f m (à %.0f m de haut) · fini %s · son %s · prochain dans %.0f s" % [seen, hmin, hy, hf.size() > 0, V.heli_x.snd.playing, V.heli_t])
+		# les bruits du monde
+		var fs := []
+		for kd in ["tirs_loin", "chien", "sirene_loin"]:
+			V.far_sound(kd, Vector3(P.x, 0, P.z))
+			var a: AudioStreamPlayer3D = V.far[{"tirs_loin": 0, "chien": 1, "sirene_loin": 2}[kd]]
+			fs.append("%s %s à %.0f m (%.1f s)" % [kd, a.playing, a.global_position.distance_to(Vector3(P.x, 6.0, P.z)), a.stream.get_length() if a.stream else 0.0])
+		print("VILLE bruits lointains : %s" % ", ".join(fs))
+		# le haut-parleur
+		at.call(30.0, 108.0)
+		for i in 30: await get_tree().process_frame
+		V.hp_say()
+		var subs := []
+		for i in 24:
+			await get_tree().process_frame
+			run.call(1.0)
+			var stx: String = V.subtitle()
+			if stx != "" and (subs.is_empty() or subs[-1] != stx): subs.append(stx)
+		print("VILLE haut-parleur près du barrage : %s · %d phrases sous-titrées : %s" % [V.hp_snd.map(func(a): return a.playing), subs.size(), " | ".join(subs)])
+		V.hp_say()
+		at.call(-34.0, 20.0)
+		run.call(3.0)
+		print("VILLE haut-parleur loin (%.0f m) : sous-titre « %s »" % [Vector3(-34, 0, 20).distance_to(V.HP[0]), V.subtitle()])
+		V.reset()
+		if not only.contains("sansvue"):
+			G.vivant.heli_t = 1e9
+			G.vivant.hp_t = 1e9
+			var look := func(px: float, pz: float, tx: float, ty: float, tz: float) -> void:
+				at.call(px, pz)
+				P.yaw = atan2(px - tx, pz - tz)
+				P.pitch = atan2(ty - (P.y + 1.6), Vector2(px - tx, pz - tz).length())
+			# un endroit de la rue d'où l'on voit la volée (rien entre les deux), à r mètres
+			var spot := func(f: Dictionary, r: float) -> Vector2:
+				for k in 24:
+					var a := k * TAU / 24.0
+					var q := Vector2(f.home.x + cos(a) * r, f.home.z + sin(a) * r)
+					if not V._outdoor(q.x, q.y): continue
+					var eye := Vector3(q.x, Rues.floor_y(q.x, q.y) + 1.6, q.y)
+					if Grid.line_of_sight(eye, f.home + Vector3(0, 0.3, 0)) and Grid.walk_clear(q.x, q.y, f.home.x, f.home.z, 0.1):
+						return q
+				return Vector2(f.home.x + r, f.home.z)
+			var quiet := func() -> void:
+				G.radio.skip()
+			var fe = null
+			var ft = null
+			for f in V.flocks:
+				if fe == null and f.home.y < 4.0 and f.home.z > 90.0: fe = f
+				if ft == null and f.home.y > 4.0 and f.home.y < 7.0 and f.home.z < 100.0: ft = f
+			if fe and not only.contains("vpap"):
+				var q: Vector2 = spot.call(fe, 10.0)
+				look.call(q.x, q.y, fe.home.x, fe.home.y, fe.home.z)
+				quiet.call()
+				await _snap("vivant_corbeaux_epave", 40)
+				V.calm = true
+				var q2: Vector2 = spot.call(fe, 2.6)
+				look.call(q2.x, q2.y, fe.home.x, fe.home.y + 0.1, fe.home.z)
+				quiet.call()
+				await _snap("vivant_corbeaux_pres", 30)
+				V.calm = false
+			if ft and not only.contains("vpap"):
+				var q: Vector2 = spot.call(ft, 10.5)
+				look.call(q.x, q.y, ft.home.x, ft.home.y, ft.home.z)
+				quiet.call()
+				await _snap("vivant_corbeaux_toit", 40)
+				P.pitch += 0.15
+				V._flee(ft, Vector3(q.x, 0, q.y), "approche")
+				for i in 30: V.tick(1.0 / 30.0)
+				quiet.call()
+				await _snap("vivant_corbeaux_envol", 2)
+			# papiers et feuilles : on les pose devant, le vent fait le reste
+			look.call(28.0, 33.0, 28.6, 0.3, 40.0)
+			for i in 20: await get_tree().process_frame
+			var fw := Vector3(-sin(P.yaw), 0, -cos(P.yaw))
+			var k := 0
+			for b in V.bits:
+				var p := Vector3(P.x, 0, P.z) + fw * (1.3 + (k % 4) * 0.6) + fw.cross(Vector3.UP) * ((k % 3) - 1) * 0.7
+				if V._outdoor(p.x, p.z):
+					b.p = Vector3(p.x, Rues.floor_y(p.x, p.z) + 0.004 + (0.6 + (k % 2) * 0.5 if k % 3 == 0 else 0.0), p.z)
+					b.air = k % 3 == 0; b.on = true; b.n.visible = true; b.still = 0.0
+				k += 1
+			for i in 20: V.tick(1.0 / 30.0)
+			P.pitch = -0.5
+			quiet.call()
+			for i in 2: await get_tree().process_frame
+			await _snap("vivant_papiers", 4)
+			if only.contains("vpap"):
+				get_tree().quit()
+				return
+			at.call(28.0, 40.0)
+			V.heli_pass(Vector3(P.x, 0, P.z))
+			V.heli.t = V.heli.dur * 0.42
+			V.tick(0.0)
+			var hp: Vector3 = V.heli_x.heli.global_position
+			look.call(28.0, 40.0, hp.x, hp.y, hp.z)
+			quiet.call()
+			await _snap("vivant_helico", 6)
+			look.call(30.0, 112.0, V.HP[0].x, 5.0, V.HP[0].z)
+			V.hp_say(); V.hp_play = 4.0
+			quiet.call()
+			await _snap("vivant_hautparleur", 20)
 	if only.contains("contourne"):     # essai : le joueur derrière un meuble, un zombie en face doit en faire le tour
 		G.cheat.noz = true
 		G.cheat.god = true

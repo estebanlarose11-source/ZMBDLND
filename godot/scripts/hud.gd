@@ -1490,15 +1490,21 @@ func tick(dt: float, prompt) -> void:
 	_paint_map(dt)
 	_boss_bar(dt)
 	var st: String = G.radio.subtitle()
+	var hp := false
+	if st == "" and G.vivant:                  # étape 24 : le haut-parleur de l'armée
+		st = G.vivant.subtitle(); hp = st != ""
 	if st != "":
 		if sub_l.text != st:
 			sub_l.text = st
-			var who: String = G.radio.speaker()
+			var who: String = "HP" if hp else G.radio.speaker()
 			sub_who.text = {"VALCOURT": "DR VALCOURT · ZONE DE RECHERCHE", "SURVIVANT": "UN SURVIVANT · GYMNASE DE L'ÉCOLE"}.get(who, "ROUSSEL · RADIO")
 			sub_who.label_settings.font_color = {"VALCOURT": Color("#6fd0ff"), "SURVIVANT": Color("#c8c0a8")}.get(who, Color("#f0b040"))
 			if who.begins_with("DICTA:"):          # étape 22 : un dictaphone trouvé
 				sub_who.text = "DICTAPHONE · " + who.trim_prefix("DICTA:").to_upper()
 				sub_who.label_settings.font_color = Color("#b8c0a0")
+			if hp:
+				sub_who.text = "HAUT-PARLEUR · ARMÉE"
+				sub_who.label_settings.font_color = Color("#a9b89a")
 			sub_p.reset_size()
 			sub_p.position.x = (root.size.x - sub_p.size.x) / 2.0
 			# le bas de la boîte reste au même endroit, au-dessus de « TROUSSE · LAMPE », quelle que soit la taille

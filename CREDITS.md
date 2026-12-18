@@ -166,6 +166,9 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
   `godot/tools/radio.py`) passent dans un filtre « radio » ; elles sont sous la même licence CC BY-SA 4.0.
 - Voix « jessica » du même modèle pour la docteure Valcourt ; le survivant du gymnase est la voix « pierre » baissée
   et ralentie (ffmpeg), même licence.
+- Le haut-parleur de l'armée de l'étape 24 (`godot/assets/vivant/hautparleur.ogg`, fabriqué par
+  `godot/tools/vivant.py`) : voix « pierre » du même modèle, un peu ralentie, filtre « mégaphone » et échos sur les
+  façades ; même licence CC BY-SA 4.0.
 - Les 4 dictaphones de l'étape 22 (`godot/assets/dicta/`, fabriqués par `godot/tools/documents.py`) : voix « pierre »
   et « jessica » du même modèle (Marchal, Valcourt, l'infirmière Moreau, le sergent Ferrand), filtre « petit
   haut-parleur » ; même licence CC BY-SA 4.0.
@@ -190,5 +193,6 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
   plastic_broom, dustpan, painted_wooden_cabinet, wooden_bookshelf_worn, projector_screen, portable_searchlight ;
   tissus : rough_linen, fabric_leather_02, hessian_230 — CC0
 - ambientCG (https://ambientcg.com) : textures, décalcomanies et façades des tours de bureaux au loin (Facade021A, 022A, 024A, 025A) ;
-  carrelage du métro (Tiles133D, Tiles134D) ; feuilles de lierre (LeafSet029, LeafSet017) pour `godot/tools/lierre.py`.
+  carrelage du métro (Tiles133D, Tiles134D) ; feuilles de lierre (LeafSet029, LeafSet017) pour `godot/tools/lierre.py` ; LeafSet017 aussi pour les feuilles mortes que
+  le vent pousse (étape 24, `godot/tools/feuilles.py`, recolorées en brun d'automne).
 - Ambiances du souterrain (eau, tunnel, gouttes) : faites par le jeu à partir de bruit filtré (`godot/tools/souterrain_sons.py`).

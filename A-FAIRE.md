@@ -556,6 +556,11 @@ des choses sur Sketchfab que tu ne peux pas faire parce que ça ne répond pas, 
   vrais lits de camp militaires, un dictaphone, des sacs de sable, des corps de soldats posés (assis contre une
   caisse), une porte défoncée en morceaux, des liasses de papiers et classeurs éparpillés.
 - 18 déc., début de l'étape 23 (endurance et souffle) : 401 (clé refusée). L'étape 23 n'a besoin d'aucun modèle.
+- 18 déc., début de l'étape 24 (une ville vivante) : 401 (clé refusée). Faits ici en attendant : les corbeaux (corps,
+  ailes qui battent ou se replient, `scripts/vivant.gd`), les haut-parleurs sur poteau. Les feuilles mortes viennent
+  des photos ambientCG (CC0) et les papiers de l'atlas de la rue. À prendre sur Sketchfab : un vrai corbeau (ou
+  corneille) animé (posé, picore, envol, vol plané), des feuilles mortes en petits modèles, des liasses de papiers
+  froissés, un vrai poteau à haut-parleurs (pavillons de sirène).
 - (chaque étape R2 à R5 ajoute ici les modèles qu'elle n'a pas pu prendre, avec ce qui les remplace en attendant)
 
 ### La charte réaliste (pour tout ce qui est fait à partir du 17 décembre 2026)
@@ -1268,3 +1273,33 @@ Il y a déjà les colonnes de fumée, les bidons qui brûlent et le vent (`act2.
 - **Pluie ou orage**, seulement si le propriétaire le veut (lié à sa question plein jour / soirée des étapes 15 à 19).
   Pluie autour de la caméra seulement, avec flaques et sol mouillé ; réduite en PC léger.
 - Essai `--only=ville` et captures.
+
+**Avancement étape 24 — fait (18 décembre)** (`scripts/vivant.gd`, G.vivant) :
+- **Corbeaux** : 12 volées, 36 oiseaux, sur le toit de 6 épaves (ambulance, taxi, voiture de police retournée, familiale, citadine, tout-terrain) et sur le faîtage de
+  6 maisons près des carrefours (hauteur prise sur le toit lui-même, places à côté des cheminées écartées). Posés, ils
+  se tournent, picorent, sautillent, ouvrent les ailes, crient de temps en temps. Le joueur à moins de 9 m, ou un bruit
+  fort (coup de feu, brique, alarme) à moins de 45 m : ils s'envolent en criant, en s'éloignant du joueur, montent et
+  disparaissent à 80 m. Le cri est un bruit (étape 20, « cri », 16 m) : les morts du coin viennent voir. Ils reviennent
+  se poser 25 à 40 s plus tard, seulement si le joueur est à plus de 20 m.
+- **Papiers et feuilles mortes** : 8 à 16 selon la qualité, seulement dehors et autour du joueur (moins de 14 m) ; le
+  vent de l'ouest-sud-ouest souffle en rafales : ils glissent par terre, se soulèvent, virevoltent, s'arrêtent contre
+  les murs et les voitures. Ceux qui sortent du cercle reviennent du côté d'où vient le vent, hors de la vue. Rien
+  dedans. Les feuilles : photos de lierre d'ambientCG recolorées en brun d'octobre (`tools/feuilles.py`), à la taille
+  des feuilles de platane (15 à 25 cm) ; tout ce qui est fait ici est éclairé par le soleil (calque « dehors »).
+  Coût au chargement : 1,2 s (recherche des cheminées sur les toits).
+- **Hélicoptère** : le modèle de l'extraction (étape 13), sans phare, passe en ligne droite à 70-95 m de haut et 110 à
+  200 m du joueur, en 20 s environ, toutes les 2 à 3 min (pas pendant l'extraction). Son du rotor entendu de loin.
+- **Bruits du monde au loin** : coups de feu d'autres survivants (seul, quelques coups, rafale ; 160 à 320 m), chiens
+  (90 à 200 m), sirène deux tons des pompiers (260 à 420 m), plus faibles dedans. Sons faits ici
+  (`tools/sfx.py vivant`).
+- **Haut-parleur de l'armée** : deux poteaux (derrière le barrage, au camp médical) qui répètent toutes les 75 s le
+  message d'évacuation (« Avis à la population. Ici l'armée. Le quartier est en quarantaine… », 21 s,
+  `tools/vivant.py`), sous-titré phrase par phrase (« HAUT-PARLEUR · ARMÉE ») quand on est à moins de 110 m, dehors.
+- **Pluie ou orage : pas fait**, en attente de la réponse du propriétaire (question plein jour / soirée des étapes 15
+  à 19). Rien n'est préparé qui gênerait : la pluie viendrait autour de la caméra, avec le sol mouillé déjà là.
+- Essai `--only=ville,sansvue --vues=aucune` (lignes `VILLE`) : 12 volées, 36 oiseaux, 0 posé au sol ; approche à
+  6,7 m → envol (cri entendu par les morts : 1 bruit) ; monté à 11,7 m en 3 s, partis à 15 s ; pas revenus en 60 s
+  tant que le joueur reste là, reposés 8 s après qu'il s'est éloigné, à leur place exacte ; coup de feu à 30 m →
+  envol, à 60 m → rien ; papiers et feuilles : 8 actifs, 6,6 m parcourus en 30 s, 0 dans un mur, 0 dans la
+  pharmacie ; hélicoptère visible 21 s, au plus près 150 m à 85 m de haut ; coups de feu à 260 m, chiens à 137 m,
+  sirène à 392 m ; haut-parleur : 8 phrases sous-titrées près du barrage, rien à 120 m.

@@ -260,6 +260,13 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     `enclosed`) : constantes STAM_RUN, STAM_BACK, HOLD_MAX ; voile `puff` dans `shaders/hud_fx.gdshader` ; touche
     « secouer » (T) dans `G.KEYS`, `inp.shake_p`, `inp.hold_pad`. Sons : `python3 tools/sfx.py souffle`. Essai :
     `--headless … "--only=souffle,sansvue"` (lignes `SOUFFLE`).
+  - **Ville vivante** (étape 24, 18 décembre 2026) : `scripts/vivant.gd` (G.vivant, fait après G.recit) : volées de
+    corbeaux (`flocks`, places sur les épaves par `G.docs.top_at`, sur les faîtages par la formule du toit de
+    `maisons.gd`), papiers et feuilles (`bits`, `wind_at`), hélicoptère lointain (une 2e instance d'`extraction.gd`
+    qui ne sert qu'au modèle, `heli_pass`), bruits lointains (`far_sound`), haut-parleurs (`hp_say`, `subtitle`,
+    affiché par `hud.gd`). Sons : `python3 tools/sfx.py vivant` ; message : `python3 tools/vivant.py` (Piper) ;
+    feuilles : `python3 tools/feuilles.py`. Essai : `--headless … "--only=ville,sansvue" --vues=aucune` (lignes
+    `VILLE`) ; captures `--only=ville --vues=aucune` (`--vues=aucune` saute les 21 vues de la ville).
   - **Mémoire des captures** : le rendu logiciel (llvmpipe) monte à 12-13 Go dans la ville, la limite est 14,3 Go ;
     lancer les captures avec `LP_NUM_THREADS=2` devant et `--audio-driver Dummy` (avant `--`), un lieu à la fois.
     Après avoir ajouté des images ou des sons : `godot --headless --import && python3 tools/imports.py && godot
