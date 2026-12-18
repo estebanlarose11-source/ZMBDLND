@@ -1381,6 +1381,7 @@ func _tour() -> void:
 			if only.contains("vues:") and not only.get_slice("vues:", 1).split("+").has(v[0]): continue
 			look.call(v[1], v[2], v[3], v[4], v[5])
 			hud.msg_l.text = ""
+			if G.radio: G.radio.skip()
 			await _snap(v[0], 30 if v[0].ends_with("facade") or v[0] == "station" else 80)
 			print("LIEUX %s : dedans %s · super %s · station %s · école %s · endormis %d" % [v[0], B.inside(), B.inn.supermarche.visible, B.inn.station.visible, B.inn.ecole.visible, B.horde_sleeping()])
 		var cells := []
@@ -2572,6 +2573,7 @@ func _tour() -> void:
 			F.reset()
 			# (pas l'hôpital ni plusieurs lieux de la ville : le rendu logiciel d'ici manque de mémoire)
 			for v in [["sas_casier", "casier", 0.9, 0.35, 0.0], ["sas_trousse", "trousse", 1.2, -0.35, -0.1], ["labo_medecin", "corps", 1.7, 0.3, -0.95], ["labo_classeur", "classeur", 1.3, -0.45, -0.45], ["maison_commode", "commode", 1.4, 0.5, -0.4]]:
+				if only.contains("meubles") and not ["casier", "trousse", "classeur"].has(v[1]): continue
 				clear_zombies()
 				var sp: Dictionary = F.spots.filter(func(q): return q.id == v[0])[0]
 				var fw: Vector2 = (sp.front - Vector2(sp.p.x, sp.p.z)).normalized()

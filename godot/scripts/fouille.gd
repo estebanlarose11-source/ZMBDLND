@@ -108,7 +108,7 @@ func build() -> void:
 	_mats.bande = Mat.detail(Color(0.92, 0.9, 0.86), 0.0, 0.8, 30.0)
 	for e in SPOTS:
 		var sp := {"id": e[0], "kind": e[1], "p": Vector3(e[2], e[3], e[4]), "yaw": float(e[5]), "done": false,
-			"node": null, "open": null, "open_k": 0.0, "mark": null}
+			"node": null, "open": null, "open_alt": null, "open_k": 0.0, "mark": null}
 		var kd: Array = KINDS[e[1]]
 		var fw := Vector2(sin(sp.yaw), cos(sp.yaw))
 		if kd[2] == "":
@@ -187,6 +187,26 @@ func _make(sp: Dictionary) -> Node3D:
 
 ## Casier de vestiaire en tôle (0,6 × 1,85 × 0,5 m), porte à persiennes et poignée ; dedans, une étagère et une patère.
 func _casier(r: Node3D, sp: Dictionary) -> void:
+	if Cat.has("bureau/vestiaire"):
+		# le vrai casier de vestiaire (Sketchfab) : on garde un des deux casiers du modèle, sa porte (pièce à part) tourne
+		var m := Cat.inst("bureau/vestiaire"); m.position = Vector3(0.47, 0, 0.23); r.add_child(m)
+		var door: Node3D = null
+		for mi in m.find_children("*", "MeshInstance3D", true, false):
+			var nm := String(mi.name)
+			if nm.begins_with("01"): (mi as Node3D).visible = false
+			elif nm.begins_with("02_2"): door = mi
+		var hg := Node3D.new(); hg.position = Vector3(-0.25, 0, 0.25); r.add_child(hg)
+		if door:
+			var rel := Transform3D()
+			var n: Node = door
+			while n != m:
+				rel = (n as Node3D).transform * rel
+				n = n.get_parent()
+			door.get_parent().remove_child(door)
+			hg.add_child(door)
+			door.transform = hg.transform.affine_inverse() * m.transform * rel
+			sp.open = hg; sp.open_to = -1.85; sp.open_axis = "y"
+		return
 	var W := 0.6; var H := 1.85; var D := 0.5
 	var A: Material = _mats.acier
 	_bx(r, Vector3(W, H, 0.015), Vector3(0, H / 2, -D / 2 + 0.008), A, 0.0)
@@ -207,6 +227,10 @@ func _casier(r: Node3D, sp: Dictionary) -> void:
 
 ## Trousse de secours murale (0,34 × 0,4 × 0,12 m), émail blanc, croix verte ; dedans, des bandes.
 func _trousse(r: Node3D, sp: Dictionary) -> void:
+	if Cat.has("bureau/trousse_murale"):
+		# la vraie trousse de secours murale (Sketchfab), fixée à 1,22 m, dos contre le mur
+		var m := Cat.inst("bureau/trousse_murale"); m.position = Vector3(0, 1.22, 0.05); r.add_child(m)
+		return
 	var W := 0.34; var H := 0.4; var D := 0.12
 	var y0 := 1.22
 	var E: Material = _mats.email
@@ -226,6 +250,12 @@ func _trousse(r: Node3D, sp: Dictionary) -> void:
 
 ## Classeur de bureau en métal, 4 tiroirs (0,47 × 1,32 × 0,62 m) ; le tiroir du haut sort quand on l'a fouillé.
 func _classeur(r: Node3D, sp: Dictionary) -> void:
+	if Cat.has("bureau/armoire_tiroirs") and Cat.has("bureau/armoire_ouverte"):
+		# le vrai classeur à tiroirs (Sketchfab) : fermé, puis la version au tiroir sorti une fois fouillé (dos alignés)
+		var a := Cat.inst("bureau/armoire_tiroirs"); a.position = Vector3(0, 0, -0.09); r.add_child(a)
+		var b := Cat.inst("bureau/armoire_ouverte"); b.position = Vector3(0, 0, 0.0); b.visible = false; r.add_child(b)
+		sp.open = a; sp.open_alt = b; sp.open_to = 1.0; sp.open_axis = "swap"
+		return
 	var W := 0.47; var H := 1.32; var D := 0.62
 	_bx(r, Vector3(W, H, D - 0.02), Vector3(0, H / 2, -0.01), _mats.gris, 0.008)
 	for k in 3:
@@ -374,6 +404,7 @@ func tick(dt: float) -> void:
 			sp.open_k = minf(1.0, sp.open_k + dt * 2.2)
 			var e := 1.0 - pow(1.0 - sp.open_k, 3.0)
 			if sp.open_axis == "y": sp.open.rotation.y = sp.open_to * e
+			elif sp.open_axis == "swap": sp.open.visible = e < 0.3; sp.open_alt.visible = e >= 0.3
 			else: sp.open.position.z = sp.open_to * e
 		# le repère : un point pâle, seulement de près
 		if sp.mark and not sp.done:
@@ -397,5 +428,6 @@ func _set_done(sp: Dictionary, v: bool) -> void:
 	sp.open_k = 1.0 if v else 0.0
 	if sp.open != null:
 		if sp.open_axis == "y": sp.open.rotation.y = sp.open_to if v else 0.0
+		elif sp.open_axis == "swap": sp.open.visible = not v; sp.open_alt.visible = v
 		else: sp.open.position.z = sp.open_to if v else 0.0
 	if sp.mark: sp.mark.visible = not v and sp.mark.modulate.a > 0.01

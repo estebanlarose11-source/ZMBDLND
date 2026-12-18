@@ -142,18 +142,24 @@ func _camp_sas() -> void:
 		lit.position = Vector3(x, 0, 7.2)
 		lit.rotation.y = randf_range(-0.06, 0.06)
 		add_child(lit)
-		_box(Vector3(0.66, 0.02, 1.86), Vector3(0, 0.4, 0), toile, Vector3.ZERO, lit)
-		for sx in [-0.34, 0.34]: _box(Vector3(0.025, 0.025, 1.92), Vector3(sx, 0.4, 0), alu, Vector3.ZERO, lit)
-		for sz in [-0.85, 0.0, 0.85]:
-			for sx in [-1.0, 1.0]:
-				_box(Vector3(0.02, 0.42, 0.02), Vector3(sx * 0.3, 0.2, sz), alu, Vector3(0, 0, sx * 0.35), lit)
+		var top := 0.4
+		if Cat.has("camp/lit_camp"):
+			lit.add_child(Cat.inst("camp/lit_camp"))           # le vrai lit de camp (Sketchfab), toile à 0,52 m
+			top = 0.52
+		else:
+			_box(Vector3(0.66, 0.02, 1.86), Vector3(0, 0.4, 0), toile, Vector3.ZERO, lit)
+			for sx in [-0.34, 0.34]: _box(Vector3(0.025, 0.025, 1.92), Vector3(sx, 0.4, 0), alu, Vector3.ZERO, lit)
+			for sz in [-0.85, 0.0, 0.85]:
+				for sx in [-1.0, 1.0]:
+					_box(Vector3(0.02, 0.42, 0.02), Vector3(sx * 0.3, 0.2, sz), alu, Vector3(0, 0, sx * 0.35), lit)
+		var up := top - 0.4
 		# couverture froissée (deux plis), oreiller
-		_box(Vector3(0.62, 0.05, 0.9), Vector3(0.02, 0.44, 0.3), couv[i], Vector3(0.04, 0.1, 0.03), lit)
-		_box(Vector3(0.6, 0.07, 0.35), Vector3(-0.03, 0.46, -0.1), couv[i], Vector3(-0.2, -0.15, 0.05), lit)
-		_box(Vector3(0.45, 0.1, 0.28), Vector3(0, 0.46, -0.72), couv[1], Vector3(0.1, 0.2, 0), lit)
+		_box(Vector3(0.62, 0.05, 0.9), Vector3(0.02, 0.44 + up, 0.3), couv[i], Vector3(0.04, 0.1, 0.03), lit)
+		_box(Vector3(0.6, 0.07, 0.35), Vector3(-0.03, 0.46 + up, -0.1), couv[i], Vector3(-0.2, -0.15, 0.05), lit)
+		_box(Vector3(0.45, 0.1, 0.28), Vector3(0, 0.46 + up, -0.72), couv[1], Vector3(0.1, 0.2, 0), lit)
 		# le bord de la couverture qui pend sur le côté, jusqu'au sol pour le dernier lit
 		var sd: float = 1.0 if i != 1 else -1.0
-		_box(Vector3(0.02, 0.3 if i != 2 else 0.4, 0.8), Vector3(sd * 0.35, 0.31 if i != 2 else 0.24, 0.32), couv[i], Vector3(0.0, 0.05, sd * 0.12), lit)
+		_box(Vector3(0.02, (0.3 if i != 2 else 0.4) + up, 0.8), Vector3(sd * 0.37, (0.31 if i != 2 else 0.24) + up / 2.0, 0.32), couv[i], Vector3(0.0, 0.05, sd * 0.12), lit)
 		for sz in [6.5, 7.5]: _solid(x, sz, 0.45)
 	_put("ph/plastic_bottle_gallon", 3.1, 6.3, 0.4)
 	_put("ph/plastic_bottle_gallon", 3.3, 6.45, 1.9, 0.08, Vector3(0, 0, PI / 2))     # un bidon renversé, vide

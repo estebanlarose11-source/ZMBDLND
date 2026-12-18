@@ -1448,6 +1448,50 @@ func _cart(parent: Node3D, at: Vector3, ry: float, fallen := false) -> void:
 			_mi(_box(0.04, 0.08, 0.08), M.rubber, Vector3(x, 0.04, z), Vector3.ZERO, n)
 
 ## Rangée de frigos vitrés (contre un mur le long de x, ouverts vers -z).
+## Rayon du supermarché avec les vrais rayonnages (Sketchfab, 3,2 m ramenés à 2,3 m) : modules de 1,57 m mis bout à bout
+## le long de x local, étagères des deux côtés garnies de produits ; même repère que _gondola (renversé si tilt).
+func _super_rack(parent: Node3D, at: Vector3, ry: float, length: float, fill: float, pal: Array, seed_: int, tilt := 0.0) -> Node3D:
+	var n := Node3D.new(); n.position = at; n.rotation = Vector3(tilt, ry, 0.0); parent.add_child(n)
+	var rng := RandomNumberGenerator.new(); rng.seed = seed_
+	var k := 0.712
+	var count := maxi(1, roundi(length / (2.22 * k)))
+	var w := length / count
+	for i in count:
+		var x := -length / 2.0 + w * (i + 0.5)
+		var m := Cat.inst("magasin/gondole"); m.scale = Vector3.ONE * k; m.position = Vector3(x, 0, 0); n.add_child(m)
+		for y in [0.88, 1.58, 2.3, 3.08]:
+			for z in [-0.22, 0.22]:
+				_products(n, x - w / 2.0 + 0.04, x + w / 2.0 - 0.04, y * k + 0.01, z, 0.36, fill * (0.5 if y > 3.0 else 1.0), rng, pal)
+	return n
+
+## Mur de vitrines réfrigérées ouvertes (Sketchfab) le long de x, dos à zb, tournées vers -z, produits sur trois étagères.
+func _chillers(parent: Node3D, x0: float, x1: float, zb: float) -> void:
+	var count := int((x1 - x0) / 1.36)
+	var w := (x1 - x0) / count
+	var rng := RandomNumberGenerator.new(); rng.seed = int(x0 * 7.0)
+	var sh := Node3D.new(); sh.position = Vector3((x0 + x1) / 2.0, 0, zb - 0.33); parent.add_child(sh)
+	for i in count:
+		var cx := x0 + w * (i + 0.5)
+		var m := Cat.inst("magasin/vitrine_frais"); m.position = Vector3(cx, 0, zb - 0.38); m.rotation.y = PI / 2; parent.add_child(m)
+		for y in [0.56, 0.83, 1.15, 1.48]:
+			var lx := cx - sh.position.x
+			_products(sh, lx - 0.6, lx + 0.6, y + 0.01, 0.0, 0.3, 0.25, rng, PAL_SUPER)
+	L.block(x0, zb - 0.78, x1, zb, 2.1)
+
+## Frigos à boissons ouverts (Sketchfab) le long de x, dos à zb, tournés vers -z.
+func _drink_fridges(parent: Node3D, x0: float, x1: float, zb: float) -> void:
+	var count := maxi(1, int((x1 - x0) / 1.24))
+	var w := (x1 - x0) / count
+	var rng := RandomNumberGenerator.new(); rng.seed = int(x0 * 11.0)
+	var sh := Node3D.new(); sh.position = Vector3((x0 + x1) / 2.0, 0, zb - 0.55); parent.add_child(sh)
+	for i in count:
+		var cx := x0 + w * (i + 0.5)
+		var m := Cat.inst("magasin/frigo"); m.position = Vector3(cx, 0, zb - 0.53); m.rotation.y = PI; parent.add_child(m)
+		for y in [0.04, 0.58, 1.18, 1.78]:
+			var lx := cx - sh.position.x
+			_products(sh, lx - 0.5, lx + 0.5, y + 0.01, 0.0, 0.5, 0.35, rng, PAL_SUPER)
+	L.block(x0, zb - 1.06, x1, zb, 2.38)
+
 func _fridges(parent: Node3D, x0: float, x1: float, zb: float) -> void:
 	_slab(Vector3(x0, 0, zb - 0.8), Vector3(x1, 2.2, zb), M.fridge, parent)
 	_slab(Vector3(x0 + 0.05, 0.15, zb - 0.82), Vector3(x1 - 0.05, 2.0, zb - 0.8), M.dark, parent)
@@ -1479,11 +1523,20 @@ func _supermarche(d: Node3D, g: Node3D) -> void:
 	_papers(-1.0, 94.0, 0.4)
 	_papers(6.0, 92.8, 2.2)
 	# ---- dedans : les caisses devant, des rayons hauts qui cachent la vue, les frigos au fond
+	var real := Cat.has("magasin/caisse")
 	for x in [-15.0, -11.0, -7.0, 5.0, 9.0, 13.0]:
-		_counter(d, Vector3(x - 0.35, 0, 98.4), Vector3(x + 0.35, 0, 100.4), M.red, 0.85)
-		_slab(Vector3(x - 0.3, 0.85, 98.5), Vector3(x + 0.3, 0.88, 99.7), M.dark, d)
-		_mi(_box(0.36, 0.18, 0.3), M.dark, Vector3(x, 0.97, 100.0), Vector3(0, rng.randf_range(-0.3, 0.3), 0), d)
-		_slab(Vector3(x - 0.03, 0.85, 100.3), Vector3(x + 0.03, 2.2, 100.36), M.steel, d)
+		if real:
+			# les vraies caisses (Sketchfab) : tapis, scanner, écran, terminal de paiement posé dessus
+			var cm := Cat.inst("magasin/caisse"); cm.position = Vector3(x, 0, 99.4); cm.rotation.y = PI / 2; d.add_child(cm)
+			if Cat.has("magasin/terminal") and rng.randf() < 0.8:
+				var tm := Cat.inst("magasin/terminal"); tm.position = Vector3(0.45, 0.86, 0.32); tm.rotation.y = rng.randf_range(-0.6, 0.6); cm.add_child(tm)
+			L.block(x - 0.74, 98.36, x + 0.74, 100.44, 1.0)
+			_slab(Vector3(x - 0.03, 0, 100.48), Vector3(x + 0.03, 2.2, 100.54), M.steel, d)
+		else:
+			_counter(d, Vector3(x - 0.35, 0, 98.4), Vector3(x + 0.35, 0, 100.4), M.red, 0.85)
+			_slab(Vector3(x - 0.3, 0.85, 98.5), Vector3(x + 0.3, 0.88, 99.7), M.dark, d)
+			_mi(_box(0.36, 0.18, 0.3), M.dark, Vector3(x, 0.97, 100.0), Vector3(0, rng.randf_range(-0.3, 0.3), 0), d)
+			_slab(Vector3(x - 0.03, 0.85, 100.3), Vector3(x + 0.03, 2.2, 100.36), M.steel, d)
 		_mi(_box(0.3, 0.3, 0.04), M.hblue, Vector3(x, 2.2, 100.33), Vector3.ZERO, d)
 	for i in 6:
 		_text(str(i + 1), 60, Color("#f0f0f0"), Vector3([-15.0, -11.0, -7.0, 5.0, 9.0, 13.0][i], 2.2, 100.38), 0.0, d)
@@ -1491,14 +1544,42 @@ func _supermarche(d: Node3D, g: Node3D) -> void:
 	for x in [-16.0, -12.5, -9.0, -5.5, 5.5, 9.0, 12.5]:
 		k += 1
 		if k == 3:
-			_gondola(d, Vector3(x + 0.6, 0.47, 103.0), PI / 2, 5.0, true, 0.2, PAL_SUPER, 40 + k, 2.3, PI / 2 - 0.05)
+			if Cat.has("magasin/gondole"): _super_rack(d, Vector3(x + 0.6, 0.44, 103.0), PI / 2, 5.0, 0.2, PAL_SUPER, 40 + k, PI / 2 - 0.05)
+			else: _gondola(d, Vector3(x + 0.6, 0.47, 103.0), PI / 2, 5.0, true, 0.2, PAL_SUPER, 40 + k, 2.3, PI / 2 - 0.05)
 			_block(Vector3(x + 1.0, 0, 103.0), Vector3(1.9, 1.0, 5.1), 0.0)
 		else:
-			_gondola(d, Vector3(x, 0, 103.0), PI / 2, 5.0, true, 0.4, PAL_SUPER, 40 + k, 2.3)
+			if Cat.has("magasin/gondole"): _super_rack(d, Vector3(x, 0, 103.0), PI / 2, 5.0, 0.4, PAL_SUPER, 40 + k)
+			else: _gondola(d, Vector3(x, 0, 103.0), PI / 2, 5.0, true, 0.4, PAL_SUPER, 40 + k, 2.3)
 			_block(Vector3(x, 0, 103.0), Vector3(1.0, 2.3, 5.1), 0.0)
-	_gondola(d, Vector3(-19.12, 0, 102.0), PI / 2, 5.6, false, 0.3, PAL_SUPER, 60, 2.3)
-	L.block(-19.2, 99.2, -18.6, 104.8, 2.3)
-	_fridges(d, -13.2, 9.2, 107.33)
+	if Cat.has("magasin/gondole"):
+		_super_rack(d, Vector3(-18.7, 0, 102.0), PI / 2, 5.6, 0.3, PAL_SUPER, 60)
+		L.block(-19.2, 99.2, -18.2, 104.8, 2.3)
+	else:
+		_gondola(d, Vector3(-19.12, 0, 102.0), PI / 2, 5.6, false, 0.3, PAL_SUPER, 60, 2.3)
+		L.block(-19.2, 99.2, -18.6, 104.8, 2.3)
+	if Cat.has("magasin/vitrine_frais"): _chillers(d, -13.2, 9.2, 107.33)
+	else: _fridges(d, -13.2, 9.2, 107.33)
+	# au milieu : l'étal des fruits et légumes, une table de promotion, deux congélateurs coffres (vrais modèles)
+	if Cat.has("magasin/etal"):
+		var et := Cat.inst("magasin/etal"); et.position = Vector3(-2.6, 0, 102.2); et.rotation.y = 0.05; d.add_child(et)
+		_products(et, -1.0, 1.0, 0.61, 0.0, 0.7, 0.15, rng, [Color("#6f8a3a"), Color("#a8452c"), Color("#c99a3a"), Color("#86703e")])
+		_block(Vector3(-2.6, 0, 102.2), Vector3(2.22, 1.0, 1.11), 0.0)
+	if Cat.has("magasin/gondole_basse"):
+		var gb := Cat.inst("magasin/gondole_basse"); gb.position = Vector3(2.8, 0, 103.6); gb.rotation.y = PI / 2 + 0.03; d.add_child(gb)
+		_products(gb, -1.0, 1.0, 0.89, 0.0, 1.0, 0.2, rng, PAL_SUPER)
+		_block(Vector3(2.8, 0, 103.6), Vector3(2.22, 0.9, 1.23), PI / 2)
+	if Cat.has("magasin/congelateur"):
+		for c in [[-3.6, 105.0, 0.02], [-1.2, 105.0, -0.03]]:
+			var cg := Cat.inst("magasin/congelateur"); cg.position = Vector3(c[0], 0, c[1]); cg.rotation.y = c[2]; d.add_child(cg)
+		L.block(-4.7, 104.4, -0.1, 105.6, 1.17)
+	# des conserves (sans étiquette) roulées partout dans les allées
+	if Cat.has("magasin/conserves"):
+		for i in 22:
+			var cv := Cat.inst("magasin/conserves"); cv.scale = Vector3.ONE * 0.55
+			cv.position = Vector3(rng.randf_range(-17.5, 15.5), 0, rng.randf_range(100.8, 106.2)); cv.rotation.y = rng.randf() * TAU
+			if rng.randf() < 0.5:
+				cv.rotation.x = PI / 2; cv.position.y = 0.053
+			d.add_child(cv)
 	# panneaux suspendus au-dessus des allées
 	for sg in [["ÉPICERIE", -14.2], ["HYGIÈNE", -7.2], ["BOISSONS", 7.2], ["SURGELÉS", 10.8]]:
 		var hs := Node3D.new(); hs.position = Vector3(sg[1], 3.2, 103.0); d.add_child(hs)
@@ -1514,7 +1595,7 @@ func _supermarche(d: Node3D, g: Node3D) -> void:
 		if rng.randf() < 0.6: b = b.rotated(b.x, PI / 2)
 		_prod_t.append(Transform3D(b.scaled(Vector3.ONE * s), p + Vector3(0, 0.06 * s, 0)))
 		_prod_c.append(_pc(PAL_SUPER, rng))
-	_cart(d, Vector3(-1.0, 0, 104.2), 2.6, true)
+	_cart(d, Vector3(1.2, 0, 105.3) if Cat.has("magasin/congelateur") else Vector3(-1.0, 0, 104.2), 2.6, true)
 	_cart(d, Vector3(2.4, 0, 101.4), 0.5)
 	# R5 a : flacons de produits ménagers et bidons d'eau tombés des rayons (vrais modèles)
 	var menage := ["bleach_bottle", "multi_cleaner_bottle", "plastic_bottle_gallon"]
@@ -1584,7 +1665,8 @@ func _station(d: Node3D, g: Node3D) -> void:
 	_mi(_box(0.36, 0.16, 0.3), M.dark, Vector3(-28.7, 1.08, 108.0), Vector3(0, 0.3, 0), d)
 	_gondola(d, Vector3(-33.2, 0, 107.2), PI / 2, 2.4, true, 0.25, PAL_SUPER, 77, 1.5)
 	_block(Vector3(-33.2, 0, 107.2), Vector3(1.0, 1.5, 2.5), 0.0)
-	_fridges(d, -34.6, -31.2, 110.18)
+	if Cat.has("magasin/frigo"): _drink_fridges(d, -34.6, -31.2, 110.18)
+	else: _fridges(d, -34.6, -31.2, 110.18)
 	_prop("plastic_container", Vector3(0.8, 0.4, 0.56), Vector3(-30.1, 0, 109.6), 0.1, d, true)
 	_prop("plastic_bottle_gallon", Vector3(0.17, 0.27, 0.13), Vector3(-30.4, 0.4, 109.6), 0.4, d)
 	_prop("security_camera_02", Vector3(0.14, 0.2, 0.36), Vector3(-27.6, 2.6, 109.9), PI * 0.75, d)
@@ -1599,11 +1681,20 @@ func _station(d: Node3D, g: Node3D) -> void:
 ## face = sens où regardent les élèves (vers le tableau) ; c = centre des pupitres.
 func _classroom(d: Node3D, c: Vector3, face: float, board_at: Vector3, chalk: String, rng: RandomNumberGenerator) -> void:
 	var bn := Node3D.new(); bn.position = board_at; bn.rotation.y = face + PI; d.add_child(bn)
-	_mi(_box(3.4, 1.2, 0.03), M.board, Vector3(0, 1.55, 0), Vector3.ZERO, bn)
-	_mi(_box(3.5, 0.05, 0.08), M.wood, Vector3(0, 0.93, 0.04), Vector3.ZERO, bn)
-	var lb := _text(chalk, 72, Color("#e6e8e0"), Vector3(0, 1.58, 0.04), 0.0, bn)
-	lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lb.width = 3.0 / lb.pixel_size
+	var lb: Label3D
+	if Cat.has("ecole/tableau"):
+		# le vrai tableau à volets (Sketchfab), 3,6 m ; la craie sur le panneau du milieu
+		var tb := Cat.inst("ecole/tableau"); tb.position = Vector3(0, 1.03, 0.06); bn.add_child(tb)
+		_mi(_box(3.5, 0.05, 0.08), M.wood, Vector3(0, 1.0, 0.1), Vector3.ZERO, bn)
+		lb = _text(chalk, 60, Color("#e6e8e0"), Vector3(0, 1.58, 0.13), 0.0, bn)
+		lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lb.width = 1.8 / lb.pixel_size
+	else:
+		_mi(_box(3.4, 1.2, 0.03), M.board, Vector3(0, 1.55, 0), Vector3.ZERO, bn)
+		_mi(_box(3.5, 0.05, 0.08), M.wood, Vector3(0, 0.93, 0.04), Vector3.ZERO, bn)
+		lb = _text(chalk, 72, Color("#e6e8e0"), Vector3(0, 1.58, 0.04), 0.0, bn)
+		lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lb.width = 3.0 / lb.pixel_size
 	var bs := Basis(Vector3.UP, face)
 	_prop("metal_office_desk", Vector3(1.4, 0.76, 0.7), board_at + bs * Vector3(0.9, 0, -1.3), face + PI, d, true)
 	_prop("stationery_supplies", Vector3(0.3, 0.16, 0.08), board_at + bs * Vector3(0.6, 0.76, -1.3), face + PI + 0.3, d)
@@ -1660,8 +1751,20 @@ func _ecole(d: Node3D, g: Node3D) -> void:
 			var z := 43.4 + i * 0.5
 			bags.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.3, 0.3)), Vector3(side[0] + side[1] * 0.13, 1.05, z)))
 			cols.append(Color.from_hsv(rng.randf(), 0.6, 0.6))
-	var bm := _multi(_box(0.22, 0.3, 0.28), Mat.of("batiments_toile"), bags, cols, d)
-	bm.name = "Sacs"
+	if Cat.has("ecole/cartable"):
+		# les vrais cartables (Sketchfab) pendus aux portemanteaux, bretelles contre le mur ; d'autres tombés par terre
+		for t in bags:
+			var side := 1.0 if (t as Transform3D).origin.x < 49.5 else -1.0
+			var cb := Cat.inst("ecole/cartable")
+			cb.position = Vector3((t as Transform3D).origin.x + side * 0.01, 0.86, (t as Transform3D).origin.z)
+			cb.rotation.y = -side * PI / 2 + rng.randf_range(-0.2, 0.2); d.add_child(cb)
+		for i in 4:
+			var cb := Cat.inst("ecole/cartable")
+			cb.position = Vector3(rng.randf_range(48.2, 50.8), 0.12, rng.randf_range(42.5, 48.5))
+			cb.rotation = Vector3(-PI / 2, rng.randf() * TAU, 0.0); d.add_child(cb)
+	else:
+		var bm := _multi(_box(0.22, 0.3, 0.28), Mat.of("batiments_toile"), bags, cols, d)
+		bm.name = "Sacs"
 	_drawings(d, Vector3(47.67, 1.9, 38.4), Vector3(47.67, 1.9, 42.6), Vector3(1, 0, 0), 6, rng)
 	_drawings(d, Vector3(51.33, 1.9, 48.4), Vector3(51.33, 1.9, 52.6), Vector3(-1, 0, 0), 6, rng)
 	_slab(Vector3(51.29, 1.1, 38.5), Vector3(51.34, 2.1, 39.9), M.wood, d)
@@ -1736,10 +1839,19 @@ func _ecole(d: Node3D, g: Node3D) -> void:
 	_mi(_box(0.8, 0.7, 0.6), M.cart, Vector3(62.9, 0.35, 46.0), Vector3(0, 0.3, 0), d)
 	L.block(60.7, 45.0, 63.8, 47.2, 1.0)
 	# le camp du survivant : sac de couchage, conserves, lampe de camping (on voit sa lueur sous la porte)
-	_mi(_box(0.8, 0.12, 2.0), _tint("batiments_toile", Color("#3e4d2c")), Vector3(74.6, 0.06, 51.2), Vector3(0, 0.2, 0), d)
-	_mi(_box(0.5, 0.15, 0.35), _tint("batiments_toile", Color("#5d4a3a")), Vector3(74.8, 0.12, 52.4), Vector3(0, 0.1, 0), d)
+	var sb := 0.0
+	if Cat.has("camp/lit_camp"):             # un vrai lit de camp (Sketchfab), le sac de couchage dessus
+		var lc := Cat.inst("camp/lit_camp"); lc.position = Vector3(74.6, 0, 51.2); lc.rotation.y = 0.2; d.add_child(lc)
+		sb = 0.52
+		L.block(74.1, 50.2, 75.1, 52.2, 0.56)
+	_mi(_box(0.66 if sb > 0.0 else 0.8, 0.12, 1.9 if sb > 0.0 else 2.0), _tint("batiments_toile", Color("#3e4d2c")), Vector3(74.6, sb + 0.06, 51.2), Vector3(0, 0.2, 0), d)
+	_mi(_box(0.5, 0.15, 0.35), _tint("batiments_toile", Color("#5d4a3a")), Vector3(74.8, 0.12, 52.4) if sb == 0.0 else Vector3(73.6, 0.08, 52.5), Vector3(0, 0.1, 0), d)
 	for i in 7:
-		_mi(_cyl(0.045, 0.11), M.steel, Vector3(72.6 + (i % 4) * 0.13, 0.06, 52.4 + (i / 4) * 0.13), Vector3.ZERO, d)
+		var cp := Vector3(72.6 + (i % 4) * 0.13, 0.0, 52.4 + (i / 4) * 0.13)
+		if Cat.has("magasin/conserves"):          # ses conserves, sans étiquette
+			var cv := Cat.inst("magasin/conserves"); cv.scale = Vector3.ONE * 0.55; cv.position = cp; cv.rotation.y = i * 1.3; d.add_child(cv)
+		else:
+			_mi(_cyl(0.045, 0.11), M.steel, cp + Vector3(0, 0.06, 0), Vector3.ZERO, d)
 	_prop("vintage_radio_transceiver", Vector3(0.4, 0.25, 0.25), Vector3(73.3, 0, 51.3), 0.6, d)
 	_prop("Barrel_01", Vector3(0.55, 0.85, 0.55), Vector3(76.3, 0, 45.4), 0.0, d, true)
 	var lamp := _mi(_cyl(0.08, 0.22), _plain(Color(1.0, 0.8, 0.5), 0.4, 0.0, 3.0), Vector3(73.9, 0.11, 50.4), Vector3.ZERO, d)
