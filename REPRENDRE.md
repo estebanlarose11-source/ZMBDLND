@@ -63,7 +63,7 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     python3 tools/fetch.py           # Poly Haven + ambientCG (assets/ph/, non versionné) : matériaux 2K et 4K, HDRI, décors
     python3 tools/decals.py          # taches (humidité, fissures, saleté, sang) → assets/decals/ (non versionné)
     node tools/prepare.mjs           # armes, objets, zombies de la version web → assets/game/ (non versionné)
-    python3 tools/sfx.py             # fabrique tous les sons (étape 20 : `bruit`) (assets/sfx/, non versionné ; numpy, scipy, ffmpeg)
+    python3 tools/sfx.py             # fabrique tous les sons (étape 20 : `bruit`, étape 21 : `fouille`) (assets/sfx/, non versionné ; numpy, scipy, ffmpeg)
     python3 tools/souterrain_sons.py # ambiances des égouts et du métro, gouttes (assets/sfx/, non versionné)
     python3 tools/blender/kit/kit.py # le kit modulaire du décor → assets/kit/*.glb (module bpy : pip install bpy)
     python3 tools/rues.py            # R2 : plan et sol de la ville → data/rues.json, assets/rues/sol.glb + sol.png (trimesh, scipy, scikit-image, shapely, mapbox_earcut)
@@ -239,6 +239,15 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     Objets à lancer et alarmes de voiture : `scripts/bruit.gd` (G.bruit ; voitures dans `act2.alarm_cars`). Sons :
     `python3 tools/sfx.py bruit`. Essai : `--headless … "--only=bruit,sansvue"` (lignes `BRUIT`) ; vues :
     `--only=bruit,seulvues --quality=0 --resolution 1024x576` (plus haut, le rendu logiciel d'ici manque de mémoire).
+
+  - **La fouille** (étape 21, 18 décembre 2026) : `scripts/fouille.gd` (G.fouille). Points placés à la main dans SPOTS
+    (`[id, sorte, x, hauteur du repère, z, orientation]`, 8 à 9 par quête), sortes et temps dans KINDS, butin dans LOOT
+    (munitions × `loot.hunger()`). Casiers, trousses murales, classeurs, chevet, commode faits ici ; bureaux, armoires,
+    caisses du décor fouillables tels quels ; corps couchés par `Zombie.corpse()`. On maintient utiliser
+    (`inp.use_h`, `player.hold_tick`, barre `hold_back` du HUD) ; `interact()` renvoie « hold ». Fouillés gardés dans
+    la sauvegarde (« fouille »). Sons : `python3 tools/sfx.py fouille`. Essai : `--headless … "--only=fouille,sansvue"`
+    (lignes `FOUILLE` ; chaque point doit se fouiller depuis une case libre) ; outil `--only=carte` : plan des cases
+    autour de quelques lieux pour placer à la main.
 
 ## Architecture (R1 de la refonte « 100 % réaliste », 17 décembre 2026)
 - **Catalogue des modèles** `data/assets.json` (fait par `tools/catalogue.py` : fichier, source, licence, auteur,

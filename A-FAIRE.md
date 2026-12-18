@@ -547,6 +547,10 @@ des choses sur Sketchfab que tu ne peux pas faire parce que ça ne répond pas, 
   modèles. Les conserves et paquets de Poly Haven ont du texte anglais ou russe : pas pris (règle : tout en français).
 - 18 déc., début de l'étape 20 (le bruit) : 401 (clé refusée). L'étape 20 n'a besoin d'aucun modèle (bouteille et
   brique faites ici).
+- 18 déc., début et fin de l'étape 21 (la fouille) : 401 (clé refusée). Faits ici en attendant : casiers de vestiaire,
+  trousses de secours murales, classeurs à tiroirs, chevet, commode (`scripts/fouille.gd`). À prendre sur Sketchfab :
+  de vrais casiers métalliques à porte animée, une trousse murale, un classeur de bureau, des corps de soldats et de
+  médecins posés (assis contre un mur, recroquevillés) plutôt que les zombies du jeu dans leur pose de mort.
 - (chaque étape R2 à R5 ajoute ici les modèles qu'elle n'a pas pu prendre, avec ce qui les remplace en attendant)
 
 ### La charte réaliste (pour tout ce qui est fait à partir du 17 décembre 2026)
@@ -1133,6 +1137,34 @@ Aujourd'hui le butin ne vient que des zombies (`loot.gd`), plus les pièces de c
 - Repère discret seulement de près (moins de 2,5 m), pas de rayon lumineux de loin.
 - Modèles : ceux du décor quand ils existent (Poly Haven), sinon Sketchfab CC BY dans `CREDITS.md`.
 - Essai `--only=fouille`.
+
+**Avancement étape 21 — fait (18 décembre)** :
+- `scripts/fouille.gd` (G.fouille) : **77 points placés à la main**, pièce par pièce, d'après le plan des cases de chaque
+  lieu (outil `--only=carte`) et la position des meubles du décor (outil `--only=meubles`) : complexe 18 (sas,
+  galeries, labo, salle du plan, salle forte, salle des machines : 9 par quête pour les quêtes 1 et 2), maison
+  Valcourt 8, pharmacie 8, hôpital 9, commissariat 8, égouts et métro 9, camp de l'armée 8 ; à côté : école 6,
+  supermarché 2, station 1.
+- Ce qu'on fouille : les **bureaux, armoires, caisses, caisses de l'armée, caisses de munitions, boîtes de soins,
+  caisses à outils, cartons et comptoirs du décor** tels qu'ils sont ; des **casiers de vestiaire** (porte à
+  persiennes qui s'ouvre), des **trousses de secours murales** (émail blanc, croix verte, la porte s'ouvre), des
+  **classeurs à tiroirs**, un **chevet** et une **commode** (le tiroir du haut sort, dossiers suspendus dedans) faits
+  ici ; des **corps** couchés (soldats, médecins, un policier, un ouvrier des égouts : les modèles des zombies dans leur
+  dernière image de mort, bassin recalé sur sa place). Les meubles posés au sol bloquent leur case.
+- **Maintenir** utiliser (E, F ou X) 1 à 1,5 s selon le meuble (corps 1,5 s) : barre fine sous le texte d'action, son
+  de fouille (tiroirs, papiers, tissu) ; on lâche ou on s'éloigne : ça repart de zéro. Puis porte / tiroir ouvert, son
+  de porte de casier, bruit de 2,5 m (étape 20). Un objet de quête posé sur un meuble passe avant la fouille.
+- Ce qu'on trouve (une table par sorte) : souvent rien (« RIEN ») ; munitions (beaucoup plus quand on en manque :
+  `loot.hunger()`), Ƶ (40 à 160), une bouteille ou une brique (briques dans les caisses à outils et les égouts), des
+  piles (moins quand la lampe est pleine), rarement une trousse (sauf trousses murales et boîtes de soins) ; parfois un
+  2e objet. Messages rassemblés en une ligne.
+- Repère : un point pâle qui n'apparaît qu'à moins de 2,5 m, disparaît une fois fouillé. Fouillés gardés dans la
+  sauvegarde.
+- Sons faits ici (`tools/sfx.py fouille`) : fouille ×3, porte de casier ×2.
+- Essai `--only=fouille` (sans image : `sansvue`) : les 77 points se fouillent chacun depuis une case libre devant eux
+  (0 raté) ; `--check` inchangé (610 m, 230 modèles, 139 matières, 0 erreur) ; lâché à 50 % → rien, barre à zéro ; maintenu 1,2 s → casier fouillé, porte ouverte à 106°, plus proposé ;
+  2000 tirages par sorte (munitions pleines / à sec) : casier rien 46 % / 30 %, munitions 14 % / 46 % ; caisse de
+  l'armée munitions 41 % / 81 % ; trousse murale : trousse 58 % ; bureau : rien 47 %, Ƶ 37 % ; les caisses de l'armée
+  remplissent la réserve (0 → 64) ; sauvegarde : 8 fouillés avant, 8 après, casier toujours ouvert.
 
 ### 22. L'histoire racontée par le décor
 On doit comprendre ce qui s'est passé dans le complexe et en ville **sans texte à l'écran**, juste en regardant et en

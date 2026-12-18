@@ -15,6 +15,7 @@ var ads := false
 var jump_p := false
 var use_p := false
 var x_p := false
+var use_h := false                # utiliser maintenu (E, F ou X) : fouiller (étape 21)
 var reload_p := false
 var swap_p := false
 var swap_to := -1
@@ -156,6 +157,7 @@ func poll() -> void:
 	jump_p = kjump or pa
 	use_p = ke or kf
 	x_p = px
+	use_h = _k(G.key_of("utiliser")) or (G.key_of("utiliser") == KEY_E and _k(KEY_F)) or _b(JOY_BUTTON_X)
 	reload_p = kr
 	swap_to = -1
 	swap_p = py or _wheel != 0 or k1 or k2

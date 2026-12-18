@@ -1331,10 +1331,38 @@ def make_bruit():
     write_ogg('sirene', x)
 
 
+# ------------------------------------------------------------------ la fouille (étape 21)
+def make_fouille():
+    """On fouille (1,3 s) : froissements de tissu et de papier, petits chocs d'objets qu'on déplace, un tiroir qui
+    glisse. Porte de casier en tôle qui s'ouvre (grincement court, claquement de la tôle) ; tiroir de métal."""
+    rng = np.random.default_rng(2121)
+    for i in range(3):
+        d = 1.35
+        n = N(d)
+        x = bp(noise(n, rng), 1500, 7000) * (0.15 + 0.85 * np.clip(smooth_noise(n, 11, rng), 0, 1)) * 0.35   # tissu, papier
+        for j in range(rng.integers(5, 9)):                                                                 # objets déplacés
+            m = N(0.12)
+            place(x, modal(m, rng.uniform(500, 2600, 3), rng.uniform(0.01, 0.04, 3), [1, 0.5, 0.3], rng) * rng.uniform(0.2, 0.6),
+                  rng.uniform(0.05, d - 0.2))
+        m = N(0.35)
+        place(x, bp(noise(m, rng), 300, 1500) * env(m, 0.05, 0.2) * 0.4, rng.uniform(0.1, 0.8))              # un tiroir glisse
+        write(f'fouille_{i}', small_room(x * env(n, 0.05, d * 0.6), 0.25), 0.8)
+    for i in range(2):
+        d = 0.9
+        n = N(d)
+        t = tt(n)
+        f = 700 + 500 * np.sin(2 * np.pi * 2.5 * t)
+        cr = np.sign(np.sin(2 * np.pi * np.cumsum(f * (1 + 0.1 * smooth_noise(n, 30, rng))) / SR)) * env(n, 0.05, 0.25) * 0.12
+        x = bp(cr, 600, 4000)                                                                             # gond qui grince
+        m = N(0.5)
+        place(x, modal(m, [180, 410, 760, 1220], [0.08, 0.05, 0.04, 0.03], [1, 0.6, 0.4, 0.2], rng) * 0.9, 0.32)   # la tôle
+        write(f'casier_{i}', small_room(x, 0.3), 0.85)
+
+
 if __name__ == '__main__':
     import sys
-    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction', 'bruit']
+    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction', 'bruit', 'fouille']
     for k in only:
         print('…', k, flush=True)
-        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction, 'bruit': make_bruit}[k]()
+        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction, 'bruit': make_bruit, 'fouille': make_fouille}[k]()
     print('ok', len(os.listdir(OUT)), 'fichiers')

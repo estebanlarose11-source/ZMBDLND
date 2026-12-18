@@ -44,6 +44,8 @@ var msg_l: Label
 var msg_t := 9.0
 var tip_l: Label
 var prompt_p: PanelContainer
+var hold_back: ColorRect           # barre de fouille (étape 21)
+var hold_fill: ColorRect
 var prompt_r: RichTextLabel
 var prompt_last := ""
 var thr_l: Label
@@ -462,6 +464,19 @@ func _build_hud() -> void:
 	prompt_r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	prompt_p.add_child(prompt_r)
 	prompt_p.visible = false
+	# barre de fouille : fine, sous le texte d'action, se remplit pendant qu'on maintient utiliser
+	hold_back = ColorRect.new()
+	hold_back.color = Color(0, 0, 0, 0.55)
+	_at(hold_back, 0.5, 0.645, -110, 30, 220, 5)
+	hold_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(hold_back)
+	hold_fill = ColorRect.new()
+	hold_fill.color = Color("#e8d8a8")
+	hold_fill.position = Vector2(1, 1)
+	hold_fill.size = Vector2(0, 3)
+	hold_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hold_back.add_child(hold_fill)
+	hold_back.visible = false
 	# message en grand, bannière de zone, conseil
 	msg_l = _label(hud, "", _ls("bebas", 84, CREAM, 4), HORIZONTAL_ALIGNMENT_CENTER)
 	_at(msg_l, 0, 0.2, 0, -50, 0, 100)
@@ -1444,6 +1459,11 @@ func tick(dt: float, prompt) -> void:
 		prompt_r.text = ptxt
 		prompt_p.visible = ptxt != ""
 		prompt_p.reset_size()
+	var hok: float = G.player.hold_k if G.mode == "play" else 0.0
+	hold_back.visible = hok > 0.0 and ptxt != ""
+	if hold_back.visible:
+		hold_fill.size.x = 218.0 * hok
+		hold_back.position = prompt_p.position + Vector2((prompt_p.size.x - 220.0) * 0.5, prompt_p.size.y + 6.0)
 	# objectif
 	var ot := _objective()
 	var tg = G.radio.target()

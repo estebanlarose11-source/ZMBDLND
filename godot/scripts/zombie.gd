@@ -1043,17 +1043,22 @@ func _erre_setup(stats: Dictionary) -> void:
 
 ## Le corps (un soldat ou un scientifique) couché devant lui : le modèle dans la dernière image de sa chute.
 func _lay_body() -> void:
-	var id: String = "blouse" if randf() < 0.45 else "soldat"
+	var tgt := Vector3(x + sin(yaw) * 0.75, 0.0, z + cos(yaw) * 0.75)
+	body = corpse(get_parent(), "blouse" if randf() < 0.45 else "soldat", tgt, randf() * TAU)
+	body_fix = 12
+
+## Un corps couché (étapes 20 et 21) : le modèle du type id dans la dernière image de sa chute, le bassin en tgt.
+## La pose n'est vraiment posée qu'après une image : fix_corpse le recale pendant les premières images.
+static func corpse(parent: Node, id: String, tgt: Vector3, ry: float) -> Node3D:
 	if not SHARED.has(id): SHARED[id] = _model_info(id)
 	var info: Dictionary = SHARED[id]
 	var M: Dictionary = MODELS[id]
-	body = Node3D.new()
-	get_parent().add_child(body)
+	var b := Node3D.new()
+	parent.add_child(b)
 	var m: Node3D = info.scene.instantiate()
 	m.scale = Vector3.ONE * info.k
-	body.add_child(m)
+	b.add_child(m)
 	var bap: AnimationPlayer = m.find_children("*", "AnimationPlayer", true, false)[0]
-	var bsk: Skeleton3D = m.find_children("*", "Skeleton3D", true, false)[0]
 	bap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	bap.play(M.death)
 	bap.advance(bap.get_animation(M.death).length - 0.02)      # mode manuel : advance pose vraiment la dernière image
@@ -1061,14 +1066,20 @@ func _lay_body() -> void:
 	for mm in m.find_children("*", "MeshInstance3D", true, false):
 		mm.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		mm.layers = 4
-	# le bassin du corps à 0,8 m devant lui, couché dans un sens au hasard
-	var ry := randf() * TAU
-	body.rotation.y = ry
-	var hips := _bone(bsk, "Hips")
-	var tgt := Vector3(x + sin(yaw) * 0.75, 0.0, z + cos(yaw) * 0.75)
-	body.position = Vector3(tgt.x, Rues.floor_y(tgt.x, tgt.z), tgt.z)
-	body.set_meta("tgt", tgt)
-	body_fix = 12
+		var mat := mm.mesh.surface_get_material(0) as BaseMaterial3D if mm.mesh.get_surface_count() > 0 else null
+		if mat: mat.albedo_color = M.get("tint", Color(0.8, 0.8, 0.8))
+	b.rotation.y = ry
+	b.position = Vector3(tgt.x, Rues.floor_y(tgt.x, tgt.z), tgt.z)
+	b.set_meta("tgt", tgt)
+	return b
+
+static func fix_corpse(b: Node3D) -> void:
+	var bsk: Skeleton3D = b.find_children("*", "Skeleton3D", true, false)[0]
+	var hb := _bone(bsk, "Hips")
+	if hb < 0: return
+	var hg := bsk.global_transform * bsk.get_bone_global_pose(hb).origin
+	var tg: Vector3 = b.get_meta("tgt")
+	b.position += Vector3(tg.x - hg.x, 0.0, tg.z - hg.z)
 
 ## Le dos penché vers l'avant (sur un corps) : la rotation est partagée entre les os de la colonne.
 func _bend_spine(a: float) -> void:
@@ -1224,12 +1235,7 @@ func _erre_tick(dt: float, d: float, dx: float, dz: float, playing: bool) -> voi
 ## du modèle, et la pose n'est vraiment posée qu'après une image).
 func _body_tick() -> void:
 	body_fix -= 1
-	var bsk: Skeleton3D = body.find_children("*", "Skeleton3D", true, false)[0]
-	var hb := _bone(bsk, "Hips")
-	if hb < 0: return
-	var hg := bsk.global_transform * bsk.get_bone_global_pose(hb).origin
-	var tg: Vector3 = body.get_meta("tgt")
-	body.position += Vector3(tg.x - hg.x, 0.0, tg.z - hg.z)
+	fix_corpse(body)
 
 func remove_body() -> void:
 	if body != null and is_instance_valid(body): body.queue_free()

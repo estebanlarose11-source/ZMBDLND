@@ -27,6 +27,10 @@ var heal_left := 0.0                # vie encore à rendre par la trousse en cou
 ## ne garde qu'une faible lueur à 0. L (ou haut de la croix de la manette) l'allume ou l'éteint ; des piles tombent
 ## des zombies (loot.gd).
 var battery := 100.0
+var hold_t := 0.0                    # fouille en cours (étape 21)
+var hold_k := 0.0
+var hold_id := ""
+var hold_freeze := false             # essais : la barre reste figée pour la capture
 var torch_on := true
 var torch_k := 1.0                  # intensité affichée (piles, clignotement, coupures)
 var torch_e0 := 7.5                 # intensité pleine (réglée par la qualité dans main.gd)
@@ -321,9 +325,13 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 	ads_was = I.ads
 	# interactions, rechargement, armes
 	var it = interact.call()
-	if I.use_p or I.x_p:
-		if it != null: it.use.call()
-		elif I.x_p: G.weapons.start_reload()
+	if it != null and it.has("hold"):
+		hold_tick(it, I.use_h and G.mode == "play", dt)
+	else:
+		hold_tick(null, false, dt)
+		if I.use_p or I.x_p:
+			if it != null: it.use.call()
+			elif I.x_p: G.weapons.start_reload()
 	if I.reload_p: G.weapons.start_reload()
 	if I.swap_p: G.weapons.swap_to_idx(I.swap_to)
 	if I.knife_p: G.weapons.knife_start()
@@ -333,6 +341,23 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 	recoil_h = G.damp(recoil_h, 0.0, 9.0, dt)
 	spread_boost = maxf(0.0, spread_boost - dt * 0.12)
 	return it
+
+## Étape 21 : fouiller, c'est maintenir utiliser (E, F ou X) le temps qu'il faut ; on lâche ou on s'éloigne : ça repart
+## de zéro. hold_k (0 à 1) remplit la barre du HUD.
+func hold_tick(it, held: bool, dt: float) -> void:
+	if hold_freeze: return
+	if it == null or not held:
+		hold_t = 0.0; hold_k = 0.0
+		if it == null: hold_id = ""
+		return
+	if String(it.id) != hold_id:
+		hold_id = String(it.id); hold_t = 0.0
+	if hold_t == 0.0 and it.has("start"): it.start.call()
+	hold_t += dt
+	hold_k = clampf(hold_t / float(it.hold), 0.0, 1.0)
+	if hold_t >= float(it.hold):
+		hold_t = 0.0; hold_k = 0.0; hold_id = ""
+		it.use.call()
 
 ## La lampe : piles qui s'usent, bascule, faiblesse et clignotement.
 func _torch_tick(dt: float, I) -> void:

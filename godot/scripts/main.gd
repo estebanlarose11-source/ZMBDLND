@@ -177,6 +177,11 @@ func _build() -> void:
 	G.bricole = preload("res://scripts/bricole.gd").new()
 	G.bricole.name = "Bricole"
 	add_child(G.bricole)
+	G.fouille = preload("res://scripts/fouille.gd").new()
+	G.fouille.name = "Fouille"
+	add_child(G.fouille)
+	G.fouille.build()
+	_ml("G.fouille.build")
 	G.weapons.warm()
 	_ml("G.weapons.warm")
 	hud.make_icons()
@@ -382,6 +387,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.box.reset()
 	G.loot.reset()
 	G.bruit.reset()
+	G.fouille.reset()
 	G.peur.reset()
 	G.speciaux.reset()
 	G.extraction.reset()
@@ -581,6 +587,8 @@ func _interact() -> Variant:
 		it = G.box.interact()
 	if it == null:
 		it = G.craft.interact()
+	if it == null:
+		it = G.fouille.interact()            # en dernier : un objet de quête posé sur un meuble passe avant
 	return it
 
 
@@ -737,6 +745,7 @@ func _process(delta: float) -> void:
 		G.bricole.tick(dt)
 		G.loot.tick(dt)
 		G.bruit.tick(dt)
+		G.fouille.tick(dt)
 		G.peur.tick(dt)
 		G.speciaux.tick(dt)
 		G.extraction.tick(dt)
@@ -2045,6 +2054,22 @@ func _tour() -> void:
 				if dd < 1.3 and when < 0.0: when = i * (fixed_dt if fixed_dt > 0.0 else 1.0 / 60.0)
 			print("CONTOURNE %s : au plus près %.2f m, arrivé en %s" % [sc[0], best, ("%.1f s" % when) if when >= 0.0 else "JAMAIS"])
 		clear_zombies()
+	if only.contains("meubles"):        # outil : où sont les meubles (pour placer la fouille à la main), lignes MEUBLE
+		var rx := RegEx.create_from_string("(?i)desk|cabinet|crate|bookshelf|toolbox|tool_chest|locker|casier|armoire|bureau|shelf|etagere|medical|ammo|suitcase|drawer|lit|bed|table|frigo|bench|chair|chaise")
+		var seen := {}
+		for n in get_tree().root.find_children("*", "Node3D", true, false):
+			var nm := String(n.name)
+			var m := rx.search(nm)
+			if m == null or n is MeshInstance3D: continue
+			var gp: Vector3 = (n as Node3D).global_position
+			var key := "%s@%d,%d" % [nm.get_slice("_", 0), roundi(gp.x), roundi(gp.z)]
+			if seen.has(key): continue
+			seen[key] = true
+			var bl := ""
+			for id in G.batiments.BUILDINGS:
+				var r: Array = G.batiments.BUILDINGS[id].rect
+				if gp.x > r[0] and gp.x < r[2] and gp.z > r[1] and gp.z < r[3]: bl = id
+			print("MEUBLE %s · (%.1f, %.2f, %.1f) · zone %s %s · parent %s" % [nm, gp.x, gp.y, gp.z, Grid.zone_at(gp.x, gp.z), bl, n.get_parent().name])
 	if only.contains("bruit"):          # étape 20 : un tir attire, le couteau non, une bouteille détourne, une alarme sonne
 		G.cheat.god = true
 		G.cheat.noz = true
@@ -2204,6 +2229,119 @@ func _tour() -> void:
 		G.sauve.erase()
 		G.demo = true
 		G.mode = "play"
+	if only.contains("carte"):          # outil : plan des cases (. libre, o meuble, # mur) autour de quelques lieux
+		for c in [["maison", 60, 58, 76, 71], ["pharma", -1, 57, 19, 74], ["camp", 14, 132, 42, 154], ["labo", 34, -40, 59, -11], ["galerie", 10, -27, 35, -20], ["sas", -1, -1, 19, 15]]:
+			print("CARTE %s x %d..%d" % [c[0], c[1], c[3]])
+			for j in range(c[2], c[4]):
+				var row := ""
+				for i in range(c[1], c[3]):
+					var cc := Grid.cell_at(i + 0.5, j + 0.5)
+					row += "." if Grid.walkable(cc) else ("#" if Grid.solid[cc] >= 3.0 else "o")
+				print("CARTE z%4d %s" % [j, row])
+	if only.contains("fouille"):        # étape 21 : chaque point se fouille depuis une case libre, en maintenant utiliser
+		G.cheat.god = true
+		G.cheat.noz = true
+		G.act2.done_now()
+		clear_zombies()
+		hud.sub_p.visible = false
+		var F = G.fouille
+		var run := func(n: int) -> void:
+			for i in n: await get_tree().process_frame
+		var go := func(sp: Dictionary) -> void:
+			P.x = sp.front.x; P.z = sp.front.y; P.vx = 0.0; P.vz = 0.0
+			P.yaw = atan2(sp.front.x - sp.p.x, sp.front.y - sp.p.z); P.pitch = -0.35
+			P.y = Rues.floor_y(P.x, P.z)
+		F.reset()
+		var bad := 0
+		var per := {}
+		for sp in F.spots:
+			go.call(sp)
+			var it = F.interact()
+			var ok: bool = it != null and String(it.id) == String(sp.id)
+			var w := Grid.walkable(Grid.cell_at(sp.front.x, sp.front.y))
+			var g := String(sp.id).get_slice("_", 0)
+			per[g] = int(per.get(g, 0)) + 1
+			if not ok or not w:
+				bad += 1
+				print("FOUILLE ✗ %s (%s) : case libre %s · trouvé %s · devant (%.2f, %.2f) → (%.2f, %.2f)" % [sp.id, sp.kind, w, it.id if it != null else "rien", sp.front.x, sp.front.y, sp.p.x, sp.p.z])
+				for j in range(-5, 6):
+					var row := ""
+					for i in range(-6, 7):
+						var cx: float = floorf(sp.p.x) + i + 0.5
+						var cz: float = floorf(sp.p.z) + j + 0.5
+						row += ("X" if i == 0 and j == 0 else ("." if Grid.walkable(Grid.cell_at(cx, cz)) else ("#" if Grid.is_wall(Grid.cell_at(cx, cz)) else "o")))
+					print("FOUILLE   z%4d %s" % [floori(sp.p.z) + j, row])
+		print("FOUILLE points : %d · ratés %d · par lieu %s" % [F.spots.size(), bad, per])
+		# maintenir : 0,6 s puis on lâche → rien ; on maintient jusqu'au bout → fouillé, la porte s'ouvre
+		var sc: Dictionary = F.spots.filter(func(q): return q.id == "sas_casier")[0]
+		go.call(sc)
+		var it2 = F.interact()
+		for i in 6: P.hold_tick(it2, true, 0.1)
+		var mid: float = P.hold_k
+		P.hold_tick(it2, false, 0.1)
+		print("FOUILLE lâché à %.0f %% : fouillé %s · barre %.2f" % [mid * 100.0, sc.done, P.hold_k])
+		var n := 0
+		while not sc.done and n < 40:
+			P.hold_tick(F.interact() if not sc.done else null, true, 0.05); n += 1
+		await run.call(60)
+		print("FOUILLE maintenu %.2f s : fouillé %s · porte %.0f° · trouvé %s · encore proposé %s" % [n * 0.05, sc.done, rad_to_deg(sc.open.rotation.y), F.last_got, F.interact() != null and F.interact().id == "sas_casier"])
+		# ce qu'on trouve : 2000 tirages par sorte, munitions pleines puis vides
+		for full in [true, false]:
+			for g2 in P.guns:
+				g2.res = int(G.WEAPONS[g2.id].res) if full else 0
+				g2.mag = int(G.WEAPONS[g2.id].mag) if full else 0
+			for kd in ["casier", "caisse_mil", "trousse", "corps_soldat", "bureau"]:
+				var cnt := {"rien": 0}
+				for i in 2000:
+					var r: Array = F.roll(kd)
+					if r.is_empty(): cnt.rien += 1
+					for x in r: cnt[x] = int(cnt.get(x, 0)) + 1
+				var line := PackedStringArray()
+				for k2 in cnt: line.append("%s %d %%" % [k2, roundi(cnt[k2] / 20.0)])
+				print("FOUILLE butin %s (%s) : %s" % [kd, "plein" if full else "à sec", ", ".join(line)])
+		# fouiller pour de vrai : les munitions arrivent
+		var r0: int = P.guns[0].res
+		var got_any := 0
+		for sp in F.spots:
+			if sp.done: continue
+			if sp.kind in ["caisse_mil", "munitions"]:
+				go.call(sp); F.search(sp)
+				if F.last_got.size() > 0: got_any += 1
+		print("FOUILLE caisses de l'armée : %d sur %d donnent quelque chose · réserve %d → %d" % [got_any, F.spots.filter(func(q): return q.kind in ["caisse_mil", "munitions"]).size(), r0, P.guns[0].res])
+		# la sauvegarde garde ce qui est fouillé
+		G.demo = false
+		var d0: Array = F.done.duplicate()
+		var wrote: bool = G.sauve.write("essai")
+		F.reset()
+		var back = G.sauve.load_game()
+		print("FOUILLE sauvegarde : écrite %s · relue %s · %d fouillés avant, %d après · casier ouvert %s" % [wrote, back, d0.size(), F.done.size(), absf(sc.open.rotation.y) > 1.0])
+		G.sauve.erase()
+		G.demo = true
+		G.mode = "play"
+		G.cheat.god = true
+		G.cheat.noz = true
+		if not only.contains("sansvue"):
+			F.reset()
+			# (pas l'hôpital ni plusieurs lieux de la ville : le rendu logiciel d'ici manque de mémoire)
+			for v in [["sas_casier", "casier", 0.9, 0.35, 0.0], ["sas_trousse", "trousse", 1.2, -0.35, -0.1], ["labo_medecin", "corps", 1.7, 0.3, -0.95], ["labo_classeur", "classeur", 1.3, -0.45, -0.45], ["maison_commode", "commode", 1.4, 0.5, -0.4]]:
+				clear_zombies()
+				var sp: Dictionary = F.spots.filter(func(q): return q.id == v[0])[0]
+				var fw: Vector2 = (sp.front - Vector2(sp.p.x, sp.p.z)).normalized()
+				var side: Vector2 = Vector2(fw.y, -fw.x)
+				var at: Vector2 = Vector2(sp.p.x, sp.p.z) + fw * float(v[2]) + side * float(v[3])
+				P.x = at.x; P.z = at.y; P.y = Rues.floor_y(at.x, at.y)
+				P.yaw = atan2(at.x - sp.p.x, at.y - sp.p.z); P.pitch = float(v[4])
+				P.torch_on = true
+				var it3 = F.interact()
+				if it3 != null and v[1] != "corps":
+					for i in 5: P.hold_tick(it3, true, 0.12)
+					P.hold_freeze = true
+				await _snap("fouille_" + v[1] + "_avant", 8)
+				P.hold_freeze = false
+				if it3 != null:
+					while not sp.done: P.hold_tick(F.interact(), true, 0.1)
+				await run.call(30)
+				await _snap("fouille_" + v[1], 6)
 	if only.contains("butin"):          # munitions et trousses lâchées par les zombies, ramassées en marchant dessus
 		G.cheat.noz = true
 		G.cheat.god = true
