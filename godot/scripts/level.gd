@@ -58,7 +58,8 @@ func shell_tex(name: String, hi: bool) -> Texture2D:
 func _shell_textures(m: ShaderMaterial, name: String, hi: bool) -> void:
 	m.set_shader_parameter("tex_diff", shell_tex(name + "_diff", hi))
 	m.set_shader_parameter("tex_nor", shell_tex(name + "_nor", hi))
-	m.set_shader_parameter("tex_arm", shell_tex(name + "_arm", hi))
+	# rugosité / occlusion / métal : en 2K même en HAUTE et ULTRA (aucune différence à l'œil, ~130 Mo de mémoire vidéo en moins)
+	m.set_shader_parameter("tex_arm", shell_tex(name + "_arm", false))
 
 ## Qualité : textures 4K (HAUTE, ULTRA), double lecture anti-répétition (sauf BASSE), sondes de reflets, décalcomanies.
 func set_quality(q: int) -> void:
@@ -91,7 +92,7 @@ func set_quality(q: int) -> void:
 	for e in _small:
 		var mi: MeshInstance3D = e[0]
 		if is_instance_valid(mi):
-			mi.visibility_range_end = e[1] if q == 0 else 0.0
+			mi.visibility_range_end = e[1] if q == 0 else float(mi.get_meta("vr_far", 0.0))
 	# BASSE : les néons lointains s'éteignent plus tôt (moins de lumières à calculer par pixel)
 	for l in LAMPS:
 		if l.has("light"):
@@ -351,6 +352,44 @@ func build_shell() -> void:
 		if mi:
 			mi.name = "shell_" + k
 	_shell_trims(runs)
+	_occluders()
+
+## Occlusion (optimisation) : chaque case de mur plein du complexe, du sol jusqu'au plafond le plus bas des salles
+## qu'elle borde, cache ce qui est derrière elle. Pas de case qui touche la ville ou une zone construite ailleurs
+## (bâtiments, souterrain : leurs murs ne sont pas faits ici), ni de case de porte. Cases voisines d'une même rangée
+## et de même hauteur : un seul pavé. 2 cm de retrait (ce qui est posé contre le mur reste dessiné).
+func _occluders() -> void:
+	var list := []
+	for j in Grid.NZ:
+		var run_i := -1
+		var run_h := 0.0
+		for i in Grid.NX + 1:
+			var h := 0.0
+			if i < Grid.NX:
+				var c := Grid.idx(i, j)
+				if is_room_wall(c) and c >= 0 and Grid.door_of[c] == null:
+					var ok := true
+					for dj in [-1, 0, 1]:
+						for di in [-1, 0, 1]:
+							var nc := Grid.idx(i + di, j + dj)
+							if nc < 0 or (di == 0 and dj == 0): continue
+							if is_floor_like(nc):
+								if di == 0 or dj == 0:
+									h = Grid.ceil[nc] if h == 0.0 else minf(h, Grid.ceil[nc])
+							elif not is_room_wall(nc):
+								ok = false          # la ville, ou une zone faite ailleurs
+					if not ok: h = 0.0
+			if run_i >= 0 and absf(h - run_h) > 0.001:
+				var x0 := float(Grid.OX + run_i) + 0.02
+				var x1 := float(Grid.OX + i) - 0.02
+				var z := float(Grid.OZ + j)
+				list.append(AABB(Vector3(x0, 0.0, z + 0.02), Vector3(x1 - x0, run_h, 0.96)))
+				run_i = -1
+			if h > 0.0 and run_i < 0:
+				run_i = i
+				run_h = h
+	Occ.boxes(self, "Occulteurs", list)
+	print("OCCLUSION complexe : %d pavés" % list.size())
 
 # ------------------------------------------------------------------ R2 f : lumière précalculée
 ## La lumière qui rebondit (sol, murs, plafond) est calculée une fois, au chargement, pour les deux états du courant :

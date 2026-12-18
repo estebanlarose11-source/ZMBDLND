@@ -189,9 +189,19 @@ func build(level: Node3D, quality: int) -> void:
 		var node := Node3D.new()
 		node.name = "Quartier_%d_%d" % [key.x, key.y]
 		add_child(node)
+		var occ := []
 		for h in groups[key]:
 			_house(h)
 			count += 1
+			# occlusion : chaque corps de maison est fermé (fenêtres vitrées, volets, planches) : un pavé 25 cm en retrait
+			# des murs, du plancher au haut des murs, cache ce qui est derrière la maison
+			for i in h.b.size():
+				var b: Array = h.b[i]
+				var et: int = int(h.et) if i == 0 else 1
+				var top := FL + et * ETAGE + 0.15
+				if b[2] - b[0] > 1.0 and b[3] - b[1] > 1.0:
+					occ.append(AABB(Vector3(b[0] + 0.25, G0, b[1] + 0.25), Vector3(b[2] - b[0] - 0.5, top - G0 - 0.1, b[3] - b[1] - 0.5)))
+		Occ.boxes(node, "Occulteurs", occ)
 		var am := ArrayMesh.new()
 		for m in _st:
 			var st: SurfaceTool = _st[m]

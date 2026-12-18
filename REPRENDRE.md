@@ -13,6 +13,29 @@ prendre l'objectif, tenir jusqu'à l'extraction). Lire `README.md` (architecture
     node tools/phone.js /tmp/x                            # essai téléphone simulé
 Textures Poly Haven : `python3 art/fetch.py` (dans art/src/, non versionné) si `assets/tex` manque.
 
+## Optimisation graphique (18 décembre 2026, carte de 4 Go type GTX 1650 Super)
+
+Demande du propriétaire : le jeu ne tient pas en ULTRA sur sa GTX 1650 Super (4 Go). Optimiser **sans baisser les
+graphismes**. Fait (essais : avant/après identiques à l'œil, `ZB_SANS_OPTIM=1` coupe tout pour comparer) :
+- **Occlusion** (`scripts/occlusion.gd`, classe `Occ`, réglage `rendering/occlusion_culling/use_occlusion_culling`) :
+  pavés invisibles dans les murs pleins du complexe (`level.gd _occluders`, 303 pavés), des bâtiments de la ville
+  (`batiments.gd _wall`, 123) et dans chaque maison (`maisons.gd`). Ce qui est derrière n'est plus dessiné.
+- **Petits objets lointains** (`Occ.cull_small`, appelé dans `main.gd` au démarrage) : tout objet de moins de 3 m sans
+  distance d'affichage reçoit une fin à 180 × sa taille (25 à 250 m, avec fondu) ; rien d'émissif ni de shader spécial.
+  4 332 objets. Mesure dans la rue (compat, qualité 0, 1024×576) : appels de dessin 3 336 → 2 484 (−26 %), objets
+  4 012 → 3 142 (−22 %), 1 377 → 1 101 ms/image sous llvmpipe.
+- **ULTRA** : plus de MSAA 4× par-dessus FSR 2 à pleine résolution (FSR 2 lisse déjà les bords ; ~250 Mo de mémoire
+  vidéo et une bonne part du temps d'image en moins). Synchro verticale adaptative à toutes les qualités.
+- **Mémoire vidéo** (outil `--texmem`, en ULTRA : ~2 Go de textures, dont ~700 Mo de murs et sols 4K) : les cartes de
+  rugosité/occlusion/métal des murs restent en 2K même en ULTRA (−130 Mo, invisible) ; elles ne sont plus dans
+  `ZMBLAND_textures.pck` (290 fichiers au lieu de 312). Couleur et relief restent en 4K.
+- **Effets préparés** (`shader_baker/enabled`) : essayé, l'export s'arrête ici (Vulkan logiciel trop lent) ; laissé à
+  `false`. Les premières secondes de chaque nouvel effet peuvent saccader une fois.
+- Outils : `--tris` / `--tris-at=x,z,cap` (triangles par modèle, en vue), `--bench-hide=jeton,…` (« soleil » coupe
+  l'ombre du soleil), `--texmem` ; la ligne `BENCH` donne aussi objets et mémoire vidéo.
+- Ce qui coûte encore le plus en ULTRA (pas touché, ce serait baisser l'image) : ombres du soleil (4 tranches, 160 m),
+  14 néons à ombres (6 faces chacun), SDFGI + SSIL + SSR, brouillard volumétrique 128.
+
 ## La liste « En attente de Sketchfab » : branchée (18 décembre 2026)
 
 Le propriétaire a donné le 18 décembre 2026 sa liste complète « En attente de Sketchfab » (règles : CC BY ou CC0, aucun

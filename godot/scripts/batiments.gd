@@ -90,6 +90,7 @@ var lights := {}               # bâtiment -> [OmniLight3D, matériau du tube, �
 var signs: Array = []          # enseignes lumineuses : [matériau, énergie]
 var _prod_t: Array = []        # produits des rayons (un seul MultiMesh par bâtiment)
 var _prod_c: Array = []
+var _occ: Array = []           # occlusion : pans de murs pleins (AABB), voir scripts/occlusion.gd
 var _t := 0.0
 var leaves := {}               # portes fermées : texte → pivots des deux battants
 var unlocked := {}             # portes ouvertes (texte → vrai)
@@ -358,6 +359,8 @@ func build() -> void:
 	_station(inn.station, get_node("Station"))
 	_ecole(inn.ecole, get_node("Ecole"))
 	_kit_commit()
+	Occ.boxes(self, "Occulteurs", _occ)
+	print("OCCLUSION bâtiments : %d pavés" % _occ.size())
 	# dehors : façades éclairées par le soleil ; dedans (murs intérieurs, sol, plafond, meubles) : pas de soleil, seulement
 	# le ciel atténué, les tubes et la lampe du joueur (comme les salles du complexe)
 	# les objets de l'intérieur (meubles, lits, rayons, conserves…) ne sont pas dessinés de loin : de la rue, on ne voit pas
@@ -430,6 +433,10 @@ func _wall(go: Node3D, gi: Node3D, wl: Array, mat: Material, inm: Material, H: f
 	runs.append([s, s_hi])
 	for rn in runs:
 		_piece(axis, lo, hi, rn[0], rn[1], 0.0, top, mat, g)
+		# occlusion : le pan de mur plein entre deux ouvertures (5 cm en retrait de chaque face)
+		if rn[1] - rn[0] > 0.6:
+			if axis == "z": _occ.append(AABB(Vector3(rn[0] + 0.05, 0.0, lo + 0.05), Vector3(rn[1] - rn[0] - 0.1, top - 0.05, hi - lo - 0.1)))
+			else: _occ.append(AABB(Vector3(lo + 0.05, 0.0, rn[0] + 0.05), Vector3(hi - lo - 0.1, top - 0.05, rn[1] - rn[0] - 0.1)))
 		if ext:
 			# plâtre côté dedans, soubassement côté rue
 			var a0 := maxf(rn[0], float(wl[2]) + 0.8); var a1 := minf(rn[1], float(wl[3]) - 0.8)

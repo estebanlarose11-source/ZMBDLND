@@ -62,6 +62,10 @@ func _ready() -> void:
 		_tris()
 		get_tree().quit()
 		return
+	if "--texmem" in OS.get_cmdline_user_args():
+		_texmem()
+		get_tree().quit()
+		return
 	if "--audit" in OS.get_cmdline_user_args():
 		audit()
 		get_tree().quit()
@@ -202,6 +206,15 @@ func _build() -> void:
 	add_child(G.vivant)
 	G.vivant.build()
 	_ml("G.vivant.build")
+	# optimisation : les petits objets du décor ne sont plus dessinés quand ils ne font plus que quelques pixels
+	# (ZB_SANS_OPTIM=1 : sans occlusion ni distances, pour comparer les images avant / après)
+	var nc := 0
+	if OS.get_environment("ZB_SANS_OPTIM") == "1":
+		get_viewport().use_occlusion_culling = false
+	else:
+		for root in [G.level, G.act2, G.campagne, G.batiments, G.souterrain, G.quetes, G.fouille, G.docs, G.recit]:
+			if root: nc += Occ.cull_small(root)
+	print("OPTIM petits objets lointains : %d · occlusion %s" % [nc, get_viewport().use_occlusion_culling])
 	G.weapons.warm()
 	_ml("G.weapons.warm")
 	hud.make_icons()
@@ -358,11 +371,13 @@ func apply_settings() -> void:
 		vp.use_taa = false
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 	else:
-		# HAUTE : FSR 2 (anticrénelage temporel) ; ULTRA : image pleine + FSR 2 en anticrénelage + MSAA 4×
+		# HAUTE : FSR 2 (anticrénelage temporel) ; ULTRA : image pleine + FSR 2 en anticrénelage
+		# (plus de MSAA 4× par-dessus : FSR 2 à pleine résolution lisse déjà les bords, le MSAA doublait
+		# presque le coût de l'image et ~250 Mo de mémoire vidéo en 1080p pour une différence invisible)
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if q >= 2 else Viewport.SCALING_3D_MODE_FSR
 		vp.scaling_3d_scale = [0.6, 0.77, 0.87, 1.0][q]
 		vp.use_taa = q == 1
-		vp.msaa_3d = Viewport.MSAA_4X if q >= 3 else Viewport.MSAA_DISABLED
+		vp.msaa_3d = Viewport.MSAA_DISABLED
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q <= 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 		vp.use_debanding = q >= 2
 	RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q])
@@ -375,7 +390,8 @@ func apply_settings() -> void:
 		if DisplayServer.window_get_mode() != want:
 			DisplayServer.window_set_mode(want)
 		# PC modeste : synchro adaptative (si l'image prend du retard, pas de chute brutale à 30 i/s, donc moins d'à-coups)
-		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ADAPTIVE if q <= 1 else DisplayServer.VSYNC_ENABLED)
+		# (toutes qualités : si une image arrive en retard, elle part tout de suite au lieu d'attendre l'écran suivant)
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ADAPTIVE)
 	Sfx.apply_volumes()
 	if G.act2:
 		G.act2.settings_changed()
@@ -797,10 +813,81 @@ func _process(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ vérification (--check, sans image) : la ville est-elle praticable ?
+## --texmem : mémoire vidéo estimée de chaque texture utilisée par un matériau de la scène (en ULTRA)
+func _texmem() -> void:
+	G.level.set_quality(3)
+	var mats := {}
+	var stack: Array = [get_tree().root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		stack.append_array(n.get_children())
+		var gi := n as GeometryInstance3D
+		if gi == null:
+			continue
+		var ms: Array = [gi.material_override, gi.material_overlay]
+		var mesh: Mesh = null
+		if gi is MeshInstance3D:
+			mesh = (gi as MeshInstance3D).mesh
+			for k in (gi as MeshInstance3D).get_surface_override_material_count():
+				ms.append((gi as MeshInstance3D).get_surface_override_material(k))
+		elif gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh:
+			mesh = (gi as MultiMeshInstance3D).multimesh.mesh
+		if mesh:
+			for k in mesh.get_surface_count():
+				ms.append(mesh.surface_get_material(k))
+		for m in ms:
+			while m != null and not mats.has(m):
+				mats[m] = true
+				m = (m as Material).next_pass
+	var texs := {}
+	for m in mats:
+		if m is BaseMaterial3D:
+			for k in BaseMaterial3D.TEXTURE_MAX:
+				var t = m.get_texture(k)
+				if t: texs[t] = true
+		elif m is ShaderMaterial and m.shader:
+			for u in m.shader.get_shader_uniform_list():
+				var t = m.get_shader_parameter(u.name)
+				if t is Texture2D: texs[t] = true
+	var rows: Array = []
+	var tot := 0
+	for t: Texture2D in texs:
+		var w := t.get_width(); var h := t.get_height()
+		var f := Image.FORMAT_DXT5
+		if t is CompressedTexture2D: f = (t as CompressedTexture2D).get_format()
+		elif t is ImageTexture: f = (t as ImageTexture).get_format()
+		var bpp := 1.0
+		match f:
+			Image.FORMAT_DXT1, Image.FORMAT_RGTC_R, Image.FORMAT_ETC2_RGB8: bpp = 0.5
+			Image.FORMAT_RGBA8: bpp = 4.0
+			Image.FORMAT_RGB8: bpp = 4.0
+			Image.FORMAT_RGBAH: bpp = 8.0
+			Image.FORMAT_RGBH, Image.FORMAT_RGBE9995: bpp = 8.0 if f == Image.FORMAT_RGBH else 4.0
+			Image.FORMAT_L8, Image.FORMAT_R8: bpp = 1.0
+		var b := int(w * h * bpp * 4.0 / 3.0)
+		tot += b
+		rows.append([b, "%dx%d f%d %s" % [w, h, f, t.resource_path if t.resource_path != "" else t.get_class()]])
+	rows.sort_custom(func(x, y): return x[0] > y[0])
+	print("TEXMEM %d matériaux · %d textures · %d Mo" % [mats.size(), rows.size(), tot >> 20])
+	for r in rows.slice(0, 200):
+		print("TEXMEM %6d Ko %s" % [r[0] >> 10, r[1]])
+
+
 ## --tris : quels modèles pèsent le plus en triangles dans toute la carte (instances × triangles)
 func _tris() -> void:
 	var cache := {}
 	var by := {}
+	# --tris-at=x,z,cap : seulement ce qui est dans le champ de vision (75°, yeux à 1,65 m) et à portée d'affichage
+	var view: Array = []
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--tris-at="):
+			var f := a.trim_prefix("--tris-at=").split(",")
+			var cm := Camera3D.new()
+			add_child(cm)
+			cm.fov = 75.0
+			cm.far = 600.0
+			cm.global_transform = Transform3D(Basis(Vector3.UP, float(f[2])), Vector3(float(f[0]), 1.65, float(f[1])))
+			view = [cm.get_frustum(), cm.global_position]
 	var stack: Array = [get_tree().root]
 	while not stack.is_empty():
 		var n: Node = stack.pop_back()
@@ -811,15 +898,44 @@ func _tris() -> void:
 		elif n is MultiMeshInstance3D and n.multimesh:
 			mesh = n.multimesh.mesh; count = n.multimesh.instance_count
 		if mesh == null or not n.is_visible_in_tree(): continue
-		if not cache.has(mesh): cache[mesh] = mesh.get_faces().size() / 3
+		if not view.is_empty():
+			var gi := n as GeometryInstance3D
+			var wb: AABB = gi.global_transform * gi.get_aabb()
+			var d := wb.get_center().distance_to(view[1])
+			if gi.visibility_range_end > 0.0 and d > gi.visibility_range_end + wb.size.length() * 0.5: continue
+			var inside := true
+			for pl: Plane in view[0]:
+				var far_pt := Vector3(wb.end.x if pl.normal.x < 0 else wb.position.x, wb.end.y if pl.normal.y < 0 else wb.position.y, wb.end.z if pl.normal.z < 0 else wb.position.z)
+				if pl.is_point_over(far_pt): inside = false
+			if not inside: continue
+		var tri := 0
+		if view.is_empty():
+			if not cache.has(mesh): cache[mesh] = mesh.get_faces().size() / 3
+			tri = cache[mesh]
+		else:
+			# la version simplifiée (LOD) que le moteur choisirait : erreur < 1 pixel sur 1920 (HAUTE, ULTRA)
+			var gi2 := n as GeometryInstance3D
+			var wb2: AABB = gi2.global_transform * gi2.get_aabb()
+			var cp: Vector3 = view[1].clamp(wb2.position, wb2.end)
+			var dist := maxf(0.1, cp.distance_to(view[1]))
+			var sc: float = gi2.global_transform.basis.get_scale().abs().x
+			for si in mesh.get_surface_count():
+				var d: Dictionary = RenderingServer.mesh_get_surface(mesh.get_rid(), si)
+				var t: int = int(d.get("index_count", 0)) / 3 if d.get("index_count", 0) > 0 else int(d.get("vertex_count", 0)) / 3
+				for e in d.get("lods", []):
+					if float(e.edge_length) * sc / (dist * 2.70) * 1920.0 > 1.0: break
+					t = (e.index_data as PackedByteArray).size() / 12
+				tri += t
 		var key := ""
 		var a: Node = n
-		while a and key == "":
+		while a and key == "" and a != self:
 			if a.scene_file_path != "": key = a.scene_file_path.get_file()
 			a = a.get_parent()
-		if key == "": key = "%s/%s" % [n.get_parent().name, n.name]
+		if key == "":
+			var pth := str(n.get_path()).split("/")
+			key = "/".join(pth.slice(2, mini(pth.size(), 5)))
 		var e: Dictionary = by.get(key, {"tri": 0, "n": 0, "vr": 0.0})
-		e.tri += cache[mesh] * count; e.n += count
+		e.tri += tri * count; e.n += count
 		e.vr = maxf(e.vr, (n as GeometryInstance3D).visibility_range_end)
 		by[key] = e
 	var keys := by.keys()
@@ -2935,9 +3051,37 @@ func _tour() -> void:
 			for i in n:
 				await get_tree().process_frame
 			var ms := (Time.get_ticks_usec() - t0) / 1000.0 / n
-			print("BENCH %s %.1f ms/image · %d appels · %d triangles" % [v[0], ms,
+			print("BENCH %s %.1f ms/image · %d appels · %d triangles · %d objets · vidéo %d Mo (textures %d, tampons %d)" % [v[0], ms,
 				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
-				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME),
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME),
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) >> 20,
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) >> 20,
+				RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) >> 20])
+			var hide_arg := ""
+			for a in OS.get_cmdline_user_args():
+				if a.begins_with("--bench-hide="): hide_arg = a.trim_prefix("--bench-hide=")
+			if hide_arg != "":
+				# ce que coûte un modèle ou les ombres du soleil : on le cache, on mesure, on le remet
+				var info := func() -> Array:
+					for i in 3: await get_tree().process_frame
+					return [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+						RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)]
+				var base: Array = await info.call()
+				for tok in hide_arg.split(","):
+					var hid: Array = []
+					if tok == "soleil":
+						for l: DirectionalLight3D in get_tree().root.find_children("*", "DirectionalLight3D", true, false):
+							if l.visible and l.shadow_enabled: l.shadow_enabled = false; hid.append(l)
+					else:
+						for hn: Node in get_tree().root.find_children("*", "", true, false):
+							if hn is Node3D and hn.visible and hn.scene_file_path.get_file().begins_with(tok):
+								hn.visible = false; hid.append(hn)
+					var r: Array = await info.call()
+					for hn in hid:
+						if hn is DirectionalLight3D: hn.shadow_enabled = true
+						else: hn.visible = true
+					print("BENCH sans %s (x%d) : %d appels · %d triangles" % [tok, hid.size(), base[0] - r[0], base[1] - r[1]])
 			if OS.get_cmdline_user_args().has("--bench-horde") and G.act2.horde and G.act2.horde.visible:
 				var hz = G.act2.horde
 				for l: Light3D in get_tree().root.find_children("*", "Light3D", true, false):

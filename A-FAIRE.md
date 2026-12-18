@@ -1311,3 +1311,11 @@ Il y a déjà les colonnes de fumée, les bidons qui brûlent et le vent (`act2.
   envol, à 60 m → rien ; papiers et feuilles : 8 actifs, 6,6 m parcourus en 30 s, 0 dans un mur, 0 dans la
   pharmacie ; hélicoptère visible 21 s, au plus près 150 m à 85 m de haut ; coups de feu à 260 m, chiens à 137 m,
   sirène à 392 m ; haut-parleur : 8 phrases sous-titrées près du barrage, rien à 120 m.
+
+## Optimisation graphique (demande du 18 décembre 2026 : ULTRA sur une carte de 4 Go, sans baisser l'image)
+- [x] O1. Mesure de départ (bench : rue, labo, sas) : rue 3 336 appels, 4,3 M triangles, 4 012 objets.
+- [x] O2. Cacher ce qui est derrière les murs (occlusion : complexe, bâtiments, maisons).
+- [x] O3. Objets lointains : fin d'affichage des petits objets (−26 % d'appels dans la rue, image identique).
+- [x] O4. Mémoire vidéo et ULTRA : MSAA 4× retiré (FSR 2 suffit), rugosité des murs en 2K (−130 Mo), synchro
+  adaptative. Effets préparés à l'export : pas possibles ici (export trop lent sans carte graphique).
+- [ ] O5. Bugs vus par le propriétaire en jouant (« trop de murs transparents »…) : attendre sa liste.
