@@ -13,49 +13,64 @@ prendre l'objectif, tenir jusqu'à l'extraction). Lire `README.md` (architecture
     node tools/phone.js /tmp/x                            # essai téléphone simulé
 Textures Poly Haven : `python3 art/fetch.py` (dans art/src/, non versionné) si `assets/tex` manque.
 
-## Reprise : la liste « En attente de Sketchfab » (18 décembre 2026, travail interrompu, à finir)
+## La liste « En attente de Sketchfab » : branchée (18 décembre 2026)
 
 Le propriétaire a donné le 18 décembre 2026 sa liste complète « En attente de Sketchfab » (règles : CC BY ou CC0, aucun
-texte anglais ni marque, pas de « low poly », rien d'un autre jeu, chaque modèle CC BY dans `CREDITS.md`). **Tous les
-modèles trouvés sont téléchargés, allégés et versionnés** (`godot/assets/…`, crédités dans `CREDITS.md`, section « La
+texte anglais ni marque, pas de « low poly », rien d'un autre jeu, chaque modèle CC BY dans `CREDITS.md`). Tous les
+modèles trouvés sont téléchargés, allégés et versionnés (`godot/assets/…`, crédités dans `CREDITS.md`, section « La
 liste « En attente de Sketchfab » », et dans `tools/catalogue.py` → `data/assets.json`) : **la suite n'a pas besoin de
 Sketchfab**. Outils : `godot/tools/sketchfab/liste.mjs` (table `LISTE` : id → uid Sketchfab + découpe, vraie taille,
 triangles, textes effacés `efface`… ; `--info` = mesures et planche des textures) et `emprunt.mjs` (copie un geste
 d'un pack d'animations sur une autre arme, os associés par leur nom).
 
-**Déjà branché dans le jeu** (toujours avec repli sur l'objet fait en code si le modèle manque : `Cat.has(id)`) :
-- craft : les pièces de l'établi (`craft.gd`, `part_model`) ; pas de cristal (rendu raté), ni buse ni détente (rien trouvé) ;
+**Tout est branché**, toujours avec repli sur l'objet fait en code si le modèle manque (`Cat.has(id)`) :
+- craft : les pièces de l'établi (`craft.gd`, `part_model`) ;
 - armes : course du pistolet XD, du fusil de précision et de la Saiga, sortie du fusil de précision (`armes.mjs` table
-  `BORROW` → `weapons.gd`) ; M4A1 : aucun pack compatible (course et sortie restent faites en code) ;
+  `BORROW` → `weapons.gd`) ;
 - rue : abribus, poubelles à roulettes, boîte aux lettres (`mobilier.gd`), sacs de sable (`batiments.gd` `_sandbags`),
-  poteau des haut-parleurs de l'armée (`vivant.gd` `_hp_make`) ;
-- jardins : touffes d'herbe, balançoire / toboggan, vélos abandonnés, tapis de feuilles mortes (`jardins.gd`) ;
-- le corbeau animé (`vivant.gd` : `Crow_Look` / `Crow_Walk` / `Crow_Threat` / `Crow_FlyUp` / `Crow_Fly` / `Crow_Float`,
-  allégé à 4 500 triangles, animé seulement près du joueur ou en vol) ;
-- `Level.prop()` accepte maintenant un id complet du catalogue (`_prop("hopital/lit", …)`).
+  poteau des haut-parleurs de l'armée (`vivant.gd` `_hp_make`) ; jardins (`jardins.gd`) ; le corbeau animé (`vivant.gd`) ;
+- hôpital (`batiments.gd`) : `_bed` → `hopital/lit` (tourné de PI/2, 1,1 m de large, matelas à 0,77 m), `_stretcher` →
+  `brancard`, `_iv` → `perfusion` ; devant les urgences : `housses` (rangée de 5) et `brancard_armee` (vue `hop_tri`) ;
+- supermarché : `_super_rack` (modules `magasin/gondole` × 0,712, produits sur 4 étagères des deux côtés),
+  `_chillers` (`vitrine_frais`), `_drink_fridges` (`frigo`, aussi dans la boutique de la station), caisses
+  (`caisse` + `terminal`), `etal`, `gondole_basse`, 2 `congelateur`, 22 `conserves` par terre ;
+- école : `ecole/tableau` dans `_classroom` (texte à la craie devant), `ecole/cartable` accrochés dans le couloir et
+  par terre (remplace l'ancien MultiMesh « Sacs ») ;
+- fouille (`fouille.gd`) : `_casier` → `bureau/vestiaire` (casier « 02 » seul, sa porte remise sur une charnière,
+  ouverte à -1,85 rad), `_trousse` → `trousse_murale`, `_classeur` → `armoire_tiroirs` / `armoire_ouverte` (nouvel
+  axe d'ouverture `"swap"` : on échange les deux modèles, `sp.open_alt`) ;
+- commissariat : `bureau/classeur` (vue `police_classeur`) ; gymnase : `bureau/casiers`, `camp/lit_camp` ;
+  sas du camp (`recit.gd` `_camp_sas`) : `camp/lit_camp` ;
+- butin : piles (`loot.gd`, `butin/piles` × 1,6 + liseré bleu), trousse (`butin/trousse` + croix verte), fusible
+  (`quest.gd` `item_model`), clé de la réserve (`quetes.gd`, `butin/cles`, l'étiquette rouge RÉSERVE est gardée),
+  badge couché dans le hall des urgences ;
+- caisse mystère (`mystery.gd` `_build_real`) : `butin/caisse_mystere` × 1,7/1,2 ; `_split()` coupe ses triangles à la
+  jointure (0,245 dans le modèle) en corps et couvercle, le couvercle est mis sur une charnière ; `_fill_holder()` est
+  commun aux deux chemins (vues `forte_caisse` et `forte_caisse_ouverte` du tour `forte`) ;
+- récit : `recit/dictaphone` (`documents.gd`), `pile_papiers` + `papier1…3` froissés (bureau évacué, camp) ;
+- métro (`souterrain.gd`) : `souterrain/banc`, `portillon` en haut de l'escalier (cases de la grille bloquées dans
+  `stamp()`).
 
-**Reste à brancher** (modèles déjà dans `godot/assets/`, tailles réelles ; vérifier le devant de chaque modèle avant de
-le tourner) :
-- hôpital (`batiments.gd` : `_bed`, `_stretcher`, `_iv`) : `hopital/lit` (long en x), `brancard`, `brancard_armee`,
-  `perfusion`, `housses` (5 housses mortuaires en rangée, 6,3 m) ;
-- supermarché (`_supermarche`, `_gondola`, `_fridges`) : `magasin/caisse`, `terminal`, `gondole`, `gondole_basse`,
-  `congelateur`, `frigo`, `etal`, `vitrine_frais`, `conserves` (sans étiquette) ;
-- école (`_classroom`, `_ecole`) : `ecole/cartable`, `ecole/tableau` ;
-- bureaux et vestiaires (`_cabinet`, `_commissariat`, `fouille.gd`) : `bureau/armoire_tiroirs`, `armoire_ouverte`,
-  `classeur`, `vestiaire` (portes à part, pour les ouvrir), `casiers`, `trousse_murale` ;
-- camp médical : `camp/lit_camp` ;
-- butin (`loot.gd`, `quest.gd` `item_model`, `mystery.gd`) : `butin/trousse`, `piles`, `cles`, `badge`, `fusible`,
-  `caisse_mystere` ;
-- récit (`recit.gd`, `documents.gd` l. ~149 : dictaphone fait en code) : `recit/dictaphone`, `porte`, `papier1…3`,
-  `pile_papiers` ;
-- métro (`souterrain.gd`) : `souterrain/portillon`, `distributeur`, `banc`, `ventilation` (animée).
+**Corrections faites aux modèles** : autocollant anglais « SALES » effacé dans les textures `_0` d'`etal`,
+`congelateur`, `frigo`, `gondole` et `gondole_basse` ; matières d'`etal`, `congelateur` et `frigo` passées de BLEND à
+MASK (seuil 0,5, sinon des trous de pixels) ; les gondoles restent en BLEND (étagères en verre).
 
-**Pas trouvés / pas faits** (à dire au propriétaire) : Souffleur avec bras, animations des 8 armes bricolées, nouveaux
-zombies et leurs gestes (hurleur, gonflé, rampant, géant du Colosse, horde), corps posés de soldats et de médecins.
+**Pas branchés, exprès** : `souterrain/distributeur` et `souterrain/ventilation` (couleurs plates sans texture, déjà
+refusés en 14 bis e : rendu faux) ; `recit/porte` (porte de 1,02 m avec cadre : toutes les ouvertures des bâtiments font
+2 à 3 m et la porte de Valcourt est la porte défoncée couchée, il n'y a pas de place vraie pour elle).
 
-**Vérifier ensuite** : `godot --headless --import && python3 tools/imports.py && godot --headless --import`,
-`python3 tools/catalogue.py`, `godot --headless --path . -- --check` (les 4 « SCRIPT ERROR » de `weapons.gd` / `main.gd`
-existaient déjà avant ce travail), captures `--only=armes --armes=xd,saiga,sniper` et `--only=ville`.
+**Pas trouvés** (le propriétaire s'en occupe) : Souffleur avec bras, animations des 8 armes bricolées, nouveaux zombies
+et leurs gestes (hurleur, gonflé, rampant, géant du Colosse, horde), corps posés de soldats et de médecins ; pièces de
+craft cristal, buse et détente ; un pack d'animations compatible avec le M4A1.
+
+**Nouvelles vues et filtres du tour** : `hopital_sanshorde_vues:hop_tri`, `batiments_vues:police_classeur`,
+`fouille_meubles` (casier, trousse, classeur, avant et après), `documents_docscenes_seulcamp`, `forte` (avec
+`forte_caisse` et `forte_caisse_ouverte`). Les tours hôpital et lieux coupent la radio (`G.radio.skip()`) avant chaque
+vue. Captures lourdes (hôpital, supermarché) : une vue par lancement, `LP_NUM_THREADS=2`.
+
+**Vérifier** : `godot --headless --import && python3 tools/imports.py && godot --headless --import`,
+`python3 tools/catalogue.py`, `godot --headless --path . -- --check` (0 SCRIPT ERROR, chemin principal 610 m,
+catalogue 307 modèles, tous les trajets des quêtes).
 
 ## Où on en est (décembre 2026)
 - **Étape 1 faite et validée** : déplacements FPS, tir / rechargement / couteau, points, IA (champ de flux,

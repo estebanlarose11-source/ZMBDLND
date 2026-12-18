@@ -519,8 +519,13 @@ de cette section) ; leur texte est gardé pour le détail.
 refusée (401) ; une nouvelle a été demandée au propriétaire (secret « Clé d'API Sketchfab » de l'environnement, hôte
 `api.sketchfab.com`, mot `Token` devant la clé). À vérifier au début de chaque étape : `curl https://api.sketchfab.com/v3/me`.
 
-**Mise à jour du 18 décembre 2026** : les modèles de la liste complète du propriétaire sont téléchargés et versionnés,
-le branchement est en cours : voir `REPRENDRE.md`, « Reprise : la liste « En attente de Sketchfab » ».
+**Mise à jour du 18 décembre 2026** : les modèles de la liste complète du propriétaire sont téléchargés, versionnés
+et **branchés dans le jeu** (hôpital, supermarché, station, école, bureaux, vestiaires, camp, butin, caisse mystère,
+récit, métro) : voir `REPRENDRE.md`, « La liste « En attente de Sketchfab » : branchée ». Pas trouvés (le propriétaire
+s'en occupe) : Souffleur avec bras, animations des 8 armes bricolées, nouveaux zombies et leurs gestes (hurleur, gonflé,
+rampant, géant du Colosse, horde), corps posés de soldats et de médecins, pièces de craft cristal / buse / détente,
+pack d'animations du M4A1. Pas pris : distributeur et ventilation du métro (couleurs plates), porte de 1 m (aucune
+ouverture de cette taille). La liste ci-dessous est l'historique.
 
 **En attente de Sketchfab** (liste à donner au propriétaire à la fin de tout, demande du 17 décembre 2026 : « s'il y a
 des choses sur Sketchfab que tu ne peux pas faire parce que ça ne répond pas, tu me feras la liste à la fin ») :
