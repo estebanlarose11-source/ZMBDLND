@@ -251,12 +251,11 @@ func _mi(mesh: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO, parent: N
 	(parent if parent else root).add_child(m)
 	return m
 
-func _boxm(s: Vector3) -> BoxMesh:
-	var b := BoxMesh.new(); b.size = s; return b
+func _boxm(s: Vector3) -> Mesh:
+	return Bloc.box(s)          # R5 b : pièce taillée (scripts/bloc.gd)
 
-func _cyl(r: float, h: float, seg := 12) -> CylinderMesh:
-	var c := CylinderMesh.new(); c.top_radius = r; c.bottom_radius = r; c.height = h; c.radial_segments = seg; c.rings = 1
-	return c
+func _cyl(r: float, h: float, seg := 12) -> Mesh:
+	return Bloc.cyl(r, h, seg)
 
 ## Un tuyau de a à b
 func _pipe(a: Vector3, b: Vector3, r: float, mat: Material, parent: Node3D = null) -> MeshInstance3D:
@@ -335,18 +334,18 @@ func build() -> void:
 	M.shutter = Mat.of("souterrain_shutter")
 	M.tile = Mat.of("souterrain_tile")
 	M.sleeper = Mat.of("souterrain_sleeper")
-	M.cable = _plain(Color(0.07, 0.07, 0.065), 0.55)
+	M.cable = Mat.of("kit_caoutchouc")
 	M.hole = L.MAT.hole
 	M.rubble = Mat.of("souterrain_rubble")
 	M.debris = Mat.of("souterrain_debris")
 	M.brick = Mat.of("souterrain_brick")
 	M.day = _plain(Color(0.78, 0.84, 0.92), 0.9, 0.0, 2.2)
 	M.tube = _plain(Color(0.9, 0.95, 1.0), 0.3, 0.0, 3.0)
-	M.tube_off = _plain(Color(0.42, 0.44, 0.45), 0.3)
+	M.tube_off = Mat.of("batiments_tube_eteint")
 	M.exit = _img("res://assets/souterrain/sortie.jpg", 0.4, 2.2)
 	M.red = _plain(Color(1.0, 0.1, 0.05), 0.4, 0.0, 6.0)
 	M.green_mist = _mist_mat()
-	M.frame = _plain(Color("#2a2e31"), 0.5, 0.7)
+	M.frame = Mat.of("souterrain_steel")
 	M.dots = _dots_mat()
 	_shell()
 	_water()
@@ -637,7 +636,7 @@ func _sewer_details() -> void:
 	_mi(_boxm(Vector3(0.24, 0.2, 2.5)), M.rust, Vector3(-36.9, 2.4, -36.0))
 	_pipe(Vector3(-36.9, 1.0, -36.0), Vector3(-36.9, 3.4, -36.0), 0.04, M.steel)
 	var wheel := Node3D.new(); wheel.position = Vector3(-36.9, 3.05, -36.0); root.add_child(wheel)
-	var tor := TorusMesh.new(); tor.inner_radius = 0.36; tor.outer_radius = 0.42; tor.rings = 24; tor.ring_segments = 8
+	var tor := Bloc.torus(0.36, 0.42, 24, 8)
 	_mi(tor, M.rust, Vector3.ZERO, Vector3.ZERO, wheel)
 	for k in 3:
 		_mi(_boxm(Vector3(0.78, 0.04, 0.04)), M.rust, Vector3.ZERO, Vector3(0, k * PI / 3, 0), wheel)
@@ -1031,7 +1030,7 @@ func _edicule() -> void:
 	for e in [[Vector3((x0 + x1) / 2, 0.04, z0 - 0.15), Vector3(x1 - x0 + 0.6, 0.08, 0.3)], [Vector3((x0 + x1) / 2, 0.04, z1 + 0.15), Vector3(x1 - x0 + 0.6, 0.08, 0.3)],
 			[Vector3(x1 + 0.15, 0.04, zc), Vector3(0.3, 0.08, z1 - z0)]]:
 		_mi(_boxm(e[1]), stone, e[0], Vector3.ZERO, g)
-	var iron := _plain(Color(0.09, 0.12, 0.1), 0.55, 0.6)
+	var iron := Mat.of("jardin_fer")          # R5 b : fer peint vert, rouillé
 	var rails := [[Vector2(x0 - 0.2, z0 - 0.15), Vector2(x1 + 0.15, z0 - 0.15)], [Vector2(x0 - 0.2, z1 + 0.15), Vector2(x1 + 0.15, z1 + 0.15)],
 		[Vector2(x1 + 0.15, z0 - 0.15), Vector2(x1 + 0.15, z1 + 0.15)]]
 	for r in rails:

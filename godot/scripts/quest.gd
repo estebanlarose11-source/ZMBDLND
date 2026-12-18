@@ -26,6 +26,7 @@ func _ready() -> void:
 		if d.get("secret", false): SECRET = d
 
 func _mat(col: Color, metal: float, rough: float, emis := Color.BLACK, e := 0.0) -> StandardMaterial3D:
+	if e <= 0.0: return Mat.detail(col, metal, rough, 14.0)      # R5 b : vraie surface (relief, rugosité)
 	var m := StandardMaterial3D.new()
 	m.albedo_color = col; m.metallic = metal; m.roughness = rough
 	if e > 0.0:
@@ -36,8 +37,8 @@ func _mi(mesh: Mesh, mat: Material, pos := Vector3.ZERO, rot := Vector3.ZERO) ->
 	var m := MeshInstance3D.new(); m.mesh = mesh; m.material_override = mat; m.position = pos; m.rotation = rot
 	return m
 
-func _cyl(r0: float, r1: float, h: float, seg := 16) -> CylinderMesh:
-	var c := CylinderMesh.new(); c.top_radius = r0; c.bottom_radius = r1; c.height = h; c.radial_segments = seg; c.rings = 1
+func _cyl(r0: float, r1: float, h: float, seg := 16) -> Mesh:
+	var c := Bloc.cyl(r1, h, seg, 0.004, r0)
 	return c
 
 # ------------------------------------------------------------------ les 3 pièces (modèles faits ici)
@@ -51,8 +52,8 @@ func item_model(id: String) -> Node3D:
 		g.add_child(_mi(_cyl(0.031, 0.031, 0.03), M.glow_o, Vector3.ZERO, Vector3(0, 0, PI / 2)))
 		g.position.y = 0.035
 	elif id == "lampe":            # 2026 : carte de commande (circuit vert, puces, radiateur, connecteur doré, LED)
-		var bx := func(x: float, y: float, z: float) -> BoxMesh:
-			var b := BoxMesh.new(); b.size = Vector3(x, y, z); return b
+		var bx := func(x: float, y: float, z: float) -> Mesh:
+			var b := Bloc.box(Vector3(x, y, z)); return b
 		g.add_child(_mi(bx.call(0.13, 0.11, 0.006), M.pcb, Vector3(0, 0.067, 0)))
 		g.add_child(_mi(bx.call(0.1, 0.012, 0.0065), M.gold, Vector3(0, 0.006, 0)))
 		g.add_child(_mi(bx.call(0.038, 0.038, 0.006), M.chip, Vector3(-0.026, 0.078, 0.006)))
@@ -66,8 +67,8 @@ func item_model(id: String) -> Node3D:
 		g.add_child(_mi(bx.call(0.006, 0.004, 0.004), M.glow_g, Vector3(-0.054, 0.112, 0.005)))
 		g.add_child(_mi(bx.call(0.006, 0.004, 0.004), M.glow_b, Vector3(-0.044, 0.112, 0.005)))
 	else:                          # 2026 : batterie de secours au lithium (boîtier, bande jaune, bornes, jauge à LED)
-		var bx := func(x: float, y: float, z: float) -> BoxMesh:
-			var b := BoxMesh.new(); b.size = Vector3(x, y, z); return b
+		var bx := func(x: float, y: float, z: float) -> Mesh:
+			var b := Bloc.box(Vector3(x, y, z)); return b
 		g.add_child(_mi(bx.call(0.1, 0.12, 0.062), M.case, Vector3(0, 0.06, 0)))
 		g.add_child(_mi(bx.call(0.102, 0.03, 0.064), M.label, Vector3(0, 0.082, 0)))
 		g.add_child(_mi(bx.call(0.104, 0.008, 0.066), M.chip, Vector3(0, 0.004, 0)))
@@ -141,7 +142,7 @@ func build() -> void:
 		var one: Dictionary = G.D.ITEMS[i]
 		var g := Node3D.new(); g.position = Vector3(PW.x + SOCK[i], SOCK_Y, PW.z + 0.075)
 		G.level.add_child(g)
-		var tr := TorusMesh.new(); tr.inner_radius = 0.19; tr.outer_radius = 0.25; tr.rings = 32; tr.ring_segments = 10
+		var tr := Bloc.torus(0.19, 0.25, 32, 10)
 		g.add_child(_mi(tr, M.brass, Vector3.ZERO, Vector3(PI / 2, 0, 0)))
 		var hole := _mi(_cyl(0.2, 0.2, 0.02, 32), _mat(Color(0.02, 0.02, 0.02), 0.0, 1.0), Vector3(0, 0, -0.01), Vector3(PI / 2, 0, 0))
 		g.add_child(hole)

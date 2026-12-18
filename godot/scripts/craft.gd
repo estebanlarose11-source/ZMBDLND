@@ -54,6 +54,7 @@ func arm_of(pid: String) -> Dictionary:
 
 # ------------------------------------------------------------------ matériaux, petits outils
 func _mat(col: Color, metal: float, rough: float, emis := Color.BLACK, e := 0.0) -> StandardMaterial3D:
+	if e <= 0.0: return Mat.detail(col, metal, rough, 14.0)      # R5 b : vraie surface (relief, rugosité)
 	var m := StandardMaterial3D.new()
 	m.albedo_color = col; m.metallic = metal; m.roughness = rough
 	if e > 0.0:
@@ -66,16 +67,13 @@ func _mi(g: Node3D, mesh: Mesh, mat: Material, pos := Vector3.ZERO, rot := Vecto
 	return m
 
 func _box(g: Node3D, sx: float, sy: float, sz: float, mat: Material, pos := Vector3.ZERO, rot := Vector3.ZERO) -> MeshInstance3D:
-	var b := BoxMesh.new(); b.size = Vector3(sx, sy, sz)
-	return _mi(g, b, mat, pos, rot)
+	return _mi(g, Bloc.box(Vector3(sx, sy, sz), 0.004), mat, pos, rot)          # R5 b : pièce taillée (scripts/bloc.gd)
 
 func _cyl(g: Node3D, r0: float, r1: float, h: float, mat: Material, pos := Vector3.ZERO, rot := Vector3.ZERO, seg := 14) -> MeshInstance3D:
-	var c := CylinderMesh.new(); c.top_radius = r0; c.bottom_radius = r1; c.height = h; c.radial_segments = seg; c.rings = 1
-	return _mi(g, c, mat, pos, rot)
+	return _mi(g, Bloc.cyl(r1, h, seg, 0.003, r0), mat, pos, rot)
 
 func _tor(g: Node3D, r0: float, r1: float, mat: Material, pos := Vector3.ZERO, rot := Vector3.ZERO) -> MeshInstance3D:
-	var t := TorusMesh.new(); t.inner_radius = r0; t.outer_radius = r1; t.rings = 20; t.ring_segments = 8
-	return _mi(g, t, mat, pos, rot)
+	return _mi(g, Bloc.torus(r0, r1, 20, 8), mat, pos, rot)
 
 # ------------------------------------------------------------------ les 25 pièces (modèles faits ici, ~20 cm)
 const Z := Vector3(PI / 2, 0, 0)

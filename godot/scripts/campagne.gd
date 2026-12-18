@@ -68,8 +68,8 @@ func _mi(mesh: Mesh, mat: Material, pos := Vector3.ZERO, rot := Vector3.ZERO, pa
 	(parent if parent else self).add_child(m)
 	return m
 
-func _box(sx: float, sy: float, sz: float) -> BoxMesh:
-	var b := BoxMesh.new(); b.size = Vector3(sx, sy, sz); return b
+func _box(sx: float, sy: float, sz: float) -> Mesh:
+	return Bloc.box(Vector3(sx, sy, sz))          # R5 b : pièce taillée (scripts/bloc.gd)
 
 ## Pavé entre deux coins (x0, y0, z0) – (x1, y1, z1).
 func _slab(a: Vector3, b: Vector3, mat: Material, parent: Node3D = null) -> MeshInstance3D:

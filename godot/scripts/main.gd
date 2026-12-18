@@ -896,7 +896,7 @@ func audit() -> Dictionary:
 	var parts := {}
 	var tops := get_children()
 	for top in tops:
-		var row := {"maillages": 0, "modeles": 0, "blocs": 0, "paves": 0, "unies": 0, "detail": {}}
+		var row := {"maillages": 0, "modeles": 0, "blocs": 0, "paves": 0, "unies": 0, "detail": {}, "ud": {}}
 		for n in top.find_children("*", "GeometryInstance3D", true, false) + ([top] if top is GeometryInstance3D else []):
 			if n is Label3D or n is GPUParticles3D or n is CPUParticles3D: continue
 			var mesh: Mesh = null
@@ -920,7 +920,10 @@ func audit() -> Dictionary:
 				if m is StandardMaterial3D:
 					var sm := m as StandardMaterial3D
 					if sm.albedo_texture or sm.normal_texture: textured = true
-					elif not sm.emission_enabled: plain = true
+					elif not sm.emission_enabled:
+						plain = true
+						var ck := "%s %s" % [n.name.left(14), sm.albedo_color.to_html(false)]
+						row.ud[ck] = row.ud.get(ck, 0) + k
 				else:
 					textured = true            # shader : ville, sol, eau, ciel…
 			if mesh is PrimitiveMesh:
@@ -947,6 +950,9 @@ func audit() -> Dictionary:
 		var r: Dictionary = parts[nm]
 		for kk in tot: tot[kk] += r[kk]
 		print("AUDIT %-14s %6d %6d %6d %6d %6d  %s" % [nm, r.maillages, r.modeles, r.blocs, r.paves, r.unies, r.detail])
+		var uk: Array = r.ud.keys()
+		uk.sort_custom(func(x, y): return r.ud[x] > r.ud[y])
+		if uk.size(): print("AUDIT   unies : ", ", ".join(uk.slice(0, 12).map(func(x): return "%s ×%d" % [x, r.ud[x]])))
 	print("AUDIT TOTAL          %6d %6d %6d %6d %6d" % [tot.maillages, tot.modeles, tot.blocs, tot.paves, tot.unies])
 	var f := FileAccess.open("user://audit.json", FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify({"parties": parts, "total": tot}, "\t"))

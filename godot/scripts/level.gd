@@ -111,11 +111,7 @@ func make_materials() -> void:
 	# inox brossé (liserés, plans de travail, boîtiers des LED), bureaux et paillasses : bibliothèque des matières
 	for k in ["trim", "metal", "door", "dark", "painted", "cab", "cab2"]:
 		MAT[k] = Mat.of("complexe_" + k)
-	var led := StandardMaterial3D.new()
-	led.albedo_color = Color(0.9, 0.92, 0.93)
-	led.roughness = 0.45
-	led.metallic = 0.3
-	MAT.led = led
+	MAT.led = Mat.of("kit_inox")          # R5 b : boîtiers des LED en aluminium brossé
 	for k in ["grate", "rubble", "rubble2"]:
 		MAT[k] = Mat.of("complexe_" + k)
 	for k in MAT:
@@ -532,9 +528,9 @@ func tube_mat(col: Color, e: float) -> StandardMaterial3D:
 ## 2026 : réglettes LED (boîtier fin en aluminium, diffuseur opale qui s'allume), à la place des vieux tubes.
 const LED_E := 3.4          # éclat du diffuseur (la surface allumée est plus grande que deux tubes)
 func build_lamps() -> void:
-	var housing := BoxMesh.new(); housing.size = Vector3(1.5, 0.045, 0.24)
-	var diff := BoxMesh.new(); diff.size = Vector3(1.42, 0.012, 0.17)
-	var edge := BoxMesh.new(); edge.size = Vector3(1.52, 0.02, 0.012)
+	var housing := Bloc.box(Vector3(1.5, 0.045, 0.24))
+	var diff := Bloc.box(Vector3(1.42, 0.012, 0.17))
+	var edge := Bloc.box(Vector3(1.52, 0.02, 0.012))
 	for l in LAMPS:
 		var g := Node3D.new()
 		g.position = l.pos
@@ -706,8 +702,7 @@ func label(text: String, size: int, col: Color, w := 0.0) -> Label3D:
 
 func plate(w: float, h: float, d: float, m: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new(); bm.size = Vector3(w, h, d)
-	mi.mesh = bm
+	mi.mesh = Bloc.box(Vector3(w, h, d), 0.006)          # R5 b : pièce taillée (scripts/bloc.gd)
 	mi.material_override = m
 	return mi
 
@@ -749,7 +744,7 @@ func build_doors() -> void:
 			t2.position = Vector3(0, 1.5 - h / 2.0, s * 0.147); t2.rotation.y = 0.0 if s > 0 else PI; slab.add_child(t2)
 			# voyant au-dessus
 			var led := MeshInstance3D.new()
-			var lm := BoxMesh.new(); lm.size = Vector3(0.3, 0.08, 0.05); led.mesh = lm
+			var lm := Bloc.box(Vector3(0.3, 0.08, 0.05)); led.mesh = lm
 			led.material_override = tube_mat(Color("#ff2010") if d.get("locked", false) else Color("#ffb020"), 4.0)
 			led.position = Vector3(0, h - 0.12, s * 0.27)
 			g.add_child(led)
@@ -1031,7 +1026,7 @@ func build_obstacles() -> void:
 					m.rotation = Vector3(rng.randf() * 0.8, rng.randf() * 3, rng.randf() * 0.8)
 					g.add_child(m)
 				for k in 5:
-					var bar := MeshInstance3D.new(); var cm := CylinderMesh.new(); cm.top_radius = 0.012; cm.bottom_radius = 0.012; cm.height = 1.2 + rng.randf()
+					var bar := MeshInstance3D.new(); var cm := Bloc.cyl(0.012, 1.2 + rng.randf(), 14, 0.004, 0.012)
 					bar.mesh = cm; bar.material_override = MAT.dark
 					bar.position = Vector3((rng.randf() - 0.5) * w, 0.6 + rng.randf() * 0.6, (rng.randf() - 0.5) * d)
 					bar.rotation = Vector3(rng.randf() * 1.5, rng.randf() * 3, rng.randf() * 1.5)
@@ -1056,7 +1051,7 @@ func build_obstacles() -> void:
 
 # brèches : grille au sol (les zombies en sortent) et tuyaux au plafond
 func build_spawns_and_pipes() -> void:
-	var grate := BoxMesh.new(); grate.size = Vector3(1.15, 0.04, 1.15)
+	var grate := Bloc.box(Vector3(1.15, 0.04, 1.15))
 	var hole := PlaneMesh.new(); hole.size = Vector2(1.1, 1.1)
 	for s in G.D.SPAWNS:
 		if s.get("nogrille", false): continue

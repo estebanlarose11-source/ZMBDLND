@@ -72,12 +72,11 @@ func _mi(mesh: Mesh, mat: Material, pos: Vector3, parent: Node3D, rot := Vector3
 	parent.add_child(m)
 	return m
 
-func _box(x: float, y: float, z: float) -> BoxMesh:
-	var b := BoxMesh.new(); b.size = Vector3(x, y, z); return b
+func _box(x: float, y: float, z: float) -> Mesh:
+	return Bloc.box(Vector3(x, y, z))          # R5 b : pièce taillée (scripts/bloc.gd)
 
-func _cyl(r: float, h: float, seg := 12) -> CylinderMesh:
-	var c := CylinderMesh.new(); c.top_radius = r; c.bottom_radius = r; c.height = h; c.radial_segments = seg; c.rings = 1
-	return c
+func _cyl(r: float, h: float, seg := 12) -> Mesh:
+	return Bloc.cyl(r, h, seg)
 
 func _text(t: String, size: int, col: Color, pos: Vector3, rot: Vector3, parent: Node3D) -> Label3D:
 	var lb: Label3D = L.label(t, size, col, 0.0)
@@ -110,7 +109,7 @@ func build() -> void:
 	_mi(_box(0.085, 0.008, 0.02), M.brass, Vector3(0, 0.006, 0), key_node)
 	for t in 3: _mi(_box(0.008, 0.008, 0.012), M.brass, Vector3(0.02 + t * 0.018, 0.006, 0.014), key_node)
 	_mi(_cyl(0.022, 0.008, 14), M.brass, Vector3(-0.055, 0.006, 0), key_node)
-	var ring := TorusMesh.new(); ring.inner_radius = 0.022; ring.outer_radius = 0.027
+	var ring := Bloc.torus(0.022, 0.027, 24, 8)
 	_mi(ring, M.brass, Vector3(-0.09, 0.004, 0.0), key_node)
 	_mi(_box(0.065, 0.004, 0.04), M.red, Vector3(-0.15, 0.004, 0.012), key_node, Vector3(0, 0.4, 0))
 	_text("RÉSERVE", 9, Color("#f4e8d0"), Vector3(-0.15, 0.0075, 0.012), Vector3(-PI / 2, 0.4, 0), key_node)

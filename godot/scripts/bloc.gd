@@ -72,37 +72,67 @@ static func box(s: Vector3, bev := 0.012) -> ArrayMesh:
 	_cache[key] = m
 	return m
 
-## Cylindre de rayon r et de hauteur hgt (axe y), bord chanfreiné ; UV en mètres (tour × hauteur, dessus à plat).
-static func cyl(r: float, hgt: float, seg := 14, bev := 0.008) -> ArrayMesh:
-	var b := minf(bev, minf(r, hgt) * 0.2)
-	if b < 0.0015: b = 0.0
-	var key := "c%.4f,%.3f,%d,%.4f" % [r, hgt, seg, b]
+## Cylindre (ou tronc de cône : r_top) de rayon r et de hauteur hgt (axe y), bord chanfreiné quand il est droit ;
+## UV en mètres (tour × hauteur, dessus à plat).
+static func cyl(r: float, hgt: float, seg := 14, bev := 0.008, r_top := -1.0) -> ArrayMesh:
+	var rt := r if r_top < 0.0 else r_top
+	var rb := r
+	var b := minf(bev, minf(minf(rb, rt), hgt) * 0.2)
+	if b < 0.0015 or absf(rt - rb) > 0.0005: b = 0.0
+	var key := "c%.4f,%.4f,%.3f,%d,%.4f" % [rb, rt, hgt, seg, b]
 	if _cache.has(key): return _cache[key]
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var y := hgt / 2.0
+	var slope := (rb - rt) / maxf(hgt, 0.0001)
 	for k in seg:
 		var a0 := TAU * k / seg; var a1 := TAU * (k + 1) / seg
 		var d0 := Vector3(cos(a0), 0, sin(a0)); var d1 := Vector3(cos(a1), 0, sin(a1))
-		var nm := ((d0 + d1) / 2.0).normalized()
-		var rows := [[d0 * r + Vector3.UP * (y - b), d1 * r + Vector3.UP * (y - b), d1 * r - Vector3.UP * (y - b), d0 * r - Vector3.UP * (y - b)]]
-		for q in rows:
-			# côté : UV le long du tour
-			var pts: Array = q
-			var u0 := a0 * r; var u1 := a1 * r
-			var uvs := [Vector2(u0, -pts[0].y), Vector2(u1, -pts[1].y), Vector2(u1, -pts[2].y), Vector2(u0, -pts[3].y)]
-			for t in [[0, 1, 2], [0, 2, 3]]:
-				var tri := [pts[t[0]], pts[t[1]], pts[t[2]]]
-				var tu := [uvs[t[0]], uvs[t[1]], uvs[t[2]]]
-				if ((tri[1] - tri[0]).cross(tri[2] - tri[0])).dot(nm) > 0.0:
-					tri = [tri[0], tri[2], tri[1]]; tu = [tu[0], tu[2], tu[1]]
-				for j in 3:
-					st.set_normal(nm); st.set_uv(tu[j]); st.add_vertex(tri[j])
+		var nm := (((d0 + d1) / 2.0).normalized() + Vector3.UP * slope).normalized()
+		var pts := [d0 * rt + Vector3.UP * (y - b), d1 * rt + Vector3.UP * (y - b), d1 * rb - Vector3.UP * (y - b), d0 * rb - Vector3.UP * (y - b)]
+		var rm := (rb + rt) / 2.0
+		var uvs := [Vector2(a0 * rm, -pts[0].y), Vector2(a1 * rm, -pts[1].y), Vector2(a1 * rm, -pts[2].y), Vector2(a0 * rm, -pts[3].y)]
+		for t in [[0, 1, 2], [0, 2, 3]]:
+			var tri := [pts[t[0]], pts[t[1]], pts[t[2]]]
+			var tu := [uvs[t[0]], uvs[t[1]], uvs[t[2]]]
+			if ((tri[1] - tri[0]).cross(tri[2] - tri[0])).dot(nm) > 0.0:
+				tri = [tri[0], tri[2], tri[1]]; tu = [tu[0], tu[2], tu[1]]
+			for j in 3:
+				st.set_normal(nm); st.set_uv(tu[j]); st.add_vertex(tri[j])
 		for sg in [-1.0, 1.0]:
 			var up: Vector3 = Vector3.UP * sg
+			var rr := rt if sg > 0.0 else rb
+			if rr <= 0.0005: continue
 			if b > 0.0:                       # chanfrein du bord
-				var nb := (nm + up).normalized()
-				_quad(st, d0 * r + up * (y - b), d1 * r + up * (y - b), d1 * (r - b) + up * y, d0 * (r - b) + up * y, nb)
-			_tri(st, up * y, d0 * (r - b) + up * y, d1 * (r - b) + up * y, up)
+				var nb := (((d0 + d1) / 2.0).normalized() + up).normalized()
+				_quad(st, d0 * rr + up * (y - b), d1 * rr + up * (y - b), d1 * (rr - b) + up * y, d0 * (rr - b) + up * y, nb)
+			_tri(st, up * y, d0 * (rr - b) + up * y, d1 * (rr - b) + up * y, up)
+	st.generate_tangents()
+	var m := st.commit()
+	m.resource_name = "bloc"
+	_cache[key] = m
+	return m
+
+## Anneau (tore) autour de l'axe y : rayons intérieur et extérieur, comme TorusMesh ; UV en mètres.
+static func torus(inner: float, outer: float, rings := 24, segs := 10) -> ArrayMesh:
+	var key := "t%.4f,%.4f,%d,%d" % [inner, outer, rings, segs]
+	if _cache.has(key): return _cache[key]
+	var R := (inner + outer) / 2.0; var rr := (outer - inner) / 2.0
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var P := func(i: int, j: int) -> Array:
+		var a := TAU * i / rings; var t := TAU * j / segs
+		var c := Vector3(cos(a), 0, sin(a))
+		var n := c * cos(t) + Vector3.UP * sin(t)
+		return [c * R + n * rr, n, Vector2(a * R, t * rr)]
+	for i in rings:
+		for j in segs:
+			var q := [P.call(i, j), P.call(i + 1, j), P.call(i + 1, j + 1), P.call(i, j + 1)]
+			for t in [[0, 1, 2], [0, 2, 3]]:
+				var tri := [q[t[0]], q[t[1]], q[t[2]]]
+				var nn: Vector3 = (tri[0][1] + tri[1][1] + tri[2][1]) / 3.0
+				if ((tri[1][0] - tri[0][0]).cross(tri[2][0] - tri[0][0])).dot(nn) > 0.0:
+					tri = [tri[0], tri[2], tri[1]]
+				for v in tri:
+					st.set_normal(v[1]); st.set_uv(v[2]); st.add_vertex(v[0])
 	st.generate_tangents()
 	var m := st.commit()
 	m.resource_name = "bloc"

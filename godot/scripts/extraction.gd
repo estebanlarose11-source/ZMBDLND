@@ -200,7 +200,7 @@ func _build_zone() -> void:
 	zone.add_child(ring)
 	# la fusée : un tube au sol, le bout qui brûle
 	var tube := MeshInstance3D.new()
-	var cm := CylinderMesh.new(); cm.top_radius = 0.03; cm.bottom_radius = 0.03; cm.height = 0.3
+	var cm := Bloc.cyl(0.03, 0.3, 14, 0.004, 0.03)
 	tube.mesh = cm
 	var tm := StandardMaterial3D.new(); tm.albedo_color = Color(0.7, 0.12, 0.08)
 	tube.material_override = tm
@@ -241,9 +241,7 @@ func _flare(dt: float) -> void:
 
 # ------------------------------------------------------------------ l'hélicoptère
 func _mat(c: Color, rough := 0.6, metal := 0.0) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = c; m.roughness = rough; m.metallic = metal
-	return m
+	return Mat.detail(c, metal, rough, 2.0)          # R5 b : vraie surface (relief, rugosité)
 
 func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO, scl := Vector3.ONE) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -252,11 +250,11 @@ func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot := Vecto
 	parent.add_child(mi)
 	return mi
 
-func _box(x: float, y: float, z: float) -> BoxMesh:
-	var b := BoxMesh.new(); b.size = Vector3(x, y, z); return b
+func _box(x: float, y: float, z: float) -> Mesh:
+	var b := Bloc.box(Vector3(x, y, z)); return b
 
-func _cyl(r0: float, r1: float, h: float, seg := 16) -> CylinderMesh:
-	var c := CylinderMesh.new(); c.top_radius = r0; c.bottom_radius = r1; c.height = h; c.radial_segments = seg
+func _cyl(r0: float, r1: float, h: float, seg := 16) -> Mesh:
+	var c := Bloc.cyl(r1, h, seg, 0.004, r0)
 	return c
 
 ## Hélicoptère sanitaire de l'armée (dessin propre au jeu), le nez vers +Z, environ 13 m de long.
@@ -328,7 +326,7 @@ func _heli_build() -> void:
 		var bl := Node3D.new(); bl.rotation.y = a
 		rotor.add_child(bl)
 		_part(bl, _box(0.34, 0.05, ROTOR_R), dark, Vector3(0, 0, ROTOR_R / 2.0 + 0.2), Vector3(0, 0, 0.06))
-	var disc := CylinderMesh.new(); disc.top_radius = ROTOR_R + 0.2; disc.bottom_radius = ROTOR_R + 0.2; disc.height = 0.02; disc.radial_segments = 40
+	var disc := Bloc.cyl(ROTOR_R + 0.2, 0.02, 40, 0.004, ROTOR_R + 0.2)
 	var dm := StandardMaterial3D.new()
 	dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; dm.albedo_color = Color(0.2, 0.2, 0.2, 0.07)
 	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; dm.cull_mode = BaseMaterial3D.CULL_DISABLED

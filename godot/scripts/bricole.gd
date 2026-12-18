@@ -57,6 +57,7 @@ func reset() -> void:
 
 # ------------------------------------------------------------------ petits outils
 func _mat(col: Color, metal: float, rough: float, emis := Color.BLACK, e := 0.0) -> StandardMaterial3D:
+	if e <= 0.0: return Mat.detail(col, metal, rough, 20.0)      # R5 b : vraie surface (relief, rugosité)
 	var m := StandardMaterial3D.new()
 	m.albedo_color = col; m.metallic = metal; m.roughness = rough
 	if e > 0.0:
@@ -70,16 +71,16 @@ func _add(g: Node3D, mesh: Mesh, mat: Material, p: Vector3, r := Vector3.ZERO, n
 	return mi
 
 func _b(g: Node3D, sx: float, sy: float, sz: float, mat: Material, p: Vector3, r := Vector3.ZERO, nm := "") -> MeshInstance3D:
-	var b := BoxMesh.new(); b.size = Vector3(sx, sy, sz)
+	var b := Bloc.box(Vector3(sx, sy, sz))
 	return _add(g, b, mat, p, r, nm)
 
 ## Cylindre couché le long de z (le canon), ou debout si up.
 func _c(g: Node3D, r0: float, r1: float, h: float, mat: Material, p: Vector3, up := false, seg := 16, nm := "") -> MeshInstance3D:
-	var c := CylinderMesh.new(); c.top_radius = r0; c.bottom_radius = r1; c.height = h; c.radial_segments = seg; c.rings = 1
+	var c := Bloc.cyl(r1, h, seg, 0.004, r0)
 	return _add(g, c, mat, p, Vector3.ZERO if up else Vector3(PI / 2, 0, 0), nm)
 
 func _t(g: Node3D, r0: float, r1: float, mat: Material, p: Vector3, r := Vector3(PI / 2, 0, 0), nm := "") -> MeshInstance3D:
-	var t := TorusMesh.new(); t.inner_radius = r0; t.outer_radius = r1; t.rings = 24; t.ring_segments = 8
+	var t := Bloc.torus(r0, r1, 24, 8)
 	return _add(g, t, mat, p, r, nm)
 
 func _anchors(g: Node3D, a: Dictionary) -> void:
@@ -121,15 +122,15 @@ const SKF := {
 func _mire(g: Node3D, s: Dictionary, off: Vector3) -> void:
 	var e: Vector3 = (s.eye as Vector3) + off
 	if s.mire == "ring":
-		var t := TorusMesh.new(); t.inner_radius = 0.0095; t.outer_radius = 0.0125; t.rings = 24; t.ring_segments = 8
+		var t := Bloc.torus(0.0095, 0.0125, 24, 8)
 		_addm(g, t, M.iron, e, Vector3(PI / 2, 0, 0))
 		var y0: float = (s.base as float) + off.y
 		var h: float = e.y - 0.011 - y0
-		var pb := BoxMesh.new(); pb.size = Vector3(0.004, h, 0.007)
+		var pb := Bloc.box(Vector3(0.004, h, 0.007))
 		_addm(g, pb, M.iron, Vector3(e.x, y0 + h / 2, e.z))
 		if absf(e.x) > 0.015:          # équerre jusqu'à la carcasse
 			var w: float = absf(e.x) - 0.01
-			var eb := BoxMesh.new(); eb.size = Vector3(w, 0.004, 0.012)
+			var eb := Bloc.box(Vector3(w, 0.004, 0.012))
 			_addm(g, eb, M.iron, Vector3(e.x - signf(e.x) * w / 2, y0, e.z))
 		_addm(g, _dot_mesh(), M.glow_r, e, Vector3.ZERO, "glow_dot")
 	else:
@@ -137,8 +138,12 @@ func _mire(g: Node3D, s: Dictionary, off: Vector3) -> void:
 
 ## Comme _add, mais matériau posé sur le maillage (pas en material_override) : en main, weapons.gd lui donne alors le
 ## champ de vision de l'arme (fov_override), et la mire reste collée au modèle.
-func _addm(g: Node3D, mesh: PrimitiveMesh, mat: Material, p: Vector3, r := Vector3.ZERO, nm := "") -> MeshInstance3D:
-	mesh.material = mat
+func _addm(g: Node3D, mesh: Mesh, mat: Material, p: Vector3, r := Vector3.ZERO, nm := "") -> MeshInstance3D:
+	if mesh is PrimitiveMesh:
+		mesh.material = mat
+	else:                                  # pièce taillée partagée (scripts/bloc.gd) : sa propre copie
+		mesh = mesh.duplicate()
+		mesh.surface_set_material(0, mat)
 	var mi := MeshInstance3D.new(); mi.mesh = mesh; mi.position = p; mi.rotation = r
 	if nm != "": mi.name = nm
 	g.add_child(mi)
@@ -604,7 +609,7 @@ func _splash_acid(p: Vector3, w: Dictionary) -> void:
 	# flaque au sol (sous le point d'impact)
 	var gp := Vector3(p.x, 0.02, p.z)
 	var m := MeshInstance3D.new()
-	var c := CylinderMesh.new(); c.top_radius = 1.8; c.bottom_radius = 1.8; c.height = 0.01; c.radial_segments = 24; c.rings = 1
+	var c := Bloc.cyl(1.8, 0.01, 24, 0.004, 1.8)
 	m.mesh = c; m.material_override = M.pool; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	G.main.add_child(m)
 	m.global_position = gp

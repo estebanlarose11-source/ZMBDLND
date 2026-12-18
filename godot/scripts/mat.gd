@@ -35,3 +35,22 @@ static func of(n: String) -> Material:
 			push_error("matière absente « %s » : lancer tools/materiaux.gd" % n)
 			_m[n] = load(DIR + "manquante.tres")
 	return _m[n]
+
+## R5 b : petite pièce d'une couleur donnée (pièces de craft, armes bricolées, objets de quête) avec une vraie surface :
+## relief, rugosité et creux d'une matière de la bibliothèque (métal brossé, plastique, caoutchouc), sans changer sa
+## couleur. Plaquage triplanaire dans le repère de l'objet (k répétitions par mètre). Une matière neuve à chaque appel
+## (les scripts la modifient parfois ensuite) ; les textures, elles, sont partagées.
+static func detail(col: Color, metal: float, rough: float, k := 8.0) -> StandardMaterial3D:
+	var tex := "Metal009" if metal >= 0.5 else ("Rubber004" if rough >= 0.8 and col.get_luminance() < 0.2 else "Plastic010")
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col; m.metallic = metal; m.roughness = minf(1.0, rough * 1.3)
+	var nor: Texture2D = load("res://assets/ph/tex/%s_nor.jpg" % tex)
+	var arm: Texture2D = load("res://assets/ph/tex/%s_arm.jpg" % tex)
+	if nor:
+		m.normal_enabled = true; m.normal_texture = nor; m.normal_scale = 0.6
+	if arm:
+		m.roughness_texture = arm; m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+		m.ao_enabled = true; m.ao_texture = arm; m.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED; m.ao_light_affect = 0.5
+	m.uv1_triplanar = true; m.uv1_scale = Vector3.ONE * k
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m

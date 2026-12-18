@@ -288,7 +288,9 @@ func build() -> void:
 	M.steel = Mat.of("batiments_acier")
 	M.bars = Mat.of("batiments_barres")
 	M.dark = Mat.of("batiments_noir")
-	M.glass = _plain(Color(0.55, 0.66, 0.7, 0.2), 0.08, 0.4)
+	M.glass = _plain(Color(0.62, 0.72, 0.76, 1.0), 0.08, 0.4)      # R5 b : verre sale (poussière, pluie, mains)
+	M.glass.albedo_texture = load("res://assets/ville/verre_sale.png")
+	M.glass.uv1_triplanar = true; M.glass.uv1_world_triplanar = true; M.glass.uv1_scale = Vector3.ONE * 0.6
 	M.glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	M.glass.cull_mode = BaseMaterial3D.CULL_DISABLED
 	M.white = Mat.of("batiments_blanc")

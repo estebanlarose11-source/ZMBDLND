@@ -164,11 +164,7 @@ func _model(kind: String) -> Node3D:
 	return (_mesh[kind] as Node3D).duplicate()
 
 func _mat(col: Color, metal: float, rough: float) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = col
-	m.metallic = metal
-	m.roughness = rough
-	return m
+	return Mat.detail(col, metal, rough, 14.0)          # R5 b : vraie surface (relief, rugosité)
 
 func _box(root: Node3D, size: Vector3, pos: Vector3, mat: Material) -> void:
 	var mi := MeshInstance3D.new()

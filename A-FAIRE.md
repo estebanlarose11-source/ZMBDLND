@@ -848,8 +848,19 @@ Fin de R5 : `--only=audit` doit trouver 0 pavé et 0 couleur unie visibles.
   - Captures : la pharmacie, le supermarché et l'école passent ; l'hôpital ne passe plus dans le rendu logiciel d'ici
     (plus de 13 Go de mémoire, le moteur est tué ; ce n'est pas lié à R5 : avant R5, le même tour montait déjà à
     13,6 Go). Sur une vraie carte graphique, rien de tel.
-- Reste pour R5 : le butin, les pièces du plan et du craft (avec Sketchfab), la caisse mystère, le barrage, le camp
-  médical, l'hélicoptère ; le complexe (545 pavés), les égouts (359), la ville (319), les quêtes (29).
+- **R5 b fait** (18 décembre) : tout le reste du jeu passe aux pièces taillées (`Bloc.box`, `Bloc.cyl` avec troncs de
+  cône, `Bloc.torus`) : complexe, égouts et métro, ville, quêtes, établi et pièces de craft, armes bricolées, caisse
+  mystère, butin, hélicoptère de l'extraction. Les petites pièces de couleur (craft, armes bricolées, objets de
+  quête, butin, hélicoptère) gardent leur couleur mais prennent la vraie surface d'une matière (relief, rugosité,
+  creux du métal brossé, du plastique ou du caoutchouc : `Mat.detail`). Vitres des bâtiments en verre sale (poussière
+  plus épaisse en bas, coulures de pluie, traces de mains : `tools/emballages.py` → `assets/ville/verre_sale.png`).
+  Balustrades des égouts en fer peint rouillé, cadres en acier, câbles en caoutchouc, poteaux du grillage en acier
+  galvanisé, boîtiers des LED en aluminium brossé.
+  - Audit, tout le jeu : pavés 6 832 → 240, couleurs unies 6 400 → 521. Ce qui reste : les sacs de sable et la housse
+    (capsules), les trous noirs voulus (bouches, regards), le faisceau de l'établi, quelques sphères (voyants,
+    ampoules), et des pièces sans texture dans certains modèles importés.
+- Reste pour R5 : les vrais modèles Sketchfab (butin, pièces du plan et du craft, caisse mystère, barrage, camp
+  médical, hélicoptère) quand la clé marchera ; sacs de sable en vrai modèle.
 
 ### R6. Mesure et réglages pour le PC léger (= ancienne étape 19) · ARRÊTÉE
 Voir l'étape 19 plus bas, pour tout ce que la refonte a ajouté.

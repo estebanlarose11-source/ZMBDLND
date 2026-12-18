@@ -269,6 +269,28 @@ def age(im, strength):
     return img.filter(ImageFilter.GaussianBlur(0.5))
 
 
+def verre():
+    """Verre sale (512², RGBA) : voile de poussière plus épais en bas, traces de doigts et de pluie, coulures."""
+    N = 512
+    big = np.array(Image.effect_noise((N, N), 70).filter(ImageFilter.GaussianBlur(18))).astype(np.float32) / 255.0
+    fine = np.array(Image.effect_noise((N, N), 90).filter(ImageFilter.GaussianBlur(1.2))).astype(np.float32) / 255.0
+    y = np.linspace(0, 1, N)[:, None]
+    a = 0.10 + 0.22 * np.clip(big - 0.35, 0, 1) * 2 + 0.06 * fine + 0.10 * y ** 3
+    streak = Image.new('L', (N, N), 0)
+    d = ImageDraw.Draw(streak)
+    for _ in range(70):                                   # coulures de pluie
+        x = rng.randint(0, N); y0 = rng.randint(0, N // 2)
+        d.line([(x, y0), (x + rng.randint(-6, 6), y0 + rng.randint(60, 260))], fill=rng.randint(30, 80), width=rng.randint(1, 3))
+    for _ in range(14):                                   # traces de mains
+        x, yy = rng.randint(0, N), rng.randint(N // 3, N)
+        d.ellipse([x, yy, x + rng.randint(20, 40), yy + rng.randint(30, 50)], fill=rng.randint(25, 60))
+    a += np.array(streak.filter(ImageFilter.GaussianBlur(2)), np.float32) / 255.0 * 0.6
+    a = np.clip(a, 0, 0.85)
+    rgb = np.stack([0.80 + 0.1 * big, 0.80 + 0.08 * big, 0.76 + 0.06 * big], -1)
+    img = np.concatenate([rgb, a[..., None]], -1)
+    return Image.fromarray((img * 255).astype(np.uint8), 'RGBA')
+
+
 def main():
     atlas = Image.new('RGB', (C * 8, C * 5))
     rows = [pharma, food, carton, bureau, dessin]
@@ -281,6 +303,8 @@ def main():
     out = ROOT / 'assets' / 'ville'
     atlas.save(out / 'emballages.png')
     print('emballages →', out / 'emballages.png')
+    verre().save(out / 'verre_sale.png')
+    print('verre sale →', out / 'verre_sale.png')
 
 
 if __name__ == '__main__':

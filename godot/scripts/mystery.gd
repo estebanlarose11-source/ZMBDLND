@@ -38,44 +38,45 @@ func make_souffleur() -> Node3D:
 	_add(g, _zc(0.03, 0.03, 0.04), brass, Vector3(0, 0.03, 0.18), X)
 	# bouteille sous le réservoir, tuyau de cuivre
 	_add(g, _zc(0.03, 0.03, 0.22), copper, Vector3(0, -0.045, -0.02), X)
-	var tb := TorusMesh.new(); tb.inner_radius = 0.052; tb.outer_radius = 0.068; tb.rings = 24; tb.ring_segments = 8
+	var tb := Bloc.torus(0.052, 0.068, 24, 8)
 	_add(g, tb, copper, Vector3(0.03, 0.0, -0.13), Vector3(0, 0, PI / 2))
 	# carter de la turbine et ailettes
 	_add(g, _zc(0.074, 0.074, 0.09, 28), brass, Vector3(0, 0.03, -0.18), X)
 	for i in 10:
 		var a := i / 10.0 * TAU
-		var fb := BoxMesh.new(); fb.size = Vector3(0.008, 0.035, 0.08)
+		var fb := Bloc.box(Vector3(0.008, 0.035, 0.08))
 		_add(g, fb, iron, Vector3(cos(a) * 0.083, 0.03 + sin(a) * 0.083, -0.18), Vector3(0, 0, a))
 	# pavillon (le gros cône qui souffle), bord de laiton, intérieur sombre
 	_add(g, _zc(0.1, 0.062, 0.32, 28, true), iron, Vector3(0, 0.03, -0.38), Vector3(-PI / 2, 0, 0))
 	_add(g, _zc(0.096, 0.058, 0.31, 28, true), dark, Vector3(0, 0.03, -0.38), Vector3(-PI / 2, 0, 0))
-	var rim := TorusMesh.new(); rim.inner_radius = 0.089; rim.outer_radius = 0.111; rim.rings = 32; rim.ring_segments = 10
+	var rim := Bloc.torus(0.089, 0.111, 32, 10)
 	_add(g, rim, brass, Vector3(0, 0.03, -0.54), X)
 	_add(g, _zc(0.062, 0.062, 0.004, 20), glow, Vector3(0, 0.03, -0.23), X, "glow_fan")
 	# manomètre (cadran qui luit) et voyants
 	_add(g, _zc(0.026, 0.026, 0.02), brass, Vector3(-0.05, 0.085, 0.06), Vector3(0, 0, PI / 2))
 	_add(g, _zc(0.021, 0.021, 0.003), glow, Vector3(-0.061, 0.085, 0.06), Vector3(0, 0, PI / 2), "glow_gauge")
 	for s in [-1, 1]:
-		var vb := BoxMesh.new(); vb.size = Vector3(0.004, 0.012, 0.16)
+		var vb := Bloc.box(Vector3(0.004, 0.012, 0.16))
 		_add(g, vb, glow, Vector3(s * 0.053, 0.03, 0.02), Vector3.ZERO, "glow_vent")
 	# poignées (bois), crosse, mire haute
-	var gb := BoxMesh.new(); gb.size = Vector3(0.034, 0.12, 0.05)
+	var gb := Bloc.box(Vector3(0.034, 0.12, 0.05))
 	_add(g, gb, wood, Vector3(0, -0.075, 0.13), Vector3(0.35, 0, 0))
-	var sb := BoxMesh.new(); sb.size = Vector3(0.04, 0.07, 0.14)
+	var sb := Bloc.box(Vector3(0.04, 0.07, 0.14))
 	_add(g, sb, wood, Vector3(0, 0.0, 0.26))
 	_add(g, _zc(0.016, 0.016, 0.1, 10), wood, Vector3(0, -0.075, -0.1))
-	var m1 := BoxMesh.new(); m1.size = Vector3(0.012, 0.13, 0.012)
+	var m1 := Bloc.box(Vector3(0.012, 0.13, 0.012))
 	_add(g, m1, iron, Vector3(0, 0.14, 0.06))
-	var m2 := BoxMesh.new(); m2.size = Vector3(0.012, 0.03, 0.012)
+	var m2 := Bloc.box(Vector3(0.012, 0.03, 0.012))
 	_add(g, m2, iron, Vector3(0, 0.18, -0.52))
 	# repères pour les mains et la visée (comme dans les modèles Blender)
 	for a in [["muzzle", 0, 0.03, -0.56], ["sight", 0, 0.205, 0.06], ["front", 0, 0.2, -0.52], ["rh", 0, -0.055, 0.12], ["lh", 0, -0.06, -0.1]]:
 		var o := Node3D.new(); o.name = a[0]; o.position = Vector3(a[1], a[2], a[3]); g.add_child(o)
 	return root
 
-func _zc(r0: float, r1: float, h: float, seg := 20, open := false) -> CylinderMesh:
+func _zc(r0: float, r1: float, h: float, seg := 20, open := false) -> Mesh:
+	if not open: return Bloc.cyl(r1, h, seg, 0.004, r0)          # R5 b : pièce taillée (scripts/bloc.gd)
 	var c := CylinderMesh.new(); c.top_radius = r0; c.bottom_radius = r1; c.height = h; c.radial_segments = seg; c.rings = 1
-	c.cap_top = not open; c.cap_bottom = not open
+	c.cap_top = false; c.cap_bottom = false
 	return c
 
 func _add(g: Node3D, mesh: Mesh, mat: Material, p: Vector3, r := Vector3.ZERO, nm := "") -> MeshInstance3D:

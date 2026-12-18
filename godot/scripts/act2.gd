@@ -277,15 +277,11 @@ func _mi(mesh: Mesh, mat: Material, pos := Vector3.ZERO, rot := Vector3.ZERO, pa
 	(parent if parent else self).add_child(m)
 	return m
 
-func _cyl(r0: float, r1: float, h: float, seg := 24) -> CylinderMesh:
-	var c := CylinderMesh.new()
-	c.top_radius = r0; c.bottom_radius = r1; c.height = h; c.radial_segments = seg; c.rings = 1
-	return c
+func _cyl(r0: float, r1: float, h: float, seg := 24) -> Mesh:
+	return Bloc.cyl(r1, h, seg, 0.02, r0)          # R5 b : pièce taillée (scripts/bloc.gd)
 
-func _box(x: float, y: float, z: float) -> BoxMesh:
-	var b := BoxMesh.new()
-	b.size = Vector3(x, y, z)
-	return b
+func _box(x: float, y: float, z: float) -> Mesh:
+	return Bloc.box(Vector3(x, y, z), 0.02)
 
 func _label(text: String, size: int, col: Color, pos: Vector3, ry := 0.0, parent: Node3D = null) -> Label3D:
 	var t: Label3D = L.label(text, size, col)
@@ -863,7 +859,7 @@ func _fence() -> void:
 	if ResourceLoader.exists(p):
 		ps = load(p)
 	var post := _box(0.1, 2.6, 0.1)
-	var wire := _mat(Color(0.42, 0.44, 0.45), 0.8, 0.5)
+	var wire := Mat.of("complexe_metal")          # R5 b : poteaux en acier galvanisé
 	var mesh_tex := _chain_tex()
 	var cm := StandardMaterial3D.new()
 	cm.albedo_texture = mesh_tex
