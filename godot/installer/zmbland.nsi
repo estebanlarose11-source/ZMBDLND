@@ -17,8 +17,13 @@ OutFile "..\..\build\ZMBLAND-demo-installation.exe"
 InstallDir "$LOCALAPPDATA\Programs\ZMBLAND"
 InstallDirRegKey HKCU "Software\ZMBLAND" "dossier"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
-SetCompressorDictSize 64
+; depuis la version 7 : zlib (LZMA mettait plus d'une heure sur 1,3 Go) ; les textures du décor (1,9 Go) ne sont pas dans
+; l'installateur (un fichier de plus de 2 Go ne passe ni sur GitHub ni dans makensis) : il les télécharge depuis GitHub
+SetCompressor zlib
+!ifndef TEXSIZE
+  !error "TEXSIZE (taille de ZMBLAND_textures.pck en octets) manque : passer par tools/windows.sh"
+!endif
+!define TEXURL "https://github.com/estebanlarose11-source/ZMBDLND/raw/main/telechargement/ZMBLAND_textures.pck"
 BrandingText "ZMBLAND"
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "ZMBLAND"
@@ -48,6 +53,28 @@ Section "Jeu" SecJeu
   File "${SRC}\ZMBLAND.exe"
   File "${SRC}\ZMBLAND.pck"
   File "zmbland.ico"
+  ; les textures du décor : téléchargées (curl est dans Windows 10 et 11), reprises là où elles s'arrêtent, 3 essais
+  StrCpy $3 0
+  tex_essai:
+    IntOp $3 $3 + 1
+    DetailPrint "Téléchargement des textures du jeu (1,9 Go), essai $3 sur 3…"
+    ExecWait '"$SYSDIR\curl.exe" -L --fail --retry 5 --retry-delay 3 -C - --progress-bar -o "$INSTDIR\ZMBLAND_textures.pck" "${TEXURL}"' $0
+    StrCpy $2 0
+    ClearErrors
+    FileOpen $1 "$INSTDIR\ZMBLAND_textures.pck" r
+    IfErrors tex_taille
+    FileSeek $1 0 END $2
+    FileClose $1
+  tex_taille:
+    StrCmp $2 "${TEXSIZE}" tex_ok
+    IntCmp $2 ${TEXSIZE} 0 0 tex_trop
+    IntCmp $3 3 tex_echec tex_essai tex_echec
+  tex_trop:
+    Delete "$INSTDIR\ZMBLAND_textures.pck"
+    IntCmp $3 3 tex_echec tex_essai tex_echec
+  tex_echec:
+    MessageBox MB_ICONEXCLAMATION|MB_OK "Les textures du jeu n'ont pas pu être téléchargées (connexion internet ?).$\r$\n$\r$\nRelance l'installation, ou télécharge ce fichier et mets-le dans $INSTDIR :$\r$\n${TEXURL}"
+  tex_ok:
   WriteUninstaller "$INSTDIR\Desinstaller.exe"
   ; raccourcis : bureau + menu Démarrer (version normale et version légère)
   CreateShortcut "$DESKTOP\ZMBLAND.lnk" "$INSTDIR\ZMBLAND.exe" "" "$INSTDIR\zmbland.ico"
@@ -70,6 +97,7 @@ SectionEnd
 Section "Uninstall"
   Delete "$INSTDIR\ZMBLAND.exe"
   Delete "$INSTDIR\ZMBLAND.pck"
+  Delete "$INSTDIR\ZMBLAND_textures.pck"
   Delete "$INSTDIR\zmbland.ico"
   Delete "$INSTDIR\Desinstaller.exe"
   RMDir "$INSTDIR"

@@ -15,8 +15,8 @@ signal player_dead
 signal box_roll
 
 ## Numéro de la version PC (+1 à chaque installateur mis en ligne dans telechargement/, avec version.json).
-const BUILD := 6
-const BUILD_DATE := "15 décembre 2026"
+const BUILD := 7
+const BUILD_DATE := "18 décembre 2026"
 const UPDATE_URL := "https://raw.githubusercontent.com/estebanlarose11-source/ZMBDLND/main/telechargement/version.json"
 
 var D: Dictionary                     # données brutes
@@ -145,6 +145,13 @@ func end_records() -> Dictionary:
 const QUALITY_NAMES := ["BASSE", "MOYENNE", "HAUTE", "ULTRA"]
 const ITEMS_2026 := {"fusible": ["Le fusible haute tension", "fusible HT"], "lampe": ["La carte de commande", "carte"],
 	"bobine": ["La batterie de secours", "batterie"]}
+
+## Version installée : les textures du décor (2K et 4K) sont dans un second paquet, à côté du jeu (un fichier de plus de
+## 2 Go ne passe ni dans l'installateur ni sur GitHub). Chargé avant toute matière ; rien à faire depuis l'éditeur.
+func _init() -> void:
+	var p := OS.get_executable_path().get_base_dir().path_join("ZMBLAND_textures.pck")
+	if FileAccess.file_exists(p):
+		ProjectSettings.load_resource_pack(p, false)
 
 func _ready() -> void:
 	var f := FileAccess.open("res://data/game.json", FileAccess.READ)

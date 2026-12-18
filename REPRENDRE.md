@@ -149,6 +149,12 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     # (Git LFS, hôte lfs.github.com autorisé dans l'environnement) ; le propriétaire le télécharge depuis
     # https://github.com/estebanlarose11-source/ZMBDLND/raw/main/telechargement/ZMBLAND-installation-windows.exe
     # (son appli Claude n'ouvre pas les .exe envoyés dans la conversation ; GitHub refuse les « Releases » depuis Claude)
+    # Depuis la version 7 : le jeu dépasse 2 Go (limite de makensis et de GitHub par fichier). Les textures du décor
+    # (assets/ph/tex et tex4k) partent dans un second paquet, ZMBLAND_textures.pck (préréglage « Windows textures »,
+    # export_files = tous les fichiers de ces deux dossiers : à refaire si on en ajoute), que g.gd charge au démarrage
+    # (_init) s'il est à côté de l'exe ; compression LZMA par fichier (le mode SOLID dépasse 2 Go). Vérifier l'export :
+    # ln -sf …/build/windows/ZMBLAND_textures.pck /opt/godot/ ; godot --headless --main-pack …/ZMBLAND.pck -- --check
+    # (0 SCRIPT ERROR, 610 m) ; enlever le lien après. Ne rien exclure de l'export que le jeu utilise encore.
     # À chaque nouvel installateur : BUILD + 1 et BUILD_DATE dans scripts/g.gd, puis telechargement/version.json
     # { "build": N, "date": "…", "url": lien ci-dessus } : l'écran titre des versions installées affiche alors
     # « NOUVELLE VERSION DISPONIBLE » (hud.gd, _check_update) et ouvre le téléchargement d'un clic.
