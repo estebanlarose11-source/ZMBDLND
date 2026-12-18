@@ -2,8 +2,8 @@ class_name Valcourt extends Maisons
 ## R2 e : la maison de la docteure Valcourt (campagne.gd, quête 1), refaite comme les maisons de la ville (R2 c) :
 ## murs de planches percés (embrasures sur toute l'épaisseur), plâtre sale dedans, cloison du bureau, toit d'ardoises à
 ## deux pans avec débords, rives, gouttières et cheminée ; fenêtres condamnées (cadre du kit, vitre cassée, planches
-## clouées dehors), porte d'entrée à deux battants (l'un pend, l'autre est enfoncé par terre), passage du bureau avec un
-## battant ouvert ; chambranles, plinthes et moulures du kit. Mêmes cases que l'ancienne (Campagne.HOUSE) : la grille,
+## clouées dehors), porte d'entrée à deux battants (l'un pend, l'autre est enfoncé par terre), passage du bureau au battant
+## enfoncé ; chambranles, plinthes et moulures du kit. Mêmes cases que l'ancienne (Campagne.HOUSE) : la grille,
 ## les quêtes et les objets ne changent pas.
 
 const X0 := 61.0
@@ -81,7 +81,12 @@ func build_house(level: Node3D, g: Node3D) -> void:
 	_trim(qa, qb, Vector3(0, 0, -1), _to_u(ph, qa, qb), H - 0.05)
 	# un battant du passage, ouvert vers le séjour ; l'entrée : un battant qui pend de travers sur un gond, l'autre
 	# enfoncé à plat dans l'entrée
-	_leaf(Vector3(PDOOR[1] - 0.02, 0.0, PZ + 0.42), Vector3(-0.3, 0, 0.95), 0.98, 2.15, 0.0, Mat.of("kit_peinture_sale"))
+	# étape 22 : le battant du passage a été enfoncé depuis le bureau, il est couché à plat dans le séjour (recit.gd met
+	# les échardes et le sang autour)
+	var pdir := Vector3(0.12, 0, 1).normalized()
+	var pflat := Basis(pdir.cross(Vector3.DOWN).normalized(), pdir, Vector3.UP)
+	if pflat.determinant() < 0.0: pflat = Basis(-pflat.x, pflat.y, pflat.z)
+	kb.add("porte", Transform3D(pflat.scaled(Vector3(0.98 / 0.9, 2.15 / 2.1, 1)), Vector3(PDOOR[0] + 0.85, 0.05, PZ + 0.5)), {"peinture": Mat.of("kit_peinture_sale")})
 	_leaf(Vector3(DOOR[0] + 0.08, 0.03, Z1 - 0.78), Vector3(-0.12, 0, -0.99), 1.0, 2.2, -0.1, siding)
 	var dir := Vector3(0.35, 0, -1).normalized()
 	var flat := Basis(dir.cross(Vector3.DOWN).normalized(), dir, Vector3.UP)

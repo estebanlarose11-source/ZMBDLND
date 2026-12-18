@@ -1,0 +1,362 @@
+{
+ "docs": [
+  {
+   "id": "d01",
+   "kind": "rapport",
+   "quete": 1,
+   "at": [
+    8.45,
+    5.35,
+    0.15,
+    "sur"
+   ],
+   "titre": "Note de service : confinement",
+   "entete": "CENTRE DE RECHERCHE DE BELLEVIGNE · DIRECTION\nNote de service n° 26-311 · 9 novembre 2026, 4 h 12",
+   "texte": "À tout le personnel.\n\nSuite à un incident dans le secteur B, le centre passe en **confinement de niveau 3**. Les portes coupe-feu sont verrouillées, les ascenseurs sont coupés.\n\nRestez à votre poste et attendez les consignes. Ne tentez pas de rejoindre la sortie principale : l'armée en a pris le contrôle.\n\nToute personne présentant de la fièvre ou une morsure doit se signaler immédiatement au poste médical du sas.\n\nCeci n'est pas un exercice.\n\nP. Aubertin, directeur du centre"
+  },
+  {
+   "id": "d02",
+   "kind": "carnet",
+   "quete": 1,
+   "at": [
+    21.1,
+    -22.55,
+    2.4,
+    "sol"
+   ],
+   "titre": "Carnet d'un technicien",
+   "entete": "Carnet de K. Lemaire, technicien de maintenance",
+   "texte": "7 nov. — Encore les bruits dans les gaines du secteur B. Aubertin dit que c'est le métal qui se dilate. Le métal, ça ne gratte pas.\n\n8 nov. — Grille de ventilation de la salle 14 arrachée DE L'INTÉRIEUR. J'ai fait un rapport. Pas de réponse.\n\n9 nov. — Ils ont fermé toutes les portes. On entend courir au-dessus du faux plafond. Je reste ici avec Samir.\n\nSi quelqu'un lit ça : ils sont dans les gaines. Ne restez pas sous les grilles."
+  },
+  {
+   "id": "d03",
+   "kind": "dictaphone",
+   "quete": 1,
+   "at": [
+    31.7,
+    -25.45,
+    0.4,
+    "sur"
+   ],
+   "voix": "pierre",
+   "titre": "Dictaphone de l'agent Marchal",
+   "entete": "Dictaphone · agent Marchal, sécurité du sas",
+   "texte": "« 9 novembre, 6 heures. Ici Marchal, sécurité du sas. On devait sortir à 5 heures avec le premier groupe. L'armée a fait sauter l'entrée. Avec nous dedans. Ils disent que c'est pour contenir la souche. On était quarante. Je ne sais pas combien on est maintenant. Si quelqu'un trouve ça, dites à ma femme que j'ai essayé. »",
+   "dur": 21.75
+  },
+  {
+   "id": "d04",
+   "kind": "rapport",
+   "quete": 2,
+   "at": [
+    41.2,
+    -33.95,
+    0.1,
+    "sur"
+   ],
+   "titre": "Protocole RG-7, essai n° 31",
+   "entete": "SECTEUR B · LABORATOIRE 1 · CONFIDENTIEL\nProtocole RG-7 · compte rendu d'essai n° 31\nResponsable : Dr I. Valcourt",
+   "texte": "Objet : agent régénérant RG-7 (tiré de la brume de la Brèche), essai sur volontaires militaires (convention avec l'état-major).\n\nSujets 01 à 06 : cicatrisation complète en 6 heures, os ressoudés en 48 heures.\n\nEffets secondaires : fièvre, masse musculaire en hausse (sujet 01 : **+ 31 kg en dix jours**), insensibilité à la douleur, irritabilité.\n\nSujet 04 : épisode violent, a mordu un infirmier. L'infirmier présente les mêmes symptômes 12 heures plus tard. **L'agent se transmet par la salive.**\n\nRecommandation : arrêt immédiat de l'essai, destruction des échantillons.\n\nI. V."
+  },
+  {
+   "id": "d05",
+   "kind": "dictaphone",
+   "quete": 2,
+   "at": [
+    52.2,
+    -26.65,
+    -0.5,
+    "sur"
+   ],
+   "voix": "valcourt",
+   "titre": "Dictaphone de la docteure Valcourt",
+   "entete": "Dictaphone · docteure Valcourt, journal de recherche",
+   "texte": "« Journal de recherche, 4 novembre. Aubertin refuse d'arrêter l'essai. L'armée paie, l'armée décide. Le sujet 01 ne dort plus. Il fait plus de 2,50 m maintenant, et il ne répond plus à son nom. Ils l'ont descendu dans la cuve du secteur technique. Je travaille sur un vaccin, à partir du sang du sujet 06, le seul qui a résisté. Si je n'arrive pas à le finir ici, je le finirai chez moi. »",
+   "dur": 26.96
+  },
+  {
+   "id": "d06",
+   "kind": "mail",
+   "quete": 2,
+   "at": [
+    53.3,
+    -62.5,
+    -0.2,
+    "sur"
+   ],
+   "titre": "Mail du directeur",
+   "entete": "De : P. Aubertin <direction@centre-bellevigne.fr>\nÀ : I. Valcourt <i.valcourt@centre-bellevigne.fr>\nObjet : RE: Arrêt du protocole RG-7\nDate : 3 novembre 2026, 23 h 47",
+   "texte": "Irène,\n\nJe comprends vos inquiétudes, mais il n'est pas question d'arrêter. L'état-major attend les résultats du sujet 01 pour la fin du mois, et c'est lui qui finance tout le secteur B.\n\nLes incidents du sujet 04 resteront internes. Je vous rappelle que vous avez signé une clause de confidentialité.\n\nContinuez l'essai. Nous en reparlerons après la livraison.\n\nP. A."
+  },
+  {
+   "id": "d07",
+   "kind": "photo",
+   "quete": 2,
+   "at": [
+    43.55,
+    -66.35,
+    0.5,
+    "sur"
+   ],
+   "image": "centre",
+   "titre": "Photo du centre",
+   "entete": "Photo · au dos, à l'encre bleue",
+   "texte": "« Le centre, le jour de l'inauguration du secteur B, juin 2025. Samir a pris la photo depuis le parking. On était si fiers. »"
+  },
+  {
+   "id": "d08",
+   "kind": "carnet",
+   "quete": 2,
+   "at": [
+    22.35,
+    14.8,
+    0.3,
+    "sur"
+   ],
+   "titre": "Registre de la salle des machines",
+   "entete": "Registre de la salle des machines · secteur technique",
+   "texte": "2 nov. — Cuve basse vidée et renforcée sur ordre de la direction. Barreaux de 40 mm.\n\n4 nov. — Livraison du « sujet 01 » sous escorte. Interdit de regarder. Il a fallu six soldats.\n\n6 nov. — Le sujet 01 a tordu deux barreaux. Ajout de plaques d'acier.\n\n9 nov. — **La cuve est vide.** Les plaques sont par terre. Une trace mène à la trappe du collecteur, vers les égouts de la ville. Prévenu l'armée par radio. Eux, ils l'appellent le Colosse."
+  },
+  {
+   "id": "d09",
+   "kind": "lettre",
+   "quete": 3,
+   "at": [
+    64.05,
+    60.35,
+    0.25,
+    "sur"
+   ],
+   "titre": "Lettre non envoyée",
+   "entete": "Une lettre pliée en deux, jamais envoyée",
+   "texte": "Ma Léa,\n\nSi tu lis ceci, c'est que je n'ai pas pu revenir. Ne t'inquiète pas pour moi : l'armée m'emmène dans sa zone de recherche, derrière le barrage.\n\nJ'ai laissé le vaccin dans la glacière, sur la table du bureau. Il n'y a qu'une dose : il manque le stabilisant, et la pharmacie du quartier en a dans sa réserve. Ne l'ouvre pas, ne le donne à personne d'autre qu'à l'armée.\n\nJe t'aime plus que tout.\n\nMaman"
+  },
+  {
+   "id": "d10",
+   "kind": "photo",
+   "quete": 3,
+   "at": [
+    73.75,
+    66.0,
+    0.0,
+    "sur"
+   ],
+   "image": "mer",
+   "fouille": "maison_commode",
+   "titre": "Photo de vacances",
+   "entete": "Photo · au dos, au crayon",
+   "texte": "« La mer, août 2024. C'est Léa qui l'a prise, avec mon téléphone : « la mer toute seule, maman, sans personne dedans ». »"
+  },
+  {
+   "id": "d11",
+   "kind": "note",
+   "quete": 4,
+   "at": [
+    9.25,
+    65.08,
+    0.1,
+    "sur"
+   ],
+   "titre": "Mot du pharmacien",
+   "entete": "Une feuille scotchée sur le comptoir",
+   "texte": "FERMÉ — PLUS DE MÉDICAMENTS\n\nPour ceux qui reviennent : la réserve est fermée à clé, je garde la clé sur moi. L'armée a tout réquisitionné hier, sauf ce qui reste au fond.\n\nLes gens qui ont été mordus ne guérissent pas, inutile de demander des antibiotiques.\n\nJe vais chercher ma mère rue des Tanneurs. Je reviens.\n\nM. Delorme, pharmacien"
+  },
+  {
+   "id": "d12",
+   "kind": "avis",
+   "quete": 4,
+   "at": [
+    14.5,
+    64.02,
+    0.0,
+    "mur"
+   ],
+   "titre": "Avis de réquisition",
+   "entete": "RÉPUBLIQUE FRANÇAISE · ÉTAT-MAJOR DE ZONE\nArrêté n° 26-114 · réquisition",
+   "texte": "En application de l'état d'urgence sanitaire, sont réquisitionnés :\n\n— antiviraux et antibiotiques ;\n— solutions de stabilisation biologique ;\n— poches de sang, matériel de perfusion.\n\nLes officines du secteur doivent les remettre au point de collecte du camp médical. Toute rétention est passible de poursuites.\n\nFait le 10 novembre 2026.\nLe commandant de zone"
+  },
+  {
+   "id": "d13",
+   "kind": "dossier",
+   "quete": 5,
+   "at": [
+    55.3,
+    100.55,
+    0.2,
+    "sur"
+   ],
+   "titre": "Fiche d'admission des urgences",
+   "entete": "CENTRE HOSPITALIER · URGENCES\nFiche d'admission · 9 novembre 2026",
+   "texte": "Patient : homme, environ 35 ans, identité inconnue. Morsure profonde à l'avant-bras gauche.\n\n07 h 40 — admission.\n08 h 15 — fièvre 40,8 °C, agitation.\n09 h 30 — convulsions, perte de connaissance.\n11 h 02 — arrêt cardiaque, décès constaté par le Dr Ferrand.\n**11 h 21 — le patient s'est relevé.** Il a mordu l'interne Morel.\n\nNE PAS TRANSFÉRER. ISOLER TOUS LES MORDUS."
+  },
+  {
+   "id": "d14",
+   "kind": "dictaphone",
+   "quete": 5,
+   "at": [
+    58.1,
+    107.85,
+    1.0,
+    "sol"
+   ],
+   "voix": "infirmiere",
+   "titre": "Dictaphone d'une infirmière",
+   "entete": "Dictaphone · Claire Moreau, infirmière aux urgences",
+   "texte": "« Ici Claire Moreau, infirmière aux urgences. Il est 14 heures. On a quatre-vingts mordus dans le hall et plus aucun lit. L'armée vient de condamner l'entrée des urgences, avec des planches et des barbelés. Ceux qui sont morts ce matin se sont relevés. Je m'enferme dans la réserve avec les derniers patients. »",
+   "dur": 17.03
+  },
+  {
+   "id": "d15",
+   "kind": "rapport",
+   "quete": 6,
+   "at": [
+    -17.35,
+    64.35,
+    -0.1,
+    "sur"
+   ],
+   "titre": "Main courante du commissariat",
+   "entete": "COMMISSARIAT CENTRAL · MAIN COURANTE",
+   "texte": "10/11 · 06 h 00 — Appels en continu : agressions, morsures, quartier de l'hôpital.\n\n10/11 · 09 h 30 — Ordre de la préfecture : sceller les plaques d'égout du centre-ville. Des habitants signalent des bruits sous la chaussée.\n\n10/11 · 13 h 45 — L'agent Roux a vu « quelque chose de très grand » dans le collecteur, sous la rue du commissariat. Plaque scellée. Plan et clé rangés au bureau.\n\n10/11 · 22 h 10 — Plus de nouvelles de la patrouille 3. Armurerie fermée par code. Nous gardons les lieux."
+  },
+  {
+   "id": "d16",
+   "kind": "avis",
+   "quete": 6,
+   "at": [
+    -18.98,
+    62.0,
+    1.5707963267948966,
+    "mur"
+   ],
+   "titre": "Avis de recherche",
+   "entete": "AVIS DE RECHERCHE · PERSONNES DISPARUES",
+   "texte": "Vues pour la dernière fois entre le 9 et le 11 novembre. Toute information : à l'accueil.\n\n— DELORME Michel, 61 ans, pharmacien, blouse blanche.\n— ROUX Antoine, 29 ans, gardien de la paix, patrouille 3.\n— MOREAU Claire, 44 ans, infirmière aux urgences.\n— BENALI Samir, 37 ans, technicien au centre de recherche.\n— Famille GARNIER (4 personnes), rue des Tanneurs.\n\nSi vous êtes mordu, présentez-vous au camp médical. Ne vous cachez pas."
+  },
+  {
+   "id": "d17",
+   "kind": "note",
+   "quete": 7,
+   "at": [
+    -19.1,
+    0.6,
+    0.0,
+    "sur"
+   ],
+   "fouille": "egout_outils1",
+   "titre": "Fiche d'intervention",
+   "entete": "RÉSEAU D'ASSAINISSEMENT · fiche d'intervention, équipe 2",
+   "texte": "Collecteur principal, secteur nord.\n\n10/11 : grilles du collecteur tordues vers l'extérieur, comme poussées depuis le tunnel. Empreintes de pieds nus dans la boue : 45 cm de long.\n\nOdeur de sang. Le chef dit de ne pas aller plus loin. Je laisse ma caisse ici.\n\nCette nuit, le mur entre le collecteur et la station de métro s'est effondré. Quelque chose est passé à travers."
+  },
+  {
+   "id": "d18",
+   "kind": "dictaphone",
+   "quete": 7,
+   "at": [
+    -67.45,
+    -47.02,
+    2.0,
+    "sur"
+   ],
+   "voix": "sergent",
+   "titre": "Dictaphone d'un sergent",
+   "entete": "Dictaphone · sergent Ferrand",
+   "texte": "« Sergent Ferrand. On tenait le quai de Bellevigne pour l'évacuation par la rame. La rame n'est jamais partie. Ils sont arrivés par le tunnel, des dizaines. Lambert et Diallo sont tombés. Il me reste un chargeur. Le lieutenant Roussel tient le barrage en surface. Il faut lui dire que l'escalier du bout du quai est encore ouvert. Je vais… »",
+   "dur": 23.82
+  },
+  {
+   "id": "d19",
+   "kind": "rapport",
+   "quete": 8,
+   "at": [
+    24.3,
+    142.5,
+    0.3,
+    "sur"
+   ],
+   "titre": "Compte rendu du lieutenant Roussel",
+   "entete": "CAMP MÉDICAL · BARRAGE NORD\nCompte rendu · Lt Roussel · 12 novembre 2026",
+   "texte": "1. Barrage tenu. Ordre maintenu : tir sans sommation sur toute cible à moins de 50 m.\n\n2. Le Colosse (sujet 01 du centre de recherche) est localisé dans le réseau d'égouts, côté métro. Résiste aux armes légères. **Viser la tête.**\n\n3. La docteure Valcourt est au camp. Elle affirme qu'un vaccin existe, resté en ville. Je demande l'autorisation d'aider un civil à le récupérer.\n\n4. Groupe électrogène à sec. Projecteurs éteints."
+  },
+  {
+   "id": "d20",
+   "kind": "mail",
+   "quete": 8,
+   "at": [
+    23.75,
+    142.55,
+    -0.4,
+    "sur"
+   ],
+   "titre": "Message de l'état-major",
+   "entete": "MESSAGE · ÉTAT-MAJOR DE ZONE · PRIORITÉ ABSOLUE\nÀ : Lt Roussel, camp médical de Bellevigne",
+   "texte": "Si aucune contre-mesure n'est livrée au camp sous **72 heures**, la zone sera stérilisée.\n\nL'évacuation des personnels militaires se fera par hélicoptère, depuis le terrain vague au nord du camp. Aucun civil ne sera embarqué sans autorisation.\n\nFin du message."
+  }
+ ],
+ "tags": [
+  {
+   "id": "t_gaines",
+   "txt": "ILS SONT DANS\nLES GAINES",
+   "col": [
+    150,
+    18,
+    14
+   ],
+   "at": [
+    15.5,
+    -25.99,
+    0.0,
+    1.55,
+    2.4
+   ]
+  },
+  {
+   "id": "t_sas",
+   "txt": "40 PERSONNES ICI\nAIDEZ-NOUS",
+   "col": [
+    25,
+    25,
+    25
+   ],
+   "at": [
+    11.0,
+    0.01,
+    0.0,
+    1.7,
+    2.6
+   ]
+  },
+  {
+   "id": "t_sujet",
+   "txt": "NE PAS ENTRER\nSUJET 04",
+   "col": [
+    160,
+    20,
+    16
+   ],
+   "at": [
+    57.99,
+    -37.0,
+    -1.5707963267948966,
+    1.6,
+    2.2
+   ]
+  },
+  {
+   "id": "t_mordus",
+   "txt": "MORDU = ISOLÉ",
+   "col": [
+    150,
+    18,
+    14
+   ],
+   "at": [
+    -10.01,
+    63.5,
+    -1.5707963267948966,
+    1.7,
+    1.8
+   ]
+  }
+ ]
+}

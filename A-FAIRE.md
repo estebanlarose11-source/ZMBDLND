@@ -551,6 +551,10 @@ des choses sur Sketchfab que tu ne peux pas faire parce que ça ne répond pas, 
   trousses de secours murales, classeurs à tiroirs, chevet, commode (`scripts/fouille.gd`). À prendre sur Sketchfab :
   de vrais casiers métalliques à porte animée, une trousse murale, un classeur de bureau, des corps de soldats et de
   médecins posés (assis contre un mur, recroquevillés) plutôt que les zombies du jeu dans leur pose de mort.
+- 18 déc., début de l'étape 22 (l'histoire par le décor) : 401 (clé refusée). Faits ici en attendant : lits de camp,
+  dictaphones, bureau couché, porte défoncée (le modèle de porte du kit couché), papiers. À prendre sur Sketchfab : de
+  vrais lits de camp militaires, un dictaphone, des sacs de sable, des corps de soldats posés (assis contre une
+  caisse), une porte défoncée en morceaux, des liasses de papiers et classeurs éparpillés.
 - (chaque étape R2 à R5 ajoute ici les modèles qu'elle n'a pas pu prendre, avec ce qui les remplace en attendant)
 
 ### La charte réaliste (pour tout ce qui est fait à partir du 17 décembre 2026)
@@ -1182,6 +1186,43 @@ lisant.
   - traces de sang qui mènent à une pièce, porte défoncée de l'intérieur.
 - Décalcomanies pour le sang et les écritures (légères).
 - Essai `--only=documents` (captures de chaque scène et d'un document ouvert).
+
+**Avancement étape 22 — fait (18 décembre)** :
+- **20 documents** placés à la main sur les 5 lieux des quêtes (`tools/documents.py` → `data/documents.json`, papiers
+  dans `assets/docs/`) : rapports, carnets, mails imprimés, lettres, notes, avis de l'armée, un dossier, **2 photos**
+  (vraies photos Poly Haven recadrées : le centre de recherche, la mer) et **4 dictaphones** avec la voix (Marchal,
+  la docteure Valcourt, l'infirmière Moreau, le sergent Ferrand ; voix Piper, sous-titres « DICTAPHONE · NOM »).
+  Chacun est posé **sur une vraie surface** (rayon contre les meubles du décor : paillasse du labo, banc du sas,
+  caisse du métro…), 2 jetés au sol, 2 punaisés au mur. Petit repère à moins de 2,5 m.
+- Ils racontent, dans l'ordre des quêtes : l'abri devenu centre de recherche de Bellevigne (directeur P. Aubertin),
+  le protocole RG-7 tiré de la brume de la Brèche, le sujet 01 qui grossit et qu'on descend dans la cuve (le
+  Colosse), la morsure du sujet 04 (ça se transmet par la salive), le vaccin de la docteure Irène Valcourt et sa fille
+  Léa, l'hôpital débordé, les mordus isolés, l'évacuation ratée, le dernier carré des soldats dans le métro et
+  l'ultimatum de 72 h de l'état-major.
+- **Lecture en grand** : feuille de papier (écriture à la main pour carnets, lettres et notes ; tapé pour le reste),
+  photo encadrée avec sa légende ; le jeu est en pause, n'importe quelle touche referme. Deux documents sont rangés
+  dans un meuble et sortent à la **fouille** (étape 21 : la photo dans la commode de la maison, la note dans la caisse à
+  outils des égouts).
+- Pause : bouton **« Documents n/20 »** → la liste par quête ; on relit ou on réécoute. Trouvés gardés dans la
+  sauvegarde.
+- **6 scènes figées** (`scripts/recit.gd`) : le camp de fortune du sas (3 lits de camp, bouteilles, sacs, radio),
+  la barricade des galeries (bureau couché, caisses, chaise, douilles, sang), le bureau du labo évacué (chaise
+  renversée, classeur, papiers par terre), la traînée de sang jusqu'au médecin mort, le dernier carré de 3 soldats
+  dans le métro (90 douilles, caisses de munitions, masque), la porte de la maison défoncée de l'intérieur.
+- **4 écritures à la bombe** : « ILS SONT DANS LES GAINES », « 40 PERSONNES ICI / AIDEZ-NOUS », « NE PAS ENTRER /
+  SUJET 04 », « MORDU = ISOLÉ ».
+- Essai `--only=documents,sansvue` : 20 documents posés, 0 raté (chacun sur une surface ou à sa place au sol/au mur) ;
+  4 écritures avec un mur derrière et une case libre devant ; 6 scènes, 3 soldats ; lecture → mode « lire » puis
+  retour au jeu ; dictaphone d05 avec sous-titre ; fouille de la commode → photo d10 ; liste « DOCUMENTS 3 / 20 » ;
+  sauvegarde relue. `--only=fouille` toujours 77 points, 0 raté ; `--check` inchangé (610 m, 230 modèles, 139
+  matières, 0 erreur). Captures en trois fois (`documents,doclire`, `documents,docscenes`, `documents,docville`) avec
+  `LP_NUM_THREADS=2` et `--audio-driver Dummy` : le rendu logiciel monte à 12-13 Go et la machine s'arrête à 14,3 Go.
+- Corrigé en route : la photo en grand sortait de l'écran (légende mesurée avant d'avoir sa largeur : boîte de 3 800 px
+  de haut) → la photo et la feuille sont centrées par un CenterContainer ; une feuille qui dépassait du bord de la paillasse → chaque feuille est
+  poussée vers l'intérieur du meuble jusqu'à ce que ses 4 coins soient dessus ; le battant ouvert du bureau de la
+  maison Valcourt est remplacé par le battant enfoncé, couché dans le séjour (une seule porte) ; lits de camp en toile
+  caoutchoutée et couvertures de lin (bord qui pend) ; bureau de la barricade couché plateau vers l'ennemi ; traînée de
+  sang continue ; les sons de la fouille et du bruit (étapes 20-21) et les voix des dictaphones sont maintenant importés.
 
 ### 23. L'endurance et le souffle
 Le sprint est sans limite aujourd'hui (`player.gd`) ; le cœur bat déjà quand la vie est basse (`heart_t`).

@@ -48,6 +48,7 @@ func write(why := "") -> bool:
 		"player": {"x": P.x, "z": P.z, "yaw": P.yaw, "hp": P.hp, "meds": P.meds, "jets": P.jets.duplicate(), "battery": P.battery, "torch": P.torch_on, "points": P.points, "perks": P.perks.duplicate(),
 			"guns": P.guns.map(func(g): return {"id": g.id, "mag": g.mag, "res": g.res}), "cur": P.cur, "got": G.guns_got.duplicate()},
 		"fouille": G.fouille.done.duplicate(),
+		"documents": G.docs.found.duplicate(),
 		"doors": G.D.DOORS.filter(func(dd): return dd.open).map(func(dd): return dd.id),
 		"quest": {"power": G.quest.power, "items": {}},
 		"act2": {"valves": G.act2.valves.map(func(v): return v.open), "turbine": G.act2.turbine, "city": G.act2.city_seen},
@@ -129,6 +130,7 @@ func load_game() -> bool:
 	P.jets = Array(pd.get("jets", ["bouteille"])).map(func(j): return String(j))
 	P.battery = float(pd.get("battery", 100.0)); P.torch_on = bool(pd.get("torch", true))
 	G.fouille.restore(Array(d.get("fouille", [])))
+	G.docs.restore(Array(d.get("documents", [])))
 	P.guns = []
 	for g in pd.guns:
 		var gid := String(OLD_IDS.get(String(g.id), g.id))

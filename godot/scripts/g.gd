@@ -64,6 +64,8 @@ var craft: Node                       # pièces de craft et établi (craft.gd)
 var sauve: Node                       # sauvegarde de la partie (sauvegarde.gd)
 var bricole: Node                     # les 8 armes bricolées : modèles et effets (bricole.gd)
 var bruit: Node3D                     # étape 20 : objets à lancer, alarmes de voiture (bruit.gd)
+var recit: Node3D                     # étape 22 : scènes figées (recit.gd)
+var docs: Node3D                      # étape 22 : documents, dictaphones, écritures (documents.gd)
 var fouille: Node3D                   # étape 21 : meubles et corps qu'on fouille (fouille.gd)
 var radio: Node
 var world_env: WorldEnvironment

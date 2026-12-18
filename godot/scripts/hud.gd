@@ -13,6 +13,7 @@ var boss_fill: ColorRect
 var boss_lag: ColorRect
 var boss_name: Label
 var boss_shown := 0.0
+var docs_b: Button                      # étape 22 : « Documents 7/20 » dans la pause
 var sub_who: Label                     # qui parle à la radio (Roussel ou la docteure Valcourt)
 var root: Control
 var hud: Control
@@ -869,11 +870,16 @@ func _build_pause() -> void:
 	var b := _center(v)
 	b.add_theme_constant_override("separation", 14)
 	_btn(b, "Reprendre", _resume)
+	docs_b = _btn(b, "Documents", _open_docs)
 	save_b = _btn(b, "Sauvegarder", _save_now)
 	_btn(b, "Recommencer", _restart)
 	_btn(b, "Menu", _to_title)
 	_btn(b, "Quitter le jeu", _quit)
 
+
+func _open_docs() -> void:
+	G.docs.open_list()
+	show_screen("docs")
 
 func _slider(g: GridContainer, key: String, text: String, lo: float, hi: float, step: float, unit: String) -> void:
 	_label(g, text, _ls("inter_s", 17, Color("#dddddd"), 1))
@@ -1251,6 +1257,7 @@ func show_screen(nm: String) -> void:
 	hud.visible = nm == ""
 	if nm == "pause":
 		save_b.text = "Sauvegarder"
+		if G.docs: docs_b.text = "Documents %d/%d" % [G.docs.found.size(), G.docs.docs.size()]
 		save_b.disabled = G.demo
 		paint_settings()
 		paint_objectives()
@@ -1487,6 +1494,9 @@ func tick(dt: float, prompt) -> void:
 			var who: String = G.radio.speaker()
 			sub_who.text = {"VALCOURT": "DR VALCOURT · ZONE DE RECHERCHE", "SURVIVANT": "UN SURVIVANT · GYMNASE DE L'ÉCOLE"}.get(who, "ROUSSEL · RADIO")
 			sub_who.label_settings.font_color = {"VALCOURT": Color("#6fd0ff"), "SURVIVANT": Color("#c8c0a8")}.get(who, Color("#f0b040"))
+			if who.begins_with("DICTA:"):          # étape 22 : un dictaphone trouvé
+				sub_who.text = "DICTAPHONE · " + who.trim_prefix("DICTA:").to_upper()
+				sub_who.label_settings.font_color = Color("#b8c0a0")
 			sub_p.reset_size()
 			sub_p.position.x = (root.size.x - sub_p.size.x) / 2.0
 			# le bas de la boîte reste au même endroit, au-dessus de « TROUSSE · LAMPE », quelle que soit la taille

@@ -16,7 +16,7 @@ for imp in ROOT.glob('assets/**/*.import'):
         continue
     if src == 'fenetres.png':      # masque des vitres de la ville : numéros cachés dans les couleurs, doit rester exact
         continue
-    if src == 'pelouse.png':       # carte des pelouses (lue par nature.gd) : exacte, sans mipmaps
+    if src == 'pelouse.png' or src.endswith('_photo.png'):   # pelouses (lues par nature.gd) ; photos des documents (étape 22, en grand dans l'interface) : exactes, sans mipmaps
         n = re.sub(r'^compress/mode=.*$', 'compress/mode=0', t, flags=re.M)
         n = re.sub(r'^mipmaps/generate=.*$', 'mipmaps/generate=false', n, flags=re.M)
         if n != t:

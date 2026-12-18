@@ -307,6 +307,10 @@ func search(sp: Dictionary) -> void:
 	G.noise(sp.p, 2.5, "pas")                    # on fait un peu de bruit en fouillant
 	var got := roll(sp.kind)
 	last_got = got
+	var paper = G.docs.from_spot(String(sp.id)) if G.docs else null
+	if paper != null:                            # étape 22 : un document rangé là
+		G.docs.read(paper)
+		return
 	if got.is_empty():
 		G.say("RIEN", Color(0.72, 0.7, 0.66))
 		return

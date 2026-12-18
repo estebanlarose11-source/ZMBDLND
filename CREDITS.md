@@ -166,6 +166,9 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
   `godot/tools/radio.py`) passent dans un filtre « radio » ; elles sont sous la même licence CC BY-SA 4.0.
 - Voix « jessica » du même modèle pour la docteure Valcourt ; le survivant du gymnase est la voix « pierre » baissée
   et ralentie (ffmpeg), même licence.
+- Les 4 dictaphones de l'étape 22 (`godot/assets/dicta/`, fabriqués par `godot/tools/documents.py`) : voix « pierre »
+  et « jessica » du même modèle (Marchal, Valcourt, l'infirmière Moreau, le sergent Ferrand), filtre « petit
+  haut-parleur » ; même licence CC BY-SA 4.0.
 
 ## Décors, textures et éclairage (CC0)
 
@@ -179,6 +182,8 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
   painted_wooden_bench, planter_box_01 et 02, plastic_monobloc_chair_01, outdoor_table_chair_set_01,
   garden_gnome, watering_can_metal_01, exterior_aircon_unit, garden_hose_wall_mounted_01, power_box_01,
   utility_box_01, green_metal_rust).
+  ; les deux photos des documents (étape 22), recadrées en perspective par `godot/tools/documents.py` :
+  overcast_industrial_courtyard (le centre de recherche) et fish_hoek_beach (la mer)
   ; le mobilier des bâtiments (R5) : SchoolDesk_01, SchoolChair_01, standing_chalkboard_01, wheelchair_01,
   vintage_crutches_01, medical_tape, CoffeeCart_01, modern_arm_chair_01, security_camera_02, Megaphone_01,
   bleach_bottle, multi_cleaner_bottle, plastic_bottle_gallon, plastic_container, stationery_supplies,

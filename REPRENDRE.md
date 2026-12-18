@@ -248,6 +248,18 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     la sauvegarde (« fouille »). Sons : `python3 tools/sfx.py fouille`. Essai : `--headless … "--only=fouille,sansvue"`
     (lignes `FOUILLE` ; chaque point doit se fouiller depuis une case libre) ; outil `--only=carte` : plan des cases
     autour de quelques lieux pour placer à la main.
+  - **Les documents et les scènes** (étape 22, 18 décembre 2026) : textes, places et écritures dans
+    `tools/documents.py` (liste DOCS : `at=[x, z, orientation, 'sur'|'sol'|'mur']`, `fouille=` pour un document rangé
+    dans un meuble) ; `python3 tools/documents.py` refait `data/documents.json`, les papiers `assets/docs/` et les voix
+    des dictaphones `assets/dicta/` (`textures` : sans les voix). `scripts/documents.gd` (G.docs) : pose sur la vraie
+    surface (`top_at`, rayon contre les meshes proches), lecture (`read`, mode « lire »), dictaphones dans
+    `G.radio.lines` (qui « DICTA:Nom »), liste de la pause (`open_list`), sauvegarde « documents ».
+    `scripts/recit.gd` (G.recit) : les 6 scènes figées. Essai : `--headless … "--only=documents,sansvue"` (lignes
+    `DOCUMENTS`) ; captures `--only=documents,doclire`, `documents,docscenes`, `documents,docville`.
+  - **Mémoire des captures** : le rendu logiciel (llvmpipe) monte à 12-13 Go dans la ville, la limite est 14,3 Go ;
+    lancer les captures avec `LP_NUM_THREADS=2` devant et `--audio-driver Dummy` (avant `--`), un lieu à la fois.
+    Après avoir ajouté des images ou des sons : `godot --headless --import && python3 tools/imports.py && godot
+    --headless --import` (sinon `load()` renvoie null : textures blanches, sons muets).
 
 ## Architecture (R1 de la refonte « 100 % réaliste », 17 décembre 2026)
 - **Catalogue des modèles** `data/assets.json` (fait par `tools/catalogue.py` : fichier, source, licence, auteur,

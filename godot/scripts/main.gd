@@ -182,6 +182,16 @@ func _build() -> void:
 	add_child(G.fouille)
 	G.fouille.build()
 	_ml("G.fouille.build")
+	G.docs = preload("res://scripts/documents.gd").new()
+	G.docs.name = "Documents"
+	add_child(G.docs)
+	G.docs.build()
+	_ml("G.docs.build")
+	G.recit = preload("res://scripts/recit.gd").new()
+	G.recit.name = "Recit"
+	add_child(G.recit)
+	G.recit.build()
+	_ml("G.recit.build")
 	G.weapons.warm()
 	_ml("G.weapons.warm")
 	hud.make_icons()
@@ -388,6 +398,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.loot.reset()
 	G.bruit.reset()
 	G.fouille.reset()
+	G.docs.reset()
 	G.peur.reset()
 	G.speciaux.reset()
 	G.extraction.reset()
@@ -588,6 +599,8 @@ func _interact() -> Variant:
 	if it == null:
 		it = G.craft.interact()
 	if it == null:
+		it = G.docs.interact()
+	if it == null:
 		it = G.fouille.interact()            # en dernier : un objet de quête posé sur un meuble passe avant
 	return it
 
@@ -688,8 +701,13 @@ func _process(delta: float) -> void:
 			if I.b_p:
 				to_title()
 		"pause":
-			if (I.pause_p or I.b_p) and not hud.key_busy():
+			if G.docs.busy():
+				if G.docs.reading != null: G.docs.tick_ui(raw, I)
+				elif I.pause_p or I.b_p: G.docs.close_list()
+			elif (I.pause_p or I.b_p) and not hud.key_busy():
 				resume()
+		"lire":
+			G.docs.tick_ui(raw, I)
 		"etabli":
 			if I.pause_p or I.b_p:
 				close_bench()
@@ -746,6 +764,8 @@ func _process(delta: float) -> void:
 		G.loot.tick(dt)
 		G.bruit.tick(dt)
 		G.fouille.tick(dt)
+		G.docs.tick(dt)
+		G.recit.tick(dt)
 		G.peur.tick(dt)
 		G.speciaux.tick(dt)
 		G.extraction.tick(dt)
@@ -2230,7 +2250,7 @@ func _tour() -> void:
 		G.demo = true
 		G.mode = "play"
 	if only.contains("carte"):          # outil : plan des cases (. libre, o meuble, # mur) autour de quelques lieux
-		for c in [["maison", 60, 58, 76, 71], ["pharma", -1, 57, 19, 74], ["camp", 14, 132, 42, 154], ["labo", 34, -40, 59, -11], ["galerie", 10, -27, 35, -20], ["sas", -1, -1, 19, 15]]:
+		for c in [["police", -21, 56, -1, 73], ["plan", 45, -69, 63, -55]]:
 			print("CARTE %s x %d..%d" % [c[0], c[1], c[3]])
 			for j in range(c[2], c[4]):
 				var row := ""
@@ -2342,6 +2362,145 @@ func _tour() -> void:
 					while not sp.done: P.hold_tick(F.interact(), true, 0.1)
 				await run.call(30)
 				await _snap("fouille_" + v[1], 6)
+	if only.contains("documents"):      # étape 22 : documents posés, lus, écoutés, rangés dans la fouille, sauvegardés
+		G.cheat.god = true
+		G.cheat.noz = true
+		G.act2.done_now()
+		clear_zombies()
+		hud.sub_p.visible = false
+		var D = G.docs
+		var run := func(n: int) -> void:
+			for i in n: await get_tree().process_frame
+		var stand_near := func(p: Vector3) -> bool:
+			var best := Vector2(1e9, 0); var bq := Vector2.ZERO
+			for r in range(1, 9):
+				for k in 16:
+					var q := Vector2(p.x, p.z) + Vector2.from_angle(k * TAU / 16.0) * r * 0.18
+					if Grid.walkable(Grid.cell_at(q.x, q.y)) and q.distance_to(Vector2(p.x, p.z)) < best.x:
+						best.x = q.distance_to(Vector2(p.x, p.z)); bq = q
+				if best.x < 1e8: break
+			if best.x > 1e8: return false
+			P.x = bq.x; P.z = bq.y; P.y = Rues.floor_y(bq.x, bq.y); P.vx = 0.0; P.vz = 0.0
+			P.yaw = atan2(bq.x - p.x, bq.y - p.z); P.pitch = -0.6
+			return true
+		# les vérifications sans image (en capture, on va droit aux images : 20 téléportations sans rendu puis une image
+		# font monter la mémoire du rendu logiciel au-delà de 12 Go)
+		if only.contains("sansvue") or only.contains("doctest"):
+			D.reset()
+			var bad := 0
+			for d in D.docs:
+				if d.node == null:
+					print("DOCUMENTS %s (%s) : rangé dans « %s » (fouille)" % [d.id, d.kind, d.fouille])
+					continue
+				var ok: bool = stand_near.call(d.p)
+				var it = D.interact()
+				var got: bool = ok and it != null and D._near() != null and D._near().id == d.id
+				var line := "DOCUMENTS %s (%s, quête %d) : posé sur %s à %.2f m · ramassable %s" % [d.id, d.kind, int(d.quete), d.on, d.p.y - Rues.floor_y(d.p.x, d.p.z), got]
+				if not got or (String(d.at[3]) == "sur" and d.on == "sol"):
+					bad += 1; line = "✗ " + line
+					for mi in find_children("*", "MeshInstance3D", true, false):
+						var bb: AABB = mi.global_transform * mi.get_aabb()
+						if bb.size.x < 8 and bb.size.z < 8 and Vector2(bb.get_center().x, bb.get_center().z).distance_to(Vector2(d.p.x, d.p.z)) < 2.0 and bb.end.y < 2.0 and bb.end.y > 0.3:
+							print("DOCUMENTS     près : %s/%s centre (%.2f, %.2f) taille (%.2f × %.2f) dessus %.2f" % [mi.get_parent().name, mi.name, bb.get_center().x, bb.get_center().z, bb.size.x, bb.size.z, bb.end.y])
+				print(line)
+			for t in G.docs.find_children("Ecrit_*", "MeshInstance3D", false, false):
+				var n := Vector3(sin(t.rotation.y), 0, cos(t.rotation.y))
+				var front: Vector3 = t.global_position + n * 0.5
+				var back: Vector3 = t.global_position - n * 0.3
+				var good := Grid.walkable(Grid.cell_at(front.x, front.z)) and not Grid.walkable(Grid.cell_at(back.x, back.z))
+				if not good:
+					bad += 1
+					var fc = Grid.cell_at(front.x, front.z)
+					print("DOCUMENTS     case devant %s hauteur %.2f" % [fc, Grid.solid[fc] if fc is int and fc >= 0 and fc < Grid.solid.size() else -1.0])
+					for nn in get_tree().root.find_children("*", "Node3D", true, false):
+						if nn is Node3D and nn.is_inside_tree() and Vector2(nn.global_position.x, nn.global_position.z).distance_to(Vector2(front.x, front.z)) < 0.7 and not nn is MeshInstance3D:
+							print("DOCUMENTS     près de la case : %s (%s)" % [nn.get_path(), nn.get_class()])
+				print("DOCUMENTS %s %s : devant libre %s, mur derrière %s" % ["" if good else "✗", t.name, Grid.walkable(Grid.cell_at(front.x, front.z)), not Grid.walkable(Grid.cell_at(back.x, back.z))])
+			print("DOCUMENTS posés : %d · ratés %d" % [D.docs.size(), bad])
+			print("DOCUMENTS scènes : %s · soldats du dernier carré %d" % [G.recit.scenes.keys(), int(G.recit.scenes.get("carre_corps", 0))])
+			for k in ["camp", "barricade", "bureau", "carre", "porte"]:
+				var sp: Vector3 = G.recit.scenes[k]
+				print("DOCUMENTS scène %s : %d objets à moins de 3 m" % [k, G.recit.get_children().filter(func(n): return n is Node3D and Vector2(n.position.x, n.position.z).distance_to(Vector2(sp.x, sp.z)) < 3.0).size()])
+			# lire : le jeu s'arrête, la feuille s'affiche ; reposer
+			D.read(D.by_id.d04)
+			await run.call(3)
+			print("DOCUMENTS lecture : mode %s · feuille %s · trouvés %d" % [G.mode, D.sheet.visible, D.found.size()])
+			D.close()
+			print("DOCUMENTS reposé : mode %s" % G.mode)
+			# écouter : la voix et le sous-titre
+			D.listen(D.by_id.d05)
+			await run.call(10)
+			print("DOCUMENTS dictaphone : joue %s · sous-titre « %s… » · qui %s" % [G.radio.playing, G.radio.subtitle().substr(0, 40), G.radio.speaker()])
+			G.radio.skip()
+			# rangé dans un meuble : on le trouve en fouillant
+			var sc: Dictionary = G.fouille.spots.filter(func(q): return q.id == "maison_commode")[0]
+			G.fouille.search(sc)
+			print("DOCUMENTS fouille de la commode : document ouvert %s · mode %s" % [D.reading.id if D.reading else "aucun", G.mode])
+			D.close()
+			# la liste dans la pause
+			G.mode = "play"; pause()
+			D.open_list()
+			await run.call(2)
+			print("DOCUMENTS liste : %s · lignes %d" % [D.list_count.text, D.list_box.get_child_count()])
+			D.close_list(); resume()
+			# sauvegarde
+			G.demo = false
+			var f0: Array = D.found.duplicate()
+			var wrote: bool = G.sauve.write("essai")
+			D.reset()
+			var back = G.sauve.load_game()
+			print("DOCUMENTS sauvegarde : écrite %s · relue %s · trouvés %s → %s" % [wrote, back, f0, D.found])
+			G.sauve.erase()
+		G.demo = true; G.mode = "play"; G.cheat.god = true; G.cheat.noz = true
+		if not only.contains("sansvue"):
+			D.reset()
+			clear_zombies()
+			var pa: bool = not (only.contains("docscenes") or only.contains("docville"))      # captures en deux fois (mémoire)
+			var pb: bool = not only.contains("doclire")
+			for v in ([["d04", "rapport"], ["d09", "lettre"], ["d10", "photo"]] if pa else []):
+				D.read(D.by_id[v[0]])
+				await _snap("doc_" + v[1], 4)
+				D.close()
+			if pa:
+				G.mode = "play"; pause(); D.open_list(); await _snap("doc_liste", 4); D.close_list(); resume()
+			for v in ([] if not pa else [["d04", "labo", 1.3], ["d12", "affiche", 1.4], ["d02", "carnet", 1.2]]):
+				D.reset(); clear_zombies()
+				var d: Dictionary = D.by_id[v[0]]
+				stand_near.call(d.p)
+				# recul jusqu'à environ 1,3 m (ou 1,8 m pour l'affiche) s'il y a de la place, regard posé sur le papier
+				var dir := Vector2(P.x - d.p.x, P.z - d.p.z)
+				if d.on == "mur": dir = Vector2(sin(d.node.rotation.y), cos(d.node.rotation.y))
+				dir = dir.normalized() if dir.length() > 0.01 else Vector2(0, 1)
+				var want: float = 1.8 if d.on == "mur" else 1.3
+				for st in range(int(want / 0.1), 3, -1):
+					var q := Vector2(d.p.x, d.p.z) + dir * st * 0.1
+					if Grid.walkable(Grid.cell_at(q.x, q.y)):
+						P.x = q.x; P.z = q.y; P.y = Rues.floor_y(q.x, q.y); break
+				var fl := Vector2(P.x - d.p.x, P.z - d.p.z).length()
+				P.yaw = atan2(P.x - d.p.x, P.z - d.p.z)
+				P.pitch = -atan2(P.y + 1.62 - d.p.y, maxf(fl, 0.2))
+				P.torch_on = true
+				await _snap("doc_place_" + v[1], 8)
+			for scn in ([["camp", Vector3(5.2, 0, 9.6), Vector3(1.2, 0, 7.0)], ["barricade", Vector3(28.5, 0, -24.6), Vector3(23.5, 0, -23.2)],
+					["bureau", Vector3(48.3, 0, -29.2), Vector3(44.4, 0, -30.8)], ["trainee", Vector3(36.4, 0, -25.2), Vector3(37.8, 0, -16.5)],
+					["carre", Vector3(-63.6, 0, -47.6), Vector3(-67.2, 0, -47.0)], ["porte", Vector3(68.6, 0, 67.6), Vector3(71.6, 0, 65.6)]] if pb else []):
+				# « docville » : seulement les scènes de la ville (carré, porte) et l'écriture des gaines ; « docscenes » : les 4 du complexe
+				var ville: bool = scn[0] in ["carre", "porte"]
+				if (only.contains("docville") and not ville) or (only.contains("docscenes") and ville): continue
+				D.reset(); clear_zombies()
+				var a: Vector3 = scn[1]; var b: Vector3 = scn[2]
+				P.x = a.x; P.z = a.z; P.y = Rues.floor_y(a.x, a.z); P.vx = 0.0; P.vz = 0.0
+				P.yaw = atan2(a.x - b.x, a.z - b.z); P.pitch = -0.38
+				P.torch_on = true
+				await _snap("scene_" + scn[0], 10)
+			var tg = G.docs.find_child("Ecrit_t_gaines", false, false)
+			if tg and pb and not only.contains("docscenes"):
+				var n := Vector3(sin(tg.rotation.y), 0, cos(tg.rotation.y))
+				P.x = tg.global_position.x + n.x * 3.2; P.z = tg.global_position.z + n.z * 3.2; P.y = Rues.floor_y(P.x, P.z)
+				P.yaw = atan2(n.x, n.z); P.pitch = 0.05
+				D.listen(D.by_id.d03)
+				await _snap("doc_gaines", 30)
+				G.radio.skip()
 	if only.contains("butin"):          # munitions et trousses lâchées par les zombies, ramassées en marchant dessus
 		G.cheat.noz = true
 		G.cheat.god = true
