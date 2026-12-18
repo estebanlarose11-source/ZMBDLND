@@ -501,21 +501,16 @@ func update_camera(dt: float) -> void:
 	var bob_y := absf(sin(bob)) * 0.045 * (1.0 if on_ground else 0.0)
 	var bob_x := cos(bob) * 0.025
 	shake = maxf(0.0, shake - dt)
-	var sh := shake * 0.12
 	# la marche d'un trottoir : l'œil suit en douceur (le saut, lui, reste direct)
 	eye_y = G.damp(eye_y, y, 16.0, dt) if absf(y - eye_y) < 0.25 else y
-	cam.position = Vector3(x + right.x * bob_x * 0.3 + randf_range(-sh, sh), 1.62 + eye_y + bob_y * 0.4 + randf_range(-sh, sh), z + right.z * bob_x * 0.3)
+	# demande du propriétaire (18 décembre 2026) : plus aucun tremblement de la caméra (ni secousse, ni balancement
+	# de la marche, ni respiration, ni visée qui tremble après une course) : l'image et les textures restent nettes.
+	# Seuls le recul des armes et la chute à la mort font encore bouger la vue. L'arme, elle, suit toujours le pas.
+	cam.position = Vector3(x, 1.62 + eye_y, z)
 	var roll := (vx * right.x + vz * right.z) * -0.004
-	# R3 : la tête suit le pas (petite bascule), et on respire : lent au repos, plus ample après avoir couru,
-	# presque retenu en visée
-	var moving := minf(1.0, Vector2(vx, vz).length() / 3.0) * (1.0 if on_ground else 0.0)
-	roll += cos(bob) * 0.0045 * moving
-	breath = G.damp(breath, 1.0 + 1.6 * maxf(puff, 0.6 if sprinting else 0.0), 0.8, dt)
-	var bk := breath * (1.0 - ads * 0.75) * (0.1 if held_b > 0.0 else 1.0)
-	var sw := aim_sway()
-	var bt := G.time * TAU * (0.21 + (breath - 1.0) * 0.12)
-	var br_p := sin(bt) * 0.0022 * bk
-	var br_y := sin(bt * 0.5 + 1.1) * 0.0011 * bk
+	var sw := Vector2.ZERO
+	var br_p := 0.0
+	var br_y := 0.0
 	if G.mode == "dead":
 		var k := G.smooth(dead_t / 1.5)
 		cam.position.y = lerpf(y + 1.62, y + 0.35, k)

@@ -40,6 +40,11 @@ graphismes**. Fait (essais : avant/après identiques à l'œil, `ZB_SANS_OPTIM=1
   adresse directe `media.githubusercontent.com` (plus de redirection) ; curl 64 bits (`Sysnative`) 2 essais, puis
   BITS (`Start-BitsTransfer`), puis PowerShell (`WebClient`) ; chaque essai écrit son code et la taille reçue dans le
   détail de l'installation, et le message d'échec les affiche.
+- **Caméra sans tremblements (version 9)** : à la demande du propriétaire (« ça fait que de trembler, ça fait bugger
+  les textures »), `player.gd update_camera` ne fait plus bouger la vue : ni secousses (`shake` reste calculé mais
+  n'agit plus), ni balancement de la marche, ni respiration, ni visée qui tremble après une course. Restent le recul
+  des armes et la chute à la mort. L'arme en main suit toujours le pas. Avec FSR 2 / TAA, ces petits mouvements
+  permanents brouillaient les textures.
 - Ce qui coûte encore le plus en ULTRA (pas touché, ce serait baisser l'image) : ombres du soleil (4 tranches, 160 m),
   14 néons à ombres (6 faces chacun), SDFGI + SSIL + SSR, brouillard volumétrique 128.
 
