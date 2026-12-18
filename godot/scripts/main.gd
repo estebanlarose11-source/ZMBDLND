@@ -1274,7 +1274,8 @@ func _tour() -> void:
 				["pharma_dedans", 9.0, 71.0, 5.0, 64.0, -0.12], ["pharma_rayons", 15.6, 65.2, 4.0, 70.5, -0.1],
 				["pharma_reserve", 2.2, 61.6, 14.0, 60.2, -0.08], ["police_facade", -11.5, 86.0, -11.5, 71.0, 0.16],
 				["police_accueil", -10.6, 70.6, -17.5, 66.0, -0.1], ["police_cellules", -12.6, 64.2, -6.5, 59.0, -0.08],
-				["police_bureaux", -14.8, 63.8, -18.5, 59.0, -0.1], ["police_armurerie", -6.5, 67.6, -3.0, 70.4, -0.12]]:
+				["police_bureaux", -14.8, 63.8, -18.5, 59.0, -0.1], ["police_armurerie", -6.5, 67.6, -3.0, 70.4, -0.12],
+				["police_classeur", -16.9, 61.2, -14.9, 59.2, -0.3]]:
 			if only.contains("vite") and not ["rue", "pharma_dedans", "police_cellules"].has(v[0]): continue
 			if only.contains("vues:") and not only.get_slice("vues:", 1).split("+").has(v[0]): continue
 			if only.contains("facade") and not v[0].ends_with("facade"): continue
@@ -2717,6 +2718,7 @@ func _tour() -> void:
 				# « docville » : seulement les scènes de la ville (carré, porte) et l'écriture des gaines ; « docscenes » : les 4 du complexe
 				var ville: bool = scn[0] in ["carre", "porte"]
 				if (only.contains("docville") and not ville) or (only.contains("docscenes") and ville): continue
+				if only.contains("seulcamp") and scn[0] != "camp": continue
 				D.reset(); clear_zombies()
 				var a: Vector3 = scn[1]; var b: Vector3 = scn[2]
 				P.x = a.x; P.z = a.z; P.y = Rues.floor_y(a.x, a.z); P.vx = 0.0; P.vz = 0.0

@@ -933,8 +933,11 @@ func _commissariat(d: Node3D, g: Node3D) -> void:
 			ch2.rotation.z = PI / 2
 		else:
 			_prop("chaise_bureau", Vector3(0.65, 1.0, 0.65), at + bs * Vector3(0.0, 0.0, 0.85), p[2] + PI + 0.3, d)
-	for z in [58.4, 59.2]:
-		_cabinet(d, Vector3(-14.9, 0, z + 0.4), PI / 2)
+	if Cat.has("bureau/classeur"):          # le vrai meuble de bureau (Sketchfab) : classeur à tiroirs et caisson à roulettes
+		var cb := Cat.inst("bureau/classeur"); cb.position = Vector3(-14.9, 0, 59.2); cb.rotation.y = PI / 2; d.add_child(cb)
+	else:
+		for z in [58.4, 59.2]:
+			_cabinet(d, Vector3(-14.9, 0, z + 0.4), PI / 2)
 	L.block(-15.3, 58.0, -14.6, 59.8, 1.3)
 	_prop("wall_clock", Vector3(0.35, 0.35, 0.08), Vector3(-15.6, 2.3, 65.3), 0.0, d)
 	_prop("office_notepads", Vector3(0.3, 0.05, 0.3), Vector3(-16.0, 0, 62.2), 0.7, d)
@@ -1854,6 +1857,9 @@ func _ecole(d: Node3D, g: Node3D) -> void:
 			_mi(_cyl(0.045, 0.11), M.steel, cp + Vector3(0, 0.06, 0), Vector3.ZERO, d)
 	_prop("vintage_radio_transceiver", Vector3(0.4, 0.25, 0.25), Vector3(73.3, 0, 51.3), 0.6, d)
 	_prop("Barrel_01", Vector3(0.55, 0.85, 0.55), Vector3(76.3, 0, 45.4), 0.0, d, true)
+	if Cat.has("bureau/casiers"):            # les casiers bleus du vestiaire du gymnase (Sketchfab), un resté ouvert
+		var cs := Cat.inst("bureau/casiers"); cs.position = Vector3(76.45, 0, 47.2); cs.rotation.y = PI; d.add_child(cs)
+		L.block(76.05, 46.6, 76.85, 47.8, 1.8)
 	var lamp := _mi(_cyl(0.08, 0.22), _plain(Color(1.0, 0.8, 0.5), 0.4, 0.0, 3.0), Vector3(73.9, 0.11, 50.4), Vector3.ZERO, d)
 	_lamp("ecole", d, Vector3(73.9, 0.6, 50.4), Color(1.0, 0.72, 0.42), 0.9, 7.0, lamp.material_override, true)
 	_text("ILS ENTENDENT TOUT", 70, Color("#b81d14"), Vector3(77.16, 1.7, 51.0), -PI / 2, d)
