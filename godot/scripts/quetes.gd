@@ -106,11 +106,15 @@ func build() -> void:
 	# la clé de la réserve (laiton, étiquette rouge) : posée là où le pharmacien tombe
 	key_node = Node3D.new(); add_child(key_node); key_node.visible = false
 	key_node.scale = Vector3.ONE * 1.5          # une grosse clé de réserve, avec son étiquette
-	_mi(_box(0.085, 0.008, 0.02), M.brass, Vector3(0, 0.006, 0), key_node)
-	for t in 3: _mi(_box(0.008, 0.008, 0.012), M.brass, Vector3(0.02 + t * 0.018, 0.006, 0.014), key_node)
-	_mi(_cyl(0.022, 0.008, 14), M.brass, Vector3(-0.055, 0.006, 0), key_node)
-	var ring := Bloc.torus(0.022, 0.027, 24, 8)
-	_mi(ring, M.brass, Vector3(-0.09, 0.004, 0.0), key_node)
+	if Cat.has("butin/cles"):                   # le vrai trousseau (Sketchfab), couché par terre
+		var km := Cat.inst("butin/cles"); km.rotation = Vector3(-PI / 2, PI / 2, 0.0); km.position = Vector3(0.0, 0.025, 0.0); key_node.add_child(km)
+	else:
+		_mi(_box(0.085, 0.008, 0.02), M.brass, Vector3(0, 0.006, 0), key_node)
+		for t in 3: _mi(_box(0.008, 0.008, 0.012), M.brass, Vector3(0.02 + t * 0.018, 0.006, 0.014), key_node)
+		_mi(_cyl(0.022, 0.008, 14), M.brass, Vector3(-0.055, 0.006, 0), key_node)
+	if not Cat.has("butin/cles"):
+		var ring := Bloc.torus(0.022, 0.027, 24, 8)
+		_mi(ring, M.brass, Vector3(-0.09, 0.004, 0.0), key_node)
 	_mi(_box(0.065, 0.004, 0.04), M.red, Vector3(-0.15, 0.004, 0.012), key_node, Vector3(0, 0.4, 0))
 	_text("RÉSERVE", 9, Color("#f4e8d0"), Vector3(-0.15, 0.0075, 0.012), Vector3(-PI / 2, 0.4, 0), key_node)
 	_glow("key", Vector3.ZERO, Color(1.0, 0.85, 0.45), 0.22)

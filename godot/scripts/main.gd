@@ -1999,6 +1999,14 @@ func _tour() -> void:
 		G.quest.open_secret_now()
 		_goto("forte")
 		await _snap("forte", 40)
+		# la caisse de près, fermée puis ouverte (le couvercle découpé du vrai modèle, une arme au-dessus)
+		var bx: Dictionary = G.D.BOX
+		P.x = bx.x + 0.4; P.z = bx.z + 2.2; P.yaw = atan2(P.x - bx.x, P.z - bx.z); P.pitch = -0.42
+		await _snap("forte_caisse", 20)
+		G.box.gun = String(G.D.BOX_POOL[0][0]); G.box.st = "offer"; G.box.t = 0.0; G.box.show(G.box.gun)
+		G.box.lid.rotation.x = -1.85
+		await _snap("forte_caisse_ouverte", 6)
+		G.box.reset()
 	if _want(only, "machines"):          # acte 2 : la salle des machines, puis la turbine qui tourne
 		G.cheat.noz = true
 		demo_do("machines")

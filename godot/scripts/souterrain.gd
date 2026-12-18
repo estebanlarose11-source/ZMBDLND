@@ -152,6 +152,9 @@ static func stamp() -> void:
 	# bancs contre les murs des quais
 	for b in BENCHES:
 		Grid.solid[Grid.cell_at(b.x, b.y)] = maxf(Grid.solid[Grid.cell_at(b.x, b.y)], 0.45)
+	# le tourniquet au pied de l'escalier (côté ouest)
+	for z in [-60.5, -59.5]:
+		Grid.solid[Grid.cell_at(-47.5, z)] = maxf(Grid.solid[Grid.cell_at(-47.5, z)], 1.1)
 	# la bouche de métro dans la rue
 	for e in Grid.cells(EDICULE):
 		Grid.solid[e[0]] = WALL
@@ -798,6 +801,9 @@ func _metro_details() -> void:
 func _bench(at: Vector2) -> void:
 	var face := 1.0 if at.y < -52.0 else -1.0      # dos au mur, tourné vers les voies
 	var g := Node3D.new(); g.position = Vector3(at.x, 0, at.y); g.rotation.y = 0.0 if face > 0.0 else PI; root.add_child(g)
+	if Cat.has("souterrain/banc"):               # la vraie rangée de sièges de quai (Sketchfab), assise tournée vers +z
+		var m := Cat.inst("souterrain/banc"); m.rotation.y = PI; m.position.z = -0.05; g.add_child(m)
+		return
 	for x in [-0.75, 0.75]:
 		_mi(_boxm(Vector3(0.06, 0.42, 0.4)), M.frame, Vector3(x, 0.21, 0.0), Vector3.ZERO, g)
 		_mi(_boxm(Vector3(0.06, 0.5, 0.06)), M.frame, Vector3(x, 0.67, -0.2), Vector3(-0.15, 0, 0), g)
@@ -963,6 +969,9 @@ func _stairs() -> void:
 	_mi(_boxm(Vector3(2.9, 1.6, 0.02)), M.day, Vector3(-46.5, top + 0.8, -69.9))
 	_light(Vector3(-46.5, top + 2.5, -69.0), Color(0.75, 0.82, 0.95), 4.0, 14.0, "on", null, Vector3(0, -0.55, 1), 40.0)
 	_text("Sortie\nAvenue de la Gare", 40, Color(0.95, 0.95, 0.92), Vector3(-46.5, 2.75, -58.04), 0.0)
+	# au pied de l'escalier, côté ouest : un tourniquet de contrôle (vrai modèle, Sketchfab) ; on passe à côté
+	if Cat.has("souterrain/portillon"):
+		var tp := Cat.inst("souterrain/portillon"); tp.position = Vector3(-47.56, 0, -59.6); root.add_child(tp)
 
 
 # ------------------------------------------------------------------ la bouche de métro dans la rue

@@ -148,6 +148,10 @@ func _place(d: Dictionary) -> void:
 
 ## Petit dictaphone à cassette : boîtier noir, grille du haut-parleur, fenêtre de la cassette, voyant rouge.
 func _dictaphone(r: Node3D) -> void:
+	if Cat.has("recit/dictaphone"):              # le vrai dictaphone (Sketchfab)
+		var dm := Cat.inst("recit/dictaphone"); r.add_child(dm)
+		for m in dm.find_children("*", "MeshInstance3D", true, false): (m as MeshInstance3D).gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		return
 	var body := Mat.detail(Color(0.08, 0.08, 0.09), 0.2, 0.45, 24.0)
 	var grey := Mat.detail(Color(0.3, 0.31, 0.32), 0.6, 0.35, 24.0)
 	var b := MeshInstance3D.new(); b.mesh = Bloc.box(Vector3(0.056, 0.022, 0.118), 0.004); b.material_override = body

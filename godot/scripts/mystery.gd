@@ -104,6 +104,9 @@ func build() -> void:
 	var H := 0.72
 	var D := 0.8
 	var th := 0.05
+	if Cat.has("butin/caisse_mystere"):
+		_build_real(g, mat)
+		return
 	_part(g, W, th, D, Vector3(0, th / 2, 0), mat)
 	_part(g, W, H, th, Vector3(0, H / 2, D / 2 - th / 2), mat)
 	_part(g, W, H, th, Vector3(0, H / 2, -D / 2 + th / 2), mat)
@@ -148,11 +151,98 @@ func build() -> void:
 	g.add_child(bmi)
 	holder = Node3D.new(); holder.position.y = H
 	g.add_child(holder)
+	_fill_holder()
+
+## Les armes qui défilent au-dessus de la caisse (cachées jusqu'au tirage).
+func _fill_holder() -> void:
 	for e in G.D.BOX_POOL:
 		var m: Dictionary = G.weapons.gun_instance(e[0], false)
 		m.g.rotation.y = PI / 2; m.g.scale = Vector3.ONE * 1.25; m.g.visible = false
 		holder.add_child(m.g)
 		shows[e[0]] = m.g
+
+## La vraie caisse d'armes de l'armée (Sketchfab), longue de 1,7 m : le couvercle est découpé du modèle (triangles
+## au-dessus de la feuillure) et tourne sur sa charnière arrière ; pochoir sur la face avant, lueur dedans.
+func _build_real(g: Node3D, _mat: Material) -> void:
+	var k := 1.7 / 1.2
+	var seam := 0.245                                  # hauteur de la feuillure dans le modèle
+	var W := 1.7; var D := 0.445 * k; var H := seam * k
+	var m := Cat.inst("butin/caisse_mystere")
+	var body := Node3D.new(); body.rotation.y = PI / 2; body.scale = Vector3.ONE * k; g.add_child(body)
+	lid = Node3D.new(); lid.position = Vector3(0, H, -D / 2); g.add_child(lid)
+	var lid_in := Node3D.new(); lid_in.transform = lid.transform.affine_inverse() * body.transform; lid.add_child(lid_in)
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		var rel := Transform3D()
+		var n: Node = mi
+		while n != m:
+			rel = (n as Node3D).transform * rel
+			n = n.get_parent()
+		var parts := _split((mi as MeshInstance3D).mesh, rel, seam)
+		for j in 2:
+			if parts[j] == null: continue
+			var o := MeshInstance3D.new(); o.mesh = parts[j]; o.transform = rel
+			o.material_override = (mi as MeshInstance3D).material_override
+			(body if j == 0 else lid_in).add_child(o)
+	m.free()
+	# dedans : un fond sombre juste sous la feuillure (le modèle est creux), la lueur, la lumière
+	var inner := StandardMaterial3D.new(); inner.albedo_color = Color(0.05, 0.06, 0.05); inner.roughness = 0.9
+	_part(g, W - 0.1, 0.02, D - 0.1, Vector3(0, H - 0.04, 0), inner)
+	# pochoir sur la face avant
+	var tx := Paint.make(512, 200, _draw_stencil)
+	var sm := StandardMaterial3D.new()
+	sm.albedo_texture = tx; sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; sm.roughness = 0.8
+	sm.emission_enabled = true; sm.emission_texture = tx; sm.emission_energy_multiplier = 0.25
+	var q := QuadMesh.new(); q.size = Vector2(0.72, 0.28)
+	var st_mi := MeshInstance3D.new(); st_mi.mesh = q; st_mi.material_override = sm; st_mi.position = Vector3(0, H * 0.5, D / 2 + 0.012)
+	g.add_child(st_mi)
+	glow_m = StandardMaterial3D.new()
+	glow_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; glow_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glow_m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; glow_m.albedo_color = Color(0.5, 0.85, 1.0, 0.25)
+	var gq := QuadMesh.new(); gq.size = Vector2(W - 0.14, D - 0.14); gq.orientation = PlaneMesh.FACE_Y
+	var gmi := MeshInstance3D.new(); gmi.mesh = gq; gmi.material_override = glow_m; gmi.position.y = H - 0.025
+	gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.add_child(gmi)
+	light = OmniLight3D.new()
+	light.light_color = Color(0.5, 0.85, 1.0); light.light_energy = 0.4; light.omni_range = 4.0; light.position.y = H + 0.3
+	light.shadow_enabled = true
+	g.add_child(light)
+	beam_m = StandardMaterial3D.new()
+	beam_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; beam_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	beam_m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; beam_m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	beam_m.albedo_color = Color(0.5, 0.85, 1.0, 0.0)
+	var bm := CylinderMesh.new(); bm.top_radius = 0.7; bm.bottom_radius = 0.5; bm.height = 3.0; bm.cap_top = false; bm.cap_bottom = false; bm.radial_segments = 24
+	var bmi := MeshInstance3D.new(); bmi.mesh = bm; bmi.material_override = beam_m; bmi.position.y = H + 1.5
+	bmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	g.add_child(bmi)
+	holder = Node3D.new(); holder.position.y = 0.72
+	g.add_child(holder)
+	_fill_holder()
+
+## Coupe un maillage en deux selon la hauteur (dans le repère « xf ») du centre de chaque triangle : [dessous, dessus].
+func _split(mesh: Mesh, xf: Transform3D, y: float) -> Array:
+	var out := [ArrayMesh.new(), ArrayMesh.new()]
+	var has := [false, false]
+	for si in mesh.get_surface_count():
+		var arr: Array = mesh.surface_get_arrays(si)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		if idx.is_empty():
+			idx.resize(v.size())
+			for i in v.size(): idx[i] = i
+		var parts := [PackedInt32Array(), PackedInt32Array()]
+		for t in range(0, idx.size(), 3):
+			var c: Vector3 = xf * ((v[idx[t]] + v[idx[t + 1]] + v[idx[t + 2]]) / 3.0)
+			var j := 1 if c.y > y else 0
+			parts[j].append(idx[t]); parts[j].append(idx[t + 1]); parts[j].append(idx[t + 2])
+		for j in 2:
+			if parts[j].is_empty(): continue
+			var a2 := arr.duplicate()
+			a2[Mesh.ARRAY_INDEX] = parts[j]
+			out[j].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a2)
+			var sm: Material = mesh.surface_get_material(si)
+			if sm: out[j].surface_set_material(out[j].get_surface_count() - 1, sm)
+			has[j] = true
+	return [out[0] if has[0] else null, out[1] if has[1] else null]
 
 func _draw_stencil(c: CanvasItem) -> void:
 	var col := Color(0.9, 0.88, 0.78, 0.85)

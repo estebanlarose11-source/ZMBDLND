@@ -196,6 +196,14 @@ func _build(kind: String) -> Node3D:
 		# 2 chargeurs posés à côté
 		_box(root, Vector3(0.03, 0.11, 0.07), Vector3(0.25, 0.055, 0.03), dark)
 		_box(root, Vector3(0.03, 0.11, 0.07), Vector3(0.29, 0.05, -0.04), dark)
+	elif kind == "pile" and Cat.has("butin/piles"):
+		# un vrai lot de piles (Sketchfab), un peu agrandi pour se voir, et le liseré bleu lumineux
+		var pm := Cat.inst("butin/piles"); pm.scale = Vector3.ONE * 1.6; root.add_child(pm)
+		_pile_glow = _mat(Color("#40b0ff"), 0.0, 0.4)
+		_pile_glow.emission_enabled = true
+		_pile_glow.emission = Color("#40b0ff")
+		_pile_glow.emission_energy_multiplier = 1.8
+		_box(root, Vector3(0.12, 0.004, 0.012), Vector3(0, 0.097, 0), _pile_glow)
 	elif kind == "pile":
 		# deux grosses piles et un liseré bleu lumineux
 		var cell := _mat(Color("#202428"), 0.4, 0.45)
@@ -213,16 +221,21 @@ func _build(kind: String) -> Node3D:
 			_box(root, Vector3(0.03, 0.03, 0.012), Vector3(px, 0.035, 0.1), cap)
 			_box(root, Vector3(0.072, 0.072, 0.02), Vector3(px, 0.035, 0.03), _pile_glow)
 	else:
-		# trousse de soin : sac blanc à croix verte (lumineuse)
-		var bag := _mat(Color("#d8d6cc"), 0.0, 0.8)
-		_box(root, Vector3(0.3, 0.14, 0.2), Vector3(0, 0.07, 0), bag)
-		_box(root, Vector3(0.12, 0.02, 0.03), Vector3(0, 0.15, 0), _mat(Color("#303030"), 0.2, 0.6))
+		# trousse de soin : la vraie trousse (Sketchfab) si elle est là, sinon un sac blanc ; croix verte lumineuse dessus
+		var top := 0.142
+		if Cat.has("butin/trousse"):
+			root.add_child(Cat.inst("butin/trousse"))
+			top = 0.133
+		else:
+			var bag := _mat(Color("#d8d6cc"), 0.0, 0.8)
+			_box(root, Vector3(0.3, 0.14, 0.2), Vector3(0, 0.07, 0), bag)
+			_box(root, Vector3(0.12, 0.02, 0.03), Vector3(0, 0.15, 0), _mat(Color("#303030"), 0.2, 0.6))
 		_med_glow = _mat(Color("#2fd05a"), 0.0, 0.5)
 		_med_glow.emission_enabled = true
 		_med_glow.emission = Color("#2fe060")
 		_med_glow.emission_energy_multiplier = 1.8
-		_box(root, Vector3(0.12, 0.004, 0.035), Vector3(0, 0.142, 0), _med_glow)
-		_box(root, Vector3(0.035, 0.004, 0.12), Vector3(0, 0.142, 0), _med_glow)
+		_box(root, Vector3(0.12, 0.004, 0.035), Vector3(0, top, 0), _med_glow)
+		_box(root, Vector3(0.035, 0.004, 0.12), Vector3(0, top, 0), _med_glow)
 		_box(root, Vector3(0.004, 0.08, 0.025), Vector3(0.151, 0.07, 0), _med_glow)
 		_box(root, Vector3(0.004, 0.025, 0.08), Vector3(0.151, 0.07, 0), _med_glow)
 	return root

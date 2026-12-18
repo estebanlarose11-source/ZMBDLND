@@ -1242,6 +1242,8 @@ func _hopital(d: Node3D, g: Node3D) -> void:
 	_prop("modern_arm_chair_01", Vector3(0.75, 0.9, 0.8), Vector3(65.3, 0, 98.0), -0.6, d)
 	_prop("security_camera_02", Vector3(0.14, 0.2, 0.36), Vector3(52.6, 2.95, 98.4), -2.3, d)
 	_prop("medical_tape", Vector3(0.06, 0.035, 0.06), Vector3(58.2, 0, 100.4), 0.0, d)
+	if Cat.has("butin/badge"):                  # le badge d'un médecin, tombé avec son cordon (Sketchfab)
+		var bg := Cat.inst("butin/badge"); bg.position = Vector3(57.1, 0.008, 100.9); bg.rotation = Vector3(-PI / 2, 0.9, 0.0); d.add_child(bg)
 	_prop("medical_tape", Vector3(0.06, 0.035, 0.06), Vector3(54.8, 1.05, 100.7), 0.0, d)
 	L.floor_decal("blood_drag", 58.4, 101.6, 2.0, 0.3, Color.WHITE, true)
 	L.floor_decal("blood_floor_0", 57.4, 98.9, 1.4, 0.0, Color.WHITE, true)

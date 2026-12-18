@@ -168,6 +168,7 @@ func _camp_sas() -> void:
 	_put("ph/vintage_radio_transceiver", 2.95, 8.45, -0.6)
 	_put("ph/cardboard_box_01", 2.4, 8.6, 0.3)
 	_papiers(2.0, 8.9, 0.6, 3, [5, 6])
+	_put("recit/papier3", 2.7, 8.2, 1.4)
 
 ## La barricade abandonnée des galeries : on a tenu ici face au sas, puis lâché.
 func _barricade() -> void:
@@ -190,6 +191,10 @@ func _bureau_evacue() -> void:
 	_put("ph/binder_notebook", 45.6, -30.2, 0.4)
 	_put("ph/clipboard", 43.1, -30.9, 2.3)
 	_papiers(44.6, -30.6, 1.5, 14, [4, 6, 7, 5])
+	# des feuilles froissées et une liasse tombée du bureau (vrais modèles, Sketchfab)
+	_put("recit/pile_papiers", 45.3, -31.1, 0.7)
+	for f in [["recit/papier1", 43.6, -30.1, 0.4], ["recit/papier3", 45.9, -29.9, 2.2], ["recit/papier1", 44.9, -31.9, 4.0], ["recit/papier2", 46.3, -31.0, 1.1]]:
+		_put(f[0], f[1], f[2], f[3])
 	_put("ph/cardboard_box_01", 46.8, -31.5, 0.6, 0.19, Vector3(0, 0, PI / 2 * 0.98))     # carton renversé
 
 ## La traînée de sang du labo : de la porte des galeries (mur ouest) jusqu'au médecin couché dans le coin nord.

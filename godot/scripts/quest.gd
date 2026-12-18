@@ -44,7 +44,9 @@ func _cyl(r0: float, r1: float, h: float, seg := 16) -> Mesh:
 # ------------------------------------------------------------------ les 3 pièces (modèles faits ici)
 func item_model(id: String) -> Node3D:
 	var g := Node3D.new()
-	if id == "fusible":            # fusible haute tension : céramique, capuchons de laiton, témoin orange
+	if id == "fusible" and Cat.has("butin/fusible"):     # le vrai fusible (Sketchfab), agrandi en fusible haute tension
+		var fm := Cat.inst("butin/fusible"); fm.scale = Vector3.ONE * 1.5; g.add_child(fm)
+	elif id == "fusible":          # fusible haute tension : céramique, capuchons de laiton, témoin orange
 		g.add_child(_mi(_cyl(0.03, 0.03, 0.13), M.ceram, Vector3.ZERO, Vector3(0, 0, PI / 2)))
 		for s in [-1, 1]:
 			g.add_child(_mi(_cyl(0.035, 0.035, 0.03), M.brass, Vector3(s * 0.075, 0, 0), Vector3(0, 0, PI / 2)))
