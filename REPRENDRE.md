@@ -35,6 +35,11 @@ graphismes**. Fait (essais : avant/après identiques à l'œil, `ZB_SANS_OPTIM=1
   `false`. Les premières secondes de chaque nouvel effet peuvent saccader une fois.
 - Outils : `--tris` / `--tris-at=x,z,cap` (triangles par modèle, en vue), `--bench-hide=jeton,…` (« soleil » coupe
   l'ombre du soleil), `--texmem` ; la ligne `BENCH` donne aussi objets et mémoire vidéo.
+- **Installateur corrigé (18 décembre 2026, soir)** : chez le propriétaire, le téléchargement des textures échouait
+  (3 essais, fichier effacé « trop gros »). Maintenant : rien n'est téléchargé si le fichier est déjà là et complet ;
+  adresse directe `media.githubusercontent.com` (plus de redirection) ; curl 64 bits (`Sysnative`) 2 essais, puis
+  BITS (`Start-BitsTransfer`), puis PowerShell (`WebClient`) ; chaque essai écrit son code et la taille reçue dans le
+  détail de l'installation, et le message d'échec les affiche.
 - Ce qui coûte encore le plus en ULTRA (pas touché, ce serait baisser l'image) : ombres du soleil (4 tranches, 160 m),
   14 néons à ombres (6 faces chacun), SDFGI + SSIL + SSR, brouillard volumétrique 128.
 

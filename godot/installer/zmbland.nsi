@@ -23,7 +23,9 @@ SetCompressor zlib
 !ifndef TEXSIZE
   !error "TEXSIZE (taille de ZMBLAND_textures.pck en octets) manque : passer par tools/windows.sh"
 !endif
-!define TEXURL "https://github.com/estebanlarose11-source/ZMBDLND/raw/main/telechargement/ZMBLAND_textures.pck"
+; adresse finale du fichier (sans la redirection de github.com : certains curl de Windows la suivent mal en reprise)
+!define TEXURL "https://media.githubusercontent.com/media/estebanlarose11-source/ZMBDLND/main/telechargement/ZMBLAND_textures.pck"
+!define TEXPAGE "https://github.com/estebanlarose11-source/ZMBDLND/raw/main/telechargement/ZMBLAND_textures.pck"
 BrandingText "ZMBLAND"
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "ZMBLAND"
@@ -53,27 +55,39 @@ Section "Jeu" SecJeu
   File "${SRC}\ZMBLAND.exe"
   File "${SRC}\ZMBLAND.pck"
   File "zmbland.ico"
-  ; les textures du décor : téléchargées (curl est dans Windows 10 et 11), reprises là où elles s'arrêtent, 3 essais
+  ; les textures du décor : téléchargées. Déjà là et complètes (réinstallation) : rien à faire. Sinon trois moyens
+  ; l'un après l'autre : curl (Windows 10 et 11), puis BITS (le service de téléchargement de Windows), puis PowerShell.
+  Call TexTaille
+  StrCmp $2 "${TEXSIZE}" tex_ok
+  IntCmp $2 ${TEXSIZE} tex_garde tex_garde 0
+  Delete "$INSTDIR\ZMBLAND_textures.pck"           ; plus gros que prévu : abîmé
+  tex_garde:                                        ; plus petit : un essai interrompu, curl le reprend
+  StrCpy $5 "$SYSDIR\curl.exe"
+  IfFileExists "$WINDIR\Sysnative\curl.exe" 0 +2
+    StrCpy $5 "$WINDIR\Sysnative\curl.exe"
   StrCpy $3 0
-  tex_essai:
+  tex_curl:
     IntOp $3 $3 + 1
-    DetailPrint "Téléchargement des textures du jeu (1,9 Go), essai $3 sur 3…"
-    ExecWait '"$SYSDIR\curl.exe" -L --fail --retry 5 --retry-delay 3 -C - --progress-bar -o "$INSTDIR\ZMBLAND_textures.pck" "${TEXURL}"' $0
-    StrCpy $2 0
-    ClearErrors
-    FileOpen $1 "$INSTDIR\ZMBLAND_textures.pck" r
-    IfErrors tex_taille
-    FileSeek $1 0 END $2
-    FileClose $1
-  tex_taille:
-    StrCmp $2 "${TEXSIZE}" tex_ok
-    IntCmp $2 ${TEXSIZE} 0 0 tex_trop
-    IntCmp $3 3 tex_echec tex_essai tex_echec
-  tex_trop:
+    DetailPrint "Téléchargement des textures du jeu (1,8 Go), essai $3 sur 4…"
+    IfFileExists "$5" 0 tex_bits
+    ExecWait '"$5" -L --fail --retry 5 --retry-delay 3 -C - --progress-bar -o "$INSTDIR\ZMBLAND_textures.pck" "${TEXURL}"' $0
+    Call TexVerifie
+    StrCmp $4 "ok" tex_ok
+    IntCmp $3 2 tex_bits tex_curl tex_bits
+  tex_bits:
+    StrCpy $3 3
+    DetailPrint "Téléchargement des textures du jeu (1,8 Go), essai 3 sur 4 (service de téléchargement de Windows)…"
     Delete "$INSTDIR\ZMBLAND_textures.pck"
-    IntCmp $3 3 tex_echec tex_essai tex_echec
-  tex_echec:
-    MessageBox MB_ICONEXCLAMATION|MB_OK "Les textures du jeu n'ont pas pu être téléchargées (connexion internet ?).$\r$\n$\r$\nRelance l'installation, ou télécharge ce fichier et mets-le dans $INSTDIR :$\r$\n${TEXURL}"
+    ExecWait `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Import-Module BitsTransfer; Start-BitsTransfer -Source '${TEXURL}' -Destination '$INSTDIR\ZMBLAND_textures.pck' -DisplayName 'ZMBLAND : textures du jeu (1,8 Go)'"` $0
+    Call TexVerifie
+    StrCmp $4 "ok" tex_ok
+    StrCpy $3 4
+    DetailPrint "Téléchargement des textures du jeu (1,8 Go), essai 4 sur 4 (PowerShell)…"
+    Delete "$INSTDIR\ZMBLAND_textures.pck"
+    ExecWait `powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Write-Host 'Téléchargement des textures du jeu (1,8 Go), patiente quelques minutes...'; (New-Object Net.WebClient).DownloadFile('${TEXURL}', '$INSTDIR\ZMBLAND_textures.pck')"` $0
+    Call TexVerifie
+    StrCmp $4 "ok" tex_ok
+    MessageBox MB_ICONEXCLAMATION|MB_OK "Les textures du jeu n'ont pas pu être téléchargées (dernier code : $0, reçu : $2 octets sur ${TEXSIZE}).$\r$\n$\r$\nRelance l'installation (elle reprend où elle s'est arrêtée), ou télécharge ce fichier avec ton navigateur et mets-le dans $INSTDIR :$\r$\n${TEXPAGE}"
   tex_ok:
   WriteUninstaller "$INSTDIR\Desinstaller.exe"
   ; raccourcis : bureau + menu Démarrer (version normale et version légère)
@@ -93,6 +107,30 @@ Section "Jeu" SecJeu
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ZMBLAND" "NoModify" 1
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ZMBLAND" "NoRepair" 1
 SectionEnd
+
+;  $2 = taille de ZMBLAND_textures.pck (0 s'il n'y est pas)
+Function TexTaille
+  StrCpy $2 0
+  ClearErrors
+  FileOpen $1 "$INSTDIR\ZMBLAND_textures.pck" r
+  IfErrors +3
+  FileSeek $1 0 END $2
+  FileClose $1
+FunctionEnd
+
+;  après un essai : $4 = "ok" si le fichier a la bonne taille ; trop gros (abîmé) : effacé
+Function TexVerifie
+  Call TexTaille
+  DetailPrint "  code $0 · $2 octets sur ${TEXSIZE}"
+  StrCpy $4 ""
+  StrCmp $2 "${TEXSIZE}" 0 pas_bon
+    StrCpy $4 "ok"
+    Return
+  pas_bon:
+  IntCmp $2 ${TEXSIZE} garde garde 0
+  Delete "$INSTDIR\ZMBLAND_textures.pck"
+  garde:
+FunctionEnd
 
 Section "Uninstall"
   Delete "$INSTDIR\ZMBLAND.exe"
