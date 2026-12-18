@@ -2501,6 +2501,98 @@ func _tour() -> void:
 				D.listen(D.by_id.d03)
 				await _snap("doc_gaines", 30)
 				G.radio.skip()
+	if only.contains("souffle"):        # étape 23 : endurance, souffle, visée qui tremble, souffle retenu, lampe secouée
+		G.cheat.god = true
+		G.cheat.noz = true
+		clear_zombies()
+		var I = G.inp
+		var step := 1.0 / 60.0
+		var walk := func(sec: float, run: bool) -> void:          # sans image : on fait tourner l'endurance à la main
+			for i in int(sec / step):
+				P.vx = 0.0 if not run else 6.4; P.vz = 0.0
+				P._stamina_tick(step, run and not P.winded, I)
+				P.sprinting = run and not P.winded
+		P.stamina = 1.0; P.winded = false; P.puff = 0.0; P.heard = {}
+		var t := 0.0
+		while not P.winded and t < 20.0:
+			walk.call(step, true); t += step
+		print("SOUFFLE sprint depuis le plein : à bout après %.1f s · endurance %.2f · essoufflement %.2f · souffles forts entendus %d" % [t, P.stamina, P.puff, int(P.heard.get("fort", 0))])
+		var t2 := 0.0
+		while P.winded and t2 < 30.0:
+			walk.call(step, true); t2 += step                   # on appuie toujours sur sprint : refusé
+		print("SOUFFLE sprint refusé à bout pendant %.1f s (reprise à 35 %%) · endurance %.2f" % [t2, P.stamina])
+		var t3 := 0.0
+		P.vx = 1.5
+		while P.stamina < 0.999 and t3 < 30.0:
+			P._stamina_tick(step, false, I); t3 += step
+		print("SOUFFLE endurance pleine en marchant après %.1f s de plus · souffles %s" % [t3, P.heard])
+		walk.call(6.0, false)
+		print("SOUFFLE au repos : essoufflement %.2f · souffles %s" % [P.puff, P.heard])
+		# la visée qui tremble
+		P.ads = 1.0
+		P.puff = 0.0
+		var amp := func() -> float:
+			var m := 0.0
+			for i in 120:
+				G.time += step
+				m = maxf(m, P.aim_sway().length())
+			return m
+		var rest: float = amp.call()
+		P.puff = 1.0
+		var tired: float = amp.call()
+		# souffle retenu : il faut une arme à lunette
+		var zid := ""
+		for k in G.WEAPONS:
+			if G.WEAPONS[k].get("zoom", 0): zid = k; break
+		var g0: Dictionary = P.gun().duplicate()
+		P.gun().id = zid
+		I.sprint_k = true
+		P.heard = {}
+		for i in 30: P._stamina_tick(step, false, I)
+		var held: float = amp.call()
+		var hold_len := 0.0
+		while P.held_b > 0.0 and hold_len < 10.0:
+			P._stamina_tick(step, false, I); hold_len += step
+		I.sprint_k = false
+		var after: float = amp.call()
+		print("SOUFFLE visée (lunette %s) : tremblement au calme %.4f · après la course %.4f · souffle retenu %.4f · retenu %.1f s puis relâché %.4f · %s" % [zid, rest, tired, held, hold_len + 0.5, after, P.heard])
+		P.gun().id = g0.id
+		P.ads = 0.0; P.puff = 0.0; P.hold_cool = 0.0
+		# lampe secouée
+		P.torch_on = true
+		P.battery = 12.0; P.shake_boost = 0.0
+		var lows := 0
+		for i in 240:
+			P._torch_tick(step, I); G.time += step
+			if P.torch_k < 0.2: lows += 1
+		P.shake_lamp()
+		var lows2 := 0
+		for i in 240:
+			P._torch_tick(step, I); G.time += step
+			if P.torch_k < 0.2: lows2 += 1
+		P.battery = 0.0; P.shake_boost = 0.0
+		for i in 60: P._torch_tick(step, I)
+		var k0: float = P.torch_k
+		P.shake_cd = 0.0; P.shake_lamp()
+		for i in 30: P._torch_tick(step, I)
+		print("SOUFFLE lampe à 12 %% : images presque éteintes sur 4 s %d avant, %d après l'avoir secouée · vide : %.2f → %.2f secouée" % [lows, lows2, k0, P.torch_k])
+		P.battery = 100.0; P.shake_boost = 0.0
+		# pièce fermée
+		var where := []
+		for q in [["sas", Vector2(9.5, 9.0)], ["rue", Vector2(30.0, 40.0)], ["pharmacie", Vector2(12.0, 66.0)], ["commissariat", Vector2(-17.0, 64.0)], ["métro", Vector2(-66.0, -47.0)]]:
+			P.x = q[1].x; P.z = q[1].y
+			where.append("%s %s (%s)" % [q[0], P.enclosed(), Grid.zone_at(P.x, P.z)])
+		print("SOUFFLE pièce fermée : %s" % ", ".join(where))
+		P.x = 9.5; P.z = 9.0; P.stamina = 0.0; P.winded = true; P.puff = 1.0
+		await get_tree().process_frame; await get_tree().process_frame
+		print("SOUFFLE voile (sans image) : essoufflement %.2f · voile %.2f · mode %s" % [P.puff, float(hud.fx_mat.get_shader_parameter("puff")), G.mode])
+		if not only.contains("sansvue"):
+			P.x = 9.5; P.z = 9.0; P.y = Rues.floor_y(P.x, P.z); P.yaw = PI; P.pitch = -0.1; P.vx = 0.0; P.vz = 0.0
+			P.stamina = 1.0; P.puff = 0.0; P.winded = false
+			await _snap("souffle_repos", 12)
+			P.stamina = 0.0; P.winded = true; P.puff = 1.0
+			await _snap("souffle_a_bout", 4)
+			print("SOUFFLE voile : essoufflement %.2f · voile %.2f" % [P.puff, float(hud.fx_mat.get_shader_parameter("puff"))])
 	if only.contains("butin"):          # munitions et trousses lâchées par les zombies, ramassées en marchant dessus
 		G.cheat.noz = true
 		G.cheat.god = true

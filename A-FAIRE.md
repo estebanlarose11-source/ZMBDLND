@@ -555,6 +555,7 @@ des choses sur Sketchfab que tu ne peux pas faire parce que ça ne répond pas, 
   dictaphones, bureau couché, porte défoncée (le modèle de porte du kit couché), papiers. À prendre sur Sketchfab : de
   vrais lits de camp militaires, un dictaphone, des sacs de sable, des corps de soldats posés (assis contre une
   caisse), une porte défoncée en morceaux, des liasses de papiers et classeurs éparpillés.
+- 18 déc., début de l'étape 23 (endurance et souffle) : 401 (clé refusée). L'étape 23 n'a besoin d'aucun modèle.
 - (chaque étape R2 à R5 ajoute ici les modèles qu'elle n'a pas pu prendre, avec ce qui les remplace en attendant)
 
 ### La charte réaliste (pour tout ce qui est fait à partir du 17 décembre 2026)
@@ -1235,6 +1236,25 @@ Le sprint est sans limite aujourd'hui (`player.gd`) ; le cœur bat déjà quand 
 - **La lampe** : sa batterie est prévue à l'étape 10. Si elle est faite, ajouter seulement : secouer la lampe pour la
   ranimer un moment (touche libre, par exemple T : F sert déjà comme E) et les piles trouvées en fouillant (étape 21).
 - Essai `--only=souffle`.
+
+**Avancement étape 23 — fait (18 décembre)** :
+- **Endurance** (`player.gd`, `_stamina_tick`) : 8 s de sprint depuis le plein, puis à bout : plus de sprint tant
+  qu'elle n'est pas revenue à 35 % (3 s en marchant), pleine 4,5 s plus tard ; plus vite à l'arrêt. Pas de jauge.
+- **Souffle** : essoufflement qui suit l'endurance avec du retard ; on l'entend (souffles forts de plus en plus
+  rapprochés, puis 3 souffles calmes), 3,5 dB plus fort dans une pièce fermée (complexe, bâtiments, maison, égouts et
+  métro ; pas dans la rue). Le voile sombre des bords bat au rythme du souffle (2 à 3 fois plus sombre sur les bords à
+  bout, rien au centre). La tête respire plus ample.
+- **Visée qui tremble** après une course (environ 0,7° au plus) ; **souffle retenu** à la lunette : Maj (ou clic du
+  stick gauche maintenu) en visée, 4 s au plus, tremblement divisé par 15, puis on relâche (bruit du souffle relâché)
+  et la visée tremble 2,5 s.
+- **Lampe secouée** : T (ou gauche de la croix ; touche changeable dans les options) : piles faibles → elle ne clignote
+  plus pendant 6 s ; vide → faible lumière 3 s ; secousse de l'image et bruit des piles. Le HUD le rappelle quand les
+  piles sont faibles. Les piles trouvées en fouillant sont déjà là (étape 21).
+- Sons faits ici (`tools/sfx.py souffle`) : souffle fort ×4, souffle calme ×3, souffle relâché ×2, lampe secouée ×2.
+- Essai `--only=souffle` (sans image : `sansvue`) : à bout après 8,0 s ; sprint refusé 3,0 s ; plein 4,5 s plus tard ;
+  13 souffles forts puis 2 calmes ; tremblement 0 au calme, 0,0120 rad après la course, 0,0008 souffle retenu (4,0 s),
+  0,0107 juste après ; lampe à 12 % : 17 images presque éteintes sur 4 s avant, 0 après l'avoir secouée ; vide
+  0,12 → 0,40 ; pièce fermée : sas, pharmacie, commissariat, métro oui, rue non.
 
 ### 24. Une ville vivante dehors
 Il y a déjà les colonnes de fumée, les bidons qui brûlent et le vent (`act2.gd`). Ajouter :

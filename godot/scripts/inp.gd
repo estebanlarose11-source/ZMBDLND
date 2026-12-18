@@ -23,6 +23,8 @@ var knife_p := false
 var heal_p := false               # H ou croix bas : trousse de soin
 var torch_p := false              # L ou croix haut : lampe torche
 var throw_p := false              # G ou LB : lancer une bouteille, une brique (étape 20)
+var shake_p := false              # T ou gauche de la croix : secouer la lampe (étape 23)
+var hold_pad := false             # clic du stick gauche maintenu : retenir son souffle à la lunette (étape 23)
 var sprint_p := false
 var sprint_k := false
 var pause_p := false
@@ -125,6 +127,7 @@ func poll() -> void:
 	var kh := _ke(G.key_of("soin"))
 	var kl := _ke(G.key_of("lampe"))
 	var kg := _ke(G.key_of("lancer"))
+	var kt := _ke(G.key_of("secouer"))
 	mx = (1.0 if _k(KD) or _k(KEY_RIGHT) else 0.0) - (1.0 if _k(KA) or _k(KEY_LEFT) else 0.0)
 	mz = (1.0 if _k(KW) or _k(KEY_UP) else 0.0) - (1.0 if _k(KS) or _k(KEY_DOWN) else 0.0)
 	pad_lx = 0.0; pad_ly = 0.0
@@ -168,6 +171,8 @@ func poll() -> void:
 	heal_p = kh or pdd
 	torch_p = kl or pdu
 	throw_p = kg or _be(JOY_BUTTON_LEFT_SHOULDER)
+	shake_p = kt or pdl
+	hold_pad = _b(JOY_BUTTON_LEFT_STICK)
 	sprint_p = pls
 	sprint_k = _k(G.key_of("courir"))
 	pause_p = kp or kesc or pstart or pback

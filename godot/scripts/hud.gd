@@ -648,7 +648,7 @@ func _build_title() -> void:
 	_gap(v, 30)
 	var ctl := _center(v)
 	ctl.add_theme_constant_override("separation", 70)
-	_ctl_table(ctl, "MANETTE", [["Stick gauche", "Bouger · clic = sprint"], ["Stick droit", "Viser"], ["LT / RT", "Viser / tirer"], ["A", "Sauter"], ["X", "Recharger · acheter · ouvrir"], ["Y", "Changer d'arme"], ["B / RB", "Couteau"], ["LB", "Lancer (bouteille, brique)"], ["Croix bas / haut", "Trousse / lampe"], ["Start", "Pause"]])
+	_ctl_table(ctl, "MANETTE", [["Stick gauche", "Bouger · clic = sprint"], ["Stick droit", "Viser"], ["LT / RT", "Viser / tirer"], ["A", "Sauter"], ["X", "Recharger · acheter · ouvrir"], ["Y", "Changer d'arme"], ["B / RB", "Couteau"], ["LB", "Lancer (bouteille, brique)"], ["Croix bas / haut / gauche", "Trousse / lampe / secouer"], ["Start", "Pause"]])
 	kb_box = VBoxContainer.new()
 	ctl.add_child(kb_box)
 	_kb_table()
@@ -717,7 +717,7 @@ func _kb_table() -> void:
 	var mv: String = "%s %s %s %s / flèches" % [K.call("avancer"), K.call("gauche"), K.call("reculer"), K.call("droite")]
 	_ctl_table(kb_box, "CLAVIER · SOURIS", [[mv, "Bouger"], ["Souris", "Viser · clic gauche tirer · droit viser"], [K.call("courir"), "Sprint"],
 		[K.call("sauter"), "Sauter"], ["%s / %s" % [K.call("recharger"), K.call("utiliser")], "Recharger / acheter · ouvrir"], ["1 2 / molette", "Changer d'arme"],
-		[K.call("couteau"), "Couteau"], [K.call("lancer"), "Lancer (bouteille, brique)"], ["%s / %s" % [K.call("soin"), K.call("lampe")], "Trousse / lampe"], ["Échap", "Pause"]])
+		[K.call("couteau"), "Couteau"], [K.call("lancer"), "Lancer (bouteille, brique)"], ["%s / %s / %s" % [K.call("soin"), K.call("lampe"), K.call("secouer")], "Trousse / lampe / secouer"], ["Échap", "Pause"]])
 
 static func _thousands(n: int) -> String:
 	var t := str(n)
@@ -1430,13 +1430,15 @@ func tick(dt: float, prompt) -> void:
 	med_l.modulate.a = move_toward(med_l.modulate.a, 1.0 if (P.hp < P.hp_max - 1.0 or P.heal_left > 0.0 or P.meds > 0) else 0.35, dt * 2.5)
 	# lampe : bleu, orange sous 25 %, rouge vide ; éteinte = gris
 	var bk := "CROIX HAUT" if G.inp.dev == "pad" else G.key_name("lampe")
-	bat_l.text = ("LAMPE %d %%" % ceili(P.battery)) + ("" if P.torch_on else "   ·   ÉTEINTE (%s)" % bk) + (("   ·   PILES VIDES" if P.battery <= 0.0 else "   ·   PILES FAIBLES") if P.battery <= 25.0 and P.torch_on else "")
+	bat_l.text = ("LAMPE %d %%" % ceili(P.battery)) + ("" if P.torch_on else "   ·   ÉTEINTE (%s)" % bk) + (("   ·   PILES VIDES" if P.battery <= 0.0 else "   ·   PILES FAIBLES") + "   ·   %s : SECOUER" % ("CROIX GAUCHE" if G.inp.dev == "pad" else G.key_name("secouer")) if P.battery <= 25.0 and P.torch_on else "")
 	bat_l.label_settings.font_color = Color(0.6, 0.6, 0.6, 0.8) if not P.torch_on else (Color("#8ad0ff") if P.battery > 25.0 else (Color("#ffb040") if P.battery > 0.0 else Color("#ff5a40")))
 	bat_l.modulate.a = move_toward(bat_l.modulate.a, 1.0 if (P.battery < 60.0 or not P.torch_on) else 0.45, dt * 2.5)
 	# voile
 	var hurt := clampf((1.0 - hpk) / 0.75, 0.0, 1.0) * (1.4 if G.mode == "dead" else 1.0)
 	fx_mat.set_shader_parameter("hurt", hurt)
 	fx_mat.set_shader_parameter("vig", 1.0 + P.ads * 0.35)
+	# étape 23 : essoufflé, le voile des bords bat avec le souffle
+	fx_mat.set_shader_parameter("puff", clampf((P.puff - 0.25) / 0.75, 0.0, 1.0) * (0.6 + 0.15 * sin(G.time * TAU / lerpf(1.5, 0.78, P.puff))))
 	var alarm := 0.0
 	if G.director.alarm_t > 0.0:
 		alarm = (sin(G.time * 6.3) * 0.5 + 0.5) * minf(1.0, G.director.alarm_t / 2.0)

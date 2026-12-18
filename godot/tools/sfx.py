@@ -1359,10 +1359,61 @@ def make_fouille():
         write(f'casier_{i}', small_room(x, 0.3), 0.85)
 
 
+def _souffle(n, rng, lo, hi, forms):
+    """Un souffle : bruit passé dans les résonances de la bouche et de la gorge, enveloppe en cloche."""
+    src = noise(n, rng) * (0.6 + 0.4 * np.abs(smooth_noise(n, 25, rng)))
+    x = bp(src, lo, hi) * 0.4
+    for f, bw, a in forms:
+        x += bp(src, f - bw / 2, f + bw / 2, 2) * a
+    t = np.linspace(0, 1, n)
+    return x * np.sin(np.pi * t) ** 1.4
+
+
+def make_souffle():
+    """Étape 23 : la respiration du joueur. Après une course : inspiration courte par la bouche, expiration forte (un
+    peu de voix dans la gorge) ; plus calme ensuite. Le hoquet quand on relâche le souffle retenu (lunette). La lampe
+    qu'on secoue : piles qui cognent dans le tube, ressort, petit claquement de l'interrupteur."""
+    rng = np.random.default_rng(2323)
+    for i in range(4):                                                        # essoufflé
+        d_in, d_ex = rng.uniform(0.26, 0.34), rng.uniform(0.36, 0.48)
+        x = np.zeros(N(d_in + d_ex + 0.15))
+        place(x, _souffle(N(d_in), rng, 1200, 6500, [(2400, 900, 0.5), (4200, 1200, 0.3)]) * 0.55, 0.0)
+        ex = _souffle(N(d_ex), rng, 300, 4500, [(650, 300, 0.9), (1150, 400, 0.6), (2500, 700, 0.35)])
+        tn = tt(N(d_ex))
+        ex += np.sin(2 * np.pi * np.cumsum(np.full(N(d_ex), rng.uniform(105, 125))) / SR) * 0.05 * np.sin(np.pi * tn / d_ex) ** 3
+        place(x, ex, d_in + rng.uniform(0.03, 0.07))
+        write(f'souffle_fort_{i}', small_room(x, 0.12), 0.8)
+    for i in range(3):                                                        # on reprend son souffle
+        d_in, d_ex = rng.uniform(0.7, 0.9), rng.uniform(0.9, 1.2)
+        x = np.zeros(N(d_in + d_ex + 0.3))
+        place(x, _souffle(N(d_in), rng, 900, 5000, [(1800, 900, 0.4)]) * 0.4, 0.0)
+        place(x, _souffle(N(d_ex), rng, 250, 3500, [(600, 300, 0.7), (1100, 400, 0.4)]), d_in + 0.15)
+        write(f'souffle_calme_{i}', small_room(x, 0.1), 0.6)
+    for i in range(2):                                                        # souffle retenu qu'on relâche
+        x = np.zeros(N(1.5))
+        place(x, _souffle(N(0.22), rng, 1500, 7000, [(2800, 1000, 0.6)]) * 0.7, 0.0)
+        place(x, _souffle(N(1.1), rng, 250, 4000, [(600, 300, 1.0), (1200, 500, 0.6), (2400, 700, 0.3)]), 0.25)
+        write(f'souffle_relache_{i}', small_room(x, 0.12), 0.8)
+    for i in range(2):                                                        # la lampe secouée
+        d = 0.75
+        x = np.zeros(N(d))
+        for k in range(3):                                                    # trois secousses
+            t0 = 0.05 + k * 0.2 + rng.uniform(-0.02, 0.02)
+            for j in range(rng.integers(3, 6)):                               # les piles cognent
+                m = N(0.05)
+                place(x, modal(m, rng.uniform(1800, 4200, 3), rng.uniform(0.004, 0.012, 3), [1, 0.6, 0.4], rng) * rng.uniform(0.3, 0.8),
+                      t0 + rng.uniform(0, 0.06))
+            m = N(0.08)
+            place(x, bp(noise(m, rng), 2500, 9000) * env(m, 0.002, 0.02) * 0.25, t0)          # le ressort
+        m = N(0.03)
+        place(x, modal(m, [3200, 5100], [0.004, 0.003], [1, 0.5], rng) * 0.6, 0.68)            # l'interrupteur
+        write(f'secouer_{i}', small_room(x, 0.15), 0.8)
+
+
 if __name__ == '__main__':
     import sys
-    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction', 'bruit', 'fouille']
+    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction', 'bruit', 'fouille', 'souffle']
     for k in only:
         print('…', k, flush=True)
-        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction, 'bruit': make_bruit, 'fouille': make_fouille}[k]()
+        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction, 'bruit': make_bruit, 'fouille': make_fouille, 'souffle': make_souffle}[k]()
     print('ok', len(os.listdir(OUT)), 'fichiers')

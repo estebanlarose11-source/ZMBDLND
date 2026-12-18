@@ -256,6 +256,10 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     `G.radio.lines` (qui « DICTA:Nom »), liste de la pause (`open_list`), sauvegarde « documents ».
     `scripts/recit.gd` (G.recit) : les 6 scènes figées. Essai : `--headless … "--only=documents,sansvue"` (lignes
     `DOCUMENTS`) ; captures `--only=documents,doclire`, `documents,docscenes`, `documents,docville`.
+  - **Endurance et souffle** (étape 23, 18 décembre 2026) : `player.gd` (`_stamina_tick`, `aim_sway`, `shake_lamp`,
+    `enclosed`) : constantes STAM_RUN, STAM_BACK, HOLD_MAX ; voile `puff` dans `shaders/hud_fx.gdshader` ; touche
+    « secouer » (T) dans `G.KEYS`, `inp.shake_p`, `inp.hold_pad`. Sons : `python3 tools/sfx.py souffle`. Essai :
+    `--headless … "--only=souffle,sansvue"` (lignes `SOUFFLE`).
   - **Mémoire des captures** : le rendu logiciel (llvmpipe) monte à 12-13 Go dans la ville, la limite est 14,3 Go ;
     lancer les captures avec `LP_NUM_THREADS=2` devant et `--audio-driver Dummy` (avant `--`), un lieu à la fois.
     Après avoir ajouté des images ou des sons : `godot --headless --import && python3 tools/imports.py && godot

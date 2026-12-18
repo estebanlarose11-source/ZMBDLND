@@ -57,6 +57,21 @@ var knife_hit := false
 var bob := 0.0
 var shake := 0.0
 var breath := 1.0                   # R3 : souffle (plus fort après une course, retenu en visée)
+## Étape 23 : endurance (environ 8 s de sprint), essoufflement, souffle retenu à la lunette, lampe qu'on secoue.
+const STAM_RUN := 8.0                # secondes de sprint, endurance pleine
+const STAM_BACK := 7.0               # secondes pour la refaire en marchant (plus vite à l'arrêt)
+const HOLD_MAX := 4.0                # souffle retenu à la lunette
+var stamina := 1.0
+var winded := false                  # à bout : plus de sprint tant qu'on n'a pas repris 35 %
+var puff := 0.0                      # essoufflement ressenti (0 → 1) : souffle, voile, visée qui tremble
+var stam_wait := 0.0                 # petit délai avant que l'endurance revienne
+var breath_t := 0.0                  # prochain souffle qu'on entend
+var calm_left := 0                   # souffles calmes après une course
+var held_b := 0.0                    # souffle retenu (lunette)
+var hold_cool := 0.0                 # on a relâché : il faut reprendre son souffle
+var shake_boost := 0.0               # lampe secouée : elle repart un moment
+var shake_cd := 0.0
+var heard := {}                      # souffles entendus par sorte (essai --only=souffle)
 var spread_boost := 0.0
 var heart_t := 0.0
 var on_ground := true
@@ -170,6 +185,7 @@ func reset(diff: String) -> void:
 	cur = 0
 	ads = 0.0; sprint = false; sprinting = false; next_shot = 0.0; reload = 0.0; rel_dur = 0.0; swap = 0.0; swap_to = -1
 	knife = 0.0; knife_hit = false; bob = 0.0; shake = 0.0; spread_boost = 0.0; heart_t = 0.0; on_ground = true
+	stamina = 1.0; winded = false; puff = 0.0; held_b = 0.0; hold_cool = 0.0; shake_boost = 0.0; calm_left = 0
 	dead_t = 0.0; hit_dir = 0.0; hit_dir_t = 0.0
 
 func gun() -> Dictionary:
@@ -253,10 +269,11 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 	pitch = clampf(pitch, -1.5, 1.5)
 	fwd = Vector3(-sin(yaw), 0, -cos(yaw)); right = Vector3(cos(yaw), 0, -sin(yaw))
 	# sprint (clic du stick = bascule, Maj = maintenu)
-	if I.sprint_p and I.mz > 0.3: sprint = not sprint
-	var sprint_on: bool = (sprint or I.sprint_k) and I.mz > 0.3 and ads < 0.2 and not I.fire
+	if I.sprint_p and I.mz > 0.3 and ads < 0.2: sprint = not sprint
+	var sprint_on: bool = (sprint or I.sprint_k) and I.mz > 0.3 and ads < 0.2 and not I.fire and not winded
 	if I.mz <= 0.3: sprint = false
 	sprinting = sprint_on
+	_stamina_tick(dt, sprint_on, I)
 	# déplacement
 	var spd := (6.4 if sprint_on else 4.2 * (1.0 - ads * 0.42)) * spd_k
 	var tx: float = (right.x * I.mx + fwd.x * I.mz) * spd
@@ -364,6 +381,11 @@ func _torch_tick(dt: float, I) -> void:
 	if I.torch_p:
 		torch_on = not torch_on
 		Sfx.play("tick", -10.0, 1.4 if torch_on else 1.0)
+	# étape 23 : secouer la lampe (T, gauche de la croix) : les piles se recalent, elle repart un moment
+	shake_cd = maxf(0.0, shake_cd - dt)
+	shake_boost = maxf(0.0, shake_boost - dt)
+	if I.shake_p and torch_on and shake_cd <= 0.0:
+		shake_lamp()
 	if torch_on and not G.t_on("god"):
 		battery = maxf(0.0, battery - 100.0 / BATT_S * dt)
 	var want := 0.0
@@ -373,9 +395,12 @@ func _torch_tick(dt: float, I) -> void:
 			# piles faibles : plus faible, et elle clignote de temps en temps (plus souvent quand c'est presque fini)
 			want = lerpf(0.35, 1.0, battery / 25.0)
 			var f := sin(G.time * 23.0) + sin(G.time * 3.7 + 1.3) + sin(G.time * 0.9)
-			if f > 2.35 - (1.0 - battery / 25.0) * 0.9: want *= 0.08
+			if shake_boost > 0.0:
+				want = maxf(want, lerpf(0.5, 0.85, minf(1.0, shake_boost / 3.0)))   # secouée : plus de clignotement
+			elif f > 2.35 - (1.0 - battery / 25.0) * 0.9: want *= 0.08
 		else:
-			want = 0.12
+			# vide : secouée, elle donne encore une faible lumière quelques secondes
+			want = 0.12 if shake_boost <= 0.0 else lerpf(0.12, 0.4, minf(1.0, shake_boost / 2.0))
 	if torch_cut > 0.0:
 		torch_cut -= dt
 		want *= 0.0 if (torch_cut > 0.25 and sin(G.time * 41.0) + sin(G.time * 17.0) < 1.2) else 1.0
@@ -387,6 +412,85 @@ func _torch_tick(dt: float, I) -> void:
 	torch.light_energy = torch_e0 * torch_k * torch_near
 	torch.visible = torch_k > 0.01
 	torch_fill.visible = torch_on
+
+## Étape 23 : la lampe secouée (secousse de l'arme et de la lumière, piles qui cognent).
+func shake_lamp() -> void:
+	shake_cd = 1.0
+	shake = maxf(shake, 0.25)
+	torch_cut = 0.0
+	if battery > 25.0: shake_boost = 1.0          # rien à ranimer : juste le geste
+	elif battery > 0.0: shake_boost = 6.0
+	else: shake_boost = 3.0
+	Sfx.play("secouer", -8.0)
+
+## Étape 23 : endurance, essoufflement, souffles qu'on entend (plus fort dans une pièce fermée).
+func _stamina_tick(dt: float, run: bool, I) -> void:
+	var god: bool = G.t_on("god") and not G.demo
+	if run and not god:
+		stamina = maxf(0.0, stamina - dt / STAM_RUN)
+		stam_wait = 0.6
+		if stamina <= 0.0 and not winded:
+			winded = true; sprint = false
+			breath_t = 0.0
+	else:
+		stam_wait = maxf(0.0, stam_wait - dt)
+		if stam_wait <= 0.0:
+			var moving: bool = Vector2(vx, vz).length() > 1.0
+			stamina = minf(1.0, stamina + dt / (STAM_BACK if moving else STAM_BACK * 0.6))
+	if winded and stamina >= 0.35: winded = false
+	# l'essoufflement suit l'endurance, avec du retard (on souffle encore un peu après s'être arrêté)
+	var want := clampf((0.85 - stamina) / 0.85, 0.0, 1.0)
+	if winded: want = 1.0
+	puff = G.damp(puff, want, 1.6 if want > puff else 0.35, dt)
+	# souffle retenu à la lunette (Maj, ou clic du stick gauche en visée)
+	hold_cool = maxf(0.0, hold_cool - dt)
+	var W: Dictionary = G.WEAPONS.get(gun().id, {}) if not guns.is_empty() else {}
+	var want_hold: bool = ads > 0.6 and W.get("zoom", 0) and (I.sprint_k or I.hold_pad) and hold_cool <= 0.0
+	if want_hold:
+		held_b += dt
+		if held_b >= HOLD_MAX: _release_breath()
+	elif held_b > 0.0:
+		_release_breath()
+	# les souffles qu'on entend
+	breath_t -= dt
+	if held_b > 0.0: return
+	if puff > 0.3:
+		calm_left = 3
+		if breath_t <= 0.0:
+			breath_t = lerpf(1.5, 0.78, puff) * randf_range(0.92, 1.08)
+			heard["fort"] = int(heard.get("fort", 0)) + 1
+			Sfx.play("souffle_fort", lerpf(-24.0, -11.0, puff) + (3.5 if enclosed() else 0.0), randf_range(0.96, 1.04))
+	elif calm_left > 0 and breath_t <= 0.0:
+		calm_left -= 1
+		breath_t = randf_range(2.6, 3.2)
+		heard["calme"] = int(heard.get("calme", 0)) + 1
+		Sfx.play("souffle_calme", -22.0 + (3.5 if enclosed() else 0.0) - (3 - calm_left) * 2.0)
+
+func _release_breath() -> void:
+	var held := held_b
+	held_b = 0.0
+	if held > 0.4:
+		hold_cool = 2.5
+		puff = maxf(puff, minf(0.75, held / HOLD_MAX))     # on souffle après l'avoir retenu
+		breath_t = 1.4
+		heard["relache"] = int(heard.get("relache", 0)) + 1
+		Sfx.play("souffle_relache", -13.0 + (3.0 if enclosed() else 0.0))
+
+## Dans une pièce fermée (complexe, égouts, bâtiments, maison) : le souffle résonne plus.
+func enclosed() -> bool:
+	var zn := Grid.zone_at(x, z)
+	if zn != "ville" and zn != "": return true
+	if G.batiments and G.batiments.has_method("inside") and G.batiments.inside(): return true
+	if G.campagne and G.campagne.has_method("inside") and G.campagne.inside(): return true
+	return false
+
+## Tremblement de la visée (radians) : course récente, souffle retenu ou relâché.
+func aim_sway() -> Vector2:
+	var k := puff * 0.9
+	if held_b > 0.0: k *= 0.08
+	elif hold_cool > 0.0: k = maxf(k, 0.5 * hold_cool / 2.5)
+	var t := G.time
+	return Vector2(sin(t * 2.3) + 0.5 * sin(t * 5.1 + 1.7), sin(t * 1.7 + 0.6) + 0.5 * sin(t * 4.3)) * 0.009 * k * ads
 
 func add_battery(pct: float) -> bool:
 	if battery >= 99.5: return false
@@ -406,8 +510,9 @@ func update_camera(dt: float) -> void:
 	# presque retenu en visée
 	var moving := minf(1.0, Vector2(vx, vz).length() / 3.0) * (1.0 if on_ground else 0.0)
 	roll += cos(bob) * 0.0045 * moving
-	breath = G.damp(breath, 2.4 if sprinting else 1.0, 0.5 if sprinting else 0.25, dt)
-	var bk := breath * (1.0 - ads * 0.75)
+	breath = G.damp(breath, 1.0 + 1.6 * maxf(puff, 0.6 if sprinting else 0.0), 0.8, dt)
+	var bk := breath * (1.0 - ads * 0.75) * (0.1 if held_b > 0.0 else 1.0)
+	var sw := aim_sway()
 	var bt := G.time * TAU * (0.21 + (breath - 1.0) * 0.12)
 	var br_p := sin(bt) * 0.0022 * bk
 	var br_y := sin(bt * 0.5 + 1.1) * 0.0011 * bk
@@ -416,7 +521,7 @@ func update_camera(dt: float) -> void:
 		cam.position.y = lerpf(y + 1.62, y + 0.35, k)
 		cam.rotation = Vector3(pitch + k * 0.6, yaw, k * 0.9)
 	else:
-		cam.rotation = Vector3(pitch + recoil + br_p, yaw + recoil_h + br_y, roll)
+		cam.rotation = Vector3(pitch + recoil + br_p + sw.y, yaw + recoil_h + br_y + sw.x, roll)
 	var W: Dictionary = G.weapons.update_viewmodel(dt, bob_x, bob_y)
 	var fov := HIP_FOV - ads * (55.0 if W.get("zoom", 0) else 16.0)
 	cam.fov = fov * G.settings.fov / HIP_FOV

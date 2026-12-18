@@ -86,7 +86,7 @@ const KEYS := {
 	"droite": ["Aller à droite", KEY_D], "sauter": ["Sauter", KEY_SPACE], "courir": ["Courir", KEY_SHIFT],
 	"utiliser": ["Utiliser, acheter", KEY_E], "recharger": ["Recharger", KEY_R], "couteau": ["Couteau", KEY_V],
 	"soin": ["Trousse de soin", KEY_H], "lampe": ["Lampe torche", KEY_L],
-	"lancer": ["Lancer (bouteille, brique)", KEY_G],
+	"lancer": ["Lancer (bouteille, brique)", KEY_G], "secouer": ["Secouer la lampe", KEY_T],
 }
 ## Records par mode (user://records.cfg) : meilleur score, meilleur temps de victoire (0 = pas encore gagné).
 var records := {}

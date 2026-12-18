@@ -6,11 +6,13 @@ uniform float vig = 1.0;
 uniform float hit_a = 0.0;
 uniform float hit_ang = 0.0;
 uniform float aspect = 1.7778;
+uniform float puff = 0.0;      // étape 23 : essoufflé, un voile sombre qui bat sur les bords
 
 void fragment() {
 	vec2 p = (UV - 0.5) * vec2(aspect, 1.0);
 	float r = length(p * vec2(0.6, 1.0));
 	float a = smoothstep(0.3, 0.95, r) * 0.5 * vig;
+	a = max(a, smoothstep(0.12, 0.72, r) * puff);
 	vec3 col = vec3(0.0);
 	float h = smoothstep(0.16, 0.8, r) * hurt;
 	h = clamp(h * 1.35, 0.0, 1.0);
