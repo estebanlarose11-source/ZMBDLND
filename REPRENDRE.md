@@ -27,8 +27,10 @@ graphismes**. Fait (essais : avant/après identiques à l'œil, `ZB_SANS_OPTIM=1
 - **ULTRA** : plus de MSAA 4× par-dessus FSR 2 à pleine résolution (FSR 2 lisse déjà les bords ; ~250 Mo de mémoire
   vidéo et une bonne part du temps d'image en moins). Synchro verticale adaptative à toutes les qualités.
 - **Mémoire vidéo** (outil `--texmem`, en ULTRA : ~2 Go de textures, dont ~700 Mo de murs et sols 4K) : les cartes de
-  rugosité/occlusion/métal des murs restent en 2K même en ULTRA (−130 Mo, invisible) ; elles ne sont plus dans
-  `ZMBLAND_textures.pck` (290 fichiers au lieu de 312). Couleur et relief restent en 4K.
+  rugosité/occlusion/métal des murs restent en 2K même en ULTRA (−158 Mo au total, invisible). Couleur et relief
+  restent en 4K. Les `tex4k/*_arm.jpg` ne servent plus mais restent dans `ZMBLAND_textures.pck` : la version 8 garde
+  le fichier de textures de la version 7 tel quel (`TEXTURES=garder sh tools/windows.sh`), si bien qu'une
+  réinstallation par-dessus ne retélécharge pas 1,8 Go (l'installateur voit que la taille est bonne).
 - **Effets préparés** (`shader_baker/enabled`) : essayé, l'export s'arrête ici (Vulkan logiciel trop lent) ; laissé à
   `false`. Les premières secondes de chaque nouvel effet peuvent saccader une fois.
 - Outils : `--tris` / `--tris-at=x,z,cap` (triangles par modèle, en vue), `--bench-hide=jeton,…` (« soleil » coupe

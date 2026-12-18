@@ -1318,4 +1318,5 @@ Il y a déjà les colonnes de fumée, les bidons qui brûlent et le vent (`act2.
 - [x] O3. Objets lointains : fin d'affichage des petits objets (−26 % d'appels dans la rue, image identique).
 - [x] O4. Mémoire vidéo et ULTRA : MSAA 4× retiré (FSR 2 suffit), rugosité des murs en 2K (−130 Mo), synchro
   adaptative. Effets préparés à l'export : pas possibles ici (export trop lent sans carte graphique).
+  Version 8 (installateur) avec tout ça ; textures de la version 7 gardées.
 - [ ] O5. Bugs vus par le propriétaire en jouant (« trop de murs transparents »…) : attendre sa liste.
