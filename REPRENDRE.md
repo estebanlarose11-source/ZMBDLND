@@ -55,6 +55,16 @@ d'un pack d'animations sur une autre arme, os associés par leur nom).
 `congelateur`, `frigo`, `gondole` et `gondole_basse` ; matières d'`etal`, `congelateur` et `frigo` passées de BLEND à
 MASK (seuil 0,5, sinon des trous de pixels) ; les gondoles restent en BLEND (étagères en verre).
 
+**Mémoire** : les textures des petits objets (moins de 40 cm : clés, fusible, piles, trousse, conserves, papiers, liasse)
+sont réduites à 512 px (`tex: 512` dans `liste.mjs` ; pour un fichier déjà là : réduire les images dans le GLB **et** les
+`_N.webp` extraits à côté, puis réimporter). Dans la ville, les objets sous un nœud « Dedans » de `batiments.gd` ont une
+distance d'affichage (30 m sous 0,8 m, 50 m sous 2,5 m) : sinon toute la carte dessinait l'intérieur de l'hôpital, du
+supermarché et de l'école. `godot --headless --path . -- --tris` liste les modèles qui pèsent le plus en triangles
+(instances × triangles, distance d'affichage `vr`, 0 = toujours dessiné). À voir si un jour il faut alléger : les
+lampadaires (30 000 triangles chacun, × 23), les vélos, les nains de jardin, les chaises d'école, toujours dessinés.
+La capture `--only=ville` complète ne passe plus dans cette machine (rendu logiciel, limite 14,3 Go, 13,5 Go au départ) :
+les tests texte VILLE passent tous, et les vues `ville`, `ville_convoi`, `ville_carrefour` sont prises avant l'arrêt.
+
 **Pas branchés, exprès** : `souterrain/distributeur` et `souterrain/ventilation` (couleurs plates sans texture, déjà
 refusés en 14 bis e : rendu faux) ; `recit/porte` (porte de 1,02 m avec cadre : toutes les ouvertures des bâtiments font
 2 à 3 m et la porte de Valcourt est la porte défoncée couchée, il n'y a pas de place vraie pour elle).

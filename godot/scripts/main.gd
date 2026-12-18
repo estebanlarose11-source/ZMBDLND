@@ -58,6 +58,10 @@ func _ready() -> void:
 		_check()
 		get_tree().quit()
 		return
+	if "--tris" in OS.get_cmdline_user_args():
+		_tris()
+		get_tree().quit()
+		return
 	if "--audit" in OS.get_cmdline_user_args():
 		audit()
 		get_tree().quit()
@@ -793,6 +797,39 @@ func _process(delta: float) -> void:
 
 
 # ------------------------------------------------------------------ vérification (--check, sans image) : la ville est-elle praticable ?
+## --tris : quels modèles pèsent le plus en triangles dans toute la carte (instances × triangles)
+func _tris() -> void:
+	var cache := {}
+	var by := {}
+	var stack: Array = [get_tree().root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		stack.append_array(n.get_children())
+		var mesh: Mesh = null
+		var count := 1
+		if n is MeshInstance3D: mesh = n.mesh
+		elif n is MultiMeshInstance3D and n.multimesh:
+			mesh = n.multimesh.mesh; count = n.multimesh.instance_count
+		if mesh == null or not n.is_visible_in_tree(): continue
+		if not cache.has(mesh): cache[mesh] = mesh.get_faces().size() / 3
+		var key := ""
+		var a: Node = n
+		while a and key == "":
+			if a.scene_file_path != "": key = a.scene_file_path.get_file()
+			a = a.get_parent()
+		if key == "": key = "%s/%s" % [n.get_parent().name, n.name]
+		var e: Dictionary = by.get(key, {"tri": 0, "n": 0, "vr": 0.0})
+		e.tri += cache[mesh] * count; e.n += count
+		e.vr = maxf(e.vr, (n as GeometryInstance3D).visibility_range_end)
+		by[key] = e
+	var keys := by.keys()
+	keys.sort_custom(func(x, y): return by[x].tri > by[y].tri)
+	var tot := 0
+	for k in keys: tot += by[k].tri
+	print("TRIS total %d" % tot)
+	for k in keys.slice(0, 45):
+		print("TRIS %9d  x%-5d vr %5.0f  %s" % [by[k].tri, by[k].n, by[k].vr, k])
+
 func _check() -> void:
 	G.quest.power_now()
 	_open_doors()

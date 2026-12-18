@@ -360,13 +360,23 @@ func build() -> void:
 	_kit_commit()
 	# dehors : façades éclairées par le soleil ; dedans (murs intérieurs, sol, plafond, meubles) : pas de soleil, seulement
 	# le ciel atténué, les tubes et la lampe du joueur (comme les salles du complexe)
+	# les objets de l'intérieur (meubles, lits, rayons, conserves…) ne sont pas dessinés de loin : de la rue, on ne voit pas
+	# le fond d'un bâtiment sombre à 50 m, et sinon toute la carte dessinait l'intérieur de l'hôpital et du supermarché
 	for mi in find_children("*", "GeometryInstance3D", true, false):
 		var dedans := false
+		var meuble := false
 		var n: Node = mi.get_parent()
 		while n and n != self:
 			if n.name == "Murs" or n.name == "Dedans": dedans = true
+			if n.name == "Dedans": meuble = true
 			n = n.get_parent()
 		mi.layers = 1 if dedans else 1 | LAYER_OUT
+		if meuble and mi.visibility_range_end == 0.0:
+			var sz: Vector3 = mi.get_aabb().size * mi.global_transform.basis.get_scale().abs()
+			var m := maxf(sz.x, maxf(sz.y, sz.z))
+			if m < 2.5:
+				mi.visibility_range_end = 30.0 if m < 0.8 else 50.0
+				mi.visibility_range_end_margin = 4.0
 
 ## Murs, sol, plafond, toit d'un bâtiment.
 func _shell(id: String, g: Node3D, gi: Node3D) -> void:

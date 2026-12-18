@@ -72,14 +72,14 @@ export const LISTE = {
   'hopital/perfusion': ['5cc65c6aed374220b67f7d60e679153e', { drop: '^Crutch', h: 1.9, tri: 10000 }], // Crutch and IV Drip, Matt_LeMoine
   'hopital/housses': ['48d33832605545828f8297b64ddf599d', { l: 6.3, tri: 12000 }],   // body bag, smartinius (5 housses côte à côte)
   'magasin/caisse': ['1efcbed7fd124a89a9265c693d91b655', { tri: 30000 }],            // Cash Register, bretzel44
-  'magasin/terminal': ['0691a65af11f41008852691cfebefb1e', { l: 0.17, tri: 6000 }],   // POS-terminal
+  'magasin/terminal': ['0691a65af11f41008852691cfebefb1e', { tex: 512, l: 0.17, tri: 6000 }],   // POS-terminal
   'magasin/gondole': ['281dfe46d8cf495c8c6a9649ba344f8c', { keep: 'big_shelve\\.001_', tri: 12000 }],  // General Supermarket - Furniture, leoskateman
   'magasin/gondole_basse': ['281dfe46d8cf495c8c6a9649ba344f8c', { keep: 'big_shelve_general', tri: 8000 }],
   'magasin/congelateur': ['281dfe46d8cf495c8c6a9649ba344f8c', { keep: 'freezer(_door)?\\.001_', tri: 12000 }],
   'magasin/frigo': ['281dfe46d8cf495c8c6a9649ba344f8c', { keep: 'fridge\\.001_', tri: 12000 }],
   'magasin/etal': ['281dfe46d8cf495c8c6a9649ba344f8c', { keep: 'furniture_display\\.001_', tri: 12000 }],
   'magasin/vitrine_frais': ['2b777f898a3d4ee9bf124390f0440b31', { tri: 30000 }],     // Display Case for Groceries
-  'magasin/conserves': ['f7562dd4f11f4cbaa2cac58c38a85e1c', { h: 0.11, tri: 6000 }], // Tin can, Yarik16 (sans étiquette)
+  'magasin/conserves': ['f7562dd4f11f4cbaa2cac58c38a85e1c', { tex: 512, h: 0.11, tri: 6000 }], // Tin can, Yarik16 (sans étiquette)
     'ecole/cartable': ['524d7fc724094ead9f203ed06bae76e1', { h: 0.42, tri: 10000 }],    // School Backpack, MadeByYeshe
   'ecole/tableau': ['34e922aab07a47df9f6032a8ac700cfd', { l: 3.6, tri: 12000, tex: 2048 }], // Blackboard, barism09
   'bureau/armoire_tiroirs': ['d217a4bbdfa2426eb32ebf3b1007a8c3', { keep: '^box_7$', tri: 6000, ry: 180 }], // Filing Cabinet, ahmagh2e
@@ -90,19 +90,19 @@ export const LISTE = {
   'bureau/trousse_murale': ['e6177c57f52e4e76970d1349472a21eb', { h: 0.4, tri: 6000 }],
   'camp/lit_camp': ['6c9d6c64d2634ddeabd625d704862175', { l: 1.95, tri: 12000 }],     // Camping bed, Fruitgeoff
   // ── 6. le butin, la caisse mystère
-  'butin/trousse': ['9be7228c7dfa4ec08e8dbfea5cbd5b39', { l: 0.3, tri: 6000 }],
-  'butin/fusible': ['2c09b1e3e1d6475a99172ebe2f18cd51', { l: 0.14, tri: 6000 }],      // Electronic Fuse
-  'butin/badge': ['faef17b5db2845f19847ff6eff6d6a55', { l: 0.4, tri: 6000 }],         // lanyard ID badge
+  'butin/trousse': ['9be7228c7dfa4ec08e8dbfea5cbd5b39', { tex: 512, l: 0.3, tri: 6000 }],
+  'butin/fusible': ['2c09b1e3e1d6475a99172ebe2f18cd51', { tex: 512, l: 0.14, tri: 6000 }],      // Electronic Fuse
+  'butin/badge': ['faef17b5db2845f19847ff6eff6d6a55', { tex: 512, l: 0.4, tri: 6000 }],         // lanyard ID badge
   'butin/caisse_mystere': ['6597d3858df94da698ece8e0038f50b7', { l: 1.2, tri: 12000 }], // Weapons Crate, sousinho
-  'butin/cles': ['2dbcae14689b42ba9b55912d8be15326', { l: 0.11, tri: 6000 }],           // Keys, stfuaahil
-  'butin/piles': ['d3e533bb1bd948f68bf0a7ead9a5e211', { l: 0.09, tri: 4000, efface: [[0, 0, 0.77, 1]] }],          // AA Battery, HusarL
+  'butin/cles': ['2dbcae14689b42ba9b55912d8be15326', { tex: 512, l: 0.11, tri: 6000 }],           // Keys, stfuaahil
+  'butin/piles': ['d3e533bb1bd948f68bf0a7ead9a5e211', { tex: 512, l: 0.09, tri: 4000, efface: [[0, 0, 0.77, 1]] }],          // AA Battery, HusarL
   // ── 7. le décor qui raconte
-  'recit/dictaphone': ['ee1e07ac6f834e8eb0fac87504c4dbb3', { l: 0.14, tri: 7000 }],     // Voice Recorder, zack_taylor
+  'recit/dictaphone': ['ee1e07ac6f834e8eb0fac87504c4dbb3', { tex: 512, l: 0.14, tri: 7000 }],     // Voice Recorder, zack_taylor
   'recit/porte': ['f2f77bd326c9486eaee65b87e84e9be9', { h: 2.05, tri: 12000 }],      // Old Door, jesperbj
-  'recit/papier1': ['7f8b8e5eeb74428f9f326a398baccb5d', { keep: '^Paper_01' }],     // Dirty Crumpled Pieces of Paper
-  'recit/papier2': ['7f8b8e5eeb74428f9f326a398baccb5d', { keep: '^Paper_03' }],
-  'recit/papier3': ['7f8b8e5eeb74428f9f326a398baccb5d', { keep: '^Paper_05' }],
-  'recit/pile_papiers': ['e8b337d31a5a44eaa7265c2dbc63fc1c', { l: 0.32, tri: 4000 }], // Paper Stack
+  'recit/papier1': ['7f8b8e5eeb74428f9f326a398baccb5d', { tex: 512, keep: '^Paper_01' }],     // Dirty Crumpled Pieces of Paper
+  'recit/papier2': ['7f8b8e5eeb74428f9f326a398baccb5d', { tex: 512, keep: '^Paper_03' }],
+  'recit/papier3': ['7f8b8e5eeb74428f9f326a398baccb5d', { tex: 512, keep: '^Paper_05' }],
+  'recit/pile_papiers': ['e8b337d31a5a44eaa7265c2dbc63fc1c', { tex: 512, l: 0.32, tri: 4000 }], // Paper Stack
   // ── 8. la ville vivante
   'vivant/corbeau': ['0609852ae9084d8a8643517e4eae68e1', { l: 0.95, anim: true, tri: 4500, err: 0.01 }],    // Animated Crow, emptypen2477
   'vivant/feuilles': ['9b7df4b198854ccb885dd7796011796a', { tri: 20000, err: 0.02 }],            // Leftover tree leaves
