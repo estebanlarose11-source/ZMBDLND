@@ -37,6 +37,8 @@ TEXTURES = [
     # maisons : brique, enduits, bardage, tuiles et ardoises, volets, porte de garage
     'red_brick', 'white_plaster_rough_01', 'yellow_plaster', 'worn_cracked_plaster', 'exterior_wall_cladding',
     'clay_roof_tiles_02', 'grey_roof_tiles', 'wood_shutter', 'wooden_garage_door', 'distressed_painted_planks',
+    # R5 : tissus (draps, rideaux, matelas et sièges en skaï, toile de jute des sacs de sable)
+    'rough_linen', 'fabric_leather_02', 'hessian_230',
 ]
 MODELS = [
     'mounted_fluorescent_lights', 'industrial_caged_sconce', 'caged_hanging_light', 'modular_industrial_pipes_01',
@@ -65,6 +67,12 @@ MODELS = [
     'garden_hose_wall_mounted_01', 'painted_wooden_bench', 'planter_box_02', 'plastic_monobloc_chair_01',
     'outdoor_table_chair_set_01', 'garden_gnome', 'watering_can_metal_01',
     'power_box_01', 'utility_box_01',
+    # R5 : le mobilier et les objets des cinq bâtiments en vrais modèles (sans texte étranger visible)
+    'SchoolDesk_01', 'SchoolChair_01', 'standing_chalkboard_01', 'wheelchair_01', 'bleach_bottle',
+    'multi_cleaner_bottle', 'plastic_bottle_gallon', 'security_camera_02', 'vintage_crutches_01', 'medical_tape',
+    'modern_arm_chair_01', 'CoffeeCart_01', 'projector_screen', 'plastic_container', 'stationery_supplies',
+    'portable_searchlight', 'Megaphone_01', 'plastic_broom', 'dustpan', 'painted_wooden_cabinet',
+    'wooden_bookshelf_worn',
 ]
 # murs, sols, plafonds : aussi en 4K
 TEX4K = ['concrete_floor_worn_001', 'damaged_concrete_floor', 'floor_tiles_06', 'hangar_concrete_floor', 'garage_floor',

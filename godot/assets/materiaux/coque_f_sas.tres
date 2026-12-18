@@ -21,3 +21,5 @@ shader_parameter/ao_light = null
 shader_parameter/anti_tile = 1.0
 shader_parameter/macro_k = 0.2
 shader_parameter/grime_k = 0.0
+shader_parameter/power = null
+shader_parameter/bake_k = null

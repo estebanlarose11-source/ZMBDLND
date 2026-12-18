@@ -1,0 +1,23 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Metal009_diff.jpg" id="1_etoyi"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Metal009_arm.jpg" id="2_j6gpy"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Metal009_nor.jpg" id="3_dfre5"]
+
+[resource]
+resource_name = "batiments_oxy_vert"
+albedo_color = Color(0.13333334, 0.47843137, 0.25882354, 1)
+albedo_texture = ExtResource("1_etoyi")
+metallic = 1.0
+metallic_texture = ExtResource("2_j6gpy")
+metallic_texture_channel = 2
+roughness = 0.5
+roughness_texture = ExtResource("2_j6gpy")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_dfre5")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_j6gpy")
+uv1_scale = Vector3(2, 2, 2)
+texture_filter = 5

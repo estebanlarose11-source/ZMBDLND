@@ -704,5 +704,184 @@
   "rugosite": 0.75,
   "uv": 2.0,
   "note": "boiseries peintes salies (maison Valcourt, complexe) : plinthes, chambranles, moulures, cadres"
+ },
+ "batiments_acier": {
+  "tex": "Metal009",
+  "couleur": "#7a8084",
+  "metal": 1.0,
+  "rugosite": 0.55,
+  "uv": 1.0,
+  "note": "R5 a : mobilier des bâtiments, au lieu d'une couleur unie (montants, tablettes, armoires)"
+ },
+ "batiments_cadre": {
+  "tex": "Metal009",
+  "couleur": "#30353a",
+  "metal": 1.0,
+  "rugosite": 0.6,
+  "uv": 1.0,
+  "note": "R5 a : mobilier des bâtiments, au lieu d'une couleur unie (cadres, profilés sombres)"
+ },
+ "batiments_barres": {
+  "tex": "Metal009",
+  "couleur": "#4a4f53",
+  "metal": 1.0,
+  "rugosite": 0.65,
+  "uv": 1.0,
+  "note": "R5 a : mobilier des bâtiments, au lieu d'une couleur unie (barreaux, montants de rayonnage)"
+ },
+ "batiments_blanc": {
+  "tex": "Plastic010",
+  "couleur": "#a9aca7",
+  "rugosite": 0.7,
+  "uv": 1.0,
+  "note": "R5 a : mobilier des bâtiments, au lieu d'une couleur unie (plateaux stratifiés, caissons)"
+ },
+ "batiments_noir": {
+  "tex": "Plastic010",
+  "couleur": "#141619",
+  "rugosite": 0.7,
+  "uv": 1.0,
+  "note": "R5 a : mobilier des bâtiments, au lieu d'une couleur unie (boîtiers, écrans éteints)"
+ },
+ "batiments_vert": {
+  "tex": "Plastic010",
+  "couleur": "#13492a",
+  "rugosite": 0.75,
+  "uv": 1.0,
+  "note": "R5 a : mobilier des bâtiments, au lieu d'une couleur unie (bandeau et comptoir de la pharmacie)"
+ },
+ "batiments_bleu": {
+  "tex": "Plastic010",
+  "couleur": "#1f3b78",
+  "rugosite": 0.7,
+  "uv": 1.0
+ },
+ "batiments_tableau": {
+  "tex": "Plastic006",
+  "couleur": "#2b4535",
+  "rugosite": 0.95,
+  "uv": 1.0,
+  "note": "tableau noir (ardoise verte), R5 a : mobilier des bâtiments, au lieu d'une couleur unie"
+ },
+ "batiments_chariot": {
+  "tex": "Metal009",
+  "couleur": "#a0a6aa",
+  "metal": 1.0,
+  "rugosite": 0.45,
+  "uv": 2.0
+ },
+ "batiments_frigo": {
+  "tex": "Plastic010",
+  "couleur": "#cfd2ce",
+  "rugosite": 0.55,
+  "uv": 1.0
+ },
+ "batiments_tapis": {
+  "tex": "fabric_leather_02",
+  "couleur": "#2c4f8a",
+  "rugosite": 0.8,
+  "uv": 1.5,
+  "note": "tapis de gym en skaï"
+ },
+ "batiments_orange": {
+  "tex": "Plastic010",
+  "couleur": "#c4561a",
+  "rugosite": 0.6,
+  "uv": 1.0
+ },
+ "batiments_drap": {
+  "tex": "rough_linen",
+  "couleur": "#aab3ae",
+  "rugosite": 0.95,
+  "uv": 1.5,
+  "note": "draps (lin), R5 a : mobilier des bâtiments, au lieu d'une couleur unie"
+ },
+ "batiments_drap_vert": {
+  "tex": "rough_linen",
+  "couleur": "#3e7065",
+  "rugosite": 0.95,
+  "uv": 1.5,
+  "note": "champs opératoires"
+ },
+ "batiments_rideau": {
+  "tex": "rough_linen",
+  "couleur": "#3a5c54",
+  "rugosite": 0.95,
+  "uv": 1.5,
+  "double_face": true,
+  "note": "rideaux de séparation"
+ },
+ "batiments_toile": {
+  "tex": "rough_linen",
+  "rugosite": 0.9,
+  "uv": 2.0,
+  "teinte_sommets": true,
+  "note": "tissus teints par le maillage (cartables, drapeaux, sac de couchage)"
+ },
+ "batiments_matelas": {
+  "tex": "fabric_leather_02",
+  "couleur": "#5a6f80",
+  "rugosite": 0.6,
+  "uv": 1.5,
+  "note": "matelas en skaï"
+ },
+ "batiments_siege": {
+  "tex": "fabric_leather_02",
+  "couleur": "#31527a",
+  "rugosite": 0.6,
+  "uv": 2.0,
+  "note": "sièges en skaï"
+ },
+ "batiments_machine": {
+  "tex": "Plastic010",
+  "couleur": "#4a5560",
+  "rugosite": 0.5,
+  "uv": 1.0
+ },
+ "batiments_jaune": {
+  "tex": "Plastic010",
+  "couleur": "#c89a12",
+  "rugosite": 0.7,
+  "uv": 1.0
+ },
+ "batiments_caoutchouc": {
+  "tex": "Rubber004",
+  "couleur": "#232323",
+  "uv": 2.0
+ },
+ "batiments_oxy": {
+  "tex": "Metal009",
+  "couleur": "#ecece6",
+  "metal": 0.3,
+  "rugosite": 0.45,
+  "uv": 2.0,
+  "note": "bouteilles d'oxygène peintes"
+ },
+ "batiments_oxy_vert": {
+  "tex": "Metal009",
+  "couleur": "#227a42",
+  "metal": 0.3,
+  "rugosite": 0.5,
+  "uv": 2.0
+ },
+ "batiments_sable": {
+  "tex": "hessian_230",
+  "couleur": "#a8946c",
+  "rugosite": 1.0,
+  "uv": 2.5,
+  "note": "sacs de sable en toile de jute"
+ },
+ "batiments_sang": {
+  "tex": "Plastic010",
+  "couleur": "#3c0806",
+  "rugosite": 0.3,
+  "uv": 1.0
+ },
+ "batiments_tube_eteint": {
+  "tex": "Plastic010",
+  "couleur": "#5d625f",
+  "rugosite": 0.35,
+  "uv": 2.0,
+  "note": "diffuseurs des tubes éteints"
  }
 }

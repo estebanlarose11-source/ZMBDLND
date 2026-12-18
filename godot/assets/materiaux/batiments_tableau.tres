@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Plastic006_diff.jpg" id="1_0ax5f"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Plastic006_arm.jpg" id="2_4bvs0"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Plastic006_nor.jpg" id="3_dnx37"]
+
+[resource]
+resource_name = "batiments_tableau"
+albedo_color = Color(0.16862746, 0.27058825, 0.20784314, 1)
+albedo_texture = ExtResource("1_0ax5f")
+roughness = 0.95
+roughness_texture = ExtResource("2_4bvs0")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_dnx37")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_4bvs0")
+texture_filter = 5

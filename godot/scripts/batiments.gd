@@ -134,17 +134,18 @@ func _mi(mesh: Mesh, mat: Material, pos := Vector3.ZERO, rot := Vector3.ZERO, pa
 	(parent if parent else self).add_child(m)
 	return m
 
-func _box(sx: float, sy: float, sz: float) -> BoxMesh:
-	var b := BoxMesh.new(); b.size = Vector3(maxf(sx, 0.001), maxf(sy, 0.001), maxf(sz, 0.001)); return b
+## R5 a : pièce taillée (arêtes chanfreinées, UV en mètres) au lieu d'un BoxMesh nu (scripts/bloc.gd).
+func _box(sx: float, sy: float, sz: float, bev := 0.012) -> Mesh:
+	return Bloc.box(Vector3(sx, sy, sz), bev)
 
-func _slab(a: Vector3, b: Vector3, mat: Material, parent: Node3D = null) -> MeshInstance3D:
-	return _mi(_box(absf(b.x - a.x), absf(b.y - a.y), absf(b.z - a.z)), mat, (a + b) / 2.0, Vector3.ZERO, parent)
+func _slab(a: Vector3, b: Vector3, mat: Material, parent: Node3D = null, bev := 0.012) -> MeshInstance3D:
+	return _mi(_box(absf(b.x - a.x), absf(b.y - a.y), absf(b.z - a.z), bev), mat, (a + b) / 2.0, Vector3.ZERO, parent)
 
 ## Un pavé dans le repère d'un mur : rangée [lo, hi], le long du mur [s0, s1], hauteur [y0, y1].
 func _piece(axis: String, lo: float, hi: float, s0: float, s1: float, y0: float, y1: float, mat: Material, parent: Node3D) -> MeshInstance3D:
 	if s1 - s0 < 0.01 or y1 - y0 < 0.01: return null
-	if axis == "z": return _slab(Vector3(s0, y0, lo), Vector3(s1, y1, hi), mat, parent)
-	return _slab(Vector3(lo, y0, s0), Vector3(hi, y1, s1), mat, parent)
+	if axis == "z": return _slab(Vector3(s0, y0, lo), Vector3(s1, y1, hi), mat, parent, 0.0)     # murs : bout à bout, sans chanfrein
+	return _slab(Vector3(lo, y0, s0), Vector3(hi, y1, s1), mat, parent, 0.0)
 
 func _at(axis: String, line: float, s: float, y: float) -> Vector3:
 	return Vector3(s, y, line) if axis == "z" else Vector3(line, y, s)
@@ -190,6 +191,17 @@ func _plain(col: Color, rough := 0.8, metal := 0.0, e := 0.0) -> StandardMateria
 		m.emission_enabled = true; m.emission = col; m.emission_energy_multiplier = e
 	return m
 
+## Une matière de la bibliothèque teintée (drapeaux, sac de couchage…) : une copie par couleur.
+var _tints := {}
+func _tint(name: String, col: Color) -> Material:
+	var key := name + col.to_html()
+	if not _tints.has(key):
+		var m: StandardMaterial3D = Mat.of(name).duplicate()
+		m.vertex_color_use_as_albedo = false
+		m.albedo_color = col
+		_tints[key] = m
+	return _tints[key]
+
 func _text(t: String, size: int, col: Color, pos: Vector3, ry: float, parent: Node3D, outline := 0) -> Label3D:
 	var lb: Label3D = L.label(t, size, col)
 	if outline > 0:
@@ -229,6 +241,32 @@ func _multi(mesh: Mesh, mat: Material, xf: Array, cols: Array, parent: Node3D) -
 	return mi
 
 
+## R5 a : la case d'emballage d'un produit selon le rayon (rangée de l'atlas), plus une part de conserves ou flacons
+## (alpha 0,5) à l'épicerie et à la pharmacie.
+func _pc(pal: Array, rng: RandomNumberGenerator) -> Color:
+	var row := 2
+	if pal == PAL_PHARMA: row = 0
+	elif pal == PAL_SUPER: row = 1
+	elif pal == PAL_FILES: row = 3
+	var col := rng.randi() % 8
+	if row == 3: col = rng.randi() % 5
+	var c := Emballage.cell(col, row, rng.randf_range(0.72, 1.0))
+	if (row == 1 and col in [5, 6, 7] and rng.randf() < 0.8) or (row == 0 and col == 6): c.a = 0.5
+	return c
+
+## Les produits accumulés (_prod_t / _prod_c) : un MultiMesh de boîtes et un de conserves, aux vrais emballages.
+func _prods(parent: Node3D) -> void:
+	var bt: Array = []; var bc: Array = []; var ct: Array = []; var cc: Array = []
+	for i in _prod_t.size():
+		var c: Color = _prod_c[i]
+		if c.a < 0.75:
+			ct.append(_prod_t[i]); c.a = 1.0; cc.append(c)
+		else:
+			bt.append(_prod_t[i]); bc.append(c)
+	if bt.size(): _multi(Emballage.box(), Emballage.material(), bt, bc, parent)
+	if ct.size(): _multi(Emballage.can(), Emballage.material(), ct, cc, parent)
+
+
 # ------------------------------------------------------------------ construction
 func build() -> void:
 	L = G.level
@@ -246,16 +284,16 @@ func build() -> void:
 	M.door = Mat.of("batiments_door")
 	M.plank = Mat.of("batiments_plank")
 	M.plank_in = Mat.of("batiments_plank_in")
-	M.frame = _plain(Color("#25292c"), 0.5, 0.7)
-	M.steel = _plain(Color("#5b6064"), 0.45, 0.8)
-	M.bars = _plain(Color("#3b3f42"), 0.55, 0.9)
-	M.dark = _plain(Color(0.02, 0.022, 0.025), 0.75)
+	M.frame = Mat.of("batiments_cadre")
+	M.steel = Mat.of("batiments_acier")
+	M.bars = Mat.of("batiments_barres")
+	M.dark = Mat.of("batiments_noir")
 	M.glass = _plain(Color(0.55, 0.66, 0.7, 0.2), 0.08, 0.4)
 	M.glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	M.glass.cull_mode = BaseMaterial3D.CULL_DISABLED
-	M.white = _plain(Color("#7e817c"), 0.65)
-	M.green = _plain(Color("#0a3a1a"), 0.8)
-	M.blue = _plain(Color("#172f63"), 0.6)
+	M.white = Mat.of("batiments_blanc")
+	M.green = Mat.of("batiments_vert")
+	M.blue = Mat.of("batiments_bleu")
 	M.wood = Mat.of("batiments_wood")
 	M.concrete = Mat.of("batiments_concrete")
 	M.super_ext = Mat.of("batiments_super_ext")
@@ -266,41 +304,41 @@ func build() -> void:
 	M.ecole_in = Mat.of("batiments_ecole_in")
 	M.ecole_floor = Mat.of("batiments_ecole_floor")
 	M.gym_floor = Mat.of("batiments_gym_floor")
-	M.board = _plain(Color("#1d3528"), 0.9)
-	M.cart = _plain(Color("#8d9296"), 0.4, 0.8)
-	M.fridge = _plain(Color("#c9ccc8"), 0.5)
-	M.mat_blue = _plain(Color("#1d3f78"), 0.85)
-	M.orange = _plain(Color("#c4561a"), 0.6)
+	M.board = Mat.of("batiments_tableau")
+	M.cart = Mat.of("batiments_chariot")
+	M.fridge = Mat.of("batiments_frigo")
+	M.mat_blue = Mat.of("batiments_tapis")
+	M.orange = Mat.of("batiments_orange")
 	M.hosp_ext = Mat.of("batiments_hosp_ext")
 	M.hosp_in = Mat.of("batiments_hosp_in")
 	M.hosp_floor = Mat.of("batiments_hosp_floor")
 	M.bloc_wall = Mat.of("batiments_bloc_wall")
 	M.plywood = Mat.of("batiments_plywood")
-	M.sheet = _plain(Color("#8e9893"), 0.95)
-	M.sheet_g = _plain(Color("#2f5a52"), 0.95)
-	M.curtain = _plain(Color("#2f4f4b"), 0.95)
-	M.mattress = _plain(Color("#4a5d6e"), 0.85)
-	M.seat = _plain(Color("#2c4a6a"), 0.6)
+	M.sheet = Mat.of("batiments_drap")
+	M.sheet_g = Mat.of("batiments_drap_vert")
+	M.curtain = Mat.of("batiments_rideau")
+	M.mattress = Mat.of("batiments_matelas")
+	M.seat = Mat.of("batiments_siege")
 	M.red = _plain(Color("#8a1712"), 0.7, 0.0, 0.6)
 	M.hblue = _plain(Color("#1b3f8f"), 0.7, 0.0, 0.7)
 	M.exit = _plain(Color("#1fd25a"), 0.4, 0.0, 3.0)
 	M.screen = _plain(Color("#2a6fd0"), 0.3, 0.0, 0.9)
-	M.machine = _plain(Color("#3a434c"), 0.5, 0.4)
+	M.machine = Mat.of("batiments_machine")
 	M.led_g = _plain(Color("#30ff60"), 0.4, 0.0, 5.0)
-	M.yellow = _plain(Color("#c89a12"), 0.7)
-	M.rubber = _plain(Color("#161616"), 0.9)
-	M.oxy = _plain(Color("#e8e8e2"), 0.4, 0.3)
-	M.oxy_g = _plain(Color("#1e6a3a"), 0.5, 0.3)
+	M.yellow = Mat.of("batiments_jaune")
+	M.rubber = Mat.of("batiments_caoutchouc")
+	M.oxy = Mat.of("batiments_oxy")
+	M.oxy_g = Mat.of("batiments_oxy_vert")
 	M.prod = StandardMaterial3D.new()
 	M.prod.vertex_color_use_as_albedo = true
 	M.prod.roughness = 0.6
 	M.tube = _plain(Color(0.85, 0.95, 0.9), 0.3, 0.0, 2.5)
-	M.tube_off = _plain(Color(0.3, 0.32, 0.32), 0.3)
+	M.tube_off = Mat.of("batiments_tube_eteint")
 	M.cross = _plain(Color("#2bd65a"), 0.4, 0.0, 3.0)
 	M.police_sign = _plain(Color("#14308a"), 0.8, 0.0, 0.9)
 	M.led_r = _plain(Color("#ff3020"), 0.4, 0.0, 5.0)
-	M.blood = _plain(Color("#3c0806"), 0.6)
-	M.sand = _plain(Color("#6e6249"), 0.95)
+	M.blood = Mat.of("batiments_sang")
+	M.sand = Mat.of("batiments_sable")
 	# OpenGL (« PC léger ») : les grandes façades plates se couvrent de rayures d'ombre du soleil ; elles n'en reçoivent pas
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		for k in ["pharma_ext", "police_ext", "hosp_ext", "base", "shutter", "green", "police_sign", "roof", "plank", "plywood", "red", "hblue", "sand", "super_ext", "kiosk_ext", "ecole_ext"]:
@@ -692,7 +730,7 @@ func _products(node: Node3D, s0: float, s1: float, y: float, z: float, depth: fl
 			if rng.randf() < 0.08:         # renversé
 				t = Transform3D(Basis(Vector3.FORWARD, PI / 2).rotated(Vector3.UP, rng.randf() * TAU).scaled(Vector3(w / 0.12, h / 0.18, 0.8)), Vector3(k, y + w / 2.0, z + dz))
 			_prod_t.append(node.transform * t)
-			_prod_c.append(pal[rng.randi() % pal.size()])
+			_prod_c.append(_pc(pal, rng))
 		k += w + rng.randf_range(0.01, 0.12)
 
 ## Rayon (gondole) : socle, dos, montants, étagères des deux côtés (ou d'un seul contre un mur).
@@ -798,7 +836,7 @@ func _pharmacie(d: Node3D, g: Node3D) -> void:
 		var b := Basis(Vector3.UP, rng.randf() * TAU)
 		if rng.randf() < 0.6: b = b.rotated(b.x, PI / 2)
 		_prod_t.append(Transform3D(b.scaled(Vector3.ONE * s), p + Vector3(0, 0.06 * s, 0)))
-		_prod_c.append(PAL_PHARMA[rng.randi() % PAL_PHARMA.size()])
+		_prod_c.append(_pc(PAL_PHARMA, rng))
 	# la réserve, derrière la porte fermée à clé : étagères de métal, cartons de médicaments, frigo
 	var rr := RandomNumberGenerator.new(); rr.seed = 77
 	for x in [2.7, 5.3, 7.9]:
@@ -827,7 +865,7 @@ func _pharmacie(d: Node3D, g: Node3D) -> void:
 	_tube(d, Vector3(8.0, 3.24, 61.0), 0.0, M.tube_off)
 	var fl := _tube(d, Vector3(3.6, 2.5, 70.6), 0.0, M.tube_off)
 	fl.rotation = Vector3(0.0, 0.2, 0.55)
-	_multi(_box(0.12, 0.18, 0.1), M.prod, _prod_t, _prod_c, d)
+	_prods(d)
 	# dehors : la porte vitrée en miettes, des cartons devant
 	_prop("cardboard_box_01", Vector3(0.6, 0.5, 0.6), Vector3(12.6, 0, 74.1), 0.6, g)
 
@@ -854,7 +892,7 @@ func _commissariat(d: Node3D, g: Node3D) -> void:
 	_mi(_box(0.04, 0.04, 2.2), M.steel, Vector3(0, 0, 1.1), Vector3.ZERO, fg)
 	for i in 3:
 		var col: Color = [Color("#23408f"), Color("#d8d8d2"), Color("#b52a24")][i]
-		var f := _mi(_box(0.02, 0.85, 0.4), _plain(col, 0.9), Vector3(0, -0.45, 0.55 + 0.4 * i), Vector3.ZERO, fg)
+		var f := _mi(_box(0.02, 0.85, 0.4), _tint("batiments_toile", col), Vector3(0, -0.45, 0.55 + 0.4 * i), Vector3.ZERO, fg)
 		f.rotation.x = 0.6
 	# devant : sacs de sable des deux côtés de l'entrée, une voiture de police abandonnée
 	if G.act2:
@@ -898,12 +936,14 @@ func _commissariat(d: Node3D, g: Node3D) -> void:
 	L.block(-15.3, 58.0, -14.6, 59.8, 1.3)
 	_prop("wall_clock", Vector3(0.35, 0.35, 0.08), Vector3(-15.6, 2.3, 65.3), 0.0, d)
 	_prop("office_notepads", Vector3(0.3, 0.05, 0.3), Vector3(-16.0, 0, 62.2), 0.7, d)
+	_prop("Megaphone_01", Vector3(0.37, 0.3, 0.23), Vector3(-17.2, 0.78, 59.3), 0.6, d)
+	_prop("security_camera_02", Vector3(0.14, 0.2, 0.36), Vector3(-15.0, 2.9, 65.4), -2.4, d)
 	# les cellules : bat-flanc de béton, cuvette, couverture
 	for c in [[58.2, 60.8], [62.2, 64.8]]:
 		_slab(Vector3(-3.85, 0, c[0] + 0.1), Vector3(-2.83, 0.45, c[1] - 0.1), M.concrete, d)
 		L.block(-3.85, c[0] + 0.1, -2.83, c[1] - 0.1, 0.45)
 		_mi(_box(0.4, 0.4, 0.5), M.white, Vector3(-8.6, 0.2, c[0] + 0.45), Vector3.ZERO, d)
-	_slab(Vector3(-3.8, 0.45, 59.0), Vector3(-2.9, 0.5, 60.2), _plain(Color("#4c5743"), 0.95), d)
+	_slab(Vector3(-3.8, 0.45, 59.0), Vector3(-2.9, 0.5, 60.2), _tint("batiments_toile", Color("#4c5743")), d)
 	L.floor_decal("blood_floor_1", -6.4, 59.6, 1.3, 0.6, Color.WHITE, true)
 	L.wall_decal("blood_wall_2", -6.0, 60.3, Vector3(0, 0, -1), 1.3, 1.0, 1.1, 0.2, Color.WHITE, true)
 	_text("1", 60, Color("#c9ccd0"), Vector3(-9.82, 2.6, 59.5), -PI / 2, d)
@@ -937,7 +977,7 @@ func _commissariat(d: Node3D, g: Node3D) -> void:
 	_lamp("commissariat", d, Vector3(-11.9, 2.8, 61.5), Color(0.85, 0.95, 1.0), 1.2, 8.0, flick.material_override)
 	var sec := _mi(_box(0.3, 0.12, 0.08), _plain(Color("#ff2a1a"), 0.4, 0.0, 4.0), Vector3(-14.0, 3.0, 70.6), Vector3.ZERO, d)
 	_lamp("commissariat", d, Vector3(-14.0, 2.7, 69.8), Color(1.0, 0.22, 0.15), 0.9, 7.0, sec.material_override)
-	_multi(_box(0.12, 0.18, 0.1), M.prod, _prod_t, _prod_c, d)
+	_prods(d)
 
 ## Le râtelier de l'armurerie : deux fusils et un fusil à pompe debout, flanc contre le mur (comme aux postes d'achat).
 const RACK := [["m4a1", 69.4], ["ak74", 69.84], ["saiga", 70.72]]
@@ -966,16 +1006,18 @@ func _cabinet(parent: Node3D, at: Vector3, ry: float) -> void:
 ## Feuilles punaisées sur un panneau (avis, notes de service).
 func _paper_wall(parent: Node3D, at: Vector3, w: float, h: float, n: int) -> void:
 	var rng := RandomNumberGenerator.new(); rng.seed = n
+	var t: Array = []; var c: Array = []
 	for i in n:
-		var p := _mi(_box(0.01, 0.28, 0.21), _plain(Color(0.78, 0.76, 0.7).darkened(rng.randf() * 0.3), 0.95),
-			at + Vector3(0, rng.randf_range(-h / 2.0 + 0.15, h / 2.0 - 0.15), rng.randf_range(-w / 2.0 + 0.12, w / 2.0 - 0.12)), Vector3(rng.randf_range(-0.15, 0.15), 0, 0), parent)
-		p.position.x += 0.005 * i
+		var b := Basis(Vector3.RIGHT, rng.randf_range(-0.15, 0.15)) * Basis(Vector3.UP, PI / 2) * Basis.from_scale(Vector3(0.21 / Emballage.SX, 0.28 / Emballage.SY, 0.006 / Emballage.SZ))
+		var p := at + Vector3(0.005 * i, rng.randf_range(-h / 2.0 + 0.15, h / 2.0 - 0.15), rng.randf_range(-w / 2.0 + 0.12, w / 2.0 - 0.12))
+		t.append(Transform3D(b, p))
+		c.append(Emballage.cell(7, 3, rng.randf_range(0.7, 1.0)))     # feuille écrite à la main (tools/emballages.py)
+	_multi(Emballage.box(), Emballage.material(), t, c, parent)
 
 
 # ------------------------------------------------------------------ l'hôpital
-func _cyl(r: float, h: float) -> CylinderMesh:
-	var c := CylinderMesh.new(); c.top_radius = r; c.bottom_radius = r; c.height = h; c.radial_segments = 12
-	return c
+func _cyl(r: float, h: float) -> Mesh:
+	return Bloc.cyl(r, h, 12)
 
 ## Lit d'hôpital : cadre de métal à roulettes, matelas, dossier relevé, barrières. Repère : long selon z, tête en -z.
 func _bed(parent: Node3D, at: Vector3, ry: float, sheet: Material, body := false) -> void:
@@ -1036,18 +1078,9 @@ func _seats(parent: Node3D, at: Vector3, ry: float, count: int) -> void:
 
 ## Fauteuil roulant (renversé ou non) ; repère : assis face à +z.
 func _wheelchair(parent: Node3D, at: Vector3, ry: float, fallen := false) -> void:
-	var n := Node3D.new(); n.position = at; n.rotation.y = ry; parent.add_child(n)
+	var n := _prop("wheelchair_01", Vector3(0.66, 0.92, 0.9), at, ry + PI, parent)      # R5 a : un vrai fauteuil roulant (Poly Haven)
 	if fallen:
-		n.rotation.z = PI / 2 - 0.1; n.position.y = 0.32
-	for x in [-0.3, 0.3]:
-		var wh := _mi(_cyl(0.3, 0.03), M.rubber, Vector3(x, 0.3, -0.05), Vector3(0, 0, PI / 2), n)
-		wh.scale = Vector3.ONE
-		_mi(_box(0.03, 0.03, 0.5), M.steel, Vector3(x * 0.85, 0.5, 0.05), Vector3.ZERO, n)
-		_mi(_box(0.03, 0.55, 0.03), M.steel, Vector3(x * 0.85, 0.75, -0.22), Vector3(-0.12, 0, 0), n)
-		_mi(_cyl(0.06, 0.03), M.rubber, Vector3(x * 0.8, 0.06, 0.32), Vector3(0, 0, PI / 2), n)
-	_mi(_box(0.5, 0.04, 0.45), M.seat, Vector3(0, 0.5, 0.05), Vector3.ZERO, n)
-	_mi(_box(0.5, 0.45, 0.03), M.seat, Vector3(0, 0.78, -0.22), Vector3(-0.12, 0, 0), n)
-	_mi(_box(0.4, 0.03, 0.15), M.steel, Vector3(0, 0.12, 0.38), Vector3.ZERO, n)
+		n.rotation.z = PI / 2 - 0.1; n.position.y = 0.33
 
 ## Pied à perfusion (poche vide), debout ou tombé.
 func _iv(parent: Node3D, at: Vector3, fallen := false) -> void:
@@ -1146,7 +1179,7 @@ func _hopital(d: Node3D, g: Node3D) -> void:
 	for i in 26:
 		var p := Vector3(rng.randf_range(42.0, 48.5), 0.01, rng.randf_range(99.0, 102.6))
 		_prod_t.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(0.4, 0.1, 0.5)), p))
-		_prod_c.append(Color(0.6, 0.7, 0.72))
+		_prod_c.append(Emballage.cell(5, 3, rng.randf_range(0.8, 1.0)))
 	L.floor_decal("blood_floor_1", 44.6, 101.8, 1.4, 0.4, Color.WHITE, true)
 	L.floor_decal("dirt_0", 46.0, 99.5, 2.6, 0.0, Color.WHITE, true)
 	_papers(44.0, 99.4, 0.7, d)
@@ -1167,6 +1200,13 @@ func _hopital(d: Node3D, g: Node3D) -> void:
 	_stretcher(d, Vector3(60.2, 0.35, 102.3), 1.4, false, PI / 2 - 0.1)
 	_wheelchair(d, Vector3(66.2, 0, 99.5), -0.8, true)
 	_iv(d, Vector3(58.7, 0, 98.7), true)
+	# R5 a : béquilles contre le comptoir, chariot à café renversé du personnel, fauteuils d'attente, caméra
+	_prop("vintage_crutches_01", Vector3(0.4, 1.3, 0.2), Vector3(56.1, 0, 101.4), 0.2, d).rotation.x = -0.25
+	_prop("CoffeeCart_01", Vector3(1.5, 1.2, 0.75), Vector3(65.2, 0, 102.6), PI, d, true)
+	_prop("modern_arm_chair_01", Vector3(0.75, 0.9, 0.8), Vector3(65.3, 0, 98.0), -0.6, d)
+	_prop("security_camera_02", Vector3(0.14, 0.2, 0.36), Vector3(52.6, 2.95, 98.4), -2.3, d)
+	_prop("medical_tape", Vector3(0.06, 0.035, 0.06), Vector3(58.2, 0, 100.4), 0.0, d)
+	_prop("medical_tape", Vector3(0.06, 0.035, 0.06), Vector3(54.8, 1.05, 100.7), 0.0, d)
 	L.floor_decal("blood_drag", 58.4, 101.6, 2.0, 0.3, Color.WHITE, true)
 	L.floor_decal("blood_floor_0", 57.4, 98.9, 1.4, 0.0, Color.WHITE, true)
 	L.floor_decal("dirt_1", 62.0, 100.0, 3.0, 0.7, Color.WHITE, true)
@@ -1297,10 +1337,12 @@ func _hopital(d: Node3D, g: Node3D) -> void:
 	L.block(63.0, 108.0, 64.0, 109.7, 1.0)
 	_prop("hand_truck", Vector3(0.6, 1.3, 0.5), Vector3(70.8, 0, 110.6), 0.6, d)
 	_prop("cardboard_box_01", Vector3(0.6, 0.5, 0.6), Vector3(72.6, 0, 109.0), 0.5, d, true)
+	_prop("vintage_crutches_01", Vector3(0.4, 1.3, 0.2), Vector3(64.1, 0, 110.1), PI / 2, d).rotation.z = 0.2
+	_prop("plastic_broom", Vector3(0.4, 1.2, 0.5), Vector3(76.6, 0, 107.2), -PI / 2, d).rotation.x = 0.18
 	_exit(d, Vector3(70.5, 3.08, 112.15), PI)
 	L.floor_decal("dirt_0", 70.5, 110.0, 3.4, 0.0, Color.WHITE, true)
 	_tube(d, Vector3(69.0, 3.24, 109.3), 0.0, M.tube_off)
-	_multi(_box(0.12, 0.18, 0.1), M.prod, _prod_t, _prod_c, d)
+	_prods(d)
 
 ## Mur de sacs de sable de l'armée (rangs décalés), devant une façade le long de x.
 func _sandbags(parent: Node3D, x0: float, x1: float, z: float, rows: int, rng: RandomNumberGenerator) -> void:
@@ -1327,11 +1369,14 @@ func _pallet(parent: Node3D, at: Vector3, ry: float, layers: int, rng: RandomNum
 		_mi(_box(0.1, 0.1, 1.2), M.wood, Vector3(x, 0.05, 0), Vector3.ZERO, n)
 	for z in [-0.5, -0.17, 0.17, 0.5]:
 		_mi(_box(1.0, 0.03, 0.14), M.wood, Vector3(0, 0.115, z), Vector3.ZERO, n)
+	var ct: Array = []; var cc: Array = []
 	for l in layers:
 		for i in 4:
 			if l == layers - 1 and rng.randf() < 0.3: continue
-			var c: Color = PAL_BOX[rng.randi() % PAL_BOX.size()]
-			_mi(_box(0.46, 0.38, 0.56), _plain(c.darkened(0.5), 0.95), Vector3(-0.24 + (i % 2) * 0.48, 0.32 + l * 0.39, -0.29 + (i / 2) * 0.58), Vector3(0, rng.randf_range(-0.06, 0.06), 0), n)
+			var b := Basis(Vector3.UP, rng.randf_range(-0.06, 0.06) + (PI if rng.randf() < 0.5 else 0.0)).scaled(Vector3(0.46 / Emballage.SX, 0.38 / Emballage.SY, 0.56 / Emballage.SZ))
+			ct.append(Transform3D(b, Vector3(-0.24 + (i % 2) * 0.48, 0.32 + l * 0.39, -0.29 + (i / 2) * 0.58)))
+			cc.append(Emballage.cell(rng.randi() % 8, 2, rng.randf_range(0.6, 0.9)))
+	_multi(Emballage.box(), Emballage.material(), ct, cc, n)
 	_block(at, Vector3(1.05, 0.15 + layers * 0.4, 1.2), ry)
 
 
@@ -1428,9 +1473,17 @@ func _supermarche(d: Node3D, g: Node3D) -> void:
 		var b := Basis(Vector3.UP, rng.randf() * TAU)
 		if rng.randf() < 0.6: b = b.rotated(b.x, PI / 2)
 		_prod_t.append(Transform3D(b.scaled(Vector3.ONE * s), p + Vector3(0, 0.06 * s, 0)))
-		_prod_c.append(PAL_SUPER[rng.randi() % PAL_SUPER.size()])
+		_prod_c.append(_pc(PAL_SUPER, rng))
 	_cart(d, Vector3(-1.0, 0, 104.2), 2.6, true)
 	_cart(d, Vector3(2.4, 0, 101.4), 0.5)
+	# R5 a : flacons de produits ménagers et bidons d'eau tombés des rayons (vrais modèles)
+	var menage := ["bleach_bottle", "multi_cleaner_bottle", "plastic_bottle_gallon"]
+	for i in 14:
+		var nm: String = menage[i % 3]
+		var sz: Vector3 = [Vector3(0.09, 0.29, 0.06), Vector3(0.09, 0.23, 0.09), Vector3(0.17, 0.27, 0.13)][i % 3]
+		var o := _prop(nm, sz, Vector3(rng.randf_range(-16.0, 14.0), 0, rng.randf_range(100.8, 106.0)), rng.randf() * TAU, d)
+		if rng.randf() < 0.7:
+			o.rotation.x = PI / 2; o.position.y = sz.z / 2.0
 	L.floor_decal("blood_drag", 0.5, 103.0, 2.2, 0.0, Color.WHITE, true)
 	L.floor_decal("blood_floor_0", -3.0, 105.6, 1.4, 0.6, Color.WHITE, true)
 	for dd in [[-10.0, 101.0], [8.0, 105.0], [-2.0, 99.0], [14.0, 101.5]]:
@@ -1452,7 +1505,7 @@ func _supermarche(d: Node3D, g: Node3D) -> void:
 	_pallet(d, Vector3(14.6, 0, 108.9), -0.2, 1, rr)
 	_prop("hand_truck", Vector3(0.6, 1.3, 0.5), Vector3(4.0, 0, 108.6), 0.4, d)
 	_exit(d, Vector3(4.5, 3.1, 112.15), PI)
-	_multi(_box(0.12, 0.18, 0.1), M.prod, _prod_t, _prod_c, d)
+	_prods(d)
 
 
 # ------------------------------------------------------------------ la station-service
@@ -1492,9 +1545,12 @@ func _station(d: Node3D, g: Node3D) -> void:
 	_gondola(d, Vector3(-33.2, 0, 107.2), PI / 2, 2.4, true, 0.25, PAL_SUPER, 77, 1.5)
 	_block(Vector3(-33.2, 0, 107.2), Vector3(1.0, 1.5, 2.5), 0.0)
 	_fridges(d, -34.6, -31.2, 110.18)
+	_prop("plastic_container", Vector3(0.8, 0.4, 0.56), Vector3(-30.1, 0, 109.6), 0.1, d, true)
+	_prop("plastic_bottle_gallon", Vector3(0.17, 0.27, 0.13), Vector3(-30.4, 0.4, 109.6), 0.4, d)
+	_prop("security_camera_02", Vector3(0.14, 0.2, 0.36), Vector3(-27.6, 2.6, 109.9), PI * 0.75, d)
 	L.floor_decal("dirt_1", -31.0, 107.0, 2.4, 0.2, Color.WHITE, true)
 	_papers(-30.5, 106.0, 0.8, d)
-	_multi(_box(0.12, 0.18, 0.1), M.prod, _prod_t, _prod_c, d)
+	_prods(d)
 	_prod_t = []; _prod_c = []
 
 
@@ -1510,36 +1566,35 @@ func _classroom(d: Node3D, c: Vector3, face: float, board_at: Vector3, chalk: St
 	lb.width = 3.0 / lb.pixel_size
 	var bs := Basis(Vector3.UP, face)
 	_prop("metal_office_desk", Vector3(1.4, 0.76, 0.7), board_at + bs * Vector3(0.9, 0, -1.3), face + PI, d, true)
-	var tops := []; var legs := []; var seats := []; var backs := []
+	_prop("stationery_supplies", Vector3(0.3, 0.16, 0.08), board_at + bs * Vector3(0.6, 0.76, -1.3), face + PI + 0.3, d)
+	_prop("wooden_bookshelf_worn", Vector3(1.3, 1.9, 0.5), board_at + bs * Vector3(-2.6, 0, -0.35), face + PI, d, true)
+	_prop("painted_wooden_cabinet", Vector3(1.1, 1.05, 0.55), c + bs * Vector3(3.3, 0, 2.6), face, d, true)
+	# R5 a : de vrais pupitres et de vraies chaises d'écolier (Poly Haven), deux pupitres par rang
 	for r in 3:
 		for col in 4:
 			if rng.randf() < 0.12: continue
 			var p := c + bs * Vector3((col - 1.5) * 1.35, 0, -(r - 1) * 1.45)
 			var y := face + rng.randf_range(-0.12, 0.12)
 			var t := Transform3D(Basis(Vector3.UP, y), p)
-			tops.append(t * Transform3D(Basis(), Vector3(0, 0.7, 0)))
-			for lx in [-0.5, 0.5]:
-				for lz in [-0.2, 0.2]:
-					legs.append(t * Transform3D(Basis(), Vector3(lx, 0.35, lz)))
-			var ch := t * Transform3D(Basis(Vector3.UP, rng.randf_range(-0.4, 0.4)), Vector3(rng.randf_range(-0.2, 0.2), 0, -0.55 - rng.randf_range(0.0, 0.3)))
-			if rng.randf() < 0.2:
-				ch = ch * Transform3D(Basis(Vector3.RIGHT, -PI / 2), Vector3(0, 0.2, 0))
-			seats.append(ch * Transform3D(Basis(), Vector3(0, 0.42, 0)))
-			backs.append(ch * Transform3D(Basis(), Vector3(0, 0.66, -0.2)))
-			legs.append(ch * Transform3D(Basis(), Vector3(0, 0.21, 0)))
+			for k in [-0.3, 0.3]:
+				if rng.randf() < 0.1: continue
+				var dp := t * Vector3(k, 0, 0)
+				_prop("SchoolDesk_01", Vector3(0.58, 0.74, 0.46), dp, y + rng.randf_range(-0.05, 0.05), d)
+				var ch := t * Transform3D(Basis(Vector3.UP, rng.randf_range(-0.4, 0.4)), Vector3(k + rng.randf_range(-0.1, 0.1), 0, -0.5 - rng.randf_range(0.0, 0.3)))
+				var cn := _prop("SchoolChair_01", Vector3(0.42, 0.8, 0.5), ch.origin, y + PI + rng.randf_range(-0.4, 0.4), d)      # tournée vers le tableau
+				if rng.randf() < 0.15:          # renversée
+					cn.rotation.x = -PI / 2; cn.position += Basis(Vector3.UP, cn.rotation.y) * Vector3(0, 0.2, -0.2)
 			L.block(p.x - 0.55, p.z - 0.55, p.x + 0.55, p.z + 0.55, 0.75)
-	_multi(_box(1.15, 0.04, 0.52), M.wood, tops, [], d)
-	_multi(_box(0.035, 0.7, 0.035), M.steel, legs, [], d)
-	_multi(_box(0.38, 0.03, 0.36), M.seat, seats, [], d)
-	_multi(_box(0.38, 0.3, 0.025), M.seat, backs, [], d)
 
 ## Dessins d'enfants punaisés au mur (le long de x ou de z), de toutes les couleurs.
 func _drawings(d: Node3D, a: Vector3, b: Vector3, n_: Vector3, count: int, rng: RandomNumberGenerator) -> void:
+	var t: Array = []; var c: Array = []
 	for i in count:
 		var p := a.lerp(b, (i + 0.5) / float(count)) + Vector3(0, rng.randf_range(-0.2, 0.2), 0) + n_ * 0.012
-		var col := Color.from_hsv(rng.randf(), rng.randf_range(0.35, 0.7), rng.randf_range(0.55, 0.85))
-		var sz := Vector3(0.42, 0.3, 0.008) if absf(n_.z) > 0.5 else Vector3(0.008, 0.3, 0.42)
-		_mi(_box(sz.x, sz.y, sz.z), _plain(col, 0.95), p, Vector3(rng.randf_range(-0.1, 0.1) * absf(n_.x), 0, rng.randf_range(-0.1, 0.1) * absf(n_.z)), d)
+		var bs := Basis(Vector3.UP, 0.0 if absf(n_.z) > 0.5 else PI / 2) * Basis(Vector3.BACK, rng.randf_range(-0.1, 0.1))
+		t.append(Transform3D(bs * Basis.from_scale(Vector3(0.42 / Emballage.SX, 0.3 / Emballage.SY, 0.006 / Emballage.SZ)), p))
+		c.append(Emballage.cell(rng.randi() % 8, 4, rng.randf_range(0.8, 1.0)))     # dessins d'enfants (tools/emballages.py)
+	_multi(Emballage.box(), Emballage.material(), t, c, d)
 
 func _ecole(d: Node3D, g: Node3D) -> void:
 	_prod_t = []; _prod_c = []
@@ -1552,7 +1607,7 @@ func _ecole(d: Node3D, g: Node3D) -> void:
 	_mi(_box(0.04, 0.04, 2.0), M.steel, Vector3(0, 0, 1.0), Vector3.ZERO, fp)
 	for i in 3:
 		var col: Color = [Color("#23408f"), Color("#d8d8d2"), Color("#b52a24")][i]
-		_mi(_box(0.02, 0.75, 0.36), _plain(col, 0.9), Vector3(0, -0.4, 0.5 + 0.36 * i), Vector3(0.6, 0, 0), fp)
+		_mi(_box(0.02, 0.75, 0.36), _tint("batiments_toile", col), Vector3(0, -0.4, 0.5 + 0.36 * i), Vector3(0.6, 0, 0), fp)
 	_text("ÉCOLE", 110, Color("#efe9da"), Vector3(49.5, 3.8, 53.86), 0.0, g, 8)        # au nord, sur l'autre rue
 	_papers(49.0, 34.5, 1.4)
 	_papers(50.0, 55.6, 0.3)
@@ -1565,7 +1620,7 @@ func _ecole(d: Node3D, g: Node3D) -> void:
 			var z := 43.4 + i * 0.5
 			bags.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.3, 0.3)), Vector3(side[0] + side[1] * 0.13, 1.05, z)))
 			cols.append(Color.from_hsv(rng.randf(), 0.6, 0.6))
-	var bm := _multi(_box(0.22, 0.3, 0.28), M.prod, bags, cols, d)
+	var bm := _multi(_box(0.22, 0.3, 0.28), Mat.of("batiments_toile"), bags, cols, d)
 	bm.name = "Sacs"
 	_drawings(d, Vector3(47.67, 1.9, 38.4), Vector3(47.67, 1.9, 42.6), Vector3(1, 0, 0), 6, rng)
 	_drawings(d, Vector3(51.33, 1.9, 48.4), Vector3(51.33, 1.9, 52.6), Vector3(-1, 0, 0), 6, rng)
@@ -1575,6 +1630,8 @@ func _ecole(d: Node3D, g: Node3D) -> void:
 	L.floor_decal("blood_drag", 49.4, 47.5, 2.0, PI / 2, Color.WHITE, true)
 	L.floor_decal("dirt_0", 49.5, 41.0, 2.6, 0.0, Color.WHITE, true)
 	_papers(48.8, 50.0, 0.9, d)
+	_prop("plastic_broom", Vector3(0.4, 1.2, 0.5), Vector3(47.9, 0, 51.9), PI / 2, d).rotation.z = -0.2
+	_prop("dustpan", Vector3(0.33, 0.1, 0.37), Vector3(48.3, 0, 51.4), 0.5, d)
 	_exit(d, Vector3(49.5, 2.7, 53.17), PI)
 	_exit(d, Vector3(49.5, 2.7, 37.83), 0.0)
 	# ---- les classes
@@ -1598,7 +1655,7 @@ func _ecole(d: Node3D, g: Node3D) -> void:
 			_mi(_box(0.06, 0.7, 0.6), M.steel, t.origin + Vector3(e, -0.36, 0), Vector3.ZERO, d)
 	for i in 30:
 		_prod_t.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(3.0, 0.12, 2.0)), Vector3(rng.randf_range(52.5, 66.0), 0.012, rng.randf_range(38.3, 43.2))))
-		_prod_c.append(Color("#c7c2b4") if i % 3 else Color("#3f6f8f"))
+		_prod_c.append(Emballage.cell(7 if i % 3 else 6, 3, rng.randf_range(0.75, 1.0)))
 	_slab(Vector3(65.4, 0, 38.2), Vector3(66.2, 0.95, 43.2), M.steel, d)            # le self
 	_slab(Vector3(65.35, 0.95, 38.2), Vector3(66.25, 1.0, 43.2), M.steel, d)
 	L.block(65.4, 38.2, 66.2, 43.2, 1.0)
@@ -1639,8 +1696,8 @@ func _ecole(d: Node3D, g: Node3D) -> void:
 	_mi(_box(0.8, 0.7, 0.6), M.cart, Vector3(62.9, 0.35, 46.0), Vector3(0, 0.3, 0), d)
 	L.block(60.7, 45.0, 63.8, 47.2, 1.0)
 	# le camp du survivant : sac de couchage, conserves, lampe de camping (on voit sa lueur sous la porte)
-	_mi(_box(0.8, 0.12, 2.0), _plain(Color("#3e4d2c"), 0.95), Vector3(74.6, 0.06, 51.2), Vector3(0, 0.2, 0), d)
-	_mi(_box(0.5, 0.15, 0.35), _plain(Color("#5d4a3a"), 0.9), Vector3(74.8, 0.12, 52.4), Vector3(0, 0.1, 0), d)
+	_mi(_box(0.8, 0.12, 2.0), _tint("batiments_toile", Color("#3e4d2c")), Vector3(74.6, 0.06, 51.2), Vector3(0, 0.2, 0), d)
+	_mi(_box(0.5, 0.15, 0.35), _tint("batiments_toile", Color("#5d4a3a")), Vector3(74.8, 0.12, 52.4), Vector3(0, 0.1, 0), d)
 	for i in 7:
 		_mi(_cyl(0.045, 0.11), M.steel, Vector3(72.6 + (i % 4) * 0.13, 0.06, 52.4 + (i / 4) * 0.13), Vector3.ZERO, d)
 	_prop("vintage_radio_transceiver", Vector3(0.4, 0.25, 0.25), Vector3(73.3, 0, 51.3), 0.6, d)
@@ -1655,7 +1712,7 @@ func _ecole(d: Node3D, g: Node3D) -> void:
 	_lamp("ecole", d, Vector3(68.5, 2.9, 48.5), Color(0.85, 0.95, 1.0), 0.7, 11.0, gt.material_override)
 	for t in [[43.0, 41.0], [43.0, 49.0], [56.0, 41.0], [62.0, 41.0], [55.6, 50.0], [56.0, 45.8], [64.0, 48.5], [73.0, 48.5]]:
 		_tube(d, Vector3(t[0], 3.24, t[1]), 0.0, M.tube_off)
-	_multi(_box(0.12, 0.18, 0.1), M.prod, _prod_t, _prod_c, d)
+	_prods(d)
 
 
 # ------------------------------------------------------------------ la horde endormie (avenue entre le supermarché et l'hôpital)

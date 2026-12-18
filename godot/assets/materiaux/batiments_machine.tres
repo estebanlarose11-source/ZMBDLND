@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Plastic010_diff.jpg" id="1_dccyj"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Plastic010_arm.jpg" id="2_l4fhh"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Plastic010_nor.jpg" id="3_a3mau"]
+
+[resource]
+resource_name = "batiments_machine"
+albedo_color = Color(0.2901961, 0.33333334, 0.3764706, 1)
+albedo_texture = ExtResource("1_dccyj")
+roughness = 0.5
+roughness_texture = ExtResource("2_l4fhh")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_a3mau")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_l4fhh")
+texture_filter = 5

@@ -864,6 +864,7 @@ func _snap(nm: String, frames: int) -> void:
 	await RenderingServer.frame_post_draw
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(tour + "_" + nm + ".png")
+	print("MEMOIRE %s : textures %.0f Mo · tampons %.0f Mo · vidéo %.0f Mo · statique %.0f Mo" % [nm, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1e6, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1e6, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1e6, Performance.get_monitor(Performance.MEMORY_STATIC) / 1e6])
 	print("capture ", nm, " ", Engine.get_frames_per_second(), " i/s · mémoire %d Mo · vidéo %d Mo · textures %d Mo" % [
 		Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576,
 		Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576])
@@ -895,7 +896,7 @@ func audit() -> Dictionary:
 	var parts := {}
 	var tops := get_children()
 	for top in tops:
-		var row := {"maillages": 0, "modeles": 0, "paves": 0, "unies": 0, "detail": {}}
+		var row := {"maillages": 0, "modeles": 0, "blocs": 0, "paves": 0, "unies": 0, "detail": {}}
 		for n in top.find_children("*", "GeometryInstance3D", true, false) + ([top] if top is GeometryInstance3D else []):
 			if n is Label3D or n is GPUParticles3D or n is CPUParticles3D: continue
 			var mesh: Mesh = null
@@ -932,19 +933,21 @@ func audit() -> Dictionary:
 					row.paves += k
 					var key: String = mesh.get_class()
 					row.detail[key] = row.detail.get(key, 0) + k
+			elif mesh.resource_name == "bloc":
+				row.blocs += k             # R5 a : pièce taillée (scripts/bloc.gd : chanfreins, UV en mètres)
 			else:
 				row.modeles += k
 			if plain: row.unies += k
 		if row.maillages > 0: parts[String(top.name)] = row
-	var tot := {"maillages": 0, "modeles": 0, "paves": 0, "unies": 0}
-	print("AUDIT partie · maillages · modèles · pavés · couleurs unies · (formes)")
+	var tot := {"maillages": 0, "modeles": 0, "blocs": 0, "paves": 0, "unies": 0}
+	print("AUDIT partie · maillages · modèles · pièces taillées · pavés · couleurs unies · (formes)")
 	var names := parts.keys()
 	names.sort_custom(func(a, b): return parts[a].paves + parts[a].unies > parts[b].paves + parts[b].unies)
 	for nm in names:
 		var r: Dictionary = parts[nm]
 		for kk in tot: tot[kk] += r[kk]
-		print("AUDIT %-14s %6d %6d %6d %6d  %s" % [nm, r.maillages, r.modeles, r.paves, r.unies, r.detail])
-	print("AUDIT TOTAL          %6d %6d %6d %6d" % [tot.maillages, tot.modeles, tot.paves, tot.unies])
+		print("AUDIT %-14s %6d %6d %6d %6d %6d  %s" % [nm, r.maillages, r.modeles, r.blocs, r.paves, r.unies, r.detail])
+	print("AUDIT TOTAL          %6d %6d %6d %6d %6d" % [tot.maillages, tot.modeles, tot.blocs, tot.paves, tot.unies])
 	var f := FileAccess.open("user://audit.json", FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify({"parties": parts, "total": tot}, "\t"))
 	return tot
@@ -1215,6 +1218,7 @@ func _tour() -> void:
 				["police_accueil", -10.6, 70.6, -17.5, 66.0, -0.1], ["police_cellules", -12.6, 64.2, -6.5, 59.0, -0.08],
 				["police_bureaux", -14.8, 63.8, -18.5, 59.0, -0.1], ["police_armurerie", -6.5, 67.6, -3.0, 70.4, -0.12]]:
 			if only.contains("vite") and not ["rue", "pharma_dedans", "police_cellules"].has(v[0]): continue
+			if only.contains("vues:") and not only.get_slice("vues:", 1).split("+").has(v[0]): continue
 			if only.contains("facade") and not v[0].ends_with("facade"): continue
 			if only.contains("armu") and v[0] != "police_armurerie": continue
 			look.call(v[1], v[2], v[3], v[4], v[5])
@@ -1245,7 +1249,7 @@ func _tour() -> void:
 			P.yaw = atan2(px - tx, pz - tz); P.pitch = pitch
 		var B = G.batiments
 		B.reset()
-		B.spawn_horde()
+		if not only.contains("sanshorde"): B.spawn_horde()      # sanshorde : sans les zombies (mémoire du rendu logiciel)
 		look.call(70.0, 135.0, 70.0, 140.0, 0.0)
 		for i in 20:
 			B._horde_tick(0.02)
@@ -1260,6 +1264,7 @@ func _tour() -> void:
 			if only.contains("vite") and not ["hop_facade", "hop_couloir", "horde_rue"].has(v[0]): continue
 			if only.contains("quai") and not ["hop_quai", "hop_facade"].has(v[0]): continue
 			if only.contains("refait") and not ["hop_facade", "hop_quai", "hop_reserve", "hop_labo", "hop_machine", "horde_fenetre"].has(v[0]): continue
+			if only.contains("vues:") and not only.get_slice("vues:", 1).split("+").has(v[0]): continue
 			look.call(v[1], v[2], v[3], v[4], v[5])
 			hud.msg_l.text = ""
 			await _snap(v[0], 30 if v[0] == "hop_facade" or v[0] == "horde_rue" or v[0] == "hop_quai" else 80)
@@ -1295,8 +1300,9 @@ func _tour() -> void:
 			P.yaw = atan2(px - tx, pz - tz); P.pitch = pitch
 		var B = G.batiments
 		B.reset()
-		B.spawn_horde("ecole")
-		B.spawn_horde("supermarche")
+		if not only.contains("sanshorde"):
+			B.spawn_horde("ecole")
+			B.spawn_horde("supermarche")
 		hud.sub_p.visible = false
 		look.call(10.0, 75.0, 10.0, 80.0, 0.0)
 		for i in 20:
@@ -1312,6 +1318,7 @@ func _tour() -> void:
 				["ecole_porte_gym", 53.0, 45.6, 60.5, 46.0, -0.02], ["ecole_gym", 75.8, 52.2, 62.0, 46.0, -0.14],
 				["ecole_camp", 68.0, 47.0, 76.5, 51.0, -0.22]]:
 			if only.contains("vite") and not ["super_facade", "super_rayons", "station", "ecole_facade", "ecole_classe", "ecole_camp"].has(v[0]): continue
+			if only.contains("vues:") and not only.get_slice("vues:", 1).split("+").has(v[0]): continue
 			look.call(v[1], v[2], v[3], v[4], v[5])
 			hud.msg_l.text = ""
 			await _snap(v[0], 30 if v[0].ends_with("facade") or v[0] == "station" else 80)

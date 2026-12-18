@@ -179,6 +179,11 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
   painted_wooden_bench, planter_box_01 et 02, plastic_monobloc_chair_01, outdoor_table_chair_set_01,
   garden_gnome, watering_can_metal_01, exterior_aircon_unit, garden_hose_wall_mounted_01, power_box_01,
   utility_box_01, green_metal_rust).
+  ; le mobilier des bâtiments (R5) : SchoolDesk_01, SchoolChair_01, standing_chalkboard_01, wheelchair_01,
+  vintage_crutches_01, medical_tape, CoffeeCart_01, modern_arm_chair_01, security_camera_02, Megaphone_01,
+  bleach_bottle, multi_cleaner_bottle, plastic_bottle_gallon, plastic_container, stationery_supplies,
+  plastic_broom, dustpan, painted_wooden_cabinet, wooden_bookshelf_worn, projector_screen, portable_searchlight ;
+  tissus : rough_linen, fabric_leather_02, hessian_230 — CC0
 - ambientCG (https://ambientcg.com) : textures, décalcomanies et façades des tours de bureaux au loin (Facade021A, 022A, 024A, 025A) ;
   carrelage du métro (Tiles133D, Tiles134D) ; feuilles de lierre (LeafSet029, LeafSet017) pour `godot/tools/lierre.py`.
 - Ambiances du souterrain (eau, tunnel, gouttes) : faites par le jeu à partir de bruit filtré (`godot/tools/souterrain_sons.py`).

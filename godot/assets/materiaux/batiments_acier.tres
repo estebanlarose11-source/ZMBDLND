@@ -1,0 +1,22 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Metal009_diff.jpg" id="1_m6hxq"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Metal009_arm.jpg" id="2_8oro4"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Metal009_nor.jpg" id="3_ipjub"]
+
+[resource]
+resource_name = "batiments_acier"
+albedo_color = Color(0.47843137, 0.5019608, 0.5176471, 1)
+albedo_texture = ExtResource("1_m6hxq")
+metallic = 1.0
+metallic_texture = ExtResource("2_8oro4")
+metallic_texture_channel = 2
+roughness = 0.55
+roughness_texture = ExtResource("2_8oro4")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_ipjub")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_8oro4")
+texture_filter = 5

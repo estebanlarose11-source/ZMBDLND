@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Plastic010_diff.jpg" id="1_o3ylb"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Plastic010_arm.jpg" id="2_er6yv"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Plastic010_nor.jpg" id="3_uvodi"]
+
+[resource]
+resource_name = "batiments_frigo"
+albedo_color = Color(0.8117647, 0.8235294, 0.80784315, 1)
+albedo_texture = ExtResource("1_o3ylb")
+roughness = 0.55
+roughness_texture = ExtResource("2_er6yv")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_uvodi")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_er6yv")
+texture_filter = 5

@@ -540,6 +540,11 @@ des choses sur Sketchfab que tu ne peux pas faire parce que ça ne répond pas, 
   variété manque, le hurleur, le gonflé et le rampant en vrais modèles, un vrai géant pour le Colosse (marche lourde,
   charge, frappe au sol, cri, impact, mort) et la horde refaite avec eux. En attendant : gestes en miroir, réactions
   faites par le jeu, le Colosse reste la brute agrandie.
+- 18 déc., début de R5 : 401 (clé refusée). R5 a est fait avec Poly Haven et des pièces faites ici. À prendre sur
+  Sketchfab : lits d'hôpital modernes (à roulettes, barrières), brancards, pieds à perfusion, caisses enregistreuses
+  et terminaux de paiement de 2026, gondoles et frigos de supermarché, armoires à tiroirs de bureau, sacs de sable,
+  housse mortuaire, cartables, tableau d'école mural, et les objets de butin (trousse, piles, clés, badge) en vrais
+  modèles. Les conserves et paquets de Poly Haven ont du texte anglais ou russe : pas pris (règle : tout en français).
 - (chaque étape R2 à R5 ajoute ici les modèles qu'elle n'a pas pu prendre, avec ce qui les remplace en attendant)
 
 ### La charte réaliste (pour tout ce qui est fait à partir du 17 décembre 2026)
@@ -823,6 +828,28 @@ brillent dans le noir de la rame quand un zombie frappe : elles doivent rester s
 - le barrage, le camp médical, l'hélicoptère.
 
 Fin de R5 : `--only=audit` doit trouver 0 pavé et 0 couleur unie visibles.
+
+**Avancement R5** :
+- **R5 a fait** (18 décembre) : les cinq bâtiments.
+  - Rayons : les ~3 500 pavés de couleur des produits sont devenus de vrais emballages imprimés (atlas
+    `tools/emballages.py` → `assets/ville/emballages.png`, noms inventés : boîtes de médicaments aux noms de molécules,
+    épicerie « Le Panier », cartons de réserve « Fragile / Ce côté en haut », archives, classeurs, ramettes), boîtes et
+    conserves (`scripts/emballage.gd`, un MultiMesh par bâtiment, la case choisie par instance). Les cartons des
+    palettes aussi. Feuilles punaisées écrites à la main, dessins d'enfants signés (rangée 5 de l'atlas).
+  - Mobilier : toutes les pièces taillées ont des arêtes chanfreinées et des UV en mètres (`scripts/bloc.gd`), et
+    26 nouvelles matières de la bibliothèque remplacent les couleurs unies (acier, stratifié, skaï des sièges et
+    matelas, lin des draps et rideaux, toile de jute des sacs de sable, ardoise du tableau…).
+  - Vrais modèles Poly Haven : pupitres et chaises d'écolier, bibliothèque et buffet dans les classes, fournitures sur
+    le bureau ; fauteuil roulant, béquilles, chariot à café, fauteuil d'attente, sparadrap à l'hôpital ; flacons
+    d'eau de Javel, de nettoyant et bidons par terre au supermarché ; bac et bidon à la station ; mégaphone et caméras
+    de surveillance au commissariat, à l'hôpital, à la station ; balai et pelle dans le hall de l'école.
+  - Audit (bâtiments) : pavés 5 516 → 114 (les sacs de sable et la housse, en capsules), couleurs unies 5 185 → 214
+    (le verre et les voyants lumineux). L'audit compte à part les « pièces taillées » (2 809).
+  - Captures : la pharmacie, le supermarché et l'école passent ; l'hôpital ne passe plus dans le rendu logiciel d'ici
+    (plus de 13 Go de mémoire, le moteur est tué ; ce n'est pas lié à R5 : avant R5, le même tour montait déjà à
+    13,6 Go). Sur une vraie carte graphique, rien de tel.
+- Reste pour R5 : le butin, les pièces du plan et du craft (avec Sketchfab), la caisse mystère, le barrage, le camp
+  médical, l'hélicoptère ; le complexe (545 pavés), les égouts (359), la ville (319), les quêtes (29).
 
 ### R6. Mesure et réglages pour le PC léger (= ancienne étape 19) · ARRÊTÉE
 Voir l'étape 19 plus bas, pour tout ce que la refonte a ajouté.
