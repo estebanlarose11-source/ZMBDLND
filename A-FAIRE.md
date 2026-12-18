@@ -705,8 +705,8 @@ peu saturé).
 
 **Réponses décidées (validation automatique, 17 décembre 2026)** : la ville reste **de jour** (demande « en plein jour »
 de la version 7), mais **fin d'après-midi d'automne, ciel couvert**, image bleu-gris peu saturée (plus proche de la photo
-d'exemple). **Pas de pluie** pour l'instant (sol encore mouillé, flaques) : la pluie reste pour l'étape 24, si le
-propriétaire la veut. Images d'exemple : la photo déjà montrée, et la charte réaliste.
+d'exemple). **Pas de pluie** (sol encore mouillé, flaques) ; le propriétaire a confirmé le 18 décembre 2026 : pas de pluie
+du tout. Images d'exemple : la photo déjà montrée, et la charte réaliste.
 
 **Avancement** :
 - **R2 a fait** (17 décembre) : ciel Poly Haven « Kloppenheim 07 pure sky » (couvert), soleil voilé à 38° (ombres
@@ -1270,8 +1270,7 @@ Il y a déjà les colonnes de fumée, les bidons qui brûlent et le vent (`act2.
   hélicoptère, réutiliser le même modèle.
 - **Sons du monde** au loin : sirènes, coups de feu d'autres survivants, chiens, haut-parleur de l'armée qui répète un
   message d'évacuation.
-- **Pluie ou orage**, seulement si le propriétaire le veut (lié à sa question plein jour / soirée des étapes 15 à 19).
-  Pluie autour de la caméra seulement, avec flaques et sol mouillé ; réduite en PC léger.
+- ~~**Pluie ou orage**, seulement si le propriétaire le veut~~ : le propriétaire n'en veut pas (18 décembre 2026).
 - Essai `--only=ville` et captures.
 
 **Avancement étape 24 — fait (18 décembre)** (`scripts/vivant.gd`, G.vivant) :
@@ -1295,8 +1294,9 @@ Il y a déjà les colonnes de fumée, les bidons qui brûlent et le vent (`act2.
 - **Haut-parleur de l'armée** : deux poteaux (derrière le barrage, au camp médical) qui répètent toutes les 75 s le
   message d'évacuation (« Avis à la population. Ici l'armée. Le quartier est en quarantaine… », 21 s,
   `tools/vivant.py`), sous-titré phrase par phrase (« HAUT-PARLEUR · ARMÉE ») quand on est à moins de 110 m, dehors.
-- **Pluie ou orage : pas fait**, en attente de la réponse du propriétaire (question plein jour / soirée des étapes 15
-  à 19). Rien n'est préparé qui gênerait : la pluie viendrait autour de la caméra, avec le sol mouillé déjà là.
+- **Pluie ou orage : non**, décision du propriétaire du 18 décembre 2026 (« pas de pluie dans la ville, ça sert à
+  rien […] ça va rajouter de la texture pour rien »). Le sol reste mouillé avec ses flaques ; les ondes de gouttes du
+  vieux shader de la ville restent coupées (`rain` = 0).
 - Essai `--only=ville,sansvue --vues=aucune` (lignes `VILLE`) : 12 volées, 36 oiseaux, 0 posé au sol ; approche à
   6,7 m → envol (cri entendu par les morts : 1 bruit) ; monté à 11,7 m en 3 s, partis à 15 s ; pas revenus en 60 s
   tant que le joueur reste là, reposés 8 s après qu'il s'est éloigné, à leur place exacte ; coup de feu à 30 m →

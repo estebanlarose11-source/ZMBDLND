@@ -140,14 +140,14 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
   menace toutes les 12 s) → **grand portail** (porte `portail`, 6 m, `hmax` 5 m, s'ouvre en 6 s `t_open`).
   **La ville** = le GLB du propriétaire (`assets/ville/ville.glb`, « Low Poly City v2 », Riyan, CC BY) ×20, posée au
   nord du complexe (`S`, `OXC`, `OZC`), coupée en 16 morceaux, `shaders/city.gdshader` (hauteurs tassées comme
-  `tools/ville.py`, pelouses mortes, murs salis, sol mouillé, flaques avec ondes de pluie). Grille de la ville :
+  `tools/ville.py`, pelouses mortes, murs salis, sol mouillé, flaques ; les ondes de gouttes sont coupées, `rain` = 0 : pas de pluie, décision du propriétaire). Grille de la ville :
   `python3 tools/ville.py` (trimesh) → `data/ville.json` (hauteur de chaque case, en base64 : les maisons sont des
   obstacles hauts, on tire par-dessus les voitures). Partie jouable `PLAY`, bouclée par un grillage (« ZONE INTERDITE ·
   QUARANTAINE ») et 9 barrages. Épaves et débris Sketchfab (`assets/ville/*.glb`, allégés par gltf-transform, CC BY :
   `CREDITS.md`) ; Poly Haven : lampadaires, bidons qui brûlent, barrières, plaques d'égout (brèches `MANHOLES`).
   Ambiance du dehors (`_ambience`, mélange dedans / dehors) : ciel `shaders/sky_out.gdshader` (HDRI `beach_parking`,
-  heure bleue), lune (`sun`, calque 1024 = dehors), brume, pluie (`shaders/rain.gdshader`, 3 cylindres autour de la
-  caméra), son de pluie, feux (`shaders/fire.gdshader` + fumée), fusées rouges, lampadaires et projecteurs qui
+  heure bleue), lune (`sun`, calque 1024 = dehors), brume (pas de pluie : retirée, le propriétaire n'en veut pas),
+  feux (`shaders/fire.gdshader` + fumée), fusées rouges, lampadaires et projecteurs qui
   s'allument quand le portail s'ouvre. **3 charges de démolition** tirées au hasard parmi 6 épaves (`CHARGE_SPOTS`),
   on porte les 3, puis retour à la salle des machines. La suite (Brèche, Colosse, détonateur, extraction) = acte 2
   partie 2.
