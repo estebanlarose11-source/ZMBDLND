@@ -21,6 +21,7 @@ var hurt_t := -99.0
 var alive := true
 var points := 500                   # Z-Dollars
 var meds := 1                       # trousses de soin portées (MEDS_MAX au plus)
+var jets: Array = []                # étape 20 : objets à lancer portés (« bouteille », « brique »), 3 au plus (bruit.gd)
 var heal_left := 0.0                # vie encore à rendre par la trousse en cours
 ## Lampe torche à piles (étape 10) : elle s'use allumée (BATT_S secondes de 100 à 0), faiblit et clignote sous 25 %,
 ## ne garde qu'une faible lueur à 0. L (ou haut de la croix de la manette) l'allume ou l'éteint ; des piles tombent
@@ -156,6 +157,7 @@ func reset(diff: String) -> void:
 	x = st.x; z = st.z; y = 0.0; vx = 0.0; vy = 0.0; vz = 0.0; yaw = st.yaw; pitch = 0.0; recoil = 0.0; recoil_h = 0.0
 	hp = 100.0; hp_max = 100.0; hurt_t = -99.0; alive = true
 	meds = 1; heal_left = 0.0
+	jets = ["bouteille"]                # une bouteille au départ ; les autres se trouvent en fouillant (étape 21)
 	battery = 100.0; torch_on = true; torch_k = 1.0; torch_cut = 0.0
 	points = G.D.TEST_PTS if G.t_on("pts") else G.POINTS.start
 	spd_k = 1.0; rel_k = 1.0; rof_k = 1.0; perks = []
@@ -287,6 +289,8 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 	# un pas à chaque demi-balancement
 	if on_ground and hs > 0.8 and floor(was / PI) != floor(bob / PI):
 		Sfx.play("step", -16.0 + (4.0 if sprint_on else 0.0) - ads * 4.0)
+		# étape 20 : on s'entend marcher (sprint ≈ 8 m, marche ≈ 3 m, presque rien en visée)
+		G.noise(Vector3(x, y, z), 8.0 if sprint_on else lerpf(3.0, 1.0, ads), "pas")
 	# santé : remonte après quelques secondes sans coup
 	var m := G.md()
 	if G.time - hurt_t > m.regenDelay:
@@ -295,6 +299,7 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 		var h := minf(heal_left, hp_max * MED_HEAL / 1.4 * dt)
 		hp = minf(hp_max, hp + h); heal_left -= h
 		if hp >= hp_max: heal_left = 0.0
+	if I.throw_p and G.mode == "play": G.bruit.throw()
 	if I.heal_p and not use_med():
 		if meds <= 0: G.say("PAS DE TROUSSE DE SOIN", Color("#ff7060"))
 	_torch_tick(dt, I)

@@ -52,6 +52,7 @@ var _lamps_t := -1.0              # allumage des lampadaires (s depuis l'ouvertu
 var rng := RandomNumberGenerator.new()
 
 var L: Node3D                     # level
+var alarm_cars: Array = []        # étape 20 : les voitures dont l'alarme marche encore (bruit.gd)
 var M := {}                       # matériaux
 var flywheel: Node3D
 var needles: Array = []
@@ -737,7 +738,7 @@ func _props() -> void:
 	_gyro(_wet(put("police", 5.0, 25.4, 40.0, 0.5, Vector3(0, 0, 0.03))), "police", true)
 	_gyro(_wet(put("ambulance", 6.4, 31.0, 61.0, -0.35)), "ambulance", true)
 	_soak(put("carcasses", 9.0, 27.0, 86.0, 0.8), 0.55)   # tôles brûlées : sombres
-	_wet(put("coupe", 4.3, -29.8, 50.0, 0.12))
+	alarm_cars.append(_wet(put("coupe", 4.3, -29.8, 50.0, 0.12)))
 	_wet(put("suv", 4.7, 86.5, 60.0, PI - 0.2))
 	_gyro(_wet(put("pompiers", 7.4, 53.5, 86.0, PI / 2 + 0.35)), "pompiers", true)
 	put("police_retournee", 5.0, 4.0, 22.5, PI / 2 - 0.2)
@@ -749,7 +750,8 @@ func _props() -> void:
 			["berline", 4.4, 68.0, 79.6, PI / 2 + 0.08], ["tout_terrain", 4.0, 84.0, 100.0, PI - 0.1],
 			["monospace", 4.6, 10.0, 147.5, -PI / 2 + 0.06], ["bus", 10.0, -12.0, 22.0, PI / 2 + 0.2]]:
 		if _free(c[2], c[3], 1.5):
-			_wet(put(c[0], c[1], c[2], c[3], c[4]))
+			var car := _wet(put(c[0], c[1], c[2], c[3], c[4]))
+			if c[0] in ["berline", "pickup"]: alarm_cars.append(car)   # étape 20 : l'alarme marche encore
 	# cordon de l'armée : grillage tout autour, et barrages là où les rues continuent
 	_fence()
 	_barrage()

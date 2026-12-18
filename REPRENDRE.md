@@ -63,7 +63,7 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     python3 tools/fetch.py           # Poly Haven + ambientCG (assets/ph/, non versionné) : matériaux 2K et 4K, HDRI, décors
     python3 tools/decals.py          # taches (humidité, fissures, saleté, sang) → assets/decals/ (non versionné)
     node tools/prepare.mjs           # armes, objets, zombies de la version web → assets/game/ (non versionné)
-    python3 tools/sfx.py             # fabrique les 154 sons (assets/sfx/, non versionné ; numpy, scipy, ffmpeg)
+    python3 tools/sfx.py             # fabrique tous les sons (étape 20 : `bruit`) (assets/sfx/, non versionné ; numpy, scipy, ffmpeg)
     python3 tools/souterrain_sons.py # ambiances des égouts et du métro, gouttes (assets/sfx/, non versionné)
     python3 tools/blender/kit/kit.py # le kit modulaire du décor → assets/kit/*.glb (module bpy : pip install bpy)
     python3 tools/rues.py            # R2 : plan et sol de la ville → data/rues.json, assets/rues/sol.glb + sol.png (trimesh, scipy, scikit-image, shapely, mapbox_earcut)
@@ -232,6 +232,13 @@ Tout est dans `godot/` (la version web reste dans `src/`). Moteur : Godot 4.8, r
     `state()` / `restore()` pour la sauvegarde, `give()` pour la démo), étapes dans `_steps()` de `radio.gd`. Essai
     pas à pas : `--only=quetes` (sans image : `--headless … "--only=quetes,vues:aucune"`, lire les lignes `QUETES`) ;
     `--check` donne aussi les trajets du chemin principal et vérifie que chaque objet se rejoint à pied.
+  - **Le bruit compte** (étape 20, 18 décembre 2026) : `G.noise(pos, portée, sorte)` dans `scripts/g.gd`, le son
+    le long des couloirs `Grid.sound_field` / `Grid.field_step` (`grid.gd`), portée de chaque arme « bruit » dans
+    `data/armes.json`. Zombies qui errent : état « erre » de `zombie.gd` (`_erre_setup`, `_erre_tick`, `_sees`,
+    `hear`, `spot`, poses « mur » / « corps »), groupes de `batiments.gd` (GROUPS, POSES_DEDANS / POSES_RUE).
+    Objets à lancer et alarmes de voiture : `scripts/bruit.gd` (G.bruit ; voitures dans `act2.alarm_cars`). Sons :
+    `python3 tools/sfx.py bruit`. Essai : `--headless … "--only=bruit,sansvue"` (lignes `BRUIT`) ; vues :
+    `--only=bruit,seulvues --quality=0 --resolution 1024x576` (plus haut, le rendu logiciel d'ici manque de mémoire).
 
 ## Architecture (R1 de la refonte « 100 % réaliste », 17 décembre 2026)
 - **Catalogue des modèles** `data/assets.json` (fait par `tools/catalogue.py` : fichier, source, licence, auteur,

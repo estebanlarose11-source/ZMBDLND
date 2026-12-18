@@ -63,6 +63,7 @@ var campagne: Node3D                  # quêtes 3 à 5 : maison du docteur, vacc
 var craft: Node                       # pièces de craft et établi (craft.gd)
 var sauve: Node                       # sauvegarde de la partie (sauvegarde.gd)
 var bricole: Node                     # les 8 armes bricolées : modèles et effets (bricole.gd)
+var bruit: Node3D                     # étape 20 : objets à lancer, alarmes de voiture (bruit.gd)
 var radio: Node
 var world_env: WorldEnvironment
 var camera: Camera3D
@@ -82,6 +83,7 @@ const KEYS := {
 	"droite": ["Aller à droite", KEY_D], "sauter": ["Sauter", KEY_SPACE], "courir": ["Courir", KEY_SHIFT],
 	"utiliser": ["Utiliser, acheter", KEY_E], "recharger": ["Recharger", KEY_R], "couteau": ["Couteau", KEY_V],
 	"soin": ["Trousse de soin", KEY_H], "lampe": ["Lampe torche", KEY_L],
+	"lancer": ["Lancer (bouteille, brique)", KEY_G],
 }
 ## Records par mode (user://records.cfg) : meilleur score, meilleur temps de victoire (0 = pas encore gagné).
 var records := {}
@@ -218,3 +220,42 @@ static func fmt_time(s: float) -> String:
 
 func arr3(a) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
+
+# ------------------------------------------------------------------ étape 20 : le bruit compte
+## Un bruit en pos, entendu jusqu'à rng mètres de marche (les murs et les portes fermées l'arrêtent, les couloirs le
+## portent : Grid.sound_field). kind :
+##   « tir »    : coup de feu, explosion (la horde derrière le grillage et les endormis l'entendent aussi) ;
+##   « pas »    : les pas du joueur ;
+##   « leurre » : bouteille, brique, alarme de voiture (même ceux qui chassent sans voir le joueur vont voir) ;
+##   « cri »    : un zombie qui a vu le joueur, le hurleur (les voisins viennent voir).
+var noises: Array = []                # les derniers bruits (essai --only=bruit)
+var _nz := {}                         # dernier champ calculé par sorte : pas de recalcul à chaque balle d'une rafale
+var _nz_spike := -99.0
+func noise(pos: Vector3, rng: float, kind := "tir") -> void:
+	if rng <= 0.0: return
+	if kind == "tir": shot_t = time
+	var last = _nz.get(kind)
+	var f: Dictionary
+	if last != null and time - last.t < 0.5 and last.r >= rng and Vector2(last.p.x - pos.x, last.p.z - pos.z).length() < 1.5:
+		f = last.f
+	else:
+		f = Grid.sound_field(pos.x, pos.z, rng)
+		_nz[kind] = {"t": time, "p": pos, "r": rng, "f": f}
+	noises.append({"t": time, "p": pos, "r": rng, "k": kind})
+	if noises.size() > 24: noises.pop_front()
+	# un gros bruit fait un peu monter la menace (pas plus d'une fois toutes les 4 s)
+	if rng >= 25.0 and director and mode == "play" and time - _nz_spike > 4.0:
+		_nz_spike = time
+		director.bump(0.3 if kind == "tir" else 0.7)
+	var r10 := int(rng * 10.0)
+	for zb in zombies:
+		if zb.dead or zb.state == "rise": continue
+		var c: int = Grid.cell_at(zb.x, zb.z)
+		var d: int = f.get(c, -1)
+		if d < 0:
+			# collé contre un obstacle (sa case n'est pas du sol) : la case libre voisine
+			for o in [1, -1, Grid.NX, -Grid.NX]:
+				var dn: int = f.get(c + o, -1)
+				if dn >= 0 and (d < 0 or dn + 10 < d): d = dn + 10
+		if d < 0 or d > r10: continue
+		zb.hear(pos, d / 10.0, rng, kind, f)

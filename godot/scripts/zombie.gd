@@ -180,6 +180,25 @@ var statue := 0.0                     # apparition (peur.gd) : il reste immobile
 var dormant := false                  # la horde endormie (batiments.gd) : debout sans bouger tant qu'on ne la réveille pas
 var wake_t := -1.0                    # réveil en cours : il bouge dans ce temps-là (les voisins, un peu après)
 const WAKE_SHOT := 24.0               # un coup de feu à moins de ça (m) le réveille
+# étape 20 : ceux qui errent (déjà là quand on arrive : dans les pièces, dans la rue). Ils viennent s'ils voient le joueur
+# (cône devant eux, Grid.line_of_sight) ou s'ils entendent un bruit à portée (G.noise, distance de marche).
+var erre_home := Vector2.ZERO         # où il traîne
+var erre_to := Vector2.ZERO           # où il marche
+var erre_wait := 0.0                  # il attend encore ce temps avant de repartir
+var erre_go := 0.0                    # il marche depuis ce temps (au plus 7 s, puis il s'arrête)
+var erre_pose := ""                   # « mur » (tourné vers un mur) | « corps » (penché sur un corps) | « » (il marche)
+var alert_p := Vector2.ZERO           # le bruit entendu : il va voir
+var alert_t := 0.0                    # il cherche encore ce temps
+var alert_f: Dictionary = {}          # le champ du bruit (Grid.sound_field) : son chemin jusque-là
+var hunter := false                   # un chasseur détourné par un leurre : il reprend la chasse ensuite
+var look_t := 0.0                     # il regarde toutes les 0,15 à 0,3 s
+var bend := 0.0                       # dos penché (sur un corps)
+var body: Node3D                      # le corps sur lequel il est penché
+var body_fix := 0                     # images avant de recaler le corps (sa pose de chute n'est posée qu'à l'image suivante)
+const SEE_FAR := 13.0                 # il voit le joueur jusque-là (lampe allumée : ×1,7)
+const SEE_COS := 0.5                  # cône de ±60° devant lui (±75° quand il cherche)
+var calm: bool:                       # il n'a pas encore vu le joueur (endormi ou il erre)
+	get: return not dead and (dormant or state == "erre")
 var stun_imm := 0.0                   # après un étourdissement, il y résiste un moment (pas d'étourdi sans fin)
 var slam_a := 0.0                     # où en est le geste du coup au sol (s d'animation)
 var rage := false                     # phase enragée (moins de la moitié de sa vie)
@@ -296,6 +315,9 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	limp = randf_range(-0.25, 0.25); tilt_head = randf_range(-0.25, 0.25); lean = randf_range(0.05, 0.22)
 	reach = randf_range(0.4, 1.0) if randf() < 0.5 else 0.0
 	fall_dir = -1.0 if randf() < 0.6 else 1.0
+	if stats.get("erre", false):
+		_erre_setup(stats)
+		return
 	if stats.get("corpse", false) or stats.get("asleep", false):
 		# un zombie de la horde abattu (horde.gd) : il est déjà debout, il tombe ; la horde endormie : déjà debout
 		state = "chase"
@@ -394,6 +416,11 @@ func tick(dt: float, playing: bool) -> void:
 		if randf() < 0.25: G.fx.dirt(Vector3(x + randf_range(-0.4, 0.4), 0.1, z + randf_range(-0.4, 0.4)))
 		if t >= 1.35:
 			state = "chase"; position.y = 0.0; rising = false; arms = 0.0
+		return
+	if body_fix > 0 and body != null: _body_tick()
+	if bend > 0.0 and state != "erre": bend = maxf(0.0, bend - dt * 1.5)     # il se redresse en partant
+	if state == "erre":
+		_erre_tick(dt, d, dx, dz, playing)
 		return
 	if special != "" and _special_tick(dt, d, playing): return
 	# où aller : tout droit si le chemin à pied jusqu'au joueur est libre (pas de table, d'étagère, de voiture… entre
@@ -502,6 +529,7 @@ func wake(delay: float) -> void:
 
 func hit(pt: Vector3, dmg := 0.0, head := false, dir := Vector3.ZERO, mark := false) -> void:
 	if dormant: wake(0.0)
+	if state == "erre": spot()
 	if mark: wound(pt, dir, head)
 	if boss: return             # le Colosse ne recule pas sous les balles
 	flinch = 0.16
@@ -717,6 +745,7 @@ func _bone_r(nm: String) -> float:
 func remove() -> void:
 	gone = true
 	if ring: ring.queue_free(); ring = null
+	remove_body()
 	queue_free()
 
 # ------------------------------------------------------------------ animation (port de Puppet.update)
@@ -766,6 +795,7 @@ func _animate_model(dt: float, v: float, run: bool) -> void:
 			return
 	anim.step(anim_acc)
 	anim_acc = 0.0
+	if bend > 0.01 and dead_t < 0.0: _bend_spine(bend)
 
 func animate(dt: float, v: float, run: bool) -> void:
 	if doll != null and doll.crawl:
@@ -977,6 +1007,230 @@ func _special_tick(dt: float, d: float, playing: bool) -> bool:
 					Grid.line_of_sight(head_pos(), G.camera.global_position):
 				state = "cri"; cri_t = 0.0; cri_hp = hp
 				Sfx.play3d_on(voice, "hurleur_cri")
-				voice.volume_db += 6.0
+				voice.volume_db = 6.0
+				G.noise(Vector3(x, 0.0, z), 35.0, "cri")      # étape 11 par le même G.noise : ceux qui errent viennent voir
 				return true
 	return false
+
+
+# ------------------------------------------------------------------ étape 20 : il erre, il voit, il entend
+func _erre_setup(stats: Dictionary) -> void:
+	state = "erre"
+	yaw = stats.get("yaw", randf() * TAU)
+	erre_home = Vector2(x, z); erre_to = erre_home
+	erre_wait = randf_range(0.0, 4.0)
+	erre_pose = stats.get("pose", "")
+	arms_want = 0.0; reach = 0.0
+	if erre_pose == "mur":
+		# tourné vers le mur le plus proche, tout contre
+		var best := 3.0
+		var by := yaw
+		for k in 24:
+			var a := k * TAU / 24.0
+			var r := Grid.ray_t(Vector3(x, 1.0, z), Vector3(sin(a), 0.0, cos(a)), 3.0)
+			if r > 0.05 and r < best: best = r; by = a
+		if best < 3.0:
+			yaw = by
+			var back := maxf(0.0, best - 0.5)
+			x += sin(by) * back; z += cos(by) * back
+		else:
+			erre_pose = ""                       # pas de mur tout près : il marche
+	elif erre_pose == "corps":
+		_lay_body()
+		bend = 1.15
+	position = Vector3(x, gy(), z)
+	rotation.y = yaw
+
+## Le corps (un soldat ou un scientifique) couché devant lui : le modèle dans la dernière image de sa chute.
+func _lay_body() -> void:
+	var id: String = "blouse" if randf() < 0.45 else "soldat"
+	if not SHARED.has(id): SHARED[id] = _model_info(id)
+	var info: Dictionary = SHARED[id]
+	var M: Dictionary = MODELS[id]
+	body = Node3D.new()
+	get_parent().add_child(body)
+	var m: Node3D = info.scene.instantiate()
+	m.scale = Vector3.ONE * info.k
+	body.add_child(m)
+	var bap: AnimationPlayer = m.find_children("*", "AnimationPlayer", true, false)[0]
+	var bsk: Skeleton3D = m.find_children("*", "Skeleton3D", true, false)[0]
+	bap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	bap.play(M.death)
+	bap.advance(bap.get_animation(M.death).length - 0.02)      # mode manuel : advance pose vraiment la dernière image
+	bap.pause()
+	for mm in m.find_children("*", "MeshInstance3D", true, false):
+		mm.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		mm.layers = 4
+	# le bassin du corps à 0,8 m devant lui, couché dans un sens au hasard
+	var ry := randf() * TAU
+	body.rotation.y = ry
+	var hips := _bone(bsk, "Hips")
+	var tgt := Vector3(x + sin(yaw) * 0.75, 0.0, z + cos(yaw) * 0.75)
+	body.position = Vector3(tgt.x, Rues.floor_y(tgt.x, tgt.z), tgt.z)
+	body.set_meta("tgt", tgt)
+	body_fix = 12
+
+## Le dos penché vers l'avant (sur un corps) : la rotation est partagée entre les os de la colonne.
+func _bend_spine(a: float) -> void:
+	if not bi.has("spine"):
+		var sp: Array = []
+		for b in skel.get_bone_count():
+			var nm := skel.get_bone_name(b)
+			if nm.contains("Spine"): sp.append(b)
+		bi["spine"] = sp
+	var bones: Array = bi.spine
+	if bones.is_empty(): return
+	var ax := (skel.global_transform.basis.orthonormalized().inverse() * tilt.global_transform.basis.orthonormalized() * Vector3.RIGHT).normalized()
+	var R := Quaternion(ax, a / bones.size())
+	for b in bones:
+		var par := skel.get_bone_parent(b)
+		var pq := skel.get_bone_global_pose(par).basis.get_rotation_quaternion() if par >= 0 else Quaternion.IDENTITY
+		skel.set_bone_pose_rotation(b, (pq.inverse() * R * pq) * skel.get_bone_pose_rotation(b))
+
+## Voit-il le joueur ? Devant lui (±60°, ±75° quand il cherche), jusqu'à 13 m (lampe allumée : 22 m), rien entre eux.
+func _sees(d: float, dx: float, dz: float) -> bool:
+	var P = G.player
+	if G.mode != "play": return false
+	if d < 1.4: return true                          # tout contre lui : il le sent
+	var lamp: bool = P.torch_on and P.torch_k > 0.3
+	var far := SEE_FAR * (1.7 if lamp else 1.0) * (1.25 if alert_t > 0.0 else 1.0)
+	if erre_pose != "": far *= 0.55                  # absorbé (le mur, le corps) : il ne remarque que ce qui est près
+	if d > far: return false
+	var c := (dx * sin(yaw) + dz * cos(yaw)) / d
+	if c < SEE_COS - (0.24 if alert_t > 0.0 else 0.0): return false
+	return Grid.line_of_sight(Vector3(x, 1.6 * scale_k, z), Vector3(P.x, P.y + 1.5, P.z))
+
+## Il a vu le joueur : un grognement à lui (pas de texte), il chasse ; ses voisins l'entendent et viennent voir.
+func spot() -> void:
+	if state != "erre": return
+	var was_hunter := hunter
+	state = "chase"; alert_t = 0.0; hunter = false; erre_pose = ""
+	groan_t = randf_range(2.5, 4.0)
+	stuck_t = 0.0; last_d = 1e9
+	if was_hunter:
+		Sfx.play3d_on(voice, "zrun" if kind == "run" else "groan")
+		return
+	Sfx.play3d_on(voice, "zrepere")
+	arms_want = 1.0 if randf() < 0.5 else 0.0
+	G.noise(Vector3(x, 0.0, z), 9.0, "cri")
+
+## Il entend un bruit (G.noise) à wd mètres de marche.
+func hear(p: Vector3, wd: float, rng: float, sort: String, f: Dictionary) -> void:
+	if boss or special != "" or dead: return
+	if dormant:
+		# endormi : un coup de feu ou des pas le réveillent (il chasse) ; une bouteille, un cri : il va voir
+		if sort == "leurre" or sort == "cri":
+			dormant = false; wake_t = -1.0
+			state = "erre"; erre_home = Vector2(x, z)
+			_alert(p, f, randf_range(8.0, 12.0))
+		else:
+			wake(randf_range(0.05, 0.4) + wd / 40.0)
+		return
+	if state == "erre":
+		if hunter and sort != "leurre": return
+		if sort == "pas" and alert_t > 0.0 and Vector2(p.x, p.z).distance_to(alert_p) < 2.0: return
+		_alert(p, f, randf_range(8.0, 12.0) if sort != "pas" else randf_range(4.0, 6.0))
+		if sort == "tir" and wd < rng * 0.35: spot()          # un coup de feu tout près : il a compris d'où ça vient
+		return
+	if state == "chase" and sort == "leurre":
+		# il chasse sans voir le joueur : il va voir le bruit quelques secondes
+		var P = G.player
+		var dx: float = P.x - x
+		var dz: float = P.z - z
+		var dd := sqrt(dx * dx + dz * dz)
+		if dd < 3.0 or Grid.line_of_sight(Vector3(x, 1.6 * scale_k, z), Vector3(P.x, P.y + 1.5, P.z)): return
+		state = "erre"; hunter = true; erre_home = Vector2(x, z)
+		_alert(p, f, randf_range(4.0, 6.0))
+
+func _alert(p: Vector3, f: Dictionary, dur: float) -> void:
+	alert_p = Vector2(p.x, p.z); alert_f = f; alert_t = dur
+	erre_pose = ""; erre_wait = 0.0
+
+func _erre_tick(dt: float, d: float, dx: float, dz: float, playing: bool) -> void:
+	look_t -= dt
+	if look_t <= 0.0:
+		look_t = randf_range(0.15, 0.3)
+		if playing and _sees(d, dx, dz):
+			spot()
+			return
+	var tx := x
+	var tz := z
+	var sp := 0.0
+	var walk := minf(speed, 1.05)
+	if alert_t > 0.0:
+		alert_t -= dt
+		var here := Vector2(x, z)
+		if here.distance_to(alert_p) > 1.3:
+			var to := alert_p
+			if not Grid.walk_clear(x, z, alert_p.x, alert_p.y):
+				var n = Grid.field_step(alert_f, x, z)
+				if n != null: to = n
+			tx = to.x; tz = to.y
+			sp = (speed if hunter else walk * 0.9)
+		else:
+			alert_t = minf(alert_t, randf_range(1.5, 3.0))     # arrivé : il regarde autour un moment
+			yaw += sin(t * 1.3) * dt * 0.8
+		if alert_t <= 0.0:
+			alert_f = {}
+			if hunter:
+				hunter = false; state = "chase"; stuck_t = 0.0; last_d = 1e9
+				return
+			erre_home = Vector2(x, z); erre_to = erre_home; erre_wait = randf_range(2.0, 5.0)
+	elif erre_pose == "":
+		if Vector2(x, z).distance_to(erre_to) > 0.45 and erre_go < 7.0:
+			erre_go += dt
+			tx = erre_to.x; tz = erre_to.y; sp = walk * 0.42
+		else:
+			erre_wait -= dt
+			if erre_wait <= 0.0:
+				erre_wait = randf_range(2.5, 7.0); erre_go = 0.0
+				for k in 8:
+					var a := randf() * TAU
+					var r := randf_range(1.5, 5.5)
+					var c := erre_home + Vector2(sin(a), cos(a)) * r
+					if Grid.walk_clear(x, z, c.x, c.y, 0.3):
+						erre_to = c
+						break
+	bend = G.damp(bend, 1.15 if erre_pose == "corps" else 0.0, 2.0, dt)
+	var ux := tx - x
+	var uz := tz - z
+	var ul := sqrt(ux * ux + uz * uz)
+	if ul > 1e-4:
+		ux /= ul; uz /= ul
+	else:
+		sp = 0.0
+	ux += sep_x * 1.2; uz += sep_z * 1.2
+	if stag_t > 0.0:
+		var e := stag_t / stag_dur
+		vx = stag_dir.x * 1.9 * e * e; vz = stag_dir.y * 1.9 * e * e
+	else:
+		vx = G.damp(vx, ux * sp, 5.0, dt); vz = G.damp(vz, uz * sp, 5.0, dt)
+	x += vx * dt; z += vz * dt
+	var c2 := Grid.collide(Vector2(x, z), 0.3)
+	x = c2.x; z = c2.y
+	stag_t = maxf(0.0, stag_t - dt); stag_cd -= dt; flinch -= dt
+	position = Vector3(x, gy(), z)
+	var spd := sqrt(vx * vx + vz * vz)
+	if spd > 0.15:
+		yaw += wrapf(atan2(vx, vz) - yaw, -PI, PI) * minf(1.0, dt * 4.0)
+	# il grogne bas, de temps en temps (on l'entend avant de le voir)
+	groan_t -= dt
+	if groan_t <= 0.0:
+		groan_t = randf_range(5.0, 11.0)
+		if d < 30.0: Sfx.play3d_on(voice, "groan")
+	animate(dt, spd, hunter and kind == "run")
+
+## Le corps : son bassin recalé juste devant lui pendant les premières images (la chute éloigne le bassin de l'origine
+## du modèle, et la pose n'est vraiment posée qu'après une image).
+func _body_tick() -> void:
+	body_fix -= 1
+	var bsk: Skeleton3D = body.find_children("*", "Skeleton3D", true, false)[0]
+	var hb := _bone(bsk, "Hips")
+	if hb < 0: return
+	var hg := bsk.global_transform * bsk.get_bone_global_pose(hb).origin
+	var tg: Vector3 = body.get_meta("tgt")
+	body.position += Vector3(tg.x - hg.x, 0.0, tg.z - hg.z)
+
+func remove_body() -> void:
+	if body != null and is_instance_valid(body): body.queue_free()
+	body = null

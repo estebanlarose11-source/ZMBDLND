@@ -545,6 +545,8 @@ des choses sur Sketchfab que tu ne peux pas faire parce que ça ne répond pas, 
   et terminaux de paiement de 2026, gondoles et frigos de supermarché, armoires à tiroirs de bureau, sacs de sable,
   housse mortuaire, cartables, tableau d'école mural, et les objets de butin (trousse, piles, clés, badge) en vrais
   modèles. Les conserves et paquets de Poly Haven ont du texte anglais ou russe : pas pris (règle : tout en français).
+- 18 déc., début de l'étape 20 (le bruit) : 401 (clé refusée). L'étape 20 n'a besoin d'aucun modèle (bouteille et
+  brique faites ici).
 - (chaque étape R2 à R5 ajoute ici les modèles qu'elle n'a pas pu prendre, avec ce qui les remplace en attendant)
 
 ### La charte réaliste (pour tout ce qui est fait à partir du 17 décembre 2026)
@@ -1075,6 +1077,46 @@ horde derrière le grillage, qui réagit déjà aux tirs (`horde.gd`).
   - les zombies proches qui y vont, et une petite hausse de la menace.
 - L'étape 11 (le hurleur qui appelle la horde) passe par le même `G.noise`.
 - Essai `--only=bruit` : un tir attire, le couteau n'attire pas, une bouteille détourne, une alarme se déclenche.
+
+**Avancement étape 20 — fait (18 décembre)** :
+- `G.noise(pos, portée, sorte)` (`g.gd`) : le son suit les couloirs, à pied (`Grid.sound_field` : murs et portes
+  fermées l'arrêtent), pas à vol d'oiseau. Sortes : « tir », « pas », « leurre » (bouteille, brique, alarme), « cri ».
+  Une rafale ne recalcule pas le champ à chaque balle. Un gros bruit (25 m et plus) fait monter un peu la menace
+  (`director.bump`, sans alerte à l'écran) ; la horde derrière le grillage réagit toujours aux tirs (`shot_t`).
+- Portées dans `data/armes.json` (« bruit », en mètres de marche) : pistolets 32 à 40, pistolets-mitrailleurs 30 à
+  34, fusils d'assaut 38 à 40, précision et minigun 45, **SPAS-12 48, Fulgurant 50** ; riveteuse 20, impulsion 24,
+  souffleur 18, chalumeau 16, lance-scie 14, bâton 9, acide 7, masse 4, **arbalète 3** ; couteau 1,5. Pas du joueur :
+  sprint 8 m, marche 3 m, 1 m en visée.
+- **Ils errent** (`zombie.gd`, état « erre ») : les groupes de l'école, du supermarché, des égouts, du métro, et deux
+  nouveaux groupes dans la rue (la grande rue des urgences, la rue de l'école ; dehors seulement). La horde de
+  l'avenue dort toujours debout contre le barrage. Poses : il marche lentement autour de sa place, il est tourné
+  contre un mur, ou il est **penché sur un corps** (un soldat ou un scientifique couché, dos plié os par os).
+  - Il **voit** le joueur dans un cône de ±60° devant lui (±75° quand il cherche), jusqu'à 13 m, 22 m lampe
+    allumée, rien entre eux (`Grid.line_of_sight`) ; absorbé (mur, corps) il ne remarque que ce qui est près.
+  - Il **entend** à portée de marche : il va voir l'endroit (par le champ du bruit, il contourne), regarde autour,
+    puis erre de nouveau là-bas. Un coup de feu tout près : il a compris, il chasse.
+  - Quand il repère le joueur : un grognement à lui (« zrepere », inspiration rauque puis aboiement qui monte), sans
+    texte ; ses voisins l'entendent (« cri », 9 m) et viennent voir.
+  - Les endormis : un coup de feu ou des pas les réveillent (ils chassent) ; une bouteille ou un cri les fait se
+    lever pour aller voir. Ceux qui errent et les endormis ne comptent pas pour le directeur.
+  - Les zombies envoyés par le directeur chassent toujours ; s'ils ne voient pas le joueur, une bouteille ou une
+    alarme les détourne 4 à 6 s, puis ils reprennent la chasse.
+  - Le hurleur (étape 11) passe par `G.noise` (35 m) ; le gonflé qui éclate aussi.
+- **Objets à lancer** (`scripts/bruit.gd`) : bouteille (verre vert) et brique, G ou LB, 3 au plus (sauvegardés). Ils
+  volent (gravité, murs), la bouteille éclate (éclats, son de verre), la brique tombe et reste par terre ; impact :
+  bruit de 15 m. Un zombie touché de plein fouet encaisse un peu. Une bouteille au départ ; les autres viendront de
+  la fouille (étape 21). Affichés à côté des trousses ; touche changeable dans les options.
+- **Alarmes de voiture** : trois épaves (le coupé de la rue ouest, la berline, le pick-up près de la horde). Une
+  balle, une explosion ou une brique : sirène 20 s, quatre clignotants orange, bruit de 40 m toutes les 3 s, menace
+  un peu plus haute ; elle se réarme une minute après. Tirer le pick-up attire la horde endormie vers lui.
+- Sons faits ici (`tools/sfx.py bruit`) : repérage, verre, brique, lancer, sirène.
+- Essai `--only=bruit` (sans image ; les vues avec `seulvues`) : couteau → le zombie à 15 m reste où il est ; un coup
+  de feu → il cherche, vient, voit le joueur et chasse (15,5 → 5,2 m) ; une bouteille lancée à 11 m → il va
+  jusqu'à elle sans voir le joueur (5,0 → 1,5 m) ; un chasseur caché derrière un bâtiment est détourné puis reprend
+  la chasse ; l'alarme du coupé sonne 20 s, les clignotants marchent, la menace monte (0,12 → 1,29), le zombie à 9 m
+  y va. Penché : bassin du corps à 0,75 m devant ses pieds, tête 0,6 m en avant ; contre le mur : à 0,5 m.
+- Captures : le rendu logiciel d'ici ne passe en ville qu'en qualité BASSE et 1024 × 576 (en MOYENNE : plus de
+  mémoire, le moteur est tué ; même limite que l'hôpital).
 
 ### 21. La fouille
 Aujourd'hui le butin ne vient que des zombies (`loot.gd`), plus les pièces de craft.

@@ -663,6 +663,7 @@ func knife_start() -> void:
 	if P.knife > 0.0 or P.swap > 0.0: return
 	P.knife = 0.5; P.knife_hit = false; P.reload = 0.0
 	Sfx.play("knife", -4.0)
+	G.noise(Vector3(P.x, P.y, P.z), 1.5, "pas")          # étape 20 : le couteau, presque rien
 
 var _auto_reload := -1.0
 func tick(dt: float, I, fwd: Vector3) -> void:
@@ -773,12 +774,12 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 		if w.get("melee", 0) and G.bricole.swing_t > 0.0: return
 		if not w.get("melee", 0):
 			g.mag -= 1
-			G.shot_t = G.time          # la masse ne fait pas de coup de feu
+		G.noise(Vector3(P.x, P.y, P.z), float(w.get("bruit", 20)), "tir" if w.get("bruit", 20) >= 12 else "pas")    # étape 20
 		P.sprint = false
 		G.bricole.fire(w, g)
 		return
 	g.mag -= 1; P.sprint = false
-	G.shot_t = G.time
+	G.noise(Vector3(P.x, P.y, P.z), float(w.get("bruit", 35)), "tir")       # étape 20 : portée du bruit (data/armes.json)
 	if w.get("blast", 0):
 		blast(w); return
 	var cam: Camera3D = G.camera
@@ -803,6 +804,7 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 		else:
 			if randf() < (0.25 if pel > 1 else 0.6): G.fx.tracer(mz, e)
 			if not res.zombie and res.end < 150.0: G.fx.impact(e, d, res.normal, Grid.mat_at(e, res.normal))
+		if not res.zombie and res.end < 150.0: G.bruit.impact(e, 1.5 if w.get("splash", 0) else 0.0)   # étape 20 : alarmes de voiture
 	for zb in acc:
 		var e2: Dictionary = acc[zb]
 		if zb is Zombie: damage_zombie(zb, e2.dmg, e2.head, "gun", e2.pt)

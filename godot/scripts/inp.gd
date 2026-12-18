@@ -21,6 +21,7 @@ var swap_to := -1
 var knife_p := false
 var heal_p := false               # H ou croix bas : trousse de soin
 var torch_p := false              # L ou croix haut : lampe torche
+var throw_p := false              # G ou LB : lancer une bouteille, une brique (étape 20)
 var sprint_p := false
 var sprint_k := false
 var pause_p := false
@@ -122,6 +123,7 @@ func poll() -> void:
 	var kq := _ke(KEY_Q)
 	var kh := _ke(G.key_of("soin"))
 	var kl := _ke(G.key_of("lampe"))
+	var kg := _ke(G.key_of("lancer"))
 	mx = (1.0 if _k(KD) or _k(KEY_RIGHT) else 0.0) - (1.0 if _k(KA) or _k(KEY_LEFT) else 0.0)
 	mz = (1.0 if _k(KW) or _k(KEY_UP) else 0.0) - (1.0 if _k(KS) or _k(KEY_DOWN) else 0.0)
 	pad_lx = 0.0; pad_ly = 0.0
@@ -163,6 +165,7 @@ func poll() -> void:
 	knife_p = kv or pb or prb or prs
 	heal_p = kh or pdd
 	torch_p = kl or pdu
+	throw_p = kg or _be(JOY_BUTTON_LEFT_SHOULDER)
 	sprint_p = pls
 	sprint_k = _k(G.key_of("courir"))
 	pause_p = kp or kesc or pstart or pback

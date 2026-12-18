@@ -142,6 +142,9 @@ func _build() -> void:
 	G.loot = preload("res://scripts/loot.gd").new()
 	G.loot.name = "Butin"
 	add_child(G.loot)
+	G.bruit = preload("res://scripts/bruit.gd").new()
+	G.bruit.name = "Bruit"
+	add_child(G.bruit)
 	G.peur = preload("res://scripts/peur.gd").new()
 	G.peur.name = "Peur"
 	add_child(G.peur)
@@ -378,6 +381,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.quest.reset()
 	G.box.reset()
 	G.loot.reset()
+	G.bruit.reset()
 	G.peur.reset()
 	G.speciaux.reset()
 	G.extraction.reset()
@@ -732,6 +736,7 @@ func _process(delta: float) -> void:
 		G.craft.tick(dt, now)
 		G.bricole.tick(dt)
 		G.loot.tick(dt)
+		G.bruit.tick(dt)
 		G.peur.tick(dt)
 		G.speciaux.tick(dt)
 		G.extraction.tick(dt)
@@ -1346,7 +1351,7 @@ func _tour() -> void:
 		var e0: int = B.group_sleeping("ecole")
 		var s0: int = B.group_sleeping("supermarche")
 		G.cheat.noz = false
-		G.shot_t = G.time
+		G.noise(Vector3(P.x, 0.0, P.z), 32.0, "tir")     # étape 20 : un coup de feu (G.noise)
 		for i in 10: await get_tree().process_frame
 		var a: int = B.group_sleeping("ecole")
 		for i in 120: await get_tree().process_frame
@@ -2040,6 +2045,165 @@ func _tour() -> void:
 				if dd < 1.3 and when < 0.0: when = i * (fixed_dt if fixed_dt > 0.0 else 1.0 / 60.0)
 			print("CONTOURNE %s : au plus près %.2f m, arrivé en %s" % [sc[0], best, ("%.1f s" % when) if when >= 0.0 else "JAMAIS"])
 		clear_zombies()
+	if only.contains("bruit"):          # étape 20 : un tir attire, le couteau non, une bouteille détourne, une alarme sonne
+		G.cheat.god = true
+		G.cheat.noz = true
+		G.act2.done_now()
+		G.batiments.reset()
+		clear_zombies()
+		hud.sub_p.visible = false
+		var st0 := {"kind": "walk", "speed": 1.0, "hp": 400, "level": 1.0, "type": "civil", "erre": true}
+		var put := func(px: float, pz: float, yw: float, pose := "") -> Zombie:
+			var st: Dictionary = st0.duplicate(); st.yaw = yw; st.pose = pose
+			return G.director.spawn(px, pz, st)
+		var run := func(n: int) -> void:
+			for i in n: await get_tree().process_frame
+		var stand := func(px: float, pz: float, tx: float, tz: float) -> void:
+			P.x = px; P.z = pz; P.vx = 0.0; P.vz = 0.0; P.yaw = atan2(px - tx, pz - tz); P.pitch = 0.0
+			Grid.flow_now(P.x, P.z)
+		# la grande rue des urgences : le joueur à l'ouest, un zombie qui erre à 14 m, tourné vers l'est (dos au joueur)
+		var A := Vector2(14.0, 89.5)
+		var free_near := func(c: Vector2) -> Vector2:
+			for r in range(0, 6):
+				for k in 16:
+					var q := c + Vector2.from_angle(k * TAU / 16.0) * r * 0.5
+					if Grid.walkable(Grid.cell_at(q.x, q.y)) and Grid.walkable(Grid.cell_at(q.x + 0.4, q.y)) and Grid.walkable(Grid.cell_at(q.x - 0.4, q.y)) and Grid.walkable(Grid.cell_at(q.x, q.y + 0.4)) and Grid.walkable(Grid.cell_at(q.x, q.y - 0.4)):
+						return q
+			return c
+		A = free_near.call(A)
+		var B1: Vector2 = free_near.call(A + Vector2(14.0, 0.0))
+		var B2: Vector2 = free_near.call(A + Vector2(16.0, 1.0))
+		print("BRUIT places : joueur %s · zombie %s · 2e zombie %s" % [A, B1, B2])
+		stand.call(A.x, A.y, A.x + 14.0, A.y)
+		var zb: Zombie = put.call(B1.x, B1.y, PI / 2)
+		zb.erre_wait = 99.0
+		await run.call(30)
+		if only.contains("seulvues"): clear_zombies()
+		while not only.contains("seulvues"):        # (rendu logiciel : 1 image/s, les essais se font sans image)
+			# 1) le couteau : presque rien
+			G.weapons.knife_start()
+			await run.call(180)
+			print("BRUIT couteau : état %s · cherche %s · a bougé %.2f m" % [zb.state, zb.alert_t > 0.0, Vector2(zb.x, zb.z).distance_to(B1)])
+			# 2) un coup de feu (Springfield XD : %d m de marche)
+			var d0 := Vector2(zb.x - P.x, zb.z - P.z).length()
+			G.noise(Vector3(P.x, 1.0, P.z), float(G.WEAPONS.xd.bruit), "tir")
+			await run.call(20)
+			print("BRUIT tir : il cherche %s (%.1f s)" % [zb.alert_t > 0.0 or zb.state == "chase", zb.alert_t])
+			await run.call(400)
+			print("BRUIT tir : état %s · distance %.1f → %.1f m" % [zb.state, d0, Vector2(zb.x - P.x, zb.z - P.z).length()])
+			# 3) la bouteille : un autre zombie, dos tourné ; on la lance à 10 m sur le côté, il va voir là-bas
+			clear_zombies()
+			stand.call(A.x, A.y, A.x + 14.0, A.y)
+			zb = put.call(B2.x, B2.y, PI / 2)
+			zb.erre_wait = 99.0
+			await run.call(20)
+			P.yaw = atan2(-1.0, -0.35); P.pitch = 0.05
+			P.jets = ["bouteille"]
+			G.bruit.throw()
+			var land := Vector3.INF
+			for i in 240:
+				await get_tree().process_frame
+				if G.bruit.flying.is_empty():
+					land = G.bruit.last_land
+					break
+			print("BRUIT bouteille : tombée à %s (%.1f m du joueur) · reste %d à lancer" % [land, Vector2(land.x - P.x, land.z - P.z).length() if land != Vector3.INF else -1.0, P.jets.size()])
+			await run.call(10)
+			var dl0 := Vector2(zb.x - land.x, zb.z - land.z).length()
+			print("BRUIT bouteille : il cherche %s · cible à %.1f m de la bouteille" % [zb.alert_t > 0.0, zb.alert_p.distance_to(Vector2(land.x, land.z))])
+			stand.call(A.x - 22.0, A.y, A.x - 40.0, A.y)          # le joueur s'est éloigné sans bruit (hors de vue)
+			Grid.flow_now(P.x, P.z)
+			await run.call(360)
+			print("BRUIT bouteille : état %s · distance à la bouteille %.1f → %.1f m" % [zb.state, dl0, Vector2(zb.x - land.x, zb.z - land.z).length()])
+			# un chasseur qui ne voit pas le joueur : la bouteille le détourne aussi
+			var hid := Vector2.INF
+			stand.call(A.x, A.y, A.x + 14.0, A.y)
+			for j in range(-16, 17):
+				for i in range(-18, 19):
+					var c := Vector2(A.x + i + 0.5, A.y + j + 0.5)
+					if hid == Vector2.INF and Grid.walkable(Grid.cell_at(c.x, c.y)) and not Grid.line_of_sight(Vector3(c.x, 1.6, c.y), Vector3(P.x, 1.5, P.z)) and Grid.walk_dist(c.x, c.y) > 4.0 and Grid.walk_dist(c.x, c.y) < 16.0:
+						hid = c
+			if hid != Vector2.INF:
+				clear_zombies()
+				var zc: Zombie = G.director.spawn(hid.x, hid.y, {"kind": "walk", "speed": 1.0, "hp": 400, "level": 1.0, "type": "civil"})
+				zc.t = 2.0; zc.state = "chase"; zc.position.y = 0.0
+				G.noise(Vector3(hid.x + 3.0, 0.2, hid.y), 15.0, "leurre")
+				print("BRUIT chasseur caché à %s : détourné %s (il reprend la chasse ensuite : %s)" % [hid, zc.state == "erre" and zc.hunter, zc.hunter])
+			else:
+				print("BRUIT chasseur caché : pas de place trouvée")
+			break
+		# 4) l'alarme de voiture : une balle dans la carrosserie
+		clear_zombies()
+		G.bruit._ensure_alarms()
+		print("BRUIT alarmes : %d voitures" % G.bruit.alarms.size())
+		if not G.bruit.alarms.is_empty():
+			var al: Dictionary = G.bruit.alarms[0]
+			var cp := Vector2(al.x, al.z)
+			var zp := Vector2.INF
+			var fa: Dictionary = Grid.sound_field(cp.x, cp.y, 20.0)
+			for c in fa:
+				if fa[c] > 120 and fa[c] < 170 and Grid.walkable(c):
+					zp = Vector2(Grid.OX + c % Grid.NX + 0.5, Grid.OZ + c / Grid.NX + 0.5); break
+			var sp2 := cp + Vector2(6.0, 6.0)
+			for c in fa:
+				if fa[c] > 70 and fa[c] < 95 and Grid.walkable(c) and Grid.line_of_sight(Vector3(Grid.OX + c % Grid.NX + 0.5, 1.6, Grid.OZ + c / Grid.NX + 0.5), Vector3(cp.x, 0.8, cp.y)):
+					sp2 = Vector2(Grid.OX + c % Grid.NX + 0.5, Grid.OZ + c / Grid.NX + 0.5); break
+			stand.call(sp2.x, sp2.y, cp.x, cp.y)
+			var za: Zombie = put.call(zp.x, zp.y, atan2(zp.x - cp.x, zp.y - cp.y)) if zp != Vector2.INF else null
+			if za: za.erre_wait = 99.0
+			await run.call(20)
+			var sp0: float = G.director.spike_v
+			G.bruit.impact(Vector3(al.x, 0.8, al.z))
+			var blink := 0.0
+			for i in 40:
+				await get_tree().process_frame
+				blink = maxf(blink, al.lights[0].light_energy)
+			print("BRUIT alarme : sonne %s · %.1f s · clignotants %.1f · menace %.2f → %.2f" % [G.bruit.ringing() == 1, al.t, blink, sp0, G.director.spike_v])
+			if za and not only.contains("seulvues"):
+				var dz0 := za.position.distance_to(Vector3(al.x, za.position.y, al.z))
+				await run.call(420)
+				print("BRUIT alarme : le zombie va voir %s · distance à la voiture %.1f → %.1f m (état %s, cherche %.1f s, mort %s)" % [za.alert_t > 0.0 or za.state == "chase" or za.state == "attack", dz0, za.position.distance_to(Vector3(al.x, za.position.y, al.z)), za.state, za.alert_t, za.dead])
+			if not only.contains("sansvue"):
+				P.pitch = -0.05
+				await _snap("alarme", 6)
+		# 5) les poses : penché sur un corps, tourné vers un mur
+		clear_zombies()
+		for a2 in G.bruit.alarms: G.bruit._alarm_off(a2)
+		stand.call(A.x, A.y, A.x + 6.0, A.y + 1.5)
+		var zp: Zombie = put.call(A.x + 5.5, A.y + 1.8, 0.15, "corps")
+		var mp: Vector2 = free_near.call(A + Vector2(9.0, 4.0))
+		var mbest := 99.0
+		for j in range(-8, 9):
+			for i in range(-4, 12):
+				var c := Vector2(A.x + i + 0.5, A.y + j + 0.5)
+				if not Grid.walkable(Grid.cell_at(c.x, c.y)) or not Grid.line_of_sight(Vector3(A.x, 1.6, A.y), Vector3(c.x, 1.2, c.y)): continue
+				for k in 8:
+					var r := Grid.ray_t(Vector3(c.x, 1.0, c.y), Vector3(sin(k * TAU / 8.0), 0, cos(k * TAU / 8.0)), 1.5)
+					if r < 1.4 and r > 0.3 and absf(c.distance_to(A) - 7.0) < mbest:
+						mbest = absf(c.distance_to(A) - 7.0); mp = c
+		var zm: Zombie = put.call(mp.x, mp.y, 0.0, "mur")
+		P.torch_on = true
+		await run.call(20)
+		var hips := zp.skel.global_transform * zp.skel.get_bone_global_pose(Zombie._bone(zp.skel, "Hips")).origin
+		var hd := zp.head_pos()
+		var fw := Vector3(sin(zp.yaw), 0, cos(zp.yaw))
+		print("BRUIT penché : tête %.2f m devant le bassin, %.2f m de haut · corps à %.2f m devant ses pieds" % [(hd - hips).dot(fw), hd.y, (zp.body.global_position - zp.global_position).dot(fw) if zp.body else -1.0])
+		var bsk: Skeleton3D = zp.body.find_children("*", "Skeleton3D", true, false)[0]
+		var bh := bsk.global_transform * bsk.get_bone_global_pose(Zombie._bone(bsk, "Hips")).origin
+		print("BRUIT penché : bassin du corps à %.2f m devant ses pieds, %.2f m de côté" % [(bh - zp.global_position).dot(fw), (bh - zp.global_position).dot(Vector3(fw.z, 0, -fw.x))])
+		print("BRUIT mur : en (%.1f, %.1f), case libre %s, mur à %.2f m devant lui (posé en %.1f, %.1f)" % [zm.x, zm.z, Grid.walkable(Grid.cell_at(zm.x, zm.z)), Grid.ray_t(Vector3(zm.x, 1.0, zm.z), Vector3(sin(zm.yaw), 0, cos(zm.yaw)), 5.0), mp.x, mp.y])
+		if not only.contains("sansvue"):
+			await _snap("poses", 20)
+		clear_zombies()
+		# la sauvegarde garde les objets à lancer
+		P.jets = ["brique", "bouteille"]
+		G.demo = false
+		var wrote: bool = G.sauve.write("essai")
+		P.jets = []
+		var back = G.sauve.load_game()
+		print("BRUIT sauvegarde : écrite %s · relue %s · objets à lancer %s" % [wrote, back, P.jets])
+		G.sauve.erase()
+		G.demo = true
+		G.mode = "play"
 	if only.contains("butin"):          # munitions et trousses lâchées par les zombies, ramassées en marchant dessus
 		G.cheat.noz = true
 		G.cheat.god = true

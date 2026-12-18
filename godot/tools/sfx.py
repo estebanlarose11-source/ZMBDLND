@@ -1274,10 +1274,67 @@ def make_extraction():
     write('fusee', y)
 
 
+# ------------------------------------------------------------------ le bruit compte (étape 20)
+def make_bruit():
+    """Un zombie qui repère le joueur (une inspiration rauque puis un aboiement qui monte : on le reconnaît sans texte),
+    la bouteille qui éclate, la brique qui tombe sur le béton, le lancer, et la sirène d'alarme d'une voiture (boucle de
+    4 s : montée-descente rapide puis deux tons, comme une vraie)."""
+    rng = np.random.default_rng(2020)
+    for i in range(4):
+        d = rng.uniform(1.0, 1.25)
+        n = N(d)
+        ins = bp(noise(N(0.32), rng), 900, 3800) * np.linspace(0.2, 1.0, N(0.32)) ** 2 * 0.5      # il aspire
+        f = rng.uniform(120, 150)
+        v = voice(d - 0.28, [(0, f), (0.12, f * 2.1), (0.45, f * 2.4), (d - 0.28, f * 1.1)],
+                  [(0, 'uh'), (0.1, 'aa'), (0.5, 'ah'), (d - 0.28, 'oh')], growl=0.95, breath=1.0, rng=rng, fry=0.9, jit=0.11)
+        v *= env(len(v), 0.03, (d - 0.28) * 0.45)
+        x = np.zeros(n)
+        place(x, ins, 0.0)
+        place(x, sat(v * 3.2, 3.2), 0.26)
+        write(f'zrepere_{i}', verb(hp(x, 90), IR_MID, 0.25, dur=d + 0.6), 0.95)
+    for i in range(3):
+        d = 1.4
+        n = N(d)
+        x = hp(noise(n, rng), 2500) * env(n, 0.001, 0.06) * 1.3                                   # l'éclat
+        x += lp(noise(n, rng), 600) * env(n, 0.001, 0.02) * 0.8                                   # le choc
+        for j in range(40):                                                                        # les morceaux
+            m = N(0.25)
+            fs = rng.uniform(2200, 9000, 3)
+            place(x, modal(m, fs, rng.uniform(0.01, 0.05, 3), [1, 0.5, 0.3], rng) * rng.uniform(0.05, 0.4) * np.exp(-j / 18),
+                  rng.uniform(0.0, 0.08) + rng.exponential(0.12))
+        write(f'verre_{i}', verb(x, IR_SMALL, 0.25, dur=d), 0.95)
+    for i in range(2):
+        d = 0.9
+        n = N(d)
+        t = tt(n)
+        x = np.sin(2 * np.pi * np.cumsum(90 * np.exp(-t / 0.03) + 55) / SR) * env(n, 0.001, 0.07) * 1.2
+        x += bp(noise(n, rng), 300, 2600) * env(n, 0.001, 0.05) * 0.9                             # grain de la brique
+        m = N(0.2)
+        b = (lp(noise(m, rng), 900) * env(m, 0.001, 0.03) + bp(noise(m, rng), 1500, 5000) * env(m, 0.001, 0.02) * 0.3) * 0.45
+        place(x, b, rng.uniform(0.16, 0.22))                                                      # un rebond
+        place(x, b * 0.4, rng.uniform(0.3, 0.36))
+        write(f'brique_{i}', verb(x, IR_SMALL, 0.2, dur=d), 0.95)
+    for i in range(2):
+        n = N(0.35)
+        t = tt(n)
+        w = bp(noise(n, rng), 300, 1800) * np.sin(np.pi * t / 0.35) ** 2 * 0.6
+        write(f'lancer_{i}', w, 0.6)
+    d = 4.0
+    n = N(d)
+    t = tt(n)
+    f = np.where(t < 2.0, 1050 + 450 * np.sin(2 * np.pi * 3.0 * t),                               # montée-descente
+                 np.where((t * 2.5) % 1.0 < 0.5, 1400.0, 900.0))                                   # deux tons
+    ph = np.cumsum(f) / SR
+    x = np.sign(np.sin(2 * np.pi * ph)) * 0.5 + np.sin(2 * np.pi * ph * 2) * 0.2
+    x = bp(x, 500, 5000) * 0.8
+    x = loopify(x, 0.05)[0]
+    write_ogg('sirene', x)
+
+
 if __name__ == '__main__':
     import sys
-    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction']
+    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction', 'bruit']
     for k in only:
         print('…', k, flush=True)
-        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction}[k]()
+        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction, 'bruit': make_bruit}[k]()
     print('ok', len(os.listdir(OUT)), 'fichiers')

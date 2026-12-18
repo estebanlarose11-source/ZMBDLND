@@ -326,3 +326,73 @@ func mat_at(p: Vector3, n: Vector3) -> int:
 	if c < 0: return M_BETON
 	if door_of[c] != null: return M_METAL
 	return mat[c]
+
+# ------------------------------------------------------------------ étape 20 : le bruit
+## Le son suit les couloirs : distances à pied (×10) depuis (x, z), jusqu'à R mètres. Les murs et les portes fermées
+## l'arrêtent. Renvoie {case: distance ×10} (vide hors de la grille). Un point dans un obstacle (une voiture, une
+## étagère) part de la case libre la plus proche.
+func sound_field(x: float, z: float, R: float) -> Dictionary:
+	if not _mask_ok:
+		_build_mask()
+	var start := cell_at(x, z)
+	if start < 0:
+		return {}
+	if not walkable(start):
+		var i0 := start % NX
+		var j0 := start / NX
+		var bc := -1
+		var bd := 99
+		for dj in range(-2, 3):
+			for di in range(-2, 3):
+				var n := idx(i0 + di, j0 + dj)
+				if n >= 0 and walkable(n) and di * di + dj * dj < bd:
+					bd = di * di + dj * dj; bc = n
+		if bc < 0:
+			return {}
+		start = bc
+	var maxd := int(R * 10.0)
+	var out := {start: 0}
+	var q := PackedInt32Array([start])
+	var h := 0
+	while h < q.size():
+		var c := q[h]
+		h += 1
+		var m := _mask[c]
+		if m == 0:
+			continue
+		var dc: int = out[c]
+		for k in 8:
+			if m & (1 << k) == 0:
+				continue
+			var nd := dc + _w[k]
+			if nd > maxd:
+				continue
+			var n := c + _off[k]
+			var o: int = out.get(n, -1)
+			if o < 0 or nd < o:
+				out[n] = nd
+				q.append(n)
+	return out
+
+## Centre de la case voisine qui rapproche le plus de la source d'un champ de sound_field (null si aucune).
+func field_step(f: Dictionary, x: float, z: float) -> Variant:
+	var c := cell_at(x, z)
+	if c < 0 or not f.has(c):
+		return null
+	var i := c % NX
+	var j := c / NX
+	var best: int = f[c]
+	var bi := -1
+	for e in N8:
+		var di: int = e[0]
+		var dj: int = e[1]
+		var n := idx(i + di, j + dj)
+		if n < 0 or not f.has(n):
+			continue
+		if di != 0 and dj != 0 and (not walkable(idx(i + di, j)) or not walkable(idx(i, j + dj))):
+			continue
+		if f[n] < best:
+			best = f[n]; bi = n
+	if bi < 0:
+		return null
+	return Vector2(OX + (bi % NX) + 0.5, OZ + (bi / NX) + 0.5)

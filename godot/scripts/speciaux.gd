@@ -114,6 +114,7 @@ func scream_done(zb) -> void:
 ## Le gonflé éclate : souffle, puis nuage toxique.
 func burst(p: Vector3) -> void:
 	Sfx.play3d("gonfle_boom", p + Vector3(0, 1.0, 0), 4.0)
+	G.noise(p, 20.0, "leurre")                         # étape 20 : on l'entend éclater
 	var P = G.player
 	var d := Vector2(P.x - p.x, P.z - p.z).length()
 	if d < 2.6:

@@ -632,7 +632,7 @@ func _build_title() -> void:
 	_gap(v, 30)
 	var ctl := _center(v)
 	ctl.add_theme_constant_override("separation", 70)
-	_ctl_table(ctl, "MANETTE", [["Stick gauche", "Bouger · clic = sprint"], ["Stick droit", "Viser"], ["LT / RT", "Viser / tirer"], ["A", "Sauter"], ["X", "Recharger · acheter · ouvrir"], ["Y", "Changer d'arme"], ["B / RB", "Couteau"], ["Start", "Pause"]])
+	_ctl_table(ctl, "MANETTE", [["Stick gauche", "Bouger · clic = sprint"], ["Stick droit", "Viser"], ["LT / RT", "Viser / tirer"], ["A", "Sauter"], ["X", "Recharger · acheter · ouvrir"], ["Y", "Changer d'arme"], ["B / RB", "Couteau"], ["LB", "Lancer (bouteille, brique)"], ["Croix bas / haut", "Trousse / lampe"], ["Start", "Pause"]])
 	kb_box = VBoxContainer.new()
 	ctl.add_child(kb_box)
 	_kb_table()
@@ -701,7 +701,7 @@ func _kb_table() -> void:
 	var mv: String = "%s %s %s %s / flèches" % [K.call("avancer"), K.call("gauche"), K.call("reculer"), K.call("droite")]
 	_ctl_table(kb_box, "CLAVIER · SOURIS", [[mv, "Bouger"], ["Souris", "Viser · clic gauche tirer · droit viser"], [K.call("courir"), "Sprint"],
 		[K.call("sauter"), "Sauter"], ["%s / %s" % [K.call("recharger"), K.call("utiliser")], "Recharger / acheter · ouvrir"], ["1 2 / molette", "Changer d'arme"],
-		[K.call("couteau"), "Couteau"], ["%s / %s" % [K.call("soin"), K.call("lampe")], "Trousse / lampe"], ["Échap", "Pause"]])
+		[K.call("couteau"), "Couteau"], [K.call("lancer"), "Lancer (bouteille, brique)"], ["%s / %s" % [K.call("soin"), K.call("lampe")], "Trousse / lampe"], ["Échap", "Pause"]])
 
 static func _thousands(n: int) -> String:
 	var t := str(n)
@@ -1397,6 +1397,13 @@ func tick(dt: float, prompt) -> void:
 	hp_fill.size.x = 260.0 * hpk
 	var hk := "croix bas" if G.inp.dev == "pad" else G.key_name("soin")
 	med_l.text = ("TROUSSE" if P.meds < 2 else "TROUSSES") + " \u00d7%d" % P.meds + ("   ·   %s : se soigner" % hk if P.meds > 0 and hpk < 0.5 and G.mode == "play" else "")
+	if not P.jets.is_empty():
+		var nb: int = P.jets.count("bouteille")
+		var nr: int = P.jets.count("brique")
+		var jt: PackedStringArray = []
+		if nb > 0: jt.append(("BOUTEILLE" if nb < 2 else "BOUTEILLES") + " \u00d7%d" % nb)
+		if nr > 0: jt.append(("BRIQUE" if nr < 2 else "BRIQUES") + " \u00d7%d" % nr)
+		med_l.text += "   ·   " + "  ".join(jt) + " (%s)" % ("LB" if G.inp.dev == "pad" else G.key_name("lancer"))
 	med_l.label_settings.font_color = Color("#7ee08a") if P.meds > 0 else Color(0.6, 0.6, 0.6, 0.7)
 	med_l.modulate.a = move_toward(med_l.modulate.a, 1.0 if (P.hp < P.hp_max - 1.0 or P.heal_left > 0.0 or P.meds > 0) else 0.35, dt * 2.5)
 	# lampe : bleu, orange sous 25 %, rouge vide ; éteinte = gris

@@ -88,6 +88,10 @@ func spike(amount: float, reason: String) -> void:
 	Sfx.play("alarm", -4.0)
 	G.spike.emit(amount, reason)
 
+## Étape 20 : un gros bruit (rafale, alarme de voiture) fait monter un peu la menace, sans alerte à l'écran.
+func bump(amount: float) -> void:
+	spike_v = minf(T.spikeMax, spike_v + amount)
+
 func _pace_next() -> void:
 	match pace:
 		"montee": pace = "assaut"
@@ -156,7 +160,7 @@ func pick_spawn(px: float, pz: float) -> Variant:
 func alive_count() -> int:
 	var n := 0
 	for zb in G.zombies:
-		if not zb.dead and not zb.dormant: n += 1        # la horde endormie ne compte pas : elle attend
+		if not zb.dead and not zb.calm: n += 1           # la horde endormie et ceux qui errent ne comptent pas : ils attendent
 	return n
 
 func tick(dt: float, px: float, pz: float) -> void:

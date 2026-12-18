@@ -1730,7 +1730,14 @@ const GROUPS := {
 	# étape 14 bis e (souterrain.gd) : la chambre des vannes et l'alcôve du chantier ; la rame et les quais du métro
 	"egouts": {"rects": [Rect2(-49.6, -41.7, 15.0, 2.3), Rect2(-49.6, -32.8, 15.0, 2.5), Rect2(-51.6, -15.8, 6.5, 1.6)], "n": [3, 4, 6, 8], "seed": 61, "dense": false, "far": 30.0},
 	"metro": {"rects": [Rect2(-61.6, -52.9, 13.2, 1.8), Rect2(-45.6, -52.9, 13.2, 1.8), Rect2(-69.0, -49.7, 44.0, 3.2), Rect2(-69.0, -57.6, 44.0, 3.2)], "n": [4, 6, 8, 10], "seed": 71, "dense": false, "far": 30.0},
+	# étape 20 : dans la rue (dehors seulement) : la grande rue des urgences et du supermarché, la rue de l'école
+	"rue_centre": {"rects": [Rect2(-14.0, 85.0, 86.0, 9.0)], "n": [3, 4, 5, 6], "seed": 201, "dense": false, "far": 30.0, "dehors": true},
+	"rue_ecole": {"rects": [Rect2(22.5, 32.0, 11.0, 46.0)], "n": [2, 3, 4, 5], "seed": 202, "dense": false, "far": 30.0, "dehors": true},
 }
+## Étape 20 : hors de la horde de l'avenue (qui dort serrée contre le barrage), ils errent au lieu de dormir. Leur pose
+## (sur 10) : il marche, tourné vers un mur, penché sur un corps (au plus 2 corps par groupe, 1 dans la rue).
+const POSES_DEDANS := ["", "", "", "mur", "mur", "mur", "mur", "corps", "corps", "corps"]
+const POSES_RUE := ["", "", "", "", "", "", "", "mur", "corps", "corps"]
 var horde: Array = []                     # tous les endormis (ou réveillés) de tous les groupes
 var _grp: Dictionary = {}                 # id → {on, q, n, kills, list}
 var _horde_chk := 0.0
@@ -1757,13 +1764,14 @@ func spawn_horde(id := "avenue") -> void:
 		if gd.dense: p.y = r.end.y - pow(rng.randf(), 1.7) * r.size.y      # serrés contre le barrage
 		var c := Grid.cell_at(p.x, p.y)
 		if c < 0 or Grid.solid[c] > 0.0: continue
+		if gd.get("dehors", false) and (covers(p.x, p.y, 1.0) or Grid.zone_of[c] != "ville"): continue
 		var ok := true
 		for q in pts:
 			if (q as Vector2).distance_to(p) < 1.1:
 				ok = false
 				break
 		if ok: pts.append(p)
-	_grp[id] = {"on": true, "q": pts, "n": pts.size(), "kills": 0, "list": []}
+	_grp[id] = {"on": true, "q": pts, "n": pts.size(), "kills": 0, "list": [], "corps": 0}
 
 func _horde_tick(dt: float) -> void:
 	var P = G.player
@@ -1782,8 +1790,18 @@ func _horde_tick(dt: float) -> void:
 			var Dr = G.director
 			var m: Dictionary = G.md()
 			var st: Dictionary = Dr.zombie_stats(Dr.curves(maxf(Dr.level, 3.0), m), m)
-			st.asleep = true
-			st.yaw = _hrng.randf_range(-0.7, 0.7) if GROUPS[id].dense else _hrng.randf() * TAU    # la horde : tournée vers le barrage
+			if GROUPS[id].dense:
+				st.asleep = true
+				st.yaw = _hrng.randf_range(-0.7, 0.7)          # la horde : tournée vers le barrage
+			else:
+				st.erre = true
+				st.yaw = _hrng.randf() * TAU
+				var poses: Array = POSES_RUE if GROUPS[id].get("dehors", false) else POSES_DEDANS
+				var pose: String = poses[_hrng.randi() % poses.size()]
+				if pose == "corps":
+					if gr.corps >= (1 if GROUPS[id].get("dehors", false) else 2): pose = ""
+					else: gr.corps += 1
+				st.pose = pose
 			var zb = Dr.spawn(p.x, p.y, st)
 			gr.list.append(zb); horde.append(zb)
 		if not gr.q.is_empty(): pending = true
@@ -1813,13 +1831,13 @@ func group_sleeping(id: String) -> int:
 	var n := 0
 	if _grp.has(id):
 		for zb in _grp[id].list:
-			if is_instance_valid(zb) and zb.dormant: n += 1
+			if is_instance_valid(zb) and zb.calm: n += 1
 	return n
 
 func horde_sleeping() -> int:
 	var n := 0
 	for zb in horde:
-		if is_instance_valid(zb) and zb.dormant: n += 1
+		if is_instance_valid(zb) and zb.calm: n += 1
 	return n
 
 
