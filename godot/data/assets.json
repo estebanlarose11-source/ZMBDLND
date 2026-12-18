@@ -4777,10 +4777,10 @@
   "taille": [
    0.95,
    0.55,
-   0.256
+   0.253
   ],
   "titre": "Animated Crow",
-  "triangles": 17034
+  "triangles": 4499
  },
  "vivant/feuilles": {
   "adresse": "https://sketchfab.com/models/9b7df4b198854ccb885dd7796011796a",
@@ -4798,6 +4798,186 @@
   ],
   "titre": "Leftover tree leaves",
   "triangles": 20326
+ },
+ "web/arms": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/arms.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.416,
+   0.398,
+   0.535
+  ],
+  "triangles": 30774
+ },
+ "web/gun_bar": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_bar.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.047,
+   0.212,
+   1.288
+  ],
+  "triangles": 5756
+ },
+ "web/gun_dbl": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_dbl.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.05,
+   0.18,
+   0.997
+  ],
+  "triangles": 3492
+ },
+ "web/gun_fulg": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_fulg.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.092,
+   0.234,
+   0.855
+  ],
+  "triangles": 7924
+ },
+ "web/gun_knife": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_knife.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.029,
+   0.062,
+   0.309
+  ],
+  "triangles": 1732
+ },
+ "web/gun_mg42": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_mg42.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.121,
+   0.219,
+   1.02
+  ],
+  "triangles": 12202
+ },
+ "web/gun_mosin": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_mosin.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.062,
+   0.183,
+   1.231
+  ],
+  "triangles": 9000
+ },
+ "web/gun_p38": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_p38.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.032,
+   0.129,
+   0.222
+  ],
+  "triangles": 7556
+ },
+ "web/gun_ppsh": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_ppsh.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.053,
+   0.226,
+   0.781
+  ],
+  "triangles": 5220
+ },
+ "web/gun_stg44": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_stg44.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.056,
+   0.307,
+   0.921
+  ],
+  "triangles": 5648
+ },
+ "web/gun_thompson": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_thompson.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.043,
+   0.247,
+   0.98
+  ],
+  "triangles": 9100
+ },
+ "web/gun_trench": {
+  "auteur": "jeu web d'origine",
+  "collision": "aucune",
+  "fichier": "res://assets/game/models/gun_trench.glb",
+  "licence": "maison",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "ancien jeu web (à remplacer, R3)",
+  "taille": [
+   0.047,
+   0.191,
+   1.096
+  ],
+  "triangles": 7016
  },
  "zombies3d/blouse": {
   "adresse": "https://sketchfab.com/3d-models/medic-undead-zombie-medic-9457320a7ab94d819877c48f1e131709",

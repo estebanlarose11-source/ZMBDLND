@@ -1024,6 +1024,20 @@ func _cyl(r: float, h: float) -> Mesh:
 ## Lit d'hôpital : cadre de métal à roulettes, matelas, dossier relevé, barrières. Repère : long selon z, tête en -z.
 func _bed(parent: Node3D, at: Vector3, ry: float, sheet: Material, body := false) -> void:
 	var n := Node3D.new(); n.position = at; n.rotation.y = ry; parent.add_child(n)
+	if Cat.has("hopital/lit"):
+		# le vrai lit médicalisé (Sketchfab) : long en x, tête à +x → un quart de tour, tête à -z ;
+		# ramené à 1,1 m de large (barrières comprises), dossier relevé, matelas à 0,77 m
+		var m := Cat.inst("hopital/lit"); m.rotation.y = PI / 2; m.scale = Vector3(1.0, 1.0, 0.75); n.add_child(m)
+		if sheet != M.sheet:
+			_mi(_box(0.62, 0.012, 0.5), M.blood, Vector3(-0.08, 0.785, 0.55), Vector3(0, 0.35, 0), n)
+		if body:
+			var bb := _mi(CapsuleMesh.new(), M.sheet, Vector3(0, 0.9, 0.3), Vector3(PI / 2 + 0.06, 0, 0), n)
+			(bb.mesh as CapsuleMesh).radius = 0.2; (bb.mesh as CapsuleMesh).height = 1.5
+			bb.scale = Vector3(1.15, 1.0, 0.65)
+			_mi(_box(0.36, 0.012, 0.5), M.blood, Vector3(0.05, 1.0, 0.2), Vector3(0.05, 0.3, 0), n)
+			_mi(_box(0.3, 0.008, 0.45), M.blood, Vector3(0.18, 0.79, 0.8), Vector3(0, -0.4, 0), n)
+		_block(at, Vector3(1.1, 1.0, 2.16), ry)
+		return
 	for x in [-0.42, 0.42]:
 		for z in [-0.92, 0.92]:
 			_mi(_box(0.04, 0.46, 0.04), M.steel, Vector3(x, 0.27, z), Vector3.ZERO, n)
@@ -1051,6 +1065,13 @@ func _bed(parent: Node3D, at: Vector3, ry: float, sheet: Material, body := false
 ## Brancard : plus haut, plus étroit, croisillons ; repère : long selon z.
 func _stretcher(parent: Node3D, at: Vector3, ry: float, blood := false, tilt := 0.0) -> void:
 	var n := Node3D.new(); n.position = at; n.rotation = Vector3(0, ry, tilt); parent.add_child(n)
+	if Cat.has("hopital/brancard"):
+		# le vrai brancard d'urgences (Sketchfab) : long en x → un quart de tour ; matelas à 0,82 m
+		var m := Cat.inst("hopital/brancard"); m.rotation.y = PI / 2; n.add_child(m)
+		if blood:
+			_mi(_box(0.34, 0.01, 0.6), M.blood, Vector3(-0.05, 0.83, -0.25), Vector3(0, 0.3, 0), n)
+		if absf(tilt) < 0.1: _block(at, Vector3(0.88, 0.95, 2.0), ry)
+		return
 	for z in [-0.75, 0.75]:
 		_mi(_box(0.04, 0.85, 0.04), M.steel, Vector3(0, 0.42, z * 0.6), Vector3(0.55 * signf(z), 0, 0), n)
 		_mi(_box(0.5, 0.04, 0.04), M.steel, Vector3(0, 0.06, z), Vector3.ZERO, n)
@@ -1089,6 +1110,10 @@ func _iv(parent: Node3D, at: Vector3, fallen := false) -> void:
 	var n := Node3D.new(); n.position = at; parent.add_child(n)
 	if fallen:
 		n.rotation = Vector3(0, 0.7, PI / 2 - 0.05); n.position.y = 0.08
+	if Cat.has("hopital/perfusion"):
+		n.add_child(Cat.inst("hopital/perfusion"))       # le vrai pied à perfusion (Sketchfab), 1,9 m
+		if fallen: n.position.y = 0.2
+		return
 	_mi(_cyl(0.012, 1.9), M.steel, Vector3(0, 0.95, 0), Vector3.ZERO, n)
 	for a in 4:
 		_mi(_box(0.5, 0.02, 0.03), M.steel, Vector3(0, 0.05, 0), Vector3(0, a * PI / 4.0, 0), n)
@@ -1133,6 +1158,12 @@ func _hopital(d: Node3D, g: Node3D) -> void:
 		G.act2.put("treteau", 1.8, 67.6, 95.6, 0.1)
 		G.act2.put("ambulance", 6.0, 45.0, 93.2, PI / 2 + 0.22)
 	_papers(58.0, 94.0, 0.9)
+	# le tri de l'armée devant les urgences : cinq housses mortuaires alignées sur le trottoir, un brancard de campagne
+	if Cat.has("hopital/housses"):
+		var hh := Cat.inst("hopital/housses"); hh.position = Vector3(70.4, 0.02, 93.3); hh.rotation.y = 0.04; g.add_child(hh)
+		L.floor_decal("blood_floor_1", 72.3, 94.4, 1.0, 0.6, Color.WHITE, true)
+	if Cat.has("hopital/brancard_armee"):
+		var ba := Cat.inst("hopital/brancard_armee"); ba.position = Vector3(75.2, 0.0, 93.7); ba.rotation.y = PI / 2 - 0.25; g.add_child(ba)
 	_sandbags(g, 53.2, 60.9, 95.75, 7, rng)
 	_sandbags(g, 61.6, 64.6, 95.75, 4, rng)
 	# ---- l'arrière : le quai de livraison sur la ruelle du barrage
