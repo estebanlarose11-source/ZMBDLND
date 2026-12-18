@@ -834,9 +834,10 @@ func update_doors(dt: float) -> void:
 func prop(name: String) -> Node3D:
 	if not _props.has(name):
 		# Poly Haven (CC0), sinon le mobilier de 2026 du labo (Sketchfab, CC BY) : par le catalogue (cat.gd)
-		var id := Cat.first(["ph/" + name, "labo/" + name])
+		# un id complet du catalogue (« hopital/lit ») est pris tel quel
+		var id := (name if Cat.has(name) else "") if "/" in name else Cat.first(["ph/" + name, "labo/" + name])
 		_props[name] = Cat.scene(id) if id != "" else null
-		if id == "": Cat.path("ph/" + name)          # noté comme manquant pour --check
+		if id == "" and not "/" in name: Cat.path("ph/" + name)          # noté comme manquant pour --check
 		if _props[name] and LABO_TEX.has(name):
 			_retex(_props[name], LABO_TEX[name])
 	var ps: PackedScene = _props[name]

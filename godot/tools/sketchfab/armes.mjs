@@ -14,6 +14,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { metalRough, prune, dedup, resample, textureCompress } from '@gltf-transform/functions';
 import sharp from 'sharp';
+import { borrow } from './emprunt.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(HERE, '../../assets/armes');
@@ -31,6 +32,15 @@ export const PACKS = {
   scorpion: ['f2bdfac775344004ad38d0318f0664a4', '1Matzh'],        // CZ Scorpion
   m134:     ['be0238198a6742faaac6055dd24ef90e', '1Matzh'],        // Minigun M134
   spas12:   ['3e5ebbd4ace24f2e92eadb7252927b31', 'DuqueCD7'],      // SPAS-12 (pack « Saps-12 »)
+};
+// gestes qui manquent à un pack, pris dans un autre pack de Cransh (mêmes bras, voir emprunt.mjs) :
+// id → [[uid source, geste source, nom donné, repos source, repos du pack, { os de l'arme source : os de l'arme du pack }]]
+const BORROW = {
+  xd: [['dad2ee1250054a63adaa81918887c0fe', 'FN_Run', 'Armature|FPS_Pistol_Run', 'FN_Walk', 'FPS_Pistol_Idle', { Main: 'PBody', Mag: 'Pmag' }]],
+  saiga: [['74e30b71e4a049b2a82b9d18f58e623c', 'Saiga_Run', 'Armature|Saiga_Run', 'Saiga_Idle', 'Saiga_Idle', {}]],
+  sniper: [
+    ['5f2d0ed780a94724b36ab505f7564057', 'Arms_FPS_Anim_Run', 'Rig|SRifle_Run', 'Arms_FPS_Anim_Idle', 'SRifle_Idle', { ACRRifle: 'Body', Pmag: 'Mag' }],
+    ['5f2d0ed780a94724b36ab505f7564057', 'Arms_FPS_Anim_Draw', 'Rig|SRifle_Draw', 'Arms_FPS_Anim_Idle', 'SRifle_Idle', { ACRRifle: 'Body', Pmag: 'Mag' }]],
 };
 const DROP = /skybox|background|^aim|aimbottom/i;     // décor du pack, jamais vu dans le jeu
 const NOCLIP = /inspect|ispect|unequip/i;              // animations que le jeu ne joue pas
@@ -153,6 +163,9 @@ async function slim(id, src) {
   // animations inutiles : leurs canaux et leurs images aussi (sinon leurs données restent dans le fichier)
   if (CUT[id]) cut(root, ...CUT[id]);
   for (const [name, parts] of Object.entries(SEQ[id] || {})) concat(doc, name, parts);
+  for (const [uid, clip, name, sRef, dRef, gun] of BORROW[id] || []) {
+    await borrow(doc, await download(uid, uid), clip, name, sRef, dRef, gun);
+  }
   for (const a of root.listAnimations()) {
     if (!NOCLIP.test(a.getName()) && !(NOCLIP_OF[id] && NOCLIP_OF[id].test(a.getName()))) continue;
     for (const c of a.listChannels()) c.dispose();

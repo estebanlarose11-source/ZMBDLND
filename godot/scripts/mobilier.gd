@@ -3,8 +3,8 @@ class_name Mobilier extends Maisons
 ##  - panneaux aux carrefours (stop, cédez le passage, sens interdit devant les rues barrées, 30 devant l'école,
 ##    passage pour piétons) sur des poteaux galvanisés, quelques-uns tordus ;
 ##  - plaques de rue émaillées à un coin de chaque carrefour (noms inventés, tools/panneaux.py) ;
-##  - abribus (cadre d'acier, vitres sales ou cassées, banc, avis d'évacuation collé) ;
-##  - poubelles à roulettes sorties devant les jardins, certaines renversées avec des sacs ;
+##  - abribus (vrai modèle `rue/abribus` s'il est là, sinon cadre d'acier, vitres sales ou cassées, banc ; avis d'évacuation collé) ;
+##  - poubelles à roulettes (`rue/poubelle_roulettes`, `…2`) sorties devant les jardins, certaines renversées avec des sacs ;
 ##  - lierre qui monte sur les murs de côté et de derrière des maisons (tools/lierre.py).
 ## Construit après les lampadaires et les épaves (act2._lights) : ce qui est déjà posé est évité grâce à la grille.
 
@@ -229,9 +229,30 @@ func _shelters() -> void:
 		used.append(p)
 		_shelter(Vector3(p.x, Rues.floor_y(p.x, p.y), p.y), along, road)
 		shelters += 1
+		# boîte aux lettres jaune (Sketchfab, logo effacé) à côté de l'abribus, face à la chaussée
+		var bq := p + Vector2(along.x, along.z) * 2.7 + Vector2(road.x, road.z) * 0.2
+		if Cat.has("rue/boite_lettres") and _ok(bq, 0.4):
+			var bl: Node3D = Cat.inst("rue/boite_lettres")
+			bl.transform = Transform3D(Basis(along, Vector3.UP, road), Vector3(bq.x, Rues.floor_y(bq.x, bq.y), bq.y))
+			L.add_child(bl)
+			_block(bq, 1.3)
 
 func _shelter(o: Vector3, along: Vector3, road: Vector3) -> void:
 	var b := Basis(along, Vector3.UP, road)
+	if Cat.has("rue/abribus"):
+		# vrai abribus (Sketchfab, horaires et affiche effacés) : ouvert vers la chaussée, un peu réduit pour tenir à sa place
+		var m: Node3D = Cat.inst("rue/abribus")
+		m.transform = Transform3D(b.scaled(Vector3.ONE * 0.93), o)
+		L.add_child(m)
+		# avis d'évacuation scotché à l'intérieur de la vitre du fond
+		var w := Color.WHITE
+		var P2 := func(x: float, y: float, z: float) -> Vector3: return o + b * Vector3(x, y, z)
+		quad(_poster_mat, [P2.call(0.7, 1.05, -0.5), P2.call(1.25, 1.05, -0.5), P2.call(1.25, 1.62, -0.5), P2.call(0.7, 1.62, -0.5)],
+			[Vector2(0, 0.5), Vector2(0.25, 0.5), Vector2(0.25, 0), Vector2(0, 0)], b.z, [w, w, w, w])
+		for x: float in [-1.6, -0.8, 0.0, 0.8, 1.6]:
+			var q: Vector3 = P2.call(x, 0, -0.62)
+			_block(Vector2(q.x, q.z), 2.4)
+		return
 	var metal := _mat("kit_metal")
 	var steel := Color(0.34, 0.36, 0.37)
 	var P := func(x: float, y: float, z: float) -> Vector3: return o + b * Vector3(x, y, z)
@@ -319,6 +340,23 @@ func _bins() -> void:
 
 func _bin(o: Vector3, front: Vector3, r: RandomNumberGenerator, tipped: bool) -> void:
 	var ci := r.randi() % BIN_COLS.size()
+	if Cat.has("rue/poubelle_roulettes"):
+		# vraie poubelle (Sketchfab) : brune ou verte ; roues et charnière à l'arrière (+x du modèle)
+		var mb := Basis(Vector3.UP.cross(front).normalized(), Vector3.UP, front)
+		mb = Basis(Vector3.UP, r.randf_range(-0.35, 0.35)) * mb
+		var oo := o
+		if tipped:
+			mb = Basis(mb.x, mb.z, -mb.y)
+			mb = Basis(Vector3.UP, r.randf_range(-0.8, 0.8)) * mb
+			oo += Vector3.UP * 0.35
+		var m: Node3D = Cat.inst("rue/poubelle_roulettes" if ci % 2 == 0 else "rue/poubelle_roulettes2")
+		m.transform = Transform3D(mb * Basis(Vector3.UP, PI / 2), oo)
+		L.add_child(m)
+		if tipped:
+			for k in r.randi_range(1, 3):
+				var q: Vector3 = o + front * r.randf_range(0.8, 1.8) + Vector3.UP.cross(front) * r.randf_range(-0.8, 0.8)
+				G.act2.put("trashbag", r.randf_range(0.5, 0.7), q.x, q.z, r.randf() * TAU)
+		return
 	var body := _painted(BIN_COLS[ci])
 	var lid := _painted(LID_COLS[ci])
 	var b := Basis(Vector3.UP.cross(front).normalized(), Vector3.UP, front)

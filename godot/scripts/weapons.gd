@@ -12,6 +12,7 @@ const VM_FOV := 58.0
 ## muzzle = bout du canon (repère du pack, sur la pose d'attente), center = milieu de l'arme posée,
 ## clips = animations : fin du nom, ou [fin du nom, début, fin] (un morceau d'une animation : M4A1),
 ## hide = maillages cachés (morceaux du corps que la caméra traverse), shine = [clarté, métal, rugosité] de l'arme.
+## Gestes de course (xd, saiga, sniper) et de sortie (sniper) empruntés à d'autres packs de Cransh (tools/sketchfab/emprunt.mjs).
 ## Mires : rear / front ne servent que de point de départ ; les vraies mires sont mesurées sur le modèle
 ## (_measure_sights) et la visée les recale pile au centre de l'écran à chaque image (_align_sights).
 ## Valeurs mesurées sur des vues de côté / de dessus quadrillées et des vues à la 1re personne du pack.
@@ -19,7 +20,7 @@ const PACKS := {
 	"xd": {"k": 1.0, "eye": Vector3(0.08, 0.205, 0.035), "pitch": -3.0, "fov": 58.0, "shine": [1.7, 0.55, 0.42],
 		"rear": Vector3(-0.045, 0.147, 0.335), "front": Vector3(-0.045, 0.148, 0.50), "back": 0.36,
 		"muzzle": Vector3(-0.045, 0.118, 0.52), "center": Vector3(-0.045, 0.1, 0.42), "gun": "PBody",
-		"clips": {"idle": "Idle", "walk": "Walk", "fire": "Fire", "reload": "Reload_easy", "reload_empty": "Reload_full"}},
+		"clips": {"idle": "Idle", "walk": "Walk", "run": "Run", "fire": "Fire", "reload": "Reload_easy", "reload_empty": "Reload_full"}},
 	"deagle": {"k": 1.0, "eye": Vector3(0.05, 1.63, 0.15), "pitch": -6.0, "fov": 50.0,
 		"rear": Vector3(-0.035, 1.562, 0.33), "front": Vector3(-0.035, 1.564, 0.535), "back": 0.3,
 		"muzzle": Vector3(-0.035, 1.53, 0.55), "center": Vector3(-0.035, 1.5, 0.42), "gun": "Weapon",
@@ -27,7 +28,7 @@ const PACKS := {
 	"sniper": {"k": 1.0, "eye": Vector3(0.05, 0.30, -0.1), "pitch": -3.0, "fov": 58.0, "scope": true,
 		"rear": Vector3(-0.05, 0.257, 0.07), "front": Vector3(-0.05, 0.257, 0.25), "back": 0.08,
 		"muzzle": Vector3(-0.05, 0.19, 0.69), "center": Vector3(-0.05, 0.17, 0.17), "gun": "Body",
-		"clips": {"idle": "_Idle", "walk": "_Walk", "fire": "Shot_nosight", "reload": "_Reload", "reload_empty": "Reload_Full"}},
+		"clips": {"idle": "_Idle", "draw": "_Draw", "walk": "_Walk", "run": "_Run", "fire": "Shot_nosight", "reload": "_Reload", "reload_empty": "Reload_Full"}},
 	"kdw": {"k": 0.342, "eye": Vector3(0.16, 0.62, -0.1), "pitch": -3.0, "fov": 48.0,
 		"rear": Vector3(-0.08, 0.42, 0.36), "front": Vector3(-0.08, 0.421, 0.84), "back": 0.45,
 		"muzzle": Vector3(-0.08, 0.315, 1.22), "center": Vector3(-0.08, 0.25, 0.7), "gun": "PBody",
@@ -39,7 +40,7 @@ const PACKS := {
 	"saiga": {"k": 0.342, "eye": Vector3(0.12, 0.62, -0.25), "pitch": -3.0, "fov": 48.0,
 		"rear": Vector3(-0.14, 0.502, 0.70), "front": Vector3(-0.14, 0.505, 1.17), "back": 0.55,
 		"muzzle": Vector3(-0.14, 0.385, 1.67), "center": Vector3(-0.14, 0.38, 0.9), "gun": "Saiga",
-		"clips": {"idle": "_Idle", "walk": "_Walk", "fire": "_Fire", "reload": "_Reload_Fast", "reload_empty": "_Reload_Full"}},
+		"clips": {"idle": "_Idle", "walk": "_Walk", "run": "_Run", "fire": "_Fire", "reload": "_Reload_Fast", "reload_empty": "_Reload_Full"}},
 	# fusil à pompe SPAS-12 (pack « Saps-12 ») : crosse repliée enlevée (tools/sketchfab/armes.mjs, CUT) : rien au-dessus
 	# de la ligne de mire ; rechargement = entrée, 2 cartouches, sortie mises bout à bout (Comando_ReloadSeq)
 	"spas12": {"k": 0.4, "eye": Vector3(-0.06, 3.74, 0.30), "pitch": -3.0, "fov": 50.0,

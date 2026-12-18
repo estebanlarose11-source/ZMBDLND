@@ -159,6 +159,97 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
   sont retirées du fichier et remplacées par nos images en français (`godot/tools/souterrain_textures.py`), deux portes
   arrachées (triangles retirés au chargement), inox terni, vitres salies, éclairage éteint (`godot/scripts/souterrain.gd`).
 
+## La liste « En attente de Sketchfab » (décembre 2026) (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
+
+Tous sur Sketchfab ; découpés, remis à leur vraie taille, allégés par `godot/tools/sketchfab/liste.mjs` → `godot/assets/<dossier>/`
+(quelques-uns récupérés par le jeu de données Objaverse, même modèle, licence d'origine conservée). Modifiés : textes et marques
+effacés des textures (`efface` dans `liste.mjs` : condensateur, batterie, moteur, charge, piles, abribus, boîte aux lettres),
+pièces trop lourdes simplifiées. Gestes des armes : course et sortie empruntées à d'autres packs du même auteur
+(`godot/tools/sketchfab/emprunt.mjs`).
+
+- **Pièces de l'établi** :
+  - **Scrap Metal** par Rurre (https://sketchfab.com/rurre), https://sketchfab.com/models/1e57de80d46442a38c8c5b2fb06888f4 → craft/ferraille
+  - **Close End Coil Spring ( 2.5cm )** par chaebol-shhi (https://sketchfab.com/chaebol-shhi), https://sketchfab.com/models/fc3784f48d824164b76693ab01f9d092 → craft/ressort
+  - **Skeleton AR / M4 Pistol Grip** par Socksthecat (https://sketchfab.com/Socksthecat), https://sketchfab.com/models/a22db108f086406ba0deabe35fd4c967 → craft/chassis
+  - **Circular saw blade** par YouniqueĪdeaStudio (https://sketchfab.com/sinnervoncrawsz), https://sketchfab.com/models/219c51b8284345568e4a5a80156125ef → craft/disque
+  - **Electric Motor** par Scarecrow_original (https://sketchfab.com/Scarecrow_original), https://sketchfab.com/models/66b2ea9eb6e5468d91d814395036a537 → craft/moteur
+  - **Cable Spool** par wolfgar74 (https://sketchfab.com/wolfgar74), https://sketchfab.com/models/22ddb8e02f944fb7b5662f14fdc50e5e → craft/bobine_e
+  - **Capacitor** par necrophob30 (https://sketchfab.com/necrophob30), https://sketchfab.com/models/24f534d985f24e9090ae901acfe53add → craft/condo
+  - **2L Gas Cylinder** par Bowen154 (https://sketchfab.com/Bowen154), https://sketchfab.com/models/d91a0e517c274641b17f75ae01913336 → craft/tube
+  - **Car Battery** par DutchTheWood (https://sketchfab.com/anrico.opperman), https://sketchfab.com/models/1ec2c58d7a514b5ea779381a5a49e763 → craft/batterie_l
+  - **SciFi Cylinder Canisters** par Billy Jackman (https://sketchfab.com/billyjackman3d), https://sketchfab.com/models/27c4732f619b4b458638e0405708d4c9 → craft/fiole
+  - **Water Pump** par OOtis_Pro (https://sketchfab.com/Mohit.Lodhi), https://sketchfab.com/models/76ca12fd7aec4748b96445892b1a5d95 → craft/pompe
+  - **Gas Cylinder_10MB** par Mehdi Shahsavan (https://sketchfab.com/ahmagh2e), https://sketchfab.com/models/8b34f343620a446db693ffe9eb93449c → craft/gaz
+  - **Lighter (Game Model)** par Michael Makivic (https://sketchfab.com/makivic), https://sketchfab.com/models/d593d46b2ad240d5a482ad6944bc3db3 → craft/piezo
+  - **Garden Hose - Curled** par PolyDavid (https://sketchfab.com/PolyDavid), https://sketchfab.com/models/ade8e50bdde04ac6815e7e5f37332515 → craft/tuyau
+  - **Recurve Bow** par Sengchor (https://sketchfab.com/Sengchor), https://sketchfab.com/models/6cfcb941316b4ac5a5ba11952c205950 → craft/arc
+  - **Pipe Bomb** par Eugenia_K (https://sketchfab.com/wilgelhmina), https://sketchfab.com/models/dab23b02f41f4d67ae06198fe0946c18 → craft/charge
+  - **Weathered Wrench (Game Model)** par Michael Makivic (https://sketchfab.com/makivic), https://sketchfab.com/models/66b29c557ce04bb0b14bdde2cc204a2f → craft/masse_t
+  - **Copper wire** par happybohra709 (https://sketchfab.com/happybohra709), https://sketchfab.com/models/d86e390c9d65434ca830fb29ea97b0ad → craft/cuivre
+  - **18650 Battery - Rechargeable Li-Ion Cells** par YouniqueĪdeaStudio (https://sketchfab.com/sinnervoncrawsz), https://sketchfab.com/models/251370a5725c41d18e6c507193701fbc → craft/cellule
+  - **Metal Pipe** par lionclaw0612 (https://sketchfab.com/lionclaw0612), https://sketchfab.com/models/88e1ab84b33e4a98b69c1c51c24d751a → craft/hampe
+  - **20190_L 350UH TOROIDAL** par NEGINYOUSEFFII (https://sketchfab.com/neginy718), https://sketchfab.com/models/9c7d558004a04d958595470a0173b39e → craft/anneau
+  - **Sci-Fi Power Cell Prop** par pixelgrapher (https://sketchfab.com/pixelgrapher), https://sketchfab.com/models/e43322345d39429d82396a8642bb8d70 → craft/accu
+- **La rue** :
+  - **Old bicycle** par stanislau.see (https://sketchfab.com/stanislau.see), https://sketchfab.com/models/5b55b189c3ec4cc3baf427ca937afa84 → rue/velo
+  - **Old Bicycle** par Tidominer (https://sketchfab.com/tidominer), https://sketchfab.com/models/17ab00cb733443a2b552a2b620a68087 → rue/velo2
+  - **Box letter (France)** par chabychab (https://sketchfab.com/chabychab), https://sketchfab.com/models/d0ca6444213e4c6cbfd754a26d83be32 → rue/boite_lettres
+  - **Modern Bus Stop Shelter** par Ottto3d (https://sketchfab.com/Ottto3ds), https://sketchfab.com/models/2904d92a65b947e7bed44319bc320e84 → rue/abribus
+  - **[CC0] Garbage Bin - Ready to Unity HDRP** par karlwirbelwind (https://sketchfab.com/karlwirbelwind), https://sketchfab.com/models/27ae2319ba184d2588ba015f08058cbc → rue/poubelle_roulettes, rue/poubelle_roulettes2
+  - **Old Loudspeakers on the Pole** par TwilightFox (https://sketchfab.com/twilightfox), https://sketchfab.com/models/ee600f20ed7e48f79deceee2a079941b → rue/hautparleurs
+  - **Weathered Sandbag - 2048px²** par Mark Peters (https://sketchfab.com/mark-peters), https://sketchfab.com/models/aff19e0501834ccaaf2c178a0f23751e → rue/sac_sable
+- **Les jardins** :
+  - **Old Swings** par crow (https://sketchfab.com/crow.bite), https://sketchfab.com/models/d50ec77532da4bb5be9e8445cf4da0f5 → jardin/balancoire
+  - **Old Playground Slide** par crow (https://sketchfab.com/crow.bite), https://sketchfab.com/models/df79bfbdfe06443e8b20ffa35f94a714 → jardin/toboggan
+  - **Weeds and grass** par spoon420 (https://sketchfab.com/spoon420), https://sketchfab.com/models/7e2b98aab6064d63bb2fc3fda8450c27 → jardin/herbe_haute, jardin/touffe_seche, jardin/touffe_verte, jardin/mauvaise_herbe
+- **L'hôpital** :
+  - **Hospital Bed** par Ansh_Singla (https://sketchfab.com/ansh_artis), https://sketchfab.com/models/0e974ea6eb9a4c069c56f152ae5162a4 → hopital/lit
+  - **Hospital Bed** par Carlos.Maciel (https://sketchfab.com/Carlos.Maciel), https://sketchfab.com/models/6ce83644385c46f1968caddf7c9f5715 → hopital/brancard
+  - **Army Stretcher** par 4mecharmi (https://sketchfab.com/4mecharmi), https://sketchfab.com/models/aa9beef8fca84e27a5e34f3f31a9f242 → hopital/brancard_armee
+  - **Crutch and IV Drip** par Matt LeMoine (https://sketchfab.com/Matt_LeMoine), https://sketchfab.com/models/5cc65c6aed374220b67f7d60e679153e → hopital/perfusion
+  - **smartinius body bag 3D asset** par honky (https://sketchfab.com/smartinius), https://sketchfab.com/models/48d33832605545828f8297b64ddf599d → hopital/housses
+- **Le supermarché** :
+  - **Cash Register** par bretzel44 (https://sketchfab.com/bretzel44), https://sketchfab.com/models/1efcbed7fd124a89a9265c693d91b655 → magasin/caisse
+  - **GAME READY POS-TERMINAL ASSET** par Oxygen3D (https://sketchfab.com/oxygen3d), https://sketchfab.com/models/0691a65af11f41008852691cfebefb1e → magasin/terminal
+  - **General Supermarket - Furniture** par Léonard_Doye / Leoskateman (https://sketchfab.com/leoskateman), https://sketchfab.com/models/281dfe46d8cf495c8c6a9649ba344f8c → magasin/gondole, magasin/gondole_basse, magasin/congelateur, magasin/frigo, magasin/etal
+  - **Display Case for Groceries** par Kirill Chechin (https://sketchfab.com/k.che4in), https://sketchfab.com/models/2b777f898a3d4ee9bf124390f0440b31 → magasin/vitrine_frais
+  - **Tin can** par Ya (https://sketchfab.com/Yarik16), https://sketchfab.com/models/f7562dd4f11f4cbaa2cac58c38a85e1c → magasin/conserves
+- **L'école** :
+  - **School Backpack** par MadeByYeshe (https://sketchfab.com/MadeByYeshe), https://sketchfab.com/models/524d7fc724094ead9f203ed06bae76e1 → ecole/cartable
+  - **Blackboard** par barism09 (https://sketchfab.com/barism09), https://sketchfab.com/models/34e922aab07a47df9f6032a8ac700cfd → ecole/tableau
+- **Bureaux et vestiaires** :
+  - **Filing Cabinet - 6MB** par Mehdi Shahsavan (https://sketchfab.com/ahmagh2e), https://sketchfab.com/models/d217a4bbdfa2426eb32ebf3b1007a8c3 → bureau/armoire_tiroirs, bureau/armoire_ouverte
+  - **Office storage filing cabinet** par Chenchanchong (https://sketchfab.com/Chenchanchong), https://sketchfab.com/models/e46d17161fb349059ce23e9f972e2f67 → bureau/classeur
+  - **Locker Room - 1MB** par Mehdi Shahsavan (https://sketchfab.com/ahmagh2e), https://sketchfab.com/models/cce67ec0e42b417a969869482c5b2d3a → bureau/vestiaire
+  - **Metal School Lockers** par Zixel (https://sketchfab.com/Zixel_3d), https://sketchfab.com/models/7f1460adacd346a4a68c3e5f7a5d0d43 → bureau/casiers
+  - **Wall mount first aid kit** par AlexKurts (https://sketchfab.com/AlexKurts), https://sketchfab.com/models/e6177c57f52e4e76970d1349472a21eb → bureau/trousse_murale
+- **Le camp médical** :
+  - **Camping bed (comfort not guaranteed)** par Freyorr Res Bina (https://sketchfab.com/Fruitgeoff), https://sketchfab.com/models/6c9d6c64d2634ddeabd625d704862175 → camp/lit_camp
+- **Butin et caisse mystère** :
+  - **First Aid Kit Box first aid** par meipal (https://sketchfab.com/ashabbugaev12), https://sketchfab.com/models/9be7228c7dfa4ec08e8dbfea5cbd5b39 → butin/trousse
+  - **Electronic Fuse** par Zillious (https://sketchfab.com/zillious), https://sketchfab.com/models/2c09b1e3e1d6475a99172ebe2f18cd51 → butin/fusible
+  - **A lanyard holding an ID badge** par franko981 (https://sketchfab.com/franko981), https://sketchfab.com/models/faef17b5db2845f19847ff6eff6d6a55 → butin/badge
+  - **Weapons Crate** par Sousinho (https://sketchfab.com/sousinho), https://sketchfab.com/models/6597d3858df94da698ece8e0038f50b7 → butin/caisse_mystere
+  - **Keys** par stfuaahil (https://sketchfab.com/stfuaahil), https://sketchfab.com/models/2dbcae14689b42ba9b55912d8be15326 → butin/cles
+  - **AA Battery** par HusarL (https://sketchfab.com/HusarL), https://sketchfab.com/models/d3e533bb1bd948f68bf0a7ead9a5e211 → butin/piles
+- **Le décor qui raconte** :
+  - **Voice Recorder** par Zack_Taylor (https://sketchfab.com/zack_taylor), https://sketchfab.com/models/ee1e07ac6f834e8eb0fac87504c4dbb3 → recit/dictaphone
+  - **Old Door** par Game Ready Art (https://sketchfab.com/jesperbj), https://sketchfab.com/models/f2f77bd326c9486eaee65b87e84e9be9 → recit/porte
+  - **Dirty Crumpled Pieces of Paper - 6 Piece Set** par Sunbox Games (https://sketchfab.com/sunboxgames), https://sketchfab.com/models/7f8b8e5eeb74428f9f326a398baccb5d → recit/papier1, recit/papier2, recit/papier3
+  - **Paper Stack** par Vivify Productions (https://sketchfab.com/vivifyproductions.co), https://sketchfab.com/models/e8b337d31a5a44eaa7265c2dbc63fc1c → recit/pile_papiers
+- **La ville vivante** :
+  - **Animated Crow** par emptypen2477 (https://sketchfab.com/emptypen2477), https://sketchfab.com/models/0609852ae9084d8a8643517e4eae68e1 → vivant/corbeau
+  - **Leftover tree leaves** par matousekfoto (https://sketchfab.com/matousekfoto), https://sketchfab.com/models/9b7df4b198854ccb885dd7796011796a → vivant/feuilles
+- **Le métro** :
+  - **Subway Turnstile** par Gunnar Correa (https://sketchfab.com/gunnarcorrea), https://sketchfab.com/models/eed7f05ffcff4251a3f1cbef98342093 → souterrain/portillon
+  - **train ticket vending machine** par neosearch (https://sketchfab.com/neosearch), https://sketchfab.com/models/bd7a03a15df947f6bd40bb89da218e77 → souterrain/distributeur
+  - **Plastic Bench** par cguick (https://sketchfab.com/cguick), https://sketchfab.com/models/af3ba1ecfaa242f3b5eadaa2d5b34932 → souterrain/banc
+  - **Tunnel ventilation system** par ROY (https://sketchfab.com/roy.3dartist), https://sketchfab.com/models/2056ff9f52ec47bcba45c2166e20c84d → souterrain/ventilation
+- **Gestes des armes** :
+  - **FPS animations FN 502 Tactical** par Cransh (https://sketchfab.com/ccransh), https://sketchfab.com/models/dad2ee1250054a63adaa81918887c0fe → course du pistolet XD
+  - **FPS Arms saiga animations remake** par Cransh (https://sketchfab.com/ccransh), https://sketchfab.com/models/74e30b71e4a049b2a82b9d18f58e623c → course de la Saiga
+  - **Animated FPS hands (rifle animation pack)** par Cransh (https://sketchfab.com/ccransh), https://sketchfab.com/models/5f2d0ed780a94724b36ab505f7564057 → course et sortie du fusil de précision
+
 ## Voix de la radio (licence CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
 
 - Voix française « pierre » du modèle `fr_FR-upmc-medium` (Université Pierre-et-Marie-Curie), synthèse Piper

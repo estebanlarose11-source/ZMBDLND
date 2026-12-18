@@ -80,6 +80,14 @@ const Z := Vector3(PI / 2, 0, 0)
 const XR := Vector3(0, 0, PI / 2)
 func part_model(id: String) -> Node3D:
 	var g := Node3D.new()
+	# vrai modèle (Sketchfab, tools/sketchfab/liste.mjs) : à sa vraie taille, jamais plus petit que 13 cm (×1,5 posé par terre)
+	if Cat.has("craft/" + id):
+		var m: Node3D = Cat.inst("craft/" + id)
+		var t: Array = Cat.info("craft/" + id).get("taille", [0.2, 0.2, 0.2])
+		var big: float = maxf(t[0], maxf(t[1], t[2]))
+		if big < 0.13: m.scale = Vector3.ONE * (0.13 / big)
+		g.add_child(m)
+		return g
 	match id:
 		"ferraille":       # fagot de tiges filetées tenu par du fil de fer
 			for k in 5:

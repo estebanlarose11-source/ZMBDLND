@@ -519,6 +519,9 @@ de cette section) ; leur texte est gardé pour le détail.
 refusée (401) ; une nouvelle a été demandée au propriétaire (secret « Clé d'API Sketchfab » de l'environnement, hôte
 `api.sketchfab.com`, mot `Token` devant la clé). À vérifier au début de chaque étape : `curl https://api.sketchfab.com/v3/me`.
 
+**Mise à jour du 18 décembre 2026** : les modèles de la liste complète du propriétaire sont téléchargés et versionnés,
+le branchement est en cours : voir `REPRENDRE.md`, « Reprise : la liste « En attente de Sketchfab » ».
+
 **En attente de Sketchfab** (liste à donner au propriétaire à la fin de tout, demande du 17 décembre 2026 : « s'il y a
 des choses sur Sketchfab que tu ne peux pas faire parce que ça ne répond pas, tu me feras la liste à la fin ») :
 - 17 déc., 17 h 50 : `api.sketchfab.com` répond 504 (serveurs de Sketchfab, pas le réseau d'ici) ; avant, la clé était

@@ -27,6 +27,7 @@ var flocks: Array = []                # {home: Vector3, spots: [Vector3], birds:
 var _body_mesh: ArrayMesh
 var _wing_mesh: ArrayMesh
 var _crow_mat: StandardMaterial3D
+var _crow_scene: PackedScene = null   # le vrai corbeau animé (vivant/corbeau), sinon celui fait ici
 var bits: Array = []                  # papiers et feuilles : {n, p, v, rot, w, air, kind, still}
 var _bit_mats: Array = []
 var heli_x: Node3D                    # instance d'extraction.gd qui ne sert qu'à porter le modèle
@@ -88,6 +89,9 @@ func _count_birds() -> int:
 ## Le corbeau : corps, tête, bec, queue et pattes en un seul maillage partagé ; deux ailes qui se replient ou battent.
 ## 45 cm du bec à la queue, plumage noir aux reflets bleutés. Les pieds sont à l'origine, le bec vers +Z.
 func _crow_meshes() -> void:
+	if Cat.has("vivant/corbeau"):
+		_crow_scene = Cat.scene("vivant/corbeau")
+		return
 	_crow_mat = StandardMaterial3D.new()
 	_crow_mat.albedo_color = Color(0.028, 0.028, 0.034)
 	_crow_mat.roughness = 0.36
@@ -147,6 +151,26 @@ func _crow(parent: Node3D) -> Dictionary:
 	parent.add_child(root)
 	var tilt := Node3D.new()               # le corps se penche (picorer, voler à plat)
 	root.add_child(tilt)
+	if _crow_scene:
+		# le vrai corbeau : 95 cm d'envergure, bec vers +Z ; ses pattes sont à 19 cm au-dessus de l'origine du modèle
+		var m: Node3D = _crow_scene.instantiate()
+		m.position = Vector3(0, -0.19, -0.17)
+		tilt.add_child(m)
+		var ap: AnimationPlayer = m.find_children("*", "AnimationPlayer", true, false)[0]
+		var anims := {}
+		for a in ap.get_animation_list():
+			var k := String(a).get_slice("|", String(a).get_slice_count("|") - 1)
+			anims[k] = a
+			if k in ["Crow_Look", "Crow_Look2", "Crow_Fly", "Crow_Float", "Crow_Walk"]:
+				ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+		for mi in m.find_children("*", "GeometryInstance3D", true, false):
+			(mi as GeometryInstance3D).visibility_range_end = 140.0
+			if int(G.settings.quality) == 0: (mi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		ap.play(anims.get("Crow_Look", ""))
+		ap.seek(rng.randf() * 5.0, true)
+		return {"n": root, "tilt": tilt, "w": [], "ap": ap, "an": anims, "cur": "Crow_Look", "look": "Crow_Look", "p": Vector3.ZERO, "v": Vector3.ZERO, "yaw": 0.0,
+			"flap": rng.randf() * TAU, "bank": 0.0, "st": "perche", "t": rng.randf_range(0.5, 3.0), "act": "", "act_t": 0.0, "spot": 0,
+			"delay": 0.0, "hop": 0.0}
 	var bm := MeshInstance3D.new()
 	bm.mesh = _body_mesh
 	bm.visibility_range_end = 140.0
@@ -291,6 +315,9 @@ func _land_all(f: Dictionary) -> void:
 func _pose(c: Dictionary, dt: float, perched: bool) -> void:
 	c.n.position = c.p + Vector3(0, c.hop, 0)
 	c.n.rotation = Vector3(0, c.yaw, 0)
+	if c.has("ap"):
+		_pose_model(c, perched)
+		return
 	var w: Array = c.w
 	if perched:
 		var open: float = 0.0
@@ -309,6 +336,29 @@ func _pose(c: Dictionary, dt: float, perched: bool) -> void:
 			var side := 1.0 if i == 0 else -1.0
 			var a: float = 0.12 if glide else sin(c.flap) * 0.95 + 0.1
 			w[i].rotation = Vector3(0.0, side * 0.12, side * a)
+
+
+## Le vrai corbeau : il regarde autour de lui (Crow_Look), sautille (Crow_Walk), déploie les ailes en criant
+## (Crow_Threat), décolle (Crow_FlyUp), bat des ailes (Crow_Fly) et plane (Crow_Float). Picorer = le corps penché.
+func _pose_model(c: Dictionary, perched: bool) -> void:
+	var want := "Crow_Look"
+	if perched:
+		var peck: float = sin(clampf(c.act_t / 0.5, 0.0, 1.0) * PI) * 0.6 if c.act == "picore" else 0.0
+		c.tilt.rotation = Vector3(peck, 0, 0)
+		if c.act == "saut": want = "Crow_Walk"
+		elif c.act == "ailes": want = "Crow_Threat"
+		else: want = c.look
+	else:
+		var hs := Vector2(c.v.x, c.v.z).length()
+		var climb: float = clampf(c.v.y / maxf(hs, 0.5), -1.0, 1.0)
+		c.tilt.rotation = Vector3(-climb * 0.35, 0, c.get("bank", 0.0))
+		if c.st == "envol" and c.p.y < c.get("y0", c.p.y) + 1.5: want = "Crow_FlyUp"
+		elif c.v.y < 0.3 and hs > 6.0 and fmod(c.flap * 0.11, 1.0) > 0.55: want = "Crow_Float"
+		else: want = "Crow_Fly"
+	if want != c.cur and c.an.has(want):
+		c.cur = want
+		c.ap.play(c.an[want], 0.25)
+	c.ap.speed_scale = 1.4 if want == "Crow_Fly" and c.v.y > 0.5 else 1.0
 
 
 func _tick_crows(dt: float, pp: Vector3, cam: Camera3D) -> void:
@@ -343,6 +393,8 @@ func _tick_crows(dt: float, pp: Vector3, cam: Camera3D) -> void:
 					_come_back(f)
 		var near := d < 70.0
 		for c in f.birds:
+			# le vrai corbeau n'est animé que près du joueur, ou en vol
+			if c.has("ap"): c.ap.active = (near and c.st == "perche") or c.st in ["envol", "retour"]
 			_tick_bird(f, c, dt, near)
 
 
@@ -387,11 +439,12 @@ func _tick_bird(f: Dictionary, c: Dictionary, dt: float, near: bool) -> void:
 				c.act_t += dt
 				if c.act == "saut":
 					c.hop = sin(clampf(c.act_t / 0.3, 0.0, 1.0) * PI) * 0.09
-				if c.act_t > (0.3 if c.act == "saut" else 0.8 if c.act == "ailes" else 0.5):
+				if c.act_t > (0.3 if c.act == "saut" else (1.6 if c.has("ap") else 0.8) if c.act == "ailes" else 0.5):
 					c.act = ""; c.hop = 0.0
 			if c.t <= 0.0:
 				c.t = rng.randf_range(0.8, 4.0)
 				var r := rng.randf()
+				if c.has("ap") and rng.randf() < 0.15: c.look = "Crow_Look2" if c.look == "Crow_Look" else "Crow_Look"
 				if r < 0.35: c.yaw += rng.randf_range(-1.2, 1.2)
 				elif r < 0.65: c.act = "picore"
 				elif r < 0.8: c.act = "saut"; c.yaw += rng.randf_range(-0.6, 0.6)
@@ -409,6 +462,7 @@ func _tick_bird(f: Dictionary, c: Dictionary, dt: float, near: bool) -> void:
 				return
 			if c.v == Vector3.ZERO:
 				c.v = f.flee * 2.5 + Vector3(rng.randf_range(-1, 1), 4.5, rng.randf_range(-1, 1))
+				c.y0 = c.p.y
 			var want: Vector3 = f.flee * 10.0 + Vector3(0, 3.5 if c.p.y < f.home.y + 20.0 else 0.0, 0)
 			var turn := sin(_time * 1.3 + c.spot) * 0.25
 			want = want.rotated(Vector3.UP, turn)
@@ -693,22 +747,13 @@ func _hp_make() -> void:
 		pole.name = "HautParleur%d" % i
 		add_child(pole)
 		pole.position = base
-		var cy := CylinderMesh.new(); cy.top_radius = 0.055; cy.bottom_radius = 0.075; cy.height = 6.2; cy.radial_segments = 10
-		_mi(pole, cy, grey, Vector3(0, 3.1, 0))
-		var bx := BoxMesh.new(); bx.size = Vector3(0.24, 0.32, 0.14)
-		_mi(pole, bx, grey, Vector3(0, 2.2, 0.1))                # boîtier de l'ampli
-		var arm := BoxMesh.new(); arm.size = Vector3(0.9, 0.05, 0.05)
-		_mi(pole, arm, grey, Vector3(0, 5.75, 0))
-		# deux pavillons : l'un vers la ville, l'autre de travers
-		for k in 2:
-			var hn := Node3D.new()
-			hn.position = Vector3((k - 0.5) * 0.8, 5.65, 0.0)
-			hn.rotation = Vector3(0.18, (PI if i == 0 else PI * 0.75) + (k - 0.5) * 1.1, 0)
-			pole.add_child(hn)
-			var cone := CylinderMesh.new(); cone.top_radius = 0.07; cone.bottom_radius = 0.24; cone.height = 0.42; cone.radial_segments = 16
-			_mi(hn, cone, grey, Vector3(0, 0, 0.21), Vector3(PI / 2, 0, 0))
-			var cap := CylinderMesh.new(); cap.top_radius = 0.09; cap.bottom_radius = 0.09; cap.height = 0.12; cap.radial_segments = 12
-			_mi(hn, cap, dark, Vector3(0, 0, -0.04), Vector3(PI / 2, 0, 0))
+		if Cat.has("rue/hautparleurs"):
+			# le vrai poteau : 5,5 m, pavillons rouillés tournés vers la ville
+			var m := Cat.inst("rue/hautparleurs")
+			m.rotation.y = PI if i == 0 else PI * 0.75
+			pole.add_child(m)
+		else:
+			_hp_pole(pole, i, grey, dark)
 		var a := AudioStreamPlayer3D.new()
 		a.bus = "SFX"
 		a.stream = s
@@ -716,9 +761,29 @@ func _hp_make() -> void:
 		a.max_distance = 320.0
 		a.volume_db = 6.0
 		a.attenuation_filter_cutoff_hz = 7000.0
-		a.position = Vector3(0, 5.6, 0)
+		a.position = Vector3(0, 5.2, 0)
 		pole.add_child(a)
 		hp_snd.append(a)
+
+
+## Repli : le poteau fait ici (tube, boîtier de l'ampli, bras, deux pavillons).
+func _hp_pole(pole: Node3D, i: int, grey: Material, dark: Material) -> void:
+	var cy := CylinderMesh.new(); cy.top_radius = 0.055; cy.bottom_radius = 0.075; cy.height = 6.2; cy.radial_segments = 10
+	_mi(pole, cy, grey, Vector3(0, 3.1, 0))
+	var bx := BoxMesh.new(); bx.size = Vector3(0.24, 0.32, 0.14)
+	_mi(pole, bx, grey, Vector3(0, 2.2, 0.1))                # boîtier de l'ampli
+	var arm := BoxMesh.new(); arm.size = Vector3(0.9, 0.05, 0.05)
+	_mi(pole, arm, grey, Vector3(0, 5.75, 0))
+	# deux pavillons : l'un vers la ville, l'autre de travers
+	for k in 2:
+		var hn := Node3D.new()
+		hn.position = Vector3((k - 0.5) * 0.8, 5.65, 0.0)
+		hn.rotation = Vector3(0.18, (PI if i == 0 else PI * 0.75) + (k - 0.5) * 1.1, 0)
+		pole.add_child(hn)
+		var cone := CylinderMesh.new(); cone.top_radius = 0.07; cone.bottom_radius = 0.24; cone.height = 0.42; cone.radial_segments = 16
+		_mi(hn, cone, grey, Vector3(0, 0, 0.21), Vector3(PI / 2, 0, 0))
+		var cap := CylinderMesh.new(); cap.top_radius = 0.09; cap.bottom_radius = 0.09; cap.height = 0.12; cap.radial_segments = 12
+		_mi(hn, cap, dark, Vector3(0, 0, -0.04), Vector3(PI / 2, 0, 0))
 
 
 func _mi(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:

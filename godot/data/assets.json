@@ -96,7 +96,7 @@
  },
  "armes/saiga": {
   "adresse": "https://sketchfab.com/models/8c911e4dbe9145dfaf7b269bb351f6b4",
-  "animations": 5,
+  "animations": 6,
   "auteur": "Cransh (arme : rwroclav, bras : DJMaesen)",
   "collision": "aucune",
   "fichier": "res://assets/armes/saiga.glb",
@@ -134,7 +134,7 @@
  },
  "armes/sniper": {
   "adresse": "https://sketchfab.com/models/c15ae8393d824f5b929e3f69691cdd31",
-  "animations": 6,
+  "animations": 8,
   "auteur": "Cransh (arme : Oleg Anufriev, bras : DJMaesen)",
   "collision": "aucune",
   "fichier": "res://assets/armes/sniper.glb",
@@ -172,7 +172,7 @@
  },
  "armes/xd": {
   "adresse": "https://sketchfab.com/models/0d7a343dcb6f401197a73c91aee93f6d",
-  "animations": 5,
+  "animations": 6,
   "auteur": "Cransh (arme : raimeiyonke, bras : DJMaesen)",
   "collision": "aucune",
   "fichier": "res://assets/armes/xd.glb",
@@ -342,6 +342,635 @@
   "titre": "Silent Nail Gun",
   "triangles": 5775
  },
+ "bureau/armoire_ouverte": {
+  "adresse": "https://sketchfab.com/models/d217a4bbdfa2426eb32ebf3b1007a8c3",
+  "auteur": "Mehdi Shahsavan",
+  "collision": "boite",
+  "fichier": "res://assets/bureau/armoire_ouverte.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.4,
+   1.2,
+   0.599
+  ],
+  "titre": "Filing Cabinet - 6MB",
+  "triangles": 652
+ },
+ "bureau/armoire_tiroirs": {
+  "adresse": "https://sketchfab.com/models/d217a4bbdfa2426eb32ebf3b1007a8c3",
+  "auteur": "Mehdi Shahsavan",
+  "collision": "boite",
+  "fichier": "res://assets/bureau/armoire_tiroirs.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.4,
+   1.2,
+   0.423
+  ],
+  "titre": "Filing Cabinet - 6MB",
+  "triangles": 652
+ },
+ "bureau/casiers": {
+  "adresse": "https://sketchfab.com/models/7f1460adacd346a4a68c3e5f7a5d0d43",
+  "auteur": "Zixel",
+  "collision": "boite",
+  "fichier": "res://assets/bureau/casiers.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.715,
+   1.8,
+   1.202
+  ],
+  "titre": "Metal School Lockers",
+  "triangles": 4096
+ },
+ "bureau/classeur": {
+  "adresse": "https://sketchfab.com/models/e46d17161fb349059ce23e9f972e2f67",
+  "auteur": "Chenchanchong",
+  "collision": "boite",
+  "fichier": "res://assets/bureau/classeur.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.158,
+   0.978,
+   0.547
+  ],
+  "titre": "Office storage filing cabinet",
+  "triangles": 14364
+ },
+ "bureau/trousse_murale": {
+  "adresse": "https://sketchfab.com/models/e6177c57f52e4e76970d1349472a21eb",
+  "auteur": "AlexKurts",
+  "collision": "boite",
+  "fichier": "res://assets/bureau/trousse_murale.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.352,
+   0.4,
+   0.218
+  ],
+  "titre": "Wall mount first aid kit",
+  "triangles": 1126
+ },
+ "bureau/vestiaire": {
+  "adresse": "https://sketchfab.com/models/cce67ec0e42b417a969869482c5b2d3a",
+  "auteur": "Mehdi Shahsavan",
+  "collision": "boite",
+  "fichier": "res://assets/bureau/vestiaire.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.444,
+   1.8,
+   0.966
+  ],
+  "titre": "Locker Room - 1MB",
+  "triangles": 19992
+ },
+ "butin/badge": {
+  "adresse": "https://sketchfab.com/models/faef17b5db2845f19847ff6eff6d6a55",
+  "auteur": "franko981",
+  "collision": "aucune",
+  "fichier": "res://assets/butin/badge.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.124,
+   0.4,
+   0.013
+  ],
+  "titre": "A lanyard holding an ID badge",
+  "triangles": 11204
+ },
+ "butin/caisse_mystere": {
+  "adresse": "https://sketchfab.com/models/6597d3858df94da698ece8e0038f50b7",
+  "auteur": "Sousinho",
+  "collision": "aucune",
+  "fichier": "res://assets/butin/caisse_mystere.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.445,
+   0.325,
+   1.2
+  ],
+  "titre": "Weapons Crate",
+  "triangles": 11999
+ },
+ "butin/cles": {
+  "adresse": "https://sketchfab.com/models/2dbcae14689b42ba9b55912d8be15326",
+  "auteur": "stfuaahil",
+  "collision": "aucune",
+  "fichier": "res://assets/butin/cles.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.047,
+   0.113,
+   0.05
+  ],
+  "titre": "Keys",
+  "triangles": 9859
+ },
+ "butin/fusible": {
+  "adresse": "https://sketchfab.com/models/2c09b1e3e1d6475a99172ebe2f18cd51",
+  "auteur": "Zillious",
+  "collision": "aucune",
+  "fichier": "res://assets/butin/fusible.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.14,
+   0.033,
+   0.033
+  ],
+  "titre": "Electronic Fuse",
+  "triangles": 5998
+ },
+ "butin/piles": {
+  "adresse": "https://sketchfab.com/models/d3e533bb1bd948f68bf0a7ead9a5e211",
+  "auteur": "HusarL",
+  "collision": "aucune",
+  "fichier": "res://assets/butin/piles.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.09,
+   0.059,
+   0.055
+  ],
+  "titre": "AA Battery",
+  "triangles": 3040
+ },
+ "butin/trousse": {
+  "adresse": "https://sketchfab.com/models/9be7228c7dfa4ec08e8dbfea5cbd5b39",
+  "auteur": "meipal",
+  "collision": "aucune",
+  "fichier": "res://assets/butin/trousse.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.3,
+   0.13,
+   0.29
+  ],
+  "titre": "First Aid Kit Box first aid",
+  "triangles": 6019
+ },
+ "camp/lit_camp": {
+  "adresse": "https://sketchfab.com/models/6c9d6c64d2634ddeabd625d704862175",
+  "auteur": "Freyorr Res Bina",
+  "collision": "boite",
+  "fichier": "res://assets/camp/lit_camp.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.73,
+   0.558,
+   1.95
+  ],
+  "titre": "Camping bed (comfort not guaranteed)",
+  "triangles": 2260
+ },
+ "craft/accu": {
+  "adresse": "https://sketchfab.com/models/e43322345d39429d82396a8642bb8d70",
+  "auteur": "pixelgrapher",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/accu.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.159,
+   0.24,
+   0.106
+  ],
+  "titre": "Sci-Fi Power Cell Prop",
+  "triangles": 2408
+ },
+ "craft/anneau": {
+  "adresse": "https://sketchfab.com/models/9c7d558004a04d958595470a0173b39e",
+  "auteur": "NEGINYOUSEFFII",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/anneau.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.144,
+   0.16,
+   0.11
+  ],
+  "titre": "20190_L 350UH TOROIDAL",
+  "triangles": 13225
+ },
+ "craft/arc": {
+  "adresse": "https://sketchfab.com/models/6cfcb941316b4ac5a5ba11952c205950",
+  "auteur": "Sengchor",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/arc.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.511,
+   0.051,
+   0.555
+  ],
+  "titre": "Recurve Bow",
+  "triangles": 6636
+ },
+ "craft/batterie_l": {
+  "adresse": "https://sketchfab.com/models/1ec2c58d7a514b5ea779381a5a49e763",
+  "auteur": "DutchTheWood",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/batterie_l.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.298,
+   0.21,
+   0.3
+  ],
+  "titre": "Car Battery",
+  "triangles": 9184
+ },
+ "craft/bobine_e": {
+  "adresse": "https://sketchfab.com/models/22ddb8e02f944fb7b5662f14fdc50e5e",
+  "auteur": "wolfgar74",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/bobine_e.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.26,
+   0.26,
+   0.26
+  ],
+  "titre": "Cable Spool",
+  "triangles": 1664
+ },
+ "craft/cellule": {
+  "adresse": "https://sketchfab.com/models/251370a5725c41d18e6c507193701fbc",
+  "auteur": "YouniqueĪdeaStudio",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/cellule.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.082,
+   0.118,
+   0.12
+  ],
+  "titre": "18650 Battery - Rechargeable Li-Ion Cells",
+  "triangles": 8137
+ },
+ "craft/charge": {
+  "adresse": "https://sketchfab.com/models/dab23b02f41f4d67ae06198fe0946c18",
+  "auteur": "Eugenia_K",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/charge.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.064,
+   0.26,
+   0.076
+  ],
+  "titre": "Pipe Bomb",
+  "triangles": 7999
+ },
+ "craft/chassis": {
+  "adresse": "https://sketchfab.com/models/a22db108f086406ba0deabe35fd4c967",
+  "auteur": "Socksthecat",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/chassis.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.046,
+   0.2,
+   0.113
+  ],
+  "titre": "Skeleton AR / M4 Pistol Grip",
+  "triangles": 1347
+ },
+ "craft/condo": {
+  "adresse": "https://sketchfab.com/models/24f534d985f24e9090ae901acfe53add",
+  "auteur": "necrophob30",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/condo.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.213,
+   0.166,
+   0.215
+  ],
+  "titre": "Capacitor",
+  "triangles": 5999
+ },
+ "craft/cuivre": {
+  "adresse": "https://sketchfab.com/models/d86e390c9d65434ca830fb29ea97b0ad",
+  "auteur": "happybohra709",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/cuivre.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.024,
+   0.2,
+   0.024
+  ],
+  "titre": "Copper wire",
+  "triangles": 9995
+ },
+ "craft/disque": {
+  "adresse": "https://sketchfab.com/models/219c51b8284345568e4a5a80156125ef",
+  "auteur": "YouniqueĪdeaStudio",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/disque.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.3,
+   0.295,
+   0.065
+  ],
+  "titre": "Circular saw blade",
+  "triangles": 4704
+ },
+ "craft/ferraille": {
+  "adresse": "https://sketchfab.com/models/1e57de80d46442a38c8c5b2fb06888f4",
+  "auteur": "Rurre",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/ferraille.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.45,
+   0.234,
+   0.376
+  ],
+  "titre": "Scrap Metal",
+  "triangles": 1320
+ },
+ "craft/fiole": {
+  "adresse": "https://sketchfab.com/models/27c4732f619b4b458638e0405708d4c9",
+  "auteur": "Billy Jackman",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/fiole.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.308,
+   0.156,
+   0.297
+  ],
+  "titre": "SciFi Cylinder Canisters",
+  "triangles": 3456
+ },
+ "craft/gaz": {
+  "adresse": "https://sketchfab.com/models/8b34f343620a446db693ffe9eb93449c",
+  "auteur": "Mehdi Shahsavan",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/gaz.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.203,
+   0.4,
+   0.202
+  ],
+  "titre": "Gas Cylinder_10MB",
+  "triangles": 7999
+ },
+ "craft/hampe": {
+  "adresse": "https://sketchfab.com/models/88e1ab84b33e4a98b69c1c51c24d751a",
+  "auteur": "lionclaw0612",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/hampe.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.5,
+   0.097,
+   0.054
+  ],
+  "titre": "Metal Pipe",
+  "triangles": 1672
+ },
+ "craft/masse_t": {
+  "adresse": "https://sketchfab.com/models/66b29c557ce04bb0b14bdde2cc204a2f",
+  "auteur": "Michael Makivic",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/masse_t.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.079,
+   0.36,
+   0.03
+  ],
+  "titre": "Weathered Wrench (Game Model)",
+  "triangles": 2642
+ },
+ "craft/moteur": {
+  "adresse": "https://sketchfab.com/models/66b2ea9eb6e5468d91d814395036a537",
+  "auteur": "Scarecrow_original",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/moteur.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.219,
+   0.253,
+   0.28
+  ],
+  "titre": "Electric Motor",
+  "triangles": 12843
+ },
+ "craft/piezo": {
+  "adresse": "https://sketchfab.com/models/d593d46b2ad240d5a482ad6944bc3db3",
+  "auteur": "Michael Makivic",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/piezo.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.039,
+   0.12,
+   0.023
+  ],
+  "titre": "Lighter (Game Model)",
+  "triangles": 524
+ },
+ "craft/pompe": {
+  "adresse": "https://sketchfab.com/models/76ca12fd7aec4748b96445892b1a5d95",
+  "auteur": "OOtis_Pro",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/pompe.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.233,
+   0.211,
+   0.32
+  ],
+  "titre": "Water Pump",
+  "triangles": 11999
+ },
+ "craft/ressort": {
+  "adresse": "https://sketchfab.com/models/fc3784f48d824164b76693ab01f9d092",
+  "auteur": "chaebol-shhi",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/ressort.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.037,
+   0.16,
+   0.037
+  ],
+  "titre": "Close End Coil Spring ( 2.5cm )",
+  "triangles": 7992
+ },
+ "craft/tube": {
+  "adresse": "https://sketchfab.com/models/d91a0e517c274641b17f75ae01913336",
+  "auteur": "Bowen154",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/tube.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.097,
+   0.42,
+   0.097
+  ],
+  "titre": "2L Gas Cylinder",
+  "triangles": 3250
+ },
+ "craft/tuyau": {
+  "adresse": "https://sketchfab.com/models/ade8e50bdde04ac6815e7e5f37332515",
+  "auteur": "PolyDavid",
+  "collision": "aucune",
+  "fichier": "res://assets/craft/tuyau.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.335,
+   0.031,
+   0.38
+  ],
+  "titre": "Garden Hose - Curled",
+  "triangles": 3644
+ },
+ "ecole/cartable": {
+  "adresse": "https://sketchfab.com/models/524d7fc724094ead9f203ed06bae76e1",
+  "auteur": "MadeByYeshe",
+  "collision": "boite",
+  "fichier": "res://assets/ecole/cartable.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.265,
+   0.42,
+   0.249
+  ],
+  "titre": "School Backpack",
+  "triangles": 9999
+ },
+ "ecole/tableau": {
+  "adresse": "https://sketchfab.com/models/34e922aab07a47df9f6032a8ac700cfd",
+  "auteur": "barism09",
+  "collision": "boite",
+  "fichier": "res://assets/ecole/tableau.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   3.6,
+   1.025,
+   0.118
+  ],
+  "titre": "Blackboard",
+  "triangles": 1050
+ },
  "hdri/debris_basement_corridor": {
   "adresse": "https://polyhaven.com/a/debris_basement_corridor",
   "auteur": "Poly Haven",
@@ -355,6 +984,91 @@
   "fichier": "res://assets/ph/hdri/kloppenheim_07_puresky.hdr",
   "licence": "CC0",
   "source": "Poly Haven"
+ },
+ "hopital/brancard": {
+  "adresse": "https://sketchfab.com/models/6ce83644385c46f1968caddf7c9f5715",
+  "auteur": "Carlos.Maciel",
+  "collision": "boite",
+  "fichier": "res://assets/hopital/brancard.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.0,
+   0.943,
+   0.885
+  ],
+  "titre": "Hospital Bed",
+  "triangles": 20087
+ },
+ "hopital/brancard_armee": {
+  "adresse": "https://sketchfab.com/models/aa9beef8fca84e27a5e34f3f31a9f242",
+  "auteur": "4mecharmi",
+  "collision": "boite",
+  "fichier": "res://assets/hopital/brancard_armee.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.1,
+   0.171,
+   0.708
+  ],
+  "titre": "Army Stretcher",
+  "triangles": 7032
+ },
+ "hopital/housses": {
+  "adresse": "https://sketchfab.com/models/48d33832605545828f8297b64ddf599d",
+  "auteur": "honky",
+  "collision": "boite",
+  "fichier": "res://assets/hopital/housses.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   6.3,
+   0.306,
+   1.961
+  ],
+  "titre": "smartinius body bag 3D asset",
+  "triangles": 12000
+ },
+ "hopital/lit": {
+  "adresse": "https://sketchfab.com/models/0e974ea6eb9a4c069c56f152ae5162a4",
+  "auteur": "Ansh_Singla",
+  "collision": "boite",
+  "fichier": "res://assets/hopital/lit.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.737,
+   2.963,
+   1.452
+  ],
+  "titre": "Hospital Bed",
+  "triangles": 28068
+ },
+ "hopital/perfusion": {
+  "adresse": "https://sketchfab.com/models/5cc65c6aed374220b67f7d60e679153e",
+  "auteur": "Matt LeMoine",
+  "collision": "boite",
+  "fichier": "res://assets/hopital/perfusion.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.516,
+   1.9,
+   0.539
+  ],
+  "titre": "Crutch and IV Drip",
+  "triangles": 3318
  },
  "horde/blouse": {
   "adresse": "https://sketchfab.com/3d-models/medic-undead-zombie-medic-9457320a7ab94d819877c48f1e131709",
@@ -508,6 +1222,108 @@
   ],
   "titre": "Zombie Soldier",
   "triangles": 3199
+ },
+ "jardin/balancoire": {
+  "adresse": "https://sketchfab.com/models/d50ec77532da4bb5be9e8445cf4da0f5",
+  "auteur": "crow",
+  "collision": "boite",
+  "fichier": "res://assets/jardin/balancoire.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.739,
+   2.3,
+   1.638
+  ],
+  "titre": "Old Swings",
+  "triangles": 20000
+ },
+ "jardin/herbe_haute": {
+  "adresse": "https://sketchfab.com/models/7e2b98aab6064d63bb2fc3fda8450c27",
+  "auteur": "spoon420",
+  "collision": "boite",
+  "fichier": "res://assets/jardin/herbe_haute.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.192,
+   1.1,
+   0.107
+  ],
+  "titre": "Weeds and grass",
+  "triangles": 115
+ },
+ "jardin/mauvaise_herbe": {
+  "adresse": "https://sketchfab.com/models/7e2b98aab6064d63bb2fc3fda8450c27",
+  "auteur": "spoon420",
+  "collision": "boite",
+  "fichier": "res://assets/jardin/mauvaise_herbe.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.354,
+   0.061,
+   0.352
+  ],
+  "titre": "Weeds and grass",
+  "triangles": 116
+ },
+ "jardin/toboggan": {
+  "adresse": "https://sketchfab.com/models/df79bfbdfe06443e8b20ffa35f94a714",
+  "auteur": "crow",
+  "collision": "boite",
+  "fichier": "res://assets/jardin/toboggan.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.843,
+   2.1,
+   3.173
+  ],
+  "titre": "Old Playground Slide",
+  "triangles": 20000
+ },
+ "jardin/touffe_seche": {
+  "adresse": "https://sketchfab.com/models/7e2b98aab6064d63bb2fc3fda8450c27",
+  "auteur": "spoon420",
+  "collision": "boite",
+  "fichier": "res://assets/jardin/touffe_seche.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.215,
+   0.26,
+   0.216
+  ],
+  "titre": "Weeds and grass",
+  "triangles": 4975
+ },
+ "jardin/touffe_verte": {
+  "adresse": "https://sketchfab.com/models/7e2b98aab6064d63bb2fc3fda8450c27",
+  "auteur": "spoon420",
+  "collision": "boite",
+  "fichier": "res://assets/jardin/touffe_verte.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.442,
+   0.304,
+   0.342
+  ],
+  "titre": "Weeds and grass",
+  "triangles": 6145
  },
  "kit/appui": {
   "auteur": "ZMBDLND",
@@ -870,6 +1686,159 @@
   ],
   "titre": "Warning Signs | Virus Laboratory",
   "triangles": 186
+ },
+ "magasin/caisse": {
+  "adresse": "https://sketchfab.com/models/1efcbed7fd124a89a9265c693d91b655",
+  "auteur": "bretzel44",
+  "collision": "boite",
+  "fichier": "res://assets/magasin/caisse.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.079,
+   1.234,
+   1.479
+  ],
+  "titre": "Cash Register",
+  "triangles": 4592
+ },
+ "magasin/congelateur": {
+  "adresse": "https://sketchfab.com/models/281dfe46d8cf495c8c6a9649ba344f8c",
+  "auteur": "Léonard_Doye / Leoskateman",
+  "collision": "boite",
+  "fichier": "res://assets/magasin/congelateur.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.218,
+   1.167,
+   1.178
+  ],
+  "titre": "General Supermarket - Furniture",
+  "triangles": 88
+ },
+ "magasin/conserves": {
+  "adresse": "https://sketchfab.com/models/f7562dd4f11f4cbaa2cac58c38a85e1c",
+  "auteur": "Ya",
+  "collision": "boite",
+  "fichier": "res://assets/magasin/conserves.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.192,
+   0.11,
+   0.192
+  ],
+  "titre": "Tin can",
+  "triangles": 6593
+ },
+ "magasin/etal": {
+  "adresse": "https://sketchfab.com/models/281dfe46d8cf495c8c6a9649ba344f8c",
+  "auteur": "Léonard_Doye / Leoskateman",
+  "collision": "boite",
+  "fichier": "res://assets/magasin/etal.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.218,
+   1.039,
+   1.109
+  ],
+  "titre": "General Supermarket - Furniture",
+  "triangles": 132
+ },
+ "magasin/frigo": {
+  "adresse": "https://sketchfab.com/models/281dfe46d8cf495c8c6a9649ba344f8c",
+  "auteur": "Léonard_Doye / Leoskateman",
+  "collision": "boite",
+  "fichier": "res://assets/magasin/frigo.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.23,
+   2.383,
+   1.04
+  ],
+  "titre": "General Supermarket - Furniture",
+  "triangles": 174
+ },
+ "magasin/gondole": {
+  "adresse": "https://sketchfab.com/models/281dfe46d8cf495c8c6a9649ba344f8c",
+  "auteur": "Léonard_Doye / Leoskateman",
+  "collision": "boite",
+  "fichier": "res://assets/magasin/gondole.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.218,
+   3.235,
+   1.227
+  ],
+  "titre": "General Supermarket - Furniture",
+  "triangles": 1088
+ },
+ "magasin/gondole_basse": {
+  "adresse": "https://sketchfab.com/models/281dfe46d8cf495c8c6a9649ba344f8c",
+  "auteur": "Léonard_Doye / Leoskateman",
+  "collision": "boite",
+  "fichier": "res://assets/magasin/gondole_basse.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.218,
+   0.906,
+   1.227
+  ],
+  "titre": "General Supermarket - Furniture",
+  "triangles": 412
+ },
+ "magasin/terminal": {
+  "adresse": "https://sketchfab.com/models/0691a65af11f41008852691cfebefb1e",
+  "auteur": "Oxygen3D",
+  "collision": "boite",
+  "fichier": "res://assets/magasin/terminal.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.17,
+   0.047,
+   0.093
+  ],
+  "titre": "GAME READY POS-TERMINAL ASSET",
+  "triangles": 4139
+ },
+ "magasin/vitrine_frais": {
+  "adresse": "https://sketchfab.com/models/2b777f898a3d4ee9bf124390f0440b31",
+  "auteur": "Kirill Chechin",
+  "collision": "boite",
+  "fichier": "res://assets/magasin/vitrine_frais.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.706,
+   2.043,
+   1.33
+  ],
+  "titre": "Display Case for Groceries",
+  "triangles": 4486
  },
  "nature/branches": {
   "adresse": "https://sketchfab.com/3d-models/coniferous-forest-assets-pack-240ce9cf0ad3474f809a59f9446e63cd",
@@ -3064,6 +4033,244 @@
   "titre": "worn_metal_rack",
   "triangles": 6372
  },
+ "recit/dictaphone": {
+  "adresse": "https://sketchfab.com/models/ee1e07ac6f834e8eb0fac87504c4dbb3",
+  "auteur": "Zack_Taylor",
+  "collision": "aucune",
+  "fichier": "res://assets/recit/dictaphone.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.076,
+   0.027,
+   0.14
+  ],
+  "titre": "Voice Recorder",
+  "triangles": 7017
+ },
+ "recit/papier1": {
+  "adresse": "https://sketchfab.com/models/7f8b8e5eeb74428f9f326a398baccb5d",
+  "auteur": "Sunbox Games",
+  "collision": "aucune",
+  "fichier": "res://assets/recit/papier1.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.263,
+   0.095,
+   0.371
+  ],
+  "titre": "Dirty Crumpled Pieces of Paper - 6 Piece Set",
+  "triangles": 16
+ },
+ "recit/papier2": {
+  "adresse": "https://sketchfab.com/models/7f8b8e5eeb74428f9f326a398baccb5d",
+  "auteur": "Sunbox Games",
+  "collision": "aucune",
+  "fichier": "res://assets/recit/papier2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.263,
+   0.029,
+   0.185
+  ],
+  "titre": "Dirty Crumpled Pieces of Paper - 6 Piece Set",
+  "triangles": 24
+ },
+ "recit/papier3": {
+  "adresse": "https://sketchfab.com/models/7f8b8e5eeb74428f9f326a398baccb5d",
+  "auteur": "Sunbox Games",
+  "collision": "aucune",
+  "fichier": "res://assets/recit/papier3.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.262,
+   0.104,
+   0.212
+  ],
+  "titre": "Dirty Crumpled Pieces of Paper - 6 Piece Set",
+  "triangles": 16
+ },
+ "recit/pile_papiers": {
+  "adresse": "https://sketchfab.com/models/e8b337d31a5a44eaa7265c2dbc63fc1c",
+  "auteur": "Vivify Productions",
+  "collision": "aucune",
+  "fichier": "res://assets/recit/pile_papiers.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.188,
+   0.048,
+   0.323
+  ],
+  "titre": "Paper Stack",
+  "triangles": 4000
+ },
+ "recit/porte": {
+  "adresse": "https://sketchfab.com/models/f2f77bd326c9486eaee65b87e84e9be9",
+  "auteur": "Game Ready Art",
+  "collision": "aucune",
+  "fichier": "res://assets/recit/porte.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.021,
+   2.05,
+   0.817
+  ],
+  "titre": "Old Door",
+  "triangles": 1512
+ },
+ "rue/abribus": {
+  "adresse": "https://sketchfab.com/models/2904d92a65b947e7bed44319bc320e84",
+  "auteur": "Ottto3d",
+  "collision": "boite",
+  "fichier": "res://assets/rue/abribus.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   3.922,
+   2.55,
+   1.483
+  ],
+  "titre": "Modern Bus Stop Shelter",
+  "triangles": 4840
+ },
+ "rue/boite_lettres": {
+  "adresse": "https://sketchfab.com/models/d0ca6444213e4c6cbfd754a26d83be32",
+  "auteur": "chabychab",
+  "collision": "boite",
+  "fichier": "res://assets/rue/boite_lettres.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.664,
+   1.277,
+   0.424
+  ],
+  "titre": "Box letter (France)",
+  "triangles": 39402
+ },
+ "rue/hautparleurs": {
+  "adresse": "https://sketchfab.com/models/ee600f20ed7e48f79deceee2a079941b",
+  "auteur": "TwilightFox",
+  "collision": "boite",
+  "fichier": "res://assets/rue/hautparleurs.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.91,
+   5.5,
+   1.91
+  ],
+  "titre": "Old Loudspeakers on the Pole",
+  "triangles": 15616
+ },
+ "rue/poubelle_roulettes": {
+  "adresse": "https://sketchfab.com/models/27ae2319ba184d2588ba015f08058cbc",
+  "auteur": "karlwirbelwind",
+  "collision": "boite",
+  "fichier": "res://assets/rue/poubelle_roulettes.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.768,
+   1.07,
+   0.835
+  ],
+  "titre": "[CC0] Garbage Bin - Ready to Unity HDRP",
+  "triangles": 3891
+ },
+ "rue/poubelle_roulettes2": {
+  "adresse": "https://sketchfab.com/models/27ae2319ba184d2588ba015f08058cbc",
+  "auteur": "karlwirbelwind",
+  "collision": "boite",
+  "fichier": "res://assets/rue/poubelle_roulettes2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.601,
+   1.07,
+   0.691
+  ],
+  "titre": "[CC0] Garbage Bin - Ready to Unity HDRP",
+  "triangles": 3891
+ },
+ "rue/sac_sable": {
+  "adresse": "https://sketchfab.com/models/aff19e0501834ccaaf2c178a0f23751e",
+  "auteur": "Mark Peters",
+  "collision": "boite",
+  "fichier": "res://assets/rue/sac_sable.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.407,
+   0.234,
+   0.62
+  ],
+  "titre": "Weathered Sandbag - 2048px²",
+  "triangles": 2998
+ },
+ "rue/velo": {
+  "adresse": "https://sketchfab.com/models/5b55b189c3ec4cc3baf427ca937afa84",
+  "auteur": "stanislau.see",
+  "collision": "boite",
+  "fichier": "res://assets/rue/velo.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.375,
+   0.858,
+   1.752
+  ],
+  "titre": "Old bicycle",
+  "triangles": 30000
+ },
+ "rue/velo2": {
+  "adresse": "https://sketchfab.com/models/17ab00cb733443a2b552a2b620a68087",
+  "auteur": "Tidominer",
+  "collision": "boite",
+  "fichier": "res://assets/rue/velo2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.866,
+   1.865,
+   0.422
+  ],
+  "titre": "Old Bicycle",
+  "triangles": 53232
+ },
  "rues/sol": {
   "auteur": "ZMBDLND",
   "collision": "grille",
@@ -3078,6 +4285,57 @@
    205.0
   ],
   "triangles": 5814
+ },
+ "souterrain/banc": {
+  "adresse": "https://sketchfab.com/models/af3ba1ecfaa242f3b5eadaa2d5b34932",
+  "auteur": "cguick",
+  "collision": "grille",
+  "fichier": "res://assets/souterrain/banc.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.8,
+   0.807,
+   0.383
+  ],
+  "titre": "Plastic Bench",
+  "triangles": 4712
+ },
+ "souterrain/distributeur": {
+  "adresse": "https://sketchfab.com/models/bd7a03a15df947f6bd40bb89da218e77",
+  "auteur": "neosearch",
+  "collision": "grille",
+  "fichier": "res://assets/souterrain/distributeur.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.356,
+   1.85,
+   0.933
+  ],
+  "titre": "train ticket vending machine",
+  "triangles": 1404
+ },
+ "souterrain/portillon": {
+  "adresse": "https://sketchfab.com/models/eed7f05ffcff4251a3f1cbef98342093",
+  "auteur": "Gunnar Correa",
+  "collision": "grille",
+  "fichier": "res://assets/souterrain/portillon.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.868,
+   1.083,
+   1.333
+  ],
+  "titre": "Subway Turnstile",
+  "triangles": 1872
  },
  "souterrain/rame": {
   "adresse": "https://sketchfab.com/models/eeccd33aab144e76937c1ebdbc1faa74",
@@ -3095,6 +4353,24 @@
   ],
   "titre": "Subway Car (R62A)",
   "triangles": 180060
+ },
+ "souterrain/ventilation": {
+  "adresse": "https://sketchfab.com/models/2056ff9f52ec47bcba45c2166e20c84d",
+  "animations": 1,
+  "auteur": "ROY",
+  "collision": "grille",
+  "fichier": "res://assets/souterrain/ventilation.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   3.814,
+   1.008,
+   4.5
+  ],
+  "titre": "Tunnel ventilation system",
+  "triangles": 34020
  },
  "ville/ambulance": {
   "adresse": "https://sketchfab.com/models/8ff2a13f30914932a70c7950cfa58465",
@@ -3487,185 +4763,41 @@
   "titre": "Low Poly City v2",
   "triangles": 21631
  },
- "web/arms": {
-  "auteur": "jeu web d'origine",
+ "vivant/corbeau": {
+  "adresse": "https://sketchfab.com/models/0609852ae9084d8a8643517e4eae68e1",
+  "animations": 14,
+  "auteur": "emptypen2477",
   "collision": "aucune",
-  "fichier": "res://assets/game/models/arms.glb",
-  "licence": "maison",
+  "fichier": "res://assets/vivant/corbeau.glb",
+  "licence": "CC BY 4.0",
   "lod": true,
   "qualite_min": 0,
-  "source": "ancien jeu web (à remplacer, R3)",
+  "source": "Sketchfab",
+  "squelette": true,
   "taille": [
-   0.416,
-   0.398,
-   0.535
+   0.95,
+   0.55,
+   0.256
   ],
-  "triangles": 30774
+  "titre": "Animated Crow",
+  "triangles": 17034
  },
- "web/gun_bar": {
-  "auteur": "jeu web d'origine",
+ "vivant/feuilles": {
+  "adresse": "https://sketchfab.com/models/9b7df4b198854ccb885dd7796011796a",
+  "auteur": "matousekfoto",
   "collision": "aucune",
-  "fichier": "res://assets/game/models/gun_bar.glb",
-  "licence": "maison",
+  "fichier": "res://assets/vivant/feuilles.glb",
+  "licence": "CC BY 4.0",
   "lod": true,
   "qualite_min": 0,
-  "source": "ancien jeu web (à remplacer, R3)",
+  "source": "Sketchfab",
   "taille": [
-   0.047,
-   0.212,
-   1.288
+   3.788,
+   2.271,
+   4.085
   ],
-  "triangles": 5756
- },
- "web/gun_dbl": {
-  "auteur": "jeu web d'origine",
-  "collision": "aucune",
-  "fichier": "res://assets/game/models/gun_dbl.glb",
-  "licence": "maison",
-  "lod": true,
-  "qualite_min": 0,
-  "source": "ancien jeu web (à remplacer, R3)",
-  "taille": [
-   0.05,
-   0.18,
-   0.997
-  ],
-  "triangles": 3492
- },
- "web/gun_fulg": {
-  "auteur": "jeu web d'origine",
-  "collision": "aucune",
-  "fichier": "res://assets/game/models/gun_fulg.glb",
-  "licence": "maison",
-  "lod": true,
-  "qualite_min": 0,
-  "source": "ancien jeu web (à remplacer, R3)",
-  "taille": [
-   0.092,
-   0.234,
-   0.855
-  ],
-  "triangles": 7924
- },
- "web/gun_knife": {
-  "auteur": "jeu web d'origine",
-  "collision": "aucune",
-  "fichier": "res://assets/game/models/gun_knife.glb",
-  "licence": "maison",
-  "lod": true,
-  "qualite_min": 0,
-  "source": "ancien jeu web (à remplacer, R3)",
-  "taille": [
-   0.029,
-   0.062,
-   0.309
-  ],
-  "triangles": 1732
- },
- "web/gun_mg42": {
-  "auteur": "jeu web d'origine",
-  "collision": "aucune",
-  "fichier": "res://assets/game/models/gun_mg42.glb",
-  "licence": "maison",
-  "lod": true,
-  "qualite_min": 0,
-  "source": "ancien jeu web (à remplacer, R3)",
-  "taille": [
-   0.121,
-   0.219,
-   1.02
-  ],
-  "triangles": 12202
- },
- "web/gun_mosin": {
-  "auteur": "jeu web d'origine",
-  "collision": "aucune",
-  "fichier": "res://assets/game/models/gun_mosin.glb",
-  "licence": "maison",
-  "lod": true,
-  "qualite_min": 0,
-  "source": "ancien jeu web (à remplacer, R3)",
-  "taille": [
-   0.062,
-   0.183,
-   1.231
-  ],
-  "triangles": 9000
- },
- "web/gun_p38": {
-  "auteur": "jeu web d'origine",
-  "collision": "aucune",
-  "fichier": "res://assets/game/models/gun_p38.glb",
-  "licence": "maison",
-  "lod": true,
-  "qualite_min": 0,
-  "source": "ancien jeu web (à remplacer, R3)",
-  "taille": [
-   0.032,
-   0.129,
-   0.222
-  ],
-  "triangles": 7556
- },
- "web/gun_ppsh": {
-  "auteur": "jeu web d'origine",
-  "collision": "aucune",
-  "fichier": "res://assets/game/models/gun_ppsh.glb",
-  "licence": "maison",
-  "lod": true,
-  "qualite_min": 0,
-  "source": "ancien jeu web (à remplacer, R3)",
-  "taille": [
-   0.053,
-   0.226,
-   0.781
-  ],
-  "triangles": 5220
- },
- "web/gun_stg44": {
-  "auteur": "jeu web d'origine",
-  "collision": "aucune",
-  "fichier": "res://assets/game/models/gun_stg44.glb",
-  "licence": "maison",
-  "lod": true,
-  "qualite_min": 0,
-  "source": "ancien jeu web (à remplacer, R3)",
-  "taille": [
-   0.056,
-   0.307,
-   0.921
-  ],
-  "triangles": 5648
- },
- "web/gun_thompson": {
-  "auteur": "jeu web d'origine",
-  "collision": "aucune",
-  "fichier": "res://assets/game/models/gun_thompson.glb",
-  "licence": "maison",
-  "lod": true,
-  "qualite_min": 0,
-  "source": "ancien jeu web (à remplacer, R3)",
-  "taille": [
-   0.043,
-   0.247,
-   0.98
-  ],
-  "triangles": 9100
- },
- "web/gun_trench": {
-  "auteur": "jeu web d'origine",
-  "collision": "aucune",
-  "fichier": "res://assets/game/models/gun_trench.glb",
-  "licence": "maison",
-  "lod": true,
-  "qualite_min": 0,
-  "source": "ancien jeu web (à remplacer, R3)",
-  "taille": [
-   0.047,
-   0.191,
-   1.096
-  ],
-  "triangles": 7016
+  "titre": "Leftover tree leaves",
+  "triangles": 20326
  },
  "zombies3d/blouse": {
   "adresse": "https://sketchfab.com/3d-models/medic-undead-zombie-medic-9457320a7ab94d819877c48f1e131709",

@@ -5,7 +5,7 @@ extends Maisons
 ## voit dans les lotissements (muret de brique et grille, palissade de planches, haie, grillage, muret enduit), avec ses
 ## poteaux ou piliers, un portillon devant la porte d'entrée, l'entrée du garage ouverte, des retours le long des côtés,
 ## des morceaux cassés ou arrachés. Dedans : herbes folles au pied des murs et des clôtures, bacs, chaises, nain de
-## jardin, arrosoir, tuyau, climatiseurs sur les murs. Les clôtures sont dans la grille (on ne passe pas au travers).
+## jardin, arrosoir, tuyau, climatiseurs sur les murs ; balançoires, toboggans, vélos abandonnés, touffes d'herbe (Sketchfab). Les clôtures sont dans la grille (on ne passe pas au travers).
 
 const Batiments := preload("res://scripts/batiments.gd")
 const LOT := 8.8                   # de l'axe de la rue à la limite de la parcelle (6 m de chaussée + 2,8 m de trottoir)
@@ -268,7 +268,7 @@ func build(level: Node3D, quality: int) -> void:
 			node.add_child(gi)
 		for k in _multi:
 			var p: PackedStringArray = k.split("|")
-			var small := p[0].contains("weed") or p[0].contains("grass") or p[0].contains("nettle") or p[0].contains("dandelion") \
+			var small := p[0].begins_with("jardin/") or p[0] == "vivant/feuilles" or p[0].contains("weed") or p[0].contains("grass") or p[0].contains("nettle") or p[0].contains("dandelion") \
 				or p[0].contains("celandine") or p[0].contains("periwinkle") or p[0].contains("moss")
 			Kit.multi(node, Kit.part(p[0], p[1], str_to_var(p[2])), _multi[k], 45.0 if small else 160.0, not small)
 	_street(quality, gmesh)
@@ -311,6 +311,12 @@ func _yard(y: Dictionary, quality: int, node: Node3D) -> void:
 
 ## Une touffe d'herbe sauvage (les mêmes herbes sèches que la vallée, nature.gd), parfois un petit buisson.
 func _weed(p: Vector3) -> void:
+	# vraies touffes (Sketchfab, tools/sketchfab/liste.mjs) : herbe verte, herbe sèche, mauvaise herbe à larges feuilles
+	if Cat.has("jardin/touffe_verte") and rng.randf() < 0.3:
+		var id: String = ["jardin/touffe_verte", "jardin/touffe_seche", "jardin/mauvaise_herbe"][rng.randi() % 3]
+		var s := rng.randf_range(0.8, 1.5)
+		_add(id, "", Vector3(0.5, 0, 0.5), Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s, s)), p))
+		return
 	if rng.randf() < 0.12:
 		var s := rng.randf_range(0.3, 0.55)
 		_add("ph/shrub_02", ["shrub_02_a", "shrub_02_b", "shrub_02_d"][rng.randi() % 3], Vector3(0.5, 0, 0.5),
@@ -467,6 +473,47 @@ func _objects(y: Dictionary) -> void:
 			g.rotation.z = PI / 2                               # renversée
 		g.position = Vector3(p.x, G0 - box.position.y * k, p.y)
 		add_child(g)
+	# jeux d'enfants (balançoire ou toboggan rouillés) dans les jardins assez profonds ; vélo abandonné dans l'herbe
+	if Cat.has("jardin/balancoire") and y.face > 5.5 and rng.randf() < 0.22:
+		var along := rng.randf_range(y.lo + 2.5, y.hi - 2.5)
+		if absf(along - y.door) > 2.6 and (not is_finite(y.drive) or absf(along - y.drive) > 3.5):
+			var swing := rng.randf() < 0.55
+			var g := Cat.inst("jardin/balancoire" if swing else "jardin/toboggan")
+			var p := _pt(y, along, y.face * 0.55)
+			# la balançoire est longue en x, le toboggan en z : les deux parallèles à la clôture
+			g.rotation.y = (0.0 if y.horiz == swing else PI / 2) + rng.randf_range(-0.12, 0.12) + (PI if rng.randf() < 0.5 else 0.0)
+			g.position = Vector3(p.x, G0, p.y)
+			add_child(g)
+			var half := Vector2(1.4, 0.8) if swing else Vector2(0.45, 1.6)
+			if y.horiz != swing: half = Vector2(half.y, half.x)
+			for dx in range(-int(half.x / 0.4), int(half.x / 0.4) + 1):
+				for dz in range(-int(half.y / 0.4), int(half.y / 0.4) + 1):
+					var c := Grid.cell_at(p.x + dx * 0.4, p.y + dz * 0.4)
+					if c >= 0 and Grid.zone_of[c] == "ville": Grid.solid[c] = maxf(Grid.solid[c], 1.2)
+	if Cat.has("rue/velo") and rng.randf() < 0.12:
+		var along := rng.randf_range(y.lo + 1.5, y.hi - 1.5)
+		if absf(along - y.door) > 1.4:
+			var v1 := rng.randf() < 0.5                 # velo : long en z ; velo2 : long en x
+			var g := Cat.inst("rue/velo" if v1 else "rue/velo2")
+			var p := _pt(y, along, rng.randf_range(0.8, maxf(0.9, y.face - 1.2)))
+			g.rotation = Vector3(0, rng.randf() * TAU, 0)
+			if rng.randf() < 0.7:                       # couché dans l'herbe, sur le flanc
+				var roll := PI / 2 * (1.0 if rng.randf() < 0.5 else -1.0) * 0.97
+				if v1: g.rotation.z = roll
+				else: g.rotation.x = roll
+				g.position = Vector3(p.x, G0 + 0.2, p.y)
+			else:
+				g.position = Vector3(p.x, G0, p.y)
+			add_child(g)
+	# des feuilles mortes en tapis (vivant/feuilles), le plus souvent au pied de la clôture côté rue
+	if Cat.has("vivant/feuilles"):
+		for k in rng.randi_range(0, 2):
+			var along := rng.randf_range(y.lo + 1.0, y.hi - 1.0)
+			var d := rng.randf_range(0.5, 1.4) if rng.randf() < 0.7 else rng.randf_range(1.0, maxf(1.1, y.face - 1.0))
+			var p := _pt(y, along, d)
+			var sc := rng.randf_range(0.22, 0.38)
+			_add("vivant/feuilles", "", Vector3(0.5, 0, 0.5),
+				Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * 0.55, sc * rng.randf_range(0.7, 1.0))), Vector3(p.x, G0 - 0.01, p.y)))
 	# un climatiseur ou un tuyau d'arrosage sur la façade
 	if rng.randf() < 0.45:
 		var along := rng.randf_range(y.lo + 3.0, y.hi - 3.0)

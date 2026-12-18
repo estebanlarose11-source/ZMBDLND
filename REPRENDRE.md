@@ -13,6 +13,50 @@ prendre l'objectif, tenir jusqu'à l'extraction). Lire `README.md` (architecture
     node tools/phone.js /tmp/x                            # essai téléphone simulé
 Textures Poly Haven : `python3 art/fetch.py` (dans art/src/, non versionné) si `assets/tex` manque.
 
+## Reprise : la liste « En attente de Sketchfab » (18 décembre 2026, travail interrompu, à finir)
+
+Le propriétaire a donné le 18 décembre 2026 sa liste complète « En attente de Sketchfab » (règles : CC BY ou CC0, aucun
+texte anglais ni marque, pas de « low poly », rien d'un autre jeu, chaque modèle CC BY dans `CREDITS.md`). **Tous les
+modèles trouvés sont téléchargés, allégés et versionnés** (`godot/assets/…`, crédités dans `CREDITS.md`, section « La
+liste « En attente de Sketchfab » », et dans `tools/catalogue.py` → `data/assets.json`) : **la suite n'a pas besoin de
+Sketchfab**. Outils : `godot/tools/sketchfab/liste.mjs` (table `LISTE` : id → uid Sketchfab + découpe, vraie taille,
+triangles, textes effacés `efface`… ; `--info` = mesures et planche des textures) et `emprunt.mjs` (copie un geste
+d'un pack d'animations sur une autre arme, os associés par leur nom).
+
+**Déjà branché dans le jeu** (toujours avec repli sur l'objet fait en code si le modèle manque : `Cat.has(id)`) :
+- craft : les pièces de l'établi (`craft.gd`, `part_model`) ; pas de cristal (rendu raté), ni buse ni détente (rien trouvé) ;
+- armes : course du pistolet XD, du fusil de précision et de la Saiga, sortie du fusil de précision (`armes.mjs` table
+  `BORROW` → `weapons.gd`) ; M4A1 : aucun pack compatible (course et sortie restent faites en code) ;
+- rue : abribus, poubelles à roulettes, boîte aux lettres (`mobilier.gd`), sacs de sable (`batiments.gd` `_sandbags`),
+  poteau des haut-parleurs de l'armée (`vivant.gd` `_hp_make`) ;
+- jardins : touffes d'herbe, balançoire / toboggan, vélos abandonnés, tapis de feuilles mortes (`jardins.gd`) ;
+- le corbeau animé (`vivant.gd` : `Crow_Look` / `Crow_Walk` / `Crow_Threat` / `Crow_FlyUp` / `Crow_Fly` / `Crow_Float`,
+  allégé à 4 500 triangles, animé seulement près du joueur ou en vol) ;
+- `Level.prop()` accepte maintenant un id complet du catalogue (`_prop("hopital/lit", …)`).
+
+**Reste à brancher** (modèles déjà dans `godot/assets/`, tailles réelles ; vérifier le devant de chaque modèle avant de
+le tourner) :
+- hôpital (`batiments.gd` : `_bed`, `_stretcher`, `_iv`) : `hopital/lit` (long en x), `brancard`, `brancard_armee`,
+  `perfusion`, `housses` (5 housses mortuaires en rangée, 6,3 m) ;
+- supermarché (`_supermarche`, `_gondola`, `_fridges`) : `magasin/caisse`, `terminal`, `gondole`, `gondole_basse`,
+  `congelateur`, `frigo`, `etal`, `vitrine_frais`, `conserves` (sans étiquette) ;
+- école (`_classroom`, `_ecole`) : `ecole/cartable`, `ecole/tableau` ;
+- bureaux et vestiaires (`_cabinet`, `_commissariat`, `fouille.gd`) : `bureau/armoire_tiroirs`, `armoire_ouverte`,
+  `classeur`, `vestiaire` (portes à part, pour les ouvrir), `casiers`, `trousse_murale` ;
+- camp médical : `camp/lit_camp` ;
+- butin (`loot.gd`, `quest.gd` `item_model`, `mystery.gd`) : `butin/trousse`, `piles`, `cles`, `badge`, `fusible`,
+  `caisse_mystere` ;
+- récit (`recit.gd`, `documents.gd` l. ~149 : dictaphone fait en code) : `recit/dictaphone`, `porte`, `papier1…3`,
+  `pile_papiers` ;
+- métro (`souterrain.gd`) : `souterrain/portillon`, `distributeur`, `banc`, `ventilation` (animée).
+
+**Pas trouvés / pas faits** (à dire au propriétaire) : Souffleur avec bras, animations des 8 armes bricolées, nouveaux
+zombies et leurs gestes (hurleur, gonflé, rampant, géant du Colosse, horde), corps posés de soldats et de médecins.
+
+**Vérifier ensuite** : `godot --headless --import && python3 tools/imports.py && godot --headless --import`,
+`python3 tools/catalogue.py`, `godot --headless --path . -- --check` (les 4 « SCRIPT ERROR » de `weapons.gd` / `main.gd`
+existaient déjà avant ce travail), captures `--only=armes --armes=xd,saiga,sniper` et `--only=ville`.
+
 ## Où on en est (décembre 2026)
 - **Étape 1 faite et validée** : déplacements FPS, tir / rechargement / couteau, points, IA (champ de flux,
   séparation douce), menace continue temps + éliminations (Normal / Compliqué), carte : sas → galeries / dépôt →

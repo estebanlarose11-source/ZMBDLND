@@ -1357,11 +1357,18 @@ func _sandbags(parent: Node3D, x0: float, x1: float, z: float, rows: int, rng: R
 			xf.append(Transform3D(b.scaled(Vector3(rng.randf_range(0.95, 1.08), 1.0, rng.randf_range(0.9, 1.05))),
 				Vector3(x + 0.27 + r * 0.06, 0.08 + r * 0.15, z + rng.randf_range(-0.04, 0.04) + (r % 2) * 0.03)))
 			x += 0.55
-	var m := CapsuleMesh.new(); m.radius = 0.1; m.height = 0.52; m.radial_segments = 8; m.rings = 2
-	var bs := []
-	for t in xf:
-		bs.append(Transform3D(t.basis * Basis(Vector3.FORWARD, PI / 2).scaled(Vector3(1.0, 1.0, 1.65)), t.origin))
-	_multi(m, M.sand, bs, [], parent)
+	if Cat.has("rue/sac_sable"):
+		# vrai sac de sable (Sketchfab) : long de 0,62 m en z, tourné le long du rang, un peu tassé
+		var bs2 := []
+		for t in xf:
+			bs2.append(Transform3D(t.basis * Basis(Vector3.UP, PI / 2).scaled(Vector3(0.85, 0.72, 0.9)), t.origin - Vector3(0, 0.08, 0)))
+		_multi(Kit.part("rue/sac_sable", ""), null, bs2, [], parent)
+	else:
+		var m := CapsuleMesh.new(); m.radius = 0.1; m.height = 0.52; m.radial_segments = 8; m.rings = 2
+		var bs := []
+		for t in xf:
+			bs.append(Transform3D(t.basis * Basis(Vector3.FORWARD, PI / 2).scaled(Vector3(1.0, 1.0, 1.65)), t.origin))
+		_multi(m, M.sand, bs, [], parent)
 	L.block(x0, z - 0.25, x1, z + 0.25, 0.08 + rows * 0.15)
 
 ## Palette de bois avec des cartons empilés.

@@ -28,6 +28,7 @@ var fixed_dt := 0.0
 var ready_done := false
 var force_fire := false
 var force_ads := false
+var force_sprint := false            # captures : course forcée (geste de course des armes)
 var _f3 := false
 var film = null                   # --film=plan : bande-annonce (scripts/film.gd)
 var _clock := 0.0                 # horloge du jeu (clignotements) : suit le temps du jeu, aussi quand Godot filme
@@ -687,6 +688,9 @@ func _process(delta: float) -> void:
 		I.fire_p = true
 	if force_ads:
 		I.ads = true
+	if force_sprint:
+		I.sprint_k = true
+		I.mz = 1.0
 	if film != null:
 		film.drive(I, raw)
 	var f3 := Input.is_physical_key_pressed(KEY_F3)
@@ -1084,7 +1088,14 @@ func _tour() -> void:
 			if a.begins_with("--armes="): ids = Array(a.substr(8).split(","))
 		for id in ids:
 			G.weapons.take_gun(id)
-			await _snap("arme_%s_hanche" % id, 50)
+			await _snap("arme_%s_sortie" % id, 12)          # geste de sortie de l'arme, en cours
+			await _snap("arme_%s_hanche" % id, 38)
+			force_sprint = true                             # geste de course
+			await _snap("arme_%s_course" % id, 24)
+			force_sprint = false
+			P.x = 9.5; P.z = 12.0
+			for i in 20:
+				await get_tree().process_frame
 			if OS.get_cmdline_user_args().has("--nuage"): await _nuage(id, "hanche")
 			force_ads = true
 			await _snap("arme_%s_visee" % id, 30)
