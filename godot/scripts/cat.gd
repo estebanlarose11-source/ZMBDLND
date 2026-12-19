@@ -13,9 +13,13 @@ static func _load() -> void:
 	var j = JSON.parse_string(FileAccess.get_file_as_string("res://data/assets.json"))
 	_d = j if j is Dictionary else {}
 
+## V1 : modèles écartés (couleurs unies de jouet, rendu « plastique » qui casse le réalisme) ; le jeu prend
+## alors son repli (autre modèle ou objet construit). Voir tools/audit_sf.json.
+const QUARANTAINE := ["rue/velo2", "magasin/terminal"]
+
 static func has(id: String) -> bool:
 	_load()
-	return _d.has(id) and ResourceLoader.exists(_d[id].fichier)
+	return _d.has(id) and not QUARANTAINE.has(id) and ResourceLoader.exists(_d[id].fichier)
 
 static func info(id: String) -> Dictionary:
 	_load()
@@ -35,6 +39,8 @@ static func scene(id: String) -> PackedScene:
 	if not _scenes.has(id):
 		var p := path(id)
 		_scenes[id] = load(p) if p != "" else null
+		if _scenes[id] and not OS.has_environment("ZB_SANS_PBR"):
+			Pbr.prepare(id, _scenes[id])           # V1 : matériaux Sketchfab remis à niveau (une fois)
 	return _scenes[id]
 
 static func inst(id: String) -> Node3D:

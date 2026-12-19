@@ -215,6 +215,8 @@ func _build() -> void:
 		for root in [G.level, G.act2, G.campagne, G.batiments, G.souterrain, G.quetes, G.fouille, G.docs, G.recit]:
 			if root: nc += Occ.cull_small(root)
 	print("OPTIM petits objets lointains : %d · occlusion %s" % [nc, get_viewport().use_occlusion_culling])
+	if not OS.has_environment("ZB_SANS_PBR"):
+		print("PBR matériaux remis à niveau : %s · ombres de contact : %d" % [Pbr.stats, Pbr.contact_shadows(self)])
 	G.weapons.warm()
 	_ml("G.weapons.warm")
 	hud.make_icons()
@@ -333,7 +335,7 @@ func apply_settings() -> void:
 	var vp := get_viewport()
 	env.sdfgi_enabled = q >= 2
 	env.ssil_enabled = q >= 3
-	env.ssao_enabled = q >= 1
+	env.ssao_enabled = true            # V1 : aussi en BASSE (qualité très basse) : les objets ne flottent plus
 	env.ssr_enabled = q >= 2
 	env.volumetric_fog_enabled = q >= 1
 	## « PC léger » (OpenGL) : ni éclairage indirect ni brouillard en volume, on compense pour que les murs ne soient pas noirs
@@ -1048,8 +1050,8 @@ func _check() -> void:
 		print("CHECK trajet %s : %.0f m" % [lg[0], wd])
 	print("CHECK chemin principal à pied : %.0f m · %.1f min de marche pure" % [total, total / 4.2 / 60.0])
 	# le catalogue des modèles (data/assets.json) : chaque fichier existe, chaque id demandé est connu
-	var absents := Cat.ids().filter(func(k): return not Cat.has(k))
-	print("CHECK catalogue : %d modèles · fichiers absents %s · ids inconnus demandés %s" % [Cat.ids().size(), absents, Cat.missing])
+	var absents := Cat.ids().filter(func(k): return not Cat.has(k) and not Cat.QUARANTAINE.has(k))
+	print("CHECK catalogue : %d modèles · fichiers absents %s · ids inconnus demandés %s · en quarantaine %s" % [Cat.ids().size(), absents, Cat.missing, Cat.QUARANTAINE])
 	var sans := Mat.names().filter(func(n): return not ResourceLoader.exists(Mat.file(n)))
 	print("CHECK matières : %d dans la bibliothèque · fichiers absents %s · noms inconnus demandés %s" % [Mat.names().size(), sans, Mat.missing])
 	G.batiments.reset()

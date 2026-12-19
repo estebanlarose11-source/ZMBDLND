@@ -493,7 +493,7 @@ func _objects(y: Dictionary) -> void:
 	if Cat.has("rue/velo") and rng.randf() < 0.12:
 		var along := rng.randf_range(y.lo + 1.5, y.hi - 1.5)
 		if absf(along - y.door) > 1.4:
-			var v1 := rng.randf() < 0.5                 # velo : long en z ; velo2 : long en x
+			var v1 := rng.randf() < 0.5 or not Cat.has("rue/velo2")   # velo : long en z ; velo2 : long en x
 			var g := Cat.inst("rue/velo" if v1 else "rue/velo2")
 			var p := _pt(y, along, rng.randf_range(0.8, maxf(0.9, y.face - 1.2)))
 			g.rotation = Vector3(0, rng.randf() * TAU, 0)

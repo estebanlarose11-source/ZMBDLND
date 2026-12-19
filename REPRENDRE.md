@@ -13,6 +13,14 @@ prendre l'objectif, tenir jusqu'à l'extraction). Lire `README.md` (architecture
     node tools/phone.js /tmp/x                            # essai téléphone simulé
 Textures Poly Haven : `python3 art/fetch.py` (dans art/src/, non versionné) si `assets/tex` manque.
 
+## Passe visuelle Sketchfab V1 (19 décembre 2026)
+- `tools/audit_sf.gd` (`godot --headless --path . --script tools/audit_sf.gd`) écrit `tools/audit_sf.json` : par modèle
+  Sketchfab et par matériau, textures présentes, rugosité, métal, sans lumière, couleur unie, saturation.
+- `scripts/pbr.gd` (`Pbr.prepare(id, scène)`, appelé une fois par `Cat.scene`) corrige les matériaux à la volée (le
+  fichier importé ne change pas) ; `Pbr.contact_shadows(main)` pose les ombres de contact (MultiMesh par case de 48 m,
+  nœud `OmbresContact`). Exclus : armes, zombies, horde. `ZB_SANS_PBR=1` coupe tout (captures avant/après).
+- `Cat.QUARANTAINE` : ids écartés (le jeu prend son repli) ; `--check` les affiche à part.
+
 ## Optimisation graphique (18 décembre 2026, carte de 4 Go type GTX 1650 Super)
 
 Demande du propriétaire : le jeu ne tient pas en ULTRA sur sa GTX 1650 Super (4 Go). Optimiser **sans baisser les

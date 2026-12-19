@@ -1320,3 +1320,22 @@ Il y a déjà les colonnes de fumée, les bidons qui brûlent et le vent (`act2.
   adaptative. Effets préparés à l'export : pas possibles ici (export trop lent sans carte graphique).
   Version 8 (installateur) avec tout ça ; textures de la version 7 gardées.
 - [ ] O5. Bugs vus par le propriétaire en jouant (« trop de murs transparents »…) : attendre sa liste.
+
+## Évolutions demandées le 18 décembre 2026 (sans casser ce qui marche)
+- [ ] E1. Mini-carte seule (pas de grande carte, plus de voix automatique ni de rappels) ; un interphone par lieu
+  d'étape : on l'utilise → le message de l'étape (rejouable à l'infini) et le morceau de carte de la zone, seulement
+  à l'interphone ; il se met à jour à chaque changement d'étape. (radio.gd : `say` auto et rappels ; hud.gd)
+- [ ] E2. Plus de points rouges des zombies (hud.gd `MapOver.zs`) ; zombies toujours attirés par le joueur, même le
+  dernier ; un zombie coincé ou trop loin trop longtemps → nouveau chemin, ou replacé hors de vue.
+- [ ] E3. Murs invisibles : audit de `Grid.solid` contre la géométrie visible (rue surtout) et corrections.
+  - [x] Lance-flammes (chalumeau) : vrai jet de flammes, lueur, étincelles de nouveau visibles (commit 1f549ff).
+- [ ] E4. Temps de chargement : temps par étape dans le journal, goulots, chargement par zone, vraie barre de
+  progression, matériaux et effets mis en commun.
+
+## Passe visuelle « réaliste » des modèles Sketchfab (demande du 19 décembre 2026)
+- [x] V1. Audit (`tools/audit_sf.gd` → `tools/audit_sf.json`) : 162 modèles Sketchfab, 98 avec un défaut (carrosseries
+  en miroir plastique, couleurs unies de jouet, herbes sans lumière, rugosité 0). Passe automatique au chargement
+  (`scripts/pbr.gd`, classe `Pbr`, appelée par `Cat.scene`) : rugosité réaliste, couleurs unies désaturées et
+  assombries + crasse et rugosité variée en triplanaire monde, poussière sur les véhicules, herbes éclairées.
+  Ombres de contact sous véhicules, meubles et caisses (594, par cases de 48 m). Occlusion ambiante aussi en BASSE.
+  Quarantaine (`Cat.QUARANTAINE`) : `rue/velo2`, `magasin/terminal`. `ZB_SANS_PBR=1` coupe tout pour comparer.
