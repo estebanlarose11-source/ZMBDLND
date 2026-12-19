@@ -7,6 +7,7 @@
 #include "Interface/ZHUD.h"
 #include "Monde/ZLootDrop.h"
 #include "Monde/ZTroc.h"
+#include "Monde/ZInterphone.h"
 #include "Sac/ZInventoryComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Audio/ZAudioSubsystem.h"
@@ -197,6 +198,18 @@ void UZMondeSubsystem::SpawnAll()
 			Documents.Add(D);
 		}
 	}
+	// les bornes d'interphone (E1) : le message de l'étape en cours
+	int32 NI = 0;
+	for (const TSharedPtr<FJsonValue>& V : Arr(TEXT("interphones")))
+	{
+		const TSharedPtr<FJsonObject> E = V->AsObject();
+		if (AZInterphone* B = W->SpawnActor<AZInterphone>(AZInterphone::StaticClass(), FTransform::Identity, Sp))
+		{
+			B->Setup(ZMonde::Num(E, TEXT("x")), ZMonde::Num(E, TEXT("z")), ZMonde::Num(E, TEXT("y")), ZMonde::Num(E, TEXT("yaw")));
+			++NI;
+		}
+	}
+	UE_LOG(LogZMB, Log, TEXT("Monde : %d bornes d'interphone"), NI);
 	// le survivant du gymnase (quêtes : il troque à travers la porte)
 	if (AZTroc* Tr = W->SpawnActor<AZTroc>(AZTroc::StaticClass(), FTransform::Identity, Sp))
 	{

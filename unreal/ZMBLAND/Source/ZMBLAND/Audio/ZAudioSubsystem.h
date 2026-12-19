@@ -36,6 +36,9 @@ public:
 	void Reload(FName WeaponId, float Duration);
 	void CancelReload() { ++RelToken; }
 
+	/** Une voix (radio, interphone) qu'on peut couper : le composant qui la joue, ou nullptr si le son manque. */
+	class UAudioComponent* Voice(FName Name, float Db = 0.f);
+
 	/** Le son existe-t-il (au moins une version) ? */
 	bool Has(FName Name);
 

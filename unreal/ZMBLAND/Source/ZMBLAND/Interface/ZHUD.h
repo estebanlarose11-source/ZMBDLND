@@ -22,11 +22,19 @@ public:
 	void Subtitle(const FString& Who, const FString& Text, float Dur);
 	/** Les sous-titres sont-ils encore affichés ? */
 	bool SubtitleOn() const;
+	/** Une nouvelle étape : l'objectif (haut gauche) ressort quelques secondes. */
+	void NewObjective();
 
 private:
 	void Bar(float X, float Y, float W, float H, float K, const FLinearColor& C, const FString& Label);
 
 	void DrawSubtitle(float W, float H, float S, class UFont* F);
+	/** Lot U8 : la quête et l'objectif en haut à gauche (UZProgressionSubsystem). */
+	void DrawObjective(float W, float H, float S, class UFont* F);
+	/** Lot U8 : le plan de la zone à côté d'une borne d'interphone (la borne, le joueur, l'objectif). */
+	void DrawZonePlan(float W, float H, float S, class UFont* F);
+
+	float ObjFlashUntil = 0.f;
 
 	FString SubWho;
 	TArray<FString> SubParts;

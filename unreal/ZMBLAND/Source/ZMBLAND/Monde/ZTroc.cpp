@@ -2,20 +2,13 @@
 #include "Monde/ZTrocWidget.h"
 #include "Monde/ZMondeSubsystem.h"
 #include "Joueur/ZPlayerCharacter.h"
-#include "Interface/ZHUD.h"
+#include "Progression/ZProgressionSubsystem.h"
 #include "Audio/ZAudioSubsystem.h"
 #include "Core/ZCoord.h"
 #include "Components/SceneComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Blueprint/UserWidget.h"
-
-namespace
-{
-	const TCHAR* const SurvivantTxt = TEXT("Qui est là ? N'entrez pas ! Vous n'êtes pas l'un d'eux. Écoutez, moi je ne sors pas d'ici. ")
-		TEXT("Au commissariat, l'armurerie est fermée par un code : 4071. Prenez ce qu'il y a dedans.");
-	constexpr float SurvivantDur = 15.19f;
-}
 
 AZTroc::AZTroc()
 {
@@ -108,14 +101,11 @@ void AZTroc::Knock(AZPlayerCharacter* P)
 	if (UZAudioSubsystem* Au = UZAudioSubsystem::Get(this))
 	{
 		Au->PlayAt(TEXT("horror_coups"), GetActorLocation() + FVector(0, 0, 120.f), -8.f);
-		Au->Play(TEXT("radio_survivant"), -2.f);
 	}
-	if (APlayerController* PC = Cast<APlayerController>(P->GetController()))
+	// sa réponse à travers la porte : la réplique « survivant » de radio.json (voix radio_survivant, sous-titrée)
+	if (UZProgressionSubsystem* Pr = UZProgressionSubsystem::Get(this))
 	{
-		if (AZHUD* Hud = Cast<AZHUD>(PC->GetHUD()))
-		{
-			Hud->Subtitle(TEXT("SURVIVANT"), SurvivantTxt, SurvivantDur);
-		}
+		Pr->PlayNow("survivant");
 	}
 	P->Say(TEXT("CODE DE L'ARMURERIE : 4071"), FLinearColor(FColor(255, 216, 74)));
 }

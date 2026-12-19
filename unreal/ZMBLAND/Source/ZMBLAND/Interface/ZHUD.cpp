@@ -4,6 +4,9 @@
 #include "Armes/ZWeaponComponent.h"
 #include "Monde/ZMondeSubsystem.h"
 #include "Monde/ZInteractable.h"
+#include "Progression/ZProgressionSubsystem.h"
+#include "Core/ZCoord.h"
+#include "Monde/ZInterphone.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
@@ -117,6 +120,120 @@ void AZHUD::DrawSubtitle(float W, float H, float S, UFont* F)
 		DrawText(L, FLinearColor(0.93f, 0.91f, 0.86f), W * 0.5f - Tw * 0.5f, Y, F, Sc);
 		Y += Lh;
 	}
+}
+
+void AZHUD::NewObjective()
+{
+	ObjFlashUntil = GetWorld()->GetTimeSeconds() + 4.f;
+}
+
+void AZHUD::DrawObjective(float W, float H, float S, UFont* F)
+{
+	const UZProgressionSubsystem* Pr = UZProgressionSubsystem::Get(this);
+	if (!Pr || Pr->StepCount() == 0)
+	{
+		return;
+	}
+	const FString Q = Pr->QuestTitle();
+	const FString O = Pr->Objective();
+	if (O.IsEmpty())
+	{
+		return;
+	}
+	const float Now = GetWorld()->GetTimeSeconds();
+	const float Fl = Now < ObjFlashUntil ? 0.5f + 0.5f * FMath::Sin(Now * 6.f) : 0.f;
+	float Tw = 0.f, Th = 0.f, Qw = 0.f;
+	GetTextSize(O, Tw, Th, F, 1.15f);
+	GetTextSize(Q, Qw, Th, F, 0.95f);
+	const float X = 40.f * S, Y = 36.f * S;
+	DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.38f + 0.2f * Fl), X - 12.f * S, Y - 8.f * S, FMath::Max(Tw, Qw) + 24.f * S, 58.f * S);
+	if (Fl > 0.f)
+	{
+		DrawRect(FLinearColor(0.94f, 0.63f, 0.13f, 0.8f * Fl), X - 12.f * S, Y - 8.f * S, 3.f * S, 58.f * S);
+	}
+	DrawText(Q, FLinearColor(0.94f, 0.63f, 0.13f), X, Y, F, 0.95f);
+	DrawText(O, FLinearColor(0.95f, 0.92f, 0.84f), X, Y + 22.f * S, F, 1.15f);
+}
+
+void AZHUD::DrawZonePlan(float W, float H, float S, UFont* F)
+{
+	UZProgressionSubsystem* Pr = UZProgressionSubsystem::Get(this);
+	const APawn* Me = GetOwningPawn();
+	if (!Pr || !Me)
+	{
+		return;
+	}
+	const AActor* B = Pr->ShownBorne.Get();
+	if (!B)
+	{
+		return;
+	}
+	if (FVector::Dist2D(B->GetActorLocation(), Me->GetActorLocation()) > AZInterphone::ShowR * 100.f)
+	{
+		Pr->ShownBorne = nullptr;
+		return;
+	}
+	auto Map2 = [](const FVector& UE) { const FVector M = ZCoord::ToMap(UE); return FVector2D(M.X, M.Z); };
+	const FVector2D A = Map2(B->GetActorLocation());
+	const TOptional<FVector2D> Tg = Pr->Target();
+	FVector2D Lo = A, Hi = A;
+	if (Tg.IsSet())
+	{
+		Lo = FVector2D(FMath::Min(A.X, Tg->X), FMath::Min(A.Y, Tg->Y));
+		Hi = FVector2D(FMath::Max(A.X, Tg->X), FMath::Max(A.Y, Tg->Y));
+	}
+	const double Side = FMath::Clamp(FMath::Max(Hi.X - Lo.X, Hi.Y - Lo.Y) + 28.0, 56.0, 240.0);
+	const FVector2D C = (Lo + Hi) * 0.5;
+	const FVector2D R0 = C - FVector2D(Side, Side) * 0.5;
+	// le cadre, à droite de l'écran, nord en haut
+	const float Sz = FMath::Min(H * 0.56f, 460.f * S);
+	const FVector2D O(W - Sz - 40.f * S, (H - Sz) * 0.45f);
+	DrawRect(FLinearColor(0.02f, 0.022f, 0.025f, 0.86f), O.X - 14.f * S, O.Y - 58.f * S, Sz + 28.f * S, Sz + 100.f * S);
+	DrawText(TEXT("PLAN DE LA ZONE"), FLinearColor(0.94f, 0.63f, 0.13f), O.X, O.Y - 50.f * S, F, 1.3f);
+	DrawText(Pr->Objective(), FLinearColor(0.95f, 0.92f, 0.84f), O.X, O.Y - 24.f * S, F, 0.95f);
+	DrawRect(FLinearColor(0.025f, 0.03f, 0.035f, 1.f), O.X, O.Y, Sz, Sz);
+	auto ToPx = [&](const FVector2D& Wm) { return O + FVector2D((Wm - R0) / Side) * Sz; };
+	// quadrillage de 10 m (la vraie carte vue de dessus viendra avec la mini-carte, lot U10)
+	for (double G = FMath::CeilToDouble(R0.X / 10.0) * 10.0; G < R0.X + Side; G += 10.0)
+	{
+		const float Px = ToPx(FVector2D(G, R0.Y)).X;
+		DrawLine(Px, O.Y, Px, O.Y + Sz, FLinearColor(1.f, 1.f, 1.f, 0.06f), 1.f);
+	}
+	for (double G = FMath::CeilToDouble(R0.Y / 10.0) * 10.0; G < R0.Y + Side; G += 10.0)
+	{
+		const float Py = ToPx(FVector2D(R0.X, G)).Y;
+		DrawLine(O.X, Py, O.X + Sz, Py, FLinearColor(1.f, 1.f, 1.f, 0.06f), 1.f);
+	}
+	// la borne
+	const FVector2D Bq = ToPx(A);
+	DrawRect(FLinearColor(0.25f, 0.9f, 0.4f), Bq.X - 5.f * S, Bq.Y - 5.f * S, 10.f * S, 10.f * S);
+	DrawText(TEXT("INTERPHONE"), FLinearColor(0.6f, 1.f, 0.7f), Bq.X + 9.f * S, Bq.Y - 6.f * S, F, 0.85f);
+	// l'objectif : un losange doré qui bat
+	if (Tg.IsSet())
+	{
+		FVector2D Q = ToPx(*Tg);
+		Q.X = FMath::Clamp(Q.X, O.X + 8.f * S, O.X + Sz - 8.f * S);
+		Q.Y = FMath::Clamp(Q.Y, O.Y + 8.f * S, O.Y + Sz - 8.f * S);
+		const float Rr = (8.f + 2.f * FMath::Sin(GetWorld()->GetTimeSeconds() * 5.f)) * S;
+		const FLinearColor Gold(1.f, 0.76f, 0.23f);
+		for (float k = 0.f; k <= Rr; k += 1.f)
+		{
+			DrawLine(Q.X - (Rr - k), Q.Y - k, Q.X + (Rr - k), Q.Y - k, Gold, 1.f);
+			DrawLine(Q.X - (Rr - k), Q.Y + k, Q.X + (Rr - k), Q.Y + k, Gold, 1.f);
+		}
+		DrawText(TEXT("OBJECTIF"), Gold, Q.X + 12.f * S, Q.Y - 6.f * S, F, 0.85f);
+	}
+	// le joueur : une flèche blanche
+	const FVector2D Pp = ToPx(Map2(Me->GetActorLocation()));
+	const FVector Fw3 = Me->GetControlRotation().Vector().GetSafeNormal2D();
+	const FVector2D Fw(Fw3.X, Fw3.Y), Sd(-Fw3.Y, Fw3.X);
+	const FVector2D T0 = Pp + Fw * 10.f * S, T1 = Pp - Fw * 6.f * S + Sd * 6.f * S, T2 = Pp - Fw * 6.f * S - Sd * 6.f * S;
+	DrawLine(T0.X, T0.Y, T1.X, T1.Y, FLinearColor::White, 2.f * S);
+	DrawLine(T1.X, T1.Y, T2.X, T2.Y, FLinearColor::White, 2.f * S);
+	DrawLine(T2.X, T2.Y, T0.X, T0.Y, FLinearColor::White, 2.f * S);
+	DrawText(TEXT("N"), FLinearColor(0.85f, 0.82f, 0.7f), O.X + Sz - 22.f * S, O.Y + 6.f * S, F, 1.2f);
+	DrawText(FString::Printf(TEXT("Échelle : %d m de côté · le message se réécoute à la borne"), FMath::RoundToInt(Side)),
+		FLinearColor(0.7f, 0.68f, 0.6f), O.X, O.Y + Sz + 12.f * S, F, 0.85f);
 }
 
 void AZHUD::Bar(float X, float Y, float W, float H, float K, const FLinearColor& C, const FString& Label)
@@ -234,6 +351,11 @@ void AZHUD::DrawHUD()
 		}
 	}
 
+	if (P->IsAlive())
+	{
+		DrawObjective(W, H, S, Small);
+		DrawZonePlan(W, H, S, Small);
+	}
 	DrawSubtitle(W, H, S, Small);
 
 	// messages

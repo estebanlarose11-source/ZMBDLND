@@ -145,6 +145,17 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
 31. À envoyer à Claude : une capture de l'écran de troc, une d'une boîte au sol, une d'un sous-titre, et les erreurs
     de compilation s'il y en a.
 
+## Progression : étapes, radio, interphones
+
+32. Recompiler, puis **relancer `Content/Python/zmb_import_sons.py`** : les 65 voix radio (`radio_<id>`, dont la
+    réponse du survivant). Puis relancer le jeu.
+33. Jouer : en haut à gauche, la quête et l'objectif en cours (ils clignotent à chaque nouvelle étape, avec
+    « NOUVEAU MESSAGE À L'INTERPHONE »). Les 18 bornes d'interphone ont un voyant orange qui clignote tant que le
+    message n'a pas été écouté : E devant la borne → la voix de Roussel (sous-titrée) et, à droite, le plan de la zone
+    (la borne en vert, l'objectif en losange doré, vous en flèche blanche) tant que vous restez à côté.
+34. À envoyer à Claude : `Saved/Logs/ZMBLAND.log` (lignes « Progression : 65 messages radio », « Monde : 18 bornes
+    d'interphone », « Progression : étape … »), une capture d'une borne avec son plan, une de l'objectif.
+
 ## Dossiers
 
     unreal/ZMBLAND/

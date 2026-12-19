@@ -6,6 +6,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundBase.h"
+#include "Components/AudioComponent.h"
 
 namespace
 {
@@ -160,6 +161,12 @@ void UZAudioSubsystem::Play(FName Name, float Db, float Pitch)
 	{
 		UGameplayStatics::PlaySound2D(this, S, Lin(Db), Pitch * FMath::FRandRange(0.97f, 1.03f));
 	}
+}
+
+UAudioComponent* UZAudioSubsystem::Voice(FName Name, float Db)
+{
+	USoundBase* S = Pick(Name);
+	return S ? UGameplayStatics::SpawnSound2D(this, S, Lin(Db), 1.f, 0.f, nullptr, false, true) : nullptr;
 }
 
 void UZAudioSubsystem::PlayAt(FName Name, const FVector& Where, float Db, float Pitch)
