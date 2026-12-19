@@ -1544,3 +1544,10 @@ réussi chez lui ([~] = écrit et poussé, en attente d'essai).
 - [ ] **U13. Colosse, extraction, fins**.
 - Puis **H9 à H17** en C++ (IA, démembrement, horde errante, barricades, histoire, PNJ, fins multiples, son et mise
   en scène, temps de chargement).
+- [ ] **H18. Animaux infectés** (demande du 19 décembre 2026, fiche `GraphicsV3/ANIMAUX_INFECTES.md`) : rares (un à
+  la fois, environ un pour vingt infectés, des secteurs sans aucun), deux fois plus résistants qu'un zombie humain.
+  D'abord un chien de garde infecté dans le périmètre militaire : griffes sur le béton et empreintes avant de le
+  voir, plaques osseuses qui protègent l'épaule (le flanc reste vulnérable), il se tasse et gronde avant de bondir,
+  esquive de côté possible, courte récupération après un bond raté. Plus tard : sanglier cuirassé (voies
+  extérieures), cerf muté (lisières). Jamais près d'un refuge, du joueur ou juste après un gros combat. Il faut des
+  modèles et animations de quadrupèdes (pas dans le pack graphique V3) ; mesurer rencontres, munitions, fuite.
