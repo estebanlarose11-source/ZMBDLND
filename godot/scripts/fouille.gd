@@ -24,6 +24,7 @@ const KINDS := {
 	"medic": ["la boîte de soins", 1.0, "decor"], "outils": ["la caisse à outils", 1.1, "decor"],
 	"corps_soldat": ["le soldat", 1.5, "soldat"], "corps_medecin": ["le médecin", 1.5, "blouse"],
 	"corps_policier": ["le policier", 1.5, "policier"], "corps_ouvrier": ["l'ouvrier", 1.5, "ouvrier"],
+	"corps_technicien": ["le technicien", 1.5, "ouvrier"],
 }
 ## Ce qu'on y trouve : poids de [rien, munitions, Ƶ, objet à lancer, piles, trousse].
 const LOOT := {
@@ -33,11 +34,13 @@ const LOOT := {
 	"cartons": [40, 10, 10, 25, 10, 5], "caisse_mil": [20, 60, 7, 0, 5, 8], "munitions": [15, 75, 5, 0, 0, 5],
 	"medic": [25, 0, 15, 0, 10, 50], "outils": [35, 5, 15, 20, 25, 0], "corps_soldat": [15, 55, 15, 5, 0, 10],
 	"corps_medecin": [20, 0, 30, 0, 20, 30], "corps_policier": [15, 50, 25, 0, 10, 0], "corps_ouvrier": [25, 0, 25, 20, 30, 0],
+	"corps_technicien": [30, 0, 25, 10, 35, 0],
 }
 ## Les points : [id, sorte, x, hauteur du repère, z, orientation (l'avant du meuble regarde par là)]. Murs : faces des
 ## cases de mur (data/game.json, BUILDINGS de batiments.gd, HOUSE de campagne.gd).
 const SPOTS := [
 	# quêtes 1 et 2 · le complexe : sas, galeries, labo, salle du plan, salle forte, salle des machines
+	["sas_technicien", "corps_technicien", 13.5, 0.3, 8.0, 2.2], ["forte_technicien", "corps_technicien", 41.0, 0.3, -61.0, 0.7],
 	["sas_bureau", "bureau", 8.5, 0.85, 4.4, 0.0], ["sas_trousse", "trousse", 4.0, 1.45, 0.07, 0.0],
 	["sas_casier", "casier", 17.74, 1.1, 12.3, -PI / 2], ["sas_classeur", "classeur", 17.69, 1.35, 3.5, -PI / 2], ["gal_medic", "medic", 1.4, 0.35, -16.5, 0.0],
 	["gal_caisse", "caisse", 0.4, 0.35, -11.5, 0.0], ["gal_soldat", "corps_soldat", 22.0, 0.3, -23.5, 1.2], ["gal_casier", "casier", 33.74, 1.1, -24.0, -PI / 2],
@@ -335,6 +338,11 @@ func search(sp: Dictionary) -> void:
 	if sp.mark: sp.mark.visible = false
 	if sp.open != null: Sfx.play3d("casier", sp.p, -6.0)
 	G.noise(sp.p, 2.5, "pas")                    # on fait un peu de bruit en fouillant
+	var item: String = G.acces.from_spot(String(sp.id)) if G.acces else ""
+	if item != "":                               # H1 : le badge, l'outil qu'on vient chercher (acces.gd)
+		last_got = [item]
+		G.acces.give(item)
+		return
 	var got := roll(sp.kind)
 	last_got = got
 	var paper = G.docs.from_spot(String(sp.id)) if G.docs else null

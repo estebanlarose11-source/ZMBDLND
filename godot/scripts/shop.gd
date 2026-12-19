@@ -1,5 +1,6 @@
 extends Node
-## Économie : Z-Dollars (touches, éliminations), postes d'achat d'armes au mur, portes blindées payantes.
+## Économie : Z-Dollars (touches, éliminations), postes d'achat d'armes au mur ; les portes et leurs zones.
+## Refonte H1 : les portes ne s'achètent plus (acces.gd dit comment chacune s'ouvre), plus de postes d'achat.
 ## Même comportement que src/game/shop.js.
 
 const WALLDIR := {"N": [0, -1], "S": [0, 1], "E": [1, 0], "O": [-1, 0]}
@@ -130,9 +131,8 @@ func near_interact() -> Variant:
 		if d.get("needs_power", false) and G.quest.power < 2:
 			return {"text": func(): return NO + "Pas de courant[/color] · " + d.label + " · rétablissez le courant d'abord",
 				"use": func(): Sfx.play("deny", -6.0)}
-		var cost: int = d.cost
-		return {"text": func(): return key() + "  Ouvrir · " + d.label + ((" " + EM + "[lb]%s[rb][/color]" % G.money(cost)) if cost > 0 else "") + ((" " + NO + "· pas assez[/color]") if P.points < cost else ""),
-			"use": _use_door.bind(d)}
+		if G.acces.DOORS.has(d.id): return G.acces.door_it(d)
+		return {"text": func(): return key() + "  Ouvrir · " + d.label, "use": open_door.bind(d)}
 	for s in G.D.STATIONS:
 		if Vector2(P.x, P.z).distance_to(s.use) > 1.5: continue
 		var w: Dictionary = G.WEAPONS[s.gun]
@@ -143,9 +143,6 @@ func near_interact() -> Variant:
 		return {"text": func(): return key() + ("  Munitions · " if own != null else "  Acheter · ") + w.name + " " + EM + "[lb]%s[rb][/color]" % G.money(cost) + ((" " + NO + "· pas assez[/color]") if P.points < cost else ""),
 			"use": _use_station.bind(s, own, cost)}
 	return null
-
-func _use_door(d: Dictionary) -> void:
-	if pay(d.cost): open_door(d)
 
 func _use_station(s: Dictionary, own, cost: int) -> void:
 	var w: Dictionary = G.WEAPONS[s.gun]

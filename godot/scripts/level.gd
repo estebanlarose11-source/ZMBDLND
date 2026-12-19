@@ -2,6 +2,7 @@ extends Node3D
 ## Le décor du complexe, construit à partir du plan (data/game.json ← src/world/layout.js) : sols, murs, plafonds,
 ## néons (vraies lumières, ombres pour les plus proches), portes blindées, obstacles, brèches, tuyaux et accessoires.
 
+const ACCES := preload("res://scripts/acces.gd")
 const PH := "res://assets/ph/"
 var rng := RandomNumberGenerator.new()
 var MAT := {}
@@ -779,10 +780,10 @@ func build_doors() -> void:
 			var pw := minf(1.9, width * 0.85)
 			var pl := plate(pw, 0.62, 0.03, MAT.dark); pl.position = Vector3(0, 1.62 - h / 2.0, s * 0.13); slab.add_child(pl)
 			var t1 := label(d.label, 64, Color("#ff5a4a") if d.get("locked", false) else Color("#ece6d6"))
-			t1.position = Vector3(0, 1.72 - h / 2.0, s * 0.147); t1.rotation.y = 0.0 if s > 0 else PI; slab.add_child(t1)
-			var sub := "S'OUVRE AVEC LA TURBINE" if d.get("portal", false) else "CONDAMNÉE" if d.get("sealed", false) else ("ACCÈS VERROUILLÉ" if d.get("locked", false) else ("OUVRIR · " + G.money(d.cost) if d.cost > 0 else "ACCÈS LIBRE"))
+			t1.position = Vector3(0, 1.72 - h / 2.0, s * 0.158); t1.rotation.y = 0.0 if s > 0 else PI; slab.add_child(t1)
+			var sub := "S'OUVRE AVEC LA TURBINE" if d.get("portal", false) else "CONDAMNÉE" if d.get("sealed", false) else ("ACCÈS VERROUILLÉ" if d.get("locked", false) else ACCES.sign(d))
 			var t2 := label(sub, 46, Color("#ff8a7a") if d.get("locked", false) else Color("#ffd84a"))
-			t2.position = Vector3(0, 1.5 - h / 2.0, s * 0.147); t2.rotation.y = 0.0 if s > 0 else PI; slab.add_child(t2)
+			t2.position = Vector3(0, 1.5 - h / 2.0, s * 0.158); t2.rotation.y = 0.0 if s > 0 else PI; slab.add_child(t2)
 			# voyant au-dessus
 			var led := MeshInstance3D.new()
 			var lm := Bloc.box(Vector3(0.3, 0.08, 0.05)); led.mesh = lm

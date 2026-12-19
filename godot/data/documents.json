@@ -45,6 +45,21 @@
    "dur": 21.75
   },
   {
+   "id": "d21",
+   "kind": "note",
+   "quete": 1,
+   "at": [
+    33.5,
+    -24.0,
+    0.0,
+    "sur"
+   ],
+   "fouille": "gal_casier",
+   "titre": "Pense-bête dans un casier",
+   "entete": "Un pense-bête collé à l'intérieur de la porte du casier",
+   "texte": "Labo 1 : nouveau code depuis lundi.\n\n**{code_labo}**\n\nNe pas le noter, qu'ils disent. Qu'ils le retiennent, eux, avec leurs quatre codes par semaine.\n\n— K."
+  },
+  {
    "id": "d04",
    "kind": "rapport",
    "quete": 2,

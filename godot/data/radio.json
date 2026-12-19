@@ -1,38 +1,38 @@
 [
  {
   "id": "intro",
-  "txt": "Ici le lieutenant Roussel, vous m'entendez ? Le complexe est en confinement et la sortie s'est effondrée derrière vous. Abattez ces choses pour gagner des Ƶ, puis ouvrez la porte des galeries de service.",
-  "dur": 13.56,
+  "txt": "Ici le lieutenant Roussel, vous m'entendez ? Le complexe est en confinement et la sortie s'est effondrée derrière vous. La porte des galeries de service s'ouvre au badge. Un technicien est mort dans le sas : il avait le sien sur lui. Fouillez-le.",
+  "dur": 15.88,
   "who": "ROUSSEL"
  },
  {
   "id": "r_galeries",
-  "txt": "Il vous faut 750 Ƶ pour la porte des galeries de service, au fond du sas.",
-  "dur": 5.75,
+  "txt": "La porte des galeries s'ouvre au badge. Le technicien, dans le sas : fouillez-le.",
+  "dur": 6.32,
   "who": "ROUSSEL"
  },
  {
   "id": "labo",
-  "txt": "Les galeries sont ouvertes. Suivez-les jusqu'au laboratoire 1, celui de la docteure Valcourt. La porte coûte 1 250 Ƶ.",
-  "dur": 9.39,
+  "txt": "Les galeries sont ouvertes. Le laboratoire 1 est au bout. Sa porte a un digicode, et le code change chaque semaine : le personnel le notait quelque part, dans un casier ou sur un bureau.",
+  "dur": 11.76,
   "who": "ROUSSEL"
  },
  {
   "id": "r_labo",
-  "txt": "Le laboratoire 1 est au bout des galeries. 1 250 Ƶ pour sa porte.",
-  "dur": 5.99,
+  "txt": "Le digicode du laboratoire 1, au bout des galeries. Cherchez le code dans les casiers.",
+  "dur": 5.61,
   "who": "ROUSSEL"
  },
  {
   "id": "couloirs",
-  "txt": "Vous êtes dans le laboratoire. Pour lever le confinement, il faut purger le réacteur du secteur technique, et pour ça, il faut du courant. Au nord, il y a quatre couloirs : un seul mène à la salle du plan.",
-  "dur": 12.59,
+  "txt": "Vous êtes dans le laboratoire. Pour lever le confinement, il faut purger le réacteur du secteur technique, et pour ça, il faut du courant. Au nord, il y a quatre couloirs, portes bloquées sans courant : il vous faut un pied-de-biche. Il y en avait dans les caisses des galeries, à l'ouest. Un seul couloir mène à la salle du plan.",
+  "dur": 19.53,
   "who": "ROUSSEL"
  },
  {
   "id": "r_couloirs",
-  "txt": "Les quatre couloirs sont au nord du labo. Un seul mène à la salle du plan.",
-  "dur": 4.87,
+  "txt": "Les quatre couloirs sont au nord du labo. Forcez les portes au pied-de-biche : un seul mène à la salle du plan.",
+  "dur": 6.83,
   "who": "ROUSSEL"
  },
  {
@@ -91,8 +91,8 @@
  },
  {
   "id": "courant",
-  "txt": "Le courant est revenu ! Les distributeurs de sérums marchent de nouveau. Et un pan de mur vient de descendre dans la salle du plan. Allez voir.",
-  "dur": 8.53,
+  "txt": "Le courant est revenu ! Et un pan de mur vient de descendre dans la salle du plan. Allez voir.",
+  "dur": 6.01,
   "who": "ROUSSEL"
  },
  {
@@ -103,14 +103,14 @@
  },
  {
   "id": "forte",
-  "txt": "La salle forte. La caisse mystère vous donne une arme au hasard, pour 950 Ƶ. Et l'établi, à côté : avec les pièces que vous trouverez, vous pourrez bricoler vos propres armes. Quand vous serez prêt, retournez dans le sas : la porte du secteur technique s'est débloquée. 2 000 Ƶ.",
-  "dur": 18.76,
+  "txt": "La salle forte. Il y a un établi : avec les pièces que vous trouverez, vous pourrez bricoler vos propres armes. Le chef technicien est mort ici. Son badge ouvre la porte du secteur technique, dans le sas.",
+  "dur": 13.06,
   "who": "ROUSSEL"
  },
  {
   "id": "r_technique",
-  "txt": "Retournez dans le sas : la porte du secteur technique, 2 000 Ƶ.",
-  "dur": 5.13,
+  "txt": "Le badge du chef technicien ouvre la porte du secteur technique, dans le sas.",
+  "dur": 4.95,
   "who": "ROUSSEL"
  },
  {

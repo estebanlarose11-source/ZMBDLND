@@ -1408,9 +1408,14 @@ des captures, et ne casse pas les autres.
 
 ### Les lots (dans l'ordre)
 
-- [ ] **H1. Accès sans argent** : badges (corps de techniciens, fouillés), pied-de-biche (porte en bois / grille de
+- [x] **H1. Accès sans argent** (fait le 19 décembre 2026 : acces.gd ; badge sur le technicien du sas → galeries,
+  code tiré au hasard sur un pense-bête d'un casier des galeries (d21) → digicode du labo 1, pied-de-biche dans une caisse
+  des galeries → couloirs A à D (2,6 s, bruit de 24 m), badge du chef technicien dans la salle forte → secteur technique,
+  pince coupante dans la salle des machines (servira aux caches, H3) ; postes d'achat et sérums retirés ; 9 messages de
+  Roussel redits sans prix ; CHECK accès) : badges (corps de techniciens, fouillés), pied-de-biche (porte en bois / grille de
   ventilation, bruyant), pince coupante (chaînes, grillage), digicodes (code dans un document ramassé). Portes du
   complexe et l1 migrées, postes d'achat retirés, sérums → armoires fouillables, messages de Roussel sans prix.
+- (ordre réel : H3 avant H2, la caisse se payait en Ƶ)
 - [ ] **H2. Plus de Ƶ : le troc** : P.points retiré (HUD, popups, fouille, score) ; valeurs de troc dans data/troc.json ;
   échange auprès du survivant du gymnase et au camp (menu : je donne / je reçois).
 - [ ] **H3. Plus de caisse mystère** : mystery.gd retiré, caches militaires verrouillées (pince ou code), râtelier de
@@ -1437,3 +1442,8 @@ des captures, et ne casse pas les autres.
 - [ ] **H16. Son et mise en scène** : sons étouffés derrière les murs, souffle lié au stress, musique seulement en
   danger critique, coupure de courant à l'hôpital, zombie contre une vitre, scènes courtes dans le moteur (début,
   arrivée au camp, fin), voix distinctes.
+- [ ] **H17. Chargement au lancement, encore trop long** (demande du propriétaire du 19 décembre 2026, à faire à la
+  fin, quand tout le reste est optimisé) : la barre reste longtemps à 4 % sur « Le complexe » (level.build :
+  build_shell, make_materials, et la compilation des shaders sur la vraie carte graphique, que llvmpipe ne montre
+  pas). Mesurer avec ZB_CAPTURE_CHARGEMENT sur une vraie partie Windows, découper l'étape (la barre doit avancer),
+  mettre en cache ce qui peut l'être (coque du complexe, matériaux, cache de shaders), charger en fond le reste.

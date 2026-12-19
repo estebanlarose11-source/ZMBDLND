@@ -49,6 +49,7 @@ var hud: CanvasLayer
 var fx: Node3D
 var director: Node
 var shop: Node
+var acces: Node                       # H1 : badges, digicodes, pied-de-biche, pince (acces.gd)
 var quest: Node
 var box: Node
 var loot: Node3D                      # munitions et trousses lâchées par les zombies (loot.gd)
@@ -162,8 +163,10 @@ func _ready() -> void:
 	D.WEAPONS = a.WEAPONS
 	D.START_WEAPON = a.START_WEAPON
 	D.BOX_POOL = a.BOX_POOL
-	for s in D.STATIONS:
-		s.gun = a.STATIONS.get(s.gun, s.gun)
+	# refonte H1 : plus de postes d'achat d'armes ni de distributeurs de sérums (data/game.json vient du jeu web)
+	D.STATIONS = []
+	D.SERUMS = []
+	D.OBSTACLES = D.OBSTACLES.filter(func(o): return o.kind != "serum")
 	# les 3 pièces du secteur C en 2026 (le jeu web garde ses pièces de 1944) : nom, nom court du HUD
 	for it in D.ITEMS:
 		if ITEMS_2026.has(it.id):

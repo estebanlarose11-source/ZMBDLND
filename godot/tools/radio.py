@@ -37,29 +37,37 @@ L = [
     # ---------------------------------------------------------------- quête 1 · sortir du confinement
     ('intro',
      "Ici le lieutenant Roussel, vous m'entendez ? Le complexe est en confinement et la sortie s'est effondrée "
-     "derrière vous. Abattez ces choses pour gagner des zède-dollars, puis ouvrez la porte des galeries de service.",
+     "derrière vous. La porte des galeries de service s'ouvre au badge. Un technicien est mort dans le sas : il "
+     'avait le sien sur lui. Fouillez-le.',
      "Ici le lieutenant Roussel, vous m'entendez ? Le complexe est en confinement et la sortie s'est effondrée "
-     "derrière vous. Abattez ces choses pour gagner des Ƶ, puis ouvrez la porte des galeries de service."),
+     "derrière vous. La porte des galeries de service s'ouvre au badge. Un technicien est mort dans le sas : il "
+     'avait le sien sur lui. Fouillez-le.'),
     ('r_galeries',
-     "Il vous faut sept cent cinquante zède-dollars pour la porte des galeries de service, au fond du sas.",
-     "Il vous faut 750 Ƶ pour la porte des galeries de service, au fond du sas."),
+     "La porte des galeries s'ouvre au badge. Le technicien, dans le sas : fouillez-le.",
+     "La porte des galeries s'ouvre au badge. Le technicien, dans le sas : fouillez-le."),
     ('labo',
-     "Les galeries sont ouvertes. Suivez-les jusqu'au laboratoire un, celui de la docteure Valcourt. "
-     "La porte coûte mille deux cent cinquante zède-dollars.",
-     "Les galeries sont ouvertes. Suivez-les jusqu'au laboratoire 1, celui de la docteure Valcourt. "
-     "La porte coûte 1 250 Ƶ."),
+     'Les galeries sont ouvertes. Le laboratoire un est au bout. Sa porte a un digicode, et le code change '
+     'chaque semaine : le personnel le notait quelque part, dans un casier ou sur un bureau.',
+     'Les galeries sont ouvertes. Le laboratoire 1 est au bout. Sa porte a un digicode, et le code change '
+     'chaque semaine : le personnel le notait quelque part, dans un casier ou sur un bureau.'),
     ('r_labo',
-     "Le laboratoire un est au bout des galeries. Mille deux cent cinquante zède-dollars pour sa porte.",
-     "Le laboratoire 1 est au bout des galeries. 1 250 Ƶ pour sa porte."),
+     'Le digicode du laboratoire un, au bout des galeries. Cherchez le code dans les casiers.',
+     'Le digicode du laboratoire 1, au bout des galeries. Cherchez le code dans les casiers.'),
     # ---------------------------------------------------------------- quête 2 · la purge du réacteur
     ('couloirs',
-     "Vous êtes dans le laboratoire. Pour lever le confinement, il faut purger le réacteur du secteur technique, "
-     "et pour ça, il faut du courant. Au nord, il y a quatre couloirs : un seul mène à la salle du plan.",
-     "Vous êtes dans le laboratoire. Pour lever le confinement, il faut purger le réacteur du secteur technique, "
-     "et pour ça, il faut du courant. Au nord, il y a quatre couloirs : un seul mène à la salle du plan."),
+     'Vous êtes dans le laboratoire. Pour lever le confinement, il faut purger le réacteur du secteur '
+     'technique, et pour ça, il faut du courant. Au nord, il y a quatre couloirs, portes bloquées sans courant '
+     ": il vous faut un pied-de-biche. Il y en avait dans les caisses des galeries, à l'ouest. Un seul couloir "
+     'mène à la salle du plan.',
+     'Vous êtes dans le laboratoire. Pour lever le confinement, il faut purger le réacteur du secteur '
+     'technique, et pour ça, il faut du courant. Au nord, il y a quatre couloirs, portes bloquées sans courant '
+     ": il vous faut un pied-de-biche. Il y en avait dans les caisses des galeries, à l'ouest. Un seul couloir "
+     'mène à la salle du plan.'),
     ('r_couloirs',
-     "Les quatre couloirs sont au nord du labo. Un seul mène à la salle du plan.",
-     "Les quatre couloirs sont au nord du labo. Un seul mène à la salle du plan."),
+     'Les quatre couloirs sont au nord du labo. Forcez les portes au pied-de-biche : un seul mène à la salle du '
+     'plan.',
+     'Les quatre couloirs sont au nord du labo. Forcez les portes au pied-de-biche : un seul mène à la salle du '
+     'plan.'),
     ('pieces',
      "C'est la salle du plan. Le secteur n'a plus de courant : il manque trois pièces dans l'armoire électrique. "
      "Un fusible haute tension, une carte de commande et une batterie de secours. Elles sont quelque part dans le "
@@ -99,24 +107,19 @@ L = [
      "Les pièces se branchent sur le grand mur de la salle du plan.",
      "Les pièces se branchent sur le grand mur de la salle du plan."),
     ('courant',
-     "Le courant est revenu ! Les distributeurs de sérums marchent de nouveau. Et un pan de mur vient de descendre "
-     "dans la salle du plan. Allez voir.",
-     "Le courant est revenu ! Les distributeurs de sérums marchent de nouveau. Et un pan de mur vient de descendre "
-     "dans la salle du plan. Allez voir."),
+     'Le courant est revenu ! Et un pan de mur vient de descendre dans la salle du plan. Allez voir.',
+     'Le courant est revenu ! Et un pan de mur vient de descendre dans la salle du plan. Allez voir.'),
     ('r_secret',
      "Le passage s'est ouvert dans le mur de la salle du plan. Passez-le.",
      "Le passage s'est ouvert dans le mur de la salle du plan. Passez-le."),
     ('forte',
-     "La salle forte. La caisse mystère vous donne une arme au hasard, pour neuf cent cinquante zède-dollars. "
-     "Et l'établi, à côté : avec les pièces que vous trouverez, vous pourrez bricoler vos propres armes. "
-     "Quand vous serez prêt, retournez dans le sas : la porte du secteur technique s'est débloquée. "
-     "Deux mille zède-dollars.",
-     "La salle forte. La caisse mystère vous donne une arme au hasard, pour 950 Ƶ. "
-     "Et l'établi, à côté : avec les pièces que vous trouverez, vous pourrez bricoler vos propres armes. "
-     "Quand vous serez prêt, retournez dans le sas : la porte du secteur technique s'est débloquée. 2 000 Ƶ."),
+     'La salle forte. Il y a un établi : avec les pièces que vous trouverez, vous pourrez bricoler vos propres '
+     'armes. Le chef technicien est mort ici. Son badge ouvre la porte du secteur technique, dans le sas.',
+     'La salle forte. Il y a un établi : avec les pièces que vous trouverez, vous pourrez bricoler vos propres '
+     'armes. Le chef technicien est mort ici. Son badge ouvre la porte du secteur technique, dans le sas.'),
     ('r_technique',
-     "Retournez dans le sas : la porte du secteur technique, deux mille zède-dollars.",
-     "Retournez dans le sas : la porte du secteur technique, 2 000 Ƶ."),
+     'Le badge du chef technicien ouvre la porte du secteur technique, dans le sas.',
+     'Le badge du chef technicien ouvre la porte du secteur technique, dans le sas.'),
     ('vannes',
      "La salle des machines. Le réacteur est en surpression : tant qu'il n'est pas purgé, le grand portail reste "
      "verrouillé. Ouvrez les trois vannes de purge rouges, autour de la salle.",

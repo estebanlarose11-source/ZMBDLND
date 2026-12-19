@@ -99,8 +99,6 @@ static func extend_data(D: Dictionary) -> void:
 		D.SPAWNS.append({"zone": "technique", "x": s[0], "z": s[1]})
 	for s in MANHOLES:   # le trou rond et le couvercle poussé sont dessinés ici (pas de grille carrée)
 		D.SPAWNS.append({"zone": "ville", "x": s[0], "z": s[1], "nogrille": true})
-	D.STATIONS.append({"gun": "scorpion", "cost": 2000, "x": 19, "z": 11, "wall": "O"})
-	D.STATIONS.append({"gun": "m134", "cost": 3000, "x": 38, "z": 17, "wall": "N"})
 	D.BOUNDS = {"x0": -76, "z0": D.BOUNDS.z0, "x1": 132, "z1": 192}
 
 

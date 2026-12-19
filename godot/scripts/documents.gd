@@ -485,7 +485,7 @@ func _fill(d: Dictionary) -> void:
 	sheet_body.add_theme_font_size_override("bold_font_size", int((25 if hand else 19) * k))
 	sheet_body.add_theme_color_override("default_color", Color("#1f2650") if hand else Color("#1b1b1e"))
 	sheet_body.add_theme_constant_override("line_separation", int(6 * k))
-	var txt := String(d.texte)
+	var txt: String = G.acces.fill(String(d.texte)) if G.acces else String(d.texte)
 	var parts := txt.split("**")
 	var bb := ""
 	for i in parts.size(): bb += ("[b]%s[/b]" % parts[i]) if i % 2 == 1 else parts[i]

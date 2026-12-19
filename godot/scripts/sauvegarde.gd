@@ -48,6 +48,7 @@ func write(why := "") -> bool:
 		"player": {"x": P.x, "z": P.z, "yaw": P.yaw, "hp": P.hp, "meds": P.meds, "jets": P.jets.duplicate(), "battery": P.battery, "torch": P.torch_on, "points": P.points, "perks": P.perks.duplicate(),
 			"guns": P.guns.map(func(g): return {"id": g.id, "mag": g.mag, "res": g.res}), "cur": P.cur, "got": G.guns_got.duplicate()},
 		"fouille": G.fouille.done.duplicate(),
+		"acces": G.acces.state(),
 		"documents": G.docs.found.duplicate(),
 		"doors": G.D.DOORS.filter(func(dd): return dd.open).map(func(dd): return dd.id),
 		"quest": {"power": G.quest.power, "items": {}},
@@ -88,11 +89,13 @@ func load_game() -> bool:
 		for id in d.quest.items:
 			if Q.it.has(id) and d.quest.items[id].st != "cachee":
 				Q.it[id].st = "portee"; Q.it[id].m.visible = false
-	# portes
+	# portes (H1 : badges, outils et codes de cette partie d'abord, les voyants des lecteurs suivent)
+	G.acces.restore(d.get("acces"))
 	for dd in G.D.DOORS:
 		if dd.id in d.doors and not dd.open:
 			if dd.get("secret", false): continue
 			G.shop.open_door(dd)
+	G.acces.restore(d.get("acces"))
 	# acte 2
 	var A = G.act2
 	if int(d.act2.turbine) >= 2:

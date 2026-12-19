@@ -162,6 +162,9 @@ func _build() -> void:
 	add_child(G.director)
 	G.shop = preload("res://scripts/shop.gd").new()
 	add_child(G.shop)
+	G.acces = preload("res://scripts/acces.gd").new()
+	G.acces.name = "Acces"
+	add_child(G.acces)
 	G.quest = preload("res://scripts/quest.gd").new()
 	G.quest.name = "PiecesPlan"
 	add_child(G.quest)
@@ -188,8 +191,8 @@ func _build() -> void:
 	add_child(G.weapons)
 	Zombie.build_shared()
 	await _ml("Zombie.build_shared")
-	G.shop.build_stations()
-	await _ml("G.shop.build_stations")
+	G.acces.build()
+	await _ml("G.acces.build")
 	G.quest.build()
 	await _ml("G.quest.build")
 	G.box.build()
@@ -251,6 +254,7 @@ func _build() -> void:
 	G.player.reset(G.settings.mode if G.MODES.has(G.settings.mode) else "normal")
 	await _ml("G.player.reset")
 	G.shop.reset()
+	G.acces.reset()
 	G.quest.reset()
 	G.box.reset()
 	G.act2.reset()
@@ -438,6 +442,7 @@ func start_game(diff: String, demo: bool) -> void:
 	clear_zombies()
 	G.fx.clear()
 	G.shop.reset()
+	G.acces.reset()
 	G.diff = diff
 	G.demo = demo
 	G.time = 0.0
@@ -718,7 +723,7 @@ var _memlog_t := 0.0
 ## l'écran de chargement (poids = durées du chargement précédent, user://chargement.json), puis une image dessinée.
 const LOAD_NAMES := {"Grid.build": "La grille", "G.level.build": "Le complexe", "G.act2.build": "La ville",
 	"G.campagne.build": "La maison et le camp", "G.batiments.build": "Les bâtiments", "G.souterrain.build": "Les égouts et le métro",
-	"G.quetes.build": "Les quêtes", "Zombie.build_shared": "Les zombies", "G.shop.build_stations": "Les portes et les stations",
+	"G.quetes.build": "Les quêtes", "Zombie.build_shared": "Les zombies", "G.acces.build": "Les portes",
 	"G.quest.build": "Les pièces du plan", "G.box.build": "La caisse", "G.craft.build": "L'établi", "G.fouille.build": "La fouille",
 	"G.docs.build": "Les documents", "G.inter.build": "Les interphones", "G.recit.build": "Le décor qui raconte",
 	"G.vivant.build": "La ville vivante", "Occ.cull_small": "Les distances d'affichage", "Pbr.contact_shadows": "Les matériaux",
@@ -867,7 +872,6 @@ func _process(delta: float) -> void:
 				G.zombies[i].queue_free()
 				G.zombies.remove_at(i)
 		G.level.update_doors(dt)
-		G.shop.update_stations()
 		G.quest.tick(dt, now)
 		G.act2.tick(dt, now)
 		G.campagne.tick(dt, now)
@@ -1036,8 +1040,40 @@ func _tris() -> void:
 	for k in keys.slice(0, 45):
 		print("TRIS %9d  x%-5d vr %5.0f  %s" % [by[k].tri, by[k].n, by[k].vr, k])
 
+## H1 : les portes s'ouvrent sans argent. Badge sur le technicien du sas, code dans un casier des galeries,
+## pied-de-biche dans une caisse ; l'objectif de la radio suit ce qu'on a.
+func _check_acces() -> void:
+	var A = G.acces
+	var m0: String = G.mode
+	var door := func(id: String): return G.D.DOORS.filter(func(d): return d.id == id)[0]
+	var spot := func(id: String): return G.fouille.spots.filter(func(s): return s.id == id)[0]
+	var bb := RegEx.create_from_string("\\[[^\\]]*\\]")
+	var txt := func(it) -> String: return bb.sub(String(it.text.call()), "", true) if it != null else "(rien)"
+	var obj0: String = G.radio.steps[0].obj.call()
+	var no_badge: String = txt.call(A.door_it(door.call("d1")))
+	G.fouille.search(spot.call("sas_technicien"))
+	var obj1: String = G.radio.steps[0].obj.call()
+	var it = A.door_it(door.call("d1"))
+	var with_badge: String = txt.call(it)
+	it.use.call()
+	var no_code: String = txt.call(A.door_it(door.call("d2")))
+	G.fouille.search(spot.call("gal_casier"))
+	var paper: bool = G.docs.reading != null and G.acces.fill(String(G.docs.reading.texte)).contains(A.code("labo"))
+	G.docs.close()
+	var with_code: String = txt.call(A.door_it(door.call("d2")))
+	A.door_it(door.call("d2")).use.call()
+	G.fouille.search(spot.call("gal_caisse"))
+	var force = A.door_it(door.call("p3"))
+	print("CHECK accès : objectif « %s » → « %s » · sans badge « %s » · avec « %s » · galeries %s · sans code « %s » · pense-bête avec le code %s %s · « %s » · labo %s · pied-de-biche %s, maintenir %.1f s · panneaux %s" % [
+		obj0, obj1, no_badge, with_badge, G.shop.zone_open("galeries"), no_code, A.code("labo"), paper, with_code,
+		G.shop.zone_open("labo"), A.has("pied_de_biche"), float(force.get("hold", 0.0)),
+		G.D.DOORS.map(func(d): return d.id + " " + A.sign(d))])
+	G.fouille.reset(); G.docs.reset(); A.reset(); G.shop.reset()
+	G.mode = m0
+
 func _check() -> void:
 	Precharge.write()                    # E4 : ce que la construction a chargé, dans l'ordre (data/precharge.json)
+	_check_acces()
 	G.quest.power_now()
 	_open_doors()
 	G.act2.done_now()
@@ -1323,6 +1359,27 @@ func _tour() -> void:
 			G.inter.listen(b)
 			await _snap("interphone_%d_plan" % k, 20)
 		G.radio.skip(); G.inter.reset()
+		G.cheat.noz = false
+	if only.contains("acces"):          # H1 : lecteur de badge, technicien, pense-bête, digicode, porte à forcer
+		G.cheat.noz = true
+		var dr := func(id: String): return G.D.DOORS.filter(func(d): return d.id == id)[0]
+		var sp := func(id: String): return G.fouille.spots.filter(func(s): return s.id == id)[0]
+		P.x = 10.25; P.z = 1.1; P.yaw = 0.0; P.pitch = -0.15
+		await _snap("acces_badge", 30)
+		var t: Dictionary = sp.call("sas_technicien")
+		P.x = t.front.x + 0.3; P.z = t.front.y + 1.6; P.yaw = 0.0; P.pitch = -0.55
+		await _snap("acces_technicien", 20)
+		G.fouille.search(t)
+		G.shop.open_door(dr.call("d1")); G.acces._lit(dr.call("d1"))
+		G.fouille.search(sp.call("gal_casier"))
+		await _snap("acces_pensebete", 10)
+		G.docs.close(); G.mode = "play"
+		P.x = 33.0; P.z = -21.75; P.yaw = -PI / 2; P.pitch = -0.1
+		await _snap("acces_digicode", 30)
+		G.shop.open_door(dr.call("d2"))
+		G.acces.give("pied_de_biche")
+		P.x = 48.0; P.z = -38.0; P.yaw = 0.0; P.pitch = 0.05
+		await _snap("acces_couloir", 30)
 		G.cheat.noz = false
 	if _want(only, "zombies"):
 		G.cheat.noz = true
