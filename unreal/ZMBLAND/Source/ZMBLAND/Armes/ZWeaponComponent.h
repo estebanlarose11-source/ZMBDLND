@@ -129,4 +129,7 @@ private:
 	float SpreadBoost = 0.f;
 	float FlashT = 0.f;
 	float Kick = 0.f;
+	UPROPERTY(Transient) TObjectPtr<class UInstancedStaticMeshComponent> ImpactsFixes;
+	int32 IndexImpact = 0;
+	void MarquerSurface(const FHitResult& H);
 };

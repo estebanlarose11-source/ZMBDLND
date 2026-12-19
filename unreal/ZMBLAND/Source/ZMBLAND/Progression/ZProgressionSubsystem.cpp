@@ -301,13 +301,13 @@ void UZProgressionSubsystem::BuildSteps()
 	Add(8, TEXT("Abattre le Colosse et les derniers zombies"), [this]() { return FinalObj(); },
 		[this]() { return Final >= 2; }, TEXT("colosse"), Name(TEXT("r_colosse")), [this]() { return BossAt; });
 	// ---- la vraie fin : l'extraction (lot U13)
-	Add(8, TEXT("Rejoindre la zone d'atterrissage (fumée verte)"), Fixed(TEXT("Rejoindre la zone d'atterrissage · fumée verte, après les tentes du camp")),
+	Add(8, TEXT("Rejoindre la zone de départ (fumée verte)"), Fixed(TEXT("Rejoindre la zone de départ · fumée verte, après les tentes du camp")),
 		[this]() { return Extraction >= 2; }, TEXT("victoire"), Name(TEXT("r_lz")), AtP(LZ));
-	Add(8, TEXT("Tenir la zone jusqu'à ce que l'hélicoptère se pose"),
+	Add(8, TEXT("Tenir la zone jusqu'à ce que l’autocar arrive"),
 		[this]() { const int32 L = FMath::CeilToInt(ExtractLeft);
-			return bInLZ ? FString::Printf(TEXT("Tenir la zone d'atterrissage · hélicoptère dans %d:%02d"), L / 60, L % 60) : FString(TEXT("Revenir dans la zone d'atterrissage !")); },
+			return bInLZ ? FString::Printf(TEXT("Tenir la zone de départ · autocar dans %d:%02d"), L / 60, L % 60) : FString(TEXT("Revenir dans la zone de départ !")); },
 		[this]() { return Extraction >= 3; }, TEXT("lz"), Name(TEXT("")), AtP(LZ));
-	Add(8, TEXT("Monter dans l'hélicoptère"), Fixed(TEXT("Monter dans l'hélicoptère · porte de côté")),
+	Add(8, TEXT("Monter dans l’autocar"), Fixed(TEXT("Monter dans l’autocar · porte avant")),
 		[this]() { return Extraction >= 4; }, TEXT("helico_pose"), Name(TEXT("helico_pose")), AtP(LZ));
 	Add(8, TEXT("Zone libérée"), Fixed(TEXT("ZONE LIBÉRÉE · VICTOIRE")), []() { return false; }, TEXT(""), Name(TEXT("")), []() { return FAt(); });
 }
@@ -407,6 +407,10 @@ void UZProgressionSubsystem::Start(FName Id)
 	}
 	if (UZAudioSubsystem* Au = UZAudioSubsystem::Get(this))
 	{
+		// Les nouvelles prises seront importées sous des noms distincts pour ne pas jouer les anciennes lignes.
+		const bool NouvellePrise = Id=="hopital" || Id=="victoire" || Id=="r_lz" || Id=="lz"
+			|| Id=="lz_dehors" || Id=="lz_vague" || Id=="helico_pose" || Id=="a_bord";
+		if (NouvellePrise) Snd = TEXT("car_") + Snd;
 		VoiceComp = Au->Voice(FName(*(TEXT("radio_") + Snd)), -1.f);
 	}
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())

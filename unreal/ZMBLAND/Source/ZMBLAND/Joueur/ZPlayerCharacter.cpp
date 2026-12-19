@@ -8,6 +8,8 @@
 #include "Interface/ZHUD.h"
 #include "Audio/ZAudioSubsystem.h"
 #include "Zombies/ZPopulationSubsystem.h"
+#include "Zombies/ZZombie.h"
+#include "ZSurvie.h"
 #include "Sac/ZInventoryComponent.h"
 #include "Sac/ZSacWidget.h"
 #include "Blessures/ZWoundsComponent.h"
@@ -861,19 +863,40 @@ void AZPlayerCharacter::TickStamina(float Dt)
 		ReleaseBreath();
 	}
 
+	// Stress purement sonore. Ne touche ni la caméra ni la stabilité de la visée.
+	ProchaineMenace -= Dt;
+	if (ProchaineMenace <= 0.f)
+	{
+		ProchaineMenace = .25f;
+		double Best2 = 1400. * 1400.;
+		if (const UZPopulationSubsystem* Pop = UZPopulationSubsystem::Get(this))
+		{
+			for (const auto& Ref : Pop->Zombies())
+			{
+				const AZZombie* Z = Ref.Get();
+				if (!Z || Z->IsDead() || Z->IsCalm()) continue;
+				Best2 = FMath::Min(Best2, FVector::DistSquared(GetActorLocation(), Z->GetActorLocation()));
+			}
+		}
+		MenaceMetres = FMath::Sqrt(Best2) * .01;
+	}
+	StressAudio = ZSurvie::Souffle(StressAudio, MenaceMetres, Health / FMath::Max(1.f, HealthMax),
+		GetWorld()->GetTimeSeconds() - LastHurt, Dt);
+	const float Intensite = FMath::Max(Puff, StressAudio);
+
 	// les souffles qu'on entend (plus forts dans une pièce fermée)
 	BreathT -= Dt;
 	if (HeldBreath > 0.f)
 	{
 		return;
 	}
-	if (Puff > 0.3f)
+	if (Intensite > 0.3f)
 	{
 		CalmLeft = 3;
 		if (BreathT <= 0.f)
 		{
-			BreathT = FMath::Lerp(1.5f, 0.78f, Puff) * FMath::FRandRange(0.92f, 1.08f);
-			Snd(TEXT("souffle_fort"), FMath::Lerp(-24.f, -11.f, Puff) + (Enclosed() ? 3.5f : 0.f), FMath::FRandRange(0.96f, 1.04f));
+			BreathT = FMath::Lerp(1.5f, 0.78f, Intensite) * FMath::FRandRange(0.92f, 1.08f);
+			Snd(TEXT("souffle_fort"), FMath::Lerp(-24.f, -11.f, Intensite) + (Enclosed() ? 3.5f : 0.f), FMath::FRandRange(0.96f, 1.04f));
 		}
 	}
 	else if (CalmLeft > 0 && BreathT <= 0.f)

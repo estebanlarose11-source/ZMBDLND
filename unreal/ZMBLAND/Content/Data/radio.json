@@ -199,8 +199,8 @@
  },
  {
   "id": "hopital",
-  "txt": "Vous l'avez. Maintenant, il faut finir le vaccin. La machine de synthèse est dans mon labo de recherche, à l'hôpital. L'entrée des urgences est condamnée par l'armée : passez par l'arrière, le quai de livraison. Attention, c'est tout près du barrage, et la horde est là.",
-  "dur": 16.71,
+  "txt": "Le stabilisant est intact ? Portez-le au laboratoire de l’hôpital. Les urgences sont condamnées. Entrez par le quai de livraison, à l’arrière. Restez à couvert près du barrage.",
+  "dur": 12.57,
   "who": "VALCOURT"
  },
  {
@@ -337,44 +337,44 @@
  },
  {
   "id": "victoire",
-  "txt": "Le Colosse est tombé ! Bravo. L'hélicoptère arrive, mais il ne se posera pas au milieu de ces choses. Rejoignez le terrain vague, après les tentes du camp : j'y ai fait tirer une fusée verte.",
-  "dur": 12.3,
+  "txt": "Le Colosse est tombé. Un autocar civil arrive. Passez derrière les tentes du camp et rejoignez la fumée verte. Je vais essayer de vous faire monter.",
+  "dur": 10.57,
   "who": "ROUSSEL"
  },
  {
   "id": "r_lz",
-  "txt": "La zone d'atterrissage est sur le terrain vague, après les tentes du camp. Suivez la fumée verte.",
-  "dur": 5.88,
+  "txt": "Après les tentes du camp. Le point de départ est marqué par la fumée verte.",
+  "dur": 5.36,
   "who": "ROUSSEL"
  },
  {
   "id": "lz",
-  "txt": "Vous y êtes, le pilote vous voit. Tenez la zone jusqu'à ce qu'il se pose, et restez près de la fumée verte !",
-  "dur": 7.18,
+  "txt": "Le conducteur vous a vus. Dégagez la voie et tenez la position près de la fumée verte !",
+  "dur": 6.21,
   "who": "ROUSSEL"
  },
  {
   "id": "lz_dehors",
-  "txt": "Revenez dans la zone ! Il ne se posera pas sans vous.",
-  "dur": 3.83,
+  "txt": "Revenez au point de départ ! Le car ne peut pas attendre.",
+  "dur": 4.07,
   "who": "ROUSSEL"
  },
  {
   "id": "lz_vague",
-  "txt": "Le bruit du rotor les attire tous. Ils arrivent de partout, tenez bon !",
-  "dur": 5.38,
+  "txt": "Ils ont entendu le moteur. Surveillez les deux côtés de la route !",
+  "dur": 4.71,
   "who": "ROUSSEL"
  },
  {
   "id": "helico_pose",
-  "txt": "Il est posé ! Montez à bord, vite !",
-  "dur": 3.58,
+  "txt": "Les portes sont ouvertes. Montez, vite !",
+  "dur": 3,
   "who": "ROUSSEL"
  },
  {
   "id": "a_bord",
-  "txt": "Merci. Grâce à vous, le vaccin va sauver des milliers de gens. Rentrez, maintenant.",
-  "dur": 6.22,
+  "txt": "Vous avez préservé la dose. Ça nous donne du temps. Maintenant, rentrez.",
+  "dur": 5.14,
   "who": "VALCOURT"
  },
  {

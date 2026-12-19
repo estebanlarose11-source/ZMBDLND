@@ -121,6 +121,9 @@ protected:
 	virtual void Landed(const FHitResult& Hit) override;
 
 private:
+	float StressAudio = 0.f;
+	float ProchaineMenace = 0.f;
+	float MenaceMetres = 14.f;
 	void BuildInput();
 	void BuildMapping();
 	void OnMoveForward(const FInputActionValue& V);

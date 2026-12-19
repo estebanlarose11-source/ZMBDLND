@@ -33,6 +33,7 @@ public:
 	/** Pose les 4 refuges (appelé par UZMondeSubsystem::SpawnAll). */
 	static void SpawnAll(UWorld* W);
 
+	bool CoffreAccessible(const AZPlayerCharacter* P) const { return InteractScore(P)>=0.f && !Zombies(P); }
 	static constexpr float Danger = 14.f;      // m
 
 	FName Id;
@@ -49,4 +50,6 @@ private:
 	FVector2D At = FVector2D::ZeroVector;   // repère carte (x, z)
 	double MapYaw = 0.0;
 	bool bShown = true;
+	int32 Niveau = 0;
+	void Equiper(int32 Nouveau);
 };

@@ -1,4 +1,7 @@
 #include "Armes/ZWeaponComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Monde/ZMondeOutils.h"
+#include "ZEntraide.h"
 #include "Donnees/ZDataSubsystem.h"
 #include "Donnees/ZAssetsSubsystem.h"
 #include "Audio/ZAudioSubsystem.h"
@@ -636,6 +639,32 @@ float UZWeaponComponent::SpreadNow(const FZWeaponDef& W) const
 	return S + SpreadBoost * (1.f - 0.6f * AdsK);
 }
 
+void UZWeaponComponent::MarquerSurface(const FHitResult& H)
+{
+	if (!H.bBlockingHit || !H.GetComponent() || H.GetComponent()->Mobility != EComponentMobility::Static ||
+		H.ImpactNormal.IsNearlyZero() || !GetOwner()) return;
+	if (!ImpactsFixes)
+	{
+		ImpactsFixes = NewObject<UInstancedStaticMeshComponent>(GetOwner());
+		ImpactsFixes->SetStaticMesh(ZMonde::Cylinder());
+		ImpactsFixes->SetMaterial(0, ZMonde::Solid(this,FLinearColor(.009f,.007f,.005f),.97f));
+		ImpactsFixes->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		ImpactsFixes->SetCanEverAffectNavigation(false);
+		ImpactsFixes->SetCastShadow(false);
+		ImpactsFixes->SetAbsolute(true,true,true);
+		ImpactsFixes->RegisterComponent();
+	}
+	const double Diametre = FMath::FRandRange(.018f,.033f);
+	const FTransform Pose(FRotationMatrix::MakeFromZ(H.ImpactNormal).ToQuat(),
+		H.ImpactPoint + H.ImpactNormal*.09, FVector(Diametre,Diametre*.91,.0015));
+	if (ImpactsFixes->GetInstanceCount() < ZEntraide::MaxTraces) ImpactsFixes->AddInstance(Pose,true);
+	else
+	{
+		ImpactsFixes->UpdateInstanceTransform(IndexImpact,Pose,true,true,true);
+		IndexImpact = (IndexImpact + 1) % ZEntraide::MaxTraces;
+	}
+}
+
 void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
 {
 	G.Mag -= 1;
@@ -654,7 +683,7 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
 	LastFire = GetWorld()->GetTimeSeconds();
 
 	struct FAcc { float Dmg = 0.f; bool bHead = false; FHitResult Hit; };
-	TMap<AActor*, FAcc> Acc;
+	TMap<AActor*, TMap<FName, FAcc>> Acc;
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(ZMBTir), true, Owner);
 	Q.bReturnPhysicalMaterial = true;
 	for (int32 p = 0; p < W.Pel; ++p)
@@ -678,7 +707,8 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
 			const bool bBody = A && A->CanBeDamaged() && A->IsA<APawn>();
 			if (!bBody)
 			{
-				break;                    // mur, sol : la balle s'arrête (impacts : lot U11, Niagara)
+				MarquerSurface(H);
+				break;
 			}
 			if (Pen <= 0)
 			{
@@ -688,7 +718,7 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
 			float Dm = W.Dmg * (bHead ? W.Head : 1.f) * (Pen < W.Pen ? 0.7f : 1.f);
 			const float Dist = H.Distance / 100.f;
 			Dm *= FMath::Clamp(1.f - (Dist - W.Range) / (W.Range * 2.5f), W.Pel > 1 ? 0.15f : 0.6f, 1.f);
-			FAcc& E = Acc.FindOrAdd(A);
+			FAcc& E = Acc.FindOrAdd(A).FindOrAdd(H.BoneName);
 			E.Dmg += Dm;
 			E.bHead = E.bHead || bHead;
 			E.Hit = H;
@@ -696,9 +726,13 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
 		}
 	}
 	AController* Inst = Owner->GetInstigatorController();
-	for (const TPair<AActor*, FAcc>& E : Acc)
+	for (const auto& Cible : Acc)
 	{
-		UGameplayStatics::ApplyPointDamage(E.Key, E.Value.Dmg, Base, E.Value.Hit, Inst, Owner, nullptr);
+		for (const auto& Os : Cible.Value)
+		{
+			if (!IsValid(Cible.Key)) break;
+			UGameplayStatics::ApplyPointDamage(Cible.Key, Os.Value.Dmg, Base, Os.Value.Hit, Inst, Owner, nullptr);
+		}
 	}
 
 	// recul : la visée monte et revient seule ; le petit écart sur le côté revient aussi
