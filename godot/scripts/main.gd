@@ -80,6 +80,10 @@ func _ready() -> void:
 			preload("res://tools/population_ue5.gd").run(a.substr(17) if a.begins_with("--population-ue5=") else "")
 			get_tree().quit()
 			return
+		if a.begins_with("--jeu-ue5"):              # migration Unreal, lot U7 : objets de jeu (tools/jeu_ue5.gd)
+			preload("res://tools/jeu_ue5.gd").run(a.substr(10) if a.begins_with("--jeu-ue5=") else "")
+			get_tree().quit()
+			return
 		if a.begins_with("--export-ue5"):           # migration Unreal (branche ue5), lot U1 : tools/export_ue5.gd
 			preload("res://tools/export_ue5.gd").run(self, a.substr(13) if a.begins_with("--export-ue5=") else "", a.begins_with("--export-ue5="))
 			get_tree().quit()

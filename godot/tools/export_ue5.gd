@@ -34,6 +34,7 @@ static var used_ids := {}
 static var lights := []
 static var multis := []
 static var skipped := {}
+static var jeu_nodes := {}
 
 static func run(main: Node, dir: String, write := true) -> void:
 	var t0 := Time.get_ticks_msec()
@@ -45,6 +46,8 @@ static func run(main: Node, dir: String, write := true) -> void:
 	for owner in DYN_OWNERS:
 		var n = G.get(owner)
 		if n is Node: dyn_nodes[n] = owner
+	# lot U7 : portes, corps, armes des caches, documents : des acteurs d'Unreal (tools/jeu_ue5.gd), pas du décor fixe
+	jeu_nodes = preload("res://tools/jeu_ue5.gd").dyn_nodes()
 	for c in main.get_children():
 		_walk(c, String(c.name), dyn_nodes)
 	print("EXPORT UE5 relevé : %s · morceaux %d · modèles différents %d · matières anonymes %d · %d ms" % [
@@ -132,6 +135,10 @@ static func _walk(n: Node, group: String, dyn_nodes: Dictionary) -> void:
 	if n is CanvasItem or n is CanvasLayer or n is Camera3D or n is WorldEnvironment: return
 	if String(n.name) in SKIP_NAMES or String(n.name).begins_with("Icone") or n == G.player or n == G.fx or n == G.weapons or (G.act2 and n == G.act2.get("horde")):
 		skipped[String(n.name)] = skipped.get(String(n.name), 0) + 1
+		return
+	if jeu_nodes.has(n):
+		var k := "jeu-" + String(jeu_nodes[n])
+		skipped[k] = skipped.get(k, 0) + 1
 		return
 	if dyn_nodes.has(n): group = "dyn-" + String(dyn_nodes[n])
 	if n is Node3D and not (n as Node3D).visible:

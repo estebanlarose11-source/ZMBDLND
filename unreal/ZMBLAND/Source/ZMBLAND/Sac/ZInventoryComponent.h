@@ -55,6 +55,9 @@ public:
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") TMap<FName, int32> Items;
 	/** Ceinture : badges, clés, outils (lot U7). */
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") TArray<FName> Belt;
+	/** Objets d'accès (lot U7, acces.gd) : badges, pied-de-biche, pince coupante. Hors de la grille. */
+	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") TSet<FName> Tools;
+	bool HasTool(FName Id) const { return Tools.Contains(Id); }
 
 	FZItemInfo Info(FName Id) const;
 	int32 Count(FName Id) const { const int32* N = Items.Find(Id); return N ? *N : 0; }

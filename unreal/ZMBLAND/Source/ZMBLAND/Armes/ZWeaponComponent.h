@@ -81,6 +81,11 @@ public:
 	/** Poser une arme (écran du sac) ; faux si c'est la dernière. Found reçoit l'arme posée (à reprendre : lot U7). */
 	bool DropGun(int32 Index, FZGun* Found = nullptr);
 
+	/** L'emplacement qu'une arme prendrait (2 longues + 1 de poing) s'il est déjà pris, sinon -1. */
+	int32 ReplacedSlot(FName Id) const { return Replaced(Id); }
+	/** Manque-t-on de munitions ? 0 plein, 1 presque vide (l'arme en main compte plus) : port de loot.gd hunger. */
+	float Hunger() const;
+
 	/** Chance d'enrayement d'un tir pour une arme (pour les vérifications). */
 	static float JamChance(const FZWeaponDef& W, float Wear) { return W.Fiab * (0.0004f + 0.025f * FMath::Pow(Wear, 2.2f)); }
 

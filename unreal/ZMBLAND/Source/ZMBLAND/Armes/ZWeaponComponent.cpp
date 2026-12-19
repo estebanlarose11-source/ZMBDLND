@@ -862,3 +862,26 @@ void UZWeaponComponent::UpdateViewModel(float Dt)
 	ViewModel->SetRelativeRotation(FRotator(-Kick * 6.f + Low * -25.f, 0.f, 0.f));
 	ViewModel->SetVisibility(Gun() != nullptr);
 }
+
+float UZWeaponComponent::Hunger() const
+{
+	float Worst = 0.f;
+	for (int32 i = 0; i < Guns.Num(); ++i)
+	{
+		const FZGun& G = Guns[i];
+		const FZWeaponDef* W = Defs.Find(G.Id);
+		if (!W || W->Feed == "energy" || W->Feed == "melee")
+		{
+			continue;
+		}
+		const float Full = float(W->Mag) * (1.f + float(W->Mags));
+		const float Have = float(G.Mag + Spare(G) + (W->Feed == "mag" ? Loose(W->Cal) : 0)) / FMath::Max(1.f, Full);
+		float H = FMath::Clamp(1.f - Have * 1.6f, 0.f, 1.f);
+		if (i != Cur)
+		{
+			H *= 0.6f;
+		}
+		Worst = FMath::Max(Worst, H);
+	}
+	return Worst;
+}
