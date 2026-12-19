@@ -169,6 +169,12 @@ UAudioComponent* UZAudioSubsystem::Voice(FName Name, float Db)
 	return S ? UGameplayStatics::SpawnSound2D(this, S, Lin(Db), 1.f, 0.f, nullptr, false, true) : nullptr;
 }
 
+UAudioComponent* UZAudioSubsystem::LoopAt(FName Name, const FVector& Where, float Db)
+{
+	USoundBase* S = Pick(Name);
+	return S ? UGameplayStatics::SpawnSoundAtLocation(this, S, Where, FRotator::ZeroRotator, Lin(Db), 1.f, 0.f, Attenuation, nullptr, false) : nullptr;
+}
+
 void UZAudioSubsystem::PlayAt(FName Name, const FVector& Where, float Db, float Pitch)
 {
 	if (USoundBase* S = Pick(Name))

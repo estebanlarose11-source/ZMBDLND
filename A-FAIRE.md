@@ -63,8 +63,11 @@ ni respiration) : seuls le recul et la chute à la mort la font bouger.
     emplacements, courant qui revient : néons du secteur C, veilleuses rouges éteintes, porte secrète « s1 »), pièces
     retirées du décor exporté (`unreal/Outils/retirer_pieces_carte.py`). Les distributeurs de sérums de l'ancienne
     boutique ne sont pas portés (plus d'argent depuis H2). À essayer (README 35 à 37).
-  - [ ] **U8c.** Salle des machines : les 3 vannes de purge, la turbine (tenir 60 s), le grand portail, la ville vue
-    (`act2.gd`).
+  - [x] **U8c.** `AZSalleMachines` et `AZVanne` : 3 vannes (volant qui tourne, témoin vert), turbine (60 s, volant
+    d'inertie, manomètres, gyrophares, son qui monte, bruit qui attire), grand portail, première sortie en ville.
+    Pièces mobiles retirées du décor exporté (`unreal/Outils/retirer_mobiles_carte.py`). Restent pour U11 : les
+    lampadaires et fenêtres de la ville qui s'allument quand le portail s'ouvre, les feux et gyrophares des véhicules.
+    À essayer (README 38 à 40).
   - [ ] **U8d.** Maison du docteur Valcourt et glacière du vaccin, pharmacie (pharmacien, clé, réserve), hôpital
     (machine de synthèse, tenir 90 s), commissariat (plan, armurerie 4071), égouts et métro, jerrican du camp
     (`campagne.gd`, `quetes.gd`).

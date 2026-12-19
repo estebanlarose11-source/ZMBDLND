@@ -167,6 +167,17 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
 37. À envoyer à Claude : la ligne « Courant : … néons du secteur C, … veilleuses » du journal, une capture du mur du plan
     avec les pièces posées, une du couloir rallumé.
 
+## La salle des machines
+
+38. Recompiler, puis **relancer `Content/Python/zmb_import_carte.py`** : les volants des vannes, le volant d'inertie et
+    les aiguilles des manomètres sont retirés du décor figé (`unreal/Outils/retirer_mobiles_carte.py`, déjà passé) et
+    refaits en pièces qui bougent.
+39. Jouer : dans la salle des machines, E devant chaque vanne rouge (le volant fait deux tours, la lampe passe au
+    vert). Les trois ouvertes : la turbine démarre, gyrophares rouges, volant de plus en plus rapide, aiguilles qui
+    montent ; son bruit attire les infectés pendant 60 s. Puis le grand portail s'ouvre sur la ville.
+40. À envoyer à Claude : une capture d'une vanne de près, une de la turbine en marche, et la ligne « Salle des
+    machines : … » du journal.
+
 ## Dossiers
 
     unreal/ZMBLAND/

@@ -39,6 +39,9 @@ public:
 	/** Une voix (radio, interphone) qu'on peut couper : le composant qui la joue, ou nullptr si le son manque. */
 	class UAudioComponent* Voice(FName Name, float Db = 0.f);
 
+	/** Un son placé dans le monde qu'on garde (boucle de machine) : volume et hauteur se règlent sur le composant. */
+	class UAudioComponent* LoopAt(FName Name, const FVector& Where, float Db = 0.f);
+
 	/** Le son existe-t-il (au moins une version) ? */
 	bool Has(FName Name);
 
