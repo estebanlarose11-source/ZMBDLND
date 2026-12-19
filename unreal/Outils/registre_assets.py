@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Fabrique (ou complète) le registre des modèles Unreal à partir du catalogue de la version Godot.
+
+  python3 unreal/Outils/registre_assets.py
+
+- Content/Data/assets_ue.json : chaque identifiant du jeu (« armes/ak74 », « camp/lit_camp »…) rangé par groupe,
+  avec le chemin de l'asset Unreal qui le remplace. Vide tant que le modèle n'est pas importé : le jeu pose un repli.
+  Les chemins déjà remplis ne sont jamais effacés.
+- unreal/ASSETS-LISTE.csv : la liste à donner à la direction artistique (identifiant, groupe, taille en mètres,
+  triangles du modèle actuel, a-t-il un squelette / des animations, chemin Unreal attendu, état).
+"""
+import csv
+import json
+import os
+
+RACINE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+CATALOGUE = os.path.join(RACINE, "godot", "data", "assets.json")
+REGISTRE = os.path.join(RACINE, "unreal", "ZMBLAND", "Content", "Data", "assets_ue.json")
+LISTE = os.path.join(RACINE, "unreal", "ASSETS-LISTE.csv")
+
+# groupe du catalogue Godot -> dossier Unreal (voir ASSETS-UE5.md)
+DOSSIER = {
+    "armes": "Armes", "zombies": "Personnages/Zombies", "pnj": "Personnages/PNJ", "joueur": "Personnages/Joueur",
+    "ville": "Environnement/Ville", "rue": "Environnement/Ville", "maisons": "Environnement/Maisons",
+    "hopital": "Environnement/Hopital", "egouts": "Environnement/Souterrain", "metro": "Environnement/Souterrain",
+    "nature": "Environnement/Nature", "vegetation": "Environnement/Nature", "kit": "Environnement/Complexe",
+    "labo": "Environnement/Complexe", "complexe": "Environnement/Complexe",
+    "zombies3d": "Personnages/Zombies", "horde": "Personnages/Zombies", "bricole": "Armes", "web": "Armes",
+    "craft": "Objets", "butin": "Objets", "recit": "Objets", "ph": "Objets", "bureau": "Environnement/Complexe",
+    "camp": "Environnement/Ville", "magasin": "Environnement/Ville", "ecole": "Environnement/Ville",
+    "jardin": "Environnement/Maisons", "souterrain": "Environnement/Souterrain", "rues": "Environnement/Ville",
+    "vivant": "Environnement/Nature", "hdri": "Textures",
+}
+
+
+def nom_asset(ident, squelette):
+    base = ident.split("/")[-1]
+    parts = [p for p in base.replace("-", "_").split("_") if p]
+    camel = "".join(p[:1].upper() + p[1:] for p in parts)
+    return ("SK_" if squelette else "SM_") + camel
+
+
+def main():
+    with open(CATALOGUE, encoding="utf-8") as f:
+        cat = json.load(f)
+    ancien = {}
+    if os.path.exists(REGISTRE):
+        with open(REGISTRE, encoding="utf-8") as f:
+            for groupe in json.load(f).values():
+                if isinstance(groupe, dict):
+                    ancien.update({k: v for k, v in groupe.items() if v})
+    registre = {}
+    lignes = []
+    for ident in sorted(cat):
+        e = cat[ident]
+        groupe = ident.split("/")[0]
+        dossier = DOSSIER.get(groupe, "Objets")
+        sq = bool(e.get("squelette"))
+        attendu = "/Game/ZMB/%s/%s" % (dossier, nom_asset(ident, sq))
+        chemin = ancien.get(ident, "")
+        registre.setdefault(groupe, {})[ident] = chemin
+        t = e.get("taille") or [0, 0, 0]
+        lignes.append([ident, groupe, "%.2f x %.2f x %.2f" % tuple(t[:3]) if len(t) >= 3 else "",
+                       e.get("triangles", ""), "oui" if sq else "non", e.get("animations", 0) or 0,
+                       attendu, "importé" if chemin else "à produire", e.get("titre", "")])
+    with open(REGISTRE, "w", encoding="utf-8") as f:
+        json.dump(registre, f, ensure_ascii=False, indent="\t", sort_keys=True)
+        f.write("\n")
+    with open(LISTE, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter=";")
+        w.writerow(["identifiant", "groupe", "taille (m) L x H x P", "triangles actuels", "squelette",
+                    "animations", "chemin Unreal attendu", "état", "modèle actuel (référence)"])
+        w.writerows(lignes)
+    faits = sum(1 for l in lignes if l[7] == "importé")
+    print("registre : %d identifiants (%d groupes), %d déjà importés -> %s" % (len(lignes), len(registre), faits, REGISTRE))
+
+
+if __name__ == "__main__":
+    main()

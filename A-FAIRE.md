@@ -1483,3 +1483,42 @@ des captures, et ne casse pas les autres.
   build_shell, make_materials, et la compilation des shaders sur la vraie carte graphique, que llvmpipe ne montre
   pas). Mesurer avec ZB_CAPTURE_CHARGEMENT sur une vraie partie Windows, découper l'étape (la barre doit avancer),
   mettre en cache ce qui peut l'être (coque du complexe, matériaux, cache de shaders), charger en fond le reste.
+
+## Migration vers Unreal Engine 5 (demande du propriétaire du 19 décembre 2026) — branche `ue5`
+
+Demande : quitter Godot pour Unreal Engine 5 (C++ surtout, Blueprints si besoin), en gardant tout le scénario, le
+gameplay, les mécaniques, les coordonnées de la carte et la progression ; préparer l'arrivée de modèles
+photoréalistes, de textures PBR, de Nanite, de Lumen, d'animations squelettiques et d'effets Niagara. La direction
+artistique et les modèles sont faits par le propriétaire avec ChatGPT, intégrés au fur et à mesure.
+Branche à part : **`ue5`** ; `main` garde la version Godot. Plan complet : `unreal/MIGRATION.md` ;
+modèles : `unreal/ASSETS-UE5.md` et `unreal/ASSETS-LISTE.csv`.
+
+Méthode : Claude écrit le C++ et les scripts Python sans pouvoir lancer Unreal ; le propriétaire compile et joue
+sur son PC, renvoie erreurs, journal (`Saved/Logs/ZMBLAND.log`) et captures. Un lot n'est coché qu'après un essai
+réussi chez lui ([~] = écrit et poussé, en attente d'essai).
+
+- [~] **U0. Socle** : projet `unreal/ZMBLAND` (module C++, Lumen, Nanite, ombres virtuelles, Enhanced Input créé dans
+  le code), `ZCoord` (coordonnées Godot → Unreal), données JSON reprises telles quelles (`UZDataSubsystem`), registre
+  des modèles par identifiant avec repli (`UZAssetsSubsystem`, `assets_ue.json`, 307 identifiants), mode de jeu qui
+  pose le joueur au départ du sas (game.json START), joueur (marche 4,2 m/s, sprint 6,4 m/s, endurance 8 s / 7 s,
+  saut, lampe à piles 6 min qui clignote sous 25 %), script `zmb_setup_projet.py` (dossiers, carte `L_LaBreche`,
+  éclairage dynamique, maquette grise du complexe aux vraies coordonnées). **À essayer** : on apparaît dans le sas,
+  face à la porte des galeries.
+- [ ] **U1. La carte** : exporter depuis Godot la carte construite (décor, maisons, rues, souterrain, objets posés,
+  marqueurs de jeu) en glTF par zone + `layout_ue.json`, puis `zmb_import_carte.py` la pose dans `L_LaBreche` ;
+  NavMesh ; collisions.
+- [ ] **U2. Le joueur complet** : santé, caméra (balancement, secousses), souffle retenu, lampe qu'on secoue, sons.
+- [ ] **U3. Les armes** : calibres, chargeurs, usure, enrayement, rechargements réalistes (H5), tir, recul.
+- [ ] **U4. Les zombies** : modèle animé, IA (vue, ouïe, erre / cherche / chasse / endormi), ragdoll ;
+  **population fixe (H8)** directement ici.
+- [ ] **U5. Le sac** : logique 6 × 4 et écran UMG d'après l'image de référence.
+- [ ] **U6. Les blessures** (H6).
+- [ ] **U7. Portes à clé et à code, caches, troc, fouille, documents, scènes figées** (H1–H3).
+- [ ] **U8. Progression** : étapes de radio.json, interphones, quêtes, campagne.
+- [ ] **U9. Refuges et sauvegarde** (H7) en `USaveGame`.
+- [ ] **U10. HUD, titre, pause, mort, carte**.
+- [ ] **U11. Bruit, peur, ville vivante, horde, rayons, effets Niagara**.
+- [ ] **U12. Établi et armes bricolées** (sans impulsion, acide ni lance-scie).
+- [ ] **U13. Colosse, extraction, fins**.
+- Puis **H9 à H17** en C++ (IA, démembrement, horde errante, barricades, histoire, PNJ, fins multiples, son et mise
+  en scène, temps de chargement).

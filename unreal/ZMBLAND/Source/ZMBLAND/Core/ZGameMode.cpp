@@ -1,0 +1,47 @@
+#include "Core/ZGameMode.h"
+#include "Core/ZCoord.h"
+#include "Core/ZPlayerController.h"
+#include "Donnees/ZDataSubsystem.h"
+#include "Joueur/ZPlayerCharacter.h"
+#include "ZMBLAND.h"
+#include "GameFramework/PlayerStart.h"
+#include "EngineUtils.h"
+
+AZGameMode::AZGameMode()
+{
+	DefaultPawnClass = AZPlayerCharacter::StaticClass();
+	PlayerControllerClass = AZPlayerController::StaticClass();
+}
+
+bool AZGameMode::StartPoint(double& X, double& Z, double& Yaw) const
+{
+	UZDataSubsystem* Data = UZDataSubsystem::Get(this);
+	const TSharedPtr<FJsonObject> S = Data ? Data->Object(TEXT("game"), TEXT("START")) : nullptr;
+	if (!S.IsValid())
+	{
+		return false;
+	}
+	X = S->GetNumberField(TEXT("x"));
+	Z = S->GetNumberField(TEXT("z"));
+	Yaw = S->GetNumberField(TEXT("yaw"));
+	return true;
+}
+
+void AZGameMode::RestartPlayer(AController* NewPlayer)
+{
+	// Un PlayerStart posé à la main dans la carte garde la priorité (essais dans l'éditeur).
+	if (TActorIterator<APlayerStart>(GetWorld()))
+	{
+		Super::RestartPlayer(NewPlayer);
+		return;
+	}
+	double X = 0.0, Z = 0.0, Yaw = 0.0;
+	if (!StartPoint(X, Z, Yaw))
+	{
+		UE_LOG(LogZMB, Warning, TEXT("Départ : START absent de game.json, joueur à l'origine"));
+	}
+	const FRotator R(0.0, ZCoord::FacingYaw(Yaw), 0.0);
+	const FVector At = ZCoord::Ground(X, Z) + FVector(0.0, 0.0, 100.0);
+	RestartPlayerAtTransform(NewPlayer, FTransform(R, At));
+	UE_LOG(LogZMB, Log, TEXT("Départ : sas d'entrée (%.1f, %.1f) Godot -> %s Unreal"), X, Z, *At.ToString());
+}

@@ -1,0 +1,21 @@
+using UnrealBuildTool;
+
+public class ZMBLAND : ModuleRules
+{
+	public ZMBLAND(ReadOnlyTargetRules Target) : base(Target)
+	{
+		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+
+		// Les dossiers du module sont visibles depuis tous les fichiers : #include "Core/ZCoord.h", etc.
+		PublicIncludePaths.Add(ModuleDirectory);
+
+		PublicDependencyModuleNames.AddRange(new string[]
+		{
+			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput",
+			"Json", "JsonUtilities",
+			"UMG", "Slate", "SlateCore",
+			"AIModule", "NavigationSystem", "GameplayTasks",
+			"Niagara", "PhysicsCore"
+		});
+	}
+}

@@ -1,0 +1,308 @@
+identifiant;groupe;taille (m) L x H x P;triangles actuels;squelette;animations;chemin Unreal attendu;état;modèle actuel (référence)
+armes/ak74;armes;1.32 x 2.76 x 0.77;40023;oui;8;/Game/ZMB/Armes/SK_Ak74;à produire;FPS AK-74m animations
+armes/deagle;armes;1.03 x 0.90 x 0.62;37148;oui;7;/Game/ZMB/Armes/SK_Deagle;à produire;Desert Eagle | First Person Animations
+armes/kdw;armes;1.31 x 1.39 x 0.91;29282;oui;7;/Game/ZMB/Armes/SK_Kdw;à produire;SMG FPS Animations
+armes/m134;armes;0.54 x 0.47 x 0.87;42846;oui;8;/Game/ZMB/Armes/SK_M134;à produire;Minigun M-134 | First Person Animations
+armes/m4a1;armes;1.89 x 0.42 x 1.01;14814;oui;5;/Game/ZMB/Armes/SK_M4a1;à produire;M4 - FPS Weapon Animations Pack (v.1)
+armes/saiga;armes;145.48 x 247.87 x 97.69;35786;oui;6;/Game/ZMB/Armes/SK_Saiga;à produire;FPS Saiga animations
+armes/scorpion;armes;1.03 x 1.00 x 0.69;33573;oui;7;/Game/ZMB/Armes/SK_Scorpion;à produire;Scorpion | First Person Animations (2026 Remake)
+armes/sniper;armes;0.66 x 1.06 x 0.47;34812;oui;8;/Game/ZMB/Armes/SK_Sniper;à produire;FPS animations sniper rifle
+armes/spas12;armes;3.08 x 2.02 x 3.84;50816;oui;6;/Game/ZMB/Armes/SK_Spas12;à produire;FPS Character Animation Pack Saps-12
+armes/xd;armes;0.66 x 0.69 x 0.32;32670;oui;6;/Game/ZMB/Armes/SK_Xd;à produire;FPS pistol animations
+bricole/acide;bricole;0.13 x 0.24 x 0.62;18152;non;0;/Game/ZMB/Armes/SM_Acide;à produire;Chemical Launcher
+bricole/arbalete;bricole;0.34 x 0.21 x 0.78;15999;non;0;/Game/ZMB/Armes/SM_Arbalete;à produire;CROSSBOW RIGGED AND ANIMATED
+bricole/baton;bricole;0.27 x 0.26 x 1.15;32613;non;0;/Game/ZMB/Armes/SM_Baton;à produire;Cyber-Futuristic Staff
+bricole/chalumeau;bricole;0.08 x 0.21 x 0.80;3514;non;0;/Game/ZMB/Armes/SM_Chalumeau;à produire;Flamethrower
+bricole/etabli;bricole;2.05 x 1.76 x 0.57;24886;non;0;/Game/ZMB/Armes/SM_Etabli;à produire;Old Work Bench
+bricole/impulsion;bricole;0.12 x 0.31 x 0.62;18020;non;0;/Game/ZMB/Armes/SM_Impulsion;à produire;Improvised Lightgun
+bricole/lancescie;bricole;0.20 x 0.19 x 0.66;13346;non;0;/Game/ZMB/Armes/SM_Lancescie;à produire;R.I.P. Saw
+bricole/masse;bricole;0.09 x 0.30 x 0.80;1380;non;0;/Game/ZMB/Armes/SM_Masse;à produire;Electric Melee Weapons
+bricole/riveteuse;bricole;0.06 x 0.26 x 0.40;5775;non;0;/Game/ZMB/Armes/SM_Riveteuse;à produire;Silent Nail Gun
+bureau/armoire_ouverte;bureau;0.40 x 1.20 x 0.60;652;non;0;/Game/ZMB/Environnement/Complexe/SM_ArmoireOuverte;à produire;Filing Cabinet - 6MB
+bureau/armoire_tiroirs;bureau;0.40 x 1.20 x 0.42;652;non;0;/Game/ZMB/Environnement/Complexe/SM_ArmoireTiroirs;à produire;Filing Cabinet - 6MB
+bureau/casiers;bureau;0.71 x 1.80 x 1.20;4096;non;0;/Game/ZMB/Environnement/Complexe/SM_Casiers;à produire;Metal School Lockers
+bureau/classeur;bureau;1.16 x 0.98 x 0.55;14364;non;0;/Game/ZMB/Environnement/Complexe/SM_Classeur;à produire;Office storage filing cabinet
+bureau/trousse_murale;bureau;0.35 x 0.40 x 0.22;1126;non;0;/Game/ZMB/Environnement/Complexe/SM_TrousseMurale;à produire;Wall mount first aid kit
+bureau/vestiaire;bureau;1.44 x 1.80 x 0.97;19992;non;0;/Game/ZMB/Environnement/Complexe/SM_Vestiaire;à produire;Locker Room - 1MB
+butin/badge;butin;0.12 x 0.40 x 0.01;11204;non;0;/Game/ZMB/Objets/SM_Badge;à produire;A lanyard holding an ID badge
+butin/caisse_mystere;butin;0.45 x 0.33 x 1.20;11999;non;0;/Game/ZMB/Objets/SM_CaisseMystere;à produire;Weapons Crate
+butin/cles;butin;0.05 x 0.11 x 0.05;9859;non;0;/Game/ZMB/Objets/SM_Cles;à produire;Keys
+butin/fusible;butin;0.14 x 0.03 x 0.03;5998;non;0;/Game/ZMB/Objets/SM_Fusible;à produire;Electronic Fuse
+butin/piles;butin;0.09 x 0.06 x 0.06;3040;non;0;/Game/ZMB/Objets/SM_Piles;à produire;AA Battery
+butin/trousse;butin;0.30 x 0.13 x 0.29;6019;non;0;/Game/ZMB/Objets/SM_Trousse;à produire;First Aid Kit Box first aid
+camp/lit_camp;camp;0.73 x 0.56 x 1.95;2260;non;0;/Game/ZMB/Environnement/Ville/SM_LitCamp;à produire;Camping bed (comfort not guaranteed)
+craft/accu;craft;0.16 x 0.24 x 0.11;2408;non;0;/Game/ZMB/Objets/SM_Accu;à produire;Sci-Fi Power Cell Prop
+craft/anneau;craft;0.14 x 0.16 x 0.11;13225;non;0;/Game/ZMB/Objets/SM_Anneau;à produire;20190_L 350UH TOROIDAL
+craft/arc;craft;0.51 x 0.05 x 0.56;6636;non;0;/Game/ZMB/Objets/SM_Arc;à produire;Recurve Bow
+craft/batterie_l;craft;0.30 x 0.21 x 0.30;9184;non;0;/Game/ZMB/Objets/SM_BatterieL;à produire;Car Battery
+craft/bobine_e;craft;0.26 x 0.26 x 0.26;1664;non;0;/Game/ZMB/Objets/SM_BobineE;à produire;Cable Spool
+craft/cellule;craft;0.08 x 0.12 x 0.12;8137;non;0;/Game/ZMB/Objets/SM_Cellule;à produire;18650 Battery - Rechargeable Li-Ion Cells
+craft/charge;craft;0.06 x 0.26 x 0.08;7999;non;0;/Game/ZMB/Objets/SM_Charge;à produire;Pipe Bomb
+craft/chassis;craft;0.05 x 0.20 x 0.11;1347;non;0;/Game/ZMB/Objets/SM_Chassis;à produire;Skeleton AR / M4 Pistol Grip
+craft/condo;craft;0.21 x 0.17 x 0.21;5999;non;0;/Game/ZMB/Objets/SM_Condo;à produire;Capacitor
+craft/cuivre;craft;0.02 x 0.20 x 0.02;9995;non;0;/Game/ZMB/Objets/SM_Cuivre;à produire;Copper wire
+craft/disque;craft;0.30 x 0.29 x 0.07;4704;non;0;/Game/ZMB/Objets/SM_Disque;à produire;Circular saw blade
+craft/ferraille;craft;0.45 x 0.23 x 0.38;1320;non;0;/Game/ZMB/Objets/SM_Ferraille;à produire;Scrap Metal
+craft/fiole;craft;0.31 x 0.16 x 0.30;3456;non;0;/Game/ZMB/Objets/SM_Fiole;à produire;SciFi Cylinder Canisters
+craft/gaz;craft;0.20 x 0.40 x 0.20;7999;non;0;/Game/ZMB/Objets/SM_Gaz;à produire;Gas Cylinder_10MB
+craft/hampe;craft;0.50 x 0.10 x 0.05;1672;non;0;/Game/ZMB/Objets/SM_Hampe;à produire;Metal Pipe
+craft/masse_t;craft;0.08 x 0.36 x 0.03;2642;non;0;/Game/ZMB/Objets/SM_MasseT;à produire;Weathered Wrench (Game Model)
+craft/moteur;craft;0.22 x 0.25 x 0.28;12843;non;0;/Game/ZMB/Objets/SM_Moteur;à produire;Electric Motor
+craft/piezo;craft;0.04 x 0.12 x 0.02;524;non;0;/Game/ZMB/Objets/SM_Piezo;à produire;Lighter (Game Model)
+craft/pompe;craft;0.23 x 0.21 x 0.32;11999;non;0;/Game/ZMB/Objets/SM_Pompe;à produire;Water Pump
+craft/ressort;craft;0.04 x 0.16 x 0.04;7992;non;0;/Game/ZMB/Objets/SM_Ressort;à produire;Close End Coil Spring ( 2.5cm )
+craft/tube;craft;0.10 x 0.42 x 0.10;3250;non;0;/Game/ZMB/Objets/SM_Tube;à produire;2L Gas Cylinder
+craft/tuyau;craft;0.34 x 0.03 x 0.38;3644;non;0;/Game/ZMB/Objets/SM_Tuyau;à produire;Garden Hose - Curled
+ecole/cartable;ecole;0.27 x 0.42 x 0.25;9999;non;0;/Game/ZMB/Environnement/Ville/SM_Cartable;à produire;School Backpack
+ecole/tableau;ecole;3.60 x 1.02 x 0.12;1050;non;0;/Game/ZMB/Environnement/Ville/SM_Tableau;à produire;Blackboard
+hdri/debris_basement_corridor;hdri;0.00 x 0.00 x 0.00;;non;0;/Game/ZMB/Textures/SM_DebrisBasementCorridor;à produire;
+hdri/kloppenheim_07_puresky;hdri;0.00 x 0.00 x 0.00;;non;0;/Game/ZMB/Textures/SM_Kloppenheim07Puresky;à produire;
+hopital/brancard;hopital;2.00 x 0.94 x 0.89;20087;non;0;/Game/ZMB/Environnement/Hopital/SM_Brancard;à produire;Hospital Bed
+hopital/brancard_armee;hopital;2.10 x 0.17 x 0.71;7032;non;0;/Game/ZMB/Environnement/Hopital/SM_BrancardArmee;à produire;Army Stretcher
+hopital/housses;hopital;6.30 x 0.31 x 1.96;12000;non;0;/Game/ZMB/Environnement/Hopital/SM_Housses;à produire;smartinius body bag 3D asset
+hopital/lit;hopital;2.74 x 2.96 x 1.45;28068;non;0;/Game/ZMB/Environnement/Hopital/SM_Lit;à produire;Hospital Bed
+hopital/perfusion;hopital;0.52 x 1.90 x 0.54;3318;non;0;/Game/ZMB/Environnement/Hopital/SM_Perfusion;à produire;Crutch and IV Drip
+horde/blouse;horde;0.95 x 1.81 x 0.38;10394;non;0;/Game/ZMB/Personnages/Zombies/SM_Blouse;à produire;Medic undead | Zombie medic
+horde/brute;horde;1.09 x 2.22 x 0.42;3199;non;0;/Game/ZMB/Personnages/Zombies/SM_Brute;à produire;Buffed Mutant
+horde/civil;horde;0.87 x 1.78 x 0.34;3195;non;0;/Game/ZMB/Personnages/Zombies/SM_Civil;à produire;Zombie (Male 1)
+horde/costume;horde;0.99 x 1.83 x 0.40;2713;non;0;/Game/ZMB/Personnages/Zombies/SM_Costume;à produire;Undead businessman | Zombie businessman
+horde/employee;horde;0.87 x 1.77 x 0.35;3200;non;0;/Game/ZMB/Personnages/Zombies/SM_Employee;à produire;Zombie Worker
+horde/femme;horde;0.75 x 1.66 x 0.32;3199;non;0;/Game/ZMB/Personnages/Zombies/SM_Femme;à produire;Zombie (Female 1)
+horde/ouvrier;horde;1.03 x 1.80 x 0.41;3200;non;0;/Game/ZMB/Personnages/Zombies/SM_Ouvrier;à produire;Male Zombie
+horde/policier;horde;0.86 x 1.82 x 0.38;3187;non;0;/Game/ZMB/Personnages/Zombies/SM_Policier;à produire;Old Man Police Zombie
+horde/soldat;horde;946.03 x 1837.53 x 340.11;3199;non;0;/Game/ZMB/Personnages/Zombies/SM_Soldat;à produire;Zombie Soldier
+jardin/balancoire;jardin;2.74 x 2.30 x 1.64;20000;non;0;/Game/ZMB/Environnement/Maisons/SM_Balancoire;à produire;Old Swings
+jardin/herbe_haute;jardin;0.19 x 1.10 x 0.11;115;non;0;/Game/ZMB/Environnement/Maisons/SM_HerbeHaute;à produire;Weeds and grass
+jardin/mauvaise_herbe;jardin;0.35 x 0.06 x 0.35;116;non;0;/Game/ZMB/Environnement/Maisons/SM_MauvaiseHerbe;à produire;Weeds and grass
+jardin/toboggan;jardin;0.84 x 2.10 x 3.17;20000;non;0;/Game/ZMB/Environnement/Maisons/SM_Toboggan;à produire;Old Playground Slide
+jardin/touffe_seche;jardin;0.21 x 0.26 x 0.22;4975;non;0;/Game/ZMB/Environnement/Maisons/SM_TouffeSeche;à produire;Weeds and grass
+jardin/touffe_verte;jardin;0.44 x 0.30 x 0.34;6145;non;0;/Game/ZMB/Environnement/Maisons/SM_TouffeVerte;à produire;Weeds and grass
+kit/appui;kit;1.00 x 0.06 x 0.11;32;non;0;/Game/ZMB/Environnement/Complexe/SM_Appui;à produire;
+kit/barreau;kit;1.00 x 0.02 x 0.02;44;non;0;/Game/ZMB/Environnement/Complexe/SM_Barreau;à produire;
+kit/butoir;kit;0.25 x 0.50 x 0.12;188;non;0;/Game/ZMB/Environnement/Complexe/SM_Butoir;à produire;
+kit/chambranle;kit;1.00 x 0.07 x 0.02;40;non;0;/Game/ZMB/Environnement/Complexe/SM_Chambranle;à produire;
+kit/corniche;kit;1.00 x 0.30 x 0.15;72;non;0;/Game/ZMB/Environnement/Complexe/SM_Corniche;à produire;
+kit/escalier;kit;1.00 x 1.70 x 2.80;168;non;0;/Game/ZMB/Environnement/Complexe/SM_Escalier;à produire;
+kit/moulure;kit;1.00 x 0.07 x 0.07;44;non;0;/Game/ZMB/Environnement/Complexe/SM_Moulure;à produire;
+kit/plinthe;kit;1.00 x 0.10 x 0.02;40;non;0;/Game/ZMB/Environnement/Complexe/SM_Plinthe;à produire;
+kit/poignee;kit;0.15 x 0.05 x 0.15;584;non;0;/Game/ZMB/Environnement/Complexe/SM_Poignee;à produire;
+kit/porte;kit;0.90 x 2.10 x 0.04;628;non;0;/Game/ZMB/Environnement/Complexe/SM_Porte;à produire;
+kit/profil_fenetre;kit;1.00 x 0.06 x 0.07;32;non;0;/Game/ZMB/Environnement/Complexe/SM_ProfilFenetre;à produire;
+kit/profil_vitrine;kit;1.00 x 0.05 x 0.12;60;non;0;/Game/ZMB/Environnement/Complexe/SM_ProfilVitrine;à produire;
+kit/quai;kit;1.00 x 1.21 x 0.61;32;non;0;/Game/ZMB/Environnement/Complexe/SM_Quai;à produire;
+kit/rail_plafond;kit;1.00 x 0.04 x 0.02;44;non;0;/Game/ZMB/Environnement/Complexe/SM_RailPlafond;à produire;
+kit/rideau_fer;kit;1.00 x 1.00 x 0.01;1284;non;0;/Game/ZMB/Environnement/Complexe/SM_RideauFer;à produire;
+labo/armoire_labo;labo;1.48 x 1.80 x 0.96;576;non;1;/Game/ZMB/Environnement/Complexe/SM_ArmoireLabo;à produire;Laboratory Cabinet Storage
+labo/baie_serveurs;labo;0.65 x 2.00 x 0.65;744;non;0;/Game/ZMB/Environnement/Complexe/SM_BaieServeurs;à produire;Server Rack
+labo/chaise_bureau;labo;0.72 x 0.97 x 0.76;1234;non;0;/Game/ZMB/Environnement/Complexe/SM_ChaiseBureau;à produire;Office Chair Modern
+labo/extincteur;labo;54.13 x 99.77 x 34.92;2356;non;0;/Game/ZMB/Environnement/Complexe/SM_Extincteur;à produire;Modern Fire Extinguisher
+labo/masque_gaz;labo;5.36 x 2.85 x 2.82;15940;non;0;/Game/ZMB/Environnement/Complexe/SM_MasqueGaz;à produire;"Gas Mask ""Hamster"""
+labo/microscope;labo;0.76 x 1.60 x 1.41;4668;non;0;/Game/ZMB/Environnement/Complexe/SM_Microscope;à produire;Microscope
+labo/ordinateur;labo;1.00 x 0.65 x 0.65;794;non;0;/Game/ZMB/Environnement/Complexe/SM_Ordinateur;à produire;Desktop Computer
+labo/panneaux_virus;labo;0.75 x 0.41 x 0.00;186;non;0;/Game/ZMB/Environnement/Complexe/SM_PanneauxVirus;à produire;Warning Signs | Virus Laboratory
+magasin/caisse;magasin;2.08 x 1.23 x 1.48;4592;non;0;/Game/ZMB/Environnement/Ville/SM_Caisse;à produire;Cash Register
+magasin/congelateur;magasin;2.22 x 1.17 x 1.18;88;non;0;/Game/ZMB/Environnement/Ville/SM_Congelateur;à produire;General Supermarket - Furniture
+magasin/conserves;magasin;0.19 x 0.11 x 0.19;6593;non;0;/Game/ZMB/Environnement/Ville/SM_Conserves;à produire;Tin can
+magasin/etal;magasin;2.22 x 1.04 x 1.11;132;non;0;/Game/ZMB/Environnement/Ville/SM_Etal;à produire;General Supermarket - Furniture
+magasin/frigo;magasin;1.23 x 2.38 x 1.04;174;non;0;/Game/ZMB/Environnement/Ville/SM_Frigo;à produire;General Supermarket - Furniture
+magasin/gondole;magasin;2.22 x 3.23 x 1.23;1088;non;0;/Game/ZMB/Environnement/Ville/SM_Gondole;à produire;General Supermarket - Furniture
+magasin/gondole_basse;magasin;2.22 x 0.91 x 1.23;412;non;0;/Game/ZMB/Environnement/Ville/SM_GondoleBasse;à produire;General Supermarket - Furniture
+magasin/terminal;magasin;0.17 x 0.05 x 0.09;4139;non;0;/Game/ZMB/Environnement/Ville/SM_Terminal;à produire;GAME READY POS-TERMINAL ASSET
+magasin/vitrine_frais;magasin;0.71 x 2.04 x 1.33;4486;non;0;/Game/ZMB/Environnement/Ville/SM_VitrineFrais;à produire;Display Case for Groceries
+nature/branches;nature;0.32 x 0.34 x 1.30;899;non;0;/Game/ZMB/Environnement/Nature/SM_Branches;à produire;Coniferous Forest Assets Pack
+nature/buisson;nature;0.44 x 0.89 x 0.33;900;non;0;/Game/ZMB/Environnement/Nature/SM_Buisson;à produire;Coniferous Forest Assets Pack
+nature/fougere;nature;1.14 x 0.49 x 1.03;2384;non;0;/Game/ZMB/Environnement/Nature/SM_Fougere;à produire;Coniferous Forest Assets Pack
+nature/fougere2;nature;0.96 x 0.38 x 0.84;2248;non;0;/Game/ZMB/Environnement/Nature/SM_Fougere2;à produire;Coniferous Forest Assets Pack
+nature/mort;nature;0.49 x 1.00 x 0.51;1484;non;0;/Game/ZMB/Environnement/Nature/SM_Mort;à produire;Coniferous Forest Assets Pack
+nature/mort2;nature;0.43 x 1.00 x 0.31;580;non;0;/Game/ZMB/Environnement/Nature/SM_Mort2;à produire;Coniferous Forest Assets Pack
+nature/pin;nature;0.64 x 1.00 x 0.63;2195;non;0;/Game/ZMB/Environnement/Nature/SM_Pin;à produire;Coniferous Forest Assets Pack
+nature/rocher;nature;7.27 x 4.70 x 6.27;2599;non;0;/Game/ZMB/Environnement/Nature/SM_Rocher;à produire;Coniferous Forest Assets Pack
+nature/rocher2;nature;3.40 x 2.88 x 3.36;768;non;0;/Game/ZMB/Environnement/Nature/SM_Rocher2;à produire;Coniferous Forest Assets Pack
+nature/sapin;nature;0.78 x 1.00 x 0.76;1650;non;0;/Game/ZMB/Environnement/Nature/SM_Sapin;à produire;Pine Tree [Game-ready]
+nature/sapin2;nature;0.47 x 1.00 x 0.47;1662;non;0;/Game/ZMB/Environnement/Nature/SM_Sapin2;à produire;Coniferous Forest Assets Pack
+nature/sapin_noble;nature;0.71 x 1.00 x 0.68;1761;non;0;/Game/ZMB/Environnement/Nature/SM_SapinNoble;à produire;Coniferous Forest Assets Pack
+nature/souche;nature;1.43 x 0.57 x 1.59;2400;non;0;/Game/ZMB/Environnement/Nature/SM_Souche;à produire;Coniferous Forest Assets Pack
+nature/tronc;nature;5.88 x 0.78 x 5.28;320;non;0;/Game/ZMB/Environnement/Nature/SM_Tronc;à produire;Coniferous Forest Assets Pack
+ph/Barrel_01;ph;0.56 x 0.88 x 0.56;2682;non;0;/Game/ZMB/Objets/SM_Barrel01;à produire;Barrel_01
+ph/CoffeeCart_01;ph;2.17 x 1.72 x 1.07;27659;non;0;/Game/ZMB/Objets/SM_CoffeeCart01;à produire;CoffeeCart_01
+ph/Megaphone_01;ph;0.37 x 0.30 x 0.23;15814;non;0;/Game/ZMB/Objets/SM_Megaphone01;à produire;Megaphone_01
+ph/SchoolChair_01;ph;0.57 x 1.01 x 0.68;5072;non;0;/Game/ZMB/Objets/SM_SchoolChair01;à produire;SchoolChair_01
+ph/SchoolDesk_01;ph;0.71 x 0.88 x 0.55;4162;non;0;/Game/ZMB/Objets/SM_SchoolDesk01;à produire;SchoolDesk_01
+ph/ammo_box;ph;0.09 x 0.18 x 0.26;4382;non;0;/Game/ZMB/Objets/SM_AmmoBox;à produire;ammo_box
+ph/barrel_03;ph;0.63 x 0.93 x 0.64;1473;non;0;/Game/ZMB/Objets/SM_Barrel03;à produire;barrel_03
+ph/barrel_stove;ph;0.59 x 0.86 x 0.59;9216;non;0;/Game/ZMB/Objets/SM_BarrelStove;à produire;barrel_stove
+ph/binder_notebook;ph;0.58 x 0.03 x 0.20;18077;non;0;/Game/ZMB/Objets/SM_BinderNotebook;à produire;binder_notebook
+ph/bleach_bottle;ph;0.09 x 0.29 x 0.06;4052;non;0;/Game/ZMB/Objets/SM_BleachBottle;à produire;bleach_bottle
+ph/bunsen_burner;ph;0.14 x 0.17 x 0.14;8434;non;0;/Game/ZMB/Objets/SM_BunsenBurner;à produire;bunsen_burner
+ph/caged_hanging_light;ph;1.16 x 0.75 x 0.32;22893;non;0;/Game/ZMB/Objets/SM_CagedHangingLight;à produire;caged_hanging_light
+ph/can_rusted;ph;0.12 x 0.15 x 0.12;3520;non;0;/Game/ZMB/Objets/SM_CanRusted;à produire;can_rusted
+ph/cardboard_box_01;ph;0.39 x 0.34 x 0.52;16952;non;0;/Game/ZMB/Objets/SM_CardboardBox01;à produire;cardboard_box_01
+ph/cement_bag;ph;0.46 x 0.18 x 0.70;844;non;0;/Game/ZMB/Objets/SM_CementBag;à produire;cement_bag
+ph/chemistry_set;ph;1.08 x 0.43 x 0.35;41958;non;0;/Game/ZMB/Objets/SM_ChemistrySet;à produire;chemistry_set
+ph/clipboard;ph;0.23 x 0.04 x 0.34;6176;non;0;/Game/ZMB/Objets/SM_Clipboard;à produire;clipboard
+ph/concrete_road_barrier;ph;1.54 x 0.83 x 0.64;60928;non;0;/Game/ZMB/Objets/SM_ConcreteRoadBarrier;à produire;concrete_road_barrier
+ph/concrete_road_barrier_02;ph;1.56 x 1.11 x 0.44;23822;non;0;/Game/ZMB/Objets/SM_ConcreteRoadBarrier02;à produire;concrete_road_barrier_02
+ph/covered_car;ph;1.79 x 1.41 x 4.38;12592;non;0;/Game/ZMB/Objets/SM_CoveredCar;à produire;covered_car
+ph/crowbar_01;ph;0.04 x 0.56 x 0.13;2300;non;0;/Game/ZMB/Objets/SM_Crowbar01;à produire;crowbar_01
+ph/dustpan;ph;0.33 x 0.10 x 0.37;4332;non;0;/Game/ZMB/Objets/SM_Dustpan;à produire;dustpan
+ph/exterior_aircon_unit;ph;1.80 x 0.93 x 0.37;18986;non;0;/Game/ZMB/Objets/SM_ExteriorAirconUnit;à produire;exterior_aircon_unit
+ph/fire_alarm;ph;0.10 x 0.14 x 0.03;2705;non;0;/Game/ZMB/Objets/SM_FireAlarm;à produire;fire_alarm
+ph/fire_hydrant;ph;0.88 x 0.80 x 0.32;86316;non;0;/Game/ZMB/Objets/SM_FireHydrant;à produire;fire_hydrant
+ph/flood_lights;ph;4.61 x 1.81 x 2.11;76868;non;0;/Game/ZMB/Objets/SM_FloodLights;à produire;flood_lights
+ph/garden_gnome;ph;0.26 x 0.60 x 0.21;28858;non;0;/Game/ZMB/Objets/SM_GardenGnome;à produire;garden_gnome
+ph/garden_hose_wall_mounted_01;ph;0.47 x 0.56 x 0.25;11684;non;0;/Game/ZMB/Objets/SM_GardenHoseWallMounted01;à produire;garden_hose_wall_mounted_01
+ph/grass_medium_01;ph;5.61 x 0.34 x 0.33;24730;non;0;/Game/ZMB/Objets/SM_GrassMedium01;à produire;grass_medium_01
+ph/grass_medium_02;ph;1.31 x 0.41 x 0.43;7842;non;0;/Game/ZMB/Objets/SM_GrassMedium02;à produire;grass_medium_02
+ph/hand_truck;ph;0.59 x 1.40 x 0.69;13220;non;0;/Game/ZMB/Objets/SM_HandTruck;à produire;hand_truck
+ph/hanging_industrial_lamp;ph;0.55 x 1.35 x 0.55;9530;non;0;/Game/ZMB/Objets/SM_HangingIndustrialLamp;à produire;hanging_industrial_lamp
+ph/industrial_caged_sconce;ph;1.21 x 0.91 x 0.39;26576;non;0;/Game/ZMB/Objets/SM_IndustrialCagedSconce;à produire;industrial_caged_sconce
+ph/industrial_pastic_container;ph;0.48 x 0.42 x 0.63;7118;non;0;/Game/ZMB/Objets/SM_IndustrialPasticContainer;à produire;industrial_pastic_container
+ph/industrial_storage_cart;ph;1.60 x 1.38 x 1.10;18902;non;0;/Game/ZMB/Objets/SM_IndustrialStorageCart;à produire;industrial_storage_cart
+ph/industrial_wall_lamp;ph;0.27 x 0.43 x 0.14;4446;non;0;/Game/ZMB/Objets/SM_IndustrialWallLamp;à produire;industrial_wall_lamp
+ph/korean_fire_extinguisher_01;ph;0.28 x 0.66 x 0.37;9913;non;0;/Game/ZMB/Objets/SM_KoreanFireExtinguisher01;à produire;korean_fire_extinguisher_01
+ph/ladder_sectioned_01;ph;0.66 x 2.13 x 0.18;29140;non;0;/Game/ZMB/Objets/SM_LadderSectioned01;à produire;ladder_sectioned_01
+ph/medical_box;ph;0.53 x 0.10 x 0.35;3718;non;0;/Game/ZMB/Objets/SM_MedicalBox;à produire;medical_box
+ph/medical_tape;ph;0.04 x 0.03 x 0.04;1408;non;0;/Game/ZMB/Objets/SM_MedicalTape;à produire;medical_tape
+ph/metal_jerrycan;ph;0.35 x 0.46 x 0.17;20022;non;0;/Game/ZMB/Objets/SM_MetalJerrycan;à produire;metal_jerrycan
+ph/metal_jerrycan_green;ph;0.37 x 0.50 x 0.17;9636;non;0;/Game/ZMB/Objets/SM_MetalJerrycanGreen;à produire;metal_jerrycan_green
+ph/metal_office_desk;ph;2.00 x 0.79 x 0.95;6898;non;0;/Game/ZMB/Objets/SM_MetalOfficeDesk;à produire;metal_office_desk
+ph/metal_tool_chest;ph;0.69 x 0.65 x 0.41;13360;non;0;/Game/ZMB/Objets/SM_MetalToolChest;à produire;metal_tool_chest
+ph/metal_toolbox;ph;0.40 x 0.35 x 0.29;14228;non;0;/Game/ZMB/Objets/SM_MetalToolbox;à produire;metal_toolbox
+ph/metal_trash_can;ph;1.85 x 0.91 x 0.56;13960;non;0;/Game/ZMB/Objets/SM_MetalTrashCan;à produire;metal_trash_can
+ph/modern_arm_chair_01;ph;0.82 x 1.02 x 0.99;8916;non;0;/Game/ZMB/Objets/SM_ModernArmChair01;à produire;modern_arm_chair_01
+ph/modular_airduct_rectangular_01;ph;7.66 x 1.26 x 2.59;45090;non;0;/Game/ZMB/Objets/SM_ModularAirductRectangular01;à produire;modular_airduct_rectangular_01
+ph/modular_chainlink_fence;ph;8.12 x 2.52 x 2.15;89232;non;0;/Game/ZMB/Objets/SM_ModularChainlinkFence;à produire;modular_chainlink_fence
+ph/modular_electric_cables;ph;2.08 x 0.76 x 0.21;42078;non;0;/Game/ZMB/Objets/SM_ModularElectricCables;à produire;modular_electric_cables
+ph/modular_electricity_poles;ph;13.12 x 7.00 x 1.96;200610;non;0;/Game/ZMB/Objets/SM_ModularElectricityPoles;à produire;modular_electricity_poles
+ph/modular_industrial_pipes_01;ph;1.40 x 1.96 x 0.31;12340;non;0;/Game/ZMB/Objets/SM_ModularIndustrialPipes01;à produire;modular_industrial_pipes_01
+ph/modular_metal_gutter;ph;2.27 x 1.84 x 1.51;16490;non;0;/Game/ZMB/Objets/SM_ModularMetalGutter;à produire;modular_metal_gutter
+ph/modular_pipes;ph;4.19 x 2.44 x 0.46;94856;non;0;/Game/ZMB/Objets/SM_ModularPipes;à produire;modular_pipes
+ph/modular_street_seating;ph;4.34 x 0.95 x 0.77;25156;non;0;/Game/ZMB/Objets/SM_ModularStreetSeating;à produire;modular_street_seating
+ph/mounted_fluorescent_lights;ph;0.91 x 0.04 x 0.65;17820;non;0;/Game/ZMB/Objets/SM_MountedFluorescentLights;à produire;mounted_fluorescent_lights
+ph/multi_cleaner_bottle;ph;0.09 x 0.23 x 0.09;6792;non;0;/Game/ZMB/Objets/SM_MultiCleanerBottle;à produire;multi_cleaner_bottle
+ph/office_notepads;ph;1.10 x 0.02 x 0.66;666;non;0;/Game/ZMB/Objets/SM_OfficeNotepads;à produire;office_notepads
+ph/oil_tin;ph;0.12 x 0.20 x 0.15;2834;non;0;/Game/ZMB/Objets/SM_OilTin;à produire;oil_tin
+ph/old_gas_mask;ph;0.21 x 1.13 x 0.31;18900;non;0;/Game/ZMB/Objets/SM_OldGasMask;à produire;old_gas_mask
+ph/old_military_compressor;ph;0.60 x 1.18 x 1.68;79042;non;0;/Game/ZMB/Objets/SM_OldMilitaryCompressor;à produire;old_military_compressor
+ph/old_military_crate;ph;1.81 x 0.30 x 0.98;20952;non;0;/Game/ZMB/Objets/SM_OldMilitaryCrate;à produire;old_military_crate
+ph/old_tyre;ph;0.60 x 0.60 x 0.17;2880;non;0;/Game/ZMB/Objets/SM_OldTyre;à produire;old_tyre
+ph/outdoor_table_chair_set_01;ph;0.78 x 0.86 x 1.83;9828;non;0;/Game/ZMB/Objets/SM_OutdoorTableChairSet01;à produire;outdoor_table_chair_set_01
+ph/painted_wooden_bench;ph;1.17 x 0.89 x 0.50;630;non;0;/Game/ZMB/Objets/SM_PaintedWoodenBench;à produire;painted_wooden_bench
+ph/painted_wooden_cabinet;ph;1.20 x 1.18 x 0.62;2227;non;0;/Game/ZMB/Objets/SM_PaintedWoodenCabinet;à produire;painted_wooden_cabinet
+ph/pipe_wrench;ph;0.08 x 0.41 x 0.03;10746;non;0;/Game/ZMB/Objets/SM_PipeWrench;à produire;pipe_wrench
+ph/planter_box_01;ph;0.91 x 0.42 x 0.41;8094;non;0;/Game/ZMB/Objets/SM_PlanterBox01;à produire;planter_box_01
+ph/planter_box_02;ph;1.25 x 0.45 x 0.47;10944;non;0;/Game/ZMB/Objets/SM_PlanterBox02;à produire;planter_box_02
+ph/plastic_bottle_gallon;ph;0.17 x 0.27 x 0.13;13728;non;0;/Game/ZMB/Objets/SM_PlasticBottleGallon;à produire;plastic_bottle_gallon
+ph/plastic_broom;ph;0.42 x 1.20 x 0.57;18736;non;0;/Game/ZMB/Objets/SM_PlasticBroom;à produire;plastic_broom
+ph/plastic_container;ph;0.90 x 0.43 x 0.63;4070;non;0;/Game/ZMB/Objets/SM_PlasticContainer;à produire;plastic_container
+ph/plastic_crate_02;ph;0.51 x 0.25 x 0.41;5840;non;0;/Game/ZMB/Objets/SM_PlasticCrate02;à produire;plastic_crate_02
+ph/plastic_crate_03;ph;0.48 x 0.27 x 0.27;21740;non;0;/Game/ZMB/Objets/SM_PlasticCrate03;à produire;plastic_crate_03
+ph/plastic_monobloc_chair_01;ph;0.64 x 0.88 x 0.63;3356;non;0;/Game/ZMB/Objets/SM_PlasticMonoblocChair01;à produire;plastic_monobloc_chair_01
+ph/portable_generator;ph;0.82 x 0.58 x 0.56;26419;non;0;/Game/ZMB/Objets/SM_PortableGenerator;à produire;portable_generator
+ph/portable_searchlight;ph;0.17 x 0.18 x 0.25;18802;non;0;/Game/ZMB/Objets/SM_PortableSearchlight;à produire;portable_searchlight
+ph/power_box_01;ph;0.46 x 0.50 x 0.40;21272;non;0;/Game/ZMB/Objets/SM_PowerBox01;à produire;power_box_01
+ph/projector_screen;ph;1.09 x 1.80 x 0.92;8727;non;0;/Game/ZMB/Objets/SM_ProjectorScreen;à produire;projector_screen
+ph/propane_tank;ph;0.34 x 0.55 x 0.34;5238;non;0;/Game/ZMB/Objets/SM_PropaneTank;à produire;propane_tank
+ph/retro_multimeter;ph;0.22 x 0.28 x 0.20;8948;non;0;/Game/ZMB/Objets/SM_RetroMultimeter;à produire;retro_multimeter
+ph/rollershutter_window_01;ph;5.10 x 1.85 x 0.30;1104;non;0;/Game/ZMB/Objets/SM_RollershutterWindow01;à produire;rollershutter_window_01
+ph/rusted_wheel_rim_01;ph;0.41 x 0.41 x 0.15;16440;non;0;/Game/ZMB/Objets/SM_RustedWheelRim01;à produire;rusted_wheel_rim_01
+ph/security_camera_01;ph;0.17 x 0.29 x 0.55;13571;non;0;/Game/ZMB/Objets/SM_SecurityCamera01;à produire;security_camera_01
+ph/security_camera_02;ph;0.14 x 0.21 x 0.39;12477;non;0;/Game/ZMB/Objets/SM_SecurityCamera02;à produire;security_camera_02
+ph/security_light;ph;0.32 x 0.53 x 0.42;4668;non;0;/Game/ZMB/Objets/SM_SecurityLight;à produire;security_light
+ph/shrub_01;ph;2.59 x 0.40 x 0.22;156012;non;0;/Game/ZMB/Objets/SM_Shrub01;à produire;shrub_01
+ph/shrub_02;ph;6.57 x 2.55 x 2.54;27254;non;0;/Game/ZMB/Objets/SM_Shrub02;à produire;shrub_02
+ph/shrub_03;ph;1.37 x 0.40 x 0.15;8287;non;0;/Game/ZMB/Objets/SM_Shrub03;à produire;shrub_03
+ph/shrub_04;ph;0.58 x 0.22 x 0.15;27327;non;0;/Game/ZMB/Objets/SM_Shrub04;à produire;shrub_04
+ph/sledgehammer_01;ph;0.21 x 1.01 x 0.09;2596;non;0;/Game/ZMB/Objets/SM_Sledgehammer01;à produire;sledgehammer_01
+ph/small_lpg_tank;ph;0.41 x 0.64 x 0.41;15042;non;0;/Game/ZMB/Objets/SM_SmallLpgTank;à produire;small_lpg_tank
+ph/standing_chalkboard_01;ph;0.92 x 1.51 x 0.76;2372;non;0;/Game/ZMB/Objets/SM_StandingChalkboard01;à produire;standing_chalkboard_01
+ph/stationery_supplies;ph;0.30 x 0.16 x 0.08;4412;non;0;/Game/ZMB/Objets/SM_StationerySupplies;à produire;stationery_supplies
+ph/steel_frame_shelves_01;ph;10.97 x 21.41 x 5.02;4348;non;0;/Game/ZMB/Objets/SM_SteelFrameShelves01;à produire;steel_frame_shelves_01
+ph/stick_grenade;ph;0.08 x 0.38 x 0.08;4612;non;0;/Game/ZMB/Objets/SM_StickGrenade;à produire;stick_grenade
+ph/street_lamp_01;ph;0.70 x 3.87 x 0.39;30610;non;0;/Game/ZMB/Objets/SM_StreetLamp01;à produire;street_lamp_01
+ph/street_lamp_02;ph;0.39 x 1.68 x 0.81;20338;non;0;/Game/ZMB/Objets/SM_StreetLamp02;à produire;street_lamp_02
+ph/tool_cart;ph;1.27 x 0.96 x 0.75;29394;non;0;/Game/ZMB/Objets/SM_ToolCart;à produire;tool_cart
+ph/trashbag;ph;0.53 x 0.57 x 0.46;4482;non;0;/Game/ZMB/Objets/SM_Trashbag;à produire;trashbag
+ph/utility_box_01;ph;0.52 x 1.12 x 0.43;4404;non;0;/Game/ZMB/Objets/SM_UtilityBox01;à produire;utility_box_01
+ph/utility_box_02;ph;0.92 x 1.12 x 0.43;6268;non;0;/Game/ZMB/Objets/SM_UtilityBox02;à produire;utility_box_02
+ph/vintage_crutches_01;ph;0.40 x 1.61 x 0.22;10628;non;0;/Game/ZMB/Objets/SM_VintageCrutches01;à produire;vintage_crutches_01
+ph/vintage_flashlight;ph;0.10 x 0.14 x 0.30;10562;non;0;/Game/ZMB/Objets/SM_VintageFlashlight;à produire;vintage_flashlight
+ph/vintage_microscope;ph;0.11 x 0.40 x 0.18;20631;non;0;/Game/ZMB/Objets/SM_VintageMicroscope;à produire;vintage_microscope
+ph/vintage_radio_transceiver;ph;0.62 x 0.43 x 0.42;42350;non;0;/Game/ZMB/Objets/SM_VintageRadioTransceiver;à produire;vintage_radio_transceiver
+ph/wall_clock;ph;0.32 x 0.32 x 0.05;3658;non;0;/Game/ZMB/Objets/SM_WallClock;à produire;wall_clock
+ph/water_manhole_cover;ph;0.69 x 0.07 x 0.69;6301;non;0;/Game/ZMB/Objets/SM_WaterManholeCover;à produire;water_manhole_cover
+ph/watering_can_metal_01;ph;0.19 x 0.20 x 0.45;11837;non;0;/Game/ZMB/Objets/SM_WateringCanMetal01;à produire;watering_can_metal_01
+ph/wheelchair_01;ph;0.82 x 1.10 x 1.09;40252;non;0;/Game/ZMB/Objets/SM_Wheelchair01;à produire;wheelchair_01
+ph/wooden_bookshelf_worn;ph;1.37 x 2.06 x 0.58;10106;non;0;/Game/ZMB/Objets/SM_WoodenBookshelfWorn;à produire;wooden_bookshelf_worn
+ph/wooden_crate_01;ph;0.82 x 0.35 x 0.41;6576;non;0;/Game/ZMB/Objets/SM_WoodenCrate01;à produire;wooden_crate_01
+ph/wooden_crate_02;ph;0.53 x 0.46 x 1.17;5176;non;0;/Game/ZMB/Objets/SM_WoodenCrate02;à produire;wooden_crate_02
+ph/wooden_military_crate;ph;1.24 x 0.47 x 0.52;22986;non;0;/Game/ZMB/Objets/SM_WoodenMilitaryCrate;à produire;wooden_military_crate
+ph/worn_metal_rack;ph;0.92 x 1.90 x 0.60;6372;non;0;/Game/ZMB/Objets/SM_WornMetalRack;à produire;worn_metal_rack
+recit/dictaphone;recit;0.08 x 0.03 x 0.14;7017;non;0;/Game/ZMB/Objets/SM_Dictaphone;à produire;Voice Recorder
+recit/papier1;recit;0.26 x 0.10 x 0.37;16;non;0;/Game/ZMB/Objets/SM_Papier1;à produire;Dirty Crumpled Pieces of Paper - 6 Piece Set
+recit/papier2;recit;0.26 x 0.03 x 0.18;24;non;0;/Game/ZMB/Objets/SM_Papier2;à produire;Dirty Crumpled Pieces of Paper - 6 Piece Set
+recit/papier3;recit;0.26 x 0.10 x 0.21;16;non;0;/Game/ZMB/Objets/SM_Papier3;à produire;Dirty Crumpled Pieces of Paper - 6 Piece Set
+recit/pile_papiers;recit;0.19 x 0.05 x 0.32;4000;non;0;/Game/ZMB/Objets/SM_PilePapiers;à produire;Paper Stack
+recit/porte;recit;1.02 x 2.05 x 0.82;1512;non;0;/Game/ZMB/Objets/SM_Porte;à produire;Old Door
+rue/abribus;rue;3.92 x 2.55 x 1.48;4840;non;0;/Game/ZMB/Environnement/Ville/SM_Abribus;à produire;Modern Bus Stop Shelter
+rue/boite_lettres;rue;0.66 x 1.28 x 0.42;39402;non;0;/Game/ZMB/Environnement/Ville/SM_BoiteLettres;à produire;Box letter (France)
+rue/hautparleurs;rue;1.91 x 5.50 x 1.91;15616;non;0;/Game/ZMB/Environnement/Ville/SM_Hautparleurs;à produire;Old Loudspeakers on the Pole
+rue/poubelle_roulettes;rue;0.77 x 1.07 x 0.83;3891;non;0;/Game/ZMB/Environnement/Ville/SM_PoubelleRoulettes;à produire;[CC0] Garbage Bin - Ready to Unity HDRP
+rue/poubelle_roulettes2;rue;0.60 x 1.07 x 0.69;3891;non;0;/Game/ZMB/Environnement/Ville/SM_PoubelleRoulettes2;à produire;[CC0] Garbage Bin - Ready to Unity HDRP
+rue/sac_sable;rue;0.41 x 0.23 x 0.62;2998;non;0;/Game/ZMB/Environnement/Ville/SM_SacSable;à produire;Weathered Sandbag - 2048px²
+rue/velo;rue;0.38 x 0.86 x 1.75;30000;non;0;/Game/ZMB/Environnement/Ville/SM_Velo;à produire;Old bicycle
+rue/velo2;rue;1.87 x 1.86 x 0.42;53232;non;0;/Game/ZMB/Environnement/Ville/SM_Velo2;à produire;Old Bicycle
+rues/sol;rues;280.00 x 0.14 x 205.00;5814;non;0;/Game/ZMB/Environnement/Ville/SM_Sol;à produire;
+souterrain/banc;souterrain;1.80 x 0.81 x 0.38;4712;non;0;/Game/ZMB/Environnement/Souterrain/SM_Banc;à produire;Plastic Bench
+souterrain/distributeur;souterrain;1.36 x 1.85 x 0.93;1404;non;0;/Game/ZMB/Environnement/Souterrain/SM_Distributeur;à produire;train ticket vending machine
+souterrain/portillon;souterrain;0.87 x 1.08 x 1.33;1872;non;0;/Game/ZMB/Environnement/Souterrain/SM_Portillon;à produire;Subway Turnstile
+souterrain/rame;souterrain;4529.88 x 1035.62 x 786.97;180060;non;0;/Game/ZMB/Environnement/Souterrain/SM_Rame;à produire;Subway Car (R62A)
+souterrain/ventilation;souterrain;3.81 x 1.01 x 4.50;34020;non;1;/Game/ZMB/Environnement/Souterrain/SM_Ventilation;à produire;Tunnel ventilation system
+ville/ambulance;ville;7.37 x 2.57 x 4.79;9404;non;0;/Game/ZMB/Environnement/Ville/SM_Ambulance;à produire;Generic civil service vehicles pack
+ville/berline;ville;1.94 x 1.34 x 4.36;7122;non;0;/Game/ZMB/Environnement/Ville/SM_Berline;à produire;Generic passenger car pack
+ville/briques;ville;2.46 x 0.83 x 2.30;4822;non;0;/Game/ZMB/Environnement/Ville/SM_Briques;à produire;Brick Pile
+ville/bus;ville;2.54 x 2.52 x 9.95;9062;non;0;/Game/ZMB/Environnement/Ville/SM_Bus;à produire;Generic civil service vehicles pack
+ville/carcasses;ville;282.23 x 86.62 x 294.74;3451;non;0;/Game/ZMB/Environnement/Ville/SM_Carcasses;à produire;Burned-out Cars
+ville/citadine;ville;3.69 x 1.35 x 4.24;6808;non;0;/Game/ZMB/Environnement/Ville/SM_Citadine;à produire;Generic passenger car pack
+ville/compacte;ville;3.23 x 1.31 x 3.57;7257;non;0;/Game/ZMB/Environnement/Ville/SM_Compacte;à produire;Generic passenger car pack
+ville/coupe;ville;4.20 x 1.28 x 2.50;6022;non;0;/Game/ZMB/Environnement/Ville/SM_Coupe;à produire;Generic passenger car pack
+ville/familiale;ville;4.13 x 1.38 x 4.70;6982;non;0;/Game/ZMB/Environnement/Ville/SM_Familiale;à produire;Generic passenger car pack
+ville/gravats;ville;1.57 x 0.36 x 1.17;1536;non;0;/Game/ZMB/Environnement/Ville/SM_Gravats;à produire;Rubble Pile
+ville/monospace;ville;4.96 x 1.76 x 3.24;7450;non;0;/Game/ZMB/Environnement/Ville/SM_Monospace;à produire;Generic passenger car pack
+ville/papiers;ville;33.48 x 28.80 x 137.88;1598;non;0;/Game/ZMB/Environnement/Ville/SM_Papiers;à produire;Paper debris
+ville/pickup;ville;2.07 x 1.70 x 5.18;6918;non;0;/Game/ZMB/Environnement/Ville/SM_Pickup;à produire;Generic passenger car pack
+ville/police;ville;4.85 x 1.88 x 5.24;8430;non;0;/Game/ZMB/Environnement/Ville/SM_Police;à produire;Generic civil service vehicles pack
+ville/police_brulee;ville;376.94 x 153.07 x 619.81;11229;non;0;/Game/ZMB/Environnement/Ville/SM_PoliceBrulee;à produire;Free Burned Police Cars
+ville/police_retournee;ville;310.79 x 297.62 x 598.55;10349;non;0;/Game/ZMB/Environnement/Ville/SM_PoliceRetournee;à produire;Free Burned Police Cars
+ville/pompiers;ville;6.91 x 2.93 x 8.32;12110;non;0;/Game/ZMB/Environnement/Ville/SM_Pompiers;à produire;Generic civil service vehicles pack
+ville/sacs;ville;48.63 x 36.08 x 146.49;1176;non;0;/Game/ZMB/Environnement/Ville/SM_Sacs;à produire;Sandbag Wall 02
+ville/suv;ville;5.03 x 1.73 x 3.39;7951;non;0;/Game/ZMB/Environnement/Ville/SM_Suv;à produire;Generic passenger car pack
+ville/taxi;ville;4.80 x 1.50 x 5.18;7282;non;0;/Game/ZMB/Environnement/Ville/SM_Taxi;à produire;Generic civil service vehicles pack
+ville/tout_terrain;ville;4.35 x 1.57 x 3.08;6502;non;0;/Game/ZMB/Environnement/Ville/SM_ToutTerrain;à produire;Generic passenger car pack
+ville/treteau;ville;66.33 x 107.20 x 58.89;96;non;0;/Game/ZMB/Environnement/Ville/SM_Treteau;à produire;Wooden barricade
+ville/ville;ville;16.93 x 0.48 x 16.78;21631;non;0;/Game/ZMB/Environnement/Ville/SM_Ville;à produire;Low Poly City v2
+vivant/corbeau;vivant;0.95 x 0.55 x 0.25;4499;oui;14;/Game/ZMB/Environnement/Nature/SK_Corbeau;à produire;Animated Crow
+vivant/feuilles;vivant;3.79 x 2.27 x 4.08;20326;non;0;/Game/ZMB/Environnement/Nature/SM_Feuilles;à produire;Leftover tree leaves
+web/arms;web;0.42 x 0.40 x 0.54;30774;non;0;/Game/ZMB/Armes/SM_Arms;à produire;
+web/gun_bar;web;0.05 x 0.21 x 1.29;5756;non;0;/Game/ZMB/Armes/SM_GunBar;à produire;
+web/gun_dbl;web;0.05 x 0.18 x 1.00;3492;non;0;/Game/ZMB/Armes/SM_GunDbl;à produire;
+web/gun_fulg;web;0.09 x 0.23 x 0.85;7924;non;0;/Game/ZMB/Armes/SM_GunFulg;à produire;
+web/gun_knife;web;0.03 x 0.06 x 0.31;1732;non;0;/Game/ZMB/Armes/SM_GunKnife;à produire;
+web/gun_mg42;web;0.12 x 0.22 x 1.02;12202;non;0;/Game/ZMB/Armes/SM_GunMg42;à produire;
+web/gun_mosin;web;0.06 x 0.18 x 1.23;9000;non;0;/Game/ZMB/Armes/SM_GunMosin;à produire;
+web/gun_p38;web;0.03 x 0.13 x 0.22;7556;non;0;/Game/ZMB/Armes/SM_GunP38;à produire;
+web/gun_ppsh;web;0.05 x 0.23 x 0.78;5220;non;0;/Game/ZMB/Armes/SM_GunPpsh;à produire;
+web/gun_stg44;web;0.06 x 0.31 x 0.92;5648;non;0;/Game/ZMB/Armes/SM_GunStg44;à produire;
+web/gun_thompson;web;0.04 x 0.25 x 0.98;9100;non;0;/Game/ZMB/Armes/SM_GunThompson;à produire;
+web/gun_trench;web;0.05 x 0.19 x 1.10;7016;non;0;/Game/ZMB/Armes/SM_GunTrench;à produire;
+zombies3d/blouse;zombies3d;0.95 x 1.81 x 0.38;40000;oui;6;/Game/ZMB/Personnages/Zombies/SK_Blouse;à produire;Medic undead | Zombie medic
+zombies3d/brute;zombies3d;1.09 x 2.22 x 0.43;33372;oui;6;/Game/ZMB/Personnages/Zombies/SK_Brute;à produire;Buffed Mutant
+zombies3d/civil;zombies3d;0.87 x 1.78 x 0.34;23890;oui;6;/Game/ZMB/Personnages/Zombies/SK_Civil;à produire;Zombie (Male 1)
+zombies3d/colosse;zombies3d;1.72 x 2.25 x 0.86;50000;oui;6;/Game/ZMB/Personnages/Zombies/SK_Colosse;à produire;GORETHAX // The Chainbound Devourer
+zombies3d/costume;zombies3d;0.99 x 1.83 x 0.40;2714;oui;6;/Game/ZMB/Personnages/Zombies/SK_Costume;à produire;Undead businessman | Zombie businessman
+zombies3d/employee;zombies3d;0.87 x 1.77 x 0.36;9944;oui;6;/Game/ZMB/Personnages/Zombies/SK_Employee;à produire;Zombie Worker
+zombies3d/femme;zombies3d;0.75 x 1.66 x 0.31;24231;oui;6;/Game/ZMB/Personnages/Zombies/SK_Femme;à produire;Zombie (Female 1)
+zombies3d/hazmat;zombies3d;0.02 x 0.02 x 0.00;15521;oui;4;/Game/ZMB/Personnages/Zombies/SK_Hazmat;à produire;Zombie Hazmat
+zombies3d/ouvrier;zombies3d;1.03 x 1.79 x 0.41;29998;oui;6;/Game/ZMB/Personnages/Zombies/SK_Ouvrier;à produire;Male Zombie
+zombies3d/policier;zombies3d;0.86 x 1.82 x 0.38;29999;oui;6;/Game/ZMB/Personnages/Zombies/SK_Policier;à produire;Old Man Police Zombie
+zombies3d/soldat;zombies3d;0.95 x 0.34 x 1.84;7176;oui;6;/Game/ZMB/Personnages/Zombies/SK_Soldat;à produire;Zombie Soldier
