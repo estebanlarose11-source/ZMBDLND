@@ -47,7 +47,7 @@ modèles 3D sont faits à part (ChatGPT, côté propriétaire) et intégrés au 
 | U2 | player.gd (santé, endurance, souffle retenu, lampe qu'on secoue, pas qui s'entendent), sfx.gd | `AZPlayerCharacter`, `UZAudioSubsystem`, `AZHUD` (provisoire) |
 | U3 | weapons.gd, armes.json | `UZWeaponComponent` : chargeurs, calibres, usure, enrayement, rechargements réalistes, tir à balles qui traversent |
 | U4 | zombie.gd, director.gd (population fixe, H8), speciaux.gd, anim.gd, poupee.gd | `AZZombie` (vue, ouïe, erre / va voir / chasse / endormi, titube, boite, ragdoll), `UZPopulationSubsystem` (population.json, bruit), `UZEditorOutils` (volume de navigation) |
-| U5 | sac.gd, sac_ecran.gd | `UZInventory` + écran UMG du sac |
+| U5 | sac.gd, sac_ecran.gd | `UZInventoryComponent` (grille 6 × 4, sac.json) + `UZSacWidget` (écran dessiné en code, flou, glisser-déposer, clavier et manette) |
 | U6 | blessures.gd | `UZWounds` |
 | U7 | acces.gd, shop.gd, caches.gd, troc.gd, fouille.gd, loot.gd, documents.gd, recit.gd | portes à clé/code, caches, troc, fouille, documents |
 | U8 | radio.gd, interphones.gd, quest.gd, quetes.gd, campagne.gd | progression : étapes de radio.json, quêtes, campagne |

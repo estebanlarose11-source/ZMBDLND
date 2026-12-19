@@ -1533,7 +1533,12 @@ réussi chez lui ([~] = écrit et poussé, en attente d'essai).
   (posés une fois, morts retenus pour la sauvegarde). Volume de navigation : `UZEditorOutils` + `zmb_navigation.py`.
   Écrit, à essayer sur le PC (README, étapes 13 à 15). Reste : zombies spéciaux (hurleur, gonflé, rampant) avec U11,
   animations complètes (`ABP_`) quand les modèles arrivent.
-- [ ] **U5. Le sac** : logique 6 × 4 et écran UMG d'après l'image de référence.
+- [~] **U5. Le sac** : `UZInventoryComponent` (port de sac.gd : grille 6 × 4, rangement stable, places retenues,
+  boîtes de cartouches par calibre, poids, `sac.json`) et `UZSacWidget` (port de sac_ecran.gd, d'après l'image de
+  référence : jeu flouté, onglets, grille, détail, équipement 2 + 1, ceinture, touches E / R / F, glisser-déposer,
+  clavier ZQSD et manette ; jeu en pause). Tab / I l'ouvrent. Trousse : soigne 55 % en 1,4 s. Écrit, à essayer sur
+  le PC (README, étapes 16 et 17). Reste : onglets Carte (U10) et Quêtes (U8), bandage / attelle / dose (U6),
+  armes posées à reprendre (U7), objets à lancer (U11), icônes dessinées (assets ChatGPT, `icones/<id>`).
 - [ ] **U6. Les blessures** (H6).
 - [ ] **U7. Portes à clé et à code, caches, troc, fouille, documents, scènes figées** (H1–H3).
 - [ ] **U8. Progression** : étapes de radio.json, interphones, quêtes, campagne.

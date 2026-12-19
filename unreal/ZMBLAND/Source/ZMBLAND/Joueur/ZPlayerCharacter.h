@@ -47,6 +47,12 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ZMB")
 	TObjectPtr<UZWeaponComponent> Weapons;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ZMB")
+	TObjectPtr<class UZInventoryComponent> Sac;
+
+	/** Ouvre / ferme l'écran du sac (Tab, I, bouton Vue de la manette). */
+	void ToggleSac();
+
 	// Réglages repris de player.gd (mètres -> centimètres).
 	UPROPERTY(EditAnywhere, Category = "ZMB|Deplacement") float WalkSpeed = 420.f;
 	UPROPERTY(EditAnywhere, Category = "ZMB|Deplacement") float SprintSpeed = 640.f;
@@ -72,6 +78,10 @@ public:
 	void ShakeLamp();
 	/** Tremblement de la visée (degrés) après une course ; presque rien en retenant son souffle. */
 	FVector2D AimSway() const;
+	/** Trousse de soin : rend 55 % de la vie en 1,4 s ; faux si on n'en a pas besoin (ou déjà en cours). */
+	bool UseMed();
+	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float HealLeft = 0.f;
+
 	/** Piles trouvées : +pct % ; faux si la lampe est déjà pleine. */
 	bool AddBattery(float Pct);
 
@@ -93,6 +103,7 @@ private:
 	void OnJump(const FInputActionValue& V);
 	void OnTorch(const FInputActionValue& V);
 	void OnShakeLamp(const FInputActionValue& V);
+	void OnSac(const FInputActionValue& V);
 	void OnFireStart(const FInputActionValue& V);
 	void OnFireStop(const FInputActionValue& V);
 	void OnAimStart(const FInputActionValue& V);
@@ -121,6 +132,8 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActJump;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActTorch;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActShake;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ActSac;
+	UPROPERTY(Transient) TObjectPtr<class UZSacWidget> SacWidget;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActFire;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActAim;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActReload;

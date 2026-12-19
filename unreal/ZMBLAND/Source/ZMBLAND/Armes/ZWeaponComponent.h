@@ -78,6 +78,8 @@ public:
 	FString Status() const;
 	/** Entretien (kit) : l'arme retrouve l'essentiel de son état. */
 	bool Maintain(int32 Index);
+	/** Poser une arme (écran du sac) ; faux si c'est la dernière. Found reçoit l'arme posée (à reprendre : lot U7). */
+	bool DropGun(int32 Index, FZGun* Found = nullptr);
 
 	/** Chance d'enrayement d'un tir pour une arme (pour les vérifications). */
 	static float JamChance(const FZWeaponDef& W, float Wear) { return W.Fiab * (0.0004f + 0.025f * FMath::Pow(Wear, 2.2f)); }

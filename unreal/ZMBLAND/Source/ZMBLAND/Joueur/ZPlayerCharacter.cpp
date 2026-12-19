@@ -4,6 +4,9 @@
 #include "Interface/ZHUD.h"
 #include "Audio/ZAudioSubsystem.h"
 #include "Zombies/ZPopulationSubsystem.h"
+#include "Sac/ZInventoryComponent.h"
+#include "Sac/ZSacWidget.h"
+#include "Blueprint/UserWidget.h"
 #include "Perception/AISense_Hearing.h"
 #include "Engine/World.h"
 #include "CollisionQueryParams.h"
@@ -65,6 +68,7 @@ AZPlayerCharacter::AZPlayerCharacter()
 	Torch->bUseInverseSquaredFalloff = true;
 
 	Weapons = CreateDefaultSubobject<UZWeaponComponent>(TEXT("Armes"));
+	Sac = CreateDefaultSubobject<UZInventoryComponent>(TEXT("Sac"));
 }
 
 void AZPlayerCharacter::BeginPlay()
@@ -163,6 +167,7 @@ void AZPlayerCharacter::BuildInput()
 	ActJump = MakeAction(TEXT("IA_Saut"), EInputActionValueType::Boolean);
 	ActTorch = MakeAction(TEXT("IA_Lampe"), EInputActionValueType::Boolean);
 	ActShake = MakeAction(TEXT("IA_SecouerLampe"), EInputActionValueType::Boolean);
+	ActSac = MakeAction(TEXT("IA_Sac"), EInputActionValueType::Boolean);
 	ActFire = MakeAction(TEXT("IA_Tir"), EInputActionValueType::Boolean);
 	ActAim = MakeAction(TEXT("IA_Visee"), EInputActionValueType::Boolean);
 	ActReload = MakeAction(TEXT("IA_Recharger"), EInputActionValueType::Boolean);
@@ -201,6 +206,9 @@ void AZPlayerCharacter::BuildInput()
 	Mapping->MapKey(ActTorch, EKeys::F);
 	Mapping->MapKey(ActTorch, EKeys::Gamepad_DPad_Up);
 
+	Mapping->MapKey(ActSac, EKeys::Tab);
+	Mapping->MapKey(ActSac, EKeys::I);
+	Mapping->MapKey(ActSac, EKeys::Gamepad_Special_Left);
 	Mapping->MapKey(ActShake, EKeys::T);
 	Mapping->MapKey(ActShake, EKeys::Gamepad_DPad_Left);
 	Mapping->MapKey(ActFire, EKeys::LeftMouseButton);
@@ -249,6 +257,7 @@ void AZPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	EIC->BindAction(ActJump, ETriggerEvent::Started, this, &AZPlayerCharacter::OnJump);
 	EIC->BindAction(ActTorch, ETriggerEvent::Started, this, &AZPlayerCharacter::OnTorch);
 	EIC->BindAction(ActShake, ETriggerEvent::Started, this, &AZPlayerCharacter::OnShakeLamp);
+	EIC->BindAction(ActSac, ETriggerEvent::Started, this, &AZPlayerCharacter::OnSac);
 	EIC->BindAction(ActFire, ETriggerEvent::Started, this, &AZPlayerCharacter::OnFireStart);
 	EIC->BindAction(ActFire, ETriggerEvent::Completed, this, &AZPlayerCharacter::OnFireStop);
 	EIC->BindAction(ActAim, ETriggerEvent::Started, this, &AZPlayerCharacter::OnAimStart);
@@ -314,6 +323,44 @@ void AZPlayerCharacter::OnShakeLamp(const FInputActionValue&)
 	{
 		ShakeLamp();
 	}
+}
+
+void AZPlayerCharacter::OnSac(const FInputActionValue&)
+{
+	ToggleSac();
+}
+
+void AZPlayerCharacter::ToggleSac()
+{
+	APlayerController* PC = Cast<APlayerController>(Controller);
+	if (!PC || !IsAlive())
+	{
+		return;
+	}
+	if (SacWidget && SacWidget->IsInViewport())
+	{
+		SacWidget->Close();
+		return;
+	}
+	Weapons->SetFire(false);
+	Weapons->SetAim(false);
+	bWantSprint = false;
+	if (!SacWidget)
+	{
+		SacWidget = CreateWidget<UZSacWidget>(PC, UZSacWidget::StaticClass());
+	}
+	SacWidget->Open(this);
+}
+
+bool AZPlayerCharacter::UseMed()
+{
+	if (!IsAlive() || HealLeft > 0.f || Health >= HealthMax - 0.5f || !Sac->Remove(TEXT("trousse")))
+	{
+		return false;
+	}
+	HealLeft = HealthMax * 0.55f;        // player.gd, MED_HEAL ; les plaies (bandage) : lot U6
+	Snd(TEXT("drink"), -6.f);
+	return true;
 }
 
 void AZPlayerCharacter::ShakeLamp()
@@ -397,6 +444,12 @@ void AZPlayerCharacter::Tick(float Dt)
 	TickSteps(Dt);
 	TickTorch(Dt);
 
+	if (HealLeft > 0.f)
+	{
+		const float Hh = FMath::Min(HealLeft, HealthMax * 0.55f / 1.4f * Dt);
+		Health = FMath::Min(HealthMax, Health + Hh);
+		HealLeft = Health >= HealthMax ? 0.f : HealLeft - Hh;
+	}
 	if (Health < 50.f)
 	{
 		HeartT -= Dt;

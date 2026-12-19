@@ -482,6 +482,30 @@ bool UZWeaponComponent::Maintain(int32 Index)
 	return true;
 }
 
+bool UZWeaponComponent::DropGun(int32 Index, FZGun* Found)
+{
+	if (!Guns.IsValidIndex(Index) || Guns.Num() < 2)
+	{
+		return false;
+	}
+	if (Found)
+	{
+		*Found = Guns[Index];
+	}
+	Guns.RemoveAt(Index);
+	if (Index < Cur)
+	{
+		--Cur;
+	}
+	Cur = FMath::Clamp(Cur, 0, Guns.Num() - 1);
+	SwapTo = -1;
+	ReloadT = 0.f;
+	RelKind = NAME_None;
+	bGarnish = false;
+	Snd(TEXT("swap"), -6.f);
+	return true;
+}
+
 int32 UZWeaponComponent::Replaced(FName Id) const
 {
 	const FZWeaponDef* W = Defs.Find(Id);

@@ -61,6 +61,16 @@ modèles, instances, lumières, `layout_ue.json`) ; `unreal/Outils/preparer_text
 15. À envoyer à Claude : le journal (`Population : 89 zombies posés`, `Navigation : volume de …`), une capture d'un
     zombie qui vient vers vous, et ce qui cloche (zombie qui traverse un mur, qui reste bloqué, coups qui ne portent pas).
 
+## Le sac (lot U5)
+
+16. Recompiler et jouer. **Tab** ou **I** (manette : bouton Vue) ouvre le sac ; le jeu se met en pause derrière un flou.
+    Grille 6 × 4 à gauche, détail de l'objet à droite, équipement (2 armes longues + 1 de poing) et ceinture.
+    Souris : cliquer pour choisir, glisser pour ranger ailleurs (cadre vert : ça rentre, rouge : non).
+    Clavier : flèches ou ZQSD, **E** utiliser, **R** jeter, **F** équiper, **1** à **4** les onglets, Échap / Tab / I fermer.
+    Manette : croix, A utiliser, X jeter, Y équiper, LB / RB onglets, B fermer. On part avec une trousse de soins.
+17. À envoyer à Claude : une capture du sac ouvert (en 1920 × 1080 si possible), et ce qui cloche (textes qui
+    débordent, objet qui ne se pose pas, touche sans effet).
+
 ## Dossiers
 
     unreal/ZMBLAND/
