@@ -261,6 +261,14 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
     - une capture de l'écran de fin ;
     - les erreurs de compilation s'il y en a.
 
+## La carte et les quêtes du sac
+
+53. Recompiler. Dans le sac (Tab), l'onglet **Carte** montre le plan de la ville et du complexe vu de dessus (fait
+    au lancement à partir des données, sans asset). On y voit : toi (la flèche), l'objectif (losange doré), les
+    refuges (le dernier où tu as dormi en vert vif), les bornes d'interphone et le nom des lieux. Le plan des bornes
+    d'interphone montre aussi les bâtiments. L'onglet **Quêtes** liste les quêtes faites, les étapes de la quête en
+    cours et les suivantes. À envoyer à Claude : une capture de chaque onglet.
+
 ## Dossiers
 
     unreal/ZMBLAND/

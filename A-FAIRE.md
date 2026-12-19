@@ -39,7 +39,7 @@ ni respiration) : seuls le recul et la chute à la mort la font bouger.
   population fixe (H8) : `population.json`, `UZPopulationSubsystem`. Reste : zombies spéciaux (U11), Anim Blueprints
   quand les modèles animés arrivent.
 - [~] **U5. Le sac** : `UZInventoryComponent` (grille 6 × 4, `sac.json`) et `UZSacWidget` (écran dessiné en code,
-  flou, glisser-déposer, clavier et manette). Reste : onglets Carte (U10) et Quêtes (U8), icônes dessinées (assets).
+  flou, glisser-déposer, clavier et manette). Onglets Carte et Quêtes : U10b. Reste : icônes dessinées (assets).
 - [~] **U6. Les blessures** (H6) : `UZWoundsComponent` (plaies, jambe, morsure et infection ; bandage, attelle, dose ;
   H / croix bas) ; console `zmb.dieu 1`.
 - [~] **U7a. Portes, fouille, caches, documents** : `UZMondeSubsystem` lit `Content/Data/jeu.json` (10 portes,
@@ -106,7 +106,11 @@ ni respiration) : seuls le recul et la chute à la mort la font bouger.
 
     `UZPartieSubsystem` : mode de jeu (zombies plus coriaces, rapides et forts en Compliqué, d'après game.json
     MODES), réglages et records gardés dans leur fichier, score. À essayer (README 50 à 52).
-  - [ ] **U10b.** Onglets Carte et Quêtes de l'écran du sac.
+  - [x] **U10b.** Onglets Carte et Quêtes du sac. La carte vue de dessus est faite au lancement à partir des données
+    (`Interface/ZCarte` : grille des bâtiments de ville.json, rues, salles du complexe), sans asset. Elle montre le
+    joueur, l'objectif, les refuges (le dernier en vert vif), les bornes et les lieux. Elle sert aussi au plan des
+    bornes d'interphone. L'onglet Quêtes liste les quêtes faites, les étapes de la quête en cours et les titres des
+    suivantes. À essayer (README 53).
   - [ ] **U10c.** Le HUD au propre (style de l'écran du sac), changer les touches du clavier, volume de l'ambiance.
 - [ ] **U11. Bruit, peur, ville vivante, horde, rayons, effets Niagara, zombies spéciaux, objets à lancer**
   (`bruit.gd`, `peur.gd`, `vivant.gd`, `horde.gd`, `rayons.gd`, `fx.gd`, `speciaux.gd`).

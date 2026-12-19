@@ -1,5 +1,13 @@
 #include "Sac/ZSacWidget.h"
 #include "Interface/ZMenuWidget.h"
+#include "Interface/ZCarte.h"
+#include "Progression/ZProgressionSubsystem.h"
+#include "Progression/ZSaveSubsystem.h"
+#include "Core/ZPartieSubsystem.h"
+#include "Monde/ZMondeSubsystem.h"
+#include "Monde/ZRefuge.h"
+#include "Monde/ZInterphone.h"
+#include "Core/ZCoord.h"
 #include "Sac/ZInventoryComponent.h"
 #include "Joueur/ZPlayerCharacter.h"
 #include "Armes/ZWeaponComponent.h"
@@ -1012,8 +1020,197 @@ int32 UZSacWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allotted
 	else
 	{
 		Box(C2, R(402.f, 177.f, 1495.f, 737.f), FLinearColor(0.04f, 0.037f, 0.034f, 0.86f), FLinearColor(0.36f, 0.34f, 0.31f, 0.6f));
-		const TCHAR* Info = Tab == "carte" ? TEXT("LA CARTE ARRIVE AU LOT U10") : TEXT("LES QUÊTES ARRIVENT AU LOT U8");
-		Txt(C2, Info, 402.f, 560.f, 40.f, Hex(TEXT("9c968a")), 1, 1495.f);
+		if (Tab == "carte")
+		{
+			DrawMap(C2);
+		}
+		else
+		{
+			DrawQuests(C2);
+		}
 	}
 	return LayerId + 4;
+}
+
+// ------------------------------------------------------------------------------------------------ carte et quêtes (U10b)
+
+void UZSacWidget::DrawMap(const FCtx& C) const
+{
+	UTexture2D* T = ZCarte::Texture(this);
+	const FBox2D Wd = ZCarte::World();
+	// la carte : 710 px de haut, la largeur suit (nord en haut)
+	const float Mh = 710.f, Mw = Mh * float(Wd.GetSize().X / Wd.GetSize().Y);
+	const FBox2D M = R(430.f, 192.f, Mw, Mh);
+	Rect(C, FBox2D(M.Min - FVector2D(4.f, 4.f), M.Max + FVector2D(4.f, 4.f)), FLinearColor(0.f, 0.f, 0.f, 0.6f));
+	if (T)
+	{
+		if (!MapBrush.IsValid() || MapBrush->GetResourceObject() != T)
+		{
+			MapBrush = MakeShared<FSlateBrush>();
+			MapBrush->SetResourceObject(T);
+			MapBrush->ImageSize = FVector2D(T->GetSizeX(), T->GetSizeY());
+		}
+		FSlateDrawElement::MakeBox(C.L, C.Layer, C.G.ToPaintGeometry(M.GetSize() * C.S, FSlateLayoutTransform(C.P(M.Min.X, M.Min.Y))), MapBrush.Get());
+	}
+	auto ToPx = [&](const FVector2D& Map) { const FVector2D Uv = ZCarte::ToUV(Map); return M.Min + Uv * M.GetSize(); };
+	auto Inside = [&](const FVector2D& Map) { return Wd.IsInside(Map); };
+	const float Now = GetWorld() ? GetWorld()->GetRealTimeSeconds() : 0.f;
+	// les lieux
+	for (const ZCarte::FLieu& L : ZCarte::Lieux())
+	{
+		const FVector2D P = ToPx(L.At);
+		Txt(C, L.Name, P.X - 120.f, P.Y + 6.f, 15.f, Hex(TEXT("d8ccb0"), 0.85f), 1, 240.f);
+	}
+	// les bornes d'interphone et les refuges
+	const UZMondeSubsystem* Mo = UZMondeSubsystem::Get(this);
+	const UZSaveSubsystem* Save = UZSaveSubsystem::Get(this);
+	TArray<const AZRefuge*> Refuges;
+	if (Mo)
+	{
+		for (const TWeakObjectPtr<AActor>& Wa : Mo->Interactables())
+		{
+			const AActor* A = Wa.Get();
+			if (!A) continue;
+			const FVector Mp = ZCoord::ToMap(A->GetActorLocation());
+			if (Mp.Y < -20.0 || !Inside(FVector2D(Mp.X, Mp.Z))) continue;     // le souterrain n'est pas sur ce plan
+			const FVector2D P = ToPx(FVector2D(Mp.X, Mp.Z));
+			if (Cast<AZInterphone>(A))
+			{
+				Rect(C, R(P.X - 3.f, P.Y - 3.f, 6.f, 6.f), Hex(TEXT("5fe07a"), 0.8f));
+			}
+			else if (const AZRefuge* Rf = Cast<AZRefuge>(A))
+			{
+				Refuges.Add(Rf);
+				const bool bLast = Save && Save->LastRefuge() == Rf->Id;
+				Box(C, R(P.X - 8.f, P.Y - 8.f, 16.f, 16.f), bLast ? Hex(TEXT("8cff5c")) : Hex(TEXT("2f6e3a")), Hex(TEXT("b8d8a8")), 2.f, 3.f);
+			}
+		}
+	}
+	// l'objectif : un losange doré qui bat (au bord de la carte s'il est dehors)
+	const UZProgressionSubsystem* Pr = UZProgressionSubsystem::Get(this);
+	const TOptional<FVector2D> Tg = Pr ? Pr->Target() : TOptional<FVector2D>();
+	if (Tg.IsSet())
+	{
+		FVector2D Q = ToPx(*Tg);
+		Q.X = FMath::Clamp(Q.X, M.Min.X + 10.f, M.Max.X - 10.f);
+		Q.Y = FMath::Clamp(Q.Y, M.Min.Y + 10.f, M.Max.Y - 10.f);
+		const float Rr = 9.f + 2.5f * FMath::Sin(Now * 5.f);
+		for (float k = -Rr; k <= Rr; k += 1.f)
+		{
+			const float Hw = Rr - FMath::Abs(k);
+			Line(C, FVector2D(Q.X - Hw, Q.Y + k), FVector2D(Q.X + Hw, Q.Y + k), Gold, 1.2f);
+		}
+	}
+	// le joueur : une flèche blanche vers où il regarde
+	if (Player)
+	{
+		const FVector Mp = ZCoord::ToMap(Player->GetActorLocation());
+		const FVector2D P = ToPx(FVector2D(Mp.X, Mp.Z));
+		const FVector Fw3 = Player->GetControlRotation().Vector().GetSafeNormal2D();
+		const FVector2D Fw(Fw3.X, Fw3.Y), Sd(-Fw3.Y, Fw3.X);
+		const FVector2D T0 = P + Fw * 13.f, T1 = P - Fw * 8.f + Sd * 8.f, T2 = P - Fw * 8.f - Sd * 8.f;
+		Line(C, T0, T1, Light, 3.f);
+		Line(C, T1, T2, Light, 3.f);
+		Line(C, T2, T0, Light, 3.f);
+		if (Mp.Y < -20.0)
+		{
+			Txt(C, TEXT("SOUS TERRE"), P.X - 80.f, P.Y - 16.f, 14.f, Gold, 1, 160.f);
+		}
+	}
+	Txt(C, TEXT("N"), M.Max.X - 28.f, M.Min.Y + 30.f, 22.f, Sand);
+
+	// à droite : où l'on est, l'objectif, la légende, les refuges
+	const float X = M.Max.X + 50.f, W = 1880.f - X;
+	float Y = 240.f;
+	Txt(C, TEXT("PLAN DE LA VILLE ET DU COMPLEXE"), X, Y, 26.f, Gold);
+	Y += 46.f;
+	if (Pr)
+	{
+		Txt(C, Pr->QuestTitle(), X, Y, 18.f, Sand);
+		Y += 8.f;
+		Y += Wrap(C, Pr->Objective(), X, Y, 19.f, Light, W) + 26.f;
+	}
+	auto Legend = [&](const FLinearColor& Col, const FLinearColor& Edge, const FString& Label, float Sz)
+	{
+		Box(C, R(X + 10.f - Sz * 0.5f, Y - 8.f - Sz * 0.5f, Sz, Sz), Col, Edge, Edge.A > 0.f ? 2.f : 0.f, 3.f);
+		Txt(C, Label, X + 34.f, Y, 17.f, Pale, 0, -1.f, false);
+		Y += 32.f;
+	};
+	Legend(Light, FLinearColor::Transparent, TEXT("Toi (la pointe : vers où tu regardes)"), 12.f);
+	Legend(Gold, FLinearColor::Transparent, TEXT("L'objectif en cours"), 14.f);
+	Legend(Hex(TEXT("2f6e3a")), Hex(TEXT("b8d8a8")), TEXT("Refuge : on y dort pour sauvegarder"), 16.f);
+	Legend(Hex(TEXT("8cff5c")), Hex(TEXT("b8d8a8")), TEXT("Le dernier refuge où tu as dormi"), 16.f);
+	Legend(Hex(TEXT("5fe07a"), 0.8f), FLinearColor::Transparent, TEXT("Borne d'interphone"), 6.f);
+	Legend(Hex(TEXT("685f54")), FLinearColor::Transparent, TEXT("Bâtiments"), 14.f);
+	Legend(Hex(TEXT("564f44")), FLinearColor::Transparent, TEXT("Salles du complexe"), 14.f);
+	Y += 14.f;
+	if (Refuges.Num() > 0)
+	{
+		Txt(C, TEXT("REFUGES"), X, Y, 20.f, Sand);
+		Y += 30.f;
+		for (const AZRefuge* Rf : Refuges)
+		{
+			const bool bLast = Save && Save->LastRefuge() == Rf->Id;
+			Txt(C, Rf->Name + (bLast ? TEXT("  · dernier") : TEXT("")), X, Y, 16.f, bLast ? Hex(TEXT("8cff5c")) : Pale, 0, -1.f, false);
+			Y += 26.f;
+		}
+	}
+}
+
+void UZSacWidget::DrawQuests(const FCtx& C) const
+{
+	const UZProgressionSubsystem* Pr = UZProgressionSubsystem::Get(this);
+	if (!Pr || Pr->StepCount() == 0)
+	{
+		Txt(C, TEXT("PAS D'OBJECTIF"), 402.f, 560.f, 40.f, Hex(TEXT("9c968a")), 1, 1495.f);
+		return;
+	}
+	// les quêtes faites (repliées), celle en cours (ses étapes), les suivantes (le titre seulement)
+	const int32 Cur = Pr->Cur();
+	const int32 Act = Pr->Step(Cur).Act;
+	const FLinearColor Done = Hex(TEXT("8fd16f")), Now = Hex(TEXT("ffd84a")), Later = Hex(TEXT("a29c8c"));
+	float X = 450.f, Y = 230.f;
+	Txt(C, TEXT("QUÊTES"), X, Y, 30.f, Gold);
+	Y += 50.f;
+	for (int32 a = 1; a <= UZProgressionSubsystem::LastAct; ++a)
+	{
+		const FString Title = UZProgressionSubsystem::QuestName(a);
+		if (a < Act)
+		{
+			Txt(C, Title + TEXT("  · faite"), X, Y, 19.f, Done);
+			Y += 34.f;
+		}
+		else if (a == Act)
+		{
+			Txt(C, Title, X, Y, 22.f, Now);
+			Y += 12.f;
+			for (int32 i = 0; i < Pr->StepCount(); ++i)
+			{
+				const FZStep& St = Pr->Step(i);
+				if (St.Act != a) continue;
+				const int32 K = Pr->StepState(i);
+				const FLinearColor Col = K == 2 ? Done : (K == 1 ? Now : Later);
+				const FVector2D Dot(X + 22.f, Y + 14.f);
+				const float Rr = K == 0 ? 3.f : 7.f;
+				Box(C, FBox2D(Dot - FVector2D(Rr, Rr), Dot + FVector2D(Rr, Rr)), K == 1 ? FLinearColor::Transparent : Col, Col, K == 1 ? 2.f : 0.f, Rr);
+				const FString T = K == 1 && St.Obj ? St.Obj() : St.T;
+				Y += Wrap(C, T, X + 44.f, Y, K == 1 ? 19.f : 17.f, Col, 820.f) + 8.f;
+			}
+			Y += 18.f;
+		}
+		else
+		{
+			Txt(C, Title, X, Y, 19.f, Hex(TEXT("6f6a60")));
+			Y += 34.f;
+		}
+	}
+	// à droite : où écouter les messages, la partie
+	const float Rx = 1380.f;
+	float Ry = 280.f;
+	Ry += Wrap(C, TEXT("Le message de chaque étape s'écoute aux bornes d'interphone : une dans chaque lieu, leur voyant clignote en orange tant que le nouveau message n'a pas été écouté."), Rx, Ry, 17.f, Pale, 470.f) + 24.f;
+	Ry += Wrap(C, TEXT("On sauvegarde en dormant à un refuge (lits de camp de la salle forte et de la maison Valcourt, lit de la salle de soins de l'hôpital, radio du camp médical), jamais avec des zombies tout près."), Rx, Ry, 17.f, Pale, 470.f) + 24.f;
+	if (const UZSaveSubsystem* Save = UZSaveSubsystem::Get(this))
+	{
+		Wrap(C, FString::Printf(TEXT("Temps de jeu : %s"), *UZPartieSubsystem::FmtTime(Save->PlayTime(GetWorld()))), Rx, Ry, 17.f, Sand, 470.f);
+	}
 }

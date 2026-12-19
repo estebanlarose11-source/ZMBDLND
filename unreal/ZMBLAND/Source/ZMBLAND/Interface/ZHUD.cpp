@@ -1,5 +1,7 @@
 #include "Interface/ZHUD.h"
 #include "Core/ZPartieSubsystem.h"
+#include "Interface/ZCarte.h"
+#include "Engine/Texture2D.h"
 #include "Blessures/ZWoundsComponent.h"
 #include "Joueur/ZPlayerCharacter.h"
 #include "Armes/ZWeaponComponent.h"
@@ -195,7 +197,13 @@ void AZHUD::DrawZonePlan(float W, float H, float S, UFont* F)
 	DrawText(Pr->Objective(), FLinearColor(0.95f, 0.92f, 0.84f), O.X, O.Y - 24.f * S, F, 0.95f);
 	DrawRect(FLinearColor(0.025f, 0.03f, 0.035f, 1.f), O.X, O.Y, Sz, Sz);
 	auto ToPx = [&](const FVector2D& Wm) { return O + FVector2D((Wm - R0) / Side) * Sz; };
-	// quadrillage de 10 m (la vraie carte vue de dessus viendra avec la mini-carte, lot U10)
+	// la carte vue de dessus (lot U10b, ZCarte), puis un quadrillage de 10 m
+	if (UTexture2D* Tx = ZCarte::Texture(this))
+	{
+		const FVector2D Uv = ZCarte::ToUV(R0);
+		const FVector2D Wsz = ZCarte::World().GetSize();
+		DrawTexture(Tx, O.X, O.Y, Sz, Sz, Uv.X, Uv.Y, Side / Wsz.X, Side / Wsz.Y);
+	}
 	for (double G = FMath::CeilToDouble(R0.X / 10.0) * 10.0; G < R0.X + Side; G += 10.0)
 	{
 		const float Px = ToPx(FVector2D(G, R0.Y)).X;

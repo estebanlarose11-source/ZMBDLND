@@ -82,6 +82,9 @@ private:
 	void DrawInv(const FCtx& C, const TArray<FZSacSlot>& Lay) const;
 	void DrawRight(const FCtx& C) const;
 	void DrawKeys(const FCtx& C) const;
+	/** Lot U10b : l'onglet Carte (vue de dessus, joueur, objectif, refuges, lieux) et l'onglet Quêtes. */
+	void DrawMap(const FCtx& C) const;
+	void DrawQuests(const FCtx& C) const;
 
 	UPROPERTY(Transient) TObjectPtr<AZPlayerCharacter> Player;
 	UZInventoryComponent* Inv() const;
@@ -96,4 +99,5 @@ private:
 	float MsgT = 0.f;
 
 	mutable TMap<FName, TSharedPtr<FSlateBrush>> IconBrushes;
+	mutable TSharedPtr<FSlateBrush> MapBrush;
 };

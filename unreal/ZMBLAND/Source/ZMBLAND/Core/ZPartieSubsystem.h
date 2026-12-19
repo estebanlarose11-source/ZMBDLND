@@ -102,6 +102,9 @@ public:
 	static FString FmtTime(float Seconds);
 	static FString Thousands(int32 N);
 
+	/** La carte vue de dessus (ZCarte), faite une fois. */
+	UPROPERTY(Transient) TObjectPtr<class UTexture2D> Carte;
+
 private:
 	TMap<FName, FZRecord> Records;
 	static const TCHAR* Slot;
