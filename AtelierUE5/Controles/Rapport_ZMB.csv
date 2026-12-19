@@ -1,0 +1,312 @@
+﻿source;cible indicative;résultat
+unreal/Import/Sources/armes/ak74.glb;/Game/ZMB/Armes/SK_Ak74;attente de revue
+unreal/Import/Sources/armes/deagle.glb;/Game/ZMB/Armes/SK_Deagle;attente de revue
+unreal/Import/Sources/armes/kdw.glb;/Game/ZMB/Armes/SK_Kdw;attente de revue
+unreal/Import/Sources/armes/m134.glb;/Game/ZMB/Armes/SK_M134;attente de revue
+unreal/Import/Sources/armes/m4a1.glb;/Game/ZMB/Armes/SK_M4a1;attente de revue
+unreal/Import/Sources/armes/saiga.glb;/Game/ZMB/Armes/SK_Saiga;attente de revue
+unreal/Import/Sources/armes/scorpion.glb;/Game/ZMB/Armes/SK_Scorpion;attente de revue
+unreal/Import/Sources/armes/sniper.glb;/Game/ZMB/Armes/SK_Sniper;attente de revue
+unreal/Import/Sources/armes/spas12.glb;/Game/ZMB/Armes/SK_Spas12;attente de revue
+unreal/Import/Sources/armes/xd.glb;/Game/ZMB/Armes/SK_Xd;attente de revue
+unreal/Import/Sources/bricole/arbalete.glb;/Game/ZMB/Armes/SM_Arbalete;attente de revue
+unreal/Import/Sources/bricole/baton.glb;/Game/ZMB/Armes/SM_Baton;attente de revue
+unreal/Import/Sources/bricole/chalumeau.glb;/Game/ZMB/Armes/SM_Chalumeau;attente de revue
+unreal/Import/Sources/bricole/masse.glb;/Game/ZMB/Armes/SM_Masse;attente de revue
+unreal/Import/Sources/bricole/riveteuse.glb;/Game/ZMB/Armes/SM_Riveteuse;attente de revue
+unreal/Import/Sources/bureau/armoire_ouverte.glb;/Game/ZMB/Environnement/Complexe/SM_ArmoireOuverte;attente de revue
+unreal/Import/Sources/butin/cles.glb;/Game/ZMB/Objets/SM_Cles;attente de revue
+unreal/Import/Sources/butin/piles.glb;/Game/ZMB/Objets/SM_Piles;attente de revue
+unreal/Import/Sources/butin/trousse.glb;/Game/ZMB/Objets/SM_Trousse;attente de revue
+unreal/Import/Sources/catalogue.json;;exclu
+unreal/Import/Sources/decals/blood_wall_0.png;;exclu
+unreal/Import/Sources/decals/blood_wall_1.png;;exclu
+unreal/Import/Sources/decals/blood_wall_2.png;;exclu
+unreal/Import/Sources/decals/crack_0.png;;exclu
+unreal/Import/Sources/decals/crack_0_nor.png;;exclu
+unreal/Import/Sources/decals/crack_1.png;;exclu
+unreal/Import/Sources/decals/crack_1_nor.png;;exclu
+unreal/Import/Sources/decals/crack_2.png;;exclu
+unreal/Import/Sources/decals/crack_2_nor.png;;exclu
+unreal/Import/Sources/decals/dirt_0.png;;exclu
+unreal/Import/Sources/decals/dirt_1.png;;exclu
+unreal/Import/Sources/decals/floor_patch.png;;exclu
+unreal/Import/Sources/decals/leak_0.png;;exclu
+unreal/Import/Sources/decals/leak_1.png;;exclu
+unreal/Import/Sources/decals/leak_2.png;;exclu
+unreal/Import/Sources/decals/rust_drip.png;;exclu
+unreal/Import/Sources/decals/sac_ciment.png;;exclu
+unreal/Import/Sources/decals/soot_0.png;;exclu
+unreal/Import/Sources/dicta/d03.ogg;;exclu
+unreal/Import/Sources/dicta/d05.ogg;;exclu
+unreal/Import/Sources/dicta/d14.ogg;;exclu
+unreal/Import/Sources/dicta/d18.ogg;;exclu
+unreal/Import/Sources/fonts/BebasNeue.woff2;;exclu
+unreal/Import/Sources/fonts/Inter-Black.otf;;exclu
+unreal/Import/Sources/fonts/Inter-Bold.otf;;exclu
+unreal/Import/Sources/fonts/Inter-Regular.otf;;exclu
+unreal/Import/Sources/fonts/Inter-SemiBold.otf;;exclu
+unreal/Import/Sources/fonts/LiberationSerif-Bold.ttf;;exclu
+unreal/Import/Sources/fonts/LiberationSerif-Italic.ttf;;exclu
+unreal/Import/Sources/game/models/arms.glb;/Game/ZMB/Armes/SM_Arms;exclu
+unreal/Import/Sources/game/models/gun_bar.glb;/Game/ZMB/Armes/SM_GunBar;exclu
+unreal/Import/Sources/game/models/gun_dbl.glb;/Game/ZMB/Armes/SM_GunDbl;exclu
+unreal/Import/Sources/game/models/gun_fulg.glb;/Game/ZMB/Armes/SM_GunFulg;exclu
+unreal/Import/Sources/game/models/gun_knife.glb;/Game/ZMB/Armes/SM_GunKnife;exclu
+unreal/Import/Sources/game/models/gun_mg42.glb;/Game/ZMB/Armes/SM_GunMg42;exclu
+unreal/Import/Sources/game/models/gun_mosin.glb;/Game/ZMB/Armes/SM_GunMosin;exclu
+unreal/Import/Sources/game/models/gun_p38.glb;/Game/ZMB/Armes/SM_GunP38;exclu
+unreal/Import/Sources/game/models/gun_ppsh.glb;/Game/ZMB/Armes/SM_GunPpsh;exclu
+unreal/Import/Sources/game/models/gun_stg44.glb;/Game/ZMB/Armes/SM_GunStg44;exclu
+unreal/Import/Sources/game/models/gun_thompson.glb;/Game/ZMB/Armes/SM_GunThompson;exclu
+unreal/Import/Sources/game/models/gun_trench.glb;/Game/ZMB/Armes/SM_GunTrench;exclu
+unreal/Import/Sources/hopital/housse_0.webp;;exclu
+unreal/Import/Sources/hopital/housse_1.webp;;exclu
+unreal/Import/Sources/hopital/housse_2.webp;;exclu
+unreal/Import/Sources/horde/blouse.glb;/Game/ZMB/Personnages/Zombies/SM_Blouse;exclu
+unreal/Import/Sources/horde/brute.glb;/Game/ZMB/Personnages/Zombies/SM_Brute;exclu
+unreal/Import/Sources/horde/civil.glb;/Game/ZMB/Personnages/Zombies/SM_Civil;exclu
+unreal/Import/Sources/horde/costume.glb;/Game/ZMB/Personnages/Zombies/SM_Costume;exclu
+unreal/Import/Sources/horde/employee.glb;/Game/ZMB/Personnages/Zombies/SM_Employee;exclu
+unreal/Import/Sources/horde/femme.glb;/Game/ZMB/Personnages/Zombies/SM_Femme;exclu
+unreal/Import/Sources/horde/ouvrier.glb;/Game/ZMB/Personnages/Zombies/SM_Ouvrier;exclu
+unreal/Import/Sources/horde/policier.glb;/Game/ZMB/Personnages/Zombies/SM_Policier;exclu
+unreal/Import/Sources/horde/soldat.glb;/Game/ZMB/Personnages/Zombies/SM_Soldat;exclu
+unreal/Import/Sources/jardin/herbe_haute.glb;/Game/ZMB/Environnement/Maisons/SM_HerbeHaute;attente de revue
+unreal/Import/Sources/jardin/mauvaise_herbe.glb;/Game/ZMB/Environnement/Maisons/SM_MauvaiseHerbe;attente de revue
+unreal/Import/Sources/jardin/toboggan.glb;/Game/ZMB/Environnement/Maisons/SM_Toboggan;attente de revue
+unreal/Import/Sources/jardin/touffe_seche.glb;/Game/ZMB/Environnement/Maisons/SM_TouffeSeche;attente de revue
+unreal/Import/Sources/jardin/touffe_verte.glb;/Game/ZMB/Environnement/Maisons/SM_TouffeVerte;attente de revue
+unreal/Import/Sources/kit/appui.glb;/Game/ZMB/Environnement/Complexe/SM_Appui;exclu
+unreal/Import/Sources/kit/barreau.glb;/Game/ZMB/Environnement/Complexe/SM_Barreau;exclu
+unreal/Import/Sources/kit/butoir.glb;/Game/ZMB/Environnement/Complexe/SM_Butoir;exclu
+unreal/Import/Sources/kit/chambranle.glb;/Game/ZMB/Environnement/Complexe/SM_Chambranle;exclu
+unreal/Import/Sources/kit/corniche.glb;/Game/ZMB/Environnement/Complexe/SM_Corniche;exclu
+unreal/Import/Sources/kit/escalier.glb;/Game/ZMB/Environnement/Complexe/SM_Escalier;exclu
+unreal/Import/Sources/kit/moulure.glb;/Game/ZMB/Environnement/Complexe/SM_Moulure;exclu
+unreal/Import/Sources/kit/plinthe.glb;/Game/ZMB/Environnement/Complexe/SM_Plinthe;exclu
+unreal/Import/Sources/kit/poignee.glb;/Game/ZMB/Environnement/Complexe/SM_Poignee;exclu
+unreal/Import/Sources/kit/porte.glb;/Game/ZMB/Environnement/Complexe/SM_Porte;exclu
+unreal/Import/Sources/kit/profil_fenetre.glb;/Game/ZMB/Environnement/Complexe/SM_ProfilFenetre;exclu
+unreal/Import/Sources/kit/profil_vitrine.glb;/Game/ZMB/Environnement/Complexe/SM_ProfilVitrine;exclu
+unreal/Import/Sources/kit/quai.glb;/Game/ZMB/Environnement/Complexe/SM_Quai;exclu
+unreal/Import/Sources/kit/rail_plafond.glb;/Game/ZMB/Environnement/Complexe/SM_RailPlafond;exclu
+unreal/Import/Sources/kit/rideau_fer.glb;/Game/ZMB/Environnement/Complexe/SM_RideauFer;exclu
+unreal/Import/Sources/labo/armoire_labo.glb;/Game/ZMB/Environnement/Complexe/SM_ArmoireLabo;attente de revue
+unreal/Import/Sources/labo_fr/ecran_mural.webp;;exclu
+unreal/Import/Sources/labo_fr/ordinateur_0_fr.webp;;exclu
+unreal/Import/Sources/labo_fr/ordinateur_em.webp;;exclu
+unreal/Import/Sources/labo_fr/panneaux_virus_0_fr.webp;;exclu
+unreal/Import/Sources/labo_fr/panneaux_virus_3_fr.webp;;exclu
+unreal/Import/Sources/magasin/terminal.glb;/Game/ZMB/Environnement/Ville/SM_Terminal;attente de revue
+unreal/Import/Sources/nature/branches.glb;/Game/ZMB/Environnement/Nature/SM_Branches;attente de revue
+unreal/Import/Sources/nature/buisson.glb;/Game/ZMB/Environnement/Nature/SM_Buisson;attente de revue
+unreal/Import/Sources/nature/fougere.glb;/Game/ZMB/Environnement/Nature/SM_Fougere;attente de revue
+unreal/Import/Sources/nature/fougere2.glb;/Game/ZMB/Environnement/Nature/SM_Fougere2;attente de revue
+unreal/Import/Sources/nature/herbe_col.webp;;exclu
+unreal/Import/Sources/nature/loin_col.webp;;exclu
+unreal/Import/Sources/nature/loin_nor.webp;;exclu
+unreal/Import/Sources/nature/mort.glb;/Game/ZMB/Environnement/Nature/SM_Mort;attente de revue
+unreal/Import/Sources/nature/mort2.glb;/Game/ZMB/Environnement/Nature/SM_Mort2;attente de revue
+unreal/Import/Sources/nature/pelouse.png;;exclu
+unreal/Import/Sources/nature/pin.glb;/Game/ZMB/Environnement/Nature/SM_Pin;attente de revue
+unreal/Import/Sources/nature/rocher.glb;/Game/ZMB/Environnement/Nature/SM_Rocher;attente de revue
+unreal/Import/Sources/nature/rocher2.glb;/Game/ZMB/Environnement/Nature/SM_Rocher2;attente de revue
+unreal/Import/Sources/nature/sapin.glb;/Game/ZMB/Environnement/Nature/SM_Sapin;attente de revue
+unreal/Import/Sources/nature/sapin2.glb;/Game/ZMB/Environnement/Nature/SM_Sapin2;attente de revue
+unreal/Import/Sources/nature/sapin_noble.glb;/Game/ZMB/Environnement/Nature/SM_SapinNoble;attente de revue
+unreal/Import/Sources/nature/souche.glb;/Game/ZMB/Environnement/Nature/SM_Souche;attente de revue
+unreal/Import/Sources/nature/tronc.glb;/Game/ZMB/Environnement/Nature/SM_Tronc;attente de revue
+unreal/Import/Sources/radio/a_bord.ogg;;exclu
+unreal/Import/Sources/radio/blesse.ogg;;exclu
+unreal/Import/Sources/radio/camp.ogg;;exclu
+unreal/Import/Sources/radio/cle.ogg;;exclu
+unreal/Import/Sources/radio/cle_tombee.ogg;;exclu
+unreal/Import/Sources/radio/colosse.ogg;;exclu
+unreal/Import/Sources/radio/commissariat.ogg;;exclu
+unreal/Import/Sources/radio/couloirs.ogg;;exclu
+unreal/Import/Sources/radio/courant.ogg;;exclu
+unreal/Import/Sources/radio/craft_1.ogg;;exclu
+unreal/Import/Sources/radio/craft_baton.ogg;;exclu
+unreal/Import/Sources/radio/depot_ok.ogg;;exclu
+unreal/Import/Sources/radio/egouts.ogg;;exclu
+unreal/Import/Sources/radio/forte.ogg;;exclu
+unreal/Import/Sources/radio/helico_pose.ogg;;exclu
+unreal/Import/Sources/radio/hopital.ogg;;exclu
+unreal/Import/Sources/radio/intro.ogg;;exclu
+unreal/Import/Sources/radio/jerrican.ogg;;exclu
+unreal/Import/Sources/radio/labo.ogg;;exclu
+unreal/Import/Sources/radio/lz.ogg;;exclu
+unreal/Import/Sources/radio/lz_dehors.ogg;;exclu
+unreal/Import/Sources/radio/lz_vague.ogg;;exclu
+unreal/Import/Sources/radio/machine.ogg;;exclu
+unreal/Import/Sources/radio/machine_finie.ogg;;exclu
+unreal/Import/Sources/radio/maison.ogg;;exclu
+unreal/Import/Sources/radio/menace.ogg;;exclu
+unreal/Import/Sources/radio/metro.ogg;;exclu
+unreal/Import/Sources/radio/pharmacie.ogg;;exclu
+unreal/Import/Sources/radio/piece.ogg;;exclu
+unreal/Import/Sources/radio/pieces.ogg;;exclu
+unreal/Import/Sources/radio/portail.ogg;;exclu
+unreal/Import/Sources/radio/poser.ogg;;exclu
+unreal/Import/Sources/radio/projecteurs.ogg;;exclu
+unreal/Import/Sources/radio/r_colosse.ogg;;exclu
+unreal/Import/Sources/radio/r_commissariat.ogg;;exclu
+unreal/Import/Sources/radio/r_couloirs.ogg;;exclu
+unreal/Import/Sources/radio/r_depot.ogg;;exclu
+unreal/Import/Sources/radio/r_egouts.ogg;;exclu
+unreal/Import/Sources/radio/r_galeries.ogg;;exclu
+unreal/Import/Sources/radio/r_glaciere.ogg;;exclu
+unreal/Import/Sources/radio/r_hopital.ogg;;exclu
+unreal/Import/Sources/radio/r_labo.ogg;;exclu
+unreal/Import/Sources/radio/r_lz.ogg;;exclu
+unreal/Import/Sources/radio/r_machine.ogg;;exclu
+unreal/Import/Sources/radio/r_machine_finie.ogg;;exclu
+unreal/Import/Sources/radio/r_maison.ogg;;exclu
+unreal/Import/Sources/radio/r_metro.ogg;;exclu
+unreal/Import/Sources/radio/r_pharmacien.ogg;;exclu
+unreal/Import/Sources/radio/r_pieces1.ogg;;exclu
+unreal/Import/Sources/radio/r_pieces2.ogg;;exclu
+unreal/Import/Sources/radio/r_pieces3.ogg;;exclu
+unreal/Import/Sources/radio/r_portail.ogg;;exclu
+unreal/Import/Sources/radio/r_poser.ogg;;exclu
+unreal/Import/Sources/radio/r_reserve.ogg;;exclu
+unreal/Import/Sources/radio/r_secret.ogg;;exclu
+unreal/Import/Sources/radio/r_sous.ogg;;exclu
+unreal/Import/Sources/radio/r_technique.ogg;;exclu
+unreal/Import/Sources/radio/r_vannes.ogg;;exclu
+unreal/Import/Sources/radio/sous.ogg;;exclu
+unreal/Import/Sources/radio/survivant.ogg;;exclu
+unreal/Import/Sources/radio/technique.ogg;;exclu
+unreal/Import/Sources/radio/tenir.ogg;;exclu
+unreal/Import/Sources/radio/tenir_machine.ogg;;exclu
+unreal/Import/Sources/radio/vannes.ogg;;exclu
+unreal/Import/Sources/radio/victoire.ogg;;exclu
+unreal/Import/Sources/radio/ville.ogg;;exclu
+unreal/Import/Sources/recit/porte.glb;/Game/ZMB/Objets/SM_Porte;attente de revue
+unreal/Import/Sources/rue/sac_sable.glb;/Game/ZMB/Environnement/Ville/SM_SacSable;attente de revue
+unreal/Import/Sources/rue/velo2.glb;/Game/ZMB/Environnement/Ville/SM_Velo2;attente de revue
+unreal/Import/Sources/rues/lierre.png;;exclu
+unreal/Import/Sources/rues/panneaux.png;;exclu
+unreal/Import/Sources/souterrain/affiche_1.jpg;;exclu
+unreal/Import/Sources/souterrain/affiche_2.jpg;;exclu
+unreal/Import/Sources/souterrain/affiche_3.jpg;;exclu
+unreal/Import/Sources/souterrain/affiche_5.jpg;;exclu
+unreal/Import/Sources/souterrain/banc.glb;/Game/ZMB/Environnement/Souterrain/SM_Banc;attente de revue
+unreal/Import/Sources/souterrain/bandeau_rame.jpg;;exclu
+unreal/Import/Sources/souterrain/distributeur.glb;/Game/ZMB/Environnement/Souterrain/SM_Distributeur;attente de revue
+unreal/Import/Sources/souterrain/plan_ligne.jpg;;exclu
+unreal/Import/Sources/souterrain/plan_rame.jpg;;exclu
+unreal/Import/Sources/souterrain/plaque_1.jpg;;exclu
+unreal/Import/Sources/souterrain/plaque_2.jpg;;exclu
+unreal/Import/Sources/souterrain/plaque_3.jpg;;exclu
+unreal/Import/Sources/souterrain/plaque_4.jpg;;exclu
+unreal/Import/Sources/souterrain/portillon.glb;/Game/ZMB/Environnement/Souterrain/SM_Portillon;attente de revue
+unreal/Import/Sources/souterrain/rame.glb;/Game/ZMB/Environnement/Souterrain/SM_Rame;attente de revue
+unreal/Import/Sources/souterrain/sortie.jpg;;exclu
+unreal/Import/Sources/souterrain/station.jpg;;exclu
+unreal/Import/Sources/souterrain/ventilation.glb;/Game/ZMB/Environnement/Souterrain/SM_Ventilation;attente de revue
+unreal/Import/Sources/ville/emballages.png;;exclu
+unreal/Import/Sources/ville/ville.glb;/Game/ZMB/Environnement/Ville/SM_Ville;attente de revue
+unreal/Import/Sources/ville_fr/bus_4_fr.webp;;exclu
+unreal/Import/Sources/ville_fr/fenetres.png;;exclu
+unreal/Import/Sources/ville_fr/police_4_fr.webp;;exclu
+unreal/Import/Sources/ville_fr/pompiers_4_fr.webp;;exclu
+unreal/Import/Sources/vivant/corbeau.glb;/Game/ZMB/Environnement/Nature/SK_Corbeau;attente de revue
+unreal/Import/Sources/vivant/feuilles.glb;/Game/ZMB/Environnement/Nature/SM_Feuilles;attente de revue
+unreal/Import/Sources/vivant/feuilles.png;;exclu
+unreal/Import/Sources/vivant/hautparleur.ogg;;exclu
+unreal/Import/Sources/zombies3d/blouse.glb;/Game/ZMB/Personnages/Zombies/SK_Blouse;attente de revue
+unreal/Import/Sources/zombies3d/brute.glb;/Game/ZMB/Personnages/Zombies/SK_Brute;attente de revue
+unreal/Import/Sources/zombies3d/civil.glb;/Game/ZMB/Personnages/Zombies/SK_Civil;attente de revue
+unreal/Import/Sources/zombies3d/colosse.glb;/Game/ZMB/Personnages/Zombies/SK_Colosse;attente de revue
+unreal/Import/Sources/zombies3d/costume.glb;/Game/ZMB/Personnages/Zombies/SK_Costume;attente de revue
+unreal/Import/Sources/zombies3d/employee.glb;/Game/ZMB/Personnages/Zombies/SK_Employee;attente de revue
+unreal/Import/Sources/zombies3d/femme.glb;/Game/ZMB/Personnages/Zombies/SK_Femme;attente de revue
+unreal/Import/Sources/zombies3d/hazmat.glb;/Game/ZMB/Personnages/Zombies/SK_Hazmat;attente de revue
+unreal/Import/Sources/zombies3d/ouvrier.glb;/Game/ZMB/Personnages/Zombies/SK_Ouvrier;attente de revue
+unreal/Import/Sources/zombies3d/policier.glb;/Game/ZMB/Personnages/Zombies/SK_Policier;attente de revue
+unreal/Import/Sources/zombies3d/soldat.glb;/Game/ZMB/Personnages/Zombies/SK_Soldat;attente de revue
+Animations/A_Chute.fbx;/Game/ZMB/Animations/A_Chute;manuel
+Animations/A_CoupRecu.fbx;/Game/ZMB/Animations/A_CoupRecu;manuel
+Animations/A_Devorer.fbx;/Game/ZMB/Animations/A_Devorer;manuel
+Animations/A_Ramper.fbx;/Game/ZMB/Animations/A_Ramper;manuel
+Animations/A_Saisie.fbx;/Game/ZMB/Animations/A_Saisie;manuel
+Icones/alcool.png;/Game/ZMB/Icones/alcool;simulation /Game/ZMB_Atelier/Icones_alcool
+Icones/alerte.png;/Game/ZMB/Icones/alerte;simulation /Game/ZMB_Atelier/Icones_alerte
+Icones/antibio.png;/Game/ZMB/Icones/antibio;simulation /Game/ZMB_Atelier/Icones_antibio
+Icones/attelle.png;/Game/ZMB/Icones/attelle;simulation /Game/ZMB_Atelier/Icones_attelle
+Icones/bandage.png;/Game/ZMB/Icones/bandage;simulation /Game/ZMB_Atelier/Icones_bandage
+Icones/bouteille.png;/Game/ZMB/Icones/bouteille;simulation /Game/ZMB_Atelier/Icones_bouteille
+Icones/brique.png;/Game/ZMB/Icones/brique;simulation /Game/ZMB_Atelier/Icones_brique
+Icones/cafe.png;/Game/ZMB/Icones/cafe;simulation /Game/ZMB_Atelier/Icones_cafe
+Icones/cigarettes.png;/Game/ZMB/Icones/cigarettes;simulation /Game/ZMB_Atelier/Icones_cigarettes
+Icones/coeur.png;/Game/ZMB/Icones/coeur;simulation /Game/ZMB_Atelier/Icones_coeur
+Icones/conserve.png;/Game/ZMB/Icones/conserve;simulation /Game/ZMB_Atelier/Icones_conserve
+Icones/dose.png;/Game/ZMB/Icones/dose;simulation /Game/ZMB_Atelier/Icones_dose
+Icones/entretien.png;/Game/ZMB/Icones/entretien;simulation /Game/ZMB_Atelier/Icones_entretien
+Icones/fusil.png;/Game/ZMB/Icones/fusil;simulation /Game/ZMB_Atelier/Icones_fusil
+Icones/mun_12.png;/Game/ZMB/Icones/mun_12;simulation /Game/ZMB_Atelier/Icones_mun_12
+Icones/mun_50ae.png;/Game/ZMB/Icones/mun_50ae;simulation /Game/ZMB_Atelier/Icones_mun_50ae
+Icones/mun_545.png;/Game/ZMB/Icones/mun_545;simulation /Game/ZMB_Atelier/Icones_mun_545
+Icones/mun_556.png;/Game/ZMB/Icones/mun_556;simulation /Game/ZMB_Atelier/Icones_mun_556
+Icones/mun_762.png;/Game/ZMB/Icones/mun_762;simulation /Game/ZMB_Atelier/Icones_mun_762
+Icones/mun_9mm.png;/Game/ZMB/Icones/mun_9mm;simulation /Game/ZMB_Atelier/Icones_mun_9mm
+Icones/pile.png;/Game/ZMB/Icones/pile;simulation /Game/ZMB_Atelier/Icones_pile
+Icones/pistolet.png;/Game/ZMB/Icones/pistolet;simulation /Game/ZMB_Atelier/Icones_pistolet
+Icones/poids.png;/Game/ZMB/Icones/poids;simulation /Game/ZMB_Atelier/Icones_poids
+Icones/repere.png;/Game/ZMB/Icones/repere;simulation /Game/ZMB_Atelier/Icones_repere
+Icones/rouage.png;/Game/ZMB/Icones/rouage;simulation /Game/ZMB_Atelier/Icones_rouage
+Icones/sac.png;/Game/ZMB/Icones/sac;simulation /Game/ZMB_Atelier/Icones_sac
+Icones/souffle.png;/Game/ZMB/Icones/souffle;simulation /Game/ZMB_Atelier/Icones_souffle
+Icones/souris.png;/Game/ZMB/Icones/souris;simulation /Game/ZMB_Atelier/Icones_souris
+Icones/trousse.png;/Game/ZMB/Icones/trousse;simulation /Game/ZMB_Atelier/Icones_trousse
+PolyHaven/caged_hanging_light/caged_hanging_light_2k.gltf;/Game/ZMB/Objets/SM_CagedHangingLight;attente de revue
+PolyHaven/concrete_road_barrier_02/concrete_road_barrier_02_2k.gltf;/Game/ZMB/Objets/SM_ConcreteRoadBarrier02;attente de revue
+PolyHaven/debris_basement_corridor/debris_basement_corridor_2k.hdr;/Game/ZMB/Textures/T_debris_basement_corridor;simulation /Game/ZMB_Atelier/hdri_debris_basement_corridor
+PolyHaven/exterior_aircon_unit/exterior_aircon_unit_2k.gltf;/Game/ZMB/Objets/SM_ExteriorAirconUnit;attente de revue
+PolyHaven/garden_hose_wall_mounted_01/garden_hose_wall_mounted_01_2k.gltf;/Game/ZMB/Objets/SM_GardenHoseWallMounted01;attente de revue
+PolyHaven/grass_medium_01/grass_medium_01_2k.gltf;/Game/ZMB/Objets/SM_GrassMedium01;attente de revue
+PolyHaven/grass_medium_02/grass_medium_02_2k.gltf;/Game/ZMB/Objets/SM_GrassMedium02;attente de revue
+PolyHaven/hanging_industrial_lamp/hanging_industrial_lamp_2k.gltf;/Game/ZMB/Objets/SM_HangingIndustrialLamp;attente de revue
+PolyHaven/industrial_wall_lamp/industrial_wall_lamp_2k.gltf;/Game/ZMB/Objets/SM_IndustrialWallLamp;attente de revue
+PolyHaven/kloppenheim_07_puresky/kloppenheim_07_puresky_2k.hdr;/Game/ZMB/Textures/T_kloppenheim_07_puresky;simulation /Game/ZMB_Atelier/hdri_kloppenheim_07_puresky
+PolyHaven/korean_fire_extinguisher_01/korean_fire_extinguisher_01_2k.gltf;/Game/ZMB/Objets/SM_KoreanFireExtinguisher01;attente de revue
+PolyHaven/ladder_sectioned_01/ladder_sectioned_01_2k.gltf;/Game/ZMB/Objets/SM_LadderSectioned01;attente de revue
+PolyHaven/metal_jerrycan_green/metal_jerrycan_green_2k.gltf;/Game/ZMB/Objets/SM_MetalJerrycanGreen;attente de revue
+PolyHaven/metal_toolbox/metal_toolbox_2k.gltf;/Game/ZMB/Objets/SM_MetalToolbox;attente de revue
+PolyHaven/modular_airduct_rectangular_01/modular_airduct_rectangular_01_2k.gltf;/Game/ZMB/Objets/SM_ModularAirductRectangular01;attente de revue
+PolyHaven/modular_chainlink_fence/modular_chainlink_fence_2k.gltf;/Game/ZMB/Objets/SM_ModularChainlinkFence;attente de revue
+PolyHaven/modular_electric_cables/modular_electric_cables_2k.gltf;/Game/ZMB/Objets/SM_ModularElectricCables;attente de revue
+PolyHaven/modular_electricity_poles/modular_electricity_poles_2k.gltf;/Game/ZMB/Objets/SM_ModularElectricityPoles;attente de revue
+PolyHaven/modular_industrial_pipes_01/modular_industrial_pipes_01_2k.gltf;/Game/ZMB/Objets/SM_ModularIndustrialPipes01;attente de revue
+PolyHaven/modular_metal_gutter/modular_metal_gutter_2k.gltf;/Game/ZMB/Objets/SM_ModularMetalGutter;attente de revue
+PolyHaven/modular_pipes/modular_pipes_2k.gltf;/Game/ZMB/Objets/SM_ModularPipes;attente de revue
+PolyHaven/modular_street_seating/modular_street_seating_2k.gltf;/Game/ZMB/Objets/SM_ModularStreetSeating;attente de revue
+PolyHaven/mounted_fluorescent_lights/mounted_fluorescent_lights_2k.gltf;/Game/ZMB/Objets/SM_MountedFluorescentLights;attente de revue
+PolyHaven/pipe_wrench/pipe_wrench_2k.gltf;/Game/ZMB/Objets/SM_PipeWrench;attente de revue
+PolyHaven/plastic_crate_03/plastic_crate_03_2k.gltf;/Game/ZMB/Objets/SM_PlasticCrate03;attente de revue
+PolyHaven/portable_searchlight/portable_searchlight_2k.gltf;/Game/ZMB/Objets/SM_PortableSearchlight;attente de revue
+PolyHaven/projector_screen/projector_screen_2k.gltf;/Game/ZMB/Objets/SM_ProjectorScreen;attente de revue
+PolyHaven/retro_multimeter/retro_multimeter_2k.gltf;/Game/ZMB/Objets/SM_RetroMultimeter;attente de revue
+PolyHaven/rollershutter_window_01/rollershutter_window_01_2k.gltf;/Game/ZMB/Objets/SM_RollershutterWindow01;attente de revue
+PolyHaven/shrub_01/shrub_01_2k.gltf;/Game/ZMB/Objets/SM_Shrub01;attente de revue
+PolyHaven/shrub_02/shrub_02_2k.gltf;/Game/ZMB/Objets/SM_Shrub02;attente de revue
+PolyHaven/shrub_03/shrub_03_2k.gltf;/Game/ZMB/Objets/SM_Shrub03;attente de revue
+PolyHaven/shrub_04/shrub_04_2k.gltf;/Game/ZMB/Objets/SM_Shrub04;attente de revue
+PolyHaven/standing_chalkboard_01/standing_chalkboard_01_2k.gltf;/Game/ZMB/Objets/SM_StandingChalkboard01;attente de revue
+PolyHaven/stick_grenade/stick_grenade_2k.gltf;/Game/ZMB/Objets/SM_StickGrenade;attente de revue
+PolyHaven/street_lamp_02/street_lamp_02_2k.gltf;/Game/ZMB/Objets/SM_StreetLamp02;attente de revue
+PolyHaven/vintage_flashlight/vintage_flashlight_2k.gltf;/Game/ZMB/Objets/SM_VintageFlashlight;attente de revue
+PolyHaven/wooden_crate_02/wooden_crate_02_2k.gltf;/Game/ZMB/Objets/SM_WoodenCrate02;attente de revue
+Surfaces/asphalt_02/Diffuse.jpg;/Game/ZMB/Surfaces/asphalt_02/Diffuse;simulation /Game/ZMB_Atelier/Surfaces_asphalt_02_Diffuse
+Surfaces/asphalt_02/arm.jpg;/Game/ZMB/Surfaces/asphalt_02/arm;simulation /Game/ZMB_Atelier/Surfaces_asphalt_02_arm
+Surfaces/asphalt_02/nor_dx.jpg;/Game/ZMB/Surfaces/asphalt_02/nor_dx;simulation /Game/ZMB_Atelier/Surfaces_asphalt_02_nor_dx
+Surfaces/asphalt_02/nor_gl.jpg;/Game/ZMB/Surfaces/asphalt_02/nor_gl;variante OpenGL ignorée
+Surfaces/concrete_debris/Diffuse.jpg;/Game/ZMB/Surfaces/concrete_debris/Diffuse;simulation /Game/ZMB_Atelier/Surfaces_concrete_debris_Diffuse
+Surfaces/concrete_debris/arm.jpg;/Game/ZMB/Surfaces/concrete_debris/arm;simulation /Game/ZMB_Atelier/Surfaces_concrete_debris_arm
+Surfaces/concrete_debris/nor_dx.jpg;/Game/ZMB/Surfaces/concrete_debris/nor_dx;simulation /Game/ZMB_Atelier/Surfaces_concrete_debris_nor_dx
+Surfaces/concrete_debris/nor_gl.jpg;/Game/ZMB/Surfaces/concrete_debris/nor_gl;variante OpenGL ignorée
+Surfaces/gravel_floor/Diffuse.jpg;/Game/ZMB/Surfaces/gravel_floor/Diffuse;simulation /Game/ZMB_Atelier/Surfaces_gravel_floor_Diffuse
+Surfaces/gravel_floor/arm.jpg;/Game/ZMB/Surfaces/gravel_floor/arm;simulation /Game/ZMB_Atelier/Surfaces_gravel_floor_arm
+Surfaces/gravel_floor/nor_dx.jpg;/Game/ZMB/Surfaces/gravel_floor/nor_dx;simulation /Game/ZMB_Atelier/Surfaces_gravel_floor_nor_dx
