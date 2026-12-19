@@ -115,6 +115,7 @@
  "coque_s_brick": {
   "coque": true,
   "tex": "brick_wall_02",
+  "tex_repli": "red_brick",
   "taille": 2.2,
   "uv_maillage": 2.0,
   "teinte": "#7d6c60",
@@ -124,6 +125,7 @@
  "coque_s_pave": {
   "coque": true,
   "tex": "brick_moss_001",
+  "tex_repli": "red_brick",
   "taille": 2.0,
   "uv_maillage": 2.0,
   "teinte": "#8a857a",
@@ -141,6 +143,7 @@
  "coque_s_floor": {
   "coque": true,
   "tex": "concrete_floor_damaged_01",
+  "tex_repli": "damaged_concrete_floor",
   "taille": 3.0,
   "uv_maillage": 2.0,
   "teinte": "#a29e94",
@@ -149,6 +152,7 @@
  "coque_s_silt": {
   "coque": true,
   "tex": "concrete_moss",
+  "tex_repli": "concrete_debris",
   "taille": 2.0,
   "uv_maillage": 2.0,
   "teinte": "#5e5c48",
@@ -157,6 +161,7 @@
  "coque_s_tile": {
   "coque": true,
   "tex": "Tiles133D",
+  "tex_repli": "Tiles133A",
   "taille": 1.8,
   "uv_maillage": 2.0,
   "teinte": "#d4d0c4",
@@ -167,6 +172,7 @@
  "coque_s_tile_b": {
   "coque": true,
   "tex": "Tiles134D",
+  "tex_repli": "Tiles040",
   "taille": 2.0,
   "uv_maillage": 2.0,
   "teinte": "#b4b0a6",
@@ -186,6 +192,7 @@
  "coque_s_gravel": {
   "coque": true,
   "tex": "gravel_floor",
+  "tex_repli": "concrete_debris",
   "taille": 1.5,
   "uv_maillage": 2.0,
   "teinte": "#6c6860",
@@ -194,6 +201,7 @@
  "coque_s_dirty": {
   "coque": true,
   "tex": "dirty_concrete",
+  "tex_repli": "concrete_wall_006",
   "taille": 2.5,
   "uv_maillage": 2.0,
   "teinte": "#7c7a72",

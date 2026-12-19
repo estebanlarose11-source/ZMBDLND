@@ -316,8 +316,10 @@ def instance_matiere(cle, biblio, anonymes, reimporter):
     e = biblio.get(cle)
     bc = n = orm = None
     if e is not None:
-        tex = e.get("tex")
-        if tex:
+        # « tex_repli » : une texture déjà là, en attendant la vraie (souterrain, lot U8e)
+        for tex in (e.get("tex"), e.get("tex_repli")):
+            if not tex or bc:
+                continue
             bc = texture("ph/tex/%s_diff.jpg" % tex, "bc", reimporter) or texture("ph/tex/%s_diff.png" % tex, "bc", reimporter)
             n = texture("ph/tex/%s_nor.jpg" % tex, "n", reimporter) or texture("ph/tex/%s_nor.png" % tex, "n", reimporter)
             orm = texture("ph/tex/%s_arm.jpg" % tex, "orm", reimporter) or texture("ph/tex/%s_arm.png" % tex, "orm", reimporter)
@@ -524,6 +526,11 @@ def run(reimporter=False, lumieres=True):
             dyn = m["groupe"].startswith("dyn-")
             poser_maillage(mesh, IDENTITE, "Morceau_" + nom, ("Carte/Dynamique/" if dyn else "Carte/Morceaux/") + m["groupe"],
                            ("zmb_dyn",) if dyn else ())
+
+        # les matières du souterrain : le maillage est fait en jeu par AZSouterrain (lot U8e), pas par l'export
+        for cle in biblio:
+            if cle.startswith("coque_s_"):
+                instance_matiere(cle, biblio, anonymes, reimporter)
 
         nouveaux = {}
         mailles = {}
