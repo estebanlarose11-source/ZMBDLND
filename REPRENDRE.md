@@ -40,6 +40,10 @@ graphismes**. Fait (essais : avant/après identiques à l'œil, `ZB_SANS_OPTIM=1
   adresse directe `media.githubusercontent.com` (plus de redirection) ; curl 64 bits (`Sysnative`) 2 essais, puis
   BITS (`Start-BitsTransfer`), puis PowerShell (`WebClient`) ; chaque essai écrit son code et la taille reçue dans le
   détail de l'installation, et le message d'échec les affiche.
+- **Bug des installateurs 8 et 9 (corrigé le 19 décembre 2026)** : avec `TEXTURES=garder`, `ZMBLAND_textures.pck` est
+  un lien ; `stat -c %s` donnait la taille du lien (54 octets), si bien que l'installateur effaçait les textures bien
+  téléchargées (« reçu 1862466228 octets sur 54 »). `tools/windows.sh` prend maintenant `stat -L` et s'arrête si la
+  taille est sous 100 Mo. Ne jamais republier un installateur sans voir la ligne `TEXSIZE 1862466228`.
 - **Caméra sans tremblements (version 9)** : à la demande du propriétaire (« ça fait que de trembler, ça fait bugger
   les textures »), `player.gd update_camera` ne fait plus bouger la vue : ni secousses (`shake` reste calculé mais
   n'agit plus), ni balancement de la marche, ni respiration, ni visée qui tremble après une course. Restent le recul
