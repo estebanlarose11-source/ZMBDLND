@@ -169,6 +169,8 @@ def run():
     effacer_ancien()
     eclairage()
     maquette_grise()
+    if hasattr(unreal, "ZEditorOutils"):      # lot U4 : volume de navigation des zombies
+        unreal.ZEditorOutils.creer_navigation(unreal.EditorLevelLibrary.get_editor_world(), 300.0)
     les.save_current_level()
     unreal.log("ZMB : projet prêt. Appuyer sur Jouer (Alt+P) : le joueur apparaît dans le sas d'entrée.")
 

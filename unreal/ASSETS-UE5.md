@@ -79,6 +79,12 @@ pivot au sol).
   données par le C++ : `Vitesse`, `Etat` (erre, cherche, chasse, mange, rampe), `Attaque`, `Touche`, `Mort`.
 - Animations attendues par zombie : marche lente, marche rapide, course, attente, attaque (2), saisie, coup reçu,
   chute, ramper, manger (penché sur un corps), se relever.
+- **Ce que lit le C++ dès le lot U4** (avant l'`ABP_`, qui viendra avec les animations complètes) : le maillage
+  `zombies3d/<type>` (registre), les **pieds à l'origine, face à +X**, à sa vraie taille ; son physics asset
+  (ragdoll à la mort ; sans lui, le zombie joue `zombies3d/anim_death`) ; et cinq animations partagées, sur place
+  (sans déplacement du bassin) : `zombies3d/anim_idle`, `anim_walk` (pas à 0,9 m/s), `anim_run` (1,6 m/s),
+  `anim_attack` (le bras s'abat vers la moitié du geste), `anim_death`. Le C++ règle la vitesse de lecture sur la
+  vitesse réelle du zombie. L'os de la tête doit finir par « head » (tir à la tête : la tête disparaît).
 - Bras du joueur : un `SK_` de bras par arme (ou un seul bras + armes attachées), animations : sortir, ranger,
   attente, tir, recharger (chargeur vide / partiel), désenrayer, garnir un chargeur, viser.
 

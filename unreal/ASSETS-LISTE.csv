@@ -306,3 +306,10 @@ zombies3d/hazmat;zombies3d;0.02 x 0.02 x 0.00;15521;oui;4;/Game/ZMB/Personnages/
 zombies3d/ouvrier;zombies3d;1.03 x 1.79 x 0.41;29998;oui;6;/Game/ZMB/Personnages/Zombies/SK_Ouvrier;à produire;Male Zombie
 zombies3d/policier;zombies3d;0.86 x 1.82 x 0.38;29999;oui;6;/Game/ZMB/Personnages/Zombies/SK_Policier;à produire;Old Man Police Zombie
 zombies3d/soldat;zombies3d;0.95 x 0.34 x 1.84;7176;oui;6;/Game/ZMB/Personnages/Zombies/SK_Soldat;à produire;Zombie Soldier
+vue/arme_provisoire;vue;;;;;/Game/ZMB/Armes/SM_ArmeProvisoire;à produire;repère de l'arme en main tant que les armes animées n'existent pas
+zombies3d/anim_attack;zombies3d;;;;;/Game/ZMB/Personnages/Zombies/Animations/A_AnimAttack;à produire;zombie : coup (le bras s'abat vers la moitié)
+zombies3d/anim_death;zombies3d;;;;;/Game/ZMB/Personnages/Zombies/Animations/A_AnimDeath;à produire;zombie : chute (si pas de physics asset)
+zombies3d/anim_idle;zombies3d;;;;;/Game/ZMB/Personnages/Zombies/Animations/A_AnimIdle;à produire;zombie : repos (boucle, sur place)
+zombies3d/anim_run;zombies3d;;;;;/Game/ZMB/Personnages/Zombies/Animations/A_AnimRun;à produire;zombie : course (boucle, sur place, 1,6 m/s)
+zombies3d/anim_walk;zombies3d;;;;;/Game/ZMB/Personnages/Zombies/Animations/A_AnimWalk;à produire;zombie : marche (boucle, sur place, 0,9 m/s)
+zombies3d/repere;zombies3d;;;;;/Game/ZMB/Personnages/Zombies/M_Repere;à produire;matériau du repère d'un zombie sans modèle

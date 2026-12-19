@@ -34,6 +34,17 @@ DOSSIER = {
     "vivant": "Environnement/Nature", "hdri": "Textures",
 }
 
+# Identifiants propres à la version Unreal (pas dans le catalogue Godot) : identifiant -> (préfixe, dossier, description)
+EXTRA = {
+    "vue/arme_provisoire": ("SM_", "Armes", "repère de l'arme en main tant que les armes animées n'existent pas"),
+    "zombies3d/repere": ("M_", "Personnages/Zombies", "matériau du repère d'un zombie sans modèle"),
+    "zombies3d/anim_idle": ("A_", "Personnages/Zombies/Animations", "zombie : repos (boucle, sur place)"),
+    "zombies3d/anim_walk": ("A_", "Personnages/Zombies/Animations", "zombie : marche (boucle, sur place, 0,9 m/s)"),
+    "zombies3d/anim_run": ("A_", "Personnages/Zombies/Animations", "zombie : course (boucle, sur place, 1,6 m/s)"),
+    "zombies3d/anim_attack": ("A_", "Personnages/Zombies/Animations", "zombie : coup (le bras s'abat vers la moitié)"),
+    "zombies3d/anim_death": ("A_", "Personnages/Zombies/Animations", "zombie : chute (si pas de physics asset)"),
+}
+
 
 def nom_asset(ident, squelette):
     base = ident.split("/")[-1]
@@ -65,6 +76,13 @@ def main():
         lignes.append([ident, groupe, "%.2f x %.2f x %.2f" % tuple(t[:3]) if len(t) >= 3 else "",
                        e.get("triangles", ""), "oui" if sq else "non", e.get("animations", 0) or 0,
                        attendu, "importé" if chemin else "à produire", e.get("titre", "")])
+    for ident, (pre, dossier, titre) in sorted(EXTRA.items()):
+        groupe = ident.split("/")[0]
+        base = "".join(p[:1].upper() + p[1:] for p in ident.split("/")[-1].split("_") if p)
+        chemin = ancien.get(ident, "")
+        registre.setdefault(groupe, {})[ident] = chemin
+        lignes.append([ident, groupe, "", "", "", "", "/Game/ZMB/%s/%s%s" % (dossier, pre, base),
+                       "importé" if chemin else "à produire", titre])
     with open(REGISTRE, "w", encoding="utf-8") as f:
         json.dump(registre, f, ensure_ascii=False, indent="\t", sort_keys=True)
         f.write("\n")

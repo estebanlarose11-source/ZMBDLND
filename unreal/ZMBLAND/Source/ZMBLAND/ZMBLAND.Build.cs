@@ -17,5 +17,11 @@ public class ZMBLAND : ModuleRules
 			"AIModule", "NavigationSystem", "GameplayTasks",
 			"Niagara", "PhysicsCore", "AssetRegistry"
 		});
+
+		// Outils de l'éditeur (UZEditorOutils : volume de navigation de la carte) : seulement dans l'éditeur.
+		if (Target.bBuildEditor)
+		{
+			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd" });
+		}
 	}
 }

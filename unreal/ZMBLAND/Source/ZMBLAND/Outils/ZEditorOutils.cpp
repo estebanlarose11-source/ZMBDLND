@@ -1,0 +1,79 @@
+#include "Outils/ZEditorOutils.h"
+#include "ZMBLAND.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "GameFramework/Actor.h"
+#include "NavMesh/NavMeshBoundsVolume.h"
+#include "NavigationSystem.h"
+
+#if WITH_EDITOR
+#include "ActorFactories/ActorFactory.h"
+#include "Builders/CubeBuilder.h"
+#endif
+
+FVector UZEditorOutils::CreerNavigation(UObject* WorldContext, float Marge)
+{
+#if WITH_EDITOR
+	UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr;
+	if (!World)
+	{
+		return FVector::ZeroVector;
+	}
+	static const FName Tag(TEXT("zmb_nav"));
+	FBox Box(ForceInit);
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		AActor* A = *It;
+		if (A->ActorHasTag(Tag))
+		{
+			continue;
+		}
+		if (A->ActorHasTag(TEXT("zmb_carte")) || A->ActorHasTag(TEXT("zmb_gris")))
+		{
+			const FBox B = A->GetComponentsBoundingBox(true);
+			if (B.IsValid && B.GetExtent().GetMax() < 500000.f)
+			{
+				Box += B;
+			}
+		}
+	}
+	if (!Box.IsValid)
+	{
+		UE_LOG(LogZMB, Warning, TEXT("Navigation : aucun décor (zmb_carte / zmb_gris) dans la carte"));
+		return FVector::ZeroVector;
+	}
+	Box = Box.ExpandBy(Marge);
+	for (TActorIterator<ANavMeshBoundsVolume> It(World); It; ++It)
+	{
+		if (It->ActorHasTag(Tag))
+		{
+			World->EditorDestroyActor(*It, true);
+		}
+	}
+	FActorSpawnParameters P;
+	P.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	ANavMeshBoundsVolume* V = World->SpawnActor<ANavMeshBoundsVolume>(Box.GetCenter(), FRotator::ZeroRotator, P);
+	if (!V)
+	{
+		return FVector::ZeroVector;
+	}
+	UCubeBuilder* Cube = NewObject<UCubeBuilder>();
+	const FVector Size = Box.GetSize();
+	Cube->X = Size.X;
+	Cube->Y = Size.Y;
+	Cube->Z = Size.Z;
+	UActorFactory::CreateBrushForVolumeActor(V, Cube);
+	V->Tags.Add(Tag);
+	V->SetActorLabel(TEXT("ZMB_Navigation"));
+	V->SetFolderPath(TEXT("ZMB"));
+	if (UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(World))
+	{
+		Nav->OnNavigationBoundsUpdated(V);
+		Nav->Build();
+	}
+	UE_LOG(LogZMB, Log, TEXT("Navigation : volume de %.0f x %.0f x %.0f m"), Size.X / 100.f, Size.Y / 100.f, Size.Z / 100.f);
+	return Size;
+#else
+	return FVector::ZeroVector;
+#endif
+}

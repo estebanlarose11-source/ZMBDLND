@@ -327,6 +327,9 @@
 		"vivant/corbeau": "",
 		"vivant/feuilles": ""
 	},
+	"vue": {
+		"vue/arme_provisoire": ""
+	},
 	"web": {
 		"web/arms": "",
 		"web/gun_bar": "",
@@ -342,6 +345,11 @@
 		"web/gun_trench": ""
 	},
 	"zombies3d": {
+		"zombies3d/anim_attack": "",
+		"zombies3d/anim_death": "",
+		"zombies3d/anim_idle": "",
+		"zombies3d/anim_run": "",
+		"zombies3d/anim_walk": "",
 		"zombies3d/blouse": "",
 		"zombies3d/brute": "",
 		"zombies3d/civil": "",
@@ -352,6 +360,7 @@
 		"zombies3d/hazmat": "",
 		"zombies3d/ouvrier": "",
 		"zombies3d/policier": "",
+		"zombies3d/repere": "",
 		"zombies3d/soldat": ""
 	}
 }

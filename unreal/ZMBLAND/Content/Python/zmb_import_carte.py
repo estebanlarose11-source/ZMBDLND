@@ -452,6 +452,15 @@ def ecrire_registre(nouveaux):
     log("registre : %d modèles provisoires inscrits dans assets_ue.json" % n)
 
 
+def navigation():
+    """Pose le volume de navigation des zombies (UZEditorOutils, C++). Sans le module compilé : on le dit."""
+    if not hasattr(unreal, "ZEditorOutils"):
+        avert("navigation : recompiler le projet (lot U4), puis relancer ce script ou zmb_navigation.py")
+        return
+    taille = unreal.ZEditorOutils.creer_navigation(unreal.EditorLevelLibrary.get_editor_world(), 300.0)
+    log("navigation : volume de %.0f x %.0f x %.0f m" % (taille.x / 100.0, taille.y / 100.0, taille.z / 100.0))
+
+
 def run(reimporter=False, lumieres=True):
     layout = lire_json(os.path.join(DOSSIER_CARTE, "layout_ue.json"))
     biblio = lire_json(os.path.join(DATA, "materiaux.json"))
@@ -553,7 +562,8 @@ def run(reimporter=False, lumieres=True):
                 lumiere(d)
 
         tache.enter_progress_frame(1, "navigation")
-        # la navigation des zombies sera faite en C++ au lot U4 (navmesh dynamique autour des zombies)
+        # le volume de navigation des zombies autour de toute la carte (lot U4, C++ : Python ne sait pas former un volume)
+        navigation()
 
         tache.enter_progress_frame(1, "sauvegarde")
         if nouveaux:

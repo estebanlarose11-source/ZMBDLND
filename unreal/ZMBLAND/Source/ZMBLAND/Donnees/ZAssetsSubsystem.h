@@ -34,6 +34,8 @@ public:
 	UMaterialInterface* Material(FName Id);
 	USoundBase* Sound(FName Id);
 	UNiagaraSystem* Vfx(FName Id);
+	/** N'importe quel asset du registre (animations…), nul s'il n'y en a pas encore. */
+	UObject* Asset(FName Id, UClass* Class) { return Load(Id, Class); }
 
 	/** Chemin déclaré pour un identifiant (vide s'il n'y en a pas). */
 	FString PathOf(FName Id) const;

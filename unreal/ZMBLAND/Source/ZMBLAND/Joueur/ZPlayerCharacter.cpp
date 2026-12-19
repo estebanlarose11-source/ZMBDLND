@@ -3,6 +3,7 @@
 #include "Armes/ZWeaponComponent.h"
 #include "Interface/ZHUD.h"
 #include "Audio/ZAudioSubsystem.h"
+#include "Zombies/ZPopulationSubsystem.h"
 #include "Perception/AISense_Hearing.h"
 #include "Engine/World.h"
 #include "CollisionQueryParams.h"
@@ -75,6 +76,11 @@ void AZPlayerCharacter::BeginPlay()
 	Weapons->HipFov = HipFov;
 	Weapons->Init(Camera);
 	BindHud();
+	// les tirs et les pas s'entendent : le bruit va aux zombies (port de G.noise)
+	if (UZPopulationSubsystem* Pop = UZPopulationSubsystem::Get(this))
+	{
+		Weapons->OnNoise.AddUniqueDynamic(Pop, &UZPopulationSubsystem::Noise);
+	}
 }
 
 void AZPlayerCharacter::PossessedBy(AController* NewController)

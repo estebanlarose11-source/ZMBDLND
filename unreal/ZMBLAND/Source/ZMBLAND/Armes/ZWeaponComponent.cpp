@@ -639,9 +639,18 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
 		TArray<FHitResult> Hits;
 		GetWorld()->LineTraceMultiByChannel(Hits, O, O + D * 15000.f, BalleChannel, Q);
 		int32 Pen = W.Pen;
+		TSet<AActor*> Seen;                 // un corps touché par plusieurs de ses composants ne compte qu'une fois
 		for (const FHitResult& H : Hits)
 		{
 			AActor* A = H.GetActor();
+			if (A && Seen.Contains(A))
+			{
+				continue;
+			}
+			if (A)
+			{
+				Seen.Add(A);
+			}
 			const bool bBody = A && A->CanBeDamaged() && A->IsA<APawn>();
 			if (!bBody)
 			{

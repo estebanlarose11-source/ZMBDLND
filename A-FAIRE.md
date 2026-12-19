@@ -1463,8 +1463,8 @@ des captures, et ne casse pas les autres.
   Dormir = noir 1,6 s, souffle rendu, sauvegarde v2 avec « refuge » (les v1 se lisent encore). L'interphone
   n'écrit plus rien ; la pause affiche « Sauvegarde : aux refuges » (bouton grisé) ; l'écran de mort propose
   « Dernier refuge ». Vérifié par CHECK refuges. Capture : ref_forte (ref_camp dépasse la mémoire du rendu logiciel).
-- [ ] **H8. Population fixe** : fin des vagues et de la menace affichée ; zombies placés par quartier, moins nombreux,
-  plus coriaces.
+- [~] **H8. Population fixe** : fin des vagues et de la menace affichée ; zombies placés par quartier, moins nombreux,
+  plus coriaces. Fait dans la version Unreal (lot U4).
 - [ ] **H9. IA zombie** : attirés par la lampe, repas sur les corps (on peut les contourner), pistage sonore de loin,
   faux morts au sol.
 - [ ] **H10. Démembrement fonctionnel** : jambes → rampe, bras → ne saisit plus.
@@ -1525,8 +1525,14 @@ réussi chez lui ([~] = écrit et poussé, en attente d'essai).
   enrayement, tir à balles qui traversent (canal de collision « Balle »), tête, portée, recul qui revient seul,
   2 armes longues + 1 de poing. Écrit, à essayer sur le PC. Reste pour plus tard : le chargeur lâché en objet
   à ramasser (U7), les armes et bras animés (assets ChatGPT), impacts et douilles en Niagara (U11).
-- [ ] **U4. Les zombies** : modèle animé, IA (vue, ouïe, erre / cherche / chasse / endormi), ragdoll ;
-  **population fixe (H8)** directement ici.
+- [~] **U4. Les zombies** : `AZZombie` (port de zombie.gd) : erre autour de sa place, face à un mur ou endormi
+  debout ; vue (cône ±60°, 13 m, ×1,7 lampe allumée, murs), ouïe (tirs, pas, cris, plus court derrière un mur),
+  va voir, chasse par le navmesh (dynamique), frappe au milieu du geste, bronche, titube, boite, tête ; ragdoll
+  (ou chute) et corps 25 s. **Population fixe (H8)** : `godot/tools/population_ue5.gd` → `population.json`
+  (89 zombies par quartier, 180 PV de base, aucun près du départ et des refuges), `UZPopulationSubsystem`
+  (posés une fois, morts retenus pour la sauvegarde). Volume de navigation : `UZEditorOutils` + `zmb_navigation.py`.
+  Écrit, à essayer sur le PC (README, étapes 13 à 15). Reste : zombies spéciaux (hurleur, gonflé, rampant) avec U11,
+  animations complètes (`ABP_`) quand les modèles arrivent.
 - [ ] **U5. Le sac** : logique 6 × 4 et écran UMG d'après l'image de référence.
 - [ ] **U6. Les blessures** (H6).
 - [ ] **U7. Portes à clé et à code, caches, troc, fouille, documents, scènes figées** (H1–H3).

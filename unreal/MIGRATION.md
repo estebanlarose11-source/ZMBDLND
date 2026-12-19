@@ -46,7 +46,7 @@ modèles 3D sont faits à part (ChatGPT, côté propriétaire) et intégrés au 
 | U1 | level.gd, act2.gd, batiments.gd, maisons.gd, jardins.gd, rues.gd, souterrain.gd, valcourt.gd, kit.gd, bloc.gd, emballage.gd, mobilier.gd, nature.gd, mat.gd | Export de la carte construite par Godot (`godot/tools/export_ue5.gd`) → `Content/Python/zmb_import_carte.py` qui la pose dans `L_LaBreche` (mêmes coordonnées) |
 | U2 | player.gd (santé, endurance, souffle retenu, lampe qu'on secoue, pas qui s'entendent), sfx.gd | `AZPlayerCharacter`, `UZAudioSubsystem`, `AZHUD` (provisoire) |
 | U3 | weapons.gd, armes.json | `UZWeaponComponent` : chargeurs, calibres, usure, enrayement, rechargements réalistes, tir à balles qui traversent |
-| U4 | zombie.gd, director.gd (population fixe, H8), speciaux.gd, anim.gd, poupee.gd | `AZZombie` + `AZZombieAI` (vue, ouïe, erre / cherche / chasse / endormi) |
+| U4 | zombie.gd, director.gd (population fixe, H8), speciaux.gd, anim.gd, poupee.gd | `AZZombie` (vue, ouïe, erre / va voir / chasse / endormi, titube, boite, ragdoll), `UZPopulationSubsystem` (population.json, bruit), `UZEditorOutils` (volume de navigation) |
 | U5 | sac.gd, sac_ecran.gd | `UZInventory` + écran UMG du sac |
 | U6 | blessures.gd | `UZWounds` |
 | U7 | acces.gd, shop.gd, caches.gd, troc.gd, fouille.gd, loot.gd, documents.gd, recit.gd | portes à clé/code, caches, troc, fouille, documents |

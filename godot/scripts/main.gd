@@ -76,6 +76,10 @@ func _ready() -> void:
 			get_tree().quit()
 			return
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--population-ue5"):       # migration Unreal, lot U4 : population fixe (tools/population_ue5.gd)
+			preload("res://tools/population_ue5.gd").run(a.substr(17) if a.begins_with("--population-ue5=") else "")
+			get_tree().quit()
+			return
 		if a.begins_with("--export-ue5"):           # migration Unreal (branche ue5), lot U1 : tools/export_ue5.gd
 			preload("res://tools/export_ue5.gd").run(self, a.substr(13) if a.begins_with("--export-ue5=") else "", a.begins_with("--export-ue5="))
 			get_tree().quit()

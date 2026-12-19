@@ -1,0 +1,142 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "ZZombie.generated.h"
+
+class UStaticMeshComponent;
+class UAnimSequenceBase;
+
+/** Une place de population.json (tirée de la version Godot, tools/population_ue5.gd). */
+USTRUCT(BlueprintType)
+struct FZZombieSpawn
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") double X = 0.0;     // mètres, repère Godot
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") double Y = 0.0;
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") double Z = 0.0;
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") double Yaw = 0.0;   // radians, repère Godot
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") FName Type = "civil";
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") FName Kind = "walk"; // walk | jog | run
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") float Speed = 1.2f;  // m/s
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") float Hp = 180.f;
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") float DmgK = 1.f;
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") float Height = 1.8f; // m (ZTYPES « h »)
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") float Radius = 0.26f;
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") bool bBrute = false;
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") bool bSlow = false;  // combinaison étanche : ne court jamais
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") FName Pose;          // « » | mur | endormi
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") FString Quartier;
+};
+
+UENUM(BlueprintType)
+enum class EZZombieState : uint8
+{
+	Erre,      // il traîne (pas encore vu le joueur) ; avec AlertT > 0 : il va voir un bruit
+	Endormi,   // debout, immobile, jusqu'à ce qu'on le réveille
+	Chasse,
+	Attaque,
+	Mort
+};
+
+/**
+ * Un zombie (port de scripts/zombie.gd, avec la population fixe H8) :
+ *  - il erre autour de sa place (petits trajets, longues pauses) ou reste tourné vers un mur, ou dort debout ;
+ *  - il voit le joueur dans un cône de ±60° jusqu'à 13 m (×1,7 si la lampe est allumée), mur entre eux = rien ;
+ *  - il entend les bruits (UZPopulationSubsystem::Noise : tirs, pas, cris) et va voir ; un tir tout près : il chasse ;
+ *  - il chasse par le navmesh, frappe de près (le coup porte au milieu du geste) ;
+ *  - sous les balles : il bronche, titube après un gros coup, boite si on vise les jambes ;
+ *  - à la mort : ragdoll (si le modèle a son physics asset), sinon il bascule ; le corps reste 25 s.
+ * Modèle : registre « zombies3d/<type> » (squelette) et animations « zombies3d/anim_idle », « _walk », « _run »,
+ * « _attack », « _death » ; sans modèle : un repère gris de sa taille (ASSETS-UE5.md).
+ */
+UCLASS()
+class ZMBLAND_API AZZombie : public ACharacter
+{
+	GENERATED_BODY()
+
+public:
+	AZZombie();
+
+	/** À appeler avant FinishSpawning (UZPopulationSubsystem). */
+	void Setup(const FZZombieSpawn& S, float BaseDamage);
+
+	virtual void Tick(float Dt) override;
+	virtual float TakeDamage(float Damage, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
+
+	/** Un bruit à Wd m (distance de marche estimée), de portée Range m. */
+	void Hear(const FVector& Where, float Wd, float Range, FName Kind);
+	/** Réveil (endormi) dans Delay s. */
+	void Wake(float Delay);
+
+	UFUNCTION(BlueprintPure, Category = "ZMB") bool IsDead() const { return State == EZZombieState::Mort; }
+	UFUNCTION(BlueprintPure, Category = "ZMB") bool IsCalm() const { return State == EZZombieState::Erre || State == EZZombieState::Endormi; }
+
+	UPROPERTY(BlueprintReadOnly, Category = "ZMB") EZZombieState State = EZZombieState::Erre;
+	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float Hp = 180.f;
+	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float MaxHp = 180.f;
+	UPROPERTY(BlueprintReadOnly, Category = "ZMB") FZZombieSpawn Spawn;
+
+protected:
+	virtual void BeginPlay() override;
+
+private:
+	void TickErre(float Dt, float D, const FVector& ToPlayer);
+	void TickChasse(float Dt, float D, const FVector& ToPlayer);
+	void TickMort(float Dt);
+	void Spot();
+	void Alert(const FVector& Where, float Dur);
+	bool Sees(float D, const FVector& ToPlayer) const;
+	void MoveTo(const FVector& Target, float SpeedMs, float Dt);
+	void FaceYaw(float WantDeg, float Rate, float Dt);
+	void Die(bool bHead, const FVector& Dir, const FHitResult* Hit);
+	void Voice(FName Name, float Db = 0.f);
+	void PlayAnim(FName Key, bool bLoop, float Rate = 1.f);
+	float Scale() const { return Spawn.Height / 1.8f; }
+	APawn* Player() const;
+
+	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> Placeholder;
+	UPROPERTY(Transient) TMap<FName, TObjectPtr<UAnimSequenceBase>> Anims;
+	FName CurAnim;
+	bool bHasSkeleton = false;
+
+	float BaseDamage = 28.f;
+	float T = 0.f;
+	float LookT = 0.f;
+	float GroanT = 2.f;
+	float HitCd = 0.f;
+	float Flinch = 0.f;
+	float Atk = 0.f;
+	bool bAtkHit = false;
+	float AtkAt = 0.6f;      // modèles 3D : le coup porte à 0,6 s
+	float AtkLen = 1.15f;
+	float Stag = 0.f;
+	float StagT = 0.f;
+	float StagDur = 0.7f;
+	float StagCd = 0.f;
+	FVector StagDir = FVector::ZeroVector;
+	float StagSide = 1.f;
+	float LegDmg = 0.f;
+	bool bLame = false;
+	float ZStep = 0.f;
+	float WakeT = -1.f;
+	float DeadT = -1.f;
+	float FallSign = 1.f;
+
+	// errer
+	FVector Home = FVector::ZeroVector;
+	FVector ErreTo = FVector::ZeroVector;
+	float ErreWait = 0.f;
+	float ErreGo = 0.f;
+	FVector AlertP = FVector::ZeroVector;
+	float AlertT = 0.f;
+
+	// chemin (navmesh)
+	TArray<FVector> Path;
+	int32 PathI = 0;
+	float RepathT = 0.f;
+	FVector PathGoal = FVector(FLT_MAX);
+	float StuckT = 0.f;
+	FVector LastPos = FVector::ZeroVector;
+};

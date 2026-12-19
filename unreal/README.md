@@ -48,6 +48,19 @@ modèles, instances, lumières, `layout_ue.json`) ; `unreal/Outils/preparer_text
     la lampe qui baisse, le journal `Saved/Logs/ZMBLAND.log` (lignes `LogZMB` : « Armes : 10 armes lues »,
     « Sons : … groupes trouvés »).
 
+## Les zombies (lot U4)
+
+13. Recompiler, puis **Outils > Exécuter un script Python…** → `Content/Python/zmb_navigation.py` : il pose le
+    volume de navigation autour de la carte (touche **P** dans la vue : le sol où les zombies marchent devient vert).
+    `zmb_import_carte.py` le fait aussi tout seul désormais.
+14. Jouer. 89 zombies sont posés une fois pour toutes (population fixe : plus de vagues), surtout dans la ville ;
+    aucun près du sas de départ ni des refuges. Tant que leurs modèles n'existent pas, ce sont des colonnes grises
+    de leur taille. Ils errent, certains face à un mur, d'autres dorment debout ; ils vous voient devant eux
+    (plus loin si la lampe est allumée), entendent les tirs et les pas de course, et viennent voir.
+    Pour visiter sans zombies : console (touche ²) `zmb.sanszombies 1` puis relancer.
+15. À envoyer à Claude : le journal (`Population : 89 zombies posés`, `Navigation : volume de …`), une capture d'un
+    zombie qui vient vers vous, et ce qui cloche (zombie qui traverse un mur, qui reste bloqué, coups qui ne portent pas).
+
 ## Dossiers
 
     unreal/ZMBLAND/
@@ -60,6 +73,8 @@ modèles, instances, lumières, `layout_ue.json`) ; `unreal/Outils/preparer_text
         Armes/                les armes (chargeurs, calibres, usure, enrayement, tir)
         Audio/                les sons (groupes de versions, rechargements placés, atténuation, murs)
         Interface/            le HUD (provisoire jusqu'au lot U10)
+        Zombies/              les zombies et leur population fixe
+        Outils/               fonctions pour les scripts de l'éditeur (volume de navigation)
         Monde/                la carte, les portes, les refuges… (lots suivants)
       Content/
         Data/                 les mêmes JSON que la version Godot (+ assets_ue.json, le registre des modèles)
