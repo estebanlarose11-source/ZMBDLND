@@ -95,3 +95,30 @@ Voir la colonne « identifiant » de `ASSETS-LISTE.csv`. Les premiers utiles, pa
 2. le pistolet de départ `armes/xd` et ses bras (lot U3) ;
 3. le zombie civil (lot U4) ;
 4. les icônes du sac (lot U5).
+
+## Icônes du sac (lot U5)
+
+L'écran du sac cherche `icones/<id>` dans `assets_ue.json` (texture carrée, fond transparent, 256 × 256, trait clair
+sur transparent : le code la teinte). Sans icône, il écrit l'initiale. Identifiants : les objets de
+`Content/Data/sac.json` (trousse, bouteille, brique, conserve, cigarettes, alcool, cafe, antibio, entretien, bandage,
+attelle, dose), les boîtes de cartouches `mun_9mm`, `mun_556`, `mun_762`, `mun_545`, `mun_50ae`, `mun_12`, et les
+pictos de l'interface : sac, poids, coeur, pile, souffle, repere, alerte, rouage, souris, fusil, pistolet.
+
+## Revue du pack V4 (graphics-v3, 19 décembre 2026)
+
+- **Textures** (`GraphicsV3/ZMBLAND/textures`, Poly Haven CC0, créditées) : prises. `Content/Python/zmb_textures_v4.py`
+  les importe et règle sur place les instances de la carte, à la taille réelle (EchelleUV). Sur les 139 propositions
+  de `Correspondances.json`, 78 sont retenues (même famille de surface ; quelques-unes posées sur une surface plus juste
+  du pack : parpaings → concrete_block_wall, briques → factory_brick, carrelages → dirty_tiles, skaï → brown_leather).
+  Écartées : tuiles et ardoises (pas de surface de toit dans le pack), enduits lisses blancs et jaunes, plastiques,
+  tissus (lin, jute, toile : le jean n'en est pas), caoutchouc, rideaux de fer à lames, inox, grilles, sang, plafonds
+  de bureau. Manquent au pack alors que `Correspondances.json` les cite : asphalt_02, concrete_debris, gravel_floor.
+  À fournir pour aller plus loin : une tuile mécanique, une ardoise, un enduit blanc gratté, un plastique sale, un lin,
+  une toile de jute, un caoutchouc, une tôle ondulée à lames, un inox brossé, un plafond de bureau, et les trois manquants.
+- **Véhicules et façades** (`V4/Ville`) : pas posés. Environ 4 600 triangles par véhicule : trop simple pour la règle
+  « pas de low-poly » (une voiture réaliste en jeu : 40 000 à 150 000 triangles avec Nanite). Les façades sont des
+  modules sans intérieur, la carte garde les siennes (ouvertures et collisions faites par le code).
+- **Chien et sanglier** (`V4/Faune`) : pas posés. Style dessin animé (pointes sur le dos, collier clouté, formes
+  taillées) : hors de la règle « 100 % réaliste ». Pour H18, il faut un vrai berger (ou molosse) et un vrai sanglier,
+  peau et poil réalistes, sur un squelette de quadrupède avec ses animations (veille, trot, galop, menace, attaque,
+  impact, mort).

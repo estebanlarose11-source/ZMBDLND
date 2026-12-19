@@ -283,6 +283,11 @@ pièces trop lourdes simplifiées. Gestes des armes : course et sortie emprunté
   bleach_bottle, multi_cleaner_bottle, plastic_bottle_gallon, plastic_container, stationery_supplies,
   plastic_broom, dustpan, painted_wooden_cabinet, wooden_bookshelf_worn, projector_screen, portable_searchlight ;
   tissus : rough_linen, fabric_leather_02, hessian_230 — CC0
+  ; version Unreal, pack V4 de la direction artistique (`GraphicsV3/ZMBLAND/Sources.csv`) : blue_metal_plate, brown_leather,
+  brown_mud_02, brown_planks_04 (Rob Tuytel), chipped_concrete, concrete_panels, damaged_plaster (Amal Kumar),
+  concrete_block_wall (Charlotte Baglioni), concrete_floor_damaged_01, distressed_painted_planks, factory_brick,
+  green_metal_rust, denim_fabric (Rob Tuytel), concrete_wall_004 (Dario Barresi, Charlotte Baglioni),
+  dirty_tiles (Matterfield, Jenelle van Heerden) — CC0
 - ambientCG (https://ambientcg.com) : textures, décalcomanies et façades des tours de bureaux au loin (Facade021A, 022A, 024A, 025A) ;
   carrelage du métro (Tiles133D, Tiles134D) ; feuilles de lierre (LeafSet029, LeafSet017) pour `godot/tools/lierre.py` ; LeafSet017 aussi pour les feuilles mortes que
   le vent pousse (étape 24, `godot/tools/feuilles.py`, recolorées en brun d'automne).

@@ -71,6 +71,14 @@ modèles, instances, lumières, `layout_ue.json`) ; `unreal/Outils/preparer_text
 17. À envoyer à Claude : une capture du sac ouvert (en 1920 × 1080 si possible), et ce qui cloche (textes qui
     débordent, objet qui ne se pose pas, touche sans effet).
 
+## Les textures de la direction artistique (pack V4)
+
+18. Après `zmb_import_carte.py` (ou à tout moment) : **Outils > Exécuter un script Python…** →
+    `Content/Python/zmb_textures_v4.py`. Il importe les surfaces de `GraphicsV3/ZMBLAND/textures` et les pose sur
+    78 matières de la carte (béton, carrelage, brique, tôle, planches, skaï), à leur taille réelle. Le maître
+    `M_ZMB_Surface` est refait une fois (paramètre EchelleUV). L'import de la carte le relance tout seul à la fin.
+    À envoyer à Claude : `Saved/zmb_textures_v4.txt` et des captures du sas, d'une galerie, d'une maison en brique.
+
 ## Dossiers
 
     unreal/ZMBLAND/

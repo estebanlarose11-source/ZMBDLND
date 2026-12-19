@@ -186,16 +186,38 @@ def texture(rel, kind, reimporter):
 
 def maitre():
     """Matériau maître : couleur = BC × Teinte (× couleur des sommets si UtiliserSommets), relief N, ORM (occlusion,
-    rugosité, métal) multipliés par Rugosite et Metal, émission. Les UV sont déjà cuites par l'export."""
+    rugosité, métal) multipliés par Rugosite et Metal, émission. Les UV sont déjà cuites par l'export ; EchelleUV
+    (1 par défaut) les multiplie, pour qu'une texture d'une autre taille réelle garde la bonne taille à l'écran.
+    Un maître d'avant EchelleUV est refait sur place (les instances gardent leurs réglages)."""
     if eal.does_asset_exist(MAITRE):
-        return eal.load_asset(MAITRE)
+        m = eal.load_asset(MAITRE)
+        if "EchelleUV" in [str(x) for x in mel.get_scalar_parameter_names(m)]:
+            return m
+        mel.delete_all_material_expressions(m)
+        graphe(m)
+        log("matériau maître refait (EchelleUV)")
+        return m
     m = at.create_asset("M_ZMB_Surface", "/Game/ZMB/Materiaux/Maitres", unreal.Material, unreal.MaterialFactoryNew())
+    graphe(m)
+    log("matériau maître créé")
+    return m
+
+
+def graphe(m):
     blanc = eal.load_asset("/Engine/EngineResources/WhiteSquareTexture")
     plat = eal.load_asset("/Engine/EngineMaterials/DefaultNormal")
     E = unreal
 
     def expr(cls, x, y):
         return mel.create_material_expression(m, cls, x, y)
+
+    uv = expr(E.MaterialExpressionTextureCoordinate, -1400, 300)
+    ech = expr(E.MaterialExpressionScalarParameter, -1400, 420)
+    ech.set_editor_property("parameter_name", "EchelleUV")
+    ech.set_editor_property("default_value", 1.0)
+    uvs = expr(E.MaterialExpressionMultiply, -1150, 340)
+    mel.connect_material_expressions(uv, "", uvs, "A")
+    mel.connect_material_expressions(ech, "", uvs, "B")
 
     bc = expr(E.MaterialExpressionTextureSampleParameter2D, -900, -300)
     bc.set_editor_property("parameter_name", "BC")
@@ -255,10 +277,11 @@ def maitre():
     mel.connect_material_expressions(emk, "", emm, "B")
     mel.connect_material_property(emm, "", E.MaterialProperty.MP_EMISSIVE_COLOR)
 
+    for t in (bc, n, orm):
+        mel.connect_material_expressions(uvs, "", t, "UVs")
+
     mel.recompile_material(m)
     eal.save_loaded_asset(m)
-    log("matériau maître créé")
-    return m
 
 
 def couleur(c, defaut=(1, 1, 1)):
@@ -566,6 +589,12 @@ def run(reimporter=False, lumieres=True):
         navigation()
 
         tache.enter_progress_frame(1, "sauvegarde")
+        # les textures de la direction artistique (pack V4, dossier GraphicsV3) par-dessus les matières de Godot
+        try:
+            import zmb_textures_v4
+            zmb_textures_v4.appliquer(reimporter)
+        except Exception as ex:   # noqa: BLE001
+            avert("textures V4 non posées : %s" % ex)
         if nouveaux:
             ecrire_registre(nouveaux)
         les.save_current_level()
