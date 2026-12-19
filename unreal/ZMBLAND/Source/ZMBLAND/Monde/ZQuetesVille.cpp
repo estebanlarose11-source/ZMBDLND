@@ -278,7 +278,7 @@ void AZObjetQuete::Build()
 	}
 	else if (Kind == "jerrican")
 	{
-		if (UStaticMesh* Sm = A ? A->Mesh("ph/metal_jerrycan") : nullptr)
+		if (UStaticMesh* Sm = A ? Cast<UStaticMesh>(A->Asset("ph/metal_jerrycan", UStaticMesh::StaticClass())) : nullptr)
 		{
 			Fit(this, Base, TEXT("Jerrican"), Sm, Gd(0.35, 0.45, 0.2), FVector::ZeroVector, FRotator::ZeroRotator);
 		}
@@ -295,7 +295,7 @@ void AZObjetQuete::Build()
 	else
 	{
 		// la clé de la réserve : le vrai trousseau couché par terre, sinon une grosse clé de laiton ; l'étiquette rouge
-		if (UStaticMesh* Sm = A ? A->Mesh("butin/cles") : nullptr)
+		if (UStaticMesh* Sm = A ? Cast<UStaticMesh>(A->Asset("butin/cles", UStaticMesh::StaticClass())) : nullptr)
 		{
 			Fit(this, Base, TEXT("Trousseau"), Sm, FVector(0.18f, 0.18f, 0.18f), FVector(0.f, 0.f, 0.f), FRotator(0.f, 0.f, -90.f));
 		}

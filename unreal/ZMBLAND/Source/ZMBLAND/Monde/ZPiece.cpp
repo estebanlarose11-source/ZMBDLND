@@ -48,7 +48,7 @@ void AZPiece::Build(AActor* Owner, USceneComponent* Parent, FName InId, float K)
 	{
 		// le vrai fusible (registre « butin/fusible »), agrandi en fusible haute tension
 		UZAssetsSubsystem* A = UZAssetsSubsystem::Get(Owner);
-		if (UStaticMesh* Sm = A ? A->Mesh("butin/fusible") : nullptr)
+		if (UStaticMesh* Sm = A ? Cast<UStaticMesh>(A->Asset("butin/fusible", UStaticMesh::StaticClass())) : nullptr)
 		{
 			UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(Owner, TEXT("fusibleModele"));
 			C->SetStaticMesh(Sm);
