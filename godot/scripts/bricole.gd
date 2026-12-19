@@ -408,11 +408,16 @@ func _flame(w: Dictionary, a: Dictionary) -> void:
 	var d: Vector3 = a.d
 	# les flammes partent du bout du canon vers le point visé
 	var fd: Vector3 = ((a.tp as Vector3) - (a.mz as Vector3)).normalized() if float(a.t) > 1.5 else d
-	for i in 9:
+	# le jet : des bouffées de feu qui grossissent (portée ~5 m), quelques étincelles, la lueur orange autour
+	for i in 10:
+		var sv: Vector3 = (fd + (a.rgt as Vector3) * randf_range(-0.07, 0.07) + (a.up as Vector3) * randf_range(-0.05, 0.08)).normalized() * randf_range(8.0, 12.5)
+		# réparties le long des premiers centimètres (le jet reste continu même si l'image prend du retard)
+		G.fx.flame(a.mz + fd * randf_range(0.05, 1.2), sv, randf_range(0.4, 0.6), randf_range(0.16, 0.24), randf_range(0.9, 1.3))
+	for i in 3:
 		var sv: Vector3 = (fd + (a.rgt as Vector3) * randf_range(-0.18, 0.18) + (a.up as Vector3) * randf_range(-0.12, 0.18)).normalized() * randf_range(7.0, 11.0)
-		var hot := randf() < 0.5
-		G.fx.spark(a.mz + fd * 0.1, sv, randf_range(0.35, 0.55), randf_range(0.09, 0.18),
-			Color(1.0, 0.85, 0.4, 1) if hot else Color(1.0, 0.55, 0.15, 1), Color(0.9, 0.2, 0.05, 0.6), -1.5)
+		G.fx.spark(a.mz + fd * 0.1, sv, randf_range(0.35, 0.55), randf_range(0.03, 0.06),
+			Color(1.0, 0.85, 0.4, 1), Color(0.9, 0.2, 0.05, 0.6), -1.5)
+	G.fx.flame_glow(a.mz + fd * 1.6, a.mz, fd)
 	if randf() < 0.4:
 		G.fx.smoke(a.mz + d * 4.0, d * 2.0 + Vector3(0, 1.2, 0), randf_range(0.8, 1.4), 0.3, 1.2, Color(0.15, 0.13, 0.12, 0.35))
 	var fx := d.x

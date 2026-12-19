@@ -2002,7 +2002,7 @@ func _tour() -> void:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--armes="): ids = Array(a.substr(8).split(","))
 		# [tir pendant f images, capture après k images, placement des zombies]
-		var plan := {"riveteuse": [12, 12], "lancescie": [2, 7], "impulsion": [2, 3], "acide": [2, 10], "chalumeau": [14, 14],
+		var plan := {"riveteuse": [12, 12], "lancescie": [2, 7], "impulsion": [2, 3], "acide": [2, 10], "chalumeau": [40, 30],
 			"arbalete": [2, 27], "masse": [2, 6], "baton": [2, 2]}
 		for id in ids:
 			P.x = 9.5; P.z = 12.0; P.yaw = 0.0; P.pitch = -0.04; P.hp = P.hp_max

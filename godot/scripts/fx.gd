@@ -93,6 +93,10 @@ class Pool:
 		mm.visible_instance_count = 0
 
 var SPARK: Pool
+var FLAME: Pool                 # jet du chalumeau : boules de feu qui grossissent, montent et virent au rouge
+var flame_light: OmniLight3D
+var flame_t := 0.0
+var jet: MeshInstance3D         # ruban de feu continu du chalumeau
 var SMOKE: Pool
 var GORE: Pool
 var DEBRIS: Pool
@@ -179,6 +183,27 @@ func _ready() -> void:
 	SPARK = Pool.new(self, _pmat(sh, blob, 0.0, 6.0, 0.0, BaseMaterial3D.BLEND_MODE_ADD), 700)
 	smoke_m = _pmat(sh, smoke_t, 0.06, 0.0, 1.0, BaseMaterial3D.BLEND_MODE_MIX)
 	SMOKE = Pool.new(self, smoke_m, 500)
+	FLAME = Pool.new(self, _pmat(sh, _smoke_tex(128), 0.0, 0.9, 0.0, BaseMaterial3D.BLEND_MODE_ADD), 260)
+	flame_light = OmniLight3D.new()
+	flame_light.light_color = Color(1.0, 0.55, 0.2)
+	flame_light.omni_range = 7.0
+	flame_light.light_energy = 0.0
+	flame_light.shadow_enabled = false
+	flame_light.visible = false
+	add_child(flame_light)
+	# le jet continu (ruban de feu le long de la visée)
+	jet = MeshInstance3D.new()
+	var jq := QuadMesh.new(); jq.size = Vector2(1, 1); jq.subdivide_width = 12
+	jet.mesh = jq
+	var jm := ShaderMaterial.new(); jm.shader = load("res://shaders/flame_jet.gdshader")
+	var nz := FastNoiseLite.new(); nz.seed = 11; nz.frequency = 0.03; nz.fractal_octaves = 3
+	var ni := nz.get_seamless_image(128, 128); ni.generate_mipmaps()
+	jm.set_shader_parameter("noise_tex", ImageTexture.create_from_image(ni))
+	jet.material_override = jm
+	jet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	jet.custom_aabb = AABB(Vector3(-6, -6, -6), Vector3(12, 12, 12))
+	jet.visible = false
+	add_child(jet)
 	var gore_m := _pmat(sh, drop, 0.0, 0.0, 1.0, BaseMaterial3D.BLEND_MODE_MIX)
 	gore_m.set_shader_parameter("light_max", 0.9)       # R3 : gouttes sombres, même sous la lampe (sang mat, pas de lueur)
 	GORE = Pool.new(self, gore_m, 900)
@@ -255,6 +280,9 @@ func _pmat(sh: Shader, t: Texture2D, self_l: float, em: float, lit: float, blend
 	if blend == BaseMaterial3D.BLEND_MODE_ADD:
 		s = Shader.new()
 		s.code = sh.code.replace("blend_mix,", "blend_add, unshaded,")
+		# sans lumière (unshaded), le moteur n'ajoute pas EMISSION : la couleur doit être dans ALBEDO, sinon les
+		# étincelles et les flammes (lit = 0) étaient noires, donc invisibles en mélange additif
+		s.code = s.code.replace("ALBEDO = t.rgb * COLOR.rgb * lit;", "ALBEDO = t.rgb * COLOR.rgb * (lit + self_light + emission);")
 	m.shader = s
 	m.set_shader_parameter("tex", t)
 	m.set_shader_parameter("self_light", self_l)
@@ -381,6 +409,20 @@ func _ring_tex(n: int) -> ImageTexture:
 func spark(p: Vector3, v: Vector3, d: float, s: float, ca: Color, cb: Color, g := 9.0) -> void:
 	SPARK.emit(p, v, d, s, s * 0.3, ca, cb, g, 0.5, 2.5)
 
+## Une bouffée du jet de flammes : part du bout du canon à v, grossit de a à b, monte un peu et rougit en s'éteignant.
+func flame(p: Vector3, v: Vector3, d: float, a: float, b: float) -> void:
+	var hot := randf()
+	var ca := Color(1.0, 0.78 + 0.15 * hot, 0.42 + 0.2 * hot, 0.9)
+	FLAME.emit(p, v, d, a, b, ca, Color(0.85, 0.22, 0.04, 0.5), -2.2, 1.4)
+
+## Lumière orange du jet (tenue quelques images après chaque bouffée, avec un léger vacillement).
+func flame_glow(p: Vector3, mz := Vector3.ZERO, dir := Vector3.ZERO) -> void:
+	flame_light.global_position = p
+	flame_t = 0.12
+	if dir != Vector3.ZERO:
+		var up := Vector3.UP if absf(dir.y) < 0.95 else Vector3.RIGHT
+		jet.global_transform = Transform3D(Basis.looking_at(dir, up), mz)
+
 func smoke(p: Vector3, v: Vector3, d: float, a: float, b: float, col: Color, g := -0.15, dr := 1.2) -> void:
 	SMOKE.emit(p, v, d, a, b, col, Color(col.r * 0.8, col.g * 0.8, col.b * 0.8, col.a * 0.6), g, dr)
 
@@ -506,14 +548,22 @@ func wind_blast(m: Vector3, dir: Vector3, yaw: float) -> void:
 		spark(m, Vector3(dir.x * randf_range(6, 14) + randf_range(-2, 2), dir.y * 8 + randf_range(-1, 2), dir.z * randf_range(6, 14) + randf_range(-2, 2)), randf_range(0.2, 0.45), 0.05, Color(0.7, 0.95, 1, 1), Color(0.3, 0.6, 1, 1), 3.0)
 
 func clear() -> void:
-	for p in [SPARK, SMOKE, GORE, DEBRIS]: p.clear()
+	for p in [SPARK, FLAME, SMOKE, GORE, DEBRIS]: p.clear()
+	flame_t = 0.0
 	tr_a.clear(); casings.clear()
 	for d in holes: d.visible = false
 	for d in bloods: d.visible = false
 
 # ------------------------------------------------------------------ chaque image
 func tick(dt: float) -> void:
-	SPARK.tick(dt); SMOKE.tick(dt); GORE.tick(dt); DEBRIS.tick(dt)
+	SPARK.tick(dt); FLAME.tick(dt); SMOKE.tick(dt); GORE.tick(dt); DEBRIS.tick(dt)
+	flame_t = maxf(0.0, flame_t - dt)
+	flame_light.visible = flame_t > 0.0
+	jet.visible = flame_t > 0.0
+	if flame_t > 0.0:
+		(jet.material_override as ShaderMaterial).set_shader_parameter("power", minf(1.0, flame_t / 0.05))
+	if flame_t > 0.0:
+		flame_light.light_energy = (2.6 + randf_range(-0.6, 0.6)) * minf(1.0, flame_t / 0.06)
 	# traçantes : ruban tourné vers la caméra
 	var cam: Vector3 = G.camera.global_position
 	if motes:
