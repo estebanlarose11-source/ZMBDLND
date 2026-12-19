@@ -162,6 +162,8 @@ var speed := 1.0
 var dmg_k := 1.0
 var stuck_t := 0.0
 var last_d := 1e9
+var stuck_n := 0                       # vérifications de suite sans progrès
+var lost_t := 0.0                      # temps passé perdu (hors du champ de marche, ou coincé)
 var sep_x := 0.0
 var sep_z := 0.0
 var fly = null
@@ -431,6 +433,9 @@ func tick(dt: float, playing: bool) -> void:
 	if not direct:
 		var n = Grid.next_step(x, z)
 		if n != null: tx = n.x; tz = n.y
+		elif playing and not boss: lost_t += dt          # plus de 65 m à pied, ou séparé du joueur : il est perdu
+	if lost_t > 5.0 and playing and not boss:
+		if G.director.relocate(self, lost_t > 20.0): lost_t = 0.0; stuck_n = 0
 	var ux := tx - x
 	var uz := tz - z
 	var ul := maxf(sqrt(ux * ux + uz * uz), 1e-6)
@@ -463,6 +468,11 @@ func tick(dt: float, playing: bool) -> void:
 		if last_d - d < 0.5 and d > 2.0:
 			x += randf_range(-0.4, 0.4); z += randf_range(-0.4, 0.4)
 			c = Grid.collide(Vector2(x, z), 0.3); x = c.x; z = c.y
+			stuck_n += 1
+			if stuck_n >= 3 and d > 4.0 and not boss: lost_t = maxf(lost_t, 5.5)   # coincé 7,5 s : on le replace
+		else:
+			stuck_n = 0
+			if Grid.walk_dist(x, z) >= 0.0: lost_t = 0.0
 		stuck_t = 0.0; last_d = d
 	flinch -= dt
 	stag_t = maxf(0.0, stag_t - dt); stag_cd -= dt

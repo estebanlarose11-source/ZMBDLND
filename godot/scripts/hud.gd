@@ -138,7 +138,6 @@ class Cross extends Control:
 
 ## Ce qui se dessine par-dessus la mini-carte : le joueur, les zombies proches, le repère de l'objectif, le nord.
 class MapOver extends Control:
-	var zs: Array = []          # positions (pixels) des zombies
 	var obj = null              # position (pixels) du repère, ou null
 	var obj_out := false        # repère hors de la carte : flèche sur le bord
 	var north := Vector2.ZERO
@@ -147,9 +146,6 @@ class MapOver extends Control:
 	func _draw() -> void:
 		var c := size / 2.0
 		var R := size.x / 2.0
-		for z in zs:
-			draw_circle(z, 4.6, Color(0, 0, 0, 0.6))
-			draw_circle(z, 3.4, Color("#ff3626"))
 		if obj != null:
 			var p: Vector2 = obj
 			var k := 0.5 + 0.5 * sin(t * 5.0)
@@ -1609,12 +1605,7 @@ func _paint_map(dt: float) -> void:
 	var to_px := func(w: Vector2) -> Vector2:
 		var d := w - Vector2(P.x, P.z)
 		return Vector2(half + d.dot(right) / R * half, half - d.dot(fwd) / R * half)
-	var zs: Array = []
-	for zb in G.zombies:
-		if zb.dead: continue
-		var q: Vector2 = to_px.call(Vector2(zb.x, zb.z))
-		if q.distance_to(Vector2(half, half)) < half - 8.0: zs.append(q)
-	map_over.zs = zs
+	# E2 : plus de points rouges des zombies sur la mini-carte (on les entend, on ne les voit pas venir)
 	var tg = G.radio.target()
 	if tg != null:
 		var q: Vector2 = to_px.call(tg)

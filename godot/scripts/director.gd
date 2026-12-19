@@ -136,7 +136,7 @@ func zombie_stats(c: Dictionary, m: Dictionary) -> Dictionary:
 	return {"kind": kind, "speed": b * m.speed * (1.0 + minf(0.15, level * 0.012)), "hp": round(c.hp * randf_range(0.88, 1.12)), "level": level}
 
 ## Une brèche : zone ouverte, assez loin à pied, pas trop loin, et de préférence hors de vue du joueur.
-func pick_spawn(px: float, pz: float) -> Variant:
+func pick_spawn(px: float, pz: float, hidden_only := false) -> Variant:
 	var ok := []
 	var hidden := []
 	var P = G.player
@@ -154,8 +154,45 @@ func pick_spawn(px: float, pz: float) -> Variant:
 		var in_front: bool = (dx * -sin(P.yaw) + dz * -cos(P.yaw)) / dl > 0.35
 		if not in_front or not Grid.line_of_sight(cam, Vector3(x, 1.0, z)): hidden.append(s)
 	if hidden.size() > 0: return hidden.pick_random()
+	if hidden_only: return null
 	if ok.size() > 0: return ok.pick_random()
 	return null
+
+## E2 : un zombie perdu (coincé, ou trop loin pour le champ de marche) est replacé hors de vue, à 14–40 m de marche
+## du joueur : un point d'apparition caché, sinon une case accessible derrière un mur ou dans le dos. Pas s'il est
+## lui-même sous les yeux du joueur (sauf `force`, après 20 s). Renvoie true s'il a été replacé.
+var relocated := 0                  # zombies perdus replacés (journal)
+
+func relocate(zb, force := false) -> bool:
+	var P = G.player
+	var cam: Vector3 = G.camera.global_position
+	var seen := func(x: float, z: float) -> bool:
+		var dx: float = x - P.x
+		var dz: float = z - P.z
+		var dl := maxf(sqrt(dx * dx + dz * dz), 1e-3)
+		return (dx * -sin(P.yaw) + dz * -cos(P.yaw)) / dl > 0.2 and Grid.line_of_sight(cam, Vector3(x, 1.2, z))
+	if not force and seen.call(zb.x, zb.z): return false
+	var to = null
+	var s = pick_spawn(P.x, P.z, true)
+	if s != null:
+		to = Vector2(s.x + 0.5, s.z + 0.5)
+	else:
+		var zone := Grid.zone_at(P.x, P.z)
+		for k in 40:
+			var a := randf() * TAU
+			var r := randf_range(12.0, 30.0)
+			var q := Vector2(P.x + sin(a) * r, P.z + cos(a) * r)
+			var wd := Grid.walk_dist(q.x, q.y)
+			if wd < 14.0 or wd > 40.0 or Grid.zone_at(q.x, q.y) != zone: continue
+			if Grid.collide(q, 0.3).distance_to(q) > 0.05 or seen.call(q.x, q.y): continue
+			to = q
+			break
+	if to == null: return false
+	zb.x = to.x; zb.z = to.y; zb.vx = 0.0; zb.vz = 0.0
+	zb.stuck_t = 0.0; zb.last_d = 1e9
+	zb.position = Vector3(zb.x, zb.gy(), zb.z)
+	relocated += 1
+	return true
 
 func alive_count() -> int:
 	var n := 0

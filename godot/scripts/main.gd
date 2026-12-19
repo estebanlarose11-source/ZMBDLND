@@ -1052,6 +1052,22 @@ func _check() -> void:
 	# le catalogue des modèles (data/assets.json) : chaque fichier existe, chaque id demandé est connu
 	var absents := Cat.ids().filter(func(k): return not Cat.has(k) and not Cat.QUARANTAINE.has(k))
 	print("CHECK catalogue : %d modèles · fichiers absents %s · ids inconnus demandés %s · en quarantaine %s" % [Cat.ids().size(), absents, Cat.missing, Cat.QUARANTAINE])
+	# E2 : un zombie perdu (hors du champ de marche) est replacé hors de vue, à portée de marche du joueur
+	var P2 = G.player
+	P2.x = 28.0; P2.z = 30.0; P2.yaw = 0.0
+	Grid.flow_now(P2.x, P2.z)
+	var far := Vector2.ZERO
+	for c in range(0, Grid.NX * Grid.NZ, 7):
+		if Grid.dist[c] < 0 and Grid.walkable(c) and Grid.zone_of[c] == "ville":
+			far = Vector2(Grid.OX + c % Grid.NX + 0.5, Grid.OZ + c / Grid.NX + 0.5)
+			if far.distance_to(Vector2(P2.x, P2.z)) > 80.0: break
+	var m2 := G.md()
+	var lost_z = G.director.spawn(far.x, far.y, G.director.zombie_stats(G.director.curves(4.0, m2), m2))
+	lost_z.state = "chase"
+	var wd0 := Grid.walk_dist(lost_z.x, lost_z.z)
+	for k in 160: lost_z.tick(0.05, true)
+	print("CHECK zombie perdu : %.0f m à vol d'oiseau, marche %.0f → %.0f m · replacé %d" % [far.distance_to(Vector2(P2.x, P2.z)), wd0, Grid.walk_dist(lost_z.x, lost_z.z), G.director.relocated])
+	clear_zombies()
 	var sans := Mat.names().filter(func(n): return not ResourceLoader.exists(Mat.file(n)))
 	print("CHECK matières : %d dans la bibliothèque · fichiers absents %s · noms inconnus demandés %s" % [Mat.names().size(), sans, Mat.missing])
 	G.batiments.reset()

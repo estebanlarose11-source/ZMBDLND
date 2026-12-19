@@ -1325,8 +1325,10 @@ Il y a déjà les colonnes de fumée, les bidons qui brûlent et le vent (`act2.
 - [ ] E1. Mini-carte seule (pas de grande carte, plus de voix automatique ni de rappels) ; un interphone par lieu
   d'étape : on l'utilise → le message de l'étape (rejouable à l'infini) et le morceau de carte de la zone, seulement
   à l'interphone ; il se met à jour à chaque changement d'étape. (radio.gd : `say` auto et rappels ; hud.gd)
-- [ ] E2. Plus de points rouges des zombies (hud.gd `MapOver.zs`) ; zombies toujours attirés par le joueur, même le
-  dernier ; un zombie coincé ou trop loin trop longtemps → nouveau chemin, ou replacé hors de vue.
+- [x] E2. Plus de points rouges des zombies sur la mini-carte. Un zombie en chasse perdu (plus de 65 m à pied, hors du
+  champ de marche, ou sans progrès pendant 7,5 s) est replacé hors de vue à 14–40 m de marche (`Director.relocate` :
+  point d'apparition caché, sinon case accessible derrière un mur ou dans le dos ; jamais sous les yeux du joueur avant
+  20 s). Le dernier zombie de la vague finale arrive donc toujours. `--check` : « zombie perdu … replacé 1 ».
 - [ ] E3. Murs invisibles : audit de `Grid.solid` contre la géométrie visible (rue surtout) et corrections.
   - [x] Lance-flammes (chalumeau) : vrai jet de flammes, lueur, étincelles de nouveau visibles (commit 1f549ff).
 - [ ] E4. Temps de chargement : temps par étape dans le journal, goulots, chargement par zone, vraie barre de
