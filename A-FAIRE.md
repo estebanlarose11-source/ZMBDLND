@@ -1357,3 +1357,83 @@ Il y a déjà les colonnes de fumée, les bidons qui brûlent et le vent (`act2.
   assombries + crasse et rugosité variée en triplanaire monde, poussière sur les véhicules, herbes éclairées.
   Ombres de contact sous véhicules, meubles et caisses (594, par cases de 48 m). Occlusion ambiante aussi en BASSE.
   Quarantaine (`Cat.QUARANTAINE`) : `rue/velo2`, `magasin/terminal`. `ZB_SANS_PBR=1` coupe tout pour comparer.
+
+## Refonte « FPS survival-horror réaliste » (demande du propriétaire du 19 décembre 2026)
+
+Fin de l'approche arcade (argent, vagues, caisse au hasard). On garde la structure en modules (un script par système,
+G.<module>, `--check` qui valide tout) : chaque lot ci-dessous est isolé, passe `--check`, est poussé sur main avec
+des captures, et ne casse pas les autres.
+
+### Inventaire : ce qui existe et ce qu'on en fait
+
+| Système actuel | Où | Devient |
+|---|---|---|
+| Ƶ gagnés en touchant / tuant (`G.POINTS`, `shop.add_pts`, popups « +60 Ƶ ») | shop.gd, hud.gd, fouille.gd | **retiré** : on ne gagne rien en tuant. Le butin vient de la fouille |
+| Portes payantes d1, d2, p1–p4 (750 à 1 250 Ƶ), l1 « 2 000 Ƶ » | data/game.json DOORS, shop.gd | **accès réalistes** : badge sur un corps, pied-de-biche, pince coupante, code lu dans un document (digicode). L'API `open_door` / `zone_open` reste (carte, apparitions, souterrain s'en servent) |
+| Postes d'achat d'armes au mur (STATIONS) | shop.gd build_stations | **retirés** : armes trouvées (râtelier de l'armurerie de police, caches militaires, soldats morts) |
+| Caisse mystère (950 Ƶ, BOX_POOL, `G.box`, `box_roll`) | mystery.gd, radio.gd | **retirée** : caches militaires (caisses verrouillées au camp, au barrage, dans le métro) et armurerie du commissariat |
+| Sérums payants (vie +75, vitesse, rechargement, cadence) | quest.gd SERUMS, player.perks | **retirés** (pas réalistes) ; les distributeurs deviennent des armoires à pharmacie fouillables |
+| Armes de science-fiction : Fulgurant, Souffleur, minigun porté à la main, canon à impulsion, pistolet à acide, lance-scie | armes.json, mystery.gd, bricole.gd | **retirées**. On garde à l'établi ce qui se bricole vraiment : cloueur (riveteuse), arbalète, chalumeau, masse électrique, **bâton électrique** (usure + batterie) |
+| Monnaie | P.points | **troc** : munitions, médicaments, piles, nourriture ont une valeur d'échange auprès des survivants (Delacroix) et au camp |
+| Directeur à vagues (menace qui monte avec le temps et les morts, cris de vague, `maxActive`, respawn) | director.gd, game.json MODES/THREAT | **population fixe** placée à la construction par quartier + **horde errante** en ville. Plus de réapparition à l'infini, plus de « MENACE CRITIQUE » à l'écran |
+| Dernière vague du combat final (FINAL_N) | campagne.gd | **retirée** ; la fin dépend des choix (voir H12) |
+| Vie qui remonte seule (`regen`) | player.gd, MODES | **retirée** : blessures localisées, soins par objets |
+| Chargeurs : `mag` + réserve commune `res` | weapons.gd, player.guns | **chargeurs réels** : liste de chargeurs, recharger jette le chargeur entamé (les balles restantes sont perdues, sauf rechargement « tactique » maintenu qui le garde) |
+| Sauvegarde auto à chaque étape de la radio, et depuis la pause | radio.gd, hud.gd, sauvegarde.gd | **refuges seulement** : lit (maison Valcourt, gymnase, camp) et radio du camp. Format v2 |
+| Interphones (E1) | interphones.gd | gardés : c'est la voix de Roussel, qui devient ambiguë |
+| Rampant (spécial), boiterie à force de tirs dans les jambes | speciaux.gd, zombie.gd, poupee.gd | **démembrement fonctionnel** : jambes perdues → il rampe (la poupée du rampant), bras perdus → il ne saisit plus |
+| Horde derrière le grillage (MultiMesh) | horde.gd | gardée (décor) ; **nouvelle horde errante** de vrais zombies dans les rues |
+| La docteure Valcourt (voix féminine des dictaphones) | documents.json, radio.json, tools/radio.py, HISTOIRE.md, campagne.gd | **Dr Henri Valcourt** : textes réécrits au masculin, dictaphones redits avec une voix d'homme (Piper fr_FR-mls, CC BY 4.0 ; voix distinctes pour Valcourt, Delacroix et les pillards) |
+| Le pharmacien zombie qui porte la clé | quetes.gd | **Marc Delacroix vivant**, barricadé dans la pharmacie : troc, choix |
+
+### Risques de régression et parades
+
+- **Collisions et navigation** : les portes passent toujours par `Grid.open_door_cells` / `close_door_cells` ;
+  les barricades ajoutent des cases solides → `Grid.invalidate_nav()` à chaque pose / casse (coût : le champ de flux
+  est recalculé, on le limite à une pose toutes les 2 s). Le CHECK « chemin principal à pied » doit rester trouvé
+  (les portes ouvertes par l'essai le restent), le CHECK « zombie perdu » aussi.
+- **Zones** : `G.shop.zone_open()` est lu par director.gd (apparitions), hud.gd (carte), radio.gd, souterrain.gd. Le
+  module garde ce nom (`G.shop` = accès) tant que tous ne sont pas migrés, pour ne rien casser d'un coup.
+- **Sauvegarde** : VERSION 2 ; une sauvegarde v1 n'est plus proposée (« Continuer » grisé avec la raison) au lieu de
+  la charger de travers. Chaque lot ajoute ses champs (inventaire, blessures, chargeurs, PNJ, choix) dans write et
+  load_game, et le CHECK `SAUVE écrite / relue` compare avant / après.
+- **Chargement / streaming** : les nouveaux modèles (PNJ, caches, barricades) passent par Cat et `data/precharge.json`
+  (recalculé par `--check`) ; les poids de la barre de chargement se recalculent seuls (user://chargement.json).
+- **Essais existants** : `--only=box`, les captures de stations, `film.gd` (bande-annonce : `P.points = 4250`), le
+  mode démo `G.t_on("pts")` et les CHECK qui citent les Ƶ sont adaptés dans le lot qui retire la chose.
+- **Voix** : retirer les coûts des messages de Roussel oblige à refaire ces fichiers (tools/radio.py, Piper déjà
+  installé, voix upmc) ; sinon la voix dirait « 750 Ƶ » alors que le sous-titre ne le dit plus.
+- **Équilibre** : moins de zombies mais plus dangereux. Chaque lot de survie est joué en essai automatique
+  (`--only=…`) avant d'être poussé.
+
+### Les lots (dans l'ordre)
+
+- [ ] **H1. Accès sans argent** : badges (corps de techniciens, fouillés), pied-de-biche (porte en bois / grille de
+  ventilation, bruyant), pince coupante (chaînes, grillage), digicodes (code dans un document ramassé). Portes du
+  complexe et l1 migrées, postes d'achat retirés, sérums → armoires fouillables, messages de Roussel sans prix.
+- [ ] **H2. Plus de Ƶ : le troc** : P.points retiré (HUD, popups, fouille, score) ; valeurs de troc dans data/troc.json ;
+  échange auprès du survivant du gymnase et au camp (menu : je donne / je reçois).
+- [ ] **H3. Plus de caisse mystère** : mystery.gd retiré, caches militaires verrouillées (pince ou code), râtelier de
+  l'armurerie de police, armes sur les soldats morts ; armes de science-fiction retirées.
+- [ ] **H4. Inventaire limité** : grille (sac 6 × 4), 2 armes longues + 1 arme de poing + corps à corps ; munitions par
+  calibre ; écran d'inventaire (Tab) ; jeter / ramasser.
+- [ ] **H5. Chargeurs réels et usure** : chargeurs comptés, rechargement qui perd le chargeur entamé, enrayement (plus
+  fréquent quand l'arme est usée), entretien ; bâton électrique : charge, dégradation, recharge sur batterie.
+- [ ] **H6. Blessures localisées** : saignement (bandage), jambe touchée (boiterie → attelle), morsure (infection qui
+  monte → doses d'antiviral) ; plus de vie qui remonte seule ; HUD discret (silhouette dans l'inventaire).
+- [ ] **H7. Sauvegarde en refuge** : lit et radio du camp, format v2, plus d'écriture auto ni depuis la pause.
+- [ ] **H8. Population fixe** : fin des vagues et de la menace affichée ; zombies placés par quartier, moins nombreux,
+  plus coriaces.
+- [ ] **H9. IA zombie** : attirés par la lampe, repas sur les corps (on peut les contourner), pistage sonore de loin,
+  faux morts au sol.
+- [ ] **H10. Démembrement fonctionnel** : jambes → rampe, bras → ne saisit plus.
+- [ ] **H11. Horde errante** : un groupe de vrais zombies qui parcourt les rues, attiré par le bruit, qu'on contourne.
+- [ ] **H12. Barricades** : fermer une porte et la bloquer avec un meuble ; les coups la cassent peu à peu.
+- [ ] **H13. Histoire** : Julien Mercier, qui cherche sa sœur Élise (laborantine de Valcourt) ; Roussel ambigu ;
+  Dr Henri Valcourt (dictaphones redits) ; HISTOIRE.md réécrite.
+- [ ] **H14. PNJ et choix** : Marc Delacroix (pharmacien, troc), Camille Moreau (blessée : la soigner, l'emmener ou
+  non), les pillards de Benoît « le Borgne » Vance (réagissent au bruit et à la vue, tirent, parlent).
+- [ ] **H15. Fins multiples** : extraction seul, avec un survivant, sacrifice, révélation de la vérité.
+- [ ] **H16. Son et mise en scène** : sons étouffés derrière les murs, souffle lié au stress, musique seulement en
+  danger critique, coupure de courant à l'hôpital, zombie contre une vitre, scènes courtes dans le moteur (début,
+  arrivée au camp, fin), voix distinctes.
