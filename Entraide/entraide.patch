@@ -1,0 +1,809 @@
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Armes/ZWeaponComponent.cpp b/unreal/ZMBLAND/Source/ZMBLAND/Armes/ZWeaponComponent.cpp
+index 82756ae..5371a69 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Armes/ZWeaponComponent.cpp
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Armes/ZWeaponComponent.cpp
+@@ -1,4 +1,7 @@
+ #include "Armes/ZWeaponComponent.h"
++#include "Components/InstancedStaticMeshComponent.h"
++#include "Monde/ZMondeOutils.h"
++#include "ZEntraide.h"
+ #include "Donnees/ZDataSubsystem.h"
+ #include "Donnees/ZAssetsSubsystem.h"
+ #include "Audio/ZAudioSubsystem.h"
+@@ -636,6 +639,32 @@ float UZWeaponComponent::SpreadNow(const FZWeaponDef& W) const
+ 	return S + SpreadBoost * (1.f - 0.6f * AdsK);
+ }
+ 
++void UZWeaponComponent::MarquerSurface(const FHitResult& H)
++{
++	if (!H.bBlockingHit || !H.GetComponent() || H.GetComponent()->Mobility != EComponentMobility::Static ||
++		H.ImpactNormal.IsNearlyZero() || !GetOwner()) return;
++	if (!ImpactsFixes)
++	{
++		ImpactsFixes = NewObject<UInstancedStaticMeshComponent>(GetOwner());
++		ImpactsFixes->SetStaticMesh(ZMonde::Cylinder());
++		ImpactsFixes->SetMaterial(0, ZMonde::Solid(this,FLinearColor(.009f,.007f,.005f),.97f));
++		ImpactsFixes->SetCollisionEnabled(ECollisionEnabled::NoCollision);
++		ImpactsFixes->SetCanEverAffectNavigation(false);
++		ImpactsFixes->SetCastShadow(false);
++		ImpactsFixes->SetAbsolute(true,true,true);
++		ImpactsFixes->RegisterComponent();
++	}
++	const double Diametre = FMath::FRandRange(.018f,.033f);
++	const FTransform Pose(FRotationMatrix::MakeFromZ(H.ImpactNormal).ToQuat(),
++		H.ImpactPoint + H.ImpactNormal*.09, FVector(Diametre,Diametre*.91,.0015));
++	if (ImpactsFixes->GetInstanceCount() < ZEntraide::MaxTraces) ImpactsFixes->AddInstance(Pose,true);
++	else
++	{
++		ImpactsFixes->UpdateInstanceTransform(IndexImpact,Pose,true,true,true);
++		IndexImpact = (IndexImpact + 1) % ZEntraide::MaxTraces;
++	}
++}
++
+ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
+ {
+ 	G.Mag -= 1;
+@@ -678,7 +707,8 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
+ 			const bool bBody = A && A->CanBeDamaged() && A->IsA<APawn>();
+ 			if (!bBody)
+ 			{
+-				break;                    // mur, sol : la balle s'arrête (impacts : lot U11, Niagara)
++				MarquerSurface(H);
++				break;
+ 			}
+ 			if (Pen <= 0)
+ 			{
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Armes/ZWeaponComponent.h b/unreal/ZMBLAND/Source/ZMBLAND/Armes/ZWeaponComponent.h
+index b71de9f..86bd416 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Armes/ZWeaponComponent.h
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Armes/ZWeaponComponent.h
+@@ -129,4 +129,7 @@ private:
+ 	float SpreadBoost = 0.f;
+ 	float FlashT = 0.f;
+ 	float Kick = 0.f;
++	UPROPERTY(Transient) TObjectPtr<class UInstancedStaticMeshComponent> ImpactsFixes;
++	int32 IndexImpact = 0;
++	void MarquerSurface(const FHitResult& H);
+ };
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZMondeSubsystem.cpp b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZMondeSubsystem.cpp
+index c240168..7e9676e 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZMondeSubsystem.cpp
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZMondeSubsystem.cpp
+@@ -13,6 +13,7 @@
+ #include "Monde/ZQuetesVille.h"
+ #include "Monde/ZSouterrain.h"
+ #include "Monde/ZRefuge.h"
++#include "Monde/ZSecours.h"
+ #include "Progression/ZSaveSubsystem.h"
+ #include "Sac/ZInventoryComponent.h"
+ #include "Kismet/GameplayStatics.h"
+@@ -201,7 +202,7 @@ void UZMondeSubsystem::SpawnAll()
+ 		const FRotator R(0.f, ZCoord::ObjectYaw(ZMonde::Num(E, TEXT("yaw"))), 90.f);
+ 		if (AZGunPickup* Gp = W->SpawnActor<AZGunPickup>(AZGunPickup::StaticClass(), FTransform(R, At), Sp))
+ 		{
+-			Gp->Setup(Key, GunId, bBody, ZMonde::Bool(E, TEXT("visible")) || DoneSpots.Contains(Key));
++			Gp->Setup(Key, GunId, bBody, ZMonde::Bool(E, TEXT("visible")) || DoneSpots.Contains(Key) || ResteFouille.Contains(Key) || TiroirBas.Contains(Key));
+ 			Guns.Add(Gp);
+ 		}
+ 	}
+@@ -234,6 +235,7 @@ void UZMondeSubsystem::SpawnAll()
+ 	W->SpawnActor<AZSouterrain>(AZSouterrain::StaticClass(), FTransform::Identity, Sp);
+ 	// les refuges : lits de camp, lit de la salle de soins, radio du camp (lot U9)
+ 	AZRefuge::SpawnAll(W);
++	AZSecours::Creer(W);
+ 	// le survivant du gymnase (quêtes : il troque à travers la porte)
+ 	if (AZTroc* Tr = W->SpawnActor<AZTroc>(AZTroc::StaticClass(), FTransform::Identity, Sp))
+ 	{
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZMondeSubsystem.h b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZMondeSubsystem.h
+index 2b9aa0c..7679ce1 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZMondeSubsystem.h
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZMondeSubsystem.h
+@@ -49,6 +49,11 @@ public:
+ 	UPROPERTY(SaveGame) TMap<FName, FString> Codes;     // code -> « 4071 », tiré à chaque partie
+ 	UPROPERTY(SaveGame) TSet<FName> FoundDocs;
+ 	UPROPERTY(SaveGame) TSet<FName> DoneSpots;
++	UPROPERTY(SaveGame) TMap<FName, FString> ResteFouille;
++	UPROPERTY(SaveGame) TMap<FName, FName> TiroirBas;
++	UPROPERTY(SaveGame) TSet<FName> HautVide;
++	UPROPERTY(SaveGame) TMap<FName, int32> NiveauAbri;
++	UPROPERTY(SaveGame) TSet<FName> Secourus;
+ 	UPROPERTY(SaveGame) TSet<FName> CutLocks;
+ 	UPROPERTY(SaveGame) TSet<FName> TakenGuns;
+ 	/** Courant du complexe : 0 coupé, 1 revient, 2 rétabli (lot U8). */
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZRefuge.cpp b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZRefuge.cpp
+index 0a3122a..f33fd48 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZRefuge.cpp
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZRefuge.cpp
+@@ -1,4 +1,5 @@
+ #include "Monde/ZRefuge.h"
++#include "ZEntraide.h"
+ #include "Monde/ZMondeSubsystem.h"
+ #include "Monde/ZMondeOutils.h"
+ #include "Progression/ZSaveSubsystem.h"
+@@ -51,13 +52,13 @@ void AZRefuge::SpawnAll(UWorld* W)
+ 	{
+ 		return;
+ 	}
+-	FActorSpawnParameters Sp;
+-	Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
++
+ 	for (const FRefugeDef& D : Defs)
+ 	{
+-		if (AZRefuge* R = W->SpawnActor<AZRefuge>(AZRefuge::StaticClass(), FTransform::Identity, Sp))
++		if (AZRefuge* R = W->SpawnActorDeferred<AZRefuge>(AZRefuge::StaticClass(), FTransform::Identity, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
+ 		{
+ 			R->Setup(D.Id, D.Name, D.Kind, D.X, D.Z, D.Yaw);
++			R->FinishSpawning(R->GetActorTransform());
+ 		}
+ 	}
+ }
+@@ -93,10 +94,39 @@ void AZRefuge::BeginPlay()
+ 	}
+ 	if (UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
+ 	{
++		Equiper(M->NiveauAbri.FindRef(Id));
+ 		M->Register(this);
+ 	}
+ }
+ 
++void AZRefuge::Equiper(int32 Nouveau)
++{
++	const float Sol = Kind == "radio" ? -1.2f : 0.f;
++	if (Niveau < 1 && Nouveau >= 1)
++	{
++		auto* Vert = ZMonde::Solid(this,FLinearColor(.07f,.6f,.37f),.5f,.2f,2.f);
++		ZMonde::Piece(this,GetRootComponent(),NAME_None,FVector(.12,.12,.70),FVector(.52,0.,Sol+.35),ZMonde::Mat(TEXT("complexe_dark")),false);
++		ZMonde::Piece(this,GetRootComponent(),NAME_None,FVector(.13,.13,.08),FVector(.52,0.,Sol+.74),Vert,false);
++		UPointLightComponent* Lampe = NewObject<UPointLightComponent>(this);
++		Lampe->SetupAttachment(GetRootComponent());
++		Lampe->SetRelativeLocation(FVector(52.,0.,Sol*100.+85.));
++		Lampe->SetCastShadows(false);
++		Lampe->SetLightColor(FLinearColor(.70f,1.f,.82f));
++		Lampe->SetAttenuationRadius(210.f);
++		Lampe->SetIntensity(90.f);
++		Lampe->RegisterComponent();
++	}
++	if (Niveau < 2 && Nouveau >= 2)
++	{
++		auto* Boite = ZMonde::Solid(this,FLinearColor(.04f,.22f,.13f));
++		auto* Blanc = ZMonde::Solid(this,FLinearColor(.85f,.85f,.8f));
++		ZMonde::Piece(this,GetRootComponent(),NAME_None,FVector(.32,.23,.26),FVector(.56,.30,Sol+.13),Boite,false);
++		ZMonde::Piece(this,GetRootComponent(),NAME_None,FVector(.15,.04,.01),FVector(.56,.30,Sol+.264),Blanc,false);
++		ZMonde::Piece(this,GetRootComponent(),NAME_None,FVector(.04,.15,.01),FVector(.56,.30,Sol+.266),Blanc,false);
++	}
++	Niveau = Nouveau;
++}
++
+ void AZRefuge::EndPlay(const EEndPlayReason::Type Reason)
+ {
+ 	if (UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
+@@ -220,6 +250,15 @@ bool AZRefuge::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const
+ 		Out.Text = TEXT("Trop dangereux · des zombies rôdent");
+ 		return true;
+ 	}
++	if (const UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
++	{
++		const int32 Possible = ZEntraide::Niveau(Niveau,M->Secourus.Num(),M->DoneSpots.Num());
++		if (Possible > Niveau)
++		{
++			Out.Text = Possible == 2 ? TEXT("Installer le poste de soins et sauvegarder") : TEXT("Installer le chargeur et sauvegarder");
++			return true;
++		}
++	}
+ 	Out.Text = FString::Printf(TEXT("%s · %s"), Kind == "radio" ? TEXT("Appeler le camp · sauvegarder") : TEXT("Dormir · sauvegarder"), *Name);
+ 	return true;
+ }
+@@ -230,6 +269,13 @@ void AZRefuge::Interact(AZPlayerCharacter* P)
+ 	{
+ 		return;
+ 	}
++	if (UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
++	{
++		Equiper(ZEntraide::Niveau(Niveau,M->Secourus.Num(),M->DoneSpots.Num()));
++		M->NiveauAbri.Add(Id,Niveau);
++		if (Niveau >= 1) P->AddBattery(100.f);
++		if (Niveau >= 2) P->Health = FMath::Max(P->Health,P->HealthMax*.75f);
++	}
+ 	P->Rested();
+ 	UZSaveSubsystem* S = UZSaveSubsystem::Get(this);
+ 	const bool bOk = S && S->Write(P, Id, FString::Printf(TEXT("refuge %s"), *Id.ToString()));
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZRefuge.h b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZRefuge.h
+index 6d3b0c3..88c7741 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZRefuge.h
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZRefuge.h
+@@ -49,4 +49,6 @@ private:
+ 	FVector2D At = FVector2D::ZeroVector;   // repère carte (x, z)
+ 	double MapYaw = 0.0;
+ 	bool bShown = true;
++	int32 Niveau = 0;
++	void Equiper(int32 Nouveau);
+ };
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSearchSpot.cpp b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSearchSpot.cpp
+index 0f61baf..f7619d5 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSearchSpot.cpp
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSearchSpot.cpp
+@@ -1,4 +1,6 @@
+ #include "Monde/ZSearchSpot.h"
++#include "Engine/World.h"
++#include "ZEntraide.h"
+ #include "Monde/ZMondeSubsystem.h"
+ #include "Monde/ZMondeOutils.h"
+ #include "Joueur/ZPlayerCharacter.h"
+@@ -19,7 +21,8 @@ namespace
+ 
+ AZSearchSpot::AZSearchSpot()
+ {
+-	PrimaryActorTick.bCanEverTick = false;
++	PrimaryActorTick.bCanEverTick = true;
++	PrimaryActorTick.bStartWithTickEnabled = false;
+ 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Racine")));
+ }
+ 
+@@ -60,6 +63,7 @@ void AZSearchSpot::Setup(const TSharedPtr<FJsonObject>& E)
+ 	if (UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
+ 	{
+ 		bDone = M->DoneSpots.Contains(Id);
++		Bas = M->HautVide.Contains(Id);
+ 		M->Register(this);
+ 	}
+ }
+@@ -72,7 +76,7 @@ bool AZSearchSpot::Locked() const
+ 
+ float AZSearchSpot::InteractScore(const AZPlayerCharacter* P) const
+ {
+-	if (bDone || !P)
++	if (bDone || !P || FMath::Abs(P->GetActorLocation().Z - Front.Z) > 200.)
+ 	{
+ 		return -1.f;
+ 	}
+@@ -101,13 +105,80 @@ bool AZSearchSpot::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const
+ 		Out.Text = Out.bCan ? TEXT("Couper le cadenas à la pince") : TEXT("Cadenas · il faut une pince coupante");
+ 		return true;
+ 	}
++	if (const UZMondeSubsystem* Monde = UZMondeSubsystem::Get(this))
++	{
++		if (Monde->ResteFouille.Contains(Id))
++		{
++			Out.Hold = .35f;
++			Out.Text = TEXT("Récupérer le reste · ") + Nom;
++			return true;
++		}
++	}
+ 	Out.Hold = Duree;
+-	Out.Text = TEXT("Fouiller ") + Nom;
++	Out.Text = DeuxTiroirs() ? (Bas ? TEXT("Fouiller le tiroir du bas") : TEXT("Fouiller le tiroir du haut")) : TEXT("Fouiller ") + Nom;
+ 	return true;
+ }
+ 
++void AZSearchSpot::PreparerMeuble(AZPlayerCharacter* P)
++{
++	Pivotant = Kind == "casier" || Kind == "armoire";
++	if (!Pivotant && Kind != "bureau" && Kind != "chevet" && Kind != "classeur" && Kind != "commode") return;
++	FVector Axe = (Front - Look).GetSafeNormal2D();
++	if (Axe.IsNearlyZero()) Axe = (P->GetActorLocation() - Look).GetSafeNormal2D();
++	if (Axe.IsNearlyZero()) return;
++	const FVector Centre = Look - FVector(0., 0., Pivotant ? 0. : 17.);
++	FHitResult Hit;
++	FCollisionQueryParams Params(SCENE_QUERY_STAT(ZMBMeuble), false, P);
++
++	FVector Face = Centre + Axe * 28.;
++	if (GetWorld()->LineTraceSingleByChannel(Hit, Centre + Axe * 65., Centre, ECC_Visibility, Params))
++		Face = Hit.ImpactPoint;
++	SetActorLocationAndRotation(Face + Axe * 2., Axe.Rotation());
++	Battant = NewObject<USceneComponent>(this);
++	Battant->SetupAttachment(GetRootComponent());
++	Battant->RegisterComponent();
++	const float Largeur = Kind == "chevet" ? .32f : .40f;
++	auto* Metal = ZMonde::Solid(this, FLinearColor(.12f,.135f,.14f),.65f,.45f);
++	auto* Clair = ZMonde::Solid(this, FLinearColor(.36f,.34f,.29f),.48f,.7f);
++	const double Milieu = Pivotant ? Largeur / 2. : 0.;
++	ZMonde::Piece(this, Battant, NAME_None, FVector(.025,Largeur,Pivotant ? 1.24 : .15), FVector(0.,Milieu,0.), Metal,false);
++	ZMonde::Piece(this, Battant, NAME_None, FVector(.045,.09,.024), FVector(.032,Milieu*1.65,0.), Clair,false);
++	if (!Pivotant)
++	{
++		ZMonde::Piece(this,Battant,NAME_None,FVector(.26,Largeur,.016),FVector(-.13,0.,-.068),Metal,false);
++		for (int32 Signe : {-1,1})
++			ZMonde::Piece(this,Battant,NAME_None,FVector(.26,.012,.12),FVector(-.13,Signe*(Largeur*.5-.01),0.),Metal,false);
++	}
++}
++
++void AZSearchSpot::Tick(float Dt)
++{
++	Super::Tick(Dt);
++	const AZPlayerCharacter* P = Fouilleur.Get();
++	const float Cible = P && P->UseTarget() == this && !bDone ? FMath::Clamp(P->HoldProgress()*2.f,0.f,1.f) : 0.f;
++	Ouverture = FMath::FInterpConstantTo(Ouverture,Cible,Dt,4.f);
++	const float K = FMath::SmoothStep(0.f,1.f,Ouverture);
++	Battant->SetRelativeLocation(FVector(Pivotant ? 0. : 25.*K,Pivotant ? -20. : 0.,Bas ? -18. : 0.));
++	Battant->SetRelativeRotation(FRotator(0.,Pivotant ? -78.*K : 0.,0.));
++	if (Ouverture <= 0.f && (!P || P->UseTarget()!=this || P->HoldProgress()<0.f || bDone))
++	{
++		SetActorTickEnabled(false);
++		Battant->SetVisibility(false,true);
++	}
++}
++
+ void AZSearchSpot::HoldStart(AZPlayerCharacter* P)
+ {
++	if (P && !Locked())
++	{
++		if (!Battant) PreparerMeuble(P);
++		if (Battant)
++		{
++			Fouilleur = P;
++			Battant->SetVisibility(true,true);
++			SetActorTickEnabled(true);
++		}
++	}
+ 	if (UZAudioSubsystem* A = UZAudioSubsystem::Get(this))
+ 	{
+ 		A->PlayAt(Locked() ? FName(TEXT("horror_metal")) : FName(TEXT("fouille")), Look, Locked() ? -10.f : -4.f);
+@@ -142,6 +213,8 @@ void AZSearchSpot::Search(AZPlayerCharacter* P)
+ 	{
+ 		return;
+ 	}
++	if (!M || !P || !P->Sac) return;
++	const bool Suite = M->ResteFouille.Contains(Id);
+ 	bDone = true;
+ 	M->DoneSpots.Add(Id);
+ 	if (UZAudioSubsystem* A = UZAudioSubsystem::Get(this))
+@@ -160,36 +233,83 @@ void AZSearchSpot::Search(AZPlayerCharacter* P)
+ 		P->Say(M->ToolName(Item, false), Sable);
+ 		return;
+ 	}
+-	M->RevealGun(Id);                                      // l'arme de la cache apparaît dessus
+-	const TArray<FName> Got = Roll(P);
+-	if (!DocId.IsNone() && !M->FoundDocs.Contains(DocId))
++	if (!Suite && !Bas) M->RevealGun(Id);                                      // l'arme de la cache apparaît dessus
++	TArray<FName> Got;
++	if (Suite)
+ 	{
+-		M->ReadDoc(DocId, P);                              // un document rangé là
+-		return;
++		TArray<FString> Noms;
++		M->ResteFouille.FindRef(Id).ParseIntoArray(Noms, TEXT("|"), true);
++		for (const FString& Valeur : Noms) Got.Add(FName(*Valeur));
++	}
++	else if (Bas)
++	{
++		const FName Reserve = M->TiroirBas.FindRef(Id);
++		if (!Reserve.IsNone()) Got.Add(Reserve);
+ 	}
++	else Got = Roll(P);
++	const bool Haut = DeuxTiroirs() && !Bas;
++	FName ReserveBas = NAME_None;
++	if (Haut && !Suite && Got.Num() && (Got.Num()>1 || FMath::FRand()<.45f))
++	{
++		ReserveBas = Got.Last();
++		Got.SetNum(Got.Num()-1);
++	}
++	TArray<FString> Refuses;
+ 	TArray<FString> Txt;
+ 	for (const FName& G : Got)
+ 	{
+ 		FString Msg;
+ 		FName Give = G;
+-		if (G == "trousse")
++		if (!Suite && G == "trousse")
+ 		{
+ 			Give = UZWoundsComponent::RollMed(Kind);
+ 		}
+-		else if (G == "jet")
++		else if (!Suite && G == "jet")
+ 		{
+ 			const bool bBrique = Kind == "outils" || Kind == "corps_ouvrier" || Kind == "caisse" || Id.ToString().StartsWith(TEXT("egout"));
+ 			Give = bBrique ? FName(TEXT("brique")) : FName(TEXT("bouteille"));
+ 		}
+-		else if (G == "zd")
++		else if (!Suite && G == "zd")
+ 		{
+ 			Give = M->TrocFind(Kind);
+ 		}
+-		if (P->GiveLoot(Give, Msg) || !Msg.IsEmpty())
++		const bool Pris = P->GiveLoot(Give, Msg);
++		if (!Pris && !Give.IsNone()) Refuses.Add(Give.ToString());
++		if (Pris || !Msg.IsEmpty())
+ 		{
+ 			Txt.Add(Msg);
+ 		}
+ 	}
++	if (Haut && !Suite)
++	{
++		M->TiroirBas.Add(Id,ReserveBas);
++	}
++	if (Refuses.Num())
++	{
++		M->ResteFouille.Add(Id,FString::Join(Refuses,TEXT("|")));
++		Txt.Add(TEXT("RESTE SUR PLACE"));
++	}
++	else M->ResteFouille.Remove(Id);
++	const auto Etat = ZEntraide::ApresFouille(Haut,Refuses.Num());
++	if (Etat != ZEntraide::ESuite::Fini)
++	{
++		bDone = false;
++		M->DoneSpots.Remove(Id);
++	}
++	if (Etat == ZEntraide::ESuite::Bas)
++	{
++		M->HautVide.Add(Id);
++		Bas = true;
++		if (Battant) Battant->SetVisibility(false,true);
++		Ouverture = 0.f;
++		SetActorTickEnabled(false);
++	}
++	if (bDone) { M->TiroirBas.Remove(Id); M->HautVide.Remove(Id); }
++	if (!Suite && !Haut && !DocId.IsNone() && !M->FoundDocs.Contains(DocId))
++	{
++		M->ReadDoc(DocId,P);
++		return;
++	}
+ 	P->Say(Txt.Num() ? FString::Join(Txt, TEXT(" · ")) : FString(TEXT("RIEN")), Txt.Num() ? Sable : FLinearColor(0.72f, 0.7f, 0.66f));
+ }
+ 
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSearchSpot.h b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSearchSpot.h
+index a9aea5e..032350f 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSearchSpot.h
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSearchSpot.h
+@@ -19,6 +19,14 @@ class ZMBLAND_API AZSearchSpot : public AActor, public IZInteractable
+ 
+ public:
+ 	AZSearchSpot();
++	virtual void Tick(float Dt) override;
++	UPROPERTY() TObjectPtr<USceneComponent> Battant;
++	TWeakObjectPtr<AZPlayerCharacter> Fouilleur;
++	bool Pivotant = false;
++	bool Bas = false;
++	bool DeuxTiroirs() const { return Kind == "bureau" || Kind == "classeur" || Kind == "commode"; }
++	float Ouverture = 0.f;
++	void PreparerMeuble(AZPlayerCharacter* P);
+ 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+ 	void Setup(const TSharedPtr<class FJsonObject>& E);
+ 
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSecours.cpp b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSecours.cpp
+new file mode 100644
+index 0000000..c7e4ad1
+--- /dev/null
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSecours.cpp
+@@ -0,0 +1,206 @@
++#include "Monde/ZSecours.h"
++#include "Monde/ZMondeSubsystem.h"
++#include "Joueur/ZPlayerCharacter.h"
++#include "Audio/ZAudioSubsystem.h"
++#include "Zombies/ZPopulationSubsystem.h"
++#include "ZEntraide.h"
++#include "Core/ZCoord.h"
++#include "GameFramework/CharacterMovementComponent.h"
++#include "Components/CapsuleComponent.h"
++#include "Components/SkeletalMeshComponent.h"
++#include "Components/TextRenderComponent.h"
++#include "Engine/SkeletalMesh.h"
++#include "Animation/AnimSequence.h"
++#include "Kismet/GameplayStatics.h"
++#include "NavigationSystem.h"
++#include "NavigationPath.h"
++#include "Engine/World.h"
++
++AZSecours::AZSecours()
++{
++	PrimaryActorTick.bCanEverTick = true;
++	AutoPossessAI = EAutoPossessAI::Disabled;
++	GetCharacterMovement()->bRunPhysicsWithNoController = true;
++	GetCharacterMovement()->bOrientRotationToMovement = true;
++	GetCharacterMovement()->MaxWalkSpeed = 325.f;
++	GetCapsuleComponent()->InitCapsuleSize(32.f,88.f);
++	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn,ECR_Ignore);
++	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_GameTraceChannel1,ECR_Ignore);
++	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility,ECR_Ignore);
++	GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
++	GetMesh()->SetRelativeLocation(FVector(0,0,-88));
++	Repere = CreateDefaultSubobject<UTextRenderComponent>(TEXT("RepereAide"));
++	Repere->SetupAttachment(GetRootComponent());
++	Repere->SetRelativeLocation(FVector(0,0,105));
++	Repere->SetHorizontalAlignment(EHTA_Center);
++	Repere->SetWorldSize(14.f);
++	Repere->SetCastShadow(false);
++}
++
++void AZSecours::Creer(UWorld* Monde)
++{
++	UZMondeSubsystem* M = UZMondeSubsystem::Get(Monde);
++	if (!M) return;
++	for (int32 I=0; I<2; ++I)
++	{
++		FActorSpawnParameters Sp;
++		Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
++		const FVector Sol = I==0 ? ZCoord::Ground(51.6,110.92,0.) : ZCoord::Ground(42.99,44.53,0.);
++		AZSecours* A = Monde->SpawnActor<AZSecours>(StaticClass(),Sol+FVector(0.,0.,92.),FRotator::ZeroRotator,Sp);
++		if (!A) continue;
++		A->Medical = I==0;
++		A->Cle = I==0 ? TEXT("soins_hopital") : TEXT("veille_ecole");
++		A->Allie = M->Secourus.Contains(A->Cle);
++		A->Repere->SetText(FText::FromString(I==0 ? TEXT("Secouriste") : TEXT("Éclaireur")));
++		const FString Base = I==0 ? TEXT("/Game/ZMB/Secours/Soins/") : TEXT("/Game/ZMB/Secours/Veille/");
++		if (USkeletalMesh* Sk = LoadObject<USkeletalMesh>(nullptr,*(Base+TEXT("SK_Allie.SK_Allie")),nullptr,LOAD_NoWarn))
++		{
++			A->GetMesh()->SetSkeletalMesh(Sk);
++			A->Repos = LoadObject<UAnimSequence>(nullptr,*(Base+TEXT("A_Repos.A_Repos")),nullptr,LOAD_NoWarn);
++			A->Pas = LoadObject<UAnimSequence>(nullptr,*(Base+TEXT("A_Marche.A_Marche")),nullptr,LOAD_NoWarn);
++			if (A->Repos) A->GetMesh()->PlayAnimation(A->Repos,true);
++		}
++		A->GetCharacterMovement()->DisableMovement();
++		A->SetActorHiddenInGame(true);
++		M->Register(A);
++	}
++}
++
++void AZSecours::EndPlay(const EEndPlayReason::Type R)
++{
++	if (UZMondeSubsystem* M = UZMondeSubsystem::Get(this)) M->Unregister(this);
++	Super::EndPlay(R);
++}
++
++bool AZSecours::Libre(const AActor* Cible) const
++{
++	if (!Cible) return false;
++	FCollisionQueryParams Q(SCENE_QUERY_STAT(ZMBSecours),false,this);
++	Q.AddIgnoredActor(Cible);
++	return !GetWorld()->LineTraceTestByChannel(GetActorLocation(),Cible->GetActorLocation(),ECC_Visibility,Q);
++}
++
++float AZSecours::InteractScore(const AZPlayerCharacter* P) const
++{
++	if (!Place || Allie || !P || FVector::DistSquared(P->GetActorLocation(),GetActorLocation())>180.*180. || !Libre(P)) return -1.f;
++	return .1f;
++}
++bool AZSecours::Prompt(const AZPlayerCharacter* P,FZPrompt& Out) const
++{
++	Out = FZPrompt();
++	Out.Hold = 1.2f;
++	Out.Text = Medical ? TEXT("Aider la secouriste") : TEXT("Libérer l’éclaireur");
++	return Place && !Allie;
++}
++bool AZSecours::Marker(FVector& Where) const
++{
++	Where = GetActorLocation();
++	return Place && !Allie;
++}
++void AZSecours::Interact(AZPlayerCharacter* P)
++{
++	if (InteractScore(P)<0.f) return;
++	if (UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
++	{
++		M->Secourus.Add(Cle);
++		Allie = true;
++		P->Say(Medical ? TEXT("Je te soigne si ça tourne mal.") : TEXT("Je couvre tes arrières."),FLinearColor::White);
++	}
++}
++
++void AZSecours::Tick(float Dt)
++{
++	Super::Tick(Dt);
++	AZPlayerCharacter* P = Cast<AZPlayerCharacter>(UGameplayStatics::GetPlayerPawn(this,0));
++	if (!P || !P->IsAlive()) return;
++	const FVector But = P->GetActorLocation();
++	if (!Place)
++	{
++		Placement -= Dt;
++		if (Placement > 0.f) return;
++		Placement = 1.f;
++		FNavLocation N;
++		UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
++		const FVector Origine = Allie ? But - P->GetActorForwardVector()*150. + P->GetActorRightVector()*(Medical ? 80. : -80.) : GetActorLocation();
++		if (!Nav || !Nav->ProjectPointToNavigation(Origine,N,FVector(180.,180.,180.))) return;
++		SetActorLocation(N.Location+FVector(0,0,90));
++		Etape = GetActorLocation();
++		GetCharacterMovement()->SetMovementMode(MOVE_Walking);
++		SetActorHiddenInGame(false);
++		Place = true;
++	}
++	const FVector Ici = GetActorLocation();
++	const double D = FVector::Dist(But,Ici);
++	Repere->SetVisibility(D < (Allie ? 450. : 850.) && Libre(P));
++	Repere->SetWorldRotation((But-Ici).Rotation());
++	if (!Allie)
++	{
++		Appel -= Dt;
++		if (D<1800. && Appel<=0.f)
++		{
++			Appel = 18.f;
++			if (UZAudioSubsystem* A = UZAudioSubsystem::Get(this)) A->PlayAt(TEXT("horror_cri"),Ici,-6.f);
++			P->Say(Medical ? TEXT("À l’aide ! Dans l’hôpital !") : TEXT("À l’école ! Ne me laissez pas !"),FLinearColor::White);
++		}
++		return;
++	}
++	// Regroupement après un changement de secteur, hors champ et derrière un obstacle.
++	HorsPortee = D>2500. ? HorsPortee+Dt : 0.f;
++	if (HorsPortee>10.f && !Libre(P))
++	{
++		UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
++		FNavLocation N;
++		const FVector Point = But-P->GetActorForwardVector()*240.+P->GetActorRightVector()*(Medical ? 90. : -90.);
++		HorsPortee = 0.f;
++		if (Nav && Nav->ProjectPointToNavigation(Point,N,FVector(95.,95.,170.)) &&
++			FVector::DotProduct(N.Location-But,P->GetActorForwardVector())<0.)
++		{
++			if (TeleportTo(N.Location+FVector(0,0,90),GetActorRotation()))
++			{
++				Etape = GetActorLocation();
++				Calcul = 0.f;
++				return;
++			}
++		}
++	}
++	Calcul -= Dt;
++	Aide -= Dt;
++	if (Calcul<=0.f)
++	{
++		Calcul = .65f;
++		Etape = Ici;
++		if (D>190. && D<6000.)
++		{
++			UNavigationPath* Chemin = UNavigationSystemV1::FindPathToLocationSynchronously(this,Ici,But,this);
++			if (Chemin && Chemin->IsValid())
++				for (const FVector& Point : Chemin->PathPoints)
++					if (FVector::Dist2D(Ici,Point)>40.) { Etape = Point; break; }
++		}
++		if (Medical && ZEntraide::Soigner(P->Health,P->HealthMax,Aide,D) && Libre(P))
++		{
++			P->Health = FMath::Min(P->HealthMax,P->Health+20.f);
++			Aide = 90.f;
++			P->Say(TEXT("Secouriste · +20 soins"),FLinearColor::White);
++		}
++		if (!Medical && Aide<=0.f && D<400. && Libre(P))
++		{
++			if (const UZPopulationSubsystem* Pop = UZPopulationSubsystem::Get(this))
++			for (const auto& Ref : Pop->Zombies())
++			{
++				AZZombie* Z = Ref.Get();
++				if (!Z || Z->IsDead() || Z->IsCalm() || Z->Spawn.bBrute ||
++					FVector::Dist(Ici,Z->GetActorLocation())>200. || FVector::Dist(But,Z->GetActorLocation())>170. || !Libre(Z)) continue;
++				Z->LaunchCharacter((Z->GetActorLocation()-But).GetSafeNormal2D()*380.,true,false);
++				Aide = 12.f;
++				break;
++			}
++		}
++	}
++	const bool Avance = D>165. && FVector::Dist2D(Ici,Etape)>30.;
++	if (Avance) AddMovementInput((Etape-Ici).GetSafeNormal2D(),1.f);
++	if (Avance!=Marche && Repos && Pas)
++	{
++		Marche = Avance;
++		GetMesh()->PlayAnimation(Marche ? Pas.Get() : Repos.Get(),true);
++	}
++}
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSecours.h b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSecours.h
+new file mode 100644
+index 0000000..91c2bc8
+--- /dev/null
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSecours.h
+@@ -0,0 +1,36 @@
++#pragma once
++#include "CoreMinimal.h"
++#include "GameFramework/Character.h"
++#include "Monde/ZInteractable.h"
++#include "ZSecours.generated.h"
++
++UCLASS()
++class ZMBLAND_API AZSecours : public ACharacter, public IZInteractable
++{
++	GENERATED_BODY()
++public:
++	AZSecours();
++	static void Creer(UWorld* Monde);
++	virtual void Tick(float Dt) override;
++	virtual void EndPlay(const EEndPlayReason::Type R) override;
++	virtual float InteractScore(const AZPlayerCharacter* P) const override;
++	virtual bool Prompt(const AZPlayerCharacter* P,FZPrompt& Out) const override;
++	virtual void Interact(AZPlayerCharacter* P) override;
++	virtual bool Marker(FVector& Where) const override;
++private:
++	bool Medical = false;
++	bool Allie = false;
++	bool Place = false;
++	bool Marche = false;
++	float Appel = 0.f;
++	float Aide = 0.f;
++	float Calcul = 0.f;
++	float Placement = 0.f;
++	float HorsPortee = 0.f;
++	FName Cle;
++	FVector Etape = FVector::ZeroVector;
++	UPROPERTY() TObjectPtr<class UAnimSequence> Repos;
++	UPROPERTY() TObjectPtr<class UAnimSequence> Pas;
++	UPROPERTY() TObjectPtr<class UTextRenderComponent> Repere;
++	bool Libre(const AActor* Cible) const;
++};
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/ZEntraide.h b/unreal/ZMBLAND/Source/ZMBLAND/ZEntraide.h
+new file mode 100644
+index 0000000..c2d7d6f
+--- /dev/null
++++ b/unreal/ZMBLAND/Source/ZMBLAND/ZEntraide.h
+@@ -0,0 +1,25 @@
++#pragma once
++namespace ZEntraide
++{
++	constexpr int MaxTraces = 96;
++	enum class ESuite { Reprendre, Bas, Fini };
++	inline ESuite ApresFouille(bool Haut, int Refus)
++	{
++		if (Refus) return ESuite::Reprendre;
++		return Haut ? ESuite::Bas : ESuite::Fini;
++	}
++	inline int Niveau(int Ancien, int Allies, int Fouilles)
++	{
++		int Possible = Allies >= 2 && Fouilles >= 12 ? 2 : (Allies >= 1 && Fouilles >= 4 ? 1 : 0);
++		return Ancien > Possible ? Ancien : Possible;
++	}
++	inline bool Soigner(float Vie, float Maximum, float Delai, float Distance)
++	{
++		return Vie > 0 && Vie < Maximum*.35f && Delai <= 0 && Distance < 220.f;
++	}
++	inline int Choc(bool Epaule, bool Genou, float Part, bool Massif)
++	{
++		if (Massif || Part < .08f) return 0;
++		return Genou ? 2 : (Epaule ? 1 : 0);
++	}
++}
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.cpp b/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.cpp
+index d1de0ee..faaa1e2 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.cpp
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.cpp
+@@ -20,6 +20,7 @@
+ #include "Kismet/GameplayStatics.h"
+ #include "NavigationPath.h"
+ #include "NavigationSystem.h"
++#include "ZEntraide.h"
+ #include "PhysicsEngine/PhysicsAsset.h"
+ 
+ namespace
+@@ -459,6 +460,8 @@ void AZZombie::Tick(float Dt)
+ 	{
+ 		// il titube : repoussé dans le sens du coup, de moins en moins, avec un pas de travers
+ 		const float E = StagT / StagDur;
++		if (RotationChoc != 0.f)
++			AddActorWorldRotation(FRotator(0., RotationChoc * FMath::Min(Dt / StagDur, 1.f), 0.));
+ 		const FVector Side(-StagDir.Y * StagSide, StagDir.X * StagSide, 0.f);
+ 		const FVector V = StagDir * 1.9f * E * E + Side * FMath::Sin((1.f - E) * UE_PI * 2.f) * 0.6f;
+ 		GetCharacterMovement()->MaxWalkSpeed = FMath::Max(50.f, V.Size() * 100.f);
+@@ -822,15 +825,27 @@ float AZZombie::TakeDamage(float Damage, const FDamageEvent& DamageEvent, AContr
+ 	Flinch = 0.16f;
+ 	// il titube : un tir à la tête, ou beaucoup de dégâts d'un coup (chevrotine, gros calibre, rafale serrée)
+ 	Stag += Dmg * (bHead ? 1.8f : 1.f);
++	const FVector LocalHit = GetActorTransform().InverseTransformPosition(Pt);
++	const FString OsChoc = Hit ? Hit->BoneName.ToString().ToLower() : FString();
++	const double Taille = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
++	const double Hauteur = (LocalHit.Z / FMath::Max(Taille,1.) + 1.) * .5;
++	const bool Approx = Hit && Hit->BoneName.IsNone();
++	const bool Epaule = OsChoc.Contains(TEXT("upperarm")) || OsChoc.Contains(TEXT("clavicle")) ||
++		(Approx && Hauteur > .66 && Hauteur < .84 && FMath::Abs(LocalHit.Y) > 12.);
++	const bool Genou = OsChoc.Contains(TEXT("calf")) || OsChoc.Contains(TEXT("thigh")) ||
++		(Approx && Hauteur > .16 && Hauteur < .38);
++	const int32 Choc = ZEntraide::Choc(Epaule,Genou,Dmg/FMath::Max(1.f,MaxHp),Spawn.bBrute);
+ 	const float Seuil = MaxHp * (Spawn.bBrute ? 0.5f : 0.3f);
+-	if (!bCrawl && StagCd <= 0.f && StagT <= 0.f && (Stag >= Seuil || (bHead && Dmg > MaxHp * 0.12f)))
++	if (!bCrawl && StagCd <= 0.f && StagT <= 0.f && (Choc || Stag >= Seuil || (bHead && Dmg > MaxHp * 0.12f)))
+ 	{
+ 		StagDir = Dir.GetSafeNormal2D();
+ 		StagDur = Spawn.bBrute ? FMath::FRandRange(0.42f, 0.55f) : FMath::FRandRange(0.6f, 0.85f);
++		if (Choc == 2) StagDur = .97f;
++		RotationChoc = Choc == 1 ? (LocalHit.Y > 0. ? 32.f : -32.f) : 0.f;
+ 		StagT = StagDur;
+ 		StagCd = StagDur + 1.1f;
+ 		Stag = 0.f;
+-		StagSide = FMath::FRand() < 0.5f ? -1.f : 1.f;
++		StagSide = Choc ? (LocalHit.Y > 0. ? -1.f : 1.f) : (FMath::FRand() < 0.5f ? -1.f : 1.f);
+ 		if (State == EZZombieState::Attaque)
+ 		{
+ 			State = EZZombieState::Chasse;
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.h b/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.h
+index 1b2d76c..1413b71 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.h
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.h
+@@ -123,6 +123,7 @@ private:
+ 	float T = 0.f;
+ 	float LookT = 0.f;
+ 	float GroanT = 2.f;
++	float RotationChoc = 0.f;
+ 	float HitCd = 0.f;
+ 	float Flinch = 0.f;
+ 	float Atk = 0.f;
