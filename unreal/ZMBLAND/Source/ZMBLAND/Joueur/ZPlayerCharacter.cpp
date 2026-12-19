@@ -1,5 +1,11 @@
 #include "Joueur/ZPlayerCharacter.h"
 #include "Core/ZCoord.h"
+#include "Armes/ZWeaponComponent.h"
+#include "Interface/ZHUD.h"
+#include "Audio/ZAudioSubsystem.h"
+#include "Perception/AISense_Hearing.h"
+#include "Engine/World.h"
+#include "CollisionQueryParams.h"
 #include "ZMBLAND.h"
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -13,6 +19,7 @@
 #include "InputAction.h"
 #include "InputModifiers.h"
 #include "InputActionValue.h"
+#include "Engine/DamageEvents.h"
 
 AZPlayerCharacter::AZPlayerCharacter()
 {
@@ -55,6 +62,8 @@ AZPlayerCharacter::AZPlayerCharacter()
 	Torch->SetInnerConeAngle(16.f);
 	Torch->SetCastShadows(true);
 	Torch->bUseInverseSquaredFalloff = true;
+
+	Weapons = CreateDefaultSubobject<UZWeaponComponent>(TEXT("Armes"));
 }
 
 void AZPlayerCharacter::BeginPlay()
@@ -62,6 +71,60 @@ void AZPlayerCharacter::BeginPlay()
 	Super::BeginPlay();
 	Torch->SetIntensity(TorchIntensity);
 	Camera->SetFieldOfView(HipFov);
+	Health = HealthMax;
+	Weapons->HipFov = HipFov;
+	Weapons->Init(Camera);
+	BindHud();
+}
+
+void AZPlayerCharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+	BindHud();   // à l'apparition, BeginPlay passe avant la prise de contrôle : on relie le HUD ici
+}
+
+void AZPlayerCharacter::BindHud()
+{
+	// Les messages des armes (« Chargeur entamé laissé par terre », « Enrayée ! »…) vont au HUD.
+	if (const APlayerController* PC = Cast<APlayerController>(Controller))
+	{
+		if (AZHUD* Hud = Cast<AZHUD>(PC->GetHUD()))
+		{
+			Weapons->OnSay.AddUniqueDynamic(Hud, &AZHUD::Say);
+		}
+	}
+}
+
+float AZPlayerCharacter::TakeDamage(float Damage, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
+{
+	if (!IsAlive())
+	{
+		return 0.f;
+	}
+	const float D = Super::TakeDamage(Damage, DamageEvent, EventInstigator, DamageCauser);
+	Health = FMath::Max(0.f, Health - D);
+	LastHurt = GetWorld()->GetTimeSeconds();
+	Snd(TEXT("hurt"), -2.f);
+	// Les blessures (saignement, fractures, morsure) remplacent ce compteur simple au lot U6.
+	if (Health <= 0.f)
+	{
+		Die();
+	}
+	return D;
+}
+
+void AZPlayerCharacter::Die()
+{
+	UE_LOG(LogZMB, Log, TEXT("Joueur : mort"));
+	Weapons->SetFire(false);
+	Weapons->SetAim(false);
+	if (APlayerController* PC = Cast<APlayerController>(Controller))
+	{
+		DisableInput(PC);
+	}
+	GetCharacterMovement()->DisableMovement();
+	DeadT = 0.f;   // la vue tombe au sol (Tick)
+	// L'écran de mort et le retour au dernier refuge : lots U9–U10.
 }
 
 void AZPlayerCharacter::PlaceAtGodot(double X, double Z, double YawRad)
@@ -93,6 +156,14 @@ void AZPlayerCharacter::BuildInput()
 	ActSprint = MakeAction(TEXT("IA_Sprint"), EInputActionValueType::Boolean);
 	ActJump = MakeAction(TEXT("IA_Saut"), EInputActionValueType::Boolean);
 	ActTorch = MakeAction(TEXT("IA_Lampe"), EInputActionValueType::Boolean);
+	ActShake = MakeAction(TEXT("IA_SecouerLampe"), EInputActionValueType::Boolean);
+	ActFire = MakeAction(TEXT("IA_Tir"), EInputActionValueType::Boolean);
+	ActAim = MakeAction(TEXT("IA_Visee"), EInputActionValueType::Boolean);
+	ActReload = MakeAction(TEXT("IA_Recharger"), EInputActionValueType::Boolean);
+	ActNext = MakeAction(TEXT("IA_ArmeSuivante"), EInputActionValueType::Boolean);
+	ActSlot1 = MakeAction(TEXT("IA_Arme1"), EInputActionValueType::Boolean);
+	ActSlot2 = MakeAction(TEXT("IA_Arme2"), EInputActionValueType::Boolean);
+	ActSlot3 = MakeAction(TEXT("IA_Arme3"), EInputActionValueType::Boolean);
 
 	auto Negated = [this](FEnhancedActionKeyMapping& M)
 	{
@@ -123,6 +194,24 @@ void AZPlayerCharacter::BuildInput()
 	Mapping->MapKey(ActJump, EKeys::Gamepad_FaceButton_Bottom);
 	Mapping->MapKey(ActTorch, EKeys::F);
 	Mapping->MapKey(ActTorch, EKeys::Gamepad_DPad_Up);
+
+	Mapping->MapKey(ActShake, EKeys::T);
+	Mapping->MapKey(ActShake, EKeys::Gamepad_DPad_Left);
+	Mapping->MapKey(ActFire, EKeys::LeftMouseButton);
+	Mapping->MapKey(ActFire, EKeys::Gamepad_RightTriggerAxis);
+	Mapping->MapKey(ActAim, EKeys::RightMouseButton);
+	Mapping->MapKey(ActAim, EKeys::Gamepad_LeftTriggerAxis);
+	Mapping->MapKey(ActReload, EKeys::R);
+	Mapping->MapKey(ActReload, EKeys::Gamepad_FaceButton_Left);
+	Mapping->MapKey(ActNext, EKeys::MouseScrollDown);
+	Mapping->MapKey(ActNext, EKeys::MouseScrollUp);
+	Mapping->MapKey(ActNext, EKeys::Gamepad_FaceButton_Top);
+	Mapping->MapKey(ActSlot1, EKeys::One);
+	Mapping->MapKey(ActSlot1, EKeys::Ampersand);      // AZERTY : la touche « 1 » sans Maj donne « & »
+	Mapping->MapKey(ActSlot2, EKeys::Two);
+	Mapping->MapKey(ActSlot2, EKeys::E_AccentAigu);   // « é »
+	Mapping->MapKey(ActSlot3, EKeys::Three);
+	Mapping->MapKey(ActSlot3, EKeys::Quote);          // « " »
 }
 
 void AZPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -153,7 +242,29 @@ void AZPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	EIC->BindAction(ActSprint, ETriggerEvent::Completed, this, &AZPlayerCharacter::OnSprintStop);
 	EIC->BindAction(ActJump, ETriggerEvent::Started, this, &AZPlayerCharacter::OnJump);
 	EIC->BindAction(ActTorch, ETriggerEvent::Started, this, &AZPlayerCharacter::OnTorch);
+	EIC->BindAction(ActShake, ETriggerEvent::Started, this, &AZPlayerCharacter::OnShakeLamp);
+	EIC->BindAction(ActFire, ETriggerEvent::Started, this, &AZPlayerCharacter::OnFireStart);
+	EIC->BindAction(ActFire, ETriggerEvent::Completed, this, &AZPlayerCharacter::OnFireStop);
+	EIC->BindAction(ActAim, ETriggerEvent::Started, this, &AZPlayerCharacter::OnAimStart);
+	EIC->BindAction(ActAim, ETriggerEvent::Completed, this, &AZPlayerCharacter::OnAimStop);
+	EIC->BindAction(ActReload, ETriggerEvent::Started, this, &AZPlayerCharacter::OnReloadStart);
+	EIC->BindAction(ActReload, ETriggerEvent::Completed, this, &AZPlayerCharacter::OnReloadStop);
+	EIC->BindAction(ActNext, ETriggerEvent::Started, this, &AZPlayerCharacter::OnNextWeapon);
+	EIC->BindAction(ActSlot1, ETriggerEvent::Started, this, &AZPlayerCharacter::OnSlot1);
+	EIC->BindAction(ActSlot2, ETriggerEvent::Started, this, &AZPlayerCharacter::OnSlot2);
+	EIC->BindAction(ActSlot3, ETriggerEvent::Started, this, &AZPlayerCharacter::OnSlot3);
 }
+
+void AZPlayerCharacter::OnFireStart(const FInputActionValue&) { Weapons->SetFire(true); }
+void AZPlayerCharacter::OnFireStop(const FInputActionValue&) { Weapons->SetFire(false); }
+void AZPlayerCharacter::OnAimStart(const FInputActionValue&) { Weapons->SetAim(true); }
+void AZPlayerCharacter::OnAimStop(const FInputActionValue&) { Weapons->SetAim(false); }
+void AZPlayerCharacter::OnReloadStart(const FInputActionValue&) { Weapons->ReloadInput(true); }
+void AZPlayerCharacter::OnReloadStop(const FInputActionValue&) { Weapons->ReloadInput(false); }
+void AZPlayerCharacter::OnNextWeapon(const FInputActionValue&) { Weapons->NextWeapon(); }
+void AZPlayerCharacter::OnSlot1(const FInputActionValue&) { Weapons->SelectSlot(0); }
+void AZPlayerCharacter::OnSlot2(const FInputActionValue&) { Weapons->SelectSlot(1); }
+void AZPlayerCharacter::OnSlot3(const FInputActionValue&) { Weapons->SelectSlot(2); }
 
 void AZPlayerCharacter::OnMoveForward(const FInputActionValue& V)
 {
@@ -176,62 +287,268 @@ void AZPlayerCharacter::OnLook(const FInputActionValue& V)
 
 void AZPlayerCharacter::OnSprintStart(const FInputActionValue&) { bWantSprint = true; }
 void AZPlayerCharacter::OnSprintStop(const FInputActionValue&) { bWantSprint = false; }
-void AZPlayerCharacter::OnJump(const FInputActionValue&) { Jump(); }
+void AZPlayerCharacter::OnJump(const FInputActionValue&)
+{
+	if (GetCharacterMovement()->IsMovingOnGround())
+	{
+		Snd(TEXT("jump"), -14.f);
+	}
+	Jump();
+}
 
 void AZPlayerCharacter::OnTorch(const FInputActionValue&)
 {
-	bTorchOn = !bTorchOn && Battery > 0.f;
+	bTorchOn = !bTorchOn;     // vide, elle s'allume quand même : secouée, elle donne encore un peu de lumière
+	Snd(TEXT("tick"), -10.f, bTorchOn ? 1.4f : 1.f);
+}
+
+void AZPlayerCharacter::OnShakeLamp(const FInputActionValue&)
+{
+	if (bTorchOn && ShakeCd <= 0.f)
+	{
+		ShakeLamp();
+	}
+}
+
+void AZPlayerCharacter::ShakeLamp()
+{
+	ShakeCd = 1.f;
+	ShakeBoost = Battery > 0.25f ? 1.f : (Battery > 0.f ? 6.f : 3.f);   // pleine : rien à ranimer, juste le geste
+	Snd(TEXT("secouer"), -8.f);
+}
+
+bool AZPlayerCharacter::AddBattery(float Pct)
+{
+	if (Battery >= 0.995f)
+	{
+		return false;
+	}
+	Battery = FMath::Min(1.f, Battery + Pct / 100.f);
+	return true;
+}
+
+void AZPlayerCharacter::Snd(FName Name, float Db, float Pitch)
+{
+	if (UZAudioSubsystem* A = UZAudioSubsystem::Get(this))
+	{
+		A->Play(Name, Db, Pitch);
+	}
+}
+
+bool AZPlayerCharacter::Enclosed() const
+{
+	// Dans une pièce fermée le souffle résonne plus : un plafond à moins de 6 m au-dessus de la tête.
+	FHitResult H;
+	const FVector E = Camera->GetComponentLocation();
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(ZMBPlafond), false, this);
+	return GetWorld()->LineTraceSingleByChannel(H, E, E + FVector(0.f, 0.f, 600.f), ECC_Visibility, Q);
+}
+
+FVector2D AZPlayerCharacter::AimSway() const
+{
+	float K = Puff * 0.9f;
+	if (HeldBreath > 0.f)
+	{
+		K *= 0.08f;
+	}
+	else if (HoldCool > 0.f)
+	{
+		K = FMath::Max(K, 0.5f * HoldCool / 2.5f);
+	}
+	const float T = GetWorld()->GetTimeSeconds();
+	const FVector2D V(FMath::Sin(T * 2.3f) + 0.5f * FMath::Sin(T * 5.1f + 1.7f), FMath::Sin(T * 1.7f + 0.6f) + 0.5f * FMath::Sin(T * 4.3f));
+	return V * FMath::RadiansToDegrees(0.009f) * K * Weapons->AdsK;
+}
+
+void AZPlayerCharacter::Landed(const FHitResult& Hit)
+{
+	Super::Landed(Hit);
+	Snd(TEXT("land"), -8.f);
+	// Les blessures de chute (jambe) : lot U6.
 }
 
 void AZPlayerCharacter::Tick(float Dt)
 {
 	Super::Tick(Dt);
 
-	// Endurance : le sprint ne marche qu'en avançant, au sol, et pas quand on est à bout (il faut revenir à 30 %).
-	const bool bMoving = GetVelocity().Size2D() > 50.f;
-	bSprinting = bWantSprint && !bExhausted && MoveInput > 0.5f && GetCharacterMovement()->IsMovingOnGround();
+	if (DeadT >= 0.f)
+	{
+		// mort : la vue tombe au sol en 1,5 s (la seule chose, avec le recul, qui fait bouger la caméra)
+		DeadT += Dt;
+		const float K = FMath::SmoothStep(0.f, 1.f, FMath::Min(1.f, DeadT / 1.5f));
+		Camera->SetRelativeLocation(FVector(0.f, 0.f, FMath::Lerp(EyeHeight - 90.f, 35.f - 90.f, K)));
+		Camera->bUsePawnControlRotation = false;
+		Camera->SetRelativeRotation(FRotator(-K * 34.f, 0.f, K * 52.f));
+		TickTorch(Dt);
+		return;
+	}
+
+	bSprinting = bWantSprint && !bExhausted && MoveInput > 0.5f && GetCharacterMovement()->IsMovingOnGround() && Weapons->AdsK < 0.5f;
+	TickStamina(Dt);
+	GetCharacterMovement()->MaxWalkSpeed = bSprinting ? SprintSpeed : WalkSpeed;
+	Weapons->bNoAds = bSprinting;
+	MoveInput = 0.f;
+	TickSteps(Dt);
+	TickTorch(Dt);
+
+	if (Health < 50.f)
+	{
+		HeartT -= Dt;
+		if (HeartT <= 0.f)
+		{
+			HeartT = 0.9f;
+			Snd(TEXT("heart"), -6.f);
+		}
+	}
+}
+
+void AZPlayerCharacter::TickStamina(float Dt)
+{
+	const bool bMoving = GetVelocity().Size2D() > 100.f;
 	if (bSprinting && bMoving)
 	{
 		Stamina = FMath::Max(0.f, Stamina - Dt / StaminaRun);
-		if (Stamina <= 0.f)
+		StamWait = 0.6f;
+		if (Stamina <= 0.f && !bExhausted)
 		{
 			bExhausted = true;
+			BreathT = 0.f;
 		}
 	}
 	else
 	{
-		Stamina = FMath::Min(1.f, Stamina + Dt / StaminaBack * (bMoving ? 1.f : 1.5f));
-		if (Stamina >= 0.3f)
+		StamWait = FMath::Max(0.f, StamWait - Dt);
+		if (StamWait <= 0.f)
 		{
-			bExhausted = false;
+			Stamina = FMath::Min(1.f, Stamina + Dt / (bMoving ? StaminaBack : StaminaBack * 0.6f));
 		}
 	}
-	GetCharacterMovement()->MaxWalkSpeed = bSprinting ? SprintSpeed : WalkSpeed;
-	MoveInput = 0.f;
+	if (bExhausted && Stamina >= 0.35f)
+	{
+		bExhausted = false;
+	}
+	// l'essoufflement suit l'endurance, avec du retard (on souffle encore un peu après s'être arrêté)
+	const float Want = bExhausted ? 1.f : FMath::Clamp((0.85f - Stamina) / 0.85f, 0.f, 1.f);
+	Puff = FMath::FInterpTo(Puff, Want, Dt, Want > Puff ? 1.6f : 0.35f);
 
-	// Lampe : les piles s'usent allumée, elle faiblit et clignote sous 25 %.
+	// souffle retenu à la lunette (Maj ou L3 en visée, armes à lunette)
+	HoldCool = FMath::Max(0.f, HoldCool - Dt);
+	const FZWeaponDef* W = Weapons->CurDef();
+	const bool bWantHold = Weapons->AdsK > 0.6f && W && W->bZoom && bWantSprint && HoldCool <= 0.f;
+	if (bWantHold)
+	{
+		HeldBreath += Dt;
+		if (HeldBreath >= HoldMax)
+		{
+			ReleaseBreath();
+		}
+	}
+	else if (HeldBreath > 0.f)
+	{
+		ReleaseBreath();
+	}
+
+	// les souffles qu'on entend (plus forts dans une pièce fermée)
+	BreathT -= Dt;
+	if (HeldBreath > 0.f)
+	{
+		return;
+	}
+	if (Puff > 0.3f)
+	{
+		CalmLeft = 3;
+		if (BreathT <= 0.f)
+		{
+			BreathT = FMath::Lerp(1.5f, 0.78f, Puff) * FMath::FRandRange(0.92f, 1.08f);
+			Snd(TEXT("souffle_fort"), FMath::Lerp(-24.f, -11.f, Puff) + (Enclosed() ? 3.5f : 0.f), FMath::FRandRange(0.96f, 1.04f));
+		}
+	}
+	else if (CalmLeft > 0 && BreathT <= 0.f)
+	{
+		--CalmLeft;
+		BreathT = FMath::FRandRange(2.6f, 3.2f);
+		Snd(TEXT("souffle_calme"), -22.f + (Enclosed() ? 3.5f : 0.f) - (3 - CalmLeft) * 2.f);
+	}
+}
+
+void AZPlayerCharacter::ReleaseBreath()
+{
+	const float Held = HeldBreath;
+	HeldBreath = 0.f;
+	if (Held > 0.4f)
+	{
+		HoldCool = 2.5f;
+		Puff = FMath::Max(Puff, FMath::Min(0.75f, Held / HoldMax));   // on souffle après l'avoir retenu
+		BreathT = 1.4f;
+		Snd(TEXT("souffle_relache"), -13.f + (Enclosed() ? 3.f : 0.f));
+	}
+}
+
+void AZPlayerCharacter::TickSteps(float Dt)
+{
+	// balancement de la marche : l'arme suit le pas ; un pas à chaque demi-balancement (pas de la caméra)
+	const bool bGround = GetCharacterMovement()->IsMovingOnGround();
+	const float Hs = GetVelocity().Size2D() / 100.f;
+	const float Was = Bob;
+	Bob += Dt * Hs * (bSprinting ? 1.55f : 1.9f);
+	Weapons->BobX = FMath::Cos(Bob) * 0.025f;
+	Weapons->BobY = bGround ? FMath::Abs(FMath::Sin(Bob)) * 0.045f : 0.f;
+	if (bGround && Hs > 0.8f && FMath::FloorToInt(Was / UE_PI) != FMath::FloorToInt(Bob / UE_PI))
+	{
+		const float Ads = Weapons->AdsK;
+		Snd(TEXT("step"), -16.f + (bSprinting ? 4.f : 0.f) - Ads * 4.f);
+		// on s'entend marcher : sprint ~ 8 m, marche ~ 3 m, presque rien en visée (les zombies aussi : lot U4)
+		const float Range = bSprinting ? 8.f : FMath::Lerp(3.f, 1.f, Ads);
+		const FVector Me = GetActorLocation();
+		Weapons->OnNoise.Broadcast(Me, Range, TEXT("pas"));
+		UAISense_Hearing::ReportNoiseEvent(GetWorld(), Me, 1.f, this, Range * 100.f, TEXT("pas"));
+	}
+}
+
+void AZPlayerCharacter::TickTorch(float Dt)
+{
+	ShakeCd = FMath::Max(0.f, ShakeCd - Dt);
+	ShakeBoost = FMath::Max(0.f, ShakeBoost - Dt);
 	if (bTorchOn)
 	{
 		Battery = FMath::Max(0.f, Battery - Dt / BatterySeconds);
-		if (Battery <= 0.f)
-		{
-			bTorchOn = false;
-		}
 	}
-	float K = bTorchOn ? 1.f : 0.f;
-	if (bTorchOn && Battery < 0.25f)
+	float Want = 0.f;
+	if (bTorchOn)
 	{
-		TorchFlicker -= Dt;
-		K = 0.45f + 0.55f * (Battery / 0.25f);
-		if (TorchFlicker <= 0.f)
+		const float Pct = Battery * 100.f;
+		if (Pct > 25.f)
 		{
-			TorchFlicker = FMath::FRandRange(0.4f, 3.f);
+			Want = 1.f;
 		}
-		else if (TorchFlicker < 0.12f)
+		else if (Pct > 0.f)
 		{
-			K *= 0.15f;
+			// piles faibles : plus faible, et elle clignote de temps en temps (plus souvent quand c'est presque fini)
+			Want = FMath::Lerp(0.35f, 1.f, Pct / 25.f);
+			const float T = GetWorld()->GetTimeSeconds();
+			const float F = FMath::Sin(T * 23.f) + FMath::Sin(T * 3.7f + 1.3f) + FMath::Sin(T * 0.9f);
+			if (ShakeBoost > 0.f)
+			{
+				Want = FMath::Max(Want, FMath::Lerp(0.5f, 0.85f, FMath::Min(1.f, ShakeBoost / 3.f)));
+			}
+			else if (F > 2.35f - (1.f - Pct / 25.f) * 0.9f)
+			{
+				Want *= 0.08f;
+			}
+		}
+		else
+		{
+			// vide : secouée, elle donne encore une faible lumière quelques secondes
+			Want = ShakeBoost <= 0.f ? 0.12f : FMath::Lerp(0.12f, 0.4f, FMath::Min(1.f, ShakeBoost / 2.f));
 		}
 	}
-	Torch->SetIntensity(TorchIntensity * K);
-	Torch->SetVisibility(K > 0.f);
+	TorchK = FMath::FInterpTo(TorchK, Want, Dt, 30.f);
+	// contre un mur proche, la tache ne « brûle » pas (moins forte à moins de 3 m)
+	FHitResult H;
+	const FVector E = Camera->GetComponentLocation();
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(ZMBLampe), false, this);
+	const float Wd = GetWorld()->LineTraceSingleByChannel(H, E, E + Camera->GetForwardVector() * 600.f, ECC_Visibility, Q) ? H.Distance / 100.f : 6.f;
+	TorchNear = FMath::FInterpTo(TorchNear, FMath::Clamp(FMath::Pow(Wd / 4.f, 1.3f), 0.25f, 1.f), Dt, 8.f);
+	Torch->SetIntensity(TorchIntensity * TorchK * TorchNear);
+	Torch->SetVisibility(TorchK > 0.01f);
 }

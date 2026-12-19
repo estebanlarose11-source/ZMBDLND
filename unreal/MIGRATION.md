@@ -44,7 +44,7 @@ modèles 3D sont faits à part (ChatGPT, côté propriétaire) et intégrés au 
 |---|---|---|
 | U0 | g.gd, main.gd (départ), player.gd (déplacement, endurance, lampe), inp.gd, cat.gd | `UZDataSubsystem`, `UZAssetsSubsystem`, `AZGameMode`, `AZPlayerController`, `AZPlayerCharacter` |
 | U1 | level.gd, act2.gd, batiments.gd, maisons.gd, jardins.gd, rues.gd, souterrain.gd, valcourt.gd, kit.gd, bloc.gd, emballage.gd, mobilier.gd, nature.gd, mat.gd | Export de la carte construite par Godot (`godot/tools/export_ue5.gd`) → `Content/Python/zmb_import_carte.py` qui la pose dans `L_LaBreche` (mêmes coordonnées) |
-| U2 | player.gd (reste : santé, caméra, secousses, souffle retenu, lampe qu'on secoue), sfx.gd | `AZPlayerCharacter`, `UZAudioSubsystem` |
+| U2 | player.gd (santé, endurance, souffle retenu, lampe qu'on secoue, pas qui s'entendent), sfx.gd | `AZPlayerCharacter`, `UZAudioSubsystem`, `AZHUD` (provisoire) |
 | U3 | weapons.gd, armes.json | `UZWeaponComponent` : chargeurs, calibres, usure, enrayement, rechargements réalistes, tir à balles qui traversent |
 | U4 | zombie.gd, director.gd (population fixe, H8), speciaux.gd, anim.gd, poupee.gd | `AZZombie` + `AZZombieAI` (vue, ouïe, erre / cherche / chasse / endormi) |
 | U5 | sac.gd, sac_ecran.gd | `UZInventory` + écran UMG du sac |

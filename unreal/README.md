@@ -33,6 +33,21 @@ Plan de migration : `MIGRATION.md`. Modèles et direction artistique : `ASSETS-U
 D'où vient la carte : `godot/tools/export_ue5.gd` (lancé par Claude) a écrit `unreal/Import/Carte` (décor en glTF,
 modèles, instances, lumières, `layout_ue.json`) ; `unreal/Outils/preparer_textures.py` a écrit `unreal/Import/Textures`.
 
+## Le joueur, les armes et les sons (lots U2–U3)
+
+9. Recompiler (Unreal le propose à l'ouverture, ou *Générer la solution* dans Visual Studio).
+10. **Outils > Exécuter un script Python…** → `Content/Python/zmb_import_sons.py` (262 sons, fabriqués par
+    `godot/tools/sfx.py`, déjà prêts dans `unreal/Import/Sons`).
+11. Jouer. Touches : clic gauche tirer, clic droit viser, **R** recharger (maintenu : garnir les chargeurs une
+    cartouche à la fois avec les cartouches en vrac), molette ou **1 / 2 / 3** (« & é " » en AZERTY) changer d'arme,
+    **T** secouer la lampe, **Maj** en visée à la lunette : retenir son souffle. Manette : RT / LT, X, Y, croix.
+    On commence avec le Springfield XD (16 + un chargeur de rechange, 18 cartouches en vrac). En bas à gauche :
+    vie, souffle, lampe ; en bas à droite : l'arme, les munitions et son état (usée, enrayée…).
+12. À vérifier et envoyer à Claude : le tir (son, recul qui revient seul, balle qui s'arrête sur les murs), le
+    rechargement (son placé dans le geste ; un chargeur entamé « tombe »), courir jusqu'à l'essoufflement (souffles),
+    la lampe qui baisse, le journal `Saved/Logs/ZMBLAND.log` (lignes `LogZMB` : « Armes : 10 armes lues »,
+    « Sons : … groupes trouvés »).
+
 ## Dossiers
 
     unreal/ZMBLAND/
@@ -41,11 +56,14 @@ modèles, instances, lumières, `layout_ue.json`) ; `unreal/Outils/preparer_text
       Source/ZMBLAND/
         Core/                 mode de jeu, contrôleur, ZCoord (coordonnées Godot -> Unreal)
         Donnees/              lecture des JSON, registre des modèles
-        Joueur/               le joueur
+        Joueur/               le joueur (endurance, souffle, lampe, pas)
+        Armes/                les armes (chargeurs, calibres, usure, enrayement, tir)
+        Audio/                les sons (groupes de versions, rechargements placés, atténuation, murs)
+        Interface/            le HUD (provisoire jusqu'au lot U10)
         Monde/                la carte, les portes, les refuges… (lots suivants)
       Content/
         Data/                 les mêmes JSON que la version Godot (+ assets_ue.json, le registre des modèles)
         Python/               scripts de l'éditeur (préparation, import des modèles, construction de la carte)
         ZMB/                  les assets Unreal (créés par l'éditeur : à ne pas écrire à la main)
-    unreal/Import/            la carte exportée de la version Godot (glTF + layout_ue.json) et ses textures
-    unreal/Outils/            scripts à lancer hors d'Unreal (registre des modèles, textures)
+    unreal/Import/            la carte exportée de la version Godot (glTF + layout_ue.json), ses textures, les sons
+    unreal/Outils/            scripts à lancer hors d'Unreal (registre des modèles, textures, sons)

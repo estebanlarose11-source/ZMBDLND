@@ -3,6 +3,7 @@
 #include "Core/ZPlayerController.h"
 #include "Donnees/ZDataSubsystem.h"
 #include "Joueur/ZPlayerCharacter.h"
+#include "Interface/ZHUD.h"
 #include "ZMBLAND.h"
 #include "GameFramework/PlayerStart.h"
 #include "EngineUtils.h"
@@ -11,6 +12,7 @@ AZGameMode::AZGameMode()
 {
 	DefaultPawnClass = AZPlayerCharacter::StaticClass();
 	PlayerControllerClass = AZPlayerController::StaticClass();
+	HUDClass = AZHUD::StaticClass();
 }
 
 bool AZGameMode::StartPoint(double& X, double& Z, double& Yaw) const

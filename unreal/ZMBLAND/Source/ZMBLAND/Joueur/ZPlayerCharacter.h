@@ -8,6 +8,7 @@ class UCameraComponent;
 class USpotLightComponent;
 class UInputMappingContext;
 class UInputAction;
+class UZWeaponComponent;
 struct FInputActionValue;
 
 /**
@@ -15,8 +16,13 @@ struct FInputActionValue;
  * (8 s de course, 7 s pour la refaire), saut, lampe torche à piles (6 min de 100 à 0 %).
  *
  * Les touches sont créées dans le code (Enhanced Input), sans asset à fabriquer dans l'éditeur :
- * ZQSD et WASD, souris, Maj (sprint), Espace (saut), F (lampe) ; manette : sticks, A (saut), L3 (sprint), haut (lampe).
- * Les autres systèmes (armes, sac, blessures, interaction) arrivent aux lots suivants (voir MIGRATION.md).
+ * ZQSD et WASD, souris, Maj (sprint ; à la lunette : retenir son souffle), Espace (saut), F (lampe), T (secouer la
+ * lampe) ; manette : sticks, A (saut), L3 (sprint / souffle), croix haut (lampe), croix gauche (secouer).
+ * Demande du propriétaire (18 décembre 2026, reprise ici) : la caméra ne tremble jamais (ni secousse, ni balancement
+ * de la marche, ni respiration) ; seuls le recul et la chute à la mort la font bouger. L'arme, elle, suit le pas.
+ * Armes (lot U3, UZWeaponComponent) : clic gauche / RT tir, clic droit / LT visée, R / X recharger (maintenu :
+ * garnir les chargeurs), molette / Y arme suivante, 1-2-3 emplacements.
+ * Les autres systèmes (sac, blessures, interaction) arrivent aux lots suivants (voir MIGRATION.md).
  */
 UCLASS()
 class ZMBLAND_API AZPlayerCharacter : public ACharacter
@@ -28,12 +34,18 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+	virtual float TakeDamage(float Damage, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser) override;
+
+	UFUNCTION(BlueprintPure, Category = "ZMB") bool IsAlive() const { return Health > 0.f; }
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ZMB")
 	TObjectPtr<UCameraComponent> Camera;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ZMB")
 	TObjectPtr<USpotLightComponent> Torch;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ZMB")
+	TObjectPtr<UZWeaponComponent> Weapons;
 
 	// Réglages repris de player.gd (mètres -> centimètres).
 	UPROPERTY(EditAnywhere, Category = "ZMB|Deplacement") float WalkSpeed = 420.f;
@@ -42,19 +54,34 @@ public:
 	UPROPERTY(EditAnywhere, Category = "ZMB|Deplacement") float HipFov = 75.f;
 	UPROPERTY(EditAnywhere, Category = "ZMB|Endurance") float StaminaRun = 8.f;   // s de sprint, endurance pleine
 	UPROPERTY(EditAnywhere, Category = "ZMB|Endurance") float StaminaBack = 7.f;  // s pour la refaire en marchant
+	UPROPERTY(EditAnywhere, Category = "ZMB|Endurance") float HoldMax = 4.f;      // souffle retenu à la lunette
 	UPROPERTY(EditAnywhere, Category = "ZMB|Lampe") float BatterySeconds = 360.f;
 	UPROPERTY(EditAnywhere, Category = "ZMB|Lampe") float TorchIntensity = 2500.f; // candelas
 
+	UPROPERTY(EditAnywhere, Category = "ZMB|Vie") float HealthMax = 100.f;
+	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") float Health = 100.f;
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float Stamina = 1.f;   // 0..1
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float Battery = 1.f;   // 0..1
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") bool bTorchOn = true;
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") bool bSprinting = false;
+	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float Puff = 0.f;      // essoufflement ressenti 0..1
+	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float HeldBreath = 0.f; // s de souffle retenu
+	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float LastHurt = -99.f; // pour le voile rouge du HUD
+
+	/** Lampe secouée (T) : les piles se recalent, elle repart un moment. */
+	void ShakeLamp();
+	/** Tremblement de la visée (degrés) après une course ; presque rien en retenant son souffle. */
+	FVector2D AimSway() const;
+	/** Piles trouvées : +pct % ; faux si la lampe est déjà pleine. */
+	bool AddBattery(float Pct);
 
 	/** Place le joueur au point Godot (x, z) avec le yaw Godot (radians). */
 	void PlaceAtGodot(double X, double Z, double YawRad);
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void PossessedBy(AController* NewController) override;
+	virtual void Landed(const FHitResult& Hit) override;
 
 private:
 	void BuildInput();
@@ -65,6 +92,25 @@ private:
 	void OnSprintStop(const FInputActionValue& V);
 	void OnJump(const FInputActionValue& V);
 	void OnTorch(const FInputActionValue& V);
+	void OnShakeLamp(const FInputActionValue& V);
+	void OnFireStart(const FInputActionValue& V);
+	void OnFireStop(const FInputActionValue& V);
+	void OnAimStart(const FInputActionValue& V);
+	void OnAimStop(const FInputActionValue& V);
+	void OnReloadStart(const FInputActionValue& V);
+	void OnReloadStop(const FInputActionValue& V);
+	void OnNextWeapon(const FInputActionValue& V);
+	void OnSlot1(const FInputActionValue& V);
+	void OnSlot2(const FInputActionValue& V);
+	void OnSlot3(const FInputActionValue& V);
+	void Die();
+	void BindHud();
+	void TickStamina(float Dt);
+	void TickTorch(float Dt);
+	void TickSteps(float Dt);
+	void ReleaseBreath();
+	void Snd(FName Name, float Db, float Pitch = 1.f);
+	bool Enclosed() const;
 
 	UPROPERTY(Transient) TObjectPtr<UInputMappingContext> Mapping;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActForward;
@@ -74,9 +120,27 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActSprint;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActJump;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActTorch;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ActShake;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ActFire;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ActAim;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ActReload;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ActNext;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ActSlot1;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ActSlot2;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ActSlot3;
 
 	bool bWantSprint = false;
-	bool bExhausted = false;   // endurance vidée : pas de sprint avant 30 %
+	bool bExhausted = false;   // endurance vidée : pas de sprint avant 35 %
 	float MoveInput = 0.f;     // avance demandée cette image (le sprint ne compte qu'en avançant)
-	float TorchFlicker = 0.f;
+	float StamWait = 0.f;      // l'endurance ne remonte que 0,6 s après la course
+	float HoldCool = 0.f;      // souffle relâché : il faut le reprendre avant de le retenir encore
+	float BreathT = 0.f;       // prochain souffle qu'on entend
+	int32 CalmLeft = 0;        // souffles calmes après une course
+	float ShakeBoost = 0.f;    // lampe secouée : elle repart un moment
+	float ShakeCd = 0.f;
+	float TorchK = 1.f;
+	float TorchNear = 1.f;
+	float Bob = 0.f;
+	float HeartT = 0.f;
+	float DeadT = -1.f;
 };

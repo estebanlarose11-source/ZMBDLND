@@ -15,7 +15,7 @@ public class ZMBLAND : ModuleRules
 			"Json", "JsonUtilities",
 			"UMG", "Slate", "SlateCore",
 			"AIModule", "NavigationSystem", "GameplayTasks",
-			"Niagara", "PhysicsCore"
+			"Niagara", "PhysicsCore", "AssetRegistry"
 		});
 	}
 }

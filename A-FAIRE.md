@@ -1514,8 +1514,17 @@ réussi chez lui ([~] = écrit et poussé, en attente d'essai).
   de jeu à part dans `Carte/Dynamique`), lumières, remplit `assets_ue.json` avec les modèles provisoires. Classe C++
   `AZInstances` (instances). Calcul de pose vérifié hors Unreal pour les 48 conventions d'axes possibles.
   **À essayer** chez le propriétaire. NavMesh : au lot U4 (navmesh dynamique, C++).
-- [ ] **U2. Le joueur complet** : santé, caméra (balancement, secousses), souffle retenu, lampe qu'on secoue, sons.
-- [ ] **U3. Les armes** : calibres, chargeurs, usure, enrayement, rechargements réalistes (H5), tir, recul.
+- [~] **U2. Le joueur complet** : santé, endurance (règles de player.gd), souffle retenu à la lunette, souffles qu'on
+  entend, lampe qu'on secoue (T), pas qui s'entendent (bruit pour les zombies), cœur sous 50, chute de la vue à la
+  mort ; la caméra ne tremble pas (demande du 18 décembre 2026), l'arme suit le pas. Sons : `UZAudioSubsystem`
+  (groupes de versions comme sfx.gd, rechargements placés dans le geste, atténuation 4 → 60 m, étouffés derrière
+  les murs) ; les 262 sons sont prêts dans `unreal/Import/Sons` (`Outils/preparer_sons.py`), import :
+  `zmb_import_sons.py`. HUD provisoire (`AZHUD`). Écrit, à essayer sur le PC (README, étapes 9 à 12).
+- [~] **U3. Les armes** : `UZWeaponComponent`, port de weapons.gd (H5) : calibres, chargeurs (le plus plein d'abord,
+  entamé qui tombe, vide gardé), garnir en maintenant R, fusil à pompe cartouche par cartouche, usure et
+  enrayement, tir à balles qui traversent (canal de collision « Balle »), tête, portée, recul qui revient seul,
+  2 armes longues + 1 de poing. Écrit, à essayer sur le PC. Reste pour plus tard : le chargeur lâché en objet
+  à ramasser (U7), les armes et bras animés (assets ChatGPT), impacts et douilles en Niagara (U11).
 - [ ] **U4. Les zombies** : modèle animé, IA (vue, ouïe, erre / cherche / chasse / endormi), ragdoll ;
   **population fixe (H8)** directement ici.
 - [ ] **U5. Le sac** : logique 6 × 4 et écran UMG d'après l'image de référence.

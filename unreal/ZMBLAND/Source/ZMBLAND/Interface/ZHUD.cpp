@@ -1,0 +1,91 @@
+#include "Interface/ZHUD.h"
+#include "Joueur/ZPlayerCharacter.h"
+#include "Armes/ZWeaponComponent.h"
+#include "Engine/Canvas.h"
+#include "Engine/Engine.h"
+#include "Engine/Font.h"
+#include "Engine/World.h"
+
+void AZHUD::Say(const FString& Text, FLinearColor Color)
+{
+	Msg = Text;
+	MsgColor = Color;
+	MsgUntil = GetWorld()->GetTimeSeconds() + 2.5f;
+}
+
+void AZHUD::Bar(float X, float Y, float W, float H, float K, const FLinearColor& C, const FString& Label)
+{
+	DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.55f), X, Y, W, H);
+	DrawRect(C, X + 2.f, Y + 2.f, (W - 4.f) * FMath::Clamp(K, 0.f, 1.f), H - 4.f);
+	DrawText(Label, FLinearColor(0.85f, 0.82f, 0.75f), X, Y - 18.f, GEngine->GetSmallFont(), 1.f);
+}
+
+void AZHUD::DrawHUD()
+{
+	Super::DrawHUD();
+	const AZPlayerCharacter* P = Cast<AZPlayerCharacter>(GetOwningPawn());
+	if (!P || !Canvas)
+	{
+		return;
+	}
+	const float W = Canvas->ClipX;
+	const float H = Canvas->ClipY;
+	const float S = H / 1080.f;
+	UFont* Big = GEngine->GetLargeFont();
+	UFont* Small = GEngine->GetSmallFont();
+
+	// coup reçu : voile rouge qui s'efface en 0,6 s
+	const float Since = GetWorld()->GetTimeSeconds() - P->LastHurt;
+	if (Since < 0.6f)
+	{
+		DrawRect(FLinearColor(0.55f, 0.f, 0.f, 0.35f * (1.f - Since / 0.6f)), 0.f, 0.f, W, H);
+	}
+
+	// en bas à gauche : vie, souffle, lampe
+	Bar(40.f * S, H - 120.f * S, 300.f * S, 14.f * S, P->Health / FMath::Max(1.f, P->HealthMax), FLinearColor(0.75f, 0.12f, 0.1f), TEXT("VIE"));
+	Bar(40.f * S, H - 80.f * S, 300.f * S, 10.f * S, P->Stamina, FLinearColor(0.8f, 0.78f, 0.7f),
+		P->HeldBreath > 0.f ? TEXT("SOUFFLE RETENU") : TEXT("SOUFFLE"));
+	DrawText(FString::Printf(TEXT("LAMPE %d %%%s"), FMath::RoundToInt(P->Battery * 100.f), P->bTorchOn ? TEXT("") : TEXT(" · ÉTEINTE")),
+		FLinearColor(0.6f, 0.7f, 0.8f), 40.f * S, H - 55.f * S, Small, 1.f);
+
+	// en bas à droite : l'arme
+	if (const UZWeaponComponent* Wc = P->Weapons)
+	{
+		if (const FZGun* G = Wc->Gun())
+		{
+			if (const FZWeaponDef* D = Wc->Def(G->Id))
+			{
+				const FString Ammo = FString::Printf(TEXT("%d / %d"), G->Mag, Wc->Spare(*G));
+				float Tw = 0.f, Th = 0.f;
+				GetTextSize(Ammo, Tw, Th, Big, 2.f);
+				DrawText(D->Name.ToUpper(), FLinearColor(0.85f, 0.82f, 0.75f), W - 360.f * S, H - 150.f * S, Small, 1.2f);
+				DrawText(Ammo, FLinearColor::White, W - 40.f * S - Tw, H - 125.f * S, Big, 2.f);
+				const FString St = Wc->Status();
+				GetTextSize(St, Tw, Th, Small, 1.f);
+				DrawText(St, G->bJam ? FLinearColor(1.f, 0.5f, 0.35f) : FLinearColor(0.75f, 0.72f, 0.65f), W - 40.f * S - Tw, H - 50.f * S, Small, 1.f);
+			}
+		}
+		// point de visée (disparaît en visée)
+		if (Wc->AdsK < 0.8f)
+		{
+			const float A = 1.f - Wc->AdsK;
+			DrawRect(FLinearColor(1.f, 1.f, 1.f, 0.7f * A), W * 0.5f - 2.f, H * 0.5f - 2.f, 4.f, 4.f);
+		}
+	}
+
+	// messages
+	if (GetWorld()->GetTimeSeconds() < MsgUntil && !Msg.IsEmpty())
+	{
+		float Tw = 0.f, Th = 0.f;
+		GetTextSize(Msg, Tw, Th, Big, 1.f);
+		DrawText(Msg, MsgColor, W * 0.5f - Tw * 0.5f, H * 0.22f, Big, 1.f);
+	}
+	if (!P->IsAlive())
+	{
+		const FString T = TEXT("VOUS ÊTES MORT");
+		float Tw = 0.f, Th = 0.f;
+		GetTextSize(T, Tw, Th, Big, 2.f);
+		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.5f), 0.f, 0.f, W, H);
+		DrawText(T, FLinearColor(0.8f, 0.1f, 0.08f), W * 0.5f - Tw * 0.5f, H * 0.45f, Big, 2.f);
+	}
+}
