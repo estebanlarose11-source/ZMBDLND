@@ -106,6 +106,20 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
 22. À envoyer à Claude : le journal (`Monde : 10 portes, 79 points de fouille, 3 corps, 12 armes, 18 documents`),
     des captures d'une porte, d'une fouille, d'un document ouvert, et ce qui cloche.
 
+## Les zombies animés
+
+23. Recompiler, puis **Outils > Exécuter un script Python… → `Content/Python/zmb_import_zombies.py`** (l'import de la
+    carte le lance aussi). Il importe les 11 zombies de `unreal/Import/Sources/zombies3d` (squelette, physics asset,
+    repos, marche, course, attaque, mort) dans `/Game/ZMB/Personnages/Zombies/<Type>`, puis les 5 animations de
+    `unreal/Import/Animations` sur chaque squelette (coup reçu, saisie, chute, ramper, dévorer), et remplit
+    `Content/Data/assets_ue.json`. Compter 5 à 10 minutes la première fois.
+24. Jouer : les zombies ont leur vrai modèle. Un gros impact les fait reculer ; certains agrippent au lieu de frapper ;
+    les jambes brisées (tirer bas, longtemps), ils s'effondrent et rampent ; près des corps, certains sont penchés à
+    manger et remarquent moins le joueur. Les brutes et le Colosse ne rampent pas.
+25. À envoyer à Claude : `Saved/zmb_import_zombies.txt` (une ligne par zombie, avec ses animations ; les lignes
+    ATTENTION surtout), des captures d'un zombie debout, d'un zombie qui rampe, d'un zombie penché sur un corps, et
+    si un modèle est couché, tourné de travers ou trop petit.
+
 ## Dossiers
 
     unreal/ZMBLAND/

@@ -3,6 +3,8 @@
 #include "ZMBLAND.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/SkeletalMesh.h"
+#include "Animation/AnimSequenceBase.h"
+#include "Animation/Skeleton.h"
 #include "Materials/MaterialInterface.h"
 #include "Sound/SoundBase.h"
 #include "NiagaraSystem.h"
@@ -126,6 +128,30 @@ UStaticMesh* UZAssetsSubsystem::Mesh(FName Id)
 USkeletalMesh* UZAssetsSubsystem::Skeletal(FName Id)
 {
 	return Cast<USkeletalMesh>(Load(Id, USkeletalMesh::StaticClass()));
+}
+
+UAnimSequenceBase* UZAssetsSubsystem::ZombieAnim(FName Type, FName Key, const USkeletalMesh* Mesh)
+{
+	const FName Ids[] = {FName(*FString::Printf(TEXT("zombies3d/%s/anim_%s"), *Type.ToString(), *Key.ToString())),
+		FName(*FString::Printf(TEXT("zombies3d/anim_%s"), *Key.ToString()))};
+	for (const FName& Id : Ids)
+	{
+		if (!Paths.Contains(Id))
+		{
+			continue;                       // pas déclarée : pas de ligne « repli » dans le journal pour chaque modèle
+		}
+		UAnimSequenceBase* A = Cast<UAnimSequenceBase>(Load(Id, UAnimSequenceBase::StaticClass()));
+		if (!A)
+		{
+			continue;
+		}
+		if (Mesh && Mesh->GetSkeleton() && A->GetSkeleton() != Mesh->GetSkeleton())
+		{
+			continue;                       // faite pour un autre squelette
+		}
+		return A;
+	}
+	return nullptr;
 }
 
 UMaterialInterface* UZAssetsSubsystem::Material(FName Id)

@@ -100,6 +100,13 @@ décor des packs enlevé) → `unreal/Import/Sources/armes/`.
 - **Minigun M-134 | First Person Animations** par 1Matzh, https://sketchfab.com/models/be0238198a6742faaac6055dd24ef90e
   (Minigun M-134 par nik_vega, bras par NoneCG) → la minigun (`m134.glb`).
 
+## Animations de zombie de la version Unreal (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
+
+- « Undead businessman | Zombie businessman » par UndeadWorld (https://sketchfab.com/pythonbass.py), Sketchfab,
+  https://sketchfab.com/3d-models/undead-businessman-zombie-businessman-66c454fa8eb84ee099197f2ffdc6b5cd —
+  adaptation de son squelette et de sa pose par la direction artistique : cinq nouvelles animations (`unreal/Import/Animations` :
+  coup reçu, saisie, chute, ramper, dévorer), elles aussi sous CC BY 4.0.
+
 ## Établi et armes bricolées (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
 Tous sur Sketchfab ; allégés, tournés et mis à l'échelle par un outil maison (voir `historique/`) (textures en WebP,

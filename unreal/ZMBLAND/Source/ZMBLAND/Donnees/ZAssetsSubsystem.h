@@ -9,6 +9,7 @@ class USkeletalMesh;
 class UMaterialInterface;
 class USoundBase;
 class UNiagaraSystem;
+class UAnimSequenceBase;
 
 /**
  * Le registre des modèles : le code ne connaît que des identifiants (« lit_camp », « zombie_civil », « arme_m4a1 »),
@@ -36,6 +37,12 @@ public:
 	UNiagaraSystem* Vfx(FName Id);
 	/** N'importe quel asset du registre (animations…), nul s'il n'y en a pas encore. */
 	UObject* Asset(FName Id, UClass* Class) { return Load(Id, Class); }
+
+	/**
+	 * Animation d'un zombie : « zombies3d/<type>/anim_<clé> » (importée pour son squelette), sinon « zombies3d/anim_<clé> ».
+	 * Écartée si elle n'est pas faite pour le squelette de Mesh : elle tordrait le maillage, mieux vaut qu'elle manque.
+	 */
+	UAnimSequenceBase* ZombieAnim(FName Type, FName Key, const USkeletalMesh* Mesh);
 
 	/** Chemin déclaré pour un identifiant (vide s'il n'y en a pas). */
 	FString PathOf(FName Id) const;

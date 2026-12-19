@@ -607,6 +607,12 @@ def run(reimporter=False, lumieres=True):
             zmb_import_icones.main(reimporter)
         except Exception as ex:   # noqa: BLE001
             avert("icônes non importées : %s" % ex)
+        # les 11 zombies animés et leurs animations (dont les 5 de la direction artistique), registre compris
+        try:
+            import zmb_import_zombies
+            zmb_import_zombies.main(reimporter)
+        except Exception as ex:   # noqa: BLE001
+            avert("zombies non importés : %s" % ex)
         if nouveaux:
             ecrire_registre(nouveaux)
         les.save_current_level()

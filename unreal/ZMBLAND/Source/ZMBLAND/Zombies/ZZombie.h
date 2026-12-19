@@ -46,10 +46,14 @@ enum class EZZombieState : uint8
  *  - il voit le joueur dans un cône de ±60° jusqu'à 13 m (×1,7 si la lampe est allumée), mur entre eux = rien ;
  *  - il entend les bruits (UZPopulationSubsystem::Noise : tirs, pas, cris) et va voir ; un tir tout près : il chasse ;
  *  - il chasse par le navmesh, frappe de près (le coup porte au milieu du geste) ;
- *  - sous les balles : il bronche, titube après un gros coup, boite si on vise les jambes ;
+ *  - sous les balles : il bronche, titube après un gros coup (animation « coup »), boite si on vise les jambes, et
+ *    s'effondre puis rampe quand elles sont brisées (« chute », « ramper ») ;
+ *  - il frappe (« attack ») ou agrippe (« saisie », plus lent) ; près d'un corps, il peut être penché dessus à manger
+ *    (« devorer », pose « repas » : il remarque moins ce qui l'entoure) ;
  *  - à la mort : ragdoll (si le modèle a son physics asset), sinon il bascule ; le corps reste 25 s.
- * Modèle : registre « zombies3d/<type> » (squelette) et animations « zombies3d/anim_idle », « _walk », « _run »,
- * « _attack », « _death » ; sans modèle : un repère gris de sa taille (ASSETS-UE5.md).
+ * Modèle : registre « zombies3d/<type> » (squelette) et animations « zombies3d/<type>/anim_<clé> » (sinon
+ * « zombies3d/anim_<clé> ») : idle, walk, run, attack, death, coup, saisie, chute, ramper, devorer — chacune peut
+ * manquer (zmb_import_zombies.py les importe) ; sans modèle : un repère gris de sa taille (ASSETS-UE5.md).
  */
 UCLASS()
 class ZMBLAND_API AZZombie : public ACharacter
@@ -93,6 +97,11 @@ private:
 	void Die(bool bHead, const FVector& Dir, const FHitResult* Hit);
 	void Voice(FName Name, float Db = 0.f);
 	void PlayAnim(FName Key, bool bLoop, float Rate = 1.f);
+	/** Une animation jouée une fois en Dur s (coup reçu, chute) ; la marche ne la coupe pas avant la fin. Faux si absente. */
+	bool PlayOnce(FName Key, float Dur);
+	/** Jambes brisées : il s'effondre, puis rampe (si le modèle a les animations « chute » et « ramper »). */
+	void StartCrawl();
+	void EndFall();
 	float Scale() const { return Spawn.Height / 1.8f; }
 	APawn* Player() const;
 
@@ -119,6 +128,14 @@ private:
 	float StagSide = 1.f;
 	float LegDmg = 0.f;
 	bool bLame = false;
+	bool bCrawl = false;     // il rampe (jambes brisées)
+	float FallT = -1.f;      // > 0 : il est en train de s'effondrer
+	float LockT = 0.f;       // > 0 : une animation jouée une fois (coup reçu, chute) n'est pas finie
+	float CurAtkLen = 1.15f; // le geste en cours : coup (AtkLen) ou saisie, plus lente
+	float CurAtkAt = 0.6f;
+	float CurAtkK = 1.f;
+	bool bEatChecked = false;
+	FVector EatAt = FVector::ZeroVector;   // pose « repas » : le corps sur lequel il est penché
 	float ZStep = 0.f;
 	float WakeT = -1.f;
 	float DeadT = -1.f;

@@ -3,6 +3,8 @@
 #include "Joueur/ZPlayerCharacter.h"
 #include "Audio/ZAudioSubsystem.h"
 #include "Donnees/ZAssetsSubsystem.h"
+#include "Monde/ZSearchSpot.h"
+#include "EngineUtils.h"
 #include "ZMBLAND.h"
 #include "AIController.h"
 #include "Animation/AnimSequenceBase.h"
@@ -84,11 +86,12 @@ void AZZombie::BeginPlay()
 		// les modèles du registre ont les pieds à l'origine, face à +X (ASSETS-UE5.md)
 		GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -Half));
 		GetMesh()->SetRelativeScale3D(FVector(K / Scale()));   // le modèle est livré à sa vraie taille ; ±5 % chacun
-		for (const TCHAR* Key : {TEXT("idle"), TEXT("walk"), TEXT("run"), TEXT("attack"), TEXT("death")})
+		for (const TCHAR* Key : {TEXT("idle"), TEXT("walk"), TEXT("run"), TEXT("attack"), TEXT("death"), TEXT("coup"),
+			TEXT("saisie"), TEXT("chute"), TEXT("ramper"), TEXT("devorer")})
 		{
-			if (UObject* O = A->Asset(FName(*(FString(TEXT("zombies3d/anim_")) + Key)), UAnimSequenceBase::StaticClass()))
+			if (UAnimSequenceBase* O = A->ZombieAnim(Spawn.Type, FName(Key), Sk))
 			{
-				Anims.Add(FName(Key), Cast<UAnimSequenceBase>(O));
+				Anims.Add(FName(Key), O);
 			}
 		}
 		GetMesh()->SetAnimationMode(EAnimationMode::AnimationSingleNode);
@@ -181,6 +184,44 @@ void AZZombie::PlayAnim(FName Key, bool bLoop, float Rate)
 		GetMesh()->PlayAnimation(*A, bLoop);
 	}
 	GetMesh()->SetPlayRate(Rate);
+}
+
+bool AZZombie::PlayOnce(FName Key, float Dur)
+{
+	UAnimSequenceBase* A = bHasSkeleton ? Anims.FindRef(Key).Get() : nullptr;
+	if (!A || Dur <= 0.f)
+	{
+		return false;
+	}
+	CurAnim = NAME_None;                          // repart du début même si c'était déjà elle
+	PlayAnim(Key, false, A->GetPlayLength() / Dur);
+	LockT = Dur;
+	return true;
+}
+
+void AZZombie::StartCrawl()
+{
+	// il s'effondre sur place (1,5 s), puis rampe : 0,3 m/s, ne court plus, ne titube plus
+	bCrawl = true;
+	State = State == EZZombieState::Attaque ? EZZombieState::Chasse : State;
+	StagT = 0.f;
+	FallT = 1.5f;
+	PlayOnce(TEXT("chute"), FallT);
+	Spawn.Speed = 0.3f;
+	Spawn.Kind = "walk";
+	Spawn.Pose = NAME_None;
+	Voice(TEXT("zatk"));
+}
+
+void AZZombie::EndFall()
+{
+	// couché : la capsule devient une boule à la hauteur du bassin ; les pieds du modèle restent au sol
+	FallT = -1.f;
+	UCapsuleComponent* Cap = GetCapsuleComponent();
+	const float R = Cap->GetUnscaledCapsuleRadius();
+	Cap->SetCapsuleHalfHeight(R);
+	GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -R));
+	GetCharacterMovement()->MaxWalkSpeed = Spawn.Speed * 100.f;
 }
 
 void AZZombie::FaceYaw(float WantDeg, float Rate, float Dt)
@@ -370,6 +411,18 @@ void AZZombie::Tick(float Dt)
 	SetActorTickInterval(IsCalm() && D > 50.f ? 0.4f : 0.f);
 
 	Flinch -= Dt;
+	LockT = FMath::Max(0.f, LockT - Dt);
+	if (FallT > 0.f)
+	{
+		// il s'effondre : immobile jusqu'au sol
+		GetCharacterMovement()->MaxWalkSpeed = 0.f;
+		FallT -= Dt;
+		if (FallT <= 0.f)
+		{
+			EndFall();
+		}
+		return;
+	}
 	StagT = FMath::Max(0.f, StagT - Dt);
 	StagCd -= Dt;
 	Stag = FMath::Max(0.f, Stag - MaxHp * 0.35f * Dt);
@@ -433,10 +486,23 @@ void AZZombie::Tick(float Dt)
 	}
 
 	// animation : repos, marche, course (vitesse de jeu réglée sur la vitesse réelle, pas de pieds qui glissent)
-	if (State != EZZombieState::Attaque)
+	if (LockT > 0.f)
+	{
+		// coup reçu ou chute : on la laisse finir
+	}
+	else if (bCrawl)
+	{
+		// il rampe, même en frappant (il agrippe les chevilles) ; à l'arrêt, le geste ralentit sans s'arrêter tout à fait
+		PlayAnim(TEXT("ramper"), true, Spd < 0.05f ? 0.2f : FMath::Clamp(Spd / 0.3f, 0.3f, 1.6f));
+	}
+	else if (State != EZZombieState::Attaque)
 	{
 		const bool bRun = Spawn.Kind == "run" && State == EZZombieState::Chasse && Anims.Contains(TEXT("run"));
-		if (Spd < 0.15f)
+		if (Spd < 0.15f && Spawn.Pose == "repas" && State == EZZombieState::Erre && Anims.Contains(TEXT("devorer")))
+		{
+			PlayAnim(TEXT("devorer"), true);
+		}
+		else if (Spd < 0.15f)
 		{
 			PlayAnim(TEXT("idle"), true);
 		}
@@ -461,6 +527,25 @@ void AZZombie::TickErre(float Dt, float D, const FVector& ToPlayer)
 	}
 	const float Walk = FMath::Min(Spawn.Speed, 1.05f);
 	const FVector Me = GetActorLocation();
+	if (!bEatChecked)
+	{
+		// un corps tout près de sa place : souvent, il est penché dessus (une fois, au premier passage)
+		bEatChecked = true;
+		if (Spawn.Pose.IsNone() && !Spawn.bBrute && !bCrawl && Anims.Contains(TEXT("devorer")) && FMath::FRand() < 0.7f)
+		{
+			float Best = 300.f;
+			for (TActorIterator<AZCorpse> It(GetWorld()); It; ++It)
+			{
+				const float Dd = FVector::Dist2D(It->GetActorLocation(), Home);
+				if (Dd < Best)
+				{
+					Best = Dd;
+					EatAt = It->GetActorLocation();
+					Spawn.Pose = "repas";
+				}
+			}
+		}
+	}
 	if (AlertT > 0.f)
 	{
 		AlertT -= Dt;
@@ -479,6 +564,21 @@ void AZZombie::TickErre(float Dt, float D, const FVector& ToPlayer)
 			Home = ErreTo = GetActorLocation();
 			ErreWait = FMath::FRandRange(2.f, 5.f);
 		}
+	}
+	else if (Spawn.Pose == "repas")
+	{
+		// à genoux contre le corps, tourné vers lui
+		const FVector To = EatAt - Me;
+		if (To.Size2D() > 75.f && ErreGo < 7.f)
+		{
+			ErreGo += Dt;
+			MoveTo(EatAt - To.GetSafeNormal2D() * 60.f, Walk * 0.42f, Dt);
+		}
+		else
+		{
+			GetCharacterMovement()->MaxWalkSpeed = 0.f;
+		}
+		FaceYaw(YawOf(To), 3.f, Dt);
 	}
 	else if (Spawn.Pose.IsNone())
 	{
@@ -534,7 +634,7 @@ void AZZombie::TickChasse(float Dt, float D, const FVector& ToPlayer)
 	{
 		Sp = 0.f;
 	}
-	const float Reach = Spawn.bBrute ? 0.85f : 0.72f;
+	const float Reach = bCrawl ? 0.6f : (Spawn.bBrute ? 0.85f : 0.72f);
 	if (D > Reach)
 	{
 		MoveTo(P->GetActorLocation(), Sp, Dt);
@@ -558,15 +658,33 @@ void AZZombie::TickChasse(float Dt, float D, const FVector& ToPlayer)
 	}
 
 	// attaque : bras levés puis abattus, coup donné au milieu du geste
-	if (bPlaying && StagT <= 0.f)
+	if (bPlaying && StagT <= 0.f && LockT <= 0.f)
 	{
-		if (State == EZZombieState::Chasse && D < 1.25f + Extra)
+		if (State == EZZombieState::Chasse && D < (bCrawl ? 0.95f : 1.25f + Extra))
 		{
 			State = EZZombieState::Attaque;
 			Atk = 0.f;
 			bAtkHit = false;
 			Voice(TEXT("zatk"));
-			if (bHasSkeleton && Anims.FindRef(TEXT("attack")))
+			CurAtkLen = AtkLen;
+			CurAtkAt = AtkAt;
+			CurAtkK = 1.f;
+			if (bCrawl)
+			{
+				// par terre : il agrippe une cheville et mord, plus lentement, moins fort
+				CurAtkLen = 1.4f;
+				CurAtkAt = 0.75f;
+				CurAtkK = 0.6f;
+			}
+			else if (!Spawn.bBrute && Anims.Contains(TEXT("saisie")) && FMath::FRand() < 0.35f)
+			{
+				// il agrippe : les bras tendus se referment (geste plus long, la prise au milieu)
+				CurAtkLen = 1.5f;
+				CurAtkAt = 0.62f;
+				CurAnim = NAME_None;
+				PlayAnim(TEXT("saisie"), false, Anims.FindRef(TEXT("saisie"))->GetPlayLength() / CurAtkLen);
+			}
+			else if (bHasSkeleton && Anims.FindRef(TEXT("attack")))
 			{
 				CurAnim = NAME_None;
 				PlayAnim(TEXT("attack"), false, Anims.FindRef(TEXT("attack"))->GetPlayLength() / AtkLen);
@@ -575,16 +693,16 @@ void AZZombie::TickChasse(float Dt, float D, const FVector& ToPlayer)
 		if (State == EZZombieState::Attaque)
 		{
 			Atk += Dt;
-			if (!bAtkHit && Atk > AtkAt)
+			if (!bAtkHit && Atk > CurAtkAt)
 			{
 				bAtkHit = true;
-				if (D < 1.55f + Extra * 1.3f)
+				if (D < (bCrawl ? 1.1f : 1.55f + Extra * 1.3f))
 				{
-					UGameplayStatics::ApplyDamage(P, BaseDamage * Spawn.DmgK, GetController(), this, nullptr);
+					UGameplayStatics::ApplyDamage(P, BaseDamage * Spawn.DmgK * CurAtkK, GetController(), this, nullptr);
 					Voice(TEXT("zhit"));
 				}
 			}
-			if (Atk > AtkLen)
+			if (Atk > CurAtkLen)
 			{
 				State = EZZombieState::Chasse;
 			}
@@ -629,7 +747,19 @@ float AZZombie::TakeDamage(float Damage, const FDamageEvent& DamageEvent, AContr
 		Pt = PE.HitInfo.ImpactPoint;
 		Dir = PE.ShotDirection.GetSafeNormal();
 		const float Top = GetActorLocation().Z + GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-		bHead = PE.HitInfo.BoneName.ToString().Contains(TEXT("head"), ESearchCase::IgnoreCase) || Pt.Z > Top - 26.f * Scale();
+		if (PE.HitInfo.BoneName.ToString().Contains(TEXT("head"), ESearchCase::IgnoreCase))
+		{
+			bHead = true;
+		}
+		else if (bCrawl)
+		{
+			// couché, la tête est devant lui
+			bHead = FVector::DotProduct(Pt - GetActorLocation(), GetActorForwardVector()) > GetCapsuleComponent()->GetScaledCapsuleRadius() * 0.6f;
+		}
+		else
+		{
+			bHead = Pt.Z > Top - 26.f * Scale();
+		}
 	}
 	Hp -= Dmg;
 	if (UZAudioSubsystem* Au = UZAudioSubsystem::Get(this))
@@ -654,7 +784,7 @@ float AZZombie::TakeDamage(float Damage, const FDamageEvent& DamageEvent, AContr
 	// il titube : un tir à la tête, ou beaucoup de dégâts d'un coup (chevrotine, gros calibre, rafale serrée)
 	Stag += Dmg * (bHead ? 1.8f : 1.f);
 	const float Seuil = MaxHp * (Spawn.bBrute ? 0.5f : 0.3f);
-	if (StagCd <= 0.f && StagT <= 0.f && (Stag >= Seuil || (bHead && Dmg > MaxHp * 0.12f)))
+	if (!bCrawl && StagCd <= 0.f && StagT <= 0.f && (Stag >= Seuil || (bHead && Dmg > MaxHp * 0.12f)))
 	{
 		StagDir = Dir.GetSafeNormal2D();
 		StagDur = Spawn.bBrute ? FMath::FRandRange(0.42f, 0.55f) : FMath::FRandRange(0.6f, 0.85f);
@@ -666,14 +796,25 @@ float AZZombie::TakeDamage(float Damage, const FDamageEvent& DamageEvent, AContr
 		{
 			State = EZZombieState::Chasse;
 		}
+		PlayOnce(TEXT("coup"), StagDur);
 		Voice(TEXT("zatk"));
+	}
+	else if (!bCrawl && StagT <= 0.f && LockT <= 0.f && State != EZZombieState::Attaque && Dmg > MaxHp * 0.15f)
+	{
+		PlayOnce(TEXT("coup"), 0.55f);          // gros impact sans tituber : le buste part en arrière, un instant
 	}
 	// dans les jambes : il finit par boiter (plus lent, ne court plus)
 	const float Feet = GetActorLocation().Z - GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
-	if (!bLame && !bHead && Pt.Z - Feet < Spawn.Height * 100.f * 0.46f)
+	if (!bCrawl && !bHead && Pt.Z - Feet < Spawn.Height * 100.f * 0.46f)
 	{
 		LegDmg += Dmg;
-		if (LegDmg > MaxHp * 0.4f)
+		// jambes brisées : il s'effondre et rampe (pas les brutes ni le Colosse, trop massifs ; il faut les animations)
+		if (bLame && LegDmg > MaxHp * 0.75f && !Spawn.bBrute && Anims.Contains(TEXT("chute")) && Anims.Contains(TEXT("ramper")))
+		{
+			StartCrawl();
+			return Dmg;
+		}
+		if (!bLame && LegDmg > MaxHp * 0.4f)
 		{
 			bLame = true;
 			Spawn.Speed *= 0.62f;

@@ -8,7 +8,7 @@ source, auteur, licence, taille, triangles, squelette, animations de chaque mod�
 
 - Content/Data/assets_ue.json : chaque identifiant du jeu (« armes/ak74 », « camp/lit_camp »…) rangé par groupe,
   avec le chemin de l'asset Unreal qui le remplace. Vide tant que le modèle n'est pas importé : le jeu pose un repli.
-  Les chemins déjà remplis ne sont jamais effacés.
+  Les chemins déjà remplis ne sont jamais effacés, ni les identifiants ajoutés par les scripts d'import.
 - unreal/ASSETS-LISTE.csv : la liste à donner à la direction artistique (identifiant, groupe, taille en mètres,
   triangles du modèle actuel, a-t-il un squelette / des animations, chemin Unreal attendu, état).
 """
@@ -45,6 +45,11 @@ EXTRA = {
     "zombies3d/anim_run": ("A_", "Personnages/Zombies/Animations", "zombie : course (boucle, sur place, 1,6 m/s)"),
     "zombies3d/anim_attack": ("A_", "Personnages/Zombies/Animations", "zombie : coup (le bras s'abat vers la moitié)"),
     "zombies3d/anim_death": ("A_", "Personnages/Zombies/Animations", "zombie : chute (si pas de physics asset)"),
+    "zombies3d/anim_coup": ("A_", "Personnages/Zombies/Animations", "zombie : coup reçu (gros impact, il recule)"),
+    "zombies3d/anim_saisie": ("A_", "Personnages/Zombies/Animations", "zombie : il agrippe (attaque lente)"),
+    "zombies3d/anim_chute": ("A_", "Personnages/Zombies/Animations", "zombie : jambes brisées, il s'effondre"),
+    "zombies3d/anim_ramper": ("A_", "Personnages/Zombies/Animations", "zombie : il rampe (boucle, sur place)"),
+    "zombies3d/anim_devorer": ("A_", "Personnages/Zombies/Animations", "zombie : penché sur un corps (boucle)"),
 }
 
 # Icônes du sac et du HUD (unreal/Import/Icones, importées par zmb_import_icones.py) : chemin connu d'avance.
@@ -112,6 +117,11 @@ def main():
         registre.setdefault("icones", {})[ident] = ancien.get(ident, chemin)
         lignes.append([ident, "icones", "256 px", "", "", "", chemin, "chemin prêt", "icône du sac / HUD",
                        "unreal/Import/Icones/%s.png" % ident.split("/")[1], "CC0 1.0", "livraison AtelierUE5"])
+    # ce que les scripts d'import ont ajouté (animations par modèle « zombies3d/<type>/anim_<clé> »…) est gardé
+    connus = {k for g in registre.values() for k in g}
+    for ident, chemin in sorted(ancien.items()):
+        if ident not in connus:
+            registre.setdefault(ident.split("/")[0], {})[ident] = chemin
     with open(REGISTRE, "w", encoding="utf-8") as f:
         json.dump(registre, f, ensure_ascii=False, indent="\t", sort_keys=True)
         f.write("\n")

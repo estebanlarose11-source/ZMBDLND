@@ -11,7 +11,7 @@ seulement (à créditer dans `CREDITS.md`), pas de low-poly.
 
 | Quoi | Fichiers | Ce qu'il faut dans Unreal |
 |---|---|---|
-| 11 zombies animés | `zombies3d/*.glb` (civil, femme, blouse, costume, employee, ouvrier, policier, soldat, brute, hazmat, colosse) | `SK_` + `PHYS_` (ragdoll, os `head`, `thigh_l/r`, `calf_l/r`, `upperarm_l/r`, `lowerarm_l/r`) + `ABP_` qui lit `Vitesse`, `Etat`, `Attaque`, `Touche`, `Mort` ; animations `A_` repos, marche, course, attaque, mort (identifiants `zombies3d/anim_*`) |
+| 11 zombies animés | `zombies3d/*.glb` (civil, femme, blouse, costume, employee, ouvrier, policier, soldat, brute, hazmat, colosse) | importés par `zmb_import_zombies.py` (SK_, physics asset automatique, animations) ; reste à vérifier dans l'éditeur les corps du `PHYS_` (tête, cuisses, mollets, bras, avant-bras) pour le ragdoll |
 | 10 armes à la 1re personne avec bras | `armes/*.glb` (xd, deagle, sniper, kdw, scorpion, saiga, spas12, m4a1, ak74, m134) | `SK_` en main avec ses animations (tir, rechargement, sortie, visée) + une version `SM_` posée au sol (armes des caches) |
 | 5 armes d'établi | `bricole/*.glb` (riveteuse, arbalète, chalumeau, masse, bâton électrique) | `SK_` en main et `SM_` au sol |
 | Horde derrière le grillage | `horde/*.glb` (9 silhouettes allégées) | instances animées (Vertex Animation ou Anim Sharing) |
@@ -27,7 +27,9 @@ seulement (à créditer dans `CREDITS.md`), pas de low-poly.
 
 ## 2. À produire (rien n'existe encore)
 
-- **Animations de zombies** réalistes en plus : saisie, coup reçu, chute, ramper (démembrement H10), manger un corps (H9).
+- **Animations de zombies en capture de mouvement** : les 5 reçues (saisie, coup reçu, chute, ramper, dévorer) sont des
+  essais procéduraux ; à remplacer par des versions plus naturelles si elles sonnent faux en jeu. Le modèle hazmat
+  a un autre squelette (53 os) : ces 5 animations ne lui vont pas, il lui faut les siennes.
 - **PNJ** : Roussel, Dr Henri Valcourt (homme), Marc Delacroix, Camille Moreau, les pillards des Vance (`SK_` animés).
 - **Animaux infectés réalistes** (H18) : chien de garde infecté d'abord (plaques osseuses à l'épaule, animations de
   grondement, bond, esquive), puis sanglier cuirassé et cerf muté. Le chien et le sanglier du pack V4 sont trop
@@ -51,6 +53,8 @@ seulement (à créditer dans `CREDITS.md`), pas de low-poly.
   le registre (`icones/<id>`).
 - **Surfaces** `asphalt_02`, `concrete_debris`, `gravel_floor` (Poly Haven, CC0) : `GraphicsV3/ZMBLAND/textures/`,
   posées par `zmb_textures_v4.py` sur les gravats et le gravier (l'asphalte attend une matière de route).
+- **5 animations de zombie** (FBX, armature de `zombies3d/costume.glb`, CC BY 4.0) : `unreal/Import/Animations/`,
+  importées sur chaque squelette par `zmb_import_zombies.py` et jouées par AZZombie.
 
 ## 3. Les systèmes de jeu (côté Claude, en C++)
 
