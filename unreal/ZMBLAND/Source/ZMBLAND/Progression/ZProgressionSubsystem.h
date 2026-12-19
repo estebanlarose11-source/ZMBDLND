@@ -50,6 +50,8 @@ public:
 
 	// --- état des quêtes (sauvegarde : lot U9)
 	UPROPERTY(SaveGame) TSet<FName> Pieces;        // pièces de l'armoire électrique trouvées (fusible, lampe, bobine)
+	UPROPERTY(SaveGame) TSet<FName> Placed;        // … et posées sur le mur du plan
+	UPROPERTY(SaveGame) TMap<FName, int32> PieceSpot;   // place tirée pour chaque pièce (game.json ITEMS[].at)
 	UPROPERTY(SaveGame) int32 Valves = 0;          // vannes de purge ouvertes (bits 0..2)
 	UPROPERTY(SaveGame) int32 Turbine = 0;         // 0 arrêtée, 1 monte en pression, 2 tourne
 	UPROPERTY(SaveGame) float TurbineT = 0.f;      // temps tenu pendant la purge

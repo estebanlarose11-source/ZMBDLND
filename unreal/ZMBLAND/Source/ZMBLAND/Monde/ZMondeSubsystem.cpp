@@ -8,6 +8,7 @@
 #include "Monde/ZLootDrop.h"
 #include "Monde/ZTroc.h"
 #include "Monde/ZInterphone.h"
+#include "Monde/ZArmoire.h"
 #include "Sac/ZInventoryComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Audio/ZAudioSubsystem.h"
@@ -210,6 +211,8 @@ void UZMondeSubsystem::SpawnAll()
 		}
 	}
 	UE_LOG(LogZMB, Log, TEXT("Monde : %d bornes d'interphone"), NI);
+	// le mur du plan (secteur C) : il pose les 3 pièces de l'armoire électrique et rend le courant (lot U8b)
+	W->SpawnActor<AZArmoire>(AZArmoire::StaticClass(), FTransform::Identity, Sp);
 	// le survivant du gymnase (quêtes : il troque à travers la porte)
 	if (AZTroc* Tr = W->SpawnActor<AZTroc>(AZTroc::StaticClass(), FTransform::Identity, Sp))
 	{

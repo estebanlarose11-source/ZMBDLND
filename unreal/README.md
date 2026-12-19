@@ -156,6 +156,17 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
 34. À envoyer à Claude : `Saved/Logs/ZMBLAND.log` (lignes « Progression : 65 messages radio », « Monde : 18 bornes
     d'interphone », « Progression : étape … »), une capture d'une borne avec son plan, une de l'objectif.
 
+## Le courant du secteur C
+
+35. Recompiler, puis **relancer `Content/Python/zmb_import_carte.py`** : les trois pièces de quête que l'export avait
+    figées dans le décor en sont retirées (`unreal/Outils/retirer_pieces_carte.py`, déjà passé) ; ce sont maintenant des
+    objets du jeu, à une place tirée au hasard à chaque partie.
+36. Jouer : trouver le fusible haute tension, la carte de commande et la batterie de secours (petite lueur chaude,
+    elles tournent sur elles-mêmes), puis E devant le plan de la salle du plan pour les poser. Les trois posées : les
+    néons du secteur C hésitent puis s'allument, « COURANT RÉTABLI », et le pan de mur descend sur la salle forte.
+37. À envoyer à Claude : la ligne « Courant : … néons du secteur C, … veilleuses » du journal, une capture du mur du plan
+    avec les pièces posées, une du couloir rallumé.
+
 ## Dossiers
 
     unreal/ZMBLAND/

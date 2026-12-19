@@ -2,6 +2,7 @@
 #include "Monde/ZMondeSubsystem.h"
 #include "Monde/ZDoor.h"
 #include "Monde/ZSearchSpot.h"
+#include "Monde/ZPiece.h"
 #include "Joueur/ZPlayerCharacter.h"
 #include "Sac/ZInventoryComponent.h"
 #include "Interface/ZHUD.h"
@@ -219,7 +220,15 @@ void UZProgressionSubsystem::BuildSteps()
 		[this]() { return FString::Printf(TEXT("Trouver les 3 pièces cachées · %d/3  (fusible HT, carte, batterie)"), Pieces.Num()); },
 		[this, Power]() { return Pieces.Num() >= 3 || Power() > 0; }, TEXT("pieces"),
 		[this]() { return FName(*FString::Printf(TEXT("r_pieces%d"), FMath::Clamp(3 - Pieces.Num(), 1, 3))); },
-		[]() { return FAt(); });            // le repère de la pièce la plus proche : lot U8b (AZPiece)
+		[this, M]() {
+			// au bout de 150 s sur cette étape, le repère montre la pièce la plus proche ; toutes trouvées : le mur du plan
+			if (CurT < 150.f) return FAt();
+			TArray<FVector2D> L;
+			if (M) for (const TWeakObjectPtr<AActor>& A : M->Interactables())
+			{
+				if (const AZPiece* Pc = Cast<AZPiece>(A.Get())) { const FVector Q = ZCoord::ToMap(Pc->GetActorLocation()); L.Add(FVector2D(Q.X, Q.Z)); }
+			}
+			return L.Num() ? Nearest(L) : FAt(PlanWall); });
 	Add(2, TEXT("Poser les pièces dans l'armoire électrique, sur le mur du plan"), Fixed(TEXT("Poser les pièces sur le mur de la salle du plan")),
 		[Power]() { return Power() > 0; }, TEXT("poser"), Name(TEXT("r_poser")), AtP(PlanWall));
 	Add(2, TEXT("Passer le passage secret jusqu'à la salle forte (l'établi)"),

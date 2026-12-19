@@ -56,11 +56,13 @@ ni respiration) : seuls le recul et la chute à la mort la font bouger.
   de sang, dernier carré du métro, porte défoncée) sont déjà dans la carte exportée (groupe « recit » de
   `layout_ue.json`) ; les trois soldats du dernier carré sont les corps de `jeu.json` (`AZCorpse`).
 - [ ] **U8. Progression** (`radio.gd`, `interphones.gd`, `quest.gd`, `act2.gd`, `quetes.gd`, `campagne.gd`) :
-  - [x] **U8a.** `UZProgressionSubsystem` : les 31 étapes des 8 quêtes, l'état des quêtes (SaveGame), les 65 voix
+  - [x] **U8a.** `UZProgressionSubsystem` : les 28 étapes des 8 quêtes, l'état des quêtes (SaveGame), les 65 voix
     radio (`radio_<id>`, sous-titrées), l'objectif et son repère ; `AZInterphone` (18 bornes relevées par
     `unreal/Outils/interphones_jeu.py`, voyant, message, plan de la zone dans le HUD). À essayer (README 32 à 34).
-  - [ ] **U8b.** Les 3 pièces cachées (place tirée au hasard), l'armoire du mur du plan, le courant qui revient
-    (néons, portes `needs_power`), la porte secrète de la salle forte (`quest.gd`).
+  - [x] **U8b.** `AZPiece` (les 3 pièces, place tirée au hasard et sauvegardée), `AZArmoire` (mur du plan,
+    emplacements, courant qui revient : néons du secteur C, veilleuses rouges éteintes, porte secrète « s1 »), pièces
+    retirées du décor exporté (`unreal/Outils/retirer_pieces_carte.py`). Les distributeurs de sérums de l'ancienne
+    boutique ne sont pas portés (plus d'argent depuis H2). À essayer (README 35 à 37).
   - [ ] **U8c.** Salle des machines : les 3 vannes de purge, la turbine (tenir 60 s), le grand portail, la ville vue
     (`act2.gd`).
   - [ ] **U8d.** Maison du docteur Valcourt et glacière du vaccin, pharmacie (pharmacien, clé, réserve), hôpital
