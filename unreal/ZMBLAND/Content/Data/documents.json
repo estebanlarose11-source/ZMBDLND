@@ -70,8 +70,8 @@
     "sur"
    ],
    "titre": "Protocole RG-7, essai n° 31",
-   "entete": "SECTEUR B · LABORATOIRE 1 · CONFIDENTIEL\nProtocole RG-7 · compte rendu d'essai n° 31\nResponsable : Dr I. Valcourt",
-   "texte": "Objet : agent régénérant RG-7 (tiré de la brume de la Brèche), essai sur volontaires militaires (convention avec l'état-major).\n\nSujets 01 à 06 : cicatrisation complète en 6 heures, os ressoudés en 48 heures.\n\nEffets secondaires : fièvre, masse musculaire en hausse (sujet 01 : **+ 31 kg en dix jours**), insensibilité à la douleur, irritabilité.\n\nSujet 04 : épisode violent, a mordu un infirmier. L'infirmier présente les mêmes symptômes 12 heures plus tard. **L'agent se transmet par la salive.**\n\nRecommandation : arrêt immédiat de l'essai, destruction des échantillons.\n\nI. V."
+   "entete": "SECTEUR B · LABORATOIRE 1 · CONFIDENTIEL\nProtocole RG-7 · compte rendu d'essai n° 31\nResponsable : Dr H. Valcourt",
+   "texte": "Objet : agent régénérant RG-7 (tiré de la brume de la Brèche), essai sur volontaires militaires (convention avec l'état-major).\n\nSujets 01 à 06 : cicatrisation complète en 6 heures, os ressoudés en 48 heures.\n\nEffets secondaires : fièvre, masse musculaire en hausse (sujet 01 : **+ 31 kg en dix jours**), insensibilité à la douleur, irritabilité.\n\nSujet 04 : épisode violent, a mordu un infirmier. L'infirmier présente les mêmes symptômes 12 heures plus tard. **L'agent se transmet par la salive.**\n\nRecommandation : arrêt immédiat de l'essai, destruction des échantillons.\n\nH. V."
   },
   {
    "id": "d05",
@@ -84,8 +84,8 @@
     "sur"
    ],
    "voix": "valcourt",
-   "titre": "Dictaphone de la docteure Valcourt",
-   "entete": "Dictaphone · docteure Valcourt, journal de recherche",
+   "titre": "Dictaphone du docteur Valcourt",
+   "entete": "Dictaphone · docteur Valcourt, journal de recherche",
    "texte": "« Journal de recherche, 4 novembre. Aubertin refuse d'arrêter l'essai. L'armée paie, l'armée décide. Le sujet 01 ne dort plus. Il fait plus de 2,50 m maintenant, et il ne répond plus à son nom. Ils l'ont descendu dans la cuve du secteur technique. Je travaille sur un vaccin, à partir du sang du sujet 06, le seul qui a résisté. Si je n'arrive pas à le finir ici, je le finirai chez moi. »",
    "dur": 26.96
   },
@@ -100,8 +100,8 @@
     "sur"
    ],
    "titre": "Mail du directeur",
-   "entete": "De : P. Aubertin <direction@centre-bellevigne.fr>\nÀ : I. Valcourt <i.valcourt@centre-bellevigne.fr>\nObjet : RE: Arrêt du protocole RG-7\nDate : 3 novembre 2026, 23 h 47",
-   "texte": "Irène,\n\nJe comprends vos inquiétudes, mais il n'est pas question d'arrêter. L'état-major attend les résultats du sujet 01 pour la fin du mois, et c'est lui qui finance tout le secteur B.\n\nLes incidents du sujet 04 resteront internes. Je vous rappelle que vous avez signé une clause de confidentialité.\n\nContinuez l'essai. Nous en reparlerons après la livraison.\n\nP. A."
+   "entete": "De : P. Aubertin <direction@centre-bellevigne.fr>\nÀ : H. Valcourt <h.valcourt@centre-bellevigne.fr>\nObjet : RE: Arrêt du protocole RG-7\nDate : 3 novembre 2026, 23 h 47",
+   "texte": "Henri,\n\nJe comprends vos inquiétudes, mais il n'est pas question d'arrêter. L'état-major attend les résultats du sujet 01 pour la fin du mois, et c'est lui qui finance tout le secteur B.\n\nLes incidents du sujet 04 resteront internes. Je vous rappelle que vous avez signé une clause de confidentialité.\n\nContinuez l'essai. Nous en reparlerons après la livraison.\n\nP. A."
   },
   {
    "id": "d07",
@@ -144,7 +144,7 @@
    ],
    "titre": "Lettre non envoyée",
    "entete": "Une lettre pliée en deux, jamais envoyée",
-   "texte": "Ma Léa,\n\nSi tu lis ceci, c'est que je n'ai pas pu revenir. Ne t'inquiète pas pour moi : l'armée m'emmène dans sa zone de recherche, derrière le barrage.\n\nJ'ai laissé le vaccin dans la glacière, sur la table du bureau. Il n'y a qu'une dose : il manque le stabilisant, et la pharmacie du quartier en a dans sa réserve. Ne l'ouvre pas, ne le donne à personne d'autre qu'à l'armée.\n\nJe t'aime plus que tout.\n\nMaman"
+   "texte": "Ma Léa,\n\nSi tu lis ceci, c'est que je n'ai pas pu revenir. Ne t'inquiète pas pour moi : l'armée m'emmène dans sa zone de recherche, derrière le barrage.\n\nJ'ai laissé le vaccin dans la glacière, sur la table du bureau. Il n'y a qu'une dose : il manque le stabilisant, et la pharmacie du quartier en a dans sa réserve. Ne l'ouvre pas, ne le donne à personne d'autre qu'à l'armée.\n\nJe t'aime plus que tout.\n\nPapa"
   },
   {
    "id": "d10",
@@ -160,7 +160,7 @@
    "fouille": "maison_commode",
    "titre": "Photo de vacances",
    "entete": "Photo · au dos, au crayon",
-   "texte": "« La mer, août 2024. C'est Léa qui l'a prise, avec mon téléphone : « la mer toute seule, maman, sans personne dedans ». »"
+   "texte": "« La mer, août 2024. C'est Léa qui l'a prise, avec mon téléphone : « la mer toute seule, papa, sans personne dedans ». »"
   },
   {
    "id": "d11",
@@ -291,7 +291,7 @@
    ],
    "titre": "Compte rendu du lieutenant Roussel",
    "entete": "CAMP MÉDICAL · BARRAGE NORD\nCompte rendu · Lt Roussel · 12 novembre 2026",
-   "texte": "1. Barrage tenu. Ordre maintenu : tir sans sommation sur toute cible à moins de 50 m.\n\n2. Le Colosse (sujet 01 du centre de recherche) est localisé dans le réseau d'égouts, côté métro. Résiste aux armes légères. **Viser la tête.**\n\n3. La docteure Valcourt est au camp. Elle affirme qu'un vaccin existe, resté en ville. Je demande l'autorisation d'aider un civil à le récupérer.\n\n4. Groupe électrogène à sec. Projecteurs éteints."
+   "texte": "1. Barrage tenu. Ordre maintenu : tir sans sommation sur toute cible à moins de 50 m.\n\n2. Le Colosse (sujet 01 du centre de recherche) est localisé dans le réseau d'égouts, côté métro. Résiste aux armes légères. **Viser la tête.**\n\n3. Le docteur Valcourt est au camp. Il affirme qu'un vaccin existe, resté en ville. Je demande l'autorisation d'aider un civil à le récupérer.\n\n4. Groupe électrogène à sec. Projecteurs éteints."
   },
   {
    "id": "d20",

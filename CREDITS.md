@@ -262,7 +262,8 @@ pièces trop lourdes simplifiées. Gestes des armes : course et sortie emprunté
 - Voix française « pierre » du modèle `fr_FR-upmc-medium` (Université Pierre-et-Marie-Curie), synthèse Piper
   (https://github.com/rhasspy/piper). Les phrases de Roussel (`unreal/Import/Sources/radio/`, fabriquées par
   un outil maison (voir `historique/`)) passent dans un filtre « radio » ; elles sont sous la même licence CC BY-SA 4.0.
-- Voix « jessica » du même modèle pour la docteure Valcourt ; le survivant du gymnase est la voix « pierre » baissée
+- Voix « jessica » du même modèle pour Valcourt (voix de femme d'avant la correction : Valcourt est un homme, le
+  docteur Henri Valcourt ; à réenregistrer, voir `unreal/A-ENVOYER-CHATGPT.md`) ; le survivant du gymnase est la voix « pierre » baissée
   et ralentie (ffmpeg), même licence.
 - Le haut-parleur de l'armée de l'étape 24 (`unreal/Import/Sources/vivant/hautparleur.ogg`, fabriqué par
   un outil maison (voir `historique/`)) : voix « pierre » du même modèle, un peu ralentie, filtre « mégaphone » et échos sur les

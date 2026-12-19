@@ -44,5 +44,7 @@ Il reste à faire, côté graphisme. Les règles restent les mêmes :
 9. **Les 71 voix** : la radio de Roussel (66 phrases, `unreal/Import/Sources/radio`), les 4 dictaphones (`dicta`) et le haut-parleur de l'armée. Les actuelles sont en CC BY-SA, donc à refaire en français sous une licence compatible.
    - Mêmes noms de fichiers, en ogg.
    - Le texte de chaque phrase est à reprendre de l'enregistrement actuel.
-   - Valcourt est un homme.
+   - Valcourt est un homme : le docteur Henri Valcourt. Les textes du jeu sont corrigés (« Ici le docteur Valcourt… »,
+     la lettre à Léa signée « Papa ») ; la phrase de radio n° 24 et le dictaphone d05 sont à enregistrer avec une
+     voix d'homme.
 10. **Polices de l'interface** : les actuelles (Bebas Neue, Inter, Liberation Serif) sont sous licence OFL. Il faut confirmer avec le propriétaire si l'OFL est acceptée, sinon proposer des polices CC0.
