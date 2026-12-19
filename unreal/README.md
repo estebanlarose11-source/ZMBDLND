@@ -120,6 +120,17 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
     ATTENTION surtout), des captures d'un zombie debout, d'un zombie qui rampe, d'un zombie penché sur un corps, et
     si un modèle est couché, tourné de travers ou trop petit.
 
+## Les objets Poly Haven en pleine qualité
+
+26. **Outils > Exécuter un script Python… → `Content/Python/zmb_import_polyhaven.py`** (connexion Internet : environ
+    900 Mo la première fois, 20 à 40 minutes). Il télécharge les 119 objets Poly Haven du jeu (caisses, bidons,
+    lampes, barrières, mobilier…) et les 2 ciels HDRI dans `unreal/Import/PolyHaven` (hors Git), les importe dans
+    `/Game/ZMB/Environnement/PolyHaven` (Nanite pour les opaques) et les inscrit dans le registre à la place des
+    versions allégées. S'il est interrompu, le relancer : il reprend où il en était.
+27. Puis **relancer `zmb_import_carte.py`** : les objets sont reposés aux mêmes places, en textures 2K.
+28. À envoyer à Claude : `Saved/zmb_import_polyhaven.txt` (les lignes ATTENTION surtout) et des captures de près
+    (une caisse, un bureau métallique, un lampadaire).
+
 ## Dossiers
 
     unreal/ZMBLAND/

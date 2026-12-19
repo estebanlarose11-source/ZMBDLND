@@ -295,6 +295,13 @@ pièces trop lourdes simplifiées. Gestes des armes : course et sortie emprunté
   concrete_block_wall (Charlotte Baglioni), concrete_floor_damaged_01, distressed_painted_planks, factory_brick,
   green_metal_rust, denim_fabric (Rob Tuytel), concrete_wall_004 (Dario Barresi, Charlotte Baglioni),
   dirty_tiles (Matterfield, Jenelle van Heerden) — CC0
+  ; version Unreal : les objets Poly Haven du jeu repris en pleine qualité (glTF, textures 2K) par
+  `zmb_import_polyhaven.py`, plus caged_hanging_light, concrete_road_barrier_02, hanging_industrial_lamp,
+  industrial_wall_lamp, korean_fire_extinguisher_01, ladder_sectioned_01, metal_jerrycan_green, metal_toolbox,
+  modular_airduct_rectangular_01, modular_chainlink_fence, modular_electric_cables, modular_industrial_pipes_01,
+  modular_pipes, modular_street_seating, mounted_fluorescent_lights, pipe_wrench, plastic_crate_03,
+  retro_multimeter, rollershutter_window_01, shrub_01, stick_grenade, street_lamp_02, vintage_flashlight,
+  wooden_crate_02 et le panorama debris_basement_corridor — CC0
   ; livraison AtelierUE5 : asphalt_02 (Rob Tuytel), concrete_debris (Amal Kumar), gravel_floor (Jenelle van Heerden,
   Matterfield) — CC0
 - Icônes du sac et du HUD (`unreal/Import/Icones`, 29 dessins vectoriels et leurs rendus PNG) : création originale de

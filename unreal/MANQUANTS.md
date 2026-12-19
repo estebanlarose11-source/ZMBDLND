@@ -37,15 +37,6 @@ seulement (à créditer dans `CREDITS.md`), pas de low-poly.
 - **Véhicules et façades réalistes** : ceux du pack V4 font environ 4 600 triangles, trop simples (pas de low-poly).
 - **Effets Niagara** : sang (impacts, gouttes des plaies), étincelles, fumée, poussière, douilles, flamme du chalumeau,
   feuilles qui volent.
-- **Ciels HDRI** : `hdri/debris_basement_corridor`, `hdri/kloppenheim_07_puresky` (Poly Haven, CC0).
-- **38 modèles Poly Haven** (CC0) pas encore dans Unreal : caged_hanging_light, concrete_road_barrier_02,
-  exterior_aircon_unit, garden_hose_wall_mounted_01, grass_medium_01, grass_medium_02, hanging_industrial_lamp,
-  industrial_wall_lamp, korean_fire_extinguisher_01, ladder_sectioned_01, metal_jerrycan_green, metal_toolbox,
-  modular_airduct_rectangular_01, modular_chainlink_fence, modular_electric_cables, modular_electricity_poles,
-  modular_industrial_pipes_01, modular_metal_gutter, modular_pipes, modular_street_seating, mounted_fluorescent_lights,
-  pipe_wrench, plastic_crate_03, portable_searchlight, projector_screen, retro_multimeter, rollershutter_window_01,
-  shrub_01 à shrub_04, standing_chalkboard_01, stick_grenade, street_lamp_02, vintage_flashlight, wooden_crate_02
-  (à télécharger sur polyhaven.com en glTF, importer en `SM_`).
 
 ## Reçu de la direction artistique (livraison AtelierUE5, branche graphics-v3)
 
@@ -55,6 +46,8 @@ seulement (à créditer dans `CREDITS.md`), pas de low-poly.
   posées par `zmb_textures_v4.py` sur les gravats et le gravier (l'asphalte attend une matière de route).
 - **5 animations de zombie** (FBX, armature de `zombies3d/costume.glb`, CC BY 4.0) : `unreal/Import/Animations/`,
   importées sur chaque squelette par `zmb_import_zombies.py` et jouées par AZZombie.
+- **Poly Haven** : les 119 objets `ph/*` (dont les 38 qui n'étaient pas encore dans Unreal) et les 2 ciels `hdri/*`
+  sont téléchargés en glTF 2K et importés par `zmb_import_polyhaven.py` (côté code, plus rien à fournir).
 
 ## 3. Les systèmes de jeu (côté Claude, en C++)
 
