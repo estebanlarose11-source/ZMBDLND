@@ -1339,8 +1339,16 @@ Il y a déjà les colonnes de fumée, les bidons qui brûlent et le vent (`act2.
   cercle de leur taille (`Grid.post`), plus comme toute leur case de 1 m. Il reste, voulu : la rigole des égouts, les
   voies du métro et la trémie de la bouche de métro (on n'y descend pas à pied).
   - [x] Lance-flammes (chalumeau) : vrai jet de flammes, lueur, étincelles de nouveau visibles (commit 1f549ff).
-- [ ] E4. Temps de chargement : temps par étape dans le journal, goulots, chargement par zone, vraie barre de
-  progression, matériaux et effets mis en commun.
+- [x] E4. Temps de chargement (mesuré ici sans carte graphique : 9,2 s → 5,2 s, même jeu) :
+  - journal « CHARGEMENT » : temps de chaque étape, temps des fichiers (modèles, matières, PBR) ;
+  - vraie barre de progression : une étape par image, poids = durées du chargement précédent
+    (user://chargement.json) ; arbre en pause et 3D coupée pendant ce temps ;
+  - goulot n° 1 : les documents cherchaient leur meuble dans tous les maillages de la scène, à chaque document
+    (2,2 s → 0,1 s, et la ville vivante 0,5 → 0,1 s) : index par cases de 2 m ;
+  - préchargement en parallèle (`scripts/precharge.gd`, liste `data/precharge.json` écrite par `--check`) :
+    240 modèles, 139 matières, 32 textures lus sur les autres cœurs pendant la construction (coupé en OpenGL) ;
+  - carte des forêts gardée dans user://cache (0,3 s) ;
+  - restent (calcul pur, à voir) : coque du complexe 0,66 s, matières du complexe 0,28 s, arbres 0,3 s, zombies 0,9 s.
 
 ## Passe visuelle « réaliste » des modèles Sketchfab (demande du 19 décembre 2026)
 - [x] V1. Audit (`tools/audit_sf.gd` → `tools/audit_sf.json`) : 162 modèles Sketchfab, 98 avec un défaut (carrosseries

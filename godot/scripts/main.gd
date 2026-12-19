@@ -52,7 +52,17 @@ func _ready() -> void:
 	hud.show_screen("load")
 	await get_tree().process_frame
 	await get_tree().process_frame
-	_build()
+	# E4 : le monde se construit étape par étape (une image entre deux), la barre avance pour de vrai ; l'arbre est en
+	# pause pendant ce temps (rien ne tourne à moitié construit)
+	_chrono_start()
+	var npre := Precharge.start()
+	get_tree().paused = true
+	get_viewport().disable_3d = true     # rien de la 3D n'est dessiné tant que l'écran de chargement la cache
+	await _build()
+	get_viewport().disable_3d = false
+	Precharge.finish()
+	print("CHARGEMENT préchargés en parallèle : %d fichiers" % npre)
+	get_tree().paused = false
 	ready_done = true
 	if "--check" in OS.get_cmdline_user_args():
 		_check()
@@ -89,7 +99,7 @@ func _build() -> void:
 	Act2.extend_data(G.D)        # acte 2 : salle des machines, grand portail, la ville
 	Souterrain.extend_data(G.D)  # étape 14 bis e : les égouts et la station de métro
 	Grid.build()
-	_ml("Grid.build")
+	await _ml("Grid.build")
 	Act2.stamp_city()
 	Campagne.stamp()
 	Batiments.stamp()
@@ -111,29 +121,32 @@ func _build() -> void:
 	G.level.name = "Complexe"
 	add_child(G.level)
 	G.level.build()
-	_ml("G.level.build")
+	await _ml("G.level.build")
 	G.act2 = Act2.new()
 	G.act2.name = "Acte2"
 	add_child(G.act2)
 	G.act2.build()
-	_ml("G.act2.build")
+	await _ml("G.act2.build")
 	G.campagne = Campagne.new()
 	G.campagne.name = "Campagne"
 	add_child(G.campagne)
 	G.campagne.build()
+	await _ml("G.campagne.build")
 	G.batiments = Batiments.new()
 	G.batiments.name = "Batiments"
 	add_child(G.batiments)
 	G.batiments.build()
+	await _ml("G.batiments.build")
 	G.souterrain = Souterrain.new()
 	G.souterrain.name = "Souterrain"
 	add_child(G.souterrain)
 	G.souterrain.build()
-	_ml("G.souterrain.build")
+	await _ml("G.souterrain.build")
 	G.quetes = Quetes.new()
 	G.quetes.name = "Quetes"
 	add_child(G.quetes)
 	G.quetes.build()
+	await _ml("G.quetes.build")
 	zroot = Node3D.new()
 	zroot.name = "Zombies"
 	add_child(zroot)
@@ -174,18 +187,18 @@ func _build() -> void:
 	G.weapons.name = "Armes"
 	add_child(G.weapons)
 	Zombie.build_shared()
-	_ml("Zombie.build_shared")
+	await _ml("Zombie.build_shared")
 	G.shop.build_stations()
-	_ml("G.shop.build_stations")
+	await _ml("G.shop.build_stations")
 	G.quest.build()
-	_ml("G.quest.build")
+	await _ml("G.quest.build")
 	G.box.build()
-	_ml("G.box.build")
+	await _ml("G.box.build")
 	G.craft = preload("res://scripts/craft.gd").new()
 	G.craft.name = "Craft"
 	add_child(G.craft)
 	G.craft.build()
-	_ml("G.craft.build")
+	await _ml("G.craft.build")
 	G.radio = preload("res://scripts/radio.gd").new()
 	add_child(G.radio)
 	G.sauve = preload("res://scripts/sauvegarde.gd").new()
@@ -197,27 +210,27 @@ func _build() -> void:
 	G.fouille.name = "Fouille"
 	add_child(G.fouille)
 	G.fouille.build()
-	_ml("G.fouille.build")
+	await _ml("G.fouille.build")
 	G.docs = preload("res://scripts/documents.gd").new()
 	G.docs.name = "Documents"
 	add_child(G.docs)
 	G.docs.build()
-	_ml("G.docs.build")
+	await _ml("G.docs.build")
 	G.inter = preload("res://scripts/interphones.gd").new()
 	G.inter.name = "Interphones"
 	add_child(G.inter)
 	G.inter.build()
-	_ml("G.inter.build")
+	await _ml("G.inter.build")
 	G.recit = preload("res://scripts/recit.gd").new()
 	G.recit.name = "Recit"
 	add_child(G.recit)
 	G.recit.build()
-	_ml("G.recit.build")
+	await _ml("G.recit.build")
 	G.vivant = preload("res://scripts/vivant.gd").new()
 	G.vivant.name = "Vivant"
 	add_child(G.vivant)
 	G.vivant.build()
-	_ml("G.vivant.build")
+	await _ml("G.vivant.build")
 	# optimisation : les petits objets du décor ne sont plus dessinés quand ils ne font plus que quelques pixels
 	# (ZB_SANS_OPTIM=1 : sans occlusion ni distances, pour comparer les images avant / après)
 	var nc := 0
@@ -227,25 +240,29 @@ func _build() -> void:
 		for root in [G.level, G.act2, G.campagne, G.batiments, G.souterrain, G.quetes, G.fouille, G.docs, G.recit]:
 			if root: nc += Occ.cull_small(root)
 	print("OPTIM petits objets lointains : %d · occlusion %s" % [nc, get_viewport().use_occlusion_culling])
+	await _ml("Occ.cull_small")
 	if not OS.has_environment("ZB_SANS_PBR"):
 		print("PBR matériaux remis à niveau : %s · ombres de contact : %d" % [Pbr.stats, Pbr.contact_shadows(self)])
+	await _ml("Pbr.contact_shadows")
 	G.weapons.warm()
-	_ml("G.weapons.warm")
+	await _ml("G.weapons.warm")
 	hud.make_icons()
-	_ml("hud.make_icons")
+	await _ml("hud.make_icons")
 	G.player.reset(G.settings.mode if G.MODES.has(G.settings.mode) else "normal")
-	_ml("G.player.reset")
+	await _ml("G.player.reset")
 	G.shop.reset()
 	G.quest.reset()
 	G.box.reset()
 	G.act2.reset()
 	G.campagne.reset()
 	G.craft.reset()
-	_ml("G.act2.reset")
+	await _ml("G.act2.reset")
 	G.radio.reset()
 	G.director.reset()
 	interact_cb = _interact
 	apply_settings()
+	await _ml("apply_settings")
+	_chrono_end()
 
 
 # ------------------------------------------------------------------ rendu : ambiance et qualité
@@ -697,10 +714,66 @@ func attract(dt: float) -> void:
 # ------------------------------------------------------------------ boucle
 var _memlog_t := 0.0
 ## essais de mémoire (ZMB_MEMLOG=1) : où part la mémoire pendant la construction
+## E4 : le chronométrage du chargement. Chaque jalon : le temps de l'étape (journal « CHARGEMENT »), la barre de
+## l'écran de chargement (poids = durées du chargement précédent, user://chargement.json), puis une image dessinée.
+const LOAD_NAMES := {"Grid.build": "La grille", "G.level.build": "Le complexe", "G.act2.build": "La ville",
+	"G.campagne.build": "La maison et le camp", "G.batiments.build": "Les bâtiments", "G.souterrain.build": "Les égouts et le métro",
+	"G.quetes.build": "Les quêtes", "Zombie.build_shared": "Les zombies", "G.shop.build_stations": "Les portes et les stations",
+	"G.quest.build": "Les pièces du plan", "G.box.build": "La caisse", "G.craft.build": "L'établi", "G.fouille.build": "La fouille",
+	"G.docs.build": "Les documents", "G.inter.build": "Les interphones", "G.recit.build": "Le décor qui raconte",
+	"G.vivant.build": "La ville vivante", "Occ.cull_small": "Les distances d'affichage", "Pbr.contact_shadows": "Les matériaux",
+	"G.weapons.warm": "Les armes", "hud.make_icons": "Les icônes", "G.player.reset": "Le joueur", "G.act2.reset": "La partie",
+	"apply_settings": "Les réglages"}
+var _chrono: Array = []
+var _chrono_t := 0
+var _chrono_t0 := 0
+var _chrono_w := {}                   # durées du chargement précédent (ms) par étape
+var _chrono_done := 0.0
+
+func _chrono_start() -> void:
+	_chrono.clear()
+	_chrono_t0 = Time.get_ticks_msec(); _chrono_t = _chrono_t0
+	_chrono_done = 0.0
+	var f := FileAccess.open("user://chargement.json", FileAccess.READ)
+	if f:
+		var j = JSON.parse_string(f.get_as_text())
+		if j is Dictionary: _chrono_w = j
+	hud.load_progress(0.0, "")
+
+func _chrono_end() -> void:
+	var tot := Time.get_ticks_msec() - _chrono_t0
+	var w := {}
+	var parts := []
+	for e in _chrono:
+		w[e[0]] = e[1]
+		parts.append("%s %d" % [e[0], e[1]])
+	print("CHARGEMENT total %d ms · %s" % [tot, " · ".join(parts)])
+	print("CHARGEMENT fichiers : modèles %d ms (%d) · remise à niveau PBR %d ms · matières %d ms" % [Cat.load_us / 1000, Cat.used.size(), Cat.pbr_us / 1000, Mat.load_us / 1000])
+	var f := FileAccess.open("user://chargement.json", FileAccess.WRITE)
+	if f: f.store_string(JSON.stringify(w))
+	hud.load_progress(1.0, "")
+
 func _ml(what: String) -> void:
+	var now := Time.get_ticks_msec()
+	var dt := now - _chrono_t
+	_chrono.append([what, dt])
+	_chrono_t = now
 	if OS.has_environment("ZMB_MEMLOG"):
 		print("BUILD %-22s %6d ms  stat %d Mo  vid %d Mo  tex %d Mo" % [what, Time.get_ticks_msec(), OS.get_static_memory_usage() / 1048576,
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576])
+	# la barre : part faite selon les durées connues (sinon un pas égal par étape)
+	var total := 0.0
+	for k in LOAD_NAMES: total += float(_chrono_w.get(k, 400.0))
+	_chrono_done += float(_chrono_w.get(what, 400.0))
+	var nxt := ""
+	var keys := LOAD_NAMES.keys()
+	var i := keys.find(what)
+	if i >= 0 and i + 1 < keys.size(): nxt = LOAD_NAMES[keys[i + 1]]
+	hud.load_progress(clampf(_chrono_done / maxf(1.0, total), 0.0, 1.0), nxt)
+	await get_tree().process_frame
+	if OS.has_environment("ZB_CAPTURE_CHARGEMENT") and what == "G.souterrain.build":     # capture de l'écran de chargement
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("ZB_CAPTURE_CHARGEMENT"))
 func _process(delta: float) -> void:
 	# essais de mémoire (ZMB_MEMLOG=1) : mémoire, vidéo, textures, tampons, pipelines compilés, chaque seconde
 	if OS.has_environment("ZMB_MEMLOG"):
@@ -964,6 +1037,7 @@ func _tris() -> void:
 		print("TRIS %9d  x%-5d vr %5.0f  %s" % [by[k].tri, by[k].n, by[k].vr, k])
 
 func _check() -> void:
+	Precharge.write()                    # E4 : ce que la construction a chargé, dans l'ordre (data/precharge.json)
 	G.quest.power_now()
 	_open_doors()
 	G.act2.done_now()

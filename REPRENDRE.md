@@ -13,6 +13,13 @@ prendre l'objectif, tenir jusqu'à l'extraction). Lire `README.md` (architecture
     node tools/phone.js /tmp/x                            # essai téléphone simulé
 Textures Poly Haven : `python3 art/fetch.py` (dans art/src/, non versionné) si `assets/tex` manque.
 
+## Évolutions E1–E4 (18–19 décembre 2026)
+- E1 `scripts/interphones.gd` (`G.inter`) : bornes placées seules près des lieux d'étape ; `--only=interphone`.
+- E2 `Director.relocate` : zombie perdu replacé hors de vue ; `--check` « zombie perdu ».
+- E3 `--murs=image.png` (`scripts/audit_murs.gd`, à lancer avec le rendu pour voir les MultiMesh) ; `Grid.post` (cercles).
+- E4 journal « CHARGEMENT » ; `data/precharge.json` à refaire par `--check` quand la construction change ;
+  `ZB_SANS_PRECHARGE=1`, `ZB_SANS_CACHE=1` pour comparer ; `ZB_CAPTURE_CHARGEMENT=fichier.png` : capture de l'écran.
+
 ## Passe visuelle Sketchfab V1 (19 décembre 2026)
 - `tools/audit_sf.gd` (`godot --headless --path . --script tools/audit_sf.gd`) écrit `tools/audit_sf.json` : par modèle
   Sketchfab et par matériau, textures présentes, rugosité, métal, sans lumière, couleur unie, saturation.

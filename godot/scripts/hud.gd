@@ -78,6 +78,7 @@ var perks_shown := ""
 var fps_l: Label
 var show_fps := false
 var load_l: Label
+var load_bar: ProgressBar
 
 # écrans
 var mode_cards := {}
@@ -1242,7 +1243,24 @@ func _build_load() -> void:
 	s.add_child(v)
 	_label(v, "ZMBLAND", _ls("bebas", 96, Color("#a10b0b"), 0), HORIZONTAL_ALIGNMENT_CENTER)
 	load_l = _label(v, "CHARGEMENT", _ls("inter_s", 16, Color("#7a6a5a"), 0), HORIZONTAL_ALIGNMENT_CENTER)
+	# E4 : la vraie barre de progression (main.gd : _ml, une étape après l'autre)
+	var bw := CenterContainer.new()
+	v.add_child(bw)
+	load_bar = ProgressBar.new()
+	load_bar.custom_minimum_size = Vector2(520, 6)
+	load_bar.show_percentage = false
+	load_bar.max_value = 1.0; load_bar.step = 0.0
+	var sb_bg := StyleBoxFlat.new(); sb_bg.bg_color = Color(0.12, 0.1, 0.09)
+	var sb_fg := StyleBoxFlat.new(); sb_fg.bg_color = Color("#a10b0b")
+	load_bar.add_theme_stylebox_override("background", sb_bg)
+	load_bar.add_theme_stylebox_override("fill", sb_fg)
+	bw.add_child(load_bar)
 	screens["load"] = s
+
+func load_progress(f: float, what: String) -> void:
+	if load_bar == null: return
+	load_bar.value = f
+	load_l.text = "CHARGEMENT · %d %%" % int(f * 100.0) + ("  ·  " + what if what != "" else "")
 
 
 func show_screen(nm: String) -> void:

@@ -25,11 +25,16 @@ static func file(n: String) -> String:
 	return DIR + n + ".tres"
 
 ## La matière de cette surface ; une matière grise (et un message) si elle manque, pour que le jeu tourne quand même.
+static var load_us := 0
+static var used: Array[String] = []          # E4 : matières chargées, dans l'ordre (data/precharge.json)
 static func of(n: String) -> Material:
 	if not _m.has(n):
 		var p := file(n)
 		if ResourceLoader.exists(p):
+			var t0 := Time.get_ticks_usec()
 			_m[n] = load(p)
+			load_us += Time.get_ticks_usec() - t0
+			used.append(n)
 		else:
 			if not missing.has(n): missing.append(n)
 			push_error("matière absente « %s » : lancer tools/materiaux.gd" % n)

@@ -21,7 +21,9 @@ var _taken := {}               # cases déjà habillées à la main (le sas)
 # ------------------------------------------------------------------ matériaux
 func tex(name: String) -> Texture2D:
 	var p := PH + "tex/" + name + ".jpg"
-	return load(p) if ResourceLoader.exists(p) else null
+	if not ResourceLoader.exists(p): return null
+	Precharge.note(p)
+	return load(p)
 
 ## Murs, sols, plafonds : texture (Poly Haven ou ambientCG), taille réelle en mètres, mètres par UV du maillage, teinte,
 ## métal, crasse, macro, grille (carrelage ou dalles alignés : pas de double lecture décalée, elle doublerait les joints).

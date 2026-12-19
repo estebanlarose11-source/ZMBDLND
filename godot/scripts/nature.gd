@@ -165,16 +165,27 @@ func density(x: float, z: float, h: float) -> float:
 	f *= 1.0 - _smooth(820.0, 980.0, h)
 	return f
 
+## E4 : la carte des forêts ne dépend que des réglages fixes (graines, qualité) : calculée une fois (0,3 s), gardée
+## dans user://cache pour les lancements suivants de la même version.
 func _forest_map() -> void:
 	var n := 256
-	var img := Image.create(n, n, false, Image.FORMAT_L8)
-	for j in n:
-		for i in n:
-			var x := MAP.position.x + (i + 0.5) / n * MAP.size.x
-			var z := MAP.position.y + (j + 0.5) / n * MAP.size.y
-			var h := h_at(x, z)
-			var v := density(x, z, h) * (1.0 - _smooth(1.0, 1.6, slope_at(x, z)))
-			img.set_pixel(i, j, Color(v, v, v))
+	var cache := "user://cache/foret_%d_%s.bin" % [G.BUILD, "fin" if q >= 2 else "gros"]
+	var img: Image = null
+	if FileAccess.file_exists(cache) and not OS.has_environment("ZB_SANS_CACHE") and not "--check" in OS.get_cmdline_user_args():
+		var raw := FileAccess.get_file_as_bytes(cache)
+		if raw.size() == n * n: img = Image.create_from_data(n, n, false, Image.FORMAT_L8, raw)
+	if img == null:
+		img = Image.create(n, n, false, Image.FORMAT_L8)
+		for j in n:
+			for i in n:
+				var x := MAP.position.x + (i + 0.5) / n * MAP.size.x
+				var z := MAP.position.y + (j + 0.5) / n * MAP.size.y
+				var h := h_at(x, z)
+				var v := density(x, z, h) * (1.0 - _smooth(1.0, 1.6, slope_at(x, z)))
+				img.set_pixel(i, j, Color(v, v, v))
+		DirAccess.make_dir_recursive_absolute("user://cache")
+		var f := FileAccess.open(cache, FileAccess.WRITE)
+		if f: f.store_buffer(img.get_data())
 	forest_tex = ImageTexture.create_from_image(img)
 
 

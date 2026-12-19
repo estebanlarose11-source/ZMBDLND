@@ -35,12 +35,21 @@ static func path(id: String) -> String:
 		return ""
 	return _d[id].fichier
 
+static var load_us := 0                     # E4 : temps passé à charger les modèles (journal CHARGEMENT)
+static var pbr_us := 0
+static var used: Array[String] = []          # ids chargés, dans l'ordre (data/precharge.json, par --check)
+
 static func scene(id: String) -> PackedScene:
 	if not _scenes.has(id):
 		var p := path(id)
+		var t0 := Time.get_ticks_usec()
 		_scenes[id] = load(p) if p != "" else null
+		load_us += Time.get_ticks_usec() - t0
+		used.append(id)
 		if _scenes[id] and not OS.has_environment("ZB_SANS_PBR"):
+			var t1 := Time.get_ticks_usec()
 			Pbr.prepare(id, _scenes[id])           # V1 : matériaux Sketchfab remis à niveau (une fois)
+			pbr_us += Time.get_ticks_usec() - t1
 	return _scenes[id]
 
 static func inst(id: String) -> Node3D:

@@ -58,16 +58,39 @@ func build() -> void:
 	_build_ui()
 
 # ------------------------------------------------------------------ dans le décor
+## E4 : l'index des meubles par cases de 2 m (avant : tous les maillages de la scène parcourus à chaque appel,
+## 2 s de chargement). Refait seulement quand un maillage a été ajouté ailleurs que sous les documents.
+var _tidx := {}
+var _tidx_ok := false
+func _added(n: Node) -> void:
+	if _tidx_ok and n is MeshInstance3D and not is_ancestor_of(n): _tidx_ok = false
+
+func _index() -> void:
+	if _tidx_ok: return
+	if not get_tree().node_added.is_connected(_added): get_tree().node_added.connect(_added)
+	_tidx_ok = true
+	_tidx.clear()
+	for mi in G.main.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		if m.mesh == null or m.is_ancestor_of(self) or is_ancestor_of(m): continue
+		var bb: AABB = m.global_transform * m.get_aabb()
+		if bb.size.x > 9.0 or bb.size.z > 9.0: continue
+		for j in range(floori(bb.position.z / 2.0), floori(bb.end.z / 2.0) + 1):
+			for i in range(floori(bb.position.x / 2.0), floori(bb.end.x / 2.0) + 1):
+				var k := Vector2i(i, j)
+				if not _tidx.has(k): _tidx[k] = []
+				_tidx[k].append([m, bb])
+
 ## Le dessus du meuble sous (x, z) : rayon vers le bas, triangle par triangle, dans les objets proches.
 func top_at(x: float, z: float, ymax := 1.5) -> Dictionary:
 	var fy := Rues.floor_y(x, z)
 	var best := {"y": fy, "on": "sol"}
 	var from := Vector3(x, fy + ymax, z)
-	for mi in G.main.find_children("*", "MeshInstance3D", true, false):
-		var m := mi as MeshInstance3D
-		if m.mesh == null or not m.visible or m.is_ancestor_of(self) or is_ancestor_of(m): continue
-		var bb: AABB = m.global_transform * m.get_aabb()
-		if bb.size.x > 9.0 or bb.size.z > 9.0: continue
+	_index()
+	for e in _tidx.get(Vector2i(floori(x / 2.0), floori(z / 2.0)), []):
+		var m: MeshInstance3D = e[0]
+		if not is_instance_valid(m) or not m.visible or is_ancestor_of(m): continue
+		var bb: AABB = e[1]
 		if x < bb.position.x or x > bb.end.x or z < bb.position.z or z > bb.end.z: continue
 		if bb.position.y > from.y or bb.end.y < fy + 0.05: continue
 		var inv := m.global_transform.affine_inverse()
