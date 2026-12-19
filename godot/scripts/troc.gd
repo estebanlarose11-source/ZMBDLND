@@ -54,7 +54,8 @@ func price(o: Dictionary) -> String:
 
 const RECOIT := {"munitions": "une boîte de munitions", "piles": "des piles neuves", "trousse": "une trousse de soin",
 	"bouteille": "une bouteille vide (à lancer)", "brique": "une brique (à lancer)",
-	"entretien": "un kit d'entretien (armes)"}
+	"entretien": "un kit d'entretien (armes)", "bandage": "un bandage", "attelle": "une attelle",
+	"dose": "une dose d'inhibiteur"}
 
 func trade(m: String, i: int) -> bool:
 	var o: Dictionary = D.MARCHANDS[m].offres[i]
@@ -66,6 +67,8 @@ func trade(m: String, i: int) -> bool:
 		"munitions": ok = G.loot._take("ammo")
 		"piles": ok = G.loot._take("pile")
 		"trousse": ok = G.loot._take("med")
+		"bandage", "attelle", "dose":
+			ok = G.bless.give(String(o.recoit))
 		"entretien":
 			ok = G.sac.room("entretien")
 			if ok: biens["entretien"] = count("entretien") + 1

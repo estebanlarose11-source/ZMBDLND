@@ -49,6 +49,7 @@ var fx: Node3D
 var director: Node
 var shop: Node
 var sac: Node3D                       # H4 : le sac de 6 × 4 cases (sac.gd)
+var bless: Node                       # H6 : blessures localisées (blessures.gd)
 var troc: Node                        # H2 : le troc, plus de Z-Dollars (troc.gd)
 var acces: Node                       # H1 : badges, digicodes, pied-de-biche, pince (acces.gd)
 var quest: Node

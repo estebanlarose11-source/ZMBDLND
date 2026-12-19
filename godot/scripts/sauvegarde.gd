@@ -54,6 +54,7 @@ func write(why := "") -> bool:
 		"caches": G.caches.state(),
 		"troc": G.troc.state(),
 		"sac": G.sac.state(),
+		"blessures": G.bless.state(),
 		"documents": G.docs.found.duplicate(),
 		"doors": G.D.DOORS.filter(func(dd): return dd.open).map(func(dd): return dd.id),
 		"quest": {"power": G.quest.power, "items": {}},
@@ -145,6 +146,7 @@ func load_game() -> bool:
 	G.weapons.drops_restore(d.get("chargeurs"))
 	G.fouille.restore(Array(d.get("fouille", [])))
 	G.troc.restore(d.get("troc"))
+	G.bless.restore(d.get("blessures"))
 	G.sac.restore(d.get("sac"))
 	G.caches.restore(d.get("caches"))          # après la fouille : les caisses déjà fouillées montrent leur arme
 	G.docs.restore(Array(d.get("documents", [])))

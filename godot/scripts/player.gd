@@ -163,10 +163,11 @@ func regen_cap() -> float:
 	return minf(hp_max, ceilf(hp / seg - 0.001) * seg)
 
 func use_med() -> bool:
-	if meds <= 0 or heal_left > 0.0 or hp >= hp_max - 0.5 or not alive:
+	if meds <= 0 or heal_left > 0.0 or (hp >= hp_max - 0.5 and G.bless.bleed == 0) or not alive:
 		return false
 	meds -= 1
 	heal_left = hp_max * MED_HEAL
+	G.bless.on_med()                         # H6 : la trousse arrête les saignements
 	Sfx.play("drink", -6.0)
 	G.say("TROUSSE DE SOIN", Color("#7ee08a"))
 	return true
@@ -204,6 +205,7 @@ func zombie_attack(zb) -> void:
 	var p := cam.global_position
 	G.fx.blood_burst(p + fwd * 0.6 + Vector3(0, -0.2, 0), 10, 1.2)
 	G.player_hurt.emit(zb)
+	G.bless.on_hit(zb)                       # H6 : plaie, morsure, jambe
 	if hp <= 0.0:
 		hp = 0.0; alive = false
 		G.player_dead.emit()
@@ -271,12 +273,12 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 	fwd = Vector3(-sin(yaw), 0, -cos(yaw)); right = Vector3(cos(yaw), 0, -sin(yaw))
 	# sprint (clic du stick = bascule, Maj = maintenu)
 	if I.sprint_p and I.mz > 0.3 and ads < 0.2: sprint = not sprint
-	var sprint_on: bool = (sprint or I.sprint_k) and I.mz > 0.3 and ads < 0.2 and not I.fire and not winded
+	var sprint_on: bool = (sprint or I.sprint_k) and I.mz > 0.3 and ads < 0.2 and not I.fire and not winded and G.bless.can_sprint()
 	if I.mz <= 0.3: sprint = false
 	sprinting = sprint_on
 	_stamina_tick(dt, sprint_on, I)
 	# déplacement
-	var spd := (6.4 if sprint_on else 4.2 * (1.0 - ads * 0.42)) * spd_k
+	var spd: float = (6.4 if sprint_on else 4.2 * (1.0 - ads * 0.42)) * spd_k * G.bless.speed_k()
 	var tx: float = (right.x * I.mx + fwd.x * I.mz) * spd
 	var tz: float = (right.z * I.mx + fwd.z * I.mz) * spd
 	var acc := 14.0 if on_ground else 3.0
@@ -303,6 +305,7 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 	if y <= fy:
 		if not on_ground:
 			if vy < -4.0: shake = maxf(shake, 0.08)
+			G.bless.on_fall(vy)
 			Sfx.play("land", -8.0)
 		y = fy; vy = 0.0; on_ground = true
 	var hs := sqrt(vx * vx + vz * vz)
@@ -313,17 +316,13 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 		Sfx.play("step", -16.0 + (4.0 if sprint_on else 0.0) - ads * 4.0)
 		# étape 20 : on s'entend marcher (sprint ≈ 8 m, marche ≈ 3 m, presque rien en visée)
 		G.noise(Vector3(x, y, z), 8.0 if sprint_on else lerpf(3.0, 1.0, ads), "pas")
-	# santé : remonte après quelques secondes sans coup
-	var m := G.md()
-	if G.time - hurt_t > m.regenDelay:
-		hp = minf(regen_cap(), hp + m.regen * dt) if hp < regen_cap() else hp
+	# H6 : la vie ne remonte plus seule (trousse) ; plaies, jambe, infection : blessures.gd
 	if heal_left > 0.0:
 		var h := minf(heal_left, hp_max * MED_HEAL / 1.4 * dt)
 		hp = minf(hp_max, hp + h); heal_left -= h
 		if hp >= hp_max: heal_left = 0.0
 	if I.throw_p and G.mode == "play": G.bruit.throw()
-	if I.heal_p and not use_med():
-		if meds <= 0: G.say("PAS DE TROUSSE DE SOIN", Color("#ff7060"))
+	if I.heal_p: G.bless.urgent()
 	_torch_tick(dt, I)
 	if hp < 50.0:
 		heart_t -= dt
@@ -430,7 +429,7 @@ func shake_lamp() -> void:
 func _stamina_tick(dt: float, run: bool, I) -> void:
 	var god: bool = G.t_on("god") and not G.demo
 	if run and not god:
-		stamina = maxf(0.0, stamina - dt / STAM_RUN)
+		stamina = maxf(0.0, stamina - dt / STAM_RUN * G.bless.stamina_k())
 		stam_wait = 0.6
 		if stamina <= 0.0 and not winded:
 			winded = true; sprint = false

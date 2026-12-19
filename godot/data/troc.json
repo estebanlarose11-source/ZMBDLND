@@ -19,7 +19,9 @@
     {"donne": {"cafe": 1, "cigarettes": 1}, "recoit": "munitions"},
     {"donne": {"antibio": 1}, "recoit": "trousse"},
     {"donne": {"conserve": 1}, "recoit": "bouteille"},
-    {"donne": {"cigarettes": 2}, "recoit": "entretien"}
+    {"donne": {"cigarettes": 2}, "recoit": "entretien"},
+    {"donne": {"cafe": 1}, "recoit": "bandage"},
+    {"donne": {"antibio": 2}, "recoit": "dose"}
    ]
   }
  }

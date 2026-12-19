@@ -1449,7 +1449,13 @@ des captures, et ne casse pas les autres.
   code) qu'on déplace à la souris ; panneau de détail (sac dessiné et « Sélectionnez un objet… » quand rien n'est
   choisi), poids porté, équipement (2 armes longues + 1 de poing, état) et ceinture ; barre des touches E utiliser,
   R jeter, F équiper, souris déplacer ; vie, lampe et souffle en haut à gauche ; manette : croix, A, X, Y, LB / RB.
-- [ ] **H6. Blessures localisées** : saignement (bandage), jambe touchée (boiterie → attelle), morsure (infection qui
+- [x] **H6. Blessures localisées** (fait le 19 décembre 2026 : blessures.gd ; un coup de griffe ouvre parfois une
+  plaie (jusqu'à 3, la vie coule tant qu'elle n'est pas bandée), une chute ou un coup touche la jambe (on boite, pas de
+  course ; l'attelle permet de marcher, 4 min pour s'en remettre), une morsure infecte (12 min jusqu'à la mort ; la dose
+  d'inhibiteur la fait redescendre et la retient 3 min) ; bandages, attelles et doses dans le sac (fouille des boîtes à
+  pharmacie, troc) ; H : bandage s'il y a une plaie, sinon trousse ; la trousse arrête les saignements ; plus de vie qui
+  remonte seule ; une ligne discrète au-dessus de la vie, la silhouette blessée dans l'écran du sac ; CHECK blessures).
+  Ancien texte du lot : saignement (bandage), jambe touchée (boiterie → attelle), morsure (infection qui
   monte → doses d'antiviral) ; plus de vie qui remonte seule ; HUD discret (silhouette dans l'inventaire).
 - [ ] **H7. Sauvegarde en refuge** : lit et radio du camp, format v2, plus d'écriture auto ni depuis la pause.
 - [ ] **H8. Population fixe** : fin des vagues et de la menace affichée ; zombies placés par quartier, moins nombreux,

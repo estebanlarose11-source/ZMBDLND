@@ -360,7 +360,10 @@ func search(sp: Dictionary) -> void:
 	for g in got:
 		match g:
 			"munitions": G.loot._take("ammo")
-			"trousse": G.loot._take("med")
+			"trousse":                           # H6 : trousse, bandage, attelle ou dose d'inhibiteur
+				var m: String = G.bless.roll_med(sp.kind)
+				if m == "trousse": G.loot._take("med")
+				elif G.bless.give(m): txt.append(String(G.bless.ITEMS[m]).to_upper())
 			"piles": G.loot._take("pile")
 			"zd":                                # H2 : plus de Z-Dollars, un bien qui se troque
 				var b: String = G.troc.find(sp.kind)

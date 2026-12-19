@@ -17,6 +17,8 @@ const ITEMS := {
 	"cigarettes": [1, 1, "Cigarettes", Color("#6e6656")], "alcool": [1, 2, "Alcool", Color("#6f5a3a")],
 	"cafe": [1, 1, "Café", Color("#5a4232")], "antibio": [1, 1, "Antibiotiques", Color("#5e6f86")],
 	"entretien": [1, 1, "Kit d'entretien", Color("#5c5f52")],
+	"bandage": [1, 1, "Bandage", Color("#6e6a60")], "attelle": [1, 2, "Attelle", Color("#5f6a72")],
+	"dose": [1, 1, "Dose d'inhibiteur", Color("#4f6e52")],
 }
 
 ## [largeur, hauteur, nom, couleur] d'un objet (les boîtes de cartouches sont faites à la demande).
@@ -28,7 +30,7 @@ func info(id: String) -> Array:
 const NEAR := 1.3
 ## poids (kg) et description de chaque objet (écran du sac, sac_ecran.gd)
 const KG := {"trousse": 0.6, "bouteille": 0.4, "brique": 2.2, "conserve": 0.45, "cigarettes": 0.1, "alcool": 1.1,
-	"cafe": 0.25, "antibio": 0.08, "entretien": 0.35}
+	"cafe": 0.25, "antibio": 0.08, "entretien": 0.35, "bandage": 0.1, "attelle": 0.4, "dose": 0.05}
 ## poids d'une cartouche par calibre (kg)
 const KG_CAL := {"9mm": 0.012, "50ae": 0.03, "762": 0.025, "556": 0.012, "545": 0.011, "12": 0.04, "rivet": 0.01,
 	"scie": 0.15, "cellule": 0.3, "acide": 0.1, "gaz": 0.004, "carreau": 0.06}
@@ -45,6 +47,9 @@ const DESC := {
 	"cafe": "Un paquet de café moulu, encore fermé. Se troque.",
 	"antibio": "Contre l'infection. Très recherchés par les survivants.",
 	"entretien": "Huile, écouvillon et brosse. Remet une arme usée en état : elle s'enraye moins.",
+	"bandage": "Bande et compresse. Arrête une plaie qui saigne.",
+	"attelle": "Attelle pliable. Une jambe touchée peut marcher presque normalement, sans courir, le temps de se remettre.",
+	"dose": "Une seringue de l'inhibiteur du laboratoire. Fait redescendre l'infection d'une morsure et la retient quelques minutes.",
 }
 
 var poses: Array = []                  # objets jetés : {id, p (Vector3), node}
@@ -59,6 +64,9 @@ func contents() -> Array:
 	if G.troc:
 		for b in G.troc.biens:
 			for i in int(G.troc.biens[b]): out.append(String(b))
+	if G.bless:
+		for b in G.bless.items:
+			for i in int(G.bless.items[b]): out.append(String(b))
 	for c in P.ammo:
 		for i in ceili(float(int(P.ammo[c])) / float(G.weapons.box(c))): out.append("mun_" + String(c))
 	return out
@@ -214,6 +222,9 @@ func take_out(id: String) -> int:
 		"bouteille", "brique":
 			if not id in P.jets: return 0
 			P.jets.erase(id)
+		"bandage", "attelle", "dose":
+			if G.bless.count(id) <= 0: return 0
+			G.bless.items[id] = G.bless.count(id) - 1
 		_:
 			if G.troc.count(id) <= 0: return 0
 			G.troc.biens[id] = G.troc.count(id) - 1
@@ -227,6 +238,7 @@ func put_in(id: String, n := 1) -> void:
 	match id:
 		"trousse": P.meds += 1
 		"bouteille", "brique": P.jets.append(id)
+		"bandage", "attelle", "dose": G.bless.items[id] = G.bless.count(id) + 1
 		_: G.troc.biens[id] = G.troc.count(id) + 1
 
 ## Jeter : l'objet est posé par terre devant soi.

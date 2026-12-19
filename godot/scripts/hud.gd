@@ -61,6 +61,7 @@ var wname_l: Label
 var mag_l: Label
 var res_l: Label
 var cond_l: Label                # H5 : chargeurs, cartouches en vrac, arme enrayée, garnir
+var bless_l: Label               # H6 : plaies, jambe, infection (au-dessus de la vie)
 var hp_back: Panel
 var hp_fill: ColorRect
 var med_l: Label                     # trousses de soin portées (TROUSSES ×2)
@@ -419,6 +420,8 @@ func _build_hud() -> void:
 	res_l.size_flags_vertical = Control.SIZE_SHRINK_END
 	res_l.custom_minimum_size = Vector2(0, 62)
 	res_l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	bless_l = _label(hud, "", _ls("inter_k", 14, Color("#ff7a5a"), 2), HORIZONTAL_ALIGNMENT_CENTER)
+	_at(bless_l, 0.5, 1, -300, -124, 600, 20)
 	cond_l = _label(hud, "", _ls("inter_k", 15, SAND, 2), HORIZONTAL_ALIGNMENT_RIGHT)
 	_at(cond_l, 1, 1, -560, -34, 520, 20, Control.GROW_DIRECTION_BEGIN)
 	# vie
@@ -1498,6 +1501,9 @@ func tick(dt: float, prompt) -> void:
 	mag_l.label_settings.font_color = Color("#ff4030") if (g.mag <= ceili(w.mag * 0.25) and not w.get("melee", 0)) else (Color("#7fe8ff") if w.has("energy") else Color.WHITE)
 	res_l.text = ("/ " + str(G.weapons.cap(g)) + " ϟ") if w.has("energy") else ("" if w.get("melee", 0) else "/ " + str(G.weapons.spare(g)))
 	cond_l.text = G.weapons.status(g)
+	bless_l.text = G.bless.status()
+	if G.bless.bleed > 0: bless_l.modulate.a = 0.65 + 0.35 * sin(G.time * 5.0)
+	else: bless_l.modulate.a = 1.0
 	cond_l.label_settings.font_color = Color("#ff7a50") if g.get("jam", false) else SAND
 	var spread: float = G.weapons.spread_now(w, G.time - G.weapons.last_fire)
 	cross.s = 4.0 + spread * 650.0

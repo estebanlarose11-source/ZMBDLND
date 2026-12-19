@@ -197,7 +197,7 @@ func _check_sel() -> void:
 func can_use() -> bool:
 	if sel == null: return false
 	if sel.k == "gun": return G.troc.count("entretien") > 0 and float(G.player.guns[sel.i].get("wear", 0.0)) >= 0.05
-	return sel.id in ["trousse", "entretien"]
+	return sel.id in ["trousse", "entretien", "bandage", "attelle", "dose"]
 
 func can_drop() -> bool:
 	if sel == null: return false
@@ -219,6 +219,9 @@ func use() -> void:
 			"trousse":
 				if P.use_med(): _say("SOINS EN COURS")
 				else: _say("PAS BESOIN DE SOINS")
+			"bandage", "attelle", "dose":
+				if G.bless.use(String(sel.id)): _say(String(G.bless.ITEMS[sel.id]).to_upper() + " UTILISÉ" + ("E" if sel.id != "bandage" else ""))
+				else: _say({"bandage": "AUCUNE PLAIE À BANDER", "attelle": "TA JAMBE N'EN A PAS BESOIN", "dose": "PAS DE MORSURE"}[sel.id])
 			"entretien":
 				var best := -1
 				for i in P.guns.size():
@@ -408,6 +411,7 @@ func _sb(col: Color, edge: Color, bw := 2, rad := 9) -> StyleBoxFlat:
 func _draw_layer() -> void:
 	var o := _o()
 	_draw_bars(o)
+	_draw_body(o)
 	# onglets
 	var ic := {"inv": "sac", "carte": "repere", "quetes": "alerte", "params": "rouage"}
 	for i in TABS.size():
@@ -433,6 +437,39 @@ func _draw_layer() -> void:
 		"inv": _draw_inv(o)
 		"carte": _draw_map(o)
 		"quetes": pass
+
+## H6 : la silhouette (sous les jauges) : plaies, jambe, morsure.
+func _draw_body(o: Vector2) -> void:
+	var B = G.bless
+	var x: float = maxf(0.0, o.x) + 70.0
+	var y: float = o.y + 300.0
+	var base := Color(0.62, 0.6, 0.56, 0.55)
+	var hurt := Color("#d0342a")
+	var leg_c := base if B.leg == 0 else (Color("#e08a2a") if B.leg == 1 else Color("#d6c040"))
+	layer.draw_circle(Vector2(x + 100, y + 22), 20.0, base)                      # tête
+	layer.draw_style_box(_sb(base, Color(0, 0, 0, 0), 0, 14), Rect2(x + 70, y + 48, 60, 104))      # torse
+	layer.draw_style_box(_sb(base, Color(0, 0, 0, 0), 0, 9), Rect2(x + 46, y + 52, 20, 92))         # bras
+	layer.draw_style_box(_sb(base, Color(0, 0, 0, 0), 0, 9), Rect2(x + 134, y + 52, 20, 92))
+	layer.draw_style_box(_sb(base, Color(0, 0, 0, 0), 0, 9), Rect2(x + 72, y + 156, 25, 118))        # jambes
+	layer.draw_style_box(_sb(leg_c, Color(0, 0, 0, 0), 0, 9), Rect2(x + 103, y + 156, 25, 118))
+	if B.leg == 2:
+		for k in 3: layer.draw_line(Vector2(x + 100, y + 180 + k * 30), Vector2(x + 131, y + 180 + k * 30), Color("#3a3a3a"), 3.0)
+	for k in B.bleed:
+		var p: Vector2 = [Vector2(x + 56, y + 96), Vector2(x + 92, y + 90), Vector2(x + 144, y + 110)][k]
+		layer.draw_circle(p, 9.0, hurt)
+		layer.draw_colored_polygon(PackedVector2Array([p + Vector2(-6, -3), p + Vector2(6, -3), p + Vector2(0, -16)]), hurt)
+	if B.bite:
+		var bp := Vector2(x + 144, y + 70)
+		layer.draw_arc(bp, 11.0, PI * 0.1, PI * 0.9, 10, Color("#a8d84a"), 3.0)
+		layer.draw_arc(bp, 11.0, PI * 1.1, PI * 1.9, 10, Color("#a8d84a"), 3.0)
+	var lines: PackedStringArray = []
+	if B.bleed > 0: lines.append("Saigne · %d plaie%s · bandage" % [B.bleed, "s" if B.bleed > 1 else ""])
+	if B.leg == 1: lines.append("Jambe touchée · attelle")
+	elif B.leg == 2: lines.append("Attelle · encore %d min" % ceili(B.leg_t / 60.0))
+	if B.bite: lines.append("Morsure · infection %d %%%s" % [roundi(B.infect), " (retenue)" if B.dose_t > 0.0 else ""])
+	if lines.is_empty(): lines.append("Aucune blessure")
+	for i in lines.size():
+		_txt(lines[i], Vector2(x - 20, y + 310 + i * 24), "inter_b", 15, Color("#e0d6c4") if lines[0] != "Aucune blessure" else Color("#9c968a"))
 
 func _draw_bars(o: Vector2) -> void:
 	var P = G.player
@@ -600,7 +637,7 @@ func _draw_right(o: Vector2) -> void:
 
 func _cat(id: String) -> String:
 	match id:
-		"trousse", "antibio": return "SOINS"
+		"trousse", "antibio", "bandage", "attelle", "dose": return "SOINS"
 		"bouteille", "brique": return "À LANCER"
 		"entretien": return "ENTRETIEN DES ARMES"
 	return "TROC"
@@ -777,6 +814,25 @@ class Ico:
 				_c(ci, 0.6, 0.42, 0.07, r, dk)
 				_c(ci, 0.6, 0.42, 0.03, r, col)
 				_rr(ci, 0.62, 0.56, 0.18, 0.2, r, sh, 0.03)
+			"bandage":
+				_c(ci, 0.42, 0.5, 0.3, r, col)
+				_c(ci, 0.42, 0.5, 0.12, r, sh)
+				_poly(ci, [Vector2(0.42, 0.8), Vector2(0.92, 0.8), Vector2(0.9, 0.66), Vector2(0.5, 0.66)], r, col)
+				_rr(ci, 0.6, 0.66, 0.06, 0.14, r, sh, 0.01)
+			"attelle":
+				_rr(ci, 0.3, 0.04, 0.14, 0.92, r, col, 0.03)
+				_rr(ci, 0.56, 0.04, 0.14, 0.92, r, col, 0.03)
+				for k in 3: _rr(ci, 0.22, 0.18 + k * 0.3, 0.56, 0.07, r, Color("#3c4a52"), 0.01)
+			"dose":
+				ci.draw_set_transform(r.position + r.size * 0.5, -0.7)
+				var L := r.size.x; var ss := StyleBoxFlat.new(); ss.bg_color = col; ss.set_corner_radius_all(int(L * 0.04)); ss.anti_aliasing = true
+				ci.draw_style_box(ss, Rect2(-L * 0.28, -L * 0.09, L * 0.5, L * 0.18))
+				var s3 := StyleBoxFlat.new(); s3.bg_color = Color("#6ea65a"); s3.anti_aliasing = true
+				ci.draw_style_box(s3, Rect2(-L * 0.24, -L * 0.06, L * 0.3, L * 0.12))
+				ci.draw_rect(Rect2(L * 0.22, -L * 0.02, L * 0.24, L * 0.04), col)
+				ci.draw_rect(Rect2(-L * 0.4, -L * 0.03, L * 0.12, L * 0.06), sh)
+				ci.draw_rect(Rect2(-L * 0.44, -L * 0.1, L * 0.04, L * 0.2), sh)
+				ci.draw_set_transform(Vector2.ZERO)
 			"munitions":
 				_rr(ci, 0.08, 0.48, 0.84, 0.44, r, sh, 0.04)
 				for k in 4:

@@ -165,6 +165,9 @@ func _build() -> void:
 	G.sac = preload("res://scripts/sac.gd").new()
 	G.sac.name = "Sac"
 	add_child(G.sac)
+	G.bless = preload("res://scripts/blessures.gd").new()
+	G.bless.name = "Blessures"
+	add_child(G.bless)
 	G.troc = preload("res://scripts/troc.gd").new()
 	G.troc.name = "Troc"
 	add_child(G.troc)
@@ -263,6 +266,7 @@ func _build() -> void:
 	G.acces.reset()
 	G.troc.reset()
 	G.sac.reset()
+	G.bless.reset()
 	G.quest.reset()
 	G.act2.reset()
 	G.campagne.reset()
@@ -452,6 +456,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.acces.reset()
 	G.troc.reset()
 	G.sac.reset()
+	G.bless.reset()
 	G.diff = diff
 	G.demo = demo
 	G.time = 0.0
@@ -937,6 +942,7 @@ func _process(delta: float) -> void:
 		G.loot.tick(dt)
 		G.bruit.tick(dt)
 		G.fouille.tick(dt)
+		G.bless.tick(dt)
 		G.docs.tick(dt)
 		G.recit.tick(dt)
 		G.vivant.tick(dt)
@@ -1281,6 +1287,47 @@ func _check_armes() -> void:
 	Wp.reset_drops(); G.sac.reset(); G.troc.reset()
 	P.guns = g0; P.cur = c0; P.ammo = a0; P.meds = m0; P.jets = j0; P.reload = 0.0
 
+## H6 : plaies, jambe, morsure, soins ; plus de vie qui remonte seule.
+func _check_bless() -> void:
+	var B = G.bless
+	var P = G.player
+	var m0: String = G.mode; var hp0: float = P.hp; var meds0: int = P.meds
+	G.mode = "play"
+	B.reset(); P.hp = 100.0; P.alive = true
+	B.on_hit(null, {"bleed": true, "bite": false, "leg": false})
+	B.on_hit(null, {"bleed": true, "bite": false, "leg": false})
+	for i in 100: B.tick(0.1)
+	var lost: float = 100.0 - P.hp
+	B.items = {"bandage": 1, "attelle": 1, "dose": 2}
+	var band: bool = B.use("bandage")
+	var band2: bool = B.use("bandage")
+	var after_b: int = B.bleed
+	P.meds = 1; P.hp = 60.0; P.heal_left = 0.0
+	var med: bool = P.use_med()
+	var bleed_med: int = B.bleed
+	B.on_hit(null, {"bleed": false, "bite": false, "leg": true})
+	var k_leg: float = B.speed_k(); var run_leg: bool = B.can_sprint()
+	B.use("attelle")
+	var k_sp: float = B.speed_k()
+	B.on_hit(null, {"bleed": false, "bite": true, "leg": false})
+	for i in 3600: B.tick(0.1)                    # 6 min
+	var inf3: float = B.infect
+	B.use("dose")
+	var inf_d: float = B.infect
+	for i in 600: B.tick(0.1)                     # 1 min : retenue
+	var held: bool = absf(B.infect - inf_d) < 0.01
+	var st: Dictionary = B.state()
+	B.reset(); B.restore(st)
+	var rt: bool = B.bite and absf(B.infect - inf_d) < 0.01 and B.leg == 2
+	# dans le sac : place prise
+	G.troc.biens = {}
+	var in_sac: int = G.sac.contents().count("dose")
+	# la vie ne remonte plus seule
+	var no_regen: bool = not FileAccess.get_file_as_string("res://scripts/player.gd").contains("m.regen * dt")
+	print("CHECK blessures : 2 plaies, 10 s → %.1f pv perdus · bandage %s %s → plaies %d · trousse %s → plaies %d · jambe vitesse %.2f course %s · attelle %.2f · morsure 6 min → %.1f %% · dose → %.1f %%, retenue 1 min %s · sauvegarde %s · doses dans le sac %d · plus de vie qui remonte seule %s · état « %s »" % [
+		lost, band, band2, after_b, med, bleed_med, k_leg, run_leg, k_sp, inf3, inf_d, held, rt, in_sac, no_regen, B.status()])
+	B.reset(); G.mode = m0; P.hp = hp0; P.meds = meds0; P.heal_left = 0.0
+
 func _check() -> void:
 	Precharge.write()                    # E4 : ce que la construction a chargé, dans l'ordre (data/precharge.json)
 	_check_acces()
@@ -1288,6 +1335,7 @@ func _check() -> void:
 	_check_troc()
 	_check_sac()
 	_check_armes()
+	_check_bless()
 	G.quest.power_now()
 	_open_doors()
 	G.act2.done_now()
@@ -1597,6 +1645,24 @@ func _tour() -> void:
 		open_sac()
 		await _snap("armes_sac", 8)
 		close_sac()
+		G.cheat.noz = false
+	if only.contains("blessures"):      # H6 : plaies, jambe, morsure : le bas de l'écran et la silhouette du sac
+		G.cheat.noz = true
+		G.bless.items = {"bandage": 2, "attelle": 1, "dose": 1}
+		G.bless.on_hit(null, {"bleed": true, "bite": true, "leg": true})
+		G.bless.on_hit(null, {"bleed": true, "bite": false, "leg": false})
+		G.bless.infect = 37.0
+		P.hp = 46.0
+		await _snap("blessures_hud", 30)
+		G.mode = "play"
+		open_sac()
+		var sb = hud.sac_scr
+		for e in G.sac.layout():
+			if e[0] == "attelle": sb.cursor = Vector2i(e[1], e[2])
+		sb._select_cursor()
+		await _snap("blessures_sac", 6)
+		close_sac()
+		G.bless.reset()
 		G.cheat.noz = false
 	if only.contains("sacinv"):         # H4 : l'écran du sac (grille 6 × 4, armes, ceinture)
 		G.cheat.noz = true
