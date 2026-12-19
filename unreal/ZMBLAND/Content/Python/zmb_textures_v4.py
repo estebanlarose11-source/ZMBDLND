@@ -14,8 +14,9 @@ Ce qu'il fait, sans toucher à la carte ni au code :
      change d'un coup, et un nouvel import de la carte ne défait rien ;
   3. EchelleUV = taille réelle de l'ancienne texture / taille réelle de la nouvelle (Sources.csv, en mm) : un mur de
      parpaings garde des parpaings de 40 cm, un plancher des lames à la bonne largeur.
-Les autres matières (proposition d'une autre nature, ou surface absente du pack : asphalt_02, concrete_debris,
-gravel_floor) gardent leurs textures. Journal : Saved/zmb_textures_v4.txt.
+Les autres matières (proposition d'une autre nature) gardent leurs textures. Les surfaces asphalt_02, concrete_debris
+et gravel_floor sont arrivées ensuite (livraison AtelierUE5) : seuls les gravats et le gravier les prennent, les
+propositions d'asphalte sur des sols en béton ou des toits sont écartées (autre nature). Journal : Saved/zmb_textures_v4.txt.
 """
 import csv
 import json
@@ -59,7 +60,7 @@ REVUE = {
     "campagne_siding": "distressed_painted_planks", "campagne_gable": "brown_planks_04",
     "campagne_plaster": "damaged_plaster", "campagne_floor": "dirty_tiles",
     "souterrain_rust": "green_metal_rust", "souterrain_steel": "blue_metal_plate", "souterrain_wood": "brown_planks_04",
-    "souterrain_tile": "dirty_tiles", "souterrain_debris": "brown_mud_02", "souterrain_brick": "factory_brick",
+    "souterrain_tile": "dirty_tiles", "souterrain_debris": "concrete_debris", "souterrain_brick": "factory_brick",
     "souterrain_margelle": "chipped_concrete", "souterrain_conc": "concrete_panels",
     "ville_machine": "blue_metal_plate", "ville_tuyau": "green_metal_rust", "ville_beton": "concrete_panels",
     "ville_sol": "concrete_floor_damaged_01",
@@ -71,6 +72,9 @@ REVUE = {
     "maison_planches": "distressed_painted_planks", "maison_soubassement": "chipped_concrete",
     "maison_volet": "brown_planks_04", "maison_bois": "distressed_painted_planks", "maison_perron": "chipped_concrete",
     "jardin_fer": "green_metal_rust",
+    # livraison AtelierUE5 : gravats en gravats, gravier en gravier (même nature)
+    "coque_s_gravel": "gravel_floor", "souterrain_rubble": "concrete_debris", "complexe_rubble": "concrete_debris",
+    "complexe_rubble2": "concrete_debris",
 }
 
 at = unreal.AssetToolsHelpers.get_asset_tools()

@@ -288,6 +288,10 @@ pièces trop lourdes simplifiées. Gestes des armes : course et sortie emprunté
   concrete_block_wall (Charlotte Baglioni), concrete_floor_damaged_01, distressed_painted_planks, factory_brick,
   green_metal_rust, denim_fabric (Rob Tuytel), concrete_wall_004 (Dario Barresi, Charlotte Baglioni),
   dirty_tiles (Matterfield, Jenelle van Heerden) — CC0
+  ; livraison AtelierUE5 : asphalt_02 (Rob Tuytel), concrete_debris (Amal Kumar), gravel_floor (Jenelle van Heerden,
+  Matterfield) — CC0
+- Icônes du sac et du HUD (`unreal/Import/Icones`, 29 dessins vectoriels et leurs rendus PNG) : création originale de
+  la direction artistique, mise à disposition sous CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
 - ambientCG (https://ambientcg.com) : textures, décalcomanies et façades des tours de bureaux au loin (Facade021A, 022A, 024A, 025A) ;
   carrelage du métro (Tiles133D, Tiles134D) ; feuilles de lierre (LeafSet029, LeafSet017) pour un outil maison (voir `historique/`) ; LeafSet017 aussi pour les feuilles mortes que
   le vent pousse (étape 24, un outil maison (voir `historique/`), recolorées en brun d'automne).

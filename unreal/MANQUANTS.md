@@ -35,9 +35,6 @@ seulement (à créditer dans `CREDITS.md`), pas de low-poly.
 - **Véhicules et façades réalistes** : ceux du pack V4 font environ 4 600 triangles, trop simples (pas de low-poly).
 - **Effets Niagara** : sang (impacts, gouttes des plaies), étincelles, fumée, poussière, douilles, flamme du chalumeau,
   feuilles qui volent.
-- **Icônes du sac** (`/Game/ZMB/UI/icones/<id>`) : trousse, bandage, attelle, dose, boîtes de cartouches par calibre,
-  conserve, cigarettes, alcool, café, antibiotiques, kit d'entretien, bouteille, brique.
-- **Surfaces manquantes du pack V4** : `asphalt_02`, `concrete_debris`, `gravel_floor`.
 - **Ciels HDRI** : `hdri/debris_basement_corridor`, `hdri/kloppenheim_07_puresky` (Poly Haven, CC0).
 - **38 modèles Poly Haven** (CC0) pas encore dans Unreal : caged_hanging_light, concrete_road_barrier_02,
   exterior_aircon_unit, garden_hose_wall_mounted_01, grass_medium_01, grass_medium_02, hanging_industrial_lamp,
@@ -47,6 +44,13 @@ seulement (à créditer dans `CREDITS.md`), pas de low-poly.
   pipe_wrench, plastic_crate_03, portable_searchlight, projector_screen, retro_multimeter, rollershutter_window_01,
   shrub_01 à shrub_04, standing_chalkboard_01, stick_grenade, street_lamp_02, vintage_flashlight, wooden_crate_02
   (à télécharger sur polyhaven.com en glTF, importer en `SM_`).
+
+## Reçu de la direction artistique (livraison AtelierUE5, branche graphics-v3)
+
+- **29 icônes** du sac et du HUD (CC0) : `unreal/Import/Icones/`, importées par `zmb_import_icones.py`, déclarées dans
+  le registre (`icones/<id>`).
+- **Surfaces** `asphalt_02`, `concrete_debris`, `gravel_floor` (Poly Haven, CC0) : `GraphicsV3/ZMBLAND/textures/`,
+  posées par `zmb_textures_v4.py` sur les gravats et le gravier (l'asphalte attend une matière de route).
 
 ## 3. Les systèmes de jeu (côté Claude, en C++)
 

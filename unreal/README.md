@@ -87,6 +87,9 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
     78 matières de la carte (béton, carrelage, brique, tôle, planches, skaï), à leur taille réelle. Le maître
     `M_ZMB_Surface` est refait une fois (paramètre EchelleUV). L'import de la carte le relance tout seul à la fin.
     À envoyer à Claude : `Saved/zmb_textures_v4.txt` et des captures du sas, d'une galerie, d'une maison en brique.
+19. Les 29 icônes du sac (`unreal/Import/Icones`) : `zmb_import_carte.py` les importe aussi (ou seul :
+    `Content/Python/zmb_import_icones.py`) dans `/Game/ZMB/UI/icones`. Ouvrir le sac (Tab) : chaque objet montre son
+    dessin au lieu de son initiale.
 
 ## Portes, fouille, armes des caches, documents (lot U7)
 

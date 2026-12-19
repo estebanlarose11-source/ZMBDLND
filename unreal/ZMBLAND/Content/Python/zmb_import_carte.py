@@ -601,6 +601,12 @@ def run(reimporter=False, lumieres=True):
             zmb_import_documents.main(reimporter)
         except Exception as ex:   # noqa: BLE001
             avert("documents non importés : %s" % ex)
+        # les icônes du sac et du HUD (registre « icones/<id> »)
+        try:
+            import zmb_import_icones
+            zmb_import_icones.main(reimporter)
+        except Exception as ex:   # noqa: BLE001
+            avert("icônes non importées : %s" % ex)
         if nouveaux:
             ecrire_registre(nouveaux)
         les.save_current_level()

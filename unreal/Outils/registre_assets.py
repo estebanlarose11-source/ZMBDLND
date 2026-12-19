@@ -47,6 +47,16 @@ EXTRA = {
     "zombies3d/anim_death": ("A_", "Personnages/Zombies/Animations", "zombie : chute (si pas de physics asset)"),
 }
 
+# Icônes du sac et du HUD (unreal/Import/Icones, importées par zmb_import_icones.py) : chemin connu d'avance.
+ICONES = os.path.join(IMPORT, "Icones")
+
+
+def icones():
+    if not os.path.isdir(ICONES):
+        return {}
+    return {"icones/" + os.path.splitext(f)[0]: "/Game/ZMB/UI/icones/T_Ico_" + os.path.splitext(f)[0]
+            for f in sorted(os.listdir(ICONES)) if f.lower().endswith(".png")}
+
 
 def nom_asset(ident, squelette):
     base = ident.split("/")[-1]
@@ -98,6 +108,10 @@ def main():
         registre.setdefault(groupe, {})[ident] = chemin
         lignes.append([ident, groupe, "", "", "", "", "/Game/ZMB/%s/%s%s" % (dossier, pre, base),
                        "importé" if chemin else "à produire", titre, "", "", ""])
+    for ident, chemin in icones().items():
+        registre.setdefault("icones", {})[ident] = ancien.get(ident, chemin)
+        lignes.append([ident, "icones", "256 px", "", "", "", chemin, "chemin prêt", "icône du sac / HUD",
+                       "unreal/Import/Icones/%s.png" % ident.split("/")[1], "CC0 1.0", "livraison AtelierUE5"])
     with open(REGISTRE, "w", encoding="utf-8") as f:
         json.dump(registre, f, ensure_ascii=False, indent="\t", sort_keys=True)
         f.write("\n")
