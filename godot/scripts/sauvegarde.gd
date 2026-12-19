@@ -9,7 +9,7 @@ extends Node
 const PATH := "user://sauvegarde.json"
 const VERSION := 1
 ## armes remplacées : une ancienne sauvegarde reçoit la nouvelle (le Benelli M4 → le SPAS-12, 16 décembre 2026)
-const OLD_IDS := {"benelli": "spas12"}
+const OLD_IDS := {"benelli": "spas12", "m134": "m4a1", "fulg": "ak74", "souffleur": "spas12"}   # H3 : armes retirées
 const RADIO := preload("res://scripts/radio.gd")
 
 func exists() -> bool:
@@ -49,6 +49,7 @@ func write(why := "") -> bool:
 			"guns": P.guns.map(func(g): return {"id": g.id, "mag": g.mag, "res": g.res}), "cur": P.cur, "got": G.guns_got.duplicate()},
 		"fouille": G.fouille.done.duplicate(),
 		"acces": G.acces.state(),
+		"caches": G.caches.state(),
 		"documents": G.docs.found.duplicate(),
 		"doors": G.D.DOORS.filter(func(dd): return dd.open).map(func(dd): return dd.id),
 		"quest": {"power": G.quest.power, "items": {}},
@@ -133,6 +134,7 @@ func load_game() -> bool:
 	P.jets = Array(pd.get("jets", ["bouteille"])).map(func(j): return String(j))
 	P.battery = float(pd.get("battery", 100.0)); P.torch_on = bool(pd.get("torch", true))
 	G.fouille.restore(Array(d.get("fouille", [])))
+	G.caches.restore(d.get("caches"))          # après la fouille : les caisses déjà fouillées montrent leur arme
 	G.docs.restore(Array(d.get("documents", [])))
 	P.guns = []
 	for g in pd.guns:

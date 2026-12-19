@@ -1418,7 +1418,10 @@ des captures, et ne casse pas les autres.
 - (ordre réel : H3 avant H2, la caisse se payait en Ƶ)
 - [ ] **H2. Plus de Ƶ : le troc** : P.points retiré (HUD, popups, fouille, score) ; valeurs de troc dans data/troc.json ;
   échange auprès du survivant du gymnase et au camp (menu : je donne / je reçois).
-- [ ] **H3. Plus de caisse mystère** : mystery.gd retiré, caches militaires verrouillées (pince ou code), râtelier de
+- [x] **H3. Plus de caisse mystère** (fait le 19 décembre 2026 : caches.gd ; 7 armes posées à côté de soldats et
+  d'un policier morts, 5 caisses dont 4 cadenassées (pince), la cache de la salle forte à la place de la caisse ; prendre
+  une arme les mains pleines pose celle qu'on tient ; Fulgurant, Souffleur et minigun retirés, mystery.gd supprimé ;
+  CHECK caches) : mystery.gd retiré, caches militaires verrouillées (pince ou code), râtelier de
   l'armurerie de police, armes sur les soldats morts ; armes de science-fiction retirées.
 - [ ] **H4. Inventaire limité** : grille (sac 6 × 4), 2 armes longues + 1 arme de poing + corps à corps ; munitions par
   calibre ; écran d'inventaire (Tab) ; jeter / ramasser.

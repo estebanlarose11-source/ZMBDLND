@@ -1,5 +1,5 @@
 extends Node3D
-## Les 8 armes bricolées à l'établi (craft.gd) : modèles faits ici, comme le Souffleur (mystery.gd), avec les ancres
+## Les 8 armes bricolées à l'établi (craft.gd) : modèles faits ici, avec les ancres
 ## muzzle / sight / front / rh / lh, et leur comportement (« craft » dans data/armes.json) :
 ##   rivet     Riveteuse : clous en rafale qui traversent 3 zombies (le tir normal de weapons.gd, pen 3) ;
 ##   scie      Lance-scie : lame lancée qui rebondit sur les murs et traverse les zombies ;

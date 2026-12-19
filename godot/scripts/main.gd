@@ -168,9 +168,6 @@ func _build() -> void:
 	G.quest = preload("res://scripts/quest.gd").new()
 	G.quest.name = "PiecesPlan"
 	add_child(G.quest)
-	G.box = preload("res://scripts/mystery.gd").new()
-	G.box.name = "CaisseMystere"
-	add_child(G.box)
 	G.loot = preload("res://scripts/loot.gd").new()
 	G.loot.name = "Butin"
 	add_child(G.loot)
@@ -195,8 +192,6 @@ func _build() -> void:
 	await _ml("G.acces.build")
 	G.quest.build()
 	await _ml("G.quest.build")
-	G.box.build()
-	await _ml("G.box.build")
 	G.craft = preload("res://scripts/craft.gd").new()
 	G.craft.name = "Craft"
 	add_child(G.craft)
@@ -219,6 +214,11 @@ func _build() -> void:
 	add_child(G.docs)
 	G.docs.build()
 	await _ml("G.docs.build")
+	G.caches = preload("res://scripts/caches.gd").new()
+	G.caches.name = "Caches"
+	add_child(G.caches)
+	G.caches.build()
+	await _ml("G.caches.build")
 	G.inter = preload("res://scripts/interphones.gd").new()
 	G.inter.name = "Interphones"
 	add_child(G.inter)
@@ -256,7 +256,6 @@ func _build() -> void:
 	G.shop.reset()
 	G.acces.reset()
 	G.quest.reset()
-	G.box.reset()
 	G.act2.reset()
 	G.campagne.reset()
 	G.craft.reset()
@@ -456,7 +455,7 @@ func start_game(diff: String, demo: bool) -> void:
 	Grid.flow_now(G.player.x, G.player.z)
 	G.director.reset()
 	G.quest.reset()
-	G.box.reset()
+	G.caches.reset()
 	G.loot.reset()
 	G.bruit.reset()
 	G.fouille.reset()
@@ -552,8 +551,6 @@ func demo_do(id: String) -> void:
 			G.quest.give_items()
 		"power":
 			G.quest.power_now()
-		"wind":
-			G.weapons.take_gun("souffleur")
 		"zed":
 			spawn_front(5.0, 0.0)
 		"labo", "plan":
@@ -659,7 +656,7 @@ func _interact() -> Variant:
 	if it == null:
 		it = G.extraction.interact()
 	if it == null:
-		it = G.box.interact()
+		it = G.caches.interact()             # H3 : armes au sol, caisses cadenassées (avant la fouille)
 	if it == null:
 		it = G.craft.interact()
 	if it == null:
@@ -724,7 +721,7 @@ var _memlog_t := 0.0
 const LOAD_NAMES := {"Grid.build": "La grille", "G.level.build": "Le complexe", "G.act2.build": "La ville",
 	"G.campagne.build": "La maison et le camp", "G.batiments.build": "Les bâtiments", "G.souterrain.build": "Les égouts et le métro",
 	"G.quetes.build": "Les quêtes", "Zombie.build_shared": "Les zombies", "G.acces.build": "Les portes",
-	"G.quest.build": "Les pièces du plan", "G.box.build": "La caisse", "G.craft.build": "L'établi", "G.fouille.build": "La fouille",
+	"G.quest.build": "Les pièces du plan", "G.caches.build": "Les armes et les caches", "G.craft.build": "L'établi", "G.fouille.build": "La fouille",
 	"G.docs.build": "Les documents", "G.inter.build": "Les interphones", "G.recit.build": "Le décor qui raconte",
 	"G.vivant.build": "La ville vivante", "Occ.cull_small": "Les distances d'affichage", "Pbr.contact_shadows": "Les matériaux",
 	"G.weapons.warm": "Les armes", "hud.make_icons": "Les icônes", "G.player.reset": "Le joueur", "G.act2.reset": "La partie",
@@ -882,7 +879,6 @@ func _process(delta: float) -> void:
 			G.mode = "over"
 			hud.show_over()
 			_capture(false)
-		G.box.tick(dt, now)
 		G.craft.tick(dt, now)
 		G.bricole.tick(dt)
 		G.loot.tick(dt)
@@ -1071,9 +1067,38 @@ func _check_acces() -> void:
 	G.fouille.reset(); G.docs.reset(); A.reset(); G.shop.reset()
 	G.mode = m0
 
+## H3 : plus de caisse mystère ; armes à côté des corps, caches cadenassées, échange quand on a les mains pleines.
+func _check_caches() -> void:
+	var C = G.caches
+	var P = G.player
+	var g0: Array = P.guns.duplicate(true); var c0: int = P.cur
+	var spot := func(id: String): return G.fouille.spots.filter(func(s): return s.id == id)[0]
+	var gun := func(k: String): return C.guns.filter(func(e): return e.key == k)[0]
+	var shown: int = C.guns.filter(func(e): return e.shown).size()
+	C.take(gun.call("gal_soldat"))
+	var two: Array = P.guns.map(func(g): return g.id)
+	C.take(gun.call("tech_soldat"))
+	var swapped: Array = P.guns.map(func(g): return g.id)
+	var drop: Array = C.guns.filter(func(e): return e.key == "pose" and not e.taken).map(func(e): return e.id)
+	var lk_before: bool = C.locked("forte_caisse")
+	var fc: Dictionary = spot.call("forte_caisse")
+	P.x = fc.front.x; P.z = fc.front.y
+	var it = C.interact()
+	var cut_txt: String = String(it.text.call()) if it != null else "(rien)"
+	C._cut("forte_caisse")
+	var in_crate: bool = gun.call("forte_caisse").shown
+	G.fouille.search(fc)
+	var st: Dictionary = C.state()
+	print("CHECK caches : %d armes au sol, %d caisses, %d cadenas · prises %s puis mains pleines %s, posée %s · cadenas %s « %s » · après fouille arme visible %s → %s · état %s · armes retirées absentes %s" % [
+		shown, C.CRATES.size(), C.locks.size(), two, swapped, drop, lk_before, cut_txt, in_crate, gun.call("forte_caisse").shown, st,
+		not (G.WEAPONS.has("m134") or G.WEAPONS.has("fulg") or G.WEAPONS.has("souffleur"))])
+	C.reset(); G.fouille.reset()
+	P.guns = g0; P.cur = c0
+
 func _check() -> void:
 	Precharge.write()                    # E4 : ce que la construction a chargé, dans l'ordre (data/precharge.json)
 	_check_acces()
+	_check_caches()
 	G.quest.power_now()
 	_open_doors()
 	G.act2.done_now()
@@ -1376,6 +1401,9 @@ func _tour() -> void:
 		G.docs.close(); G.mode = "play"
 		P.x = 33.0; P.z = -21.75; P.yaw = -PI / 2; P.pitch = -0.1
 		await _snap("acces_digicode", 30)
+		var gs: Dictionary = G.caches.guns.filter(func(e): return e.key == "gal_soldat")[0]
+		P.x = gs.p.x + 1.2; P.z = gs.p.z + 1.2; P.yaw = atan2(1.0, 1.0); P.pitch = -0.6
+		await _snap("caches_soldat", 20)
 		G.shop.open_door(dr.call("d2"))
 		G.acces.give("pied_de_biche")
 		P.x = 48.0; P.z = -38.0; P.yaw = 0.0; P.pitch = 0.05
@@ -2352,14 +2380,14 @@ func _tour() -> void:
 		G.quest.open_secret_now()
 		_goto("forte")
 		await _snap("forte", 40)
-		# la caisse de près, fermée puis ouverte (le couvercle découpé du vrai modèle, une arme au-dessus)
-		var bx: Dictionary = G.D.BOX
-		P.x = bx.x + 0.4; P.z = bx.z + 2.2; P.yaw = atan2(P.x - bx.x, P.z - bx.z); P.pitch = -0.42
+		# H3 : la cache de l'armée de près, cadenassée, puis ouverte (le fusil à pompe posé dessus)
+		var fc: Dictionary = G.fouille.spots.filter(func(s): return s.id == "forte_caisse")[0]
+		var ff := Vector2(sin(fc.yaw), cos(fc.yaw))
+		P.x = fc.p.x + ff.x * 1.6; P.z = fc.p.z + ff.y * 1.6; P.yaw = atan2(ff.x, ff.y); P.pitch = -0.45
 		await _snap("forte_caisse", 20)
-		G.box.gun = String(G.D.BOX_POOL[0][0]); G.box.st = "offer"; G.box.t = 0.0; G.box.show(G.box.gun)
-		G.box.lid.rotation.x = -1.85
-		await _snap("forte_caisse_ouverte", 6)
-		G.box.reset()
+		G.caches._cut("forte_caisse"); G.fouille.search(fc)
+		await _snap("forte_caisse_ouverte", 10)
+		G.caches.reset(); G.fouille.reset()
 	if _want(only, "machines"):          # acte 2 : la salle des machines, puis la turbine qui tourne
 		G.cheat.noz = true
 		demo_do("machines")

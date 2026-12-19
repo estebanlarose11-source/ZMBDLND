@@ -12,7 +12,6 @@ signal zone_opened(z: String)
 signal gun_taken(id: String)
 signal player_hurt(z)
 signal player_dead
-signal box_roll
 
 ## Numéro de la version PC (+1 à chaque installateur mis en ligne dans telechargement/, avec version.json).
 const BUILD := 10
@@ -51,7 +50,7 @@ var director: Node
 var shop: Node
 var acces: Node                       # H1 : badges, digicodes, pied-de-biche, pince (acces.gd)
 var quest: Node
-var box: Node
+var caches: Node3D                    # H3 : armes au sol, caches de l'armée (caches.gd)
 var loot: Node3D                      # munitions et trousses lâchées par les zombies (loot.gd)
 var peur: Node                        # apparitions préparées pendant les accalmies (peur.gd)
 var speciaux: Node3D
@@ -162,11 +161,11 @@ func _ready() -> void:
 	var a = JSON.parse_string(FileAccess.get_file_as_string("res://data/armes.json"))
 	D.WEAPONS = a.WEAPONS
 	D.START_WEAPON = a.START_WEAPON
-	D.BOX_POOL = a.BOX_POOL
 	# refonte H1 : plus de postes d'achat d'armes ni de distributeurs de sérums (data/game.json vient du jeu web)
 	D.STATIONS = []
 	D.SERUMS = []
-	D.OBSTACLES = D.OBSTACLES.filter(func(o): return o.kind != "serum")
+	D.OBSTACLES = D.OBSTACLES.filter(func(o): return o.kind != "serum" and o.kind != "box")   # H3 : plus de caisse mystère
+	D.OBSTACLES.append({"r": [38, -68, 40, -67], "h": 0.6, "kind": "cache"})   # à sa place, la cache de l'armée (caches.gd)
 	# les 3 pièces du secteur C en 2026 (le jeu web garde ses pièces de 1944) : nom, nom court du HUD
 	for it in D.ITEMS:
 		if ITEMS_2026.has(it.id):

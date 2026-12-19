@@ -298,7 +298,7 @@ func shot_machines() -> void:
 	G.act2._open_valve(G.act2.valves[1])
 	for v in G.act2.valves: v.anim = 1.0 if v.open else 0.0
 	_radio_now()
-	_gun("m134")
+	_gun("ak74")
 	_place(32.8, 12.6, -PI / 2 + 0.5, -0.02)
 	await _wait(0.3)
 	G.hud.msg_t = 9.0
@@ -589,7 +589,7 @@ func photo(nm: String) -> void:
 			for v in G.act2.valves: G.act2._open_valve(v)
 			for v in G.act2.valves: v.anim = 1.0
 			_radio_now()
-			_gun("m134")
+			_gun("ak74")
 			_place(33.4, 10.8, 1.25, 0.02)
 			for s in [[25.0, 6.0, "jog", "soldat"], [26.5, 8.8, "jog", "civil"], [24.0, 9.6, "jog", "femme"], [27.6, 5.0, "jog", "hazmat"]]:
 				zed(s[0], s[1], s[2], s[3], 5000.0)

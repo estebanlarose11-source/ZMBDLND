@@ -327,9 +327,7 @@ func anchors_of(root: Node3D) -> Dictionary:
 func gun_instance(id: String, hands: bool) -> Dictionary:
 	if PACKS.has(id): return _pack_instance(id, hands)
 	var sc: Node3D
-	if id == "souffleur":
-		sc = G.box.make_souffleur()
-	elif G.bricole and G.bricole.has_model(id):
+	if G.bricole and G.bricole.has_model(id):
 		sc = G.bricole.model(id)
 	else:
 		sc = Cat.inst("web/gun_" + id)

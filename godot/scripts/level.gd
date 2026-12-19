@@ -1090,7 +1090,7 @@ func build_obstacles() -> void:
 						it.rotation.y = rng.randf_range(-0.4, 0.4) + (0.0 if along else PI / 2)
 						g.add_child(it)
 			_:
-				pass   # caisse mystère (mystery.gd) et distributeurs de sérums (quest.gd)
+				pass   # (anciens : caisse mystère et distributeurs de sérums, retirés par la refonte H1 et H3)
 
 # brèches : grille au sol (les zombies en sortent) et tuyaux au plafond
 func build_spawns_and_pipes() -> void:

@@ -47,7 +47,7 @@ const SPOTS := [
 	["labo_armoire", "armoire", 57.9, 1.1, -27.4, 0.0], ["labo_bureau", "bureau", 50.0, 1.05, -33.4, 0.0],
 	["labo_medecin", "corps_medecin", 38.5, 0.3, -14.5, 2.6],
 	["labo_classeur", "classeur", 35.31, 1.35, -30.5, PI / 2], ["labo_casier", "casier", 57.74, 1.1, -22.0, -PI / 2], ["plan_bureau", "bureau", 53.7, 0.85, -64.2, 0.0],
-	["plan_casier", "casier", 61.74, 1.1, -58.5, -PI / 2], ["forte_caisse", "caisse_mil", 43.5, 0.6, -66.5, 0.0],
+	["plan_casier", "casier", 61.74, 1.1, -58.5, -PI / 2], ["forte_caisse", "caisse_mil", 39.0, 0.6, -67.4, 0.0],
 	["tech_outils", "outils", 22.5, 0.7, 14.9, 0.0], ["tech_soldat", "corps_soldat", 27.0, 0.3, 10.0, 2.4],
 	# quête 3 · la maison de la docteure Valcourt (séjour au nord, bureau du fond au sud)
 	["maison_bureau", "bureau", 63.6, 0.85, 60.6, 0.0], ["maison_armoire", "armoire", 72.5, 1.1, 60.0, 0.0],
@@ -343,6 +343,7 @@ func search(sp: Dictionary) -> void:
 		last_got = [item]
 		G.acces.give(item)
 		return
+	if G.caches: G.caches.on_search(String(sp.id))   # H3 : l'arme de la cache apparaît dessus
 	var got := roll(sp.kind)
 	last_got = got
 	var paper = G.docs.from_spot(String(sp.id)) if G.docs else null

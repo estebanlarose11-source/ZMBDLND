@@ -21,7 +21,6 @@ var playing := ""
 var play_t := 0.0
 var sub_left := 0.0               # temps d'affichage restant du sous-titre
 var last_id := ""
-var boxes := 0                    # tirages de la caisse mystère
 var hurt_cd := 0.0
 var menace_said := false
 var intro_t := -1.0
@@ -39,7 +38,6 @@ func _ready() -> void:
 	player.bus = "Radio"
 	add_child(player)
 	player.finished.connect(_done)
-	G.box_roll.connect(func(): boxes += 1)
 	steps = _steps()
 
 
@@ -214,7 +212,7 @@ func reset() -> void:
 	player.stop()
 	queue.clear()
 	playing = ""; last_id = ""; sub_left = 0.0
-	boxes = 0; hurt_cd = 0.0; menace_said = false
+	hurt_cd = 0.0; menace_said = false
 	cur = -1; cur_t = 0.0; remind_t = RAPPEL_1
 	intro_t = 2.2
 
