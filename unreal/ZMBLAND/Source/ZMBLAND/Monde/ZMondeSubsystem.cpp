@@ -11,6 +11,7 @@
 #include "Monde/ZArmoire.h"
 #include "Monde/ZSalleMachines.h"
 #include "Monde/ZQuetesVille.h"
+#include "Monde/ZSouterrain.h"
 #include "Sac/ZInventoryComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Audio/ZAudioSubsystem.h"
@@ -219,6 +220,7 @@ void UZMondeSubsystem::SpawnAll()
 	W->SpawnActor<AZSalleMachines>(AZSalleMachines::StaticClass(), FTransform::Identity, Sp);
 	// les quêtes de la ville : maison Valcourt, pharmacie, hôpital, commissariat, camp (lot U8d)
 	W->SpawnActor<AZQuetesVille>(AZQuetesVille::StaticClass(), FTransform::Identity, Sp);
+	W->SpawnActor<AZSouterrain>(AZSouterrain::StaticClass(), FTransform::Identity, Sp);
 	// le survivant du gymnase (quêtes : il troque à travers la porte)
 	if (AZTroc* Tr = W->SpawnActor<AZTroc>(AZTroc::StaticClass(), FTransform::Identity, Sp))
 	{

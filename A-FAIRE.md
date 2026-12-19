@@ -74,9 +74,21 @@ ni respiration) : seuls le recul et la chute à la mort la font bouger.
     renfort, écran, voyant, flacon), plan des égouts, jerrican et groupe électrogène (3 projecteurs du camp), sas de
     dépôt. Renforts posés en cours de partie (`UZPopulationSubsystem::SpawnExtra`, `PickSpawn`). Objets retirés du
     décor exporté (`unreal/Outils/retirer_quetes_carte.py`). À essayer (README 41 à 43).
-  - [ ] **U8e.** Le souterrain (`souterrain.gd`) : les égouts et le métro n'ont pas été exportés (ils étaient cachés
-    pendant l'export) ; à refaire en C++ (galeries, collecteur, station, rame, lumières qui grésillent, eau, brume),
-    passages plaque -> égouts -> métro -> escalier derrière le barrage (plaque scellée sans le plan), état `Sous`.
+  - [x] **U8e.** Le souterrain (`souterrain.gd`), posé 40 m sous la ville (`unreal/Outils/decaler_souterrain.py` : caches,
+    corps, armes, interphones, zombies descendus avec lui). Coque et décor fixe en morceaux de carte
+    (`unreal/Outils/construire_souterrain.py` : collecteur et galeries voûtés, chambre des vannes, quais, voies,
+    escalier, tuyaux, caillebotis, vanne, traverses, néons morts, plaques et affiches). La rame (portes arrachées,
+    affiches remplacées), les bancs et le tourniquet (`preparer_modeles_souterrain.py`), 47 objets posés. En C++
+    (`AZSouterrain`) :
+    - les lumières, fixes ou qui grésillent ;
+    - les néons allumés, l'eau et les inscriptions ;
+    - les murs bas invisibles ;
+    - les 4 passages avec fondu au noir (plaque scellée sans le plan) et les 2 sorties condamnées ;
+    - l'état `Sous`, l'ambiance et les gouttes ;
+    - le soleil, le ciel et la brume baissés dessous.
+
+    À essayer (README 44 à 46). Manquent : la brume verte du bassin (effet), 7 modèles d'objets (voir
+    A-ENVOYER-CHATGPT).
 - [ ] **U9. Refuges et sauvegarde** (H7) : lits et radio du camp, `USaveGame` de tout l'état marqué SaveGame
   (`refuges.gd`, `sauvegarde.gd`).
 - [ ] **U10. HUD, titre, pause, mort, carte, options, score** (`hud.gd`, `main.gd`).

@@ -192,7 +192,35 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
     dépose dans le sas du module blanc.
 43. À envoyer à Claude : une capture de la glacière ouverte, une de la porte de la réserve ouverte, une de l'écran de
     la machine pendant la synthèse, et les lignes « Quêtes de la ville » et « Quêtes : le pharmacien erre… » du
-    journal. Les égouts et le métro ne sont pas encore là (lot U8e).
+    journal.
+
+## Le souterrain : égouts et métro
+
+44. Recompiler, puis **relancer `Content/Python/zmb_import_carte.py`**. Il importe deux nouveaux morceaux,
+    `sous_egouts.glb` et `sous_metro.glb` : la coque et le décor fixe, faits par `unreal/Outils/construire_souterrain.py`
+    (déjà passé). Il importe aussi la rame, les bancs et le tourniquet, préparés par
+    `unreal/Outils/preparer_modeles_souterrain.py`, et les inscrit au registre. Le souterrain est **40 m sous la
+    ville** (`unreal/Outils/decaler_souterrain.py`), avec ses caches, ses corps et ses zombies. L'import refait le
+    volume de navigation : il couvre aussi le souterrain.
+45. Jouer (la console `zmb.dieu 1` aide) :
+    - Avec le plan du commissariat, E sur la plaque d'égout de la rue (-5,5 ; 84,5). Fondu au noir, on arrive au pied
+      de l'échelle du regard. Sans le plan : « Plaque scellée par la police ».
+    - Suivre le collecteur voûté (passerelle sur la cunette), la galerie, la chambre des vannes (caillebotis sur le
+      bassin, lueur verte) et le mur cassé jusqu'au quai de la station Bellevigne.
+    - On passe d'un quai à l'autre par les portes arrachées de la rame. On ne descend ni dans la cunette ni sur les
+      voies (murs bas invisibles).
+    - Au pied de l'escalier, E : « Monter vers la rue ». On ressort par la bouche de métro, derrière le barrage.
+    - Les deux autres sorties de la station sont condamnées.
+    - Pendant qu'on est dessous, le soleil, le ciel et la brume de la ville sont baissés.
+    - Le journal donne « Souterrain : N lumières… ».
+46. À envoyer à Claude :
+    - une capture du collecteur ;
+    - une de la chambre des vannes ;
+    - une du quai avec la rame ;
+    - une de l'escalier ;
+    - les erreurs de compilation ou d'import s'il y en a.
+
+    Dans le collecteur, regarde si la voûte et les murs ont des trous et si les textures ont la bonne taille.
 
 ## Dossiers
 

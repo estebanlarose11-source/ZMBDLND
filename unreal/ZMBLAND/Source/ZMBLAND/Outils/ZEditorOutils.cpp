@@ -1,5 +1,6 @@
 #include "Outils/ZEditorOutils.h"
 #include "ZMBLAND.h"
+#include "Core/ZCoord.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Actor.h"
@@ -42,6 +43,8 @@ FVector UZEditorOutils::CreerNavigation(UObject* WorldContext, float Marge)
 		UE_LOG(LogZMB, Warning, TEXT("Navigation : aucun décor (zmb_carte / zmb_gris) dans la carte"));
 		return FVector::ZeroVector;
 	}
+	// le souterrain (lot U8e), 40 m sous la ville : ses murs bas invisibles sont posés en jeu, sa coque est de la carte
+	Box += FBox(ZCoord::ToUE(-77.0, -42.5, -71.0), ZCoord::ToUE(-13.0, -33.0, 11.0));
 	Box = Box.ExpandBy(Marge);
 	for (TActorIterator<ANavMeshBoundsVolume> It(World); It; ++It)
 	{

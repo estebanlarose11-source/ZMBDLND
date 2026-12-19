@@ -415,6 +415,7 @@
  },
  "souterrain_grate": {
   "tex": "metal_grate_rusty",
+  "tex_repli": "rusty_metal_02",
   "couleur": "#9c8a78",
   "metal": 1.0,
   "monde": 1.0
@@ -426,6 +427,7 @@
  },
  "souterrain_edge": {
   "tex": "dirty_concrete",
+  "tex_repli": "concrete_wall_006",
   "couleur": "#c8c4b8",
   "monde": 0.8
  },
@@ -442,6 +444,7 @@
  },
  "souterrain_tile": {
   "tex": "Tiles133D",
+  "tex_repli": "Tiles133A",
   "couleur": "#cfcbc0",
   "monde": 0.55
  },
@@ -462,6 +465,7 @@
  },
  "souterrain_brick": {
   "tex": "brick_wall_02",
+  "tex_repli": "red_brick",
   "couleur": "#8a7466",
   "monde": 2.5
  },

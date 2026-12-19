@@ -48,3 +48,14 @@ Il reste à faire, côté graphisme. Les règles restent les mêmes :
      la lettre à Léa signée « Papa ») ; la phrase de radio n° 24 et le dictaphone d05 sont à enregistrer avec une
      voix d'homme.
 10. **Polices de l'interface** : les actuelles (Bebas Neue, Inter, Liberation Serif) sont sous licence OFL. Il faut confirmer avec le propriétaire si l'OFL est acceptée, sinon proposer des polices CC0.
+11. **Le souterrain (égouts et métro)** : 7 objets réalistes, en glb à l'échelle réelle, CC0 ou CC BY.
+    - une échelle d'égout en acier galvanisé, à sceller au mur, 4,7 m (ou par tronçons) ;
+    - une caisse à outils métallique ;
+    - une clé à tube ;
+    - une vieille lampe torche ;
+    - une lampe industrielle suspendue (abat-jour de tôle) ;
+    - une caisse plastique empilable ;
+    - une caisse en bois.
+
+    Il faut aussi un effet de brume verte basse, en flipbook comme au point 7 : des nappes qui montent d'un bassin
+    d'eau croupie.

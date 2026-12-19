@@ -527,7 +527,8 @@ def run(reimporter=False, lumieres=True):
             poser_maillage(mesh, IDENTITE, "Morceau_" + nom, ("Carte/Dynamique/" if dyn else "Carte/Morceaux/") + m["groupe"],
                            ("zmb_dyn",) if dyn else ())
 
-        # les matières du souterrain : le maillage est fait en jeu par AZSouterrain (lot U8e), pas par l'export
+        # les matières du souterrain (lot U8e) : la coque est dans morceaux/sous_*.glb (Outils/construire_souterrain.py) ;
+        # toutes les MI_coque_s_* sont faites, même celles qu'aucun morceau ne porte encore
         for cle in biblio:
             if cle.startswith("coque_s_"):
                 instance_matiere(cle, biblio, anonymes, reimporter)
@@ -548,7 +549,8 @@ def run(reimporter=False, lumieres=True):
                 mesh = importer(os.path.join(DOSSIER_CARTE, e["fichier"]), dossier, reimporter, unreal.StaticMesh)
                 if mesh is None:
                     continue
-                regler_maillage(mesh)
+                # la rame du métro a des vitres translucides : pas de Nanite (lot U8e)
+                regler_maillage(mesh, nanite=not ident.startswith("souterrain/rame"))
                 nouveaux[ident] = mesh.get_path_name().split(".")[0]
             mailles[ident] = mesh
 

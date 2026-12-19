@@ -152,9 +152,9 @@ void AZPlayerCharacter::Die()
 	// L'écran de mort et le retour au dernier refuge : lots U9–U10.
 }
 
-void AZPlayerCharacter::PlaceAtMap(double X, double Z, double YawRad)
+void AZPlayerCharacter::PlaceAtMap(double X, double Z, double YawRad, double Y)
 {
-	const FVector At = ZCoord::Ground(X, Z) + FVector(0, 0, GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 2.0);
+	const FVector At = ZCoord::Ground(X, Z, Y) + FVector(0, 0, GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 2.0);
 	SetActorLocation(At, false, nullptr, ETeleportType::TeleportPhysics);
 	const FRotator R(0.0, ZCoord::FacingYaw(YawRad), 0.0);
 	SetActorRotation(R);

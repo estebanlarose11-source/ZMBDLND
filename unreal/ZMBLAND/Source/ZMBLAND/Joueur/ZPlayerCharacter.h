@@ -108,7 +108,7 @@ public:
 	bool bPad = false;
 
 	/** Place le joueur au point (x, z) du repère carte avec son yaw (radians). */
-	void PlaceAtMap(double X, double Z, double YawRad);
+	void PlaceAtMap(double X, double Z, double YawRad, double Y = 0.0);
 
 protected:
 	virtual void BeginPlay() override;
