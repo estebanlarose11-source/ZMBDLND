@@ -58,6 +58,13 @@ func _ready() -> void:
 		_check()
 		get_tree().quit()
 		return
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--murs"):
+			G.quest.power_now()
+			_open_doors()
+			AuditMurs.run(self, a.substr(7) if a.length() > 7 else "")
+			get_tree().quit()
+			return
 	if "--tris" in OS.get_cmdline_user_args():
 		_tris()
 		get_tree().quit()
@@ -1086,6 +1093,13 @@ func _check() -> void:
 	if G.inter.bornes.size() > 0:
 		G.inter.listen(G.inter.bornes[0])
 	print("CHECK interphones : %d bornes · lieux sans borne %s · message « %s » · plan %s · %s" % [G.inter.bornes.size(), lost_at, G.radio.last_id, G.inter.panel.visible, bl])
+	# E3 : les petits objets isolés se heurtent comme un cercle (plus toute leur case de 1 m)
+	var near_post := -1.0
+	if not Grid.post.is_empty():
+		var q: Vector3 = Grid.post.values()[0]
+		var pq := Grid.collide(Vector2(q.x + 0.2, q.y), 0.36)
+		near_post = pq.distance_to(Vector2(q.x, q.y))
+	print("CHECK obstacles ronds : %d · le joueur s'arrête à %.2f m du centre (avant : jusqu'à 0,86 m de la case)" % [Grid.post.size(), near_post])
 	G.radio.skip(); G.inter.reset()
 	clear_zombies()
 	var sans := Mat.names().filter(func(n): return not ResourceLoader.exists(Mat.file(n)))

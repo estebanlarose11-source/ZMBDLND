@@ -704,7 +704,7 @@ func put(name: String, length: float, x: float, z: float, ry := 0.0, tilt := Vec
 ## Les papiers, plaques d'égout, pneus et bouches d'incendie ne bloquent pas.
 const BLOCK := {"carcasses": 0.3, "covered_car": 0.15, "police": 0.15, "ambulance": 0.15, "pompiers": 0.15, "coupe": 0.15, "suv": 0.15,
 	"taxi": 0.15, "familiale": 0.15, "police_brulee": 0.15, "police_retournee": 0.15, "citadine": 0.15, "compacte": 0.15,
-	"pickup": 0.15, "berline": 0.15, "tout_terrain": 0.15, "monospace": 0.15, "bus": 0.2, "sacs": 0.1, "treteau": 0.1, "gravats": 0.35, "briques": 0.3,
+	"pickup": 0.15, "berline": 0.15, "tout_terrain": 0.15, "monospace": 0.15, "bus": 0.2, "sacs": 0.3, "treteau": 0.1, "gravats": 0.35, "briques": 0.3,
 	"concrete_road_barrier": 0.05, "concrete_road_barrier_02": 0.05, "barrel_stove": 0.0, "metal_trash_can": 0.0,
 	"utility_box_02": 0.0, "street_lamp_01": 0.0}
 
@@ -712,6 +712,9 @@ const BLOCK := {"carcasses": 0.3, "covered_car": 0.15, "police": 0.15, "ambulanc
 func _solid(g: Node3D, shrink: float) -> void:
 	var bb: AABB = L.aabb_of(g)
 	var h := clampf(bb.size.y, 0.4, 3.0)
+	if absf(g.rotation.x) > 0.05 or absf(g.rotation.z) > 0.05:
+		_solid_tilted(g, bb, shrink)
+		return
 	var inv := g.global_transform.affine_inverse()
 	var r := maxf(bb.size.x, bb.size.z) * 0.75 + 1.0
 	var p0 := g.global_position
@@ -723,7 +726,46 @@ func _solid(g: Node3D, shrink: float) -> void:
 				continue
 			n += _solid_cell(x, z, h)
 	if n == 0:
-		_solid_cell(floori(p0.x), floori(p0.z), h)
+		# petit objet (bidon, borne, lampadaire) : un cercle de sa taille, si la case était libre
+		var c0 := Grid.cell_at(p0.x, p0.z)
+		if c0 >= 0 and Grid.zone_of[c0] == "ville" and Grid.solid[c0] < 0.3:
+			Grid.add_post(p0.x, p0.z, minf(bb.size.x, bb.size.z) * 0.5 + 0.04)
+			Grid.solid[c0] = maxf(Grid.solid[c0], h)
+		else:
+			_solid_cell(floori(p0.x), floori(p0.z), h)
+
+## E3 : un objet penché ou couché (bus sur le flanc, voiture retournée) : le plan du sol, ramené dans son repère,
+## ne tombait plus dans sa boîte et laissait des bandes bloquées sans rien autour. On remplit sa boîte de points
+## (tous les 25 cm), on les ramène dans le monde, et une case est bloquée si assez de points de l'objet y sont, entre
+## 0,2 m et 2 m au-dessus du sol.
+func _solid_tilted(g: Node3D, bb: AABB, shrink: float) -> void:
+	var xf := g.global_transform
+	var lo := bb.position + Vector3(shrink, shrink, shrink) + Vector3.ONE * 0.1
+	var hi := bb.end - Vector3(shrink, shrink, shrink) - Vector3.ONE * 0.1
+	var hits := {}
+	var top := {}
+	var st := 0.25
+	var x := lo.x
+	while x <= hi.x:
+		var y := lo.y
+		while y <= hi.y:
+			var z := lo.z
+			while z <= hi.z:
+				var w := xf * Vector3(x, y, z)
+				var fy := Rues.floor_y(w.x, w.z)
+				if w.y > fy + 0.2 and w.y < fy + 2.0:
+					var key := Vector2i(floori(w.x), floori(w.z))
+					hits[key] = hits.get(key, 0) + 1
+					top[key] = maxf(top.get(key, 0.0), w.y - fy)
+				z += st
+			y += st
+		x += st
+	var n := 0
+	for key in hits:
+		if hits[key] >= 30:
+			n += _solid_cell(key.x, key.y, clampf(top[key] + 0.4, 0.4, 3.0))
+	if n == 0:
+		_solid_cell(floori(xf.origin.x), floori(xf.origin.z), 1.0)
 
 func _solid_cell(x: int, z: int, h: float) -> int:
 	var c := Grid.cell_at(x + 0.5, z + 0.5)

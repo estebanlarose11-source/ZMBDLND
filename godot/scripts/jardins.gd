@@ -191,6 +191,7 @@ static func stamp() -> void:
 		for pl in line:
 			var c := Grid.cell_at(pl[0].x, pl[0].z)
 			if c >= 0 and Grid.zone_of[c] == "ville" and Grid.solid[c] < 0.3:
+				Grid.add_post(pl[0].x, pl[0].z, 0.16)     # E3 : on se heurte au poteau, pas à toute sa case
 				Grid.solid[c] = 6.0
 				Grid.mat[c] = Grid.M_BOIS        # poteau électrique en bois
 

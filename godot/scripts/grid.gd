@@ -41,6 +41,7 @@ func build() -> void:
 	var B: Dictionary = G.D.BOUNDS
 	OX = int(B.x0); OZ = int(B.z0); NX = int(B.x1 - B.x0); NZ = int(B.z1 - B.z0)
 	solid.resize(NX * NZ); solid.fill(WALL)
+	post.clear()
 	ceil.resize(NX * NZ); ceil.fill(0.0)
 	zone_of.resize(NX * NZ); zone_of.fill("")
 	door_of.resize(NX * NZ); door_of.fill(null)
@@ -91,6 +92,15 @@ func zone_at(x: float, z: float) -> String:
 	return zone_of[c] if c >= 0 else ""
 
 ## Repousse un cercle (centre p.x, p.z ; rayon r) hors des cases pleines. Renvoie la position corrigée.
+## E3 : les petits objets isolés (poteau, lampadaire, bidon, borne) : la case reste bloquée pour le chemin des
+## zombies, mais on s'y heurte comme à un cercle de leur taille, plus à toute la case de 1 m (mur invisible).
+var post := {}                         # case → Vector3(x, z, rayon)
+func add_post(x: float, z: float, r: float) -> void:
+	var c := cell_at(x, z)
+	if c < 0: return
+	post[c] = Vector3(x, z, clampf(r, 0.06, 0.5))
+	solid[c] = maxf(solid[c], 0.3)
+
 func collide(p: Vector2, r: float) -> Vector2:
 	var i0 := floori(p.x - r - OX)
 	var i1 := floori(p.x + r - OX)
@@ -100,6 +110,18 @@ func collide(p: Vector2, r: float) -> Vector2:
 		for i in range(i0, i1 + 1):
 			var c := idx(i, j)
 			if c >= 0 and solid[c] < 0.3:
+				continue
+			if c >= 0 and post.has(c):
+				var q: Vector3 = post[c]
+				var qx := p.x - q.x
+				var qz := p.y - q.y
+				var rr := r + q.z
+				var q2 := qx * qx + qz * qz
+				if q2 < rr * rr:
+					if q2 < 1e-8: qx = 1.0; qz = 0.0; q2 = 1.0
+					var qd := sqrt(q2)
+					p.x = q.x + qx / qd * rr
+					p.y = q.y + qz / qd * rr
 				continue
 			var x0 := float(OX + i)
 			var x1 := x0 + 1.0

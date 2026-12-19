@@ -1332,7 +1332,12 @@ Il y a déjà les colonnes de fumée, les bidons qui brûlent et le vent (`act2.
   champ de marche, ou sans progrès pendant 7,5 s) est replacé hors de vue à 14–40 m de marche (`Director.relocate` :
   point d'apparition caché, sinon case accessible derrière un mur ou dans le dos ; jamais sous les yeux du joueur avant
   20 s). Le dernier zombie de la vague finale arrive donc toujours. `--check` : « zombie perdu … replacé 1 ».
-- [ ] E3. Murs invisibles : audit de `Grid.solid` contre la géométrie visible (rue surtout) et corrections.
+- [x] E3. Murs invisibles : `--murs=image.png` (`scripts/audit_murs.gd`) projette tout ce qui est visible entre
+  0,25 et 1,9 m et le compare aux cases bloquées. Corrigé : le bus couché sur le flanc bloquait deux bandes de
+  24 cases sur la grande rue (emprise des objets penchés recalculée, `Act2._solid_tilted`) ; les sacs de sable
+  dépassaient ; les petits objets isolés (78 : poteaux électriques, bidons, bornes, lampadaires) se heurtent comme un
+  cercle de leur taille (`Grid.post`), plus comme toute leur case de 1 m. Il reste, voulu : la rigole des égouts, les
+  voies du métro et la trémie de la bouche de métro (on n'y descend pas à pied).
   - [x] Lance-flammes (chalumeau) : vrai jet de flammes, lueur, étincelles de nouveau visibles (commit 1f549ff).
 - [ ] E4. Temps de chargement : temps par étape dans le journal, goulots, chargement par zone, vraie barre de
   progression, matériaux et effets mis en commun.
