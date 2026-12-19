@@ -74,10 +74,13 @@ Décisions de scénario pour Claude, sur la base de ue5 à b92f69cd. 41 idées r
 
 Les exclusions précédentes sur les faux morts et l'ajout d'un filtre sonore derrière les murs restent valables.
 
+## Extraction validée pour U13
+
+L’évacuation se fait côté camp médical, dans un autocar civil déjà opérationnel. Adapter les cinq dénouements, l’objectif, les messages radio et le repère du plan. Pas d’hélicoptère ni de mission de réparation. La grille à maintenir ouverte reste une proposition pour la fin sacrifice.
+
 ## Propositions de raccord, à distinguer des décisions du joueur
 
 - Quand Julien sort, Roussel annonce que toute la rue a été évacuée. Les corps restent là, près d'un arrêt de bus. Sur une vitre, Julien reconnaît l'écriture d'Élise. « Julien, si tu sors, ne donne pas ton nom à la radio. » Première contradiction, sans expliquer immédiatement le rôle de Roussel.
 - Garder le barrage infranchissable grâce aux obstacles et aux ordres de tir. Les égouts et le métro restent le passage logique vers le camp. Retirer la horde fixe des objectifs, des rappels radio et des essais.
 - Donner à Valcourt une cache accessible par le parcours principal. Réserver les archives du second laboratoire aux curieux. Manquer ce lieu ne doit pas bloquer l'histoire.
-- Pour U13, envisager une évacuation par un autocar civil déjà opérationnel, côté camp. Julien peut ouvrir la grille depuis l'intérieur et devoir rester pour la maintenir. Aucun véhicule à réparer. Le choix du véhicule final reste ouvert.
 - Relire HISTOIRE.md, A-FAIRE.md et les textes radio avant U11 et U13. Reprendre les bases de Survie et Entraide après vérification des versions. Distinguer les alliés vivants, disparus et décédés dans la sauvegarde pour éviter leur réapparition. La durée finale de campagne doit encore être évaluée.
