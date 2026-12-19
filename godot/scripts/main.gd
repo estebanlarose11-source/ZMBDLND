@@ -196,6 +196,11 @@ func _build() -> void:
 	add_child(G.docs)
 	G.docs.build()
 	_ml("G.docs.build")
+	G.inter = preload("res://scripts/interphones.gd").new()
+	G.inter.name = "Interphones"
+	add_child(G.inter)
+	G.inter.build()
+	_ml("G.inter.build")
 	G.recit = preload("res://scripts/recit.gd").new()
 	G.recit.name = "Recit"
 	add_child(G.recit)
@@ -427,6 +432,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.bruit.reset()
 	G.fouille.reset()
 	G.docs.reset()
+	G.inter.reset()
 	G.vivant.reset()
 	G.peur.reset()
 	G.speciaux.reset()
@@ -629,6 +635,8 @@ func _interact() -> Variant:
 		it = G.craft.interact()
 	if it == null:
 		it = G.docs.interact()
+	if it == null:
+		it = G.inter.interact()
 	if it == null:
 		it = G.fouille.interact()            # en dernier : un objet de quête posé sur un meuble passe avant
 	return it
@@ -1067,6 +1075,18 @@ func _check() -> void:
 	var wd0 := Grid.walk_dist(lost_z.x, lost_z.z)
 	for k in 160: lost_z.tick(0.05, true)
 	print("CHECK zombie perdu : %.0f m à vol d'oiseau, marche %.0f → %.0f m · replacé %d" % [far.distance_to(Vector2(P2.x, P2.z)), wd0, Grid.walk_dist(lost_z.x, lost_z.z), G.director.relocated])
+	# E1 : les bornes d'interphone (une par lieu d'étape) ; l'écoute donne le message de l'étape en cours
+	var bl := []
+	for b in G.inter.bornes: bl.append("(%.0f, %.0f) %s" % [b.p.x, b.p.z, b.zone])
+	var lost_at := []
+	for a in G.inter._anchors():
+		var has_b := false
+		for b in G.inter.bornes: if Vector2(b.p.x, b.p.z).distance_to(a) < 8.0: has_b = true
+		if not has_b: lost_at.append(a)
+	if G.inter.bornes.size() > 0:
+		G.inter.listen(G.inter.bornes[0])
+	print("CHECK interphones : %d bornes · lieux sans borne %s · message « %s » · plan %s · %s" % [G.inter.bornes.size(), lost_at, G.radio.last_id, G.inter.panel.visible, bl])
+	G.radio.skip(); G.inter.reset()
 	clear_zombies()
 	var sans := Mat.names().filter(func(n): return not ResourceLoader.exists(Mat.file(n)))
 	print("CHECK matières : %d dans la bibliothèque · fichiers absents %s · noms inconnus demandés %s" % [Mat.names().size(), sans, Mat.missing])
@@ -1199,6 +1219,23 @@ func _tour() -> void:
 		P.x = 12.5; P.z = 9.5; P.yaw = PI / 4; P.pitch = 0.12
 		await _snap("sas_coin", 30)
 		P.x = 9.5; P.z = 11.5; P.yaw = 0.0; P.pitch = 0.0
+	if only.contains("interphone"):     # E1 : la borne vue de près, puis son plan de zone après l'écoute
+		G.cheat.noz = true
+		_open_doors()
+		var picks := [0]
+		for k in G.inter.bornes.size():
+			if G.inter.bornes[k].zone in ["ville", "egouts"] and picks.size() < 3 and (picks.size() == 1 or G.inter.bornes[k].zone != G.inter.bornes[picks[-1]].zone):
+				picks.append(k)
+		for k in picks:
+			var b: Dictionary = G.inter.bornes[k]
+			var f := Vector2(sin(b.yaw), cos(b.yaw))
+			P.x = b.p.x + f.x * 1.3; P.z = b.p.z + f.y * 1.3; P.yaw = atan2(f.x, f.y); P.pitch = -0.12
+			G.inter.reset()
+			await _snap("interphone_%d" % k, 30)
+			G.inter.listen(b)
+			await _snap("interphone_%d_plan" % k, 20)
+		G.radio.skip(); G.inter.reset()
+		G.cheat.noz = false
 	if _want(only, "zombies"):
 		G.cheat.noz = true
 		P.yaw = 0.0

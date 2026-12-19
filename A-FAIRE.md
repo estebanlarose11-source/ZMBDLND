@@ -1322,9 +1322,12 @@ Il y a déjà les colonnes de fumée, les bidons qui brûlent et le vent (`act2.
 - [ ] O5. Bugs vus par le propriétaire en jouant (« trop de murs transparents »…) : attendre sa liste.
 
 ## Évolutions demandées le 18 décembre 2026 (sans casser ce qui marche)
-- [ ] E1. Mini-carte seule (pas de grande carte, plus de voix automatique ni de rappels) ; un interphone par lieu
-  d'étape : on l'utilise → le message de l'étape (rejouable à l'infini) et le morceau de carte de la zone, seulement
-  à l'interphone ; il se met à jour à chaque changement d'étape. (radio.gd : `say` auto et rappels ; hud.gd)
+- [x] E1. Mini-carte seule ; plus de voix automatique ni de rappels à chaque étape (radio.gd) ; « Réécouter la
+  radio » retiré de la pause. 18 bornes d'interphone (`scripts/interphones.gd`, `G.inter`), placées toutes seules
+  près de chaque lieu d'étape (contre un mur, hors des portes, rien de visible à leur place). On l'utilise : le
+  message de l'étape en cours (rejouable à l'infini) et, à droite, le plan de la zone (borne, joueur, objectif),
+  affiché tant qu'on reste à côté. Voyant orange clignotant = nouveau message pas encore écouté. À chaque nouvelle
+  étape : « NOUVEAU MESSAGE À L'INTERPHONE ». Captures : `--only=interphone`.
 - [x] E2. Plus de points rouges des zombies sur la mini-carte. Un zombie en chasse perdu (plus de 65 m à pied, hors du
   champ de marche, ou sans progrès pendant 7,5 s) est replacé hors de vue à 14–40 m de marche (`Director.relocate` :
   point d'apparition caché, sinon case accessible derrière un mur ou dans le dos ; jamais sous les yeux du joueur avant

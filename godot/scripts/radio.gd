@@ -1,10 +1,10 @@
 extends Node
 ## La radio du lieutenant Roussel et les objectifs, pour ne jamais être perdu :
 ##  - l'histoire est une suite d'étapes (STEPS) ; l'étape en cours est celle qui suit la dernière terminée ;
-##  - à chaque nouvelle étape, Roussel le dit à la radio (voix en français, fichiers de tools/radio.py) et l'objectif
-##    change en haut à gauche (avec un repère sur la mini-carte) ;
-##  - si on reste longtemps sur une étape, il le rappelle (RAPPEL_1, puis toutes les RAPPEL_N secondes) ;
-##  - la pause montre toute la liste (fait, en cours, à venir) et permet de réécouter le dernier message.
+##  - à chaque nouvelle étape, l'objectif change en haut à gauche (avec un repère sur la mini-carte) ; le message de
+##    Roussel (voix en français, fichiers de tools/radio.py) ne s'écoute qu'aux bornes d'interphone (interphones.gd,
+##    E1 du 18 décembre 2026 : plus de voix automatique ni de rappels) ;
+##  - la pause montre toute la liste (fait, en cours, à venir).
 
 const RAPPEL_1 := 70.0
 const RAPPEL_N := 110.0
@@ -280,18 +280,11 @@ func tick(dt: float) -> void:
 		if not first and steps[c].act > steps[cur].act and G.director:
 			G.director.calm(45.0)          # quête finie : un moment de calme
 		cur = c; cur_t = 0.0; remind_t = RAPPEL_1
-		say(steps[c].say, true)
 		if not first:
 			G.hud.new_objective()
-			if G.sauve and G.sauve.write("étape %d" % c): G.say("PARTIE SAUVEGARDÉE", Color("#8f8670"))
+			var saved: bool = G.sauve != null and G.sauve.write("étape %d" % c)
+			G.say(("PARTIE SAUVEGARDÉE · " if saved else "") + "NOUVEAU MESSAGE À L'INTERPHONE", Color("#8f8670"))
 	cur_t += dt
-	# rappel si on reste longtemps sur la même étape
-	if playing == "" and queue.is_empty():
-		remind_t -= dt
-		if remind_t <= 0.0:
-			remind_t = RAPPEL_N
-			var r: String = steps[cur].re.call()
-			if r != "": say(r)
 	# quelques messages au fil de la partie
 	hurt_cd = maxf(0.0, hurt_cd - dt)
 	var P = G.player

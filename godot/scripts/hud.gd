@@ -777,8 +777,7 @@ func _build_pause() -> void:
 	obj_list.add_theme_constant_override("separation", 5)
 	ov.add_child(obj_list)
 	_gap(ov, 8)
-	var rb := _btn(ov, "Réécouter la radio", func(): G.radio.replay(), true)
-	rb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_label(ov, "Le message de l'étape et le plan de la zone : aux bornes d'interphone.", _ls("inter_s", 15, Color("#a8a090"), 1))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	cols.add_child(v)
