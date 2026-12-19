@@ -32,6 +32,8 @@ private:
 	/** Texte net (police Slate) : Size en pixels de l'image de référence 1080 p ; Align 0 gauche, 1 centre, 2 droite. */
 	FVector2D Txt(const FString& Str, float X, float Y, float Size, const FLinearColor& Col, int32 Align = 0, bool bBold = false);
 	FVector2D Measure(const FString& Str, float Size, bool bBold = false) const;
+	/** La touche du clavier d'une action, telle que réglée dans les Options (« E », « Maj »…). */
+	FString KeyOf(FName Id) const;
 	/** Un panneau du sac : fond sombre, bord fin, trait d'accent à gauche (si Accent.A > 0). */
 	void Panel(float X, float Y, float W, float H, const FLinearColor& Accent = FLinearColor::Transparent);
 	void Bar(float X, float Y, float W, float H, float K, const FLinearColor& C);

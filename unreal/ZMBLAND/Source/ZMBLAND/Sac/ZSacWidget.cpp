@@ -551,7 +551,9 @@ void UZSacWidget::MoveCursor(const FIntPoint& Mv)
 FReply UZSacWidget::NativeOnKeyDown(const FGeometry& G, const FKeyEvent& E)
 {
 	const FKey K = E.GetKey();
-	if (K == EKeys::Escape || K == EKeys::Tab || K == EKeys::I || K == EKeys::B || K == EKeys::Gamepad_FaceButton_Right || K == EKeys::Gamepad_Special_Left)
+	const UZPartieSubsystem* Pa = UZPartieSubsystem::Get(GetOwningPlayer());
+	const bool bSacKey = Pa ? Pa->KeysFor(TEXT("sac")).Contains(K) : (K == EKeys::Tab || K == EKeys::I);   // la touche du sac (Options)
+	if (K == EKeys::Escape || bSacKey || K == EKeys::B || K == EKeys::Gamepad_FaceButton_Right || K == EKeys::Gamepad_Special_Left)
 	{
 		Close();
 		return FReply::Handled();

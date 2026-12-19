@@ -167,6 +167,7 @@ void UZMenuWidget::Open(EZEcran InScreen, bool bWin)
 	bWinScreen = bWin;
 	OpenT = 0.f;
 	DragI = -1;
+	WaitI = -1;
 	if (Screen == EZEcran::Fin)
 	{
 		// le bilan, une fois (le record s'écrit ici)
@@ -319,7 +320,7 @@ void UZMenuWidget::Build()
 	{
 		FZReglages* Rg = Pa ? &Pa->R : nullptr;
 		const float X = 460.f, W = 1000.f;
-		float Y = 210.f;
+		float Y = 196.f;
 		auto Slider = [&](const FString& Label, float* V, float Lo, float Hi, float St, const FString& Unit)
 		{
 			FItem I;
@@ -330,11 +331,11 @@ void UZMenuWidget::Build()
 			I.Hi = Hi;
 			I.Step = St;
 			I.Desc = Unit;
-			I.Box = R(X, Y, W, 54.f);
-			I.Track = R(X + 420.f, Y + 20.f, 420.f, 14.f);
+			I.Box = R(X, Y, W, 50.f);
+			I.Track = R(X + 420.f, Y + 18.f, 420.f, 14.f);
 			I.bOn = V != nullptr;
 			Items.Add(I);
-			Y += 62.f;
+			Y += 56.f;
 		};
 		auto Check = [&](FName Act, const FString& Label, bool* F)
 		{
@@ -343,17 +344,19 @@ void UZMenuWidget::Build()
 			I.Act = Act;
 			I.Label = Label;
 			I.Flag = F;
-			I.Box = R(X, Y, W, 54.f);
+			I.Box = R(X, Y, W, 50.f);
 			I.bOn = F != nullptr;
 			Items.Add(I);
-			Y += 62.f;
+			Y += 56.f;
 		};
 		Slider(TEXT("Sensibilité souris"), Rg ? &Rg->SensMouse : nullptr, 0.2f, 3.f, 0.05f, TEXT("x"));
 		Slider(TEXT("Sensibilité manette"), Rg ? &Rg->SensPad : nullptr, 0.3f, 2.5f, 0.05f, TEXT("x"));
 		Check(TEXT("invert"), TEXT("Inverser l'axe vertical"), Rg ? &Rg->bInvert : nullptr);
 		Slider(TEXT("Champ de vision"), Rg ? &Rg->Fov : nullptr, 60.f, 100.f, 1.f, TEXT("°"));
 		Slider(TEXT("Luminosité"), Rg ? &Rg->Bright : nullptr, 0.6f, 1.8f, 0.05f, TEXT("%"));
-		Slider(TEXT("Volume"), Rg ? &Rg->Vol : nullptr, 0.f, 1.f, 0.05f, TEXT("%"));
+		Slider(TEXT("Volume général"), Rg ? &Rg->Vol : nullptr, 0.f, 1.f, 0.05f, TEXT("%"));
+		Slider(TEXT("Volume des ambiances"), Rg ? &Rg->Amb : nullptr, 0.f, 1.f, 0.05f, TEXT("%"));
+		Slider(TEXT("Volume des voix"), Rg ? &Rg->Voix : nullptr, 0.f, 1.f, 0.05f, TEXT("%"));
 		Slider(TEXT("Taille des sous-titres"), Rg ? &Rg->Subs : nullptr, 0.8f, 1.6f, 0.05f, TEXT("x"));
 		{
 			FItem I;
@@ -362,13 +365,36 @@ void UZMenuWidget::Build()
 			I.Label = TEXT("Qualité graphique");
 			I.Choice = &Quality;
 			for (const TCHAR* Q : QualityNames) I.Choices.Add(Q);
-			I.Box = R(X, Y, W, 54.f);
+			I.Box = R(X, Y, W, 50.f);
 			Items.Add(I);
-			Y += 62.f;
+			Y += 56.f;
 		}
 		Check(TEXT("fullscreen"), TEXT("Plein écran"), &bFullscreen);
-		Y += 16.f;
-		Button(TEXT("back"), TEXT("Retour"), R(830.f, Y, 260.f, 58.f));
+		Y += 18.f;
+		Button(TEXT("keys"), TEXT("Touches du clavier"), R(660.f, Y, 320.f, 58.f));
+		Button(TEXT("back"), TEXT("Retour"), R(1000.f, Y, 260.f, 58.f));
+		Sel = 0;
+		break;
+	}
+	case EZEcran::Touches:
+	{
+		// deux colonnes : déplacements et armes à gauche, le reste à droite
+		const TArray<FZAction>& As = UZPartieSubsystem::Actions();
+		const int32 Half = (As.Num() + 1) / 2;
+		for (int32 i = 0; i < As.Num(); ++i)
+		{
+			FItem I;
+			I.K = EK::Touche;
+			I.Act = As[i].Id;
+			I.Label = As[i].Label;
+			I.Column = i < Half ? 0 : 1;
+			I.Row = i < Half ? i : i - Half;
+			I.Box = R(I.Column == 0 ? 190.f : 990.f, 210.f + I.Row * 58.f, 740.f, 52.f);
+			Items.Add(I);
+		}
+		const float Yb = 210.f + Half * 58.f + 24.f;
+		Button(TEXT("resetkeys"), TEXT("Touches d'origine"), R(640.f, Yb, 340.f, 58.f));
+		Button(TEXT("back"), TEXT("Retour"), R(1000.f, Yb, 280.f, 58.f));
 		Sel = 0;
 		break;
 	}
@@ -439,6 +465,24 @@ void UZMenuWidget::Side(int32 Dir)
 	{
 		Activate(Sel);
 	}
+	else if (I.K == EK::Touche)
+	{
+		// la même ligne dans l'autre colonne (ou la dernière de cette colonne)
+		const int32 Want = 1 - I.Column;
+		int32 Best = -1;
+		for (int32 i = 0; i < Items.Num(); ++i)
+		{
+			if (Items[i].K == EK::Touche && Items[i].Column == Want && Items[i].Row <= I.Row)
+			{
+				Best = i;
+			}
+		}
+		if (Best >= 0)
+		{
+			Sel = Best;
+			Snd(TEXT("ui_move"), -12.f);
+		}
+	}
 	else
 	{
 		// les cartes du titre et les boutons de la fin sont côte à côte
@@ -463,6 +507,14 @@ void UZMenuWidget::Activate(int32 I)
 		*It.Flag = !*It.Flag;
 		Snd(TEXT("ui_ok"), -8.f);
 		Do(It.Act);
+		return;
+	}
+	if (It.K == EK::Touche)
+	{
+		WaitI = I;
+		WaitT = 0.f;
+		KeyMsg.Reset();
+		Snd(TEXT("ui_ok"), -8.f);
 		return;
 	}
 	if (It.K == EK::Curseur || It.K == EK::Choix)
@@ -538,6 +590,23 @@ void UZMenuWidget::Do(FName Act)
 	{
 		Back();
 	}
+	else if (Act == "keys")
+	{
+		Screen = EZEcran::Touches;
+		WaitI = -1;
+		KeyMsg.Reset();
+		Build();
+	}
+	else if (Act == "resetkeys")
+	{
+		if (Pa)
+		{
+			Pa->ResetKeys();
+			KeysChanged();
+			KeyMsg = TEXT("Toutes les touches sont revenues comme à l'origine.");
+			KeyMsgT = 4.f;
+		}
+	}
 	else if (Act == "resume")
 	{
 		Close();
@@ -563,6 +632,23 @@ void UZMenuWidget::Do(FName Act)
 
 void UZMenuWidget::Back()
 {
+	if (Screen == EZEcran::Touches)
+	{
+		if (WaitI >= 0)
+		{
+			WaitI = -1;                 // on n'a pas changé la touche
+			Snd(TEXT("ui_move"), -10.f);
+			return;
+		}
+		Screen = EZEcran::Options;
+		Build();
+		for (int32 i = 0; i < Items.Num(); ++i)
+		{
+			if (Items[i].Act == "keys") Sel = i;
+		}
+		Snd(TEXT("ui_move"), -10.f);
+		return;
+	}
 	if (Screen == EZEcran::Options)
 	{
 		Screen = BackTo;
@@ -580,12 +666,57 @@ void UZMenuWidget::Back()
 	}
 }
 
+// ------------------------------------------------------------------------------------------------ touches (U10d)
+
+void UZMenuWidget::BindKey(const FKey& K)
+{
+	UZPartieSubsystem* Pa = UZPartieSubsystem::Get(GetOwningPlayer());
+	if (!Pa || !Items.IsValidIndex(WaitI))
+	{
+		WaitI = -1;
+		return;
+	}
+	const FName Act = Items[WaitI].Act;
+	const FString Label = Items[WaitI].Label;
+	const FName Gave = Pa->Bind(Act, K);
+	WaitI = -1;
+	if (Gave.IsNone())
+	{
+		KeyMsg = FString::Printf(TEXT("%s : %s"), *Label, *UZPartieSubsystem::KeyName(K));
+	}
+	else
+	{
+		const FZAction* G = UZPartieSubsystem::FindAction(Gave);
+		const TArray<FKey> Now = Pa->KeysFor(Gave);
+		KeyMsg = FString::Printf(TEXT("%s était pris par « %s » : cette action passe sur %s."), *UZPartieSubsystem::KeyName(K),
+			G ? G->Label : TEXT("?"), Now.Num() > 0 ? *UZPartieSubsystem::KeyName(Now[0]) : TEXT("rien"));
+	}
+	KeyMsgT = 5.f;
+	KeysChanged();
+	Snd(TEXT("ui_ok"), -6.f);
+}
+
+void UZMenuWidget::KeysChanged()
+{
+	APlayerController* PC = GetOwningPlayer();
+	if (UZPartieSubsystem* Pa = UZPartieSubsystem::Get(PC))
+	{
+		Pa->SaveReglages();
+	}
+	if (AZPlayerCharacter* P = Cast<AZPlayerCharacter>(PC ? PC->GetPawn() : nullptr))
+	{
+		P->RebuildKeys();
+	}
+}
+
 // ------------------------------------------------------------------------------------------------ entrées
 
 void UZMenuWidget::NativeTick(const FGeometry& G, float Dt)
 {
 	Super::NativeTick(G, Dt);
 	OpenT += Dt;
+	WaitT += Dt;
+	KeyMsgT = FMath::Max(0.f, KeyMsgT - Dt);
 }
 
 FVector2D UZMenuWidget::ToRef(const FGeometry& G, const FVector2D& Screen2) const
@@ -625,7 +756,33 @@ FReply UZMenuWidget::NativeOnKeyDown(const FGeometry& G, const FKeyEvent& E)
 	{
 		return FReply::Handled();       // la touche qui a ouvert l'écran ne le referme pas
 	}
-	const bool bRow = Screen == EZEcran::Titre || Screen == EZEcran::Fin;
+	if (WaitI >= 0)
+	{
+		// la page des touches attend la nouvelle touche : Échap (ou B) annule ; la manette ne se change pas
+		if (E.IsRepeat())
+		{
+			return FReply::Handled();
+		}
+		if (K == EKeys::Escape || K == EKeys::Gamepad_FaceButton_Right)
+		{
+			Back();
+		}
+		else if (UZPartieSubsystem::Bindable(K))
+		{
+			BindKey(K);
+		}
+		else
+		{
+			KeyMsg = K.IsGamepadKey() ? FString(TEXT("Seules les touches du clavier et de la souris se changent."))
+				: FString::Printf(TEXT("%s ne se change pas (pause, console)."), *UZPartieSubsystem::KeyName(K));
+			KeyMsgT = 4.f;
+			Snd(TEXT("deny"), -10.f);
+		}
+		return FReply::Handled();
+	}
+	// des boutons côte à côte : gauche et droite passent de l'un à l'autre (titre, fin, bas des options)
+	const bool bRow = Screen == EZEcran::Titre || Screen == EZEcran::Fin
+		|| (Screen != EZEcran::Pause && Items.IsValidIndex(Sel) && Items[Sel].K == EK::Bouton);
 	if (K == EKeys::Up || K == EKeys::Z || K == EKeys::W || K == EKeys::Gamepad_DPad_Up || K == EKeys::Gamepad_LeftStick_Up)
 	{
 		if (Screen == EZEcran::Titre && Sel >= 3) Sel = 1; else Move(-1);
@@ -668,6 +825,15 @@ FReply UZMenuWidget::NativeOnKeyDown(const FGeometry& G, const FKeyEvent& E)
 
 FReply UZMenuWidget::NativeOnMouseButtonDown(const FGeometry& G, const FPointerEvent& E)
 {
+	if (WaitI >= 0)
+	{
+		// un bouton de la souris pour l'action qui attend (pas le clic qui vient de la choisir)
+		if (WaitT > 0.2f && UZPartieSubsystem::Bindable(E.GetEffectingButton()))
+		{
+			BindKey(E.GetEffectingButton());
+		}
+		return FReply::Handled();
+	}
 	if (OpenT < 0.2f || E.GetEffectingButton() != EKeys::LeftMouseButton)
 	{
 		return FReply::Handled();
@@ -715,7 +881,7 @@ FReply UZMenuWidget::NativeOnMouseMove(const FGeometry& G, const FPointerEvent& 
 		return FReply::Handled();
 	}
 	const int32 I = ItemAt(P);
-	if (I >= 0 && I != Sel && Items[I].bOn)
+	if (WaitI < 0 && I >= 0 && I != Sel && Items[I].bOn)
 	{
 		Sel = I;
 		Snd(TEXT("ui_move"), -16.f);
@@ -747,8 +913,18 @@ int32 UZMenuWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allotte
 		Txt(C, TEXT("ZMBLAND"), 0.f, 300.f, 190.f, Cream, 1, 1920.f, true);
 		Txt(C, TEXT("LA BRÈCHE  ·  COMPLEXE DE CONFINEMENT  ·  2026"), 0.f, 362.f, 22.f, FLinearColor(FColor(216, 201, 168)), 1, 1920.f);
 		Txt(C, TEXT("Souris : clic · clavier : flèches et Entrée, C continuer, 1 normal, 2 compliqué · manette : croix et A"), 0.f, 840.f, 19.f, Sand, 1, 1920.f);
-		Txt(C, TEXT("ZQSD / WASD bouger · Maj courir · Espace sauter · clic gauche tirer · clic droit viser · R recharger · E utiliser · F lampe · H soigner · Tab sac · Échap ou P pause"),
-			0.f, 880.f, 16.f, Dim, 1, 1920.f);
+		if (const UZPartieSubsystem* Pa = UZPartieSubsystem::Get(PC))
+		{
+			// la ligne d'aide suit les touches des Options
+			auto L = [Pa](const TCHAR* Id) { return Pa->KeyLabel(Id); };
+			const bool bMoveDef = !Pa->R.Keys.Contains("avancer") && !Pa->R.Keys.Contains("reculer") && !Pa->R.Keys.Contains("gauche") && !Pa->R.Keys.Contains("droite");
+			const FString Mv = bMoveDef ? FString(TEXT("ZQSD / WASD"))
+				: FString::Printf(TEXT("%s %s %s %s"), *L(TEXT("avancer")), *L(TEXT("gauche")), *L(TEXT("reculer")), *L(TEXT("droite")));
+			const FString Help = FString::Printf(TEXT("%s bouger · %s courir · %s sauter · %s tirer · %s viser · %s recharger · %s utiliser · %s lampe · %s soigner · %s sac · Échap ou P pause"),
+				*Mv, *L(TEXT("courir")), *L(TEXT("sauter")), *L(TEXT("tirer")).ToLower(), *L(TEXT("viser")).ToLower(), *L(TEXT("recharger")),
+				*L(TEXT("utiliser")), *L(TEXT("lampe")), *L(TEXT("soigner")), *L(TEXT("sac")));
+			Txt(C, Help, 0.f, 880.f, 16.f, Dim, 1, 1920.f);
+		}
 		Txt(C, TEXT("Modèles 3D, textures, sons et voix : leurs auteurs sont nommés dans CREDITS.md (CC BY 4.0, CC BY-SA 4.0, CC0)"),
 			0.f, 1040.f, 13.f, FLinearColor(0.85f, 0.8f, 0.7f, 0.4f), 1, 1920.f);
 		break;
@@ -809,9 +985,23 @@ int32 UZMenuWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allotte
 		break;
 	}
 	case EZEcran::Options:
-		Txt(C, TEXT("OPTIONS"), 0.f, 160.f, 80.f, Cream, 1, 1920.f, true);
+		Txt(C, TEXT("OPTIONS"), 0.f, 150.f, 80.f, Cream, 1, 1920.f, true);
 		Txt(C, TEXT("Flèches ou croix : choisir et régler · souris : glisser · Échap ou B : retour"), 0.f, 1030.f, 16.f, Dim, 1, 1920.f);
 		break;
+	case EZEcran::Touches:
+	{
+		Txt(C, TEXT("TOUCHES DU CLAVIER"), 0.f, 150.f, 72.f, Cream, 1, 1920.f, true);
+		const float Yh = 210.f + ((UZPartieSubsystem::Actions().Num() + 1) / 2) * 58.f + 130.f;
+		Txt(C, TEXT("Entrée ou clic sur une action, puis appuie sur la nouvelle touche (ou un bouton de la souris) · Échap : annuler"),
+			0.f, Yh, 18.f, Sand, 1, 1920.f);
+		Txt(C, TEXT("Une touche déjà prise passe à l'autre action. Échap et P (pause), ² (console), la molette et la manette ne changent pas."),
+			0.f, Yh + 32.f, 16.f, Dim, 1, 1920.f);
+		if (KeyMsgT > 0.f && !KeyMsg.IsEmpty())
+		{
+			Txt(C, KeyMsg, 0.f, Yh + 80.f, 20.f, FLinearColor(Gold.R, Gold.G, Gold.B, FMath::Min(1.f, KeyMsgT)), 1, 1920.f, true);
+		}
+		break;
+	}
 	case EZEcran::Fin:
 	{
 		Txt(C, bWinScreen ? TEXT("ZONE LIBÉRÉE · VICTOIRE") : TEXT("TU ES MORT"), 0.f, 220.f, 110.f, bWinScreen ? FLinearColor(FColor(127, 211, 106)) : Blood, 1, 1920.f, true);
@@ -857,6 +1047,31 @@ int32 UZMenuWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allotte
 				bSel ? Gold : FLinearColor(1.f, 1.f, 1.f, 0.14f), bSel ? 2.f : 1.f, 7.f);
 			const FLinearColor Ct = bSel ? FLinearColor(1.f, 0.93f, 0.75f, A) : FLinearColor(Cream.R, Cream.G, Cream.B, A);
 			Txt(C, I.Label, I.Box.Min.X, I.Box.Min.Y + I.Box.GetSize().Y * 0.5f + 9.f, 24.f, Ct, 1, I.Box.GetSize().X, true);
+			break;
+		}
+		case EK::Touche:
+		{
+			const bool bWait = i == WaitI;
+			Box(C, I.Box, bSel ? FLinearColor(1.f, 0.85f, 0.4f, 0.08f) : FLinearColor(0.f, 0.f, 0.f, 0.35f),
+				bSel ? FLinearColor(Gold.R, Gold.G, Gold.B, 0.6f) : FLinearColor(1.f, 1.f, 1.f, 0.08f), 1.f, 6.f);
+			const float Mid = I.Box.Min.Y + I.Box.GetSize().Y * 0.5f + 8.f;
+			Txt(C, I.Label, I.Box.Min.X + 22.f, Mid, 20.f, FLinearColor(0.87f, 0.87f, 0.87f, A));
+			const FBox2D Kb = R(I.Box.Min.X + 400.f, I.Box.Min.Y + 8.f, I.Box.GetSize().X - 416.f, I.Box.GetSize().Y - 16.f);
+			const FLinearColor Wc(Gold.R, Gold.G, Gold.B, Blink);
+			Box(C, Kb, FLinearColor(0.02f, 0.02f, 0.02f, 0.6f), bWait ? Wc : FLinearColor(1.f, 1.f, 1.f, 0.25f), bWait ? 2.f : 1.f, 5.f);
+			FString Ks;
+			if (bWait)
+			{
+				Ks = TEXT("appuie sur une touche…");
+			}
+			else if (const UZPartieSubsystem* Pa = UZPartieSubsystem::Get(PC))
+			{
+				for (const FKey& K : Pa->KeysFor(I.Act))
+				{
+					Ks += (Ks.IsEmpty() ? FString() : FString(TEXT("  /  "))) + UZPartieSubsystem::KeyName(K);
+				}
+			}
+			Txt(C, Ks, Kb.Min.X, Mid, 19.f, bWait ? Wc : Sand, 1, Kb.GetSize().X, true);
 			break;
 		}
 		case EK::Curseur:

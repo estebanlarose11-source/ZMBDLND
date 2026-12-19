@@ -56,6 +56,9 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ZMB")
 	TObjectPtr<class UZWoundsComponent> Wounds;
 
+	/** Refait les touches du clavier d'après les Options (lot U10d), tout de suite. */
+	void RebuildKeys();
+
 	/** Ouvre / ferme l'écran du sac (Tab, I, bouton Vue de la manette). */
 	void ToggleSac();
 
@@ -119,6 +122,7 @@ protected:
 
 private:
 	void BuildInput();
+	void BuildMapping();
 	void OnMoveForward(const FInputActionValue& V);
 	void OnMoveRight(const FInputActionValue& V);
 	void OnLook(const FInputActionValue& V);

@@ -5,6 +5,7 @@
 #include "Joueur/ZPlayerCharacter.h"
 #include "Audio/ZAudioSubsystem.h"
 #include "Core/ZCoord.h"
+#include "Core/ZPartieSubsystem.h"
 #include "ZMBLAND.h"
 #include "Components/AudioComponent.h"
 #include "Components/BoxComponent.h"
@@ -578,7 +579,7 @@ void AZSouterrain::Tick(float Dt)
 		Vol = FMath::Lerp(Vol, Target, FMath::Min(1.f, Dt * 2.f));
 		if (Vol > -70.f && !C && Au)
 		{
-			C = Au->Voice(Snd, 0.f);
+			C = Au->Ambiance(Snd, 0.f);
 		}
 		if (C)
 		{
@@ -589,7 +590,7 @@ void AZSouterrain::Tick(float Dt)
 			}
 			else
 			{
-				C->SetVolumeMultiplier(FMath::Pow(10.f, Vol / 20.f));
+				C->SetVolumeMultiplier(FMath::Pow(10.f, Vol / 20.f) * UZPartieSubsystem::AmbK(Au));
 			}
 		}
 	};
@@ -603,7 +604,7 @@ void AZSouterrain::Tick(float Dt)
 			DripT = FMath::FRandRange(1.5f, 5.f);
 			const float A = FMath::FRand() * 2.f * PI;
 			const float D = FMath::FRandRange(2.f, 8.f);
-			Au->PlayAt(TEXT("goutte"), Sous(Me.X + FMath::Sin(A) * D, 2.5, Me.Z + FMath::Cos(A) * D), -6.f);
+			Au->PlayAmbAt(TEXT("goutte"), Sous(Me.X + FMath::Sin(A) * D, 2.5, Me.Z + FMath::Cos(A) * D), -6.f);
 		}
 	}
 

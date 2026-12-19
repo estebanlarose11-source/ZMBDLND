@@ -279,6 +279,21 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
     mini-carte. À la mort, le HUD disparaît (plus de « VOUS ÊTES MORT » : l'écran de fin suffit). À envoyer à
     Claude : une capture en ville et une dans le complexe.
 
+## Les touches et les volumes
+
+55. Recompiler (rien à réimporter). Options (écran titre, pause ou onglet Paramètres du sac) :
+    - **Volume des ambiances** (l'eau des égouts, le tunnel du métro, les gouttes) et **volume des voix** (radio,
+      interphones, dictaphones), en plus du volume général ;
+    - **Touches du clavier** : choisir une action (flèches et Entrée, ou clic), puis appuyer sur la nouvelle touche
+      ou un bouton de la souris (Échap annule). Si la touche servait déjà, l'autre action prend l'ancienne touche
+      (le message en bas le dit). « Touches d'origine » remet tout. Échap et P (pause), ² (console), la molette et
+      la manette ne se changent pas.
+    - En jeu, les nouvelles touches marchent tout de suite, et la ligne d'aide (« E Ouvrir la porte »), le HUD
+      (lampe, soins) et l'aide de l'écran titre écrivent la touche choisie. Elles restent après avoir quitté le jeu.
+56. À envoyer à Claude : une capture des options et une de la page des touches, ce qui ne répond pas (une touche
+    changée qui ne marche pas, un nom de touche bizarre), le journal (ligne « Touches : refaites… ») et les erreurs
+    de compilation s'il y en a.
+
 ## Dossiers
 
     unreal/ZMBLAND/

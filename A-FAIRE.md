@@ -114,7 +114,13 @@ ni respiration) : seuls le recul et la chute à la mort la font bouger.
   - [x] **U10c.** Le HUD au propre (`AZHUD`, style de l'écran du sac, texte net en police Slate) : vie, souffle,
     lampe et soins en bas à gauche, arme en bas à droite, objectif en haut à gauche, mini-carte en haut à droite
     (ZCarte). L'ancien « VOUS ÊTES MORT » est retiré. À essayer (README 54).
-  - [ ] **U10d.** Changer les touches du clavier (Options), volume de l'ambiance.
+  - [x] **U10d.** Options > **Touches du clavier** : 17 actions (déplacements, courir, sauter, tirer, viser,
+    recharger, utiliser, lampe, secouer, soigner, sac, armes 1 à 3), on choisit l'action puis on appuie sur la
+    nouvelle touche ou un bouton de la souris ; une touche déjà prise est échangée ; « Touches d'origine ». Échap, P,
+    ², la molette et la manette ne changent pas. Les touches sont gardées avec les réglages et refaites tout de
+    suite (`AZPlayerCharacter::RebuildKeys`) ; le HUD, l'aide de l'écran titre et les messages les écrivent.
+    Volumes **des ambiances** (égouts, métro, gouttes ; `UZAudioSubsystem::Ambiance`, `PlayAmbAt`) et **des voix**
+    (radio, interphones, dictaphones). À essayer (README 55).
 - [ ] **U11. Bruit, peur, ville vivante, horde, rayons, effets Niagara, zombies spéciaux, objets à lancer**
   (`bruit.gd`, `peur.gd`, `vivant.gd`, `horde.gd`, `rayons.gd`, `fx.gd`, `speciaux.gd`).
 - [ ] **U12. Établi et armes bricolées** (sans impulsion, acide ni lance-scie) (`craft.gd`, `bricole.gd`).

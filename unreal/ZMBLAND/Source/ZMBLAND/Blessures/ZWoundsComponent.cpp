@@ -2,6 +2,7 @@
 #include "Joueur/ZPlayerCharacter.h"
 #include "Sac/ZInventoryComponent.h"
 #include "Audio/ZAudioSubsystem.h"
+#include "Core/ZPartieSubsystem.h"
 #include "HAL/IConsoleManager.h"
 
 static TAutoConsoleVariable<int32> CVarZmbDieu(TEXT("zmb.dieu"), 0, TEXT("1 : ni dégâts ni blessures (pour visiter la carte)."));
@@ -43,7 +44,8 @@ void UZWoundsComponent::OnHit(bool bGrab)
 	if (FMath::FRand() < 0.4f && Bleed < 3)
 	{
 		++Bleed;
-		Say(TEXT("TU SAIGNES · H : BANDAGE"), TEXT("ff6a50"));
+		const UZPartieSubsystem* Pa = UZPartieSubsystem::Get(this);
+		Say(FString::Printf(TEXT("TU SAIGNES · %s : BANDAGE"), Pa ? *Pa->KeyLabel(TEXT("soigner")).ToUpper() : TEXT("H")), TEXT("ff6a50"));
 	}
 	if (FMath::FRand() < (bGrab ? 0.3f : 0.14f) && !bBite)
 	{

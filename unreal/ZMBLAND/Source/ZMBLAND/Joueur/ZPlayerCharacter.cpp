@@ -180,8 +180,6 @@ void AZPlayerCharacter::PlaceAtMap(double X, double Z, double YawRad, double Y)
 
 void AZPlayerCharacter::BuildInput()
 {
-	Mapping = NewObject<UInputMappingContext>(this, TEXT("IMC_Joueur"));
-
 	auto MakeAction = [this](const TCHAR* Name, EInputActionValueType Type)
 	{
 		UInputAction* A = NewObject<UInputAction>(this, Name);
@@ -208,64 +206,99 @@ void AZPlayerCharacter::BuildInput()
 	ActUse = MakeAction(TEXT("IA_Utiliser"), EInputActionValueType::Boolean);
 	ActPadX = MakeAction(TEXT("IA_ManetteX"), EInputActionValueType::Boolean);
 	ActPause = MakeAction(TEXT("IA_Pause"), EInputActionValueType::Boolean);
+	BuildMapping();
+}
+
+void AZPlayerCharacter::BuildMapping()
+{
+	Mapping = NewObject<UInputMappingContext>(this, MakeUniqueObjectName(this, UInputMappingContext::StaticClass(), TEXT("IMC_Joueur")));
 
 	auto Negated = [this](FEnhancedActionKeyMapping& M)
 	{
 		M.Modifiers.Add(NewObject<UInputModifierNegate>(this));
 	};
+	// Le clavier et la souris : les touches des Options (lot U10d), sinon celles d'origine (AZERTY et QWERTY en même
+	// temps : ZQSD et WASD). La manette ne change pas.
+	const UZPartieSubsystem* Pa = UZPartieSubsystem::Get(this);
+	auto Keys = [Pa](const TCHAR* Id)
+	{
+		if (Pa)
+		{
+			return Pa->KeysFor(Id);
+		}
+		const FZAction* A = UZPartieSubsystem::FindAction(Id);
+		return A ? A->Default : TArray<FKey>();
+	};
+	auto Map = [&](UInputAction* Act, const TCHAR* Id, bool bNeg = false)
+	{
+		for (const FKey& K : Keys(Id))
+		{
+			FEnhancedActionKeyMapping& M = Mapping->MapKey(Act, K);
+			if (bNeg)
+			{
+				Negated(M);
+			}
+		}
+	};
 
-	// Clavier AZERTY (ZQSD) et QWERTY (WASD) en même temps.
-	Mapping->MapKey(ActForward, EKeys::Z);
-	Mapping->MapKey(ActForward, EKeys::W);
-	Mapping->MapKey(ActForward, EKeys::Up);
-	Negated(Mapping->MapKey(ActForward, EKeys::S));
-	Negated(Mapping->MapKey(ActForward, EKeys::Down));
+	Map(ActForward, TEXT("avancer"));
+	Map(ActForward, TEXT("reculer"), true);
 	Mapping->MapKey(ActForward, EKeys::Gamepad_LeftY);
-
-	Mapping->MapKey(ActRight, EKeys::D);
-	Mapping->MapKey(ActRight, EKeys::Right);
-	Negated(Mapping->MapKey(ActRight, EKeys::Q));
-	Negated(Mapping->MapKey(ActRight, EKeys::A));
-	Negated(Mapping->MapKey(ActRight, EKeys::Left));
+	Map(ActRight, TEXT("droite"));
+	Map(ActRight, TEXT("gauche"), true);
 	Mapping->MapKey(ActRight, EKeys::Gamepad_LeftX);
 
 	Mapping->MapKey(ActLook, EKeys::Mouse2D);
 	Mapping->MapKey(ActLookPad, EKeys::Gamepad_Right2D);
 
-	Mapping->MapKey(ActSprint, EKeys::LeftShift);
+	Map(ActSprint, TEXT("courir"));
 	Mapping->MapKey(ActSprint, EKeys::Gamepad_LeftThumbstick);
-	Mapping->MapKey(ActJump, EKeys::SpaceBar);
+	Map(ActJump, TEXT("sauter"));
 	Mapping->MapKey(ActJump, EKeys::Gamepad_FaceButton_Bottom);
-	Mapping->MapKey(ActTorch, EKeys::F);
+	Map(ActTorch, TEXT("lampe"));
 	Mapping->MapKey(ActTorch, EKeys::Gamepad_DPad_Up);
 
-	Mapping->MapKey(ActSac, EKeys::Tab);
-	Mapping->MapKey(ActSac, EKeys::I);
+	Map(ActSac, TEXT("sac"));
 	Mapping->MapKey(ActSac, EKeys::Gamepad_Special_Left);
-	Mapping->MapKey(ActHeal, EKeys::H);
+	Map(ActHeal, TEXT("soigner"));
 	Mapping->MapKey(ActHeal, EKeys::Gamepad_DPad_Down);
-	Mapping->MapKey(ActShake, EKeys::T);
+	Map(ActShake, TEXT("secouer"));
 	Mapping->MapKey(ActShake, EKeys::Gamepad_DPad_Left);
-	Mapping->MapKey(ActFire, EKeys::LeftMouseButton);
+	Map(ActFire, TEXT("tirer"));
 	Mapping->MapKey(ActFire, EKeys::Gamepad_RightTriggerAxis);
-	Mapping->MapKey(ActAim, EKeys::RightMouseButton);
+	Map(ActAim, TEXT("viser"));
 	Mapping->MapKey(ActAim, EKeys::Gamepad_LeftTriggerAxis);
-	Mapping->MapKey(ActReload, EKeys::R);
-	Mapping->MapKey(ActUse, EKeys::E);
+	Map(ActReload, TEXT("recharger"));
+	Map(ActUse, TEXT("utiliser"));
 	Mapping->MapKey(ActPadX, EKeys::Gamepad_FaceButton_Left);   // X : utiliser s'il y a quelque chose devant, sinon recharger
 	Mapping->MapKey(ActNext, EKeys::MouseScrollDown);
 	Mapping->MapKey(ActNext, EKeys::MouseScrollUp);
 	Mapping->MapKey(ActNext, EKeys::Gamepad_FaceButton_Top);
-	Mapping->MapKey(ActSlot1, EKeys::One);
-	Mapping->MapKey(ActSlot1, EKeys::Ampersand);      // AZERTY : la touche « 1 » sans Maj donne « & »
-	Mapping->MapKey(ActSlot2, EKeys::Two);
-	Mapping->MapKey(ActSlot2, EKeys::E_AccentAigu);   // « é »
-	Mapping->MapKey(ActSlot3, EKeys::Three);
-	Mapping->MapKey(ActSlot3, EKeys::Quote);          // « " »
-	// la pause (lot U10) ; dans l'éditeur, Échap arrête le jeu : P fait la même chose
+	Map(ActSlot1, TEXT("arme1"));        // AZERTY : la touche « 1 » sans Maj donne « & »
+	Map(ActSlot2, TEXT("arme2"));        // « é »
+	Map(ActSlot3, TEXT("arme3"));        // « " »
+	// la pause (lot U10) ; dans l'éditeur, Échap arrête le jeu : P fait la même chose (ces deux-là ne changent pas)
 	Mapping->MapKey(ActPause, EKeys::Escape);
 	Mapping->MapKey(ActPause, EKeys::P);
 	Mapping->MapKey(ActPause, EKeys::Gamepad_Special_Right);
+}
+
+void AZPlayerCharacter::RebuildKeys()
+{
+	if (!ActForward)
+	{
+		return;                 // pas encore de touches (le joueur n'est pas encore possédé)
+	}
+	BuildMapping();
+	if (const APlayerController* PC = Cast<APlayerController>(Controller))
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* Sub = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PC->GetLocalPlayer()))
+		{
+			Sub->ClearAllMappings();
+			Sub->AddMappingContext(Mapping, 0);
+		}
+	}
+	UE_LOG(LogZMB, Log, TEXT("Touches : refaites d'après les Options (%d changées)"), UZPartieSubsystem::Get(this) ? UZPartieSubsystem::Get(this)->R.Keys.Num() : 0);
 }
 
 void AZPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)

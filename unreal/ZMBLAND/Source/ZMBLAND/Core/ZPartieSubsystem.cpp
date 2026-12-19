@@ -183,3 +183,141 @@ FString UZPartieSubsystem::Thousands(int32 N)
 	}
 	return N < 0 ? TEXT("-") + Out : Out;
 }
+
+// ------------------------------------------------------------------------------------------------ touches (U10d)
+
+const TArray<FZAction>& UZPartieSubsystem::Actions()
+{
+	static const TArray<FZAction> A = {
+		{TEXT("avancer"), TEXT("Avancer"), {EKeys::Z, EKeys::W, EKeys::Up}},
+		{TEXT("reculer"), TEXT("Reculer"), {EKeys::S, EKeys::Down}},
+		{TEXT("gauche"), TEXT("Aller à gauche"), {EKeys::Q, EKeys::A, EKeys::Left}},
+		{TEXT("droite"), TEXT("Aller à droite"), {EKeys::D, EKeys::Right}},
+		{TEXT("courir"), TEXT("Courir · retenir son souffle"), {EKeys::LeftShift}},
+		{TEXT("sauter"), TEXT("Sauter"), {EKeys::SpaceBar}},
+		{TEXT("tirer"), TEXT("Tirer"), {EKeys::LeftMouseButton}},
+		{TEXT("viser"), TEXT("Viser"), {EKeys::RightMouseButton}},
+		{TEXT("recharger"), TEXT("Recharger"), {EKeys::R}},
+		{TEXT("utiliser"), TEXT("Utiliser · fouiller"), {EKeys::E}},
+		{TEXT("lampe"), TEXT("Lampe torche"), {EKeys::F}},
+		{TEXT("secouer"), TEXT("Secouer la lampe"), {EKeys::T}},
+		{TEXT("soigner"), TEXT("Se soigner"), {EKeys::H}},
+		{TEXT("sac"), TEXT("Ouvrir le sac"), {EKeys::Tab, EKeys::I}},
+		{TEXT("arme1"), TEXT("Arme 1"), {EKeys::One, EKeys::Ampersand}},
+		{TEXT("arme2"), TEXT("Arme 2"), {EKeys::Two, EKeys::E_AccentAigu}},
+		{TEXT("arme3"), TEXT("Arme 3"), {EKeys::Three, EKeys::Quote}},
+	};
+	return A;
+}
+
+const FZAction* UZPartieSubsystem::FindAction(FName Id)
+{
+	return Actions().FindByPredicate([Id](const FZAction& A) { return A.Id == Id; });
+}
+
+TArray<FKey> UZPartieSubsystem::KeysFor(FName Id) const
+{
+	if (const FZTouches* T = R.Keys.Find(Id))
+	{
+		if (T->Keys.Num() > 0)
+		{
+			return T->Keys;
+		}
+	}
+	const FZAction* A = FindAction(Id);
+	return A ? A->Default : TArray<FKey>();
+}
+
+FString UZPartieSubsystem::KeyLabel(FName Id) const
+{
+	const TArray<FKey> K = KeysFor(Id);
+	return K.Num() > 0 ? KeyName(K[0]) : FString(TEXT("?"));
+}
+
+FString UZPartieSubsystem::KeyName(const FKey& K)
+{
+	static const TMap<FKey, const TCHAR*> N = {
+		{EKeys::LeftShift, TEXT("Maj")}, {EKeys::RightShift, TEXT("Maj droite")},
+		{EKeys::LeftControl, TEXT("Ctrl")}, {EKeys::RightControl, TEXT("Ctrl droite")},
+		{EKeys::LeftAlt, TEXT("Alt")}, {EKeys::RightAlt, TEXT("Alt Gr")},
+		{EKeys::SpaceBar, TEXT("Espace")}, {EKeys::Tab, TEXT("Tab")}, {EKeys::Enter, TEXT("Entrée")},
+		{EKeys::BackSpace, TEXT("Retour arrière")}, {EKeys::CapsLock, TEXT("Verr. Maj")},
+		{EKeys::Up, TEXT("Flèche haut")}, {EKeys::Down, TEXT("Flèche bas")},
+		{EKeys::Left, TEXT("Flèche gauche")}, {EKeys::Right, TEXT("Flèche droite")},
+		{EKeys::LeftMouseButton, TEXT("Clic gauche")}, {EKeys::RightMouseButton, TEXT("Clic droit")},
+		{EKeys::MiddleMouseButton, TEXT("Clic molette")}, {EKeys::ThumbMouseButton, TEXT("Souris 4")},
+		{EKeys::ThumbMouseButton2, TEXT("Souris 5")},
+		{EKeys::Insert, TEXT("Inser")}, {EKeys::Delete, TEXT("Suppr")}, {EKeys::Home, TEXT("Début")},
+		{EKeys::End, TEXT("Fin")}, {EKeys::PageUp, TEXT("Page préc.")}, {EKeys::PageDown, TEXT("Page suiv.")},
+		{EKeys::Zero, TEXT("0")}, {EKeys::One, TEXT("1")}, {EKeys::Two, TEXT("2")}, {EKeys::Three, TEXT("3")},
+		{EKeys::Four, TEXT("4")}, {EKeys::Five, TEXT("5")}, {EKeys::Six, TEXT("6")}, {EKeys::Seven, TEXT("7")},
+		{EKeys::Eight, TEXT("8")}, {EKeys::Nine, TEXT("9")},
+		{EKeys::Ampersand, TEXT("&")}, {EKeys::E_AccentAigu, TEXT("é")}, {EKeys::Quote, TEXT("\"")},
+		{EKeys::Apostrophe, TEXT("'")}, {EKeys::LeftParantheses, TEXT("(")}, {EKeys::RightParantheses, TEXT(")")},
+		{EKeys::Hyphen, TEXT("-")}, {EKeys::E_AccentGrave, TEXT("è")}, {EKeys::Underscore, TEXT("_")},
+		{EKeys::C_Cedille, TEXT("ç")}, {EKeys::A_AccentGrave, TEXT("à")}, {EKeys::Section, TEXT("§")},
+		{EKeys::Comma, TEXT(",")}, {EKeys::Period, TEXT(".")}, {EKeys::Semicolon, TEXT(";")},
+		{EKeys::Colon, TEXT(":")}, {EKeys::Exclamation, TEXT("!")}, {EKeys::Slash, TEXT("/")},
+		{EKeys::Asterix, TEXT("*")}, {EKeys::Dollar, TEXT("$")}, {EKeys::Caret, TEXT("^")},
+		{EKeys::Equals, TEXT("=")}, {EKeys::Tilde, TEXT("²")},
+		{EKeys::NumPadZero, TEXT("Pavé 0")}, {EKeys::NumPadOne, TEXT("Pavé 1")}, {EKeys::NumPadTwo, TEXT("Pavé 2")},
+		{EKeys::NumPadThree, TEXT("Pavé 3")}, {EKeys::NumPadFour, TEXT("Pavé 4")}, {EKeys::NumPadFive, TEXT("Pavé 5")},
+		{EKeys::NumPadSix, TEXT("Pavé 6")}, {EKeys::NumPadSeven, TEXT("Pavé 7")}, {EKeys::NumPadEight, TEXT("Pavé 8")},
+		{EKeys::NumPadNine, TEXT("Pavé 9")}, {EKeys::Add, TEXT("Pavé +")}, {EKeys::Subtract, TEXT("Pavé -")},
+		{EKeys::Multiply, TEXT("Pavé *")}, {EKeys::Divide, TEXT("Pavé /")}, {EKeys::Decimal, TEXT("Pavé .")},
+	};
+	if (const TCHAR* const* S = N.Find(K))
+	{
+		return *S;
+	}
+	return K.IsValid() ? K.GetDisplayName(false).ToString() : FString(TEXT("—"));
+}
+
+bool UZPartieSubsystem::Bindable(const FKey& K)
+{
+	return K.IsValid() && !K.IsGamepadKey() && !K.IsTouch() && !K.IsAxis1D() && !K.IsAxis2D() && !K.IsAxis3D()
+		&& K != EKeys::Escape && K != EKeys::P && K != EKeys::MouseScrollUp && K != EKeys::MouseScrollDown
+		&& K != EKeys::Tilde;       // Échap et P : la pause ; ² : la console
+}
+
+FName UZPartieSubsystem::Bind(FName Id, const FKey& K)
+{
+	if (!FindAction(Id) || !Bindable(K))
+	{
+		return NAME_None;
+	}
+	const TArray<FKey> Old = KeysFor(Id);
+	FName Gave = NAME_None;
+	for (const FZAction& A : Actions())
+	{
+		if (A.Id == Id)
+		{
+			continue;
+		}
+		TArray<FKey> Ks = KeysFor(A.Id);
+		if (Ks.Remove(K) > 0)
+		{
+			Gave = A.Id;
+			if (Ks.Num() == 0)
+			{
+				Ks = Old;
+				Ks.Remove(K);
+			}
+			R.Keys.FindOrAdd(A.Id).Keys = Ks;
+		}
+	}
+	R.Keys.FindOrAdd(Id).Keys = {K};
+	return Gave;
+}
+
+float UZPartieSubsystem::AmbK(const UObject* WorldContext)
+{
+	const UZPartieSubsystem* Pa = Get(WorldContext);
+	return Pa ? FMath::Clamp(Pa->R.Amb, 0.f, 1.f) : 1.f;
+}
+
+float UZPartieSubsystem::VoixK(const UObject* WorldContext)
+{
+	const UZPartieSubsystem* Pa = Get(WorldContext);
+	return Pa ? FMath::Clamp(Pa->R.Voix, 0.f, 1.f) : 1.f;
+}

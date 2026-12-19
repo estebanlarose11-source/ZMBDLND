@@ -1,5 +1,6 @@
 #include "Audio/ZAudioSubsystem.h"
 #include "ZMBLAND.h"
+#include "Core/ZPartieSubsystem.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
 #include "Engine/World.h"
@@ -166,7 +167,30 @@ void UZAudioSubsystem::Play(FName Name, float Db, float Pitch)
 UAudioComponent* UZAudioSubsystem::Voice(FName Name, float Db)
 {
 	USoundBase* S = Pick(Name);
-	return S ? UGameplayStatics::SpawnSound2D(this, S, Lin(Db), 1.f, 0.f, nullptr, false, true) : nullptr;
+	return S ? UGameplayStatics::SpawnSound2D(this, S, Lin(Db) * UZPartieSubsystem::VoixK(this), 1.f, 0.f, nullptr, false, true) : nullptr;
+}
+
+void UZAudioSubsystem::PlayVoice(FName Name, float Db)
+{
+	if (USoundBase* S = Pick(Name))
+	{
+		UGameplayStatics::PlaySound2D(this, S, Lin(Db) * UZPartieSubsystem::VoixK(this));
+	}
+}
+
+UAudioComponent* UZAudioSubsystem::Ambiance(FName Name, float Db)
+{
+	USoundBase* S = Pick(Name);
+	return S ? UGameplayStatics::SpawnSound2D(this, S, Lin(Db) * UZPartieSubsystem::AmbK(this), 1.f, 0.f, nullptr, false, true) : nullptr;
+}
+
+void UZAudioSubsystem::PlayAmbAt(FName Name, const FVector& Where, float Db)
+{
+	const float K = UZPartieSubsystem::AmbK(this);
+	if (K > 0.001f)
+	{
+		PlayAt(Name, Where, Db + 20.f * FMath::LogX(10.f, K));
+	}
 }
 
 UAudioComponent* UZAudioSubsystem::LoopAt(FName Name, const FVector& Where, float Db)

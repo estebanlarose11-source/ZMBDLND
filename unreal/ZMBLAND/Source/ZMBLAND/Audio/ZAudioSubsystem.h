@@ -36,8 +36,20 @@ public:
 	void Reload(FName WeaponId, float Duration);
 	void CancelReload() { ++RelToken; }
 
-	/** Une voix (radio, interphone) qu'on peut couper : le composant qui la joue, ou nullptr si le son manque. */
+	/**
+	 * Une voix (radio, interphone) qu'on peut couper : le composant qui la joue, ou nullptr si le son manque.
+	 * Réglée par le volume des voix (Options).
+	 */
 	class UAudioComponent* Voice(FName Name, float Db = 0.f);
+	/** Une voix jouée d'un coup (dictaphone) : Play réglé par le volume des voix. */
+	void PlayVoice(FName Name, float Db = 0.f);
+	/**
+	 * Une ambiance « autour de soi » (eau des égouts, tunnel, vent…) qu'on garde : jouée sans atténuation ; son
+	 * volume se règle sur le composant, multiplié par AmbK (volume des ambiances des Options).
+	 */
+	class UAudioComponent* Ambiance(FName Name, float Db = 0.f);
+	/** Une ambiance d'un coup placée dans le monde (goutte, grincement) : PlayAt réglé par le volume des ambiances. */
+	void PlayAmbAt(FName Name, const FVector& Where, float Db = 0.f);
 
 	/** Un son placé dans le monde qu'on garde (boucle de machine) : volume et hauteur se règlent sur le composant. */
 	class UAudioComponent* LoopAt(FName Name, const FVector& Where, float Db = 0.f);

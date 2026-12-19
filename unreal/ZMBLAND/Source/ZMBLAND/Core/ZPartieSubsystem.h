@@ -3,9 +3,27 @@
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "GameFramework/SaveGame.h"
+#include "InputCoreTypes.h"
 #include "ZPartieSubsystem.generated.h"
 
 class AZPlayerCharacter;
+
+/** Les touches du clavier (et de la souris) choisies pour une action (lot U10d). */
+USTRUCT()
+struct FZTouches
+{
+	GENERATED_BODY()
+
+	UPROPERTY() TArray<FKey> Keys;
+};
+
+/** Une action du joueur qu'on peut changer de touche (Options > Touches du clavier). La manette ne change pas. */
+struct FZAction
+{
+	FName Id;
+	const TCHAR* Label;
+	TArray<FKey> Default;     // AZERTY et QWERTY en même temps (Z et W pour avancer…)
+};
 
 /** Les réglages du joueur (lot U10, G.settings) : écrits dans leur propre fichier, gardés d'une partie à l'autre. */
 USTRUCT()
@@ -20,6 +38,10 @@ struct FZReglages
 	UPROPERTY() float Bright = 1.f;        // luminosité (biais d'exposition, ×)
 	UPROPERTY() float Vol = 0.85f;         // volume général
 	UPROPERTY() float Subs = 1.f;          // taille des sous-titres (×)
+	UPROPERTY() float Amb = 0.8f;          // volume des ambiances (eau, tunnel, vent, gouttes ; lot U10d), × du général
+	UPROPERTY() float Voix = 1.f;          // volume des voix (radio, interphones, dictaphones, survivants), × du général
+	/** Les touches changées (action -> touches) ; une action absente garde ses touches d'origine. */
+	UPROPERTY() TMap<FName, FZTouches> Keys;
 };
 
 /** Le meilleur score d'un mode, et le meilleur temps de victoire (0 : pas encore gagné). */
@@ -89,6 +111,31 @@ public:
 
 	FZReglages R;
 	void SaveReglages();
+
+	// --- les touches (lot U10d)
+	/** Les actions qu'on peut changer de touche, dans l'ordre de l'écran. */
+	static const TArray<FZAction>& Actions();
+	static const FZAction* FindAction(FName Id);
+	/** Les touches du clavier et de la souris d'une action : celles choisies, sinon celles d'origine. */
+	TArray<FKey> KeysFor(FName Id) const;
+	/** La touche à écrire dans les aides (« E », « Maj », « Clic droit ») : la première de l'action. */
+	FString KeyLabel(FName Id) const;
+	/** Le nom court, en français, d'une touche. */
+	static FString KeyName(const FKey& K);
+	/** Une touche qu'on peut donner à une action (pas Échap, ni la manette, ni la souris qui bouge). */
+	static bool Bindable(const FKey& K);
+	/**
+	 * Donne la touche K à l'action Id (elle remplace les siennes). Si une autre action l'avait, elle la perd ;
+	 * s'il ne lui reste plus rien, elle prend les anciennes touches de Id (échange). Renvoie l'action qui a cédé
+	 * sa touche (NAME_None sinon).
+	 */
+	FName Bind(FName Id, const FKey& K);
+	/** Toutes les touches d'origine. */
+	void ResetKeys() { R.Keys.Reset(); }
+	/** Volume des ambiances (multiplicateur linéaire) ; 1 sans sous-système. */
+	static float AmbK(const UObject* WorldContext);
+	/** Volume des voix (multiplicateur linéaire). */
+	static float VoixK(const UObject* WorldContext);
 	/** Applique les réglages : volume (tout de suite), champ de vision, sensibilité et luminosité (joueur). */
 	void Apply(const UObject* WorldContext);
 	void ApplyToPlayer(AZPlayerCharacter* P) const;

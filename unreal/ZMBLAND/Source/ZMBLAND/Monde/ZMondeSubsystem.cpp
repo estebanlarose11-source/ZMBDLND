@@ -409,7 +409,7 @@ void UZMondeSubsystem::ReadDoc(FName Id, AZPlayerCharacter* P)
 		DictaUntil = GetWorld()->GetTimeSeconds() + Dur + 0.5f;
 		if (UZAudioSubsystem* Au = UZAudioSubsystem::Get(this))
 		{
-			Au->Play(FName(*(TEXT("dicta_") + Id.ToString())), -2.f, 1.f);
+			Au->PlayVoice(FName(*(TEXT("dicta_") + Id.ToString())), -2.f);
 		}
 		FString Who = Dt->Entete;
 		Who.Split(TEXT("·"), nullptr, &Who);            // « Dictaphone · agent Marchal, … » -> « agent Marchal, … »

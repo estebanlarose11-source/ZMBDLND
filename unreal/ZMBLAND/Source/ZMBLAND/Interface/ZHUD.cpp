@@ -99,6 +99,12 @@ bool AZHUD::SubtitleOn() const
 	return SubEnds.Num() > 0 && GetWorld() && GetWorld()->GetTimeSeconds() < SubEnds.Last();
 }
 
+FString AZHUD::KeyOf(FName Id) const
+{
+	const UZPartieSubsystem* Pa = UZPartieSubsystem::Get(this);
+	return Pa ? Pa->KeyLabel(Id) : FString(TEXT("?"));
+}
+
 FVector2D AZHUD::Measure(const FString& Str, float Size, bool bBold) const
 {
 	if (!FSlateApplication::IsInitialized())
@@ -438,12 +444,12 @@ void AZHUD::DrawVitals(AZPlayerCharacter* P, float W, float H)
 	FString Lamp = FString::Printf(TEXT("LAMPE %d %%"), Pct);
 	if (!P->bTorchOn)
 	{
-		Lamp += P->bPad ? TEXT("  ·  ÉTEINTE (croix haut)") : TEXT("  ·  ÉTEINTE (F)");
+		Lamp += P->bPad ? FString(TEXT("  ·  ÉTEINTE (croix haut)")) : FString::Printf(TEXT("  ·  ÉTEINTE (%s)"), *KeyOf(TEXT("lampe")));
 	}
 	else if (P->Battery <= 0.25f)
 	{
 		Lamp += P->Battery <= 0.f ? TEXT("  ·  PILES VIDES") : TEXT("  ·  PILES FAIBLES");
-		Lamp += P->bPad ? TEXT("  ·  croix gauche : secouer") : TEXT("  ·  T : secouer");
+		Lamp += P->bPad ? FString(TEXT("  ·  croix gauche : secouer")) : FString::Printf(TEXT("  ·  %s : secouer"), *KeyOf(TEXT("secouer")));
 	}
 	Txt(Lamp, Ix, Y + 98.f * S, 16.f, Lc, 0, true);
 	// soins : trousses et bandages, et la touche quand il le faut
@@ -451,7 +457,7 @@ void AZHUD::DrawVitals(AZPlayerCharacter* P, float W, float H)
 		Bands < 2 ? TEXT("BANDAGE") : TEXT("BANDAGES"), Bands);
 	if ((HpK < 0.5f && Meds > 0) || (bBleed && (Bands > 0 || Meds > 0)))
 	{
-		Med += P->bPad ? TEXT("   ·   croix bas : se soigner") : TEXT("   ·   H : se soigner");
+		Med += P->bPad ? FString(TEXT("   ·   croix bas : se soigner")) : FString::Printf(TEXT("   ·   %s : se soigner"), *KeyOf(TEXT("soigner")));
 	}
 	Txt(Med, Ix, Y + 122.f * S, 15.f, (Meds > 0 || Bands > 0) ? Hx(TEXT("7ee08a"), A) : FLinearColor(0.6f, 0.6f, 0.6f, 0.7f * A));
 }
@@ -499,10 +505,10 @@ void AZHUD::DrawPrompt(AZPlayerCharacter* P, float W, float H)
 		return;
 	}
 	const FZPrompt& Pr = P->UsePrompt();
-	const FString Key = P->bPad ? TEXT("X") : TEXT("E");
+	const FString Key = P->bPad ? FString(TEXT("X")) : KeyOf(TEXT("utiliser"));
 	const FString Line = Pr.bCan ? Pr.Text + (Pr.Hold > 0.f ? TEXT("  (maintenir)") : TEXT("")) : Pr.Text;
 	const FVector2D Tz = Measure(Line, 21.f);
-	const float Kw = Pr.bCan ? 34.f * S : 0.f;
+	const float Kw = Pr.bCan ? FMath::Max(34.f * S, Measure(Key, 18.f, true).X + 16.f * S) : 0.f;   // « Clic droit » est plus large que « E »
 	const float Tot = Tz.X + Kw + (Pr.bCan ? 12.f * S : 0.f);
 	const float X = W * 0.5f - Tot * 0.5f, Y = H * 0.68f;
 	Panel(X - 16.f * S, Y - 10.f * S, Tot + 32.f * S, 52.f * S);
