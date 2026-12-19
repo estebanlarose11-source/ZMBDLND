@@ -75,6 +75,11 @@ func _ready() -> void:
 			AuditMurs.run(self, a.substr(7) if a.length() > 7 else "")
 			get_tree().quit()
 			return
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--export-ue5"):           # migration Unreal (branche ue5), lot U1 : tools/export_ue5.gd
+			preload("res://tools/export_ue5.gd").run(self, a.substr(13) if a.begins_with("--export-ue5=") else "", a.begins_with("--export-ue5="))
+			get_tree().quit()
+			return
 	if "--tris" in OS.get_cmdline_user_args():
 		_tris()
 		get_tree().quit()

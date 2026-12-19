@@ -21,6 +21,18 @@ Plan de migration : `MIGRATION.md`. Modèles et direction artistique : `ASSETS-U
    au-dessus), face à la porte des galeries. ZQSD/WASD + souris, Maj pour courir, Espace pour sauter, F pour la lampe.
 6. Envoyer à Claude : une capture, et le fichier `unreal/ZMBLAND/Saved/Logs/ZMBLAND.log` (ou les lignes `LogZMB`).
 
+## La carte (lot U1)
+
+7. Toujours dans l'éditeur : **Outils > Exécuter un script Python…** → `Content/Python/zmb_import_carte.py`.
+   La première fois, c'est long (des centaines de fichiers : 98 morceaux de décor, 169 modèles, 150 groupes
+   d'instances, 186 textures) : une barre de progression s'affiche, on peut annuler et relancer (ce qui est déjà
+   importé ne l'est pas deux fois). La maquette grise est remplacée par la vraie carte, aux mêmes coordonnées.
+8. Jouer : on doit être dans le vrai sas d'entrée. Envoyer à Claude des captures (sas, galeries, la ville) et le
+   fichier `unreal/ZMBLAND/Saved/zmb_import_carte.txt` (le journal de l'import, avec le calibrage des axes).
+
+D'où vient la carte : `godot/tools/export_ue5.gd` (lancé par Claude) a écrit `unreal/Import/Carte` (décor en glTF,
+modèles, instances, lumières, `layout_ue.json`) ; `unreal/Outils/preparer_textures.py` a écrit `unreal/Import/Textures`.
+
 ## Dossiers
 
     unreal/ZMBLAND/
@@ -35,4 +47,5 @@ Plan de migration : `MIGRATION.md`. Modèles et direction artistique : `ASSETS-U
         Data/                 les mêmes JSON que la version Godot (+ assets_ue.json, le registre des modèles)
         Python/               scripts de l'éditeur (préparation, import des modèles, construction de la carte)
         ZMB/                  les assets Unreal (créés par l'éditeur : à ne pas écrire à la main)
-    unreal/Outils/            scripts à lancer hors d'Unreal (registre des modèles)
+    unreal/Import/            la carte exportée de la version Godot (glTF + layout_ue.json) et ses textures
+    unreal/Outils/            scripts à lancer hors d'Unreal (registre des modèles, textures)

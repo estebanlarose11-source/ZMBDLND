@@ -15,6 +15,17 @@ tableur). Après un import, relancer `python3 unreal/Outils/registre_assets.py` 
 
 On peut aussi envoyer à Claude des images ou des fichiers : il les range, remplit `assets_ue.json` et branche le code.
 
+## Remplacer un modèle déjà posé dans la carte
+
+La carte est posée par `zmb_import_carte.py` avec les modèles provisoires de la version Godot, importés dans
+`/Game/ZMB/_Import/Modeles/<identifiant>`. Chaque pose garde le repère de ce modèle provisoire. Un nouveau modèle qui
+le remplace doit donc **reprendre son repère** : même pivot, même orientation, même taille. Le plus simple : ouvrir le
+modèle provisoire dans l'éditeur, poser le nouveau à côté, aligner, exporter. Ensuite, mettre son chemin dans
+`assets_ue.json` et relancer `zmb_import_carte.py` : toutes les poses prennent le nouveau modèle.
+
+Pour un modèle **neuf** (qui n'existe pas encore dans la version Godot), on suit les règles ci-dessous (avant +X,
+pivot au sol).
+
 ## Règles communes
 
 - **Originalité** : rien qui vienne d'un autre jeu, pas de marque, pas de personne réelle. Modèles faits pour le jeu,

@@ -1504,9 +1504,16 @@ réussi chez lui ([~] = écrit et poussé, en attente d'essai).
   saut, lampe à piles 6 min qui clignote sous 25 %), script `zmb_setup_projet.py` (dossiers, carte `L_LaBreche`,
   éclairage dynamique, maquette grise du complexe aux vraies coordonnées). **À essayer** : on apparaît dans le sas,
   face à la porte des galeries.
-- [ ] **U1. La carte** : exporter depuis Godot la carte construite (décor, maisons, rues, souterrain, objets posés,
-  marqueurs de jeu) en glTF par zone + `layout_ue.json`, puis `zmb_import_carte.py` la pose dans `L_LaBreche` ;
-  NavMesh ; collisions.
+- [~] **U1. La carte** : `godot/tools/export_ue5.gd` (`--export-ue5=dossier`) exporte la carte telle que le jeu la
+  construit : 98 morceaux de décor en glTF (fusionnés par groupe et par case de 64 m, sommets en coordonnées du monde,
+  UV « cuites » pour les plaquages monde/objet et les coques), 169 modèles du catalogue (une maille, textures JPEG),
+  1 134 poses, 150 groupes d'instances (kit, herbes, papiers : 6 700 instances), 145 lumières, un triangle de
+  calibrage, `layout_ue.json` → `unreal/Import/Carte` ; `unreal/Outils/preparer_textures.py` → 186 textures (2048 px).
+  `Content/Python/zmb_import_carte.py` : mesure les axes de l'import glTF sur le triangle, crée `M_ZMB_Surface` et
+  une instance par matière (materiaux.json + anonymes), importe, active Nanite et la collision fine, pose tout (objets
+  de jeu à part dans `Carte/Dynamique`), lumières, remplit `assets_ue.json` avec les modèles provisoires. Classe C++
+  `AZInstances` (instances). Calcul de pose vérifié hors Unreal pour les 48 conventions d'axes possibles.
+  **À essayer** chez le propriétaire. NavMesh : au lot U4 (navmesh dynamique, C++).
 - [ ] **U2. Le joueur complet** : santé, caméra (balancement, secousses), souffle retenu, lampe qu'on secoue, sons.
 - [ ] **U3. Les armes** : calibres, chargeurs, usure, enrayement, rechargements réalistes (H5), tir, recul.
 - [ ] **U4. Les zombies** : modèle animé, IA (vue, ouïe, erre / cherche / chasse / endormi), ragdoll ;
