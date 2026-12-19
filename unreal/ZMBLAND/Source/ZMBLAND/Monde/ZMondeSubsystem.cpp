@@ -1,4 +1,5 @@
 #include "Monde/ZMondeSubsystem.h"
+#include "Monde/ZAtelier.h"
 #include "Monde/ZDoor.h"
 #include "Monde/ZSearchSpot.h"
 #include "Monde/ZGunPickup.h"
@@ -236,6 +237,7 @@ void UZMondeSubsystem::SpawnAll()
 	W->SpawnActor<AZSouterrain>(AZSouterrain::StaticClass(), FTransform::Identity, Sp);
 	// les refuges : lits de camp, lit de la salle de soins, radio du camp (lot U9)
 	AZRefuge::SpawnAll(W);
+	AZAtelier::Installer(W);
 	W->SpawnActor<AZQuartiers>(AZQuartiers::StaticClass(), FTransform::Identity, Sp);
 	AZSecours::Creer(W);
 	// le survivant du gymnase (quêtes : il troque à travers la porte)

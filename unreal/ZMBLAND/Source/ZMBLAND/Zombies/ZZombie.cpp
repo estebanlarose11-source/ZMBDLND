@@ -176,6 +176,13 @@ void AZZombie::BeginPlay()
 		}
 	}
 	PlayAnim(TEXT("idle"), true);
+	if (Spawn.Variante=="rampant" && Anims.Contains("ramper"))
+	{
+		bCrawl=true;
+		Spawn.Speed=.3f;
+		Spawn.Kind="walk";
+		EndFall();
+	}
 }
 
 APawn* AZZombie::Player() const
@@ -308,7 +315,13 @@ void AZZombie::Spot()
 	// ses voisins l'entendent et viennent voir
 	if (UZPopulationSubsystem* Pop = UZPopulationSubsystem::Get(this))
 	{
-		Pop->Noise(GetActorLocation(), 9.f, TEXT("cri"));
+		const bool Hurle=Spawn.Variante=="hurleur" && GetWorld()->GetTimeSeconds()>=CriPret;
+		if (Hurle)
+		{
+			CriPret=GetWorld()->GetTimeSeconds()+25.f;
+			Voice("zatk");
+		}
+		Pop->Noise(GetActorLocation(), Hurle ? 38.f : 9.f, TEXT("cri"));
 	}
 }
 
@@ -425,6 +438,17 @@ void AZZombie::Tick(float Dt)
 	HitCd -= Dt;
 	if (State == EZZombieState::Mort)
 	{
+		// Six secondes de danger autour du corps, sans traverser les murs.
+		if (Spawn.Variante=="gonfle" && T<6.f && T>=ProchaineToux)
+		{
+			ProchaineToux=T+1.f;
+			APawn* Cible=Player();
+			if (Cible && FVector::Dist(Cible->GetActorLocation(),GetActorLocation())<320 && LibreVers(Cible))
+			{
+				UGameplayStatics::ApplyDamage(Cible,3.f,nullptr,nullptr,nullptr);
+				if (auto* Victime=Cast<AZPlayerCharacter>(Cible)) Victime->Say(TEXT("AIR IRRESPIRABLE · ÉLOIGNEZ-VOUS DU CORPS"));
+			}
+		}
 		TickMort(Dt);
 		return;
 	}
@@ -566,6 +590,19 @@ void AZZombie::TickErre(float Dt, float D, const FVector& ToPlayer)
 	}
 	const float Walk = FMath::Min(Spawn.Speed, 1.05f);
 	const FVector Me = GetActorLocation();
+	if (Spawn.Variante=="patrouille" && AlertT<=0.f)
+	{
+		// Même horloge pour le groupe. Les alertes et la poursuite restent prioritaires.
+		static const FVector Etapes[]={FVector(725,9552,0),FVector(1037,8664,0),FVector(2373,8175,0),FVector(1037,8664,0)};
+		const int32 Phase=int32(GetWorld()->GetTimeSeconds()/23.f)%4;
+		const FVector But=Etapes[Phase]+FVector(0,145*(Spawn.Rang-1),Me.Z);
+		if(FVector::Dist2D(Me,But)>100)
+		{
+			MoveTo(But,Walk*.85f,Dt);
+			FaceYaw(YawOf(GetVelocity()),4.f,Dt);
+		}
+		return;
+	}
 	if (!bEatChecked)
 	{
 		// un corps tout près de sa place : souvent, il est penché dessus (une fois, au premier passage)

@@ -49,6 +49,7 @@ public:
 	UPROPERTY(SaveGame) TMap<FName, FString> Codes;     // code -> « 4071 », tiré à chaque partie
 	UPROPERTY(SaveGame) TSet<FName> FoundDocs;
 	UPROPERTY(SaveGame) TSet<FName> DoneSpots;
+	UPROPERTY(SaveGame) TSet<FName> Fabriquees;
 	UPROPERTY(SaveGame) TMap<FName, FString> ResteFouille;
 	UPROPERTY(SaveGame) TMap<FName, FName> TiroirBas;
 	UPROPERTY(SaveGame) TSet<FName> HautVide;

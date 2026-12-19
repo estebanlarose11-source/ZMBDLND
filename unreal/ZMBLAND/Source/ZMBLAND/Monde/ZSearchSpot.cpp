@@ -1,4 +1,5 @@
 #include "Monde/ZSearchSpot.h"
+#include "Monde/ZAtelier.h"
 #include "Engine/World.h"
 #include "ZEntraide.h"
 #include "Monde/ZMondeSubsystem.h"
@@ -303,6 +304,11 @@ void AZSearchSpot::Search(AZPlayerCharacter* P)
 		if (Battant) Battant->SetVisibility(false,true);
 		Ouverture = 0.f;
 		SetActorTickEnabled(false);
+	}
+	if (bDone)
+	{
+		const FString ObjetAtelier=AZAtelier::Trouvaille(Id);
+		if (!ObjetAtelier.IsEmpty()) Txt.Add(TEXT("ÉTABLI · ")+ObjetAtelier);
 	}
 	if (bDone) { M->TiroirBas.Remove(Id); M->HautVide.Remove(Id); }
 	if (!Suite && !Haut && !DocId.IsNone() && !M->FoundDocs.Contains(DocId))

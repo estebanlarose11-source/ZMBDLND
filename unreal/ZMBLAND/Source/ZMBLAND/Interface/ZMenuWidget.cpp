@@ -1004,7 +1004,10 @@ int32 UZMenuWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allotte
 	}
 	case EZEcran::Fin:
 	{
-		Txt(C, bWinScreen ? TEXT("ZONE LIBÉRÉE · VICTOIRE") : TEXT("TU ES MORT"), 0.f, 220.f, 110.f, bWinScreen ? FLinearColor(FColor(127, 211, 106)) : Blood, 1, 1920.f, true);
+		const auto* Bilan=UZProgressionSubsystem::Get(PC);
+		const FString Entete=bWinScreen && Bilan ? Bilan->TitreFin : FString(bWinScreen ? TEXT("VICTOIRE") : TEXT("TU ES MORT"));
+		if (bWinScreen && Bilan) Txt(C,Bilan->Epilogue,0.f,265.f,24.f,Gold,1,1920.f,true);
+		Txt(C, Entete, 0.f, 200.f, 86.f, bWinScreen ? FLinearColor(FColor(127, 211, 106)) : Blood, 1, 1920.f, true);
 		float Y = 330.f;
 		for (const TPair<FString, FString>& Rw : Rows)
 		{

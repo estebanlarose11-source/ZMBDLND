@@ -5,6 +5,8 @@
 #include "ZProgressionSubsystem.generated.h"
 
 class AZPlayerCharacter;
+class AZZombie;
+class UPointLightComponent;
 class UAudioComponent;
 class AZInterphone;
 
@@ -68,12 +70,13 @@ public:
 	UPROPERTY(SaveGame) int32 Jerrican = 0;        // 0 à la station, 1 porté, 2 au groupe électrogène
 	UPROPERTY(SaveGame) int32 Final = 0;           // 0, 1 combat du Colosse, 2 Colosse tombé (lot U13)
 	UPROPERTY(SaveGame) int32 FinalLeft = 0;       // zombies de la dernière vague encore à venir
-	UPROPERTY(SaveGame) int32 Extraction = 0;      // 0, 1 en route, 2 dans la zone, 3 hélico posé, 4 à bord (lot U13)
+	UPROPERTY(SaveGame) int32 Extraction = 0;      // 0, 1 en route, 2 dans la zone, 3 autocar présent, 4 à bord (lot U13)
 	UPROPERTY(SaveGame) int32 Heard = -1;          // étape dont le message a été écouté à une borne
 	UPROPERTY(SaveGame) FVector2D KeyAt = FVector2D::ZeroVector;   // clé de la réserve par terre (x, z)
 	TOptional<FVector2D> PharmacistAt;             // le pharmacien (zombie) tant qu'il marche
 	TOptional<FVector2D> BossAt;                   // le Colosse (lot U13)
-	float ExtractLeft = 0.f;                       // temps à tenir dans la zone d'atterrissage (lot U13)
+	FString TitreFin, Epilogue;
+	UPROPERTY(SaveGame) float ExtractLeft = 0.f;                       // temps à tenir dans la zone de départ (lot U13)
 	bool bInLZ = false;
 
 	// --- les étapes
@@ -116,6 +119,18 @@ public:
 	void Resumed() { IntroT = 0.f; }
 
 private:
+	void CombatFinal(float Dt, AZPlayerCharacter* P);
+	TWeakObjectPtr<AZZombie> ChefFinal;
+	TWeakObjectPtr<UPointLightComponent> Balise;
+	TArray<TWeakObjectPtr<AZZombie>> Renforts;
+	TOptional<FVector2D> CibleFinale;
+	bool CombatLance=false, CarPresent=false, VagueAnnoncee=false;
+	UPROPERTY(SaveGame) bool Vaincu=false;
+	UPROPERTY(SaveGame) bool Rage=false;
+	UPROPERTY(SaveGame) bool CombatSauve=false;
+	UPROPERTY(SaveGame) float VieChef=-1.f;
+	int32 EnAttente=0;
+	float DelaiChef=7.f, Prochain=0.f;
 	void LoadLines();
 	void BuildSteps();
 	void Start(FName Id);

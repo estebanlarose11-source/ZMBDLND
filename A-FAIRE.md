@@ -132,10 +132,12 @@ ni respiration) : seuls le recul et la chute à la mort la font bouger.
 Les scripts cités sont la **référence** de l'ancienne version pour les systèmes pas encore écrits en C++ (rangés
 dans `unreal/A-PORTER/scripts/`, rien ne les appelle) ; chacun sera supprimé quand son lot sera porté.
 
+### Reprise après U10d sur codex/reprise-ue5
+Voir [le bilan et la recette](unreal/REPRISE.md). Les lots ci-dessus restent ouverts tant que le jeu n’a pas été essayé. Les anciens correctifs Relais, Survie, Entraide et Extension sont déjà intégrés à cette branche.
+
 ## Ensuite : la refonte survival-horror (en C++)
 
-- [ ] **H9. IA zombie** : attirés par la lampe, repas sur les corps (on peut les contourner), pistage sonore de loin,
-  faux morts au sol.
+- [ ] **H9. IA zombie** : attirés par la lampe, repas sur les corps (on peut les contourner), pistage sonore de loin.
   - [x] Discrétion et poursuite (correctif `Furtivite/h9.patch` de graphics-v3, intégré et relu) : seul le faisceau
     de la lampe dirigé sur un zombie allonge sa vue (13 → 22 m) ; éclairé de dos, il se tourne et vient voir ;
     en poursuite, il va à la dernière place où il a vu le joueur (contrôle de vue toutes les 0,18 à 0,28 s), cherche
@@ -143,7 +145,7 @@ dans `unreal/A-PORTER/scripts/`, rien ne les appelle) ; chacun sera supprimé qu
     coups arrêtés par une cloison (canal Visibility) ; repas seulement sur un corps au même étage. Ajout de Claude :
     touché sans le voir (balle à travers un mur), il va d'abord là où était le joueur. `Zombies/ZFurtivite.h`
     (tests hors moteur passés). À essayer (README 57).
-  - [ ] Faux morts au sol.
+  - Décision du propriétaire, aucun faux mort.
 - [ ] **H10. Démembrement fonctionnel** : jambes → rampe, bras → ne saisit plus (os `thigh`, `calf`, `upperarm`,
   `lowerarm`, `head` dans les squelettes).
 - [ ] **H11. Horde errante** : un groupe de vrais zombies qui parcourt les rues, attiré par le bruit, qu'on contourne.
@@ -153,7 +155,7 @@ dans `unreal/A-PORTER/scripts/`, rien ne les appelle) ; chacun sera supprimé qu
 - [ ] **H14. PNJ et choix** : Marc Delacroix (pharmacien, troc), Camille Moreau (blessée : la soigner, l'emmener ou
   non), les pillards de Benoît « le Borgne » Vance (réagissent au bruit et à la vue, tirent, parlent).
 - [ ] **H15. Fins multiples** : extraction seul, avec un survivant, sacrifice, révélation de la vérité.
-- [ ] **H16. Son et mise en scène** : sons étouffés derrière les murs, souffle lié au stress, musique seulement en
+- [ ] **H16. Son et mise en scène** : souffle lié au stress, musique seulement en
   danger critique, coupure de courant à l'hôpital, zombie contre une vitre, scènes courtes (Sequencer : début,
   arrivée au camp, fin), voix distinctes.
 - [ ] **H17. Temps de chargement** (à la fin, quand tout est en place) : mesurer sur le PC du propriétaire, cache de

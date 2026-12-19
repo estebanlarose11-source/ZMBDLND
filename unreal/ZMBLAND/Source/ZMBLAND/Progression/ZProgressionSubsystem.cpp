@@ -179,6 +179,7 @@ FAt UZProgressionSubsystem::Nearest(const TArray<FVector2D>& Pts) const
 FString UZProgressionSubsystem::FinalObj() const
 {
 	const int32 N = FinalLeft;
+	if (!BossAt.IsSet() && !Vaincu) return TEXT("Se préparer à affronter le Colosse");
 	if (BossAt.IsSet())
 	{
 		return TEXT("Abattre le Colosse") + (N > 0 ? FString::Printf(TEXT(" · encore %d zombies ensuite"), N) : FString());
@@ -299,15 +300,15 @@ void UZProgressionSubsystem::BuildSteps()
 		[this]() { return Vaccine >= 2; }, TEXT("camp"), Name(TEXT("r_depot")),
 		[this, Portal]() { return !InCity() ? Portal() : FAt(Hatch); });
 	Add(8, TEXT("Abattre le Colosse et les derniers zombies"), [this]() { return FinalObj(); },
-		[this]() { return Final >= 2; }, TEXT("colosse"), Name(TEXT("r_colosse")), [this]() { return BossAt; });
+		[this]() { return Final >= 2; }, TEXT("colosse"), Name(TEXT("r_colosse")), [this]() { return CibleFinale; });
 	// ---- la vraie fin : l'extraction (lot U13)
-	Add(8, TEXT("Rejoindre la zone de départ (fumée verte)"), Fixed(TEXT("Rejoindre la zone de départ · fumée verte, après les tentes du camp")),
+	Add(8, TEXT("Rejoindre la zone de départ (lumière verte)"), Fixed(TEXT("Rejoindre la zone de départ · lumière verte, après les tentes du camp")),
 		[this]() { return Extraction >= 2; }, TEXT("victoire"), Name(TEXT("r_lz")), AtP(LZ));
 	Add(8, TEXT("Tenir la zone jusqu'à ce que l’autocar arrive"),
 		[this]() { const int32 L = FMath::CeilToInt(ExtractLeft);
 			return bInLZ ? FString::Printf(TEXT("Tenir la zone de départ · autocar dans %d:%02d"), L / 60, L % 60) : FString(TEXT("Revenir dans la zone de départ !")); },
 		[this]() { return Extraction >= 3; }, TEXT("lz"), Name(TEXT("")), AtP(LZ));
-	Add(8, TEXT("Monter dans l’autocar"), Fixed(TEXT("Monter dans l’autocar · porte avant")),
+	Add(8, TEXT("Monter dans l’autocar"), Fixed(TEXT("Choisir au départ · radio à l’ouest, car au centre, grille à l’est")),
 		[this]() { return Extraction >= 4; }, TEXT("helico_pose"), Name(TEXT("helico_pose")), AtP(LZ));
 	Add(8, TEXT("Zone libérée"), Fixed(TEXT("ZONE LIBÉRÉE · VICTOIRE")), []() { return false; }, TEXT(""), Name(TEXT("")), []() { return FAt(); });
 }
@@ -436,6 +437,7 @@ void UZProgressionSubsystem::Tick(float Dt)
 		IntroT -= Dt;
 		return;
 	}
+	CombatFinal(Dt,P);
 	// l'étape en cours
 	const int32 C = Current();
 	if (C != CurStep)

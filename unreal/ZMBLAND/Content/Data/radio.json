@@ -337,19 +337,19 @@
  },
  {
   "id": "victoire",
-  "txt": "Le Colosse est tombé. Un autocar civil arrive. Passez derrière les tentes du camp et rejoignez la fumée verte. Je vais essayer de vous faire monter.",
+  "txt": "Le Colosse est tombé. Un autocar civil arrive. Passez derrière les tentes du camp et rejoignez la lumière verte. Je vais essayer de vous faire monter.",
   "dur": 10.57,
   "who": "ROUSSEL"
  },
  {
   "id": "r_lz",
-  "txt": "Après les tentes du camp. Le point de départ est marqué par la fumée verte.",
+  "txt": "Après les tentes du camp. Le point de départ est marqué par la lumière verte.",
   "dur": 5.36,
   "who": "ROUSSEL"
  },
  {
   "id": "lz",
-  "txt": "Le conducteur vous a vus. Dégagez la voie et tenez la position près de la fumée verte !",
+  "txt": "Le conducteur vous a vus. Dégagez la voie et tenez la position près de la lumière verte !",
   "dur": 6.21,
   "who": "ROUSSEL"
  },

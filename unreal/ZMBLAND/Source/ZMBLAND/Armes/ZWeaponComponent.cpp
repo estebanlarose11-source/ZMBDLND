@@ -667,7 +667,7 @@ void UZWeaponComponent::MarquerSurface(const FHitResult& H)
 
 void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
 {
-	G.Mag -= 1;
+	if (W.Feed!="melee") G.Mag -= 1;
 	AActor* Owner = GetOwner();
 	const FVector Me = Owner->GetActorLocation();
 	OnNoise.Broadcast(Me, W.Bruit, TEXT("tir"));
@@ -690,7 +690,7 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
 	{
 		const FVector D = Spread > 0.f ? FMath::VRandCone(Base, Spread) : Base;
 		TArray<FHitResult> Hits;
-		GetWorld()->LineTraceMultiByChannel(Hits, O, O + D * 15000.f, BalleChannel, Q);
+		GetWorld()->LineTraceMultiByChannel(Hits, O, O + D * (W.bCraft ? (W.Id=="baton" ? 240.f : W.Range*100.f) : 15000.f), BalleChannel, Q);
 		int32 Pen = W.Pen;
 		TSet<AActor*> Seen;                 // un corps touché par plusieurs de ses composants ne compte qu'une fois
 		for (const FHitResult& H : Hits)
@@ -707,7 +707,7 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
 			const bool bBody = A && A->CanBeDamaged() && A->IsA<APawn>();
 			if (!bBody)
 			{
-				MarquerSurface(H);
+				if (!W.bCraft || W.Id=="riveteuse") MarquerSurface(H);
 				break;
 			}
 			if (Pen <= 0)
@@ -750,7 +750,7 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
 	}
 	SpreadBoost = FMath::Min(0.04f, SpreadBoost + W.Rec * 0.35f);
 	Kick = FMath::Min(1.f, Kick + (W.Pel > 1 ? 1.f : (W.bAuto ? 0.4f : 0.75f)));
-	FlashT = 0.05f;
+	FlashT = W.Feed=="melee" || W.Id=="arbalete" ? 0.f : 0.05f;
 }
 
 void UZWeaponComponent::TickComponent(float Dt, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
@@ -759,6 +759,12 @@ void UZWeaponComponent::TickComponent(float Dt, ELevelTick TickType, FActorCompo
 	FZGun* G = Gun();
 	const FZWeaponDef* W = CurDef();
 	const float Now = GetWorld()->GetTimeSeconds();
+	if (G && W && W->Feed=="energy" && G->Mag<W->Mag && Now-LastFire>=1.1f)
+	{
+		RechargeCellule+=Dt;
+		if (RechargeCellule>=1.1f) { ++G->Mag; RechargeCellule=0.f; }
+	}
+	else RechargeCellule=0.f;
 
 	if (SwapT > 0.f)
 	{

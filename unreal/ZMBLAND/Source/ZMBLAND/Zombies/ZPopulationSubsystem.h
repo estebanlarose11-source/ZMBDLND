@@ -44,6 +44,7 @@ public:
 	bool PickSpawn(float RMin, float RMax, FVector& Out) const;
 	/** Zombies vivants (population et renforts). */
 	int32 AliveCount() const;
+	bool SansZombies() const { return bOff; }
 
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") int32 Kills = 0;
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") int32 Heads = 0;

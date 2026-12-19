@@ -29,6 +29,8 @@ struct FZZombieSpawn
 	UPROPERTY(BlueprintReadWrite, Category = "ZMB") bool bSlow = false;  // combinaison étanche : ne court jamais
 	UPROPERTY(BlueprintReadWrite, Category = "ZMB") FName Pose;          // « » | mur | endormi
 	UPROPERTY(BlueprintReadWrite, Category = "ZMB") FString Quartier;
+	FName Variante;
+	int32 Rang=0;
 };
 
 UENUM(BlueprintType)
@@ -123,6 +125,8 @@ private:
 	float T = 0.f;
 	float LookT = 0.f;
 	float GroanT = 2.f;
+	float CriPret=0.f;
+	float ProchaineToux=0.f;
 	float RotationChoc = 0.f;
 	float HitCd = 0.f;
 	float Flinch = 0.f;

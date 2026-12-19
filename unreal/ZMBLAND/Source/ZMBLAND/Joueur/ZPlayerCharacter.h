@@ -137,6 +137,7 @@ private:
 	void OnTorch(const FInputActionValue& V);
 	void OnShakeLamp(const FInputActionValue& V);
 	void OnSac(const FInputActionValue& V);
+	void OnLancer(const FInputActionValue& V);
 	void OnHeal(const FInputActionValue& V);
 	void OnFireStart(const FInputActionValue& V);
 	void OnFireStop(const FInputActionValue& V);
@@ -174,6 +175,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActTorch;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActShake;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActSac;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ActLancer;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActHeal;
 	UPROPERTY(Transient) TObjectPtr<class UZSacWidget> SacWidget;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActFire;

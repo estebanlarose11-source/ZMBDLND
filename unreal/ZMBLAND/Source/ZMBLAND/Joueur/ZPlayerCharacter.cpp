@@ -22,6 +22,7 @@
 #include "CollisionQueryParams.h"
 #include "ZMBLAND.h"
 #include "Camera/CameraComponent.h"
+#include "Monde/ZLeurre.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -197,6 +198,7 @@ void AZPlayerCharacter::BuildInput()
 	ActTorch = MakeAction(TEXT("IA_Lampe"), EInputActionValueType::Boolean);
 	ActShake = MakeAction(TEXT("IA_SecouerLampe"), EInputActionValueType::Boolean);
 	ActSac = MakeAction(TEXT("IA_Sac"), EInputActionValueType::Boolean);
+	ActLancer = MakeAction(TEXT("IA_Lancer"), EInputActionValueType::Boolean);
 	ActHeal = MakeAction(TEXT("IA_Soin"), EInputActionValueType::Boolean);
 	ActFire = MakeAction(TEXT("IA_Tir"), EInputActionValueType::Boolean);
 	ActAim = MakeAction(TEXT("IA_Visee"), EInputActionValueType::Boolean);
@@ -262,6 +264,8 @@ void AZPlayerCharacter::BuildMapping()
 
 	Map(ActSac, TEXT("sac"));
 	Mapping->MapKey(ActSac, EKeys::Gamepad_Special_Left);
+	Map(ActLancer, TEXT("lancer"));
+	Mapping->MapKey(ActLancer, EKeys::Gamepad_RightShoulder);
 	Map(ActHeal, TEXT("soigner"));
 	Mapping->MapKey(ActHeal, EKeys::Gamepad_DPad_Down);
 	Map(ActShake, TEXT("secouer"));
@@ -334,6 +338,7 @@ void AZPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	EIC->BindAction(ActTorch, ETriggerEvent::Started, this, &AZPlayerCharacter::OnTorch);
 	EIC->BindAction(ActShake, ETriggerEvent::Started, this, &AZPlayerCharacter::OnShakeLamp);
 	EIC->BindAction(ActSac, ETriggerEvent::Started, this, &AZPlayerCharacter::OnSac);
+	EIC->BindAction(ActLancer, ETriggerEvent::Started, this, &AZPlayerCharacter::OnLancer);
 	EIC->BindAction(ActHeal, ETriggerEvent::Started, this, &AZPlayerCharacter::OnHeal);
 	EIC->BindAction(ActFire, ETriggerEvent::Started, this, &AZPlayerCharacter::OnFireStart);
 	EIC->BindAction(ActFire, ETriggerEvent::Completed, this, &AZPlayerCharacter::OnFireStop);
@@ -562,7 +567,8 @@ bool AZPlayerCharacter::GiveLoot(FName Kind, FString& Msg)
 	}
 	else if (Kind == "bouteille" || Kind == "brique")
 	{
-		Msg = Nom + TEXT(" (POUR LANCER)");
+		const auto* Partie=UZPartieSubsystem::Get(this);
+		Msg = Nom + TEXT(" · lancer avec ") + (Partie ? Partie->KeyLabel("lancer") : FString(TEXT("B")));
 	}
 	else if (Kind == "conserve" || Kind == "cigarettes" || Kind == "alcool" || Kind == "cafe" || Kind == "antibio" || Kind == "entretien")
 	{
@@ -654,6 +660,21 @@ void AZPlayerCharacter::OnShakeLamp(const FInputActionValue&)
 void AZPlayerCharacter::OnSac(const FInputActionValue&)
 {
 	ToggleSac();
+}
+
+void AZPlayerCharacter::OnLancer(const FInputActionValue&)
+{
+	if (!IsAlive() || !Sac || !Camera || HoldT>=0.f || (SacWidget && SacWidget->IsInViewport())) return;
+	const bool Verre=Sac->Count("bouteille")>0;
+	const FName Objet=Verre ? "bouteille" : "brique";
+	if (Sac->Count(Objet)<1) { Say(TEXT("Aucune bouteille ni brique")); return; }
+	FActorSpawnParameters Sp;
+	Sp.Owner=this;
+	Sp.Instigator=this;
+	auto* L=GetWorld()->SpawnActor<AZLeurre>(Camera->GetComponentLocation(),FRotator::ZeroRotator,Sp);
+	if (!L) return;
+	if (!Sac->Remove(Objet)) { L->Destroy(); return; }
+	L->Lancer(Verre,Camera->GetForwardVector());
 }
 
 void AZPlayerCharacter::OnHeal(const FInputActionValue&)
