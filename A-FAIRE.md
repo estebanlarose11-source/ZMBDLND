@@ -1443,6 +1443,12 @@ des captures, et ne casse pas les autres.
   l'établi ; anciennes sauvegardes converties ; CHECK armes).
   Ancien texte du lot : chargeurs comptés, rechargement qui perd le chargeur entamé, enrayement (plus
   fréquent quand l'arme est usée), entretien ; bâton électrique : charge, dégradation, recharge sur batterie.
+- [x] **H5 bis. Écran du sac dans le style de l'image du propriétaire** (demande du 19 décembre 2026, fait :
+  sac_ecran.gd, shaders ui_flou et ui_grunge) : jeu flouté derrière, cadres sombres au bord usé, onglets Inventaire ·
+  Carte · Quêtes · Paramètres et croix rouge ; grille 6 × 4 aux cases arrondies, objets dessinés (icônes faites en
+  code) qu'on déplace à la souris ; panneau de détail (sac dessiné et « Sélectionnez un objet… » quand rien n'est
+  choisi), poids porté, équipement (2 armes longues + 1 de poing, état) et ceinture ; barre des touches E utiliser,
+  R jeter, F équiper, souris déplacer ; vie, lampe et souffle en haut à gauche ; manette : croix, A, X, Y, LB / RB.
 - [ ] **H6. Blessures localisées** : saignement (bandage), jambe touchée (boiterie → attelle), morsure (infection qui
   monte → doses d'antiviral) ; plus de vie qui remonte seule ; HUD discret (silhouette dans l'inventaire).
 - [ ] **H7. Sauvegarde en refuge** : lit et radio du camp, format v2, plus d'écriture auto ni depuis la pause.

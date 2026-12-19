@@ -1199,9 +1199,9 @@ func _check_sac() -> void:
 	G.mode = "play"
 	open_sac()
 	var shown: bool = hud.screens.sac.visible
-	var drops: int = hud.sac_list.get_child_count()
+	var drops: int = hud.sac_scr.panels.size()
 	close_sac()
-	print("CHECK sac : %d/24 cases pleines, place pour une brique %s, trousse refusée %s · après en avoir jeté une %s · « %s » → trousses %d · arme de poing remplacée à %d · 3 armes %s · arme longue remplacée à %d → %s · écran %s (%d boutons Jeter)" % [
+	print("CHECK sac : %d/24 cases pleines, place pour une brique %s, trousse refusée %s · après en avoir jeté une %s · « %s » → trousses %d · arme de poing remplacée à %d · 3 armes %s · arme longue remplacée à %d → %s · écran %s (%d cadres)" % [
 		full_cells, room_full, not med_ok, after, pick_txt, back, r_pistol, three, r_long, after_long, shown, drops])
 	S.reset(); G.troc.reset()
 	P.guns = g0; P.cur = c0; P.meds = m0; P.jets = j0; P.ammo = a0
@@ -1607,6 +1607,16 @@ func _tour() -> void:
 		G.mode = "play"
 		open_sac()
 		await _snap("sac_ecran", 8)
+		var sc = hud.sac_scr
+		sc.cursor = Vector2i(2, 0); sc._select_cursor()
+		await _snap("sac_detail", 4)
+		sc.cursor = Vector2i(0, 4); sc._select_cursor()
+		await _snap("sac_arme", 4)
+		sc.set_tab("carte")
+		await _snap("sac_carte", 6)
+		sc.set_tab("quetes")
+		await _snap("sac_quetes", 6)
+		sc.set_tab("inv"); sc.sel = null
 		close_sac()
 		G.cheat.noz = false
 	if only.contains("troc"):           # H2 : le troc avec le survivant du gymnase, à travers la porte

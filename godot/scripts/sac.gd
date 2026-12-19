@@ -26,8 +26,29 @@ func info(id: String) -> Array:
 		return [1, 1, "Munitions " + G.weapons.cal_name(id.substr(4)), Color("#6b5a2e")]
 	return [1, 1, id, Color("#555555")]
 const NEAR := 1.3
+## poids (kg) et description de chaque objet (écran du sac, sac_ecran.gd)
+const KG := {"trousse": 0.6, "bouteille": 0.4, "brique": 2.2, "conserve": 0.45, "cigarettes": 0.1, "alcool": 1.1,
+	"cafe": 0.25, "antibio": 0.08, "entretien": 0.35}
+## poids d'une cartouche par calibre (kg)
+const KG_CAL := {"9mm": 0.012, "50ae": 0.03, "762": 0.025, "556": 0.012, "545": 0.011, "12": 0.04, "rivet": 0.01,
+	"scie": 0.15, "cellule": 0.3, "acide": 0.1, "gaz": 0.004, "carreau": 0.06}
+const KG_GUN := {"xd": 0.7, "deagle": 2.0, "sniper": 4.5, "kdw": 2.6, "scorpion": 2.8, "saiga": 3.6, "spas12": 4.4,
+	"m4a1": 3.4, "ak74": 3.6, "riveteuse": 3.0, "lancescie": 5.0, "impulsion": 6.0, "acide": 1.8, "chalumeau": 4.0,
+	"arbalete": 3.2, "masse": 6.0, "baton": 2.4}
+const DESC := {
+	"trousse": "Compresses, bande, désinfectant. Rend une bonne partie de la vie, en quelques secondes.",
+	"bouteille": "Une bouteille vide. Lancée, elle se brise et attire les zombies là où elle tombe.",
+	"brique": "Lourde. Lancée loin, elle fait du bruit et détourne les zombies.",
+	"conserve": "Rare et précieuse : les survivants l'acceptent volontiers en échange.",
+	"cigarettes": "Un paquet presque plein. Monnaie d'échange courante auprès des survivants.",
+	"alcool": "Une bouteille entamée. Se troque bien.",
+	"cafe": "Un paquet de café moulu, encore fermé. Se troque.",
+	"antibio": "Contre l'infection. Très recherchés par les survivants.",
+	"entretien": "Huile, écouvillon et brosse. Remet une arme usée en état : elle s'enraye moins.",
+}
 
 var poses: Array = []                  # objets jetés : {id, p (Vector3), node}
+var place := {}                        # objet du sac (« id#n ») → case choisie à la souris (Vector2i)
 
 ## Ce qu'il y a dans le sac, une entrée par objet.
 func contents() -> Array:
@@ -82,9 +103,92 @@ func pack(list: Array) -> Variant:
 func room(id: String) -> bool:
 	return pack(contents() + [id]) != null
 
+## Chaque objet du sac avec un nom à lui : « trousse#0 », « trousse#1 »…
+func keys() -> Array:
+	var n := {}
+	var out: Array = []
+	for id in contents():
+		var k: int = int(n.get(id, 0))
+		n[id] = k + 1
+		out.append([id, "%s#%d" % [id, k]])
+	return out
+
+## La grille telle qu'on la voit : les objets déplacés à la souris restent où on les a mis, les autres prennent la
+## première place libre ; si ça ne tient plus, tout est rangé à nouveau. [[id, x, y, w, h, clé], …]
 func layout() -> Array:
+	var ks := keys()
+	if not place.is_empty():
+		var used := PackedByteArray(); used.resize(W * H)
+		var out: Array = []
+		var rest: Array = []
+		for e in ks:
+			if place.has(e[1]) and _put(used, info(e[0]), place[e[1]]): out.append([e[0], place[e[1]].x, place[e[1]].y, info(e[0])[0], info(e[0])[1], e[1]])
+			else: rest.append(e)
+		rest.sort_custom(func(a, b): return info(a[0])[1] * 10 + info(a[0])[0] > info(b[0])[1] * 10 + info(b[0])[0])
+		var ok := true
+		for e in rest:
+			var at := _free(used, info(e[0]))
+			if at.x < 0: ok = false; break
+			_put(used, info(e[0]), at)
+			out.append([e[0], at.x, at.y, info(e[0])[0], info(e[0])[1], e[1]])
+		if ok: return out
+		place.clear()
 	var p = pack(contents())
-	return p if p != null else []
+	if p == null: return []
+	# les clés dans l'ordre du rangement (même sorte : même ordre)
+	var n := {}
+	for e in p:
+		var k: int = int(n.get(e[0], 0)); n[e[0]] = k + 1
+		e.append("%s#%d" % [e[0], k])
+	return p
+
+func _put(used: PackedByteArray, it: Array, at: Vector2i) -> bool:
+	if at.x < 0 or at.y < 0 or at.x + int(it[0]) > W or at.y + int(it[1]) > H: return false
+	for yy in int(it[1]):
+		for xx in int(it[0]):
+			if used[(at.y + yy) * W + at.x + xx] != 0: return false
+	for yy in int(it[1]):
+		for xx in int(it[0]): used[(at.y + yy) * W + at.x + xx] = 1
+	return true
+
+func _free(used: PackedByteArray, it: Array) -> Vector2i:
+	for y in H - int(it[1]) + 1:
+		for x in W - int(it[0]) + 1:
+			var ok := true
+			for yy in int(it[1]):
+				for xx in int(it[0]):
+					if used[(y + yy) * W + x + xx] != 0: ok = false
+			if ok: return Vector2i(x, y)
+	return Vector2i(-1, -1)
+
+## Déplacer un objet (glisser à la souris) : les autres restent où ils sont. false si la place est prise.
+func move(key: String, x: int, y: int) -> bool:
+	var lay := layout()
+	var used := PackedByteArray(); used.resize(W * H)
+	var me = null
+	for e in lay:
+		if e[5] == key: me = e; continue
+		_put(used, info(e[0]), Vector2i(e[1], e[2]))
+	if me == null or not _put(used, info(me[0]), Vector2i(x, y)): return false
+	for e in lay: place[e[5]] = Vector2i(e[1], e[2])
+	place[key] = Vector2i(x, y)
+	return true
+
+## Poids porté (sac, cartouches, armes), en kg.
+func weight() -> float:
+	var kg := 0.0
+	var P = G.player
+	for id in contents():
+		if not String(id).begins_with("mun_"): kg += float(KG.get(id, 0.2))
+	for c in P.ammo: kg += float(KG_CAL.get(c, 0.015)) * int(P.ammo[c])
+	for g in P.guns: kg += float(KG_GUN.get(g.id, 3.0))
+	return kg
+
+func describe(id: String) -> String:
+	if id.begins_with("mun_"):
+		var c := id.substr(4)
+		return "Cartouches de %s en vrac (%d par boîte). Elles servent à garnir les chargeurs : R tenu, en jeu." % [G.weapons.cal_name(c), G.weapons.box(c)]
+	return String(DESC.get(id, ""))
 
 func cells_used() -> int:
 	var n := 0
@@ -188,6 +292,7 @@ func full_msg() -> void:
 func reset() -> void:
 	for e in poses: e.node.queue_free()
 	poses.clear()
+	place.clear()
 
 func state() -> Array:
 	return poses.map(func(e): return {"id": e.id, "p": [e.p.x, e.p.y, e.p.z], "n": int(e.get("n", 1))})
