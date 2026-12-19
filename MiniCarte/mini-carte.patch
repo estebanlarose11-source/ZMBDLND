@@ -1,0 +1,124 @@
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Interface/ZHUD.cpp b/unreal/ZMBLAND/Source/ZMBLAND/Interface/ZHUD.cpp
+index 5bc7e0d..d81c46c 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Interface/ZHUD.cpp
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Interface/ZHUD.cpp
+@@ -10,6 +10,7 @@
+ #include "Progression/ZProgressionSubsystem.h"
+ #include "Core/ZCoord.h"
+ #include "Monde/ZInterphone.h"
++#include "Monde/ZSouterrain.h"
+ #include "Engine/Canvas.h"
+ #include "Engine/Engine.h"
+ #include "Engine/Font.h"
+@@ -344,6 +345,34 @@ void AZHUD::DrawMiniMap(float W, float H)
+ 			DrawTexture(Tx, O.X, O.Y, Sz, Sz, Uv.X, Uv.Y, 2.f * R / Wsz.X, 2.f * R / Wsz.Y);
+ 		}
+ 	}
++	else
++	{
++		// Réutiliser les salles du jeu et limiter chaque rectangle au cadre.
++		const FLinearColor Sewer = Hx(TEXT("375452"));
++		const FLinearColor Metro = Hx(TEXT("655744"));
++		AZSouterrain::ParcourirPlan(
++			[&](FVector2D Lo, FVector2D Hi, int32 Zone)
++			{
++				const FVector2D A = ToPx(Lo), B = ToPx(Hi);
++				const double X0 = FMath::Max(O.X, A.X), Y0 = FMath::Max(O.Y, A.Y);
++				const double X1 = FMath::Min(O.X + Sz, B.X), Y1 = FMath::Min(O.Y + Sz, B.Y);
++				if (X1 > X0 && Y1 > Y0)
++				{
++					DrawRect(Zone == 1 ? Sewer : Metro, X0, Y0, X1 - X0, Y1 - Y0);
++				}
++			},
++			[&](FVector2D ExitAt)
++			{
++				const FVector2D E = ToPx(ExitAt);
++				const float D = 5.f * S;
++				if (E.X < O.X + D || E.Y < O.Y + D || E.X > O.X + Sz - D || E.Y > O.Y + Sz - D)
++				{
++					return;
++				}
++				DrawRect(Hx(TEXT("9affb3")), E.X - D, E.Y - D, 2.f * D, 2.f * D);
++				DrawRect(FLinearColor::Black, E.X - D * .55f, E.Y - D * .55f, D * 1.1f, D * 1.1f);
++			});
++	}
+ 	// quadrillage de 10 m
+ 	for (double G = FMath::CeilToDouble(R0.X / 10.0) * 10.0; G < R0.X + 2.0 * R; G += 10.0)
+ 	{
+@@ -362,9 +391,16 @@ void AZHUD::DrawMiniMap(float W, float H)
+ 		if (Tg.IsSet())
+ 		{
+ 			FVector2D Q = ToPx(*Tg);
+-			const bool bOut = Q.X < O.X + 9.f * S || Q.X > O.X + Sz - 9.f * S || Q.Y < O.Y + 9.f * S || Q.Y > O.Y + Sz - 9.f * S;
+-			Q.X = FMath::Clamp(Q.X, O.X + 9.f * S, O.X + Sz - 9.f * S);
+-			Q.Y = FMath::Clamp(Q.Y, O.Y + 9.f * S, O.Y + Sz - 9.f * S);
++			// Intersection du rayon joueur-objectif avec le cadre, sans changer le cap.
++			const FVector2D Center = O + FVector2D(Sz, Sz) * 0.5;
++			const FVector2D Delta = Q - Center;
++			const double Extent = FMath::Max(FMath::Abs(Delta.X), FMath::Abs(Delta.Y));
++			const double Limit = Sz * 0.5 - 9.0 * S;
++			const bool bOut = Extent > Limit;
++			if (bOut)
++			{
++				Q = Center + Delta * (Limit / Extent);
++			}
+ 			const float Rr = (bOut ? 5.5f : 7.f + 1.5f * FMath::Sin(GetWorld()->GetTimeSeconds() * 5.f)) * S;
+ 			Diamond(Q, Rr, bOut ? FLinearColor(Gold.R, Gold.G, Gold.B, 0.75f) : Gold);
+ 		}
+@@ -382,7 +418,13 @@ void AZHUD::DrawMiniMap(float W, float H)
+ 	Txt(TEXT("N"), O.X + Sz - 8.f * S, O.Y + 4.f * S, 16.f, Sand, 2, true);
+ 	// sous la carte : où l'on est
+ 	FString Where = bUnder ? TEXT("SOUS TERRE") : (Pm.Y < 12.0 ? TEXT("COMPLEXE") : TEXT("VILLE"));
+-	if (!bUnder)
++	if (bUnder)
++	{
++		const int32 Zone = AZSouterrain::ZoneAt(Mp);
++		if (Zone == 1) Where = TEXT("ÉGOUTS");
++		if (Zone == 2) Where = TEXT("MÉTRO");
++	}
++	else
+ 	{
+ 		double Best = 22.0;
+ 		for (const ZCarte::FLieu& L : ZCarte::Lieux())
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSouterrain.cpp b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSouterrain.cpp
+index d43d178..951e007 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSouterrain.cpp
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSouterrain.cpp
+@@ -74,6 +74,22 @@ AZSouterrain::AZSouterrain()
+ 	SetRootComponent(Base);
+ }
+ 
++void AZSouterrain::ParcourirPlan(TFunctionRef<void(FVector2D, FVector2D, int32)> Salle,
++	TFunctionRef<void(FVector2D)> Sortie)
++{
++	for (const FSalle& Room : Salles)
++	{
++		Salle(FVector2D(Room.X0, Room.Z0), FVector2D(Room.X1, Room.Z1), Room.Zone);
++	}
++	for (const FPassage& Link : Passages)
++	{
++		if (Link.bFrom_Under && !Link.bToUnder)
++		{
++			Sortie(FVector2D(Link.X, Link.Z));
++		}
++	}
++}
++
+ int32 AZSouterrain::ZoneAt(const FVector& Map)
+ {
+ 	if (Map.Y > SousY + 15.0)
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSouterrain.h b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSouterrain.h
+index 1a2140a..8448f1c 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSouterrain.h
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZSouterrain.h
+@@ -45,6 +45,10 @@ class ZMBLAND_API AZSouterrain : public AActor, public IZInteractable
+ 
+ public:
+ 	AZSouterrain();
++
++	/** Plan en mètres. Les sorties ne comprennent que les remontées praticables. */
++	static void ParcourirPlan(TFunctionRef<void(FVector2D, FVector2D, int32)> Salle,
++		TFunctionRef<void(FVector2D)> Sortie);
+ 	virtual void BeginPlay() override;
+ 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
+ 	virtual void Tick(float Dt) override;
