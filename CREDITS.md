@@ -4,10 +4,10 @@
 
 - **Zombie Soldier** par Peter_D (https://sketchfab.com/better_peter), Sketchfab,
   https://sketchfab.com/models/176e930e63d144cc8f615b8dd3a8c74f
-  → le zombie « soldat » (`godot/assets/zombies3d/soldat.glb`). Utilisé tel quel, un peu assombri dans le jeu.
+  → le zombie « soldat » (`unreal/Import/Sources/zombies3d/soldat.glb`). Utilisé tel quel, un peu assombri dans le jeu.
 - **Zombie Hazmat** par LxNazarov (https://sketchfab.com/LxNazarov), Sketchfab,
   https://sketchfab.com/models/49b3b4307f6a4d2386fdb02354158d04
-  → le zombie en combinaison (`godot/assets/zombies3d/hazmat.glb`). Utilisé tel quel, un peu assombri, marche
+  → le zombie en combinaison (`unreal/Import/Sources/zombies3d/hazmat.glb`). Utilisé tel quel, un peu assombri, marche
   rejouée sur place dans le jeu.
 - **Zombie (Male 1)** et **Zombie (Female 1)** par LokitoBlu (https://sketchfab.com/martinezequielgorno), Sketchfab,
   https://sketchfab.com/3d-models/zombie-male-1-f40dda49b8b94f2faedf58679f676763 et
@@ -36,20 +36,20 @@
 - **GORETHAX // The Chainbound Devourer** par Atahan3D (https://sketchfab.com/Atahan3D), Sketchfab,
   https://sketchfab.com/3d-models/gorethax-the-chainbound-devourer-eb3b33890c1a49e48518ff5728de2c39
   → le Colosse, boss de la dernière quête (`colosse.glb`) : maillage allégé (310 000 → 50 000 triangles), sans la
-  texture métal / rugosité, recalé sur le squelette du soldat et animé (`godot/tools/blender/zombies/colosse.sh`).
+  texture métal / rugosité, recalé sur le squelette du soldat et animé (outil maison, voir `historique/`).
 
   Ces neuf modèles (le Colosse compris) n'avaient ni squelette ni animation : ils ont été repliés dans la pose du soldat, recalés sur son
-  squelette et animés avec ses animations (marche, course, attaque, mort) par `godot/tools/blender/zombies/` (Blender).
+  squelette et animés avec ses animations (marche, course, attaque, mort) par un outil maison (voir `historique/`) (Blender).
   Les modèles ainsi modifiés restent sous licence CC BY 4.0.
 
-  La horde derrière le grillage de la ville (`godot/assets/horde/`) reprend ces mêmes modèles (civil, femme, blouse,
-  soldat, brute, costume, ouvrier, policier, employée), allégés et figés en textures d'animation par `godot/tools/blender/zombies/horde.py` : même licence.
+  La horde derrière le grillage de la ville (`unreal/Import/Sources/horde/`) reprend ces mêmes modèles (civil, femme, blouse,
+  soldat, brute, costume, ouvrier, policier, employée), allégés et figés en textures d'animation par un outil maison (voir `historique/`) : même licence.
 
 ## La ville de l'acte 2 et ses épaves (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
-Tous sur Sketchfab ; textures réduites, modèles allégés pour le jeu (`godot/assets/ville/`) ; la ville est salie par
+Tous sur Sketchfab ; textures réduites, modèles allégés pour le jeu (`unreal/Import/Sources/ville/`) ; la ville est salie par
 le jeu (pelouses jaunies, poussière, suie) ; des fenêtres s'allument avec le courant
-(carte des vitres faite par `godot/tools/ville_textures.py`).
+(carte des vitres faite par un outil maison (voir `historique/`)).
 
 - **Low Poly City v2** par Riyan, https://sketchfab.com/3d-models/low-poly-city-v2-9c06dab22dfa4292b5d6390a5148dda4
   → la ville (`ville.glb`), envoyée par le propriétaire.
@@ -63,7 +63,7 @@ le jeu (pelouses jaunies, poussière, suie) ; des fenêtres s'allument avec le c
 ## Forêts et rochers de la vallée (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
 Tous sur Sketchfab ; chaque arbre réuni en un seul objet, tronc allégé, textures en WebP, et une image de face de chaque
-sapin pour les forêts au loin (`godot/tools/blender/nature/arbres.py`, `loin.py`) → `godot/assets/nature/`.
+sapin pour les forêts au loin (un outil maison (voir `historique/`), `loin.py`) → `unreal/Import/Sources/nature/`.
 
 - **Pine Tree [Game-ready]** par Oskar « K1TT3N » Adamczyk (https://sketchfab.com/K1TT3N),
   https://sketchfab.com/3d-models/pine-tree-game-ready-dc3fbd9205cf4027a4455d1f415e0478 → le grand sapin (`sapin.glb`).
@@ -74,8 +74,8 @@ sapin pour les forêts au loin (`godot/tools/blender/nature/arbres.py`, `loin.py
 
 ## Armes en main de 2026 : bras, armes et animations (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
-Tous sur Sketchfab ; allégés pour le jeu par `godot/tools/sketchfab/armes.mjs` (textures réduites, animations allégées,
-décor des packs enlevé) → `godot/assets/armes/`.
+Tous sur Sketchfab ; allégés pour le jeu par un outil maison (voir `historique/`) (textures réduites, animations allégées,
+décor des packs enlevé) → `unreal/Import/Sources/armes/`.
 
 - **FPS pistol animations** par Cransh (https://sketchfab.com/ccransh), https://sketchfab.com/models/0d7a343dcb6f401197a73c91aee93f6d
   (pistolet Springfield Armory XD par raimeiyonke, bras « FP Arms » par DJMaesen) → le Springfield XD (`xd.glb`).
@@ -102,8 +102,8 @@ décor des packs enlevé) → `godot/assets/armes/`.
 
 ## Établi et armes bricolées (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
-Tous sur Sketchfab ; allégés, tournés et mis à l'échelle par `godot/tools/sketchfab/bricole.mjs` (textures en WebP,
-maillages fusionnés, animations enlevées) → `godot/assets/bricole/`.
+Tous sur Sketchfab ; allégés, tournés et mis à l'échelle par un outil maison (voir `historique/`) (textures en WebP,
+maillages fusionnés, animations enlevées) → `unreal/Import/Sources/bricole/`.
 
 - **Old Work Bench** par Oliver Triplett (https://sketchfab.com/OliverTriplett),
   https://sketchfab.com/3d-models/old-work-bench-9fbc30ba31a546fe9370e6de2dcc0707 → l'établi de la salle forte (`etabli.glb`).
@@ -131,13 +131,13 @@ maillages fusionnés, animations enlevées) → `godot/assets/bricole/`.
 
 ## Véhicules de 2026 et mobilier du laboratoire (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
-Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mjs` → `godot/assets/ville/` et `godot/assets/labo/`.
+Tous sur Sketchfab ; découpés et allégés par un outil maison (voir `historique/`) → `unreal/Import/Sources/ville/` et `unreal/Import/Sources/labo/`.
 
 - **Generic passenger car pack** par Comrade1280 (https://sketchfab.com/comrade1280), https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5
   → berline, SUV, citadine, pick-up, monospace, familiale, compacte, tout-terrain, coupé.
 - **Generic civil service vehicles pack** par Comrade1280, https://sketchfab.com/models/8ff2a13f30914932a70c7950cfa58465
   → voiture de police, ambulance, camion de pompiers, bus, taxi. Modifiés : inscriptions passées en français (« URGENCE 17 »,
-  « SAPEURS-POMPIERS 18 », girouette du bus « HOPITAL NORD ») par `godot/tools/ville_textures.py` ; gyrophares ajoutés par le jeu.
+  « SAPEURS-POMPIERS 18 », girouette du bus « HOPITAL NORD ») par un outil maison (voir `historique/`) ; gyrophares ajoutés par le jeu.
 - **Free Burned Police Cars** par Renafox (https://sketchfab.com/kryik1023), https://sketchfab.com/models/ad16f7085cb047b494997cf9efed5059
   → les voitures de police brûlée et retournée.
 - **Server Rack** par Spellkaze, https://sketchfab.com/models/62f6779cb7e448b19aaf58544c3c7218 → les baies de serveurs.
@@ -147,7 +147,7 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
 - **Warning Signs | Virus Laboratory** et **Laboratory Cabinet Storage** par Naked Singularity Studio (https://sketchfab.com/nakedsingularity),
   https://sketchfab.com/models/4759b716961d4e9d904088ddb5ff8360 et https://sketchfab.com/models/6c5d3bde09dd4f55ad973d8429441190
   → les panneaux « danger biologique » et les armoires du labo.
-  Modifiés : textes des panneaux traduits en français et écran des ordinateurs redessiné (`godot/tools/labo_textures.py`).
+  Modifiés : textes des panneaux traduits en français et écran des ordinateurs redessiné (outil maison, voir `historique/`).
 - **Gas Mask "Hamster"** par DenisKorablyov, https://sketchfab.com/models/81f4750839c74cb0bb088de8ff79cd11 → les masques à gaz.
 - **Modern Fire Extinguisher** par louis-muir (https://sketchfab.com/louir-muir), https://sketchfab.com/models/d5aa2d0ead914e8794a7d46acc12d2d9 → les extincteurs.
 
@@ -155,17 +155,17 @@ Tous sur Sketchfab ; découpés et allégés par `godot/tools/sketchfab/decor.mj
 
 - **Subway Car (R62A)** par subink (https://sketchfab.com/subink), https://sketchfab.com/models/eeccd33aab144e76937c1ebdbc1faa74
   (récupéré par le jeu de données Objaverse, licence d'origine conservée) → les deux voitures arrêtées à la station
-  Bellevigne (`godot/assets/souterrain/rame.glb`). Modifiées : les deux images d'origine (affiches réelles, plan en anglais)
-  sont retirées du fichier et remplacées par nos images en français (`godot/tools/souterrain_textures.py`), deux portes
-  arrachées (triangles retirés au chargement), inox terni, vitres salies, éclairage éteint (`godot/scripts/souterrain.gd`).
+  Bellevigne (`unreal/Import/Sources/souterrain/rame.glb`). Modifiées : les deux images d'origine (affiches réelles, plan en anglais)
+  sont retirées du fichier et remplacées par nos images en français (outil maison, voir `historique/`), deux portes
+  arrachées (triangles retirés au chargement), inox terni, vitres salies, éclairage éteint (outil maison, voir `historique/`).
 
 ## La liste « En attente de Sketchfab » (décembre 2026) (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
-Tous sur Sketchfab ; découpés, remis à leur vraie taille, allégés par `godot/tools/sketchfab/liste.mjs` → `godot/assets/<dossier>/`
+Tous sur Sketchfab ; découpés, remis à leur vraie taille, allégés par un outil maison (voir `historique/`) → `unreal/Import/Sources/<dossier>/`
 (quelques-uns récupérés par le jeu de données Objaverse, même modèle, licence d'origine conservée). Modifiés : textes et marques
 effacés des textures (`efface` dans `liste.mjs` : condensateur, batterie, moteur, charge, piles, abribus, boîte aux lettres),
 pièces trop lourdes simplifiées. Gestes des armes : course et sortie empruntées à d'autres packs du même auteur
-(`godot/tools/sketchfab/emprunt.mjs`).
+(outil maison, voir `historique/`).
 
 - **Pièces de l'établi** :
   - **Scrap Metal** par Rurre (https://sketchfab.com/rurre), https://sketchfab.com/models/1e57de80d46442a38c8c5b2fb06888f4 → craft/ferraille
@@ -253,14 +253,14 @@ pièces trop lourdes simplifiées. Gestes des armes : course et sortie emprunté
 ## Voix de la radio (licence CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
 
 - Voix française « pierre » du modèle `fr_FR-upmc-medium` (Université Pierre-et-Marie-Curie), synthèse Piper
-  (https://github.com/rhasspy/piper). Les phrases de Roussel (`godot/assets/radio/`, fabriquées par
-  `godot/tools/radio.py`) passent dans un filtre « radio » ; elles sont sous la même licence CC BY-SA 4.0.
+  (https://github.com/rhasspy/piper). Les phrases de Roussel (`unreal/Import/Sources/radio/`, fabriquées par
+  un outil maison (voir `historique/`)) passent dans un filtre « radio » ; elles sont sous la même licence CC BY-SA 4.0.
 - Voix « jessica » du même modèle pour la docteure Valcourt ; le survivant du gymnase est la voix « pierre » baissée
   et ralentie (ffmpeg), même licence.
-- Le haut-parleur de l'armée de l'étape 24 (`godot/assets/vivant/hautparleur.ogg`, fabriqué par
-  `godot/tools/vivant.py`) : voix « pierre » du même modèle, un peu ralentie, filtre « mégaphone » et échos sur les
+- Le haut-parleur de l'armée de l'étape 24 (`unreal/Import/Sources/vivant/hautparleur.ogg`, fabriqué par
+  un outil maison (voir `historique/`)) : voix « pierre » du même modèle, un peu ralentie, filtre « mégaphone » et échos sur les
   façades ; même licence CC BY-SA 4.0.
-- Les 4 dictaphones de l'étape 22 (`godot/assets/dicta/`, fabriqués par `godot/tools/documents.py`) : voix « pierre »
+- Les 4 dictaphones de l'étape 22 (`unreal/Import/Sources/dicta/`, fabriqués par un outil maison (voir `historique/`)) : voix « pierre »
   et « jessica » du même modèle (Marchal, Valcourt, l'infirmière Moreau, le sergent Ferrand), filtre « petit
   haut-parleur » ; même licence CC BY-SA 4.0.
 
@@ -269,14 +269,14 @@ pièces trop lourdes simplifiées. Gestes des armes : course et sortie emprunté
 - Poly Haven (https://polyhaven.com) : textures, modèles du décor, photos HDRI (dont le ciel de l'acte 2,
   « Kloppenheim 07 (pure sky) », ciel couvert depuis R2 (avant : « Kiara 7 late afternoon ») ; le sol de la vallée : grass_ground, forrest_ground_03, rocky_terrain_03, aerial_grass_rock ;
   ce qui pousse au sol : grass_medium_01 et 02 (herbes hautes), fern_02 (fougères), shrub_03 (buissons),
-  dry_branches_medium_01 (branches mortes), tree_stump_01 (souches), allégés par `godot/tools/blender/nature/sol.py` ;
+  dry_branches_medium_01 (branches mortes), tree_stump_01 (souches), allégés par un outil maison (voir `historique/`) ;
   les maisons de la ville (R2) : red_brick, white_plaster_rough_01, yellow_plaster, worn_cracked_plaster,
   exterior_wall_cladding, distressed_painted_planks, clay_roof_tiles_02, grey_roof_tiles, wood_shutter,
   wooden_garage_door, modular_metal_gutter ; les jardins et les rues (R2 d) : modular_electricity_poles, shrub_02 à 04,
   painted_wooden_bench, planter_box_01 et 02, plastic_monobloc_chair_01, outdoor_table_chair_set_01,
   garden_gnome, watering_can_metal_01, exterior_aircon_unit, garden_hose_wall_mounted_01, power_box_01,
   utility_box_01, green_metal_rust).
-  ; les deux photos des documents (étape 22), recadrées en perspective par `godot/tools/documents.py` :
+  ; les deux photos des documents (étape 22), recadrées en perspective par un outil maison (voir `historique/`) :
   overcast_industrial_courtyard (le centre de recherche) et fish_hoek_beach (la mer)
   ; le mobilier des bâtiments (R5) : SchoolDesk_01, SchoolChair_01, standing_chalkboard_01, wheelchair_01,
   vintage_crutches_01, medical_tape, CoffeeCart_01, modern_arm_chair_01, security_camera_02, Megaphone_01,
@@ -289,6 +289,6 @@ pièces trop lourdes simplifiées. Gestes des armes : course et sortie emprunté
   green_metal_rust, denim_fabric (Rob Tuytel), concrete_wall_004 (Dario Barresi, Charlotte Baglioni),
   dirty_tiles (Matterfield, Jenelle van Heerden) — CC0
 - ambientCG (https://ambientcg.com) : textures, décalcomanies et façades des tours de bureaux au loin (Facade021A, 022A, 024A, 025A) ;
-  carrelage du métro (Tiles133D, Tiles134D) ; feuilles de lierre (LeafSet029, LeafSet017) pour `godot/tools/lierre.py` ; LeafSet017 aussi pour les feuilles mortes que
-  le vent pousse (étape 24, `godot/tools/feuilles.py`, recolorées en brun d'automne).
-- Ambiances du souterrain (eau, tunnel, gouttes) : faites par le jeu à partir de bruit filtré (`godot/tools/souterrain_sons.py`).
+  carrelage du métro (Tiles133D, Tiles134D) ; feuilles de lierre (LeafSet029, LeafSet017) pour un outil maison (voir `historique/`) ; LeafSet017 aussi pour les feuilles mortes que
+  le vent pousse (étape 24, un outil maison (voir `historique/`), recolorées en brun d'automne).
+- Ambiances du souterrain (eau, tunnel, gouttes) : faites par le jeu à partir de bruit filtré (outil maison, voir `historique/`).

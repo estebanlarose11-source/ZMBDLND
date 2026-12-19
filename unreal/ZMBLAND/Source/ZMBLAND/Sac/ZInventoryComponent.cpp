@@ -185,7 +185,7 @@ FIntPoint UZInventoryComponent::Free(const TArray<uint8>& Used, int32 Iw, int32 
 bool UZInventoryComponent::Pack(const TArray<FName>& List, TArray<FZSacSlot>* Out) const
 {
 	TArray<FName> L = List;
-	// les plus hauts d'abord, puis les plus larges (sac.gd) ; tri stable : même sorte, même ordre
+	// les plus hauts d'abord, puis les plus larges ; tri stable : même sorte, même ordre
 	L.StableSort([this](const FName& A, const FName& B)
 	{
 		const FZItemInfo Ia = Info(A), Ib = Info(B);

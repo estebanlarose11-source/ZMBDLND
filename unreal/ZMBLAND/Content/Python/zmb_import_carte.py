@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-ZMBLAND - La Brèche, lot U1 : pose la carte de la version Godot dans la carte Unreal /Game/ZMB/Cartes/L_LaBreche.
+ZMBLAND - La Brèche, lot U1 : pose la carte dans la carte Unreal /Game/ZMB/Cartes/L_LaBreche.
 
 Dans l'éditeur, après zmb_setup_projet.py : Outils > Exécuter un script Python... > Content/Python/zmb_import_carte.py
 (long la première fois : plusieurs centaines de fichiers à importer ; les fois suivantes, seul ce qui manque est importé).
 
-Entrée : unreal/Import/Carte (fait par godot/tools/export_ue5.gd) et unreal/Import/Textures.
+Entrée : unreal/Import/Carte (décor en glTF + layout_ue.json, repère carte) et unreal/Import/Textures.
   1. calibrage : importe un triangle connu et mesure comment l'import glTF d'Unreal a tourné les axes et changé
-     l'échelle, pour poser ensuite chaque chose exactement à ses coordonnées Godot (même règle que ZCoord.h) ;
+     l'échelle, pour poser ensuite chaque chose exactement à ses coordonnées du repère carte (même règle que ZCoord.h) ;
   2. matières : un matériau maître M_ZMB_Surface, puis une instance par matière (bibliothèque materiaux.json,
      matières anonymes de layout_ue.json) avec ses textures ;
   3. morceaux : la géométrie faite par le code (murs, sols, maisons, rues…), Nanite, collision fine ;
@@ -79,7 +79,7 @@ def importer(fichier, dossier, reimporter=False, classe=None):
 
 
 # -------------------------------------------------------------------------------------------------------- calibrage
-S = [[100.0, 0.0, 0.0], [0.0, 0.0, 100.0], [0.0, 100.0, 0.0]]   # Godot (m, Y en haut) -> Unreal (cm, Z en haut)
+S = [[100.0, 0.0, 0.0], [0.0, 0.0, 100.0], [0.0, 100.0, 0.0]]   # repère carte (m, Y en haut) -> Unreal (cm, Z en haut)
 C_INV = None
 
 
@@ -88,8 +88,8 @@ def mat_mul(a, b):
 
 
 def calibrer(reimporter):
-    """L'import met un sommet Godot v en C·v (repère du maillage Unreal). On mesure C sur le triangle (1,0,0),(0,2,0),
-    (0,0,3) : sur chaque axe Unreal, la valeur extrême dit quel axe Godot y est arrivé, avec quel signe et quelle
+    """L'import met un sommet v du glTF en C·v (repère du maillage Unreal). On mesure C sur le triangle (1,0,0),(0,2,0),
+    (0,0,3) : sur chaque axe Unreal, la valeur extrême dit quel axe du glTF y est arrivé, avec quel signe et quelle
     échelle."""
     global C_INV
     m = importer(os.path.join(DOSSIER_CARTE, "calibrage.glb"), DEST + "/Calibrage", reimporter, unreal.StaticMesh)
@@ -120,7 +120,7 @@ def calibrer(reimporter):
 
 
 def transform_ue(t):
-    """12 nombres Godot (base en colonnes x, y, z puis origine) -> unreal.Transform posant un maillage importé."""
+    """12 nombres du repère carte (base en colonnes x, y, z puis origine) -> unreal.Transform posant un maillage importé."""
     B = [[t[c * 3 + r] for c in range(3)] for r in range(3)]
     M = mat_mul(mat_mul(S, B), C_INV)
     o = [t[9], t[10], t[11]]
@@ -176,7 +176,7 @@ def texture(rel, kind, reimporter):
         tx.set_editor_property("srgb", False)
         if kind == "n":
             tx.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
-            tx.set_editor_property("flip_green_channel", True)    # cartes de relief au format OpenGL (Godot)
+            tx.set_editor_property("flip_green_channel", True)    # cartes de relief au format OpenGL (glTF)
         else:
             tx.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
         eal.save_loaded_asset(tx)
@@ -445,7 +445,7 @@ def lumiere(d):
     if d["type"] == "spot":
         comp.set_editor_property("outer_cone_angle", float(d.get("angle", 45.0)))
         comp.set_editor_property("inner_cone_angle", float(d.get("angle", 45.0)) * 0.6)
-        # un projecteur Godot éclaire vers -Z local ; dans Unreal, vers +X
+        # un projecteur du layout éclaire vers -Z local ; dans Unreal, vers +X
         fx, fy, fz = -t[6], -t[7], -t[8]
         a.set_actor_rotation(unreal.MathLibrary.make_rot_from_x(unreal.Vector(fx, fz, fy)), False)
     a.set_actor_label("Lumiere_" + nom_propre(d.get("nom", "")))
@@ -589,12 +589,18 @@ def run(reimporter=False, lumieres=True):
         navigation()
 
         tache.enter_progress_frame(1, "sauvegarde")
-        # les textures de la direction artistique (pack V4, dossier GraphicsV3) par-dessus les matières de Godot
+        # les textures de la direction artistique (pack V4, dossier GraphicsV3) par-dessus les matières d'origine
         try:
             import zmb_textures_v4
             zmb_textures_v4.appliquer(reimporter)
         except Exception as ex:   # noqa: BLE001
             avert("textures V4 non posées : %s" % ex)
+        # les images des documents (feuilles, affiches, photos), lues par AZDocument et l'écran de lecture
+        try:
+            import zmb_import_documents
+            zmb_import_documents.main(reimporter)
+        except Exception as ex:   # noqa: BLE001
+            avert("documents non importés : %s" % ex)
         if nouveaux:
             ecrire_registre(nouveaux)
         les.save_current_level()

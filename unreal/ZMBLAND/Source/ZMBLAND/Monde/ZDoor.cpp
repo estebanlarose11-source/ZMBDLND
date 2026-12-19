@@ -57,7 +57,7 @@ void AZDoor::Setup(const TSharedPtr<FJsonObject>& E)
 	OpenTime = Num(E, TEXT("ouverture"), 1.6);
 	const bool bAlongX = Bool(E, TEXT("le_long_de_x"));
 
-	// le repère de la porte : X le long de l'ouverture, Y à travers, Z en haut (comme le groupe de level.gd)
+	// le repère de la porte : X le long de l'ouverture, Y à travers, Z en haut
 	SetActorLocation(ZCoord::Ground(Num(E, TEXT("x")), Num(E, TEXT("z")), Num(E, TEXT("y"))));
 	SetActorRotation(FRotator(0.f, bAlongX ? 0.f : 90.f, 0.f));
 
@@ -304,7 +304,7 @@ float AZDoor::InteractScore(const AZPlayerCharacter* P) const
 	{
 		return -1.f;
 	}
-	// devant l'ouverture : moins de la demi-largeur + 0,6 m le long, 1,9 m à travers (shop.gd near_interact)
+	// devant l'ouverture : moins de la demi-largeur + 0,6 m le long, 1,9 m à travers
 	const FVector L = GetActorTransform().InverseTransformPosition(P->GetActorLocation()) / 100.f;
 	if (FMath::Abs(L.X) > Width / 2.f + 0.6f || FMath::Abs(L.Y) > 1.9f)
 	{

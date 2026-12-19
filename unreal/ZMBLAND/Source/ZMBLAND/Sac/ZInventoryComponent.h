@@ -34,7 +34,7 @@ struct FZSacSlot
 };
 
 /**
- * Le sac de 6 × 4 cases (port de godot/scripts/sac.gd, refonte H4) : chaque chose prend sa place (une trousse 2 × 1,
+ * Le sac de 6 × 4 cases (refonte H4) : chaque chose prend sa place (une trousse 2 × 1,
  * une bouteille 1 × 2…) ; quand rien ne rentre plus, on ne ramasse plus (« SAC PLEIN »). Les cartouches en vrac
  * (UZWeaponComponent::Ammo) prennent une case par boîte entamée. Les badges et outils sont à la ceinture (hors sac).
  * L'ordre choisi à la souris est gardé (Place) ; si ça ne tient plus, tout est rangé à nouveau.
@@ -55,7 +55,7 @@ public:
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") TMap<FName, int32> Items;
 	/** Ceinture : badges, clés, outils (lot U7). */
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") TArray<FName> Belt;
-	/** Objets d'accès (lot U7, acces.gd) : badges, pied-de-biche, pince coupante. Hors de la grille. */
+	/** Objets d'accès (lot U7) : badges, pied-de-biche, pince coupante. Hors de la grille. */
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") TSet<FName> Tools;
 	bool HasTool(FName Id) const { return Tools.Contains(Id); }
 

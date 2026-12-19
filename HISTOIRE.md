@@ -2,8 +2,8 @@
 
 ## La carte agrandie (étape 14 bis) : proposée le 16 décembre 2026, validée, construite (morceaux a à f, 17 décembre 2026)
 
-C'est l'histoire que le jeu suit aujourd'hui (`godot/scripts/radio.gd`, `quetes.gd`). Le plan vu de dessus est dans
-**`HISTOIRE-carte-14bis.png`** (nord en haut, refait par `godot/tools/plan_carte.py`).
+C'est l'histoire que le jeu suit (étapes de la radio : `unreal/ZMBLAND/Content/Data/radio.json`). Le plan vu de dessus est dans
+**`HISTOIRE-carte-14bis.png`** (nord en haut).
 
 ![Plan de la carte agrandie](HISTOIRE-carte-14bis.png)
 

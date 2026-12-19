@@ -116,7 +116,7 @@ def tailles_sources():
 
 
 def taille_ancienne(e):
-    """Mètres couverts par une répétition de l'ancienne texture (cuits dans les UV par l'export Godot), ou None."""
+    """Mètres couverts par une répétition de l'ancienne texture (cuits dans les UV des morceaux de carte), ou None."""
     if not e:
         return None
     if e.get("coque") and e.get("taille"):

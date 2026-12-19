@@ -1,12 +1,13 @@
-# Migration vers Unreal Engine 5 — ZMBLAND · La Brèche
+# Architecture Unreal Engine 5 — ZMBLAND · La Brèche
 
-Demande du propriétaire (19 décembre 2026) : passer le jeu de Godot 4 à **Unreal Engine 5**. On garde tout : le
-scénario, le gameplay, les mécaniques, les coordonnées de la carte et la progression. La direction artistique et les
-modèles 3D sont faits à part (ChatGPT, côté propriétaire) et intégrés au fur et à mesure (voir `ASSETS-UE5.md`).
+Le jeu est **100 % Unreal Engine 5** (passage décidé le 19 décembre 2026, ancienne version retirée du projet le même
+jour ; trace complète dans `historique/`). On a gardé le scénario, le gameplay, les mécaniques, les coordonnées de la
+carte et la progression. La direction artistique et les modèles 3D sont faits à part (ChatGPT, côté propriétaire)
+et intégrés au fur et à mesure (voir `ASSETS-UE5.md` et `MANQUANTS.md`).
 
-- **Branche `ue5`** : la migration. **`main`** garde la version Godot qui marche (dossier `godot/`, inchangé).
-- Le projet Unreal est dans `unreal/ZMBLAND/`. Le dossier `godot/` reste sur la branche comme **référence** : chaque
-  système est porté en lisant le script Godot correspondant (tableau plus bas).
+- **Branche `ue5`**. Le projet est dans `unreal/ZMBLAND/`.
+- Les systèmes pas encore écrits en C++ ont leur **référence** dans `unreal/A-PORTER/scripts/` (l'ancien code, rangé
+  là, que rien n'appelle) ; chacun est retiré quand son lot est fait (tableau plus bas).
 - Langage : **C++** pour tout le jeu. Les Blueprints, cartes et matériaux sont des fichiers binaires qu'on ne peut pas
   écrire à la main : ce qui doit en être est fabriqué par les **scripts Python de l'éditeur** (`Content/Python/`).
   Les Blueprints restent possibles côté direction artistique (enfants des classes C++, pour régler un modèle ou une
@@ -22,11 +23,11 @@ modèles 3D sont faits à part (ChatGPT, côté propriétaire) et intégrés au 
 
 ## Règles d'architecture
 
-| Godot | Unreal |
+| Ancienne version | Unreal |
 |---|---|
 | Singletons `G.*` (g.gd) | Sous-systèmes : `UGameInstanceSubsystem` (données, registre, sauvegarde) et `UWorldSubsystem` (partie en cours : quêtes, refuges, population…) |
 | `data/*.json` | `Content/Data/*.json`, **mêmes fichiers**, lus par `UZDataSubsystem` (emportés dans le jeu, `DefaultGame.ini`) |
-| Coordonnées en mètres, Y en haut | `ZCoord` (`Source/ZMBLAND/Core/ZCoord.h`) : (x, y, z) Godot → (100 x, 100 z, 100 y) Unreal. Les données restent en mètres Godot, on ne convertit qu'à la pose |
+| Coordonnées en mètres, Y en haut (« repère carte ») | `ZCoord` (`Source/ZMBLAND/Core/ZCoord.h`) : (x, y, z) carte → (100 x, 100 z, 100 y) Unreal. Les données restent en mètres, repère carte ; on ne convertit qu'à la pose |
 | `Cat.scene("camp/lit_camp")` (cat.gd + assets.json) | `UZAssetsSubsystem::Mesh("camp/lit_camp")`, chemins dans `Content/Data/assets_ue.json` (repli si vide) |
 | Grille de 1 m (grid.gd) : collisions, trajets | Collisions physiques d'Unreal + **NavMesh** (Recast) pour les zombies ; la grille n'est gardée que là où le jeu la lit (champ de bruit, cases de refuge) |
 | `MeshInstance3D` + matériaux PBR | `UStaticMeshComponent` / **Nanite** + matériaux maîtres et instances |
@@ -38,28 +39,31 @@ modèles 3D sont faits à part (ChatGPT, côté propriétaire) et intégrés au 
 | `user://sauvegarde.json` | `USaveGame` (`UGameplayStatics::SaveGameToSlot`), même contenu, version 2 (refuges) |
 | `--check` (vérifications automatiques) | Tests d'automatisation Unreal (`Outils > Session Frontend > Automation`, groupe `ZMB.`) |
 
-## Correspondance des scripts Godot
+## Correspondance des systèmes (ancienne version → C++)
 
-| Lot | Scripts Godot | Unreal |
+Les scripts des lots U0 à U7a ont été retirés (portés) ; ceux des lots suivants sont dans `unreal/A-PORTER/scripts/`.
+
+| Lot | Ancien script (référence) | Unreal |
 |---|---|---|
 | U0 | g.gd, main.gd (départ), player.gd (déplacement, endurance, lampe), inp.gd, cat.gd | `UZDataSubsystem`, `UZAssetsSubsystem`, `AZGameMode`, `AZPlayerController`, `AZPlayerCharacter` |
-| U1 | level.gd, act2.gd, batiments.gd, maisons.gd, jardins.gd, rues.gd, souterrain.gd, valcourt.gd, kit.gd, bloc.gd, emballage.gd, mobilier.gd, nature.gd, mat.gd | Export de la carte construite par Godot (`godot/tools/export_ue5.gd`) → `Content/Python/zmb_import_carte.py` qui la pose dans `L_LaBreche` (mêmes coordonnées) |
+| U1 | level.gd, act2.gd, batiments.gd, maisons.gd, jardins.gd, rues.gd, souterrain.gd, valcourt.gd, kit.gd, bloc.gd, emballage.gd, mobilier.gd, nature.gd, mat.gd | La carte déjà exportée (`unreal/Import/Carte`) → `Content/Python/zmb_import_carte.py` qui la pose dans `L_LaBreche` (mêmes coordonnées) |
 | U2 | player.gd (santé, endurance, souffle retenu, lampe qu'on secoue, pas qui s'entendent), sfx.gd | `AZPlayerCharacter`, `UZAudioSubsystem`, `AZHUD` (provisoire) |
 | U3 | weapons.gd, armes.json | `UZWeaponComponent` : chargeurs, calibres, usure, enrayement, rechargements réalistes, tir à balles qui traversent |
-| U4 | zombie.gd, director.gd (population fixe, H8), speciaux.gd, anim.gd, poupee.gd | `AZZombie` (vue, ouïe, erre / va voir / chasse / endormi, titube, boite, ragdoll), `UZPopulationSubsystem` (population.json, bruit), `UZEditorOutils` (volume de navigation) |
+| U4 | zombie.gd, director.gd (population fixe, H8), anim.gd, poupee.gd | `AZZombie` (vue, ouïe, erre / va voir / chasse / endormi, titube, boite, ragdoll), `UZPopulationSubsystem` (population.json, bruit), `UZEditorOutils` (volume de navigation) |
 | U5 | sac.gd, sac_ecran.gd | `UZInventoryComponent` (grille 6 × 4, sac.json) + `UZSacWidget` (écran dessiné en code, flou, glisser-déposer, clavier et manette) |
 | U6 | blessures.gd | `UZWoundsComponent` (plaies, jambe, morsure ; soins du sac ; HUD et silhouette du sac) |
-| U7 | acces.gd, shop.gd, caches.gd, troc.gd, fouille.gd, loot.gd, documents.gd, recit.gd | portes à clé/code, caches, troc, fouille, documents |
+| U7a | acces.gd, caches.gd, fouille.gd, documents.gd | `UZMondeSubsystem` (jeu.json, état de la partie), `AZDoor`, `AZSearchSpot`, `AZCorpse`, `AZGunPickup`, `AZDocument`, `UZDocWidget`, interface `IZInteractable` ; E / X du joueur, ligne d'aide du HUD |
+| U7b | troc.gd, shop.gd, loot.gd, recit.gd | troc, butin des zombies, dictaphones, scènes figées |
 | U8 | radio.gd, interphones.gd, quest.gd, quetes.gd, campagne.gd | progression : étapes de radio.json, quêtes, campagne |
 | U9 | refuges.gd, sauvegarde.gd | refuges, `USaveGame` |
-| U10 | hud.gd | HUD, titre, pause, mort, carte |
-| U11 | bruit.gd, peur.gd, vivant.gd, horde.gd, rayons.gd, fx.gd | bruit, peur, ville vivante, horde, rayons, effets (Niagara) |
+| U10 | hud.gd, main.gd (titre, options, score) | HUD, titre, pause, mort, carte |
+| U11 | bruit.gd, peur.gd, vivant.gd, horde.gd, rayons.gd, fx.gd, speciaux.gd | bruit, peur, ville vivante, horde, rayons, effets (Niagara) |
 | U12 | craft.gd, bricole.gd | établi et armes bricolées (sans les irréalistes) |
 | U13 | extraction.gd, boss (campagne.gd) | Colosse, extraction, fins |
-| — | film.gd, audit_murs.gd, occlusion.gd, precharge.gd, pbr.gd, paint.gd, miroir.gd | Pas portés : Unreal le fait déjà (Nanite, occlusion, streaming, Sequencer pour la bande-annonce) ou c'était un outil propre à Godot |
+| — | film.gd, audit_murs.gd, occlusion.gd, precharge.gd, pbr.gd, paint.gd, miroir.gd | Pas portés : Unreal le fait déjà (Nanite, occlusion, streaming, Sequencer pour la bande-annonce) ou c'était un outil propre à l'ancien moteur |
 
 La refonte « survival-horror réaliste » continue dans Unreal : **H8 à H17** (population fixe, IA, démembrement,
-horde errante, barricades, histoire, PNJ, fins multiples, audio) sont faits directement en C++ au lieu de Godot.
+horde errante, barricades, histoire, PNJ, fins multiples, audio) sont faits directement en C++.
 
 ## Ce qu'il faut sur le PC
 

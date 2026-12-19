@@ -3,7 +3,7 @@
 #include "CoreMinimal.h"
 #include "ZWeaponTypes.generated.h"
 
-/** Une arme telle que décrite dans Content/Data/armes.json (champ WEAPONS), mêmes noms de champs que la version Godot. */
+/** Une arme telle que décrite dans Content/Data/armes.json (champ WEAPONS). */
 USTRUCT(BlueprintType)
 struct FZWeaponDef
 {
@@ -36,7 +36,7 @@ struct FZWeaponDef
 	UPROPERTY(BlueprintReadOnly) FName Snd;
 };
 
-/** Une arme qu'on porte : chargeur engagé, chargeurs de rechange, usure, enrayée ou non (port de new_gun). */
+/** Une arme qu'on porte : chargeur engagé, chargeurs de rechange, usure, enrayée ou non. */
 USTRUCT(BlueprintType)
 struct FZGun
 {
@@ -49,7 +49,7 @@ struct FZGun
 	UPROPERTY(BlueprintReadOnly, SaveGame) bool bJam = false;
 };
 
-/** Les calibres : nom affiché et cartouches par boîte (weapons.gd CAL). */
+/** Les calibres : nom affiché et cartouches par boîte. */
 namespace ZCalibres
 {
 	inline FString Nom(FName Cal)

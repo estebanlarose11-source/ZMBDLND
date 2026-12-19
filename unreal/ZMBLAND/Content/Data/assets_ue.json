@@ -12,13 +12,10 @@
 		"armes/xd": ""
 	},
 	"bricole": {
-		"bricole/acide": "",
 		"bricole/arbalete": "",
 		"bricole/baton": "",
 		"bricole/chalumeau": "",
 		"bricole/etabli": "",
-		"bricole/impulsion": "",
-		"bricole/lancescie": "",
 		"bricole/masse": "",
 		"bricole/riveteuse": ""
 	},
@@ -32,7 +29,6 @@
 	},
 	"butin": {
 		"butin/badge": "",
-		"butin/caisse_mystere": "",
 		"butin/cles": "",
 		"butin/fusible": "",
 		"butin/piles": "",

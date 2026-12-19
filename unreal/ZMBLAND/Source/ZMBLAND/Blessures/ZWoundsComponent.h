@@ -8,7 +8,7 @@
 class AZPlayerCharacter;
 
 /**
- * Les blessures localisées (H6, port de scripts/blessures.gd). La vie ne remonte plus seule : il faut se soigner.
+ * Les blessures localisées (H6). La vie ne remonte plus seule : il faut se soigner.
  *  - saignement : un coup de griffe ouvre parfois une plaie (jusqu'à 3) ; chaque plaie fait perdre 0,55 PV/s tant
  *    qu'elle n'est pas bandée (bandage) ; une trousse de soin arrête tout ;
  *  - jambe touchée : une chute (plus de 11 m/s) ou un coup ; on boite (×0,62, pas de course) ; l'attelle permet de

@@ -263,10 +263,10 @@ AZCorpse::AZCorpse()
 	Shape->SetCanEverAffectNavigation(false);
 }
 
-void AZCorpse::Setup(FName Type, const FVector& Where, float GodotYaw)
+void AZCorpse::Setup(FName Type, const FVector& Where, float MapYaw)
 {
 	SetActorLocation(Where);
-	SetActorRotation(FRotator(0.f, ZCoord::ObjectYaw(GodotYaw), 0.f));
+	SetActorRotation(FRotator(0.f, ZCoord::ObjectYaw(MapYaw), 0.f));
 	UZAssetsSubsystem* A = UZAssetsSubsystem::Get(this);
 	USkeletalMesh* Sk = A ? A->Skeletal(FName(*(TEXT("zombies3d/") + Type.ToString()))) : nullptr;
 	UAnimSequenceBase* Death = A ? Cast<UAnimSequenceBase>(A->Asset(TEXT("zombies3d/anim_death"), UAnimSequenceBase::StaticClass())) : nullptr;

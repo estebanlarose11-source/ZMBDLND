@@ -96,7 +96,7 @@ void UZPopulationSubsystem::SpawnAll()
 				S.bSlow = (*T)->TryGetBoolField(TEXT("slow"), b) && b;
 			}
 		}
-		// rayon du corps (zombie.gd, MODELS « r »)
+		// rayon du corps (MODELS « r »)
 		static const TMap<FName, float> Radius = {{"femme", 0.23f}, {"employee", 0.23f}, {"blouse", 0.26f}, {"policier", 0.26f},
 			{"soldat", 0.26f}, {"ouvrier", 0.27f}, {"hazmat", 0.3f}, {"brute", 0.34f}};
 		const float* R = Radius.Find(S.Type);
@@ -141,7 +141,7 @@ void UZPopulationSubsystem::Noise(FVector Where, float Range, FName Kind)
 		{
 			continue;
 		}
-		// derrière un mur, le son fait le tour : il porte moins loin (le champ de son de grid.gd, en plus simple)
+		// derrière un mur, le son fait le tour : il porte moins loin
 		FHitResult H;
 		if (W->LineTraceSingleByObjectType(H, Where + FVector(0.f, 0.f, 50.f), Zp + FVector(0.f, 0.f, 50.f), FCollisionObjectQueryParams(ECC_WorldStatic), Q))
 		{

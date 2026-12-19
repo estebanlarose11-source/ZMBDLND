@@ -8,6 +8,8 @@
 #include "Sac/ZSacWidget.h"
 #include "Blessures/ZWoundsComponent.h"
 #include "Zombies/ZZombie.h"
+#include "Monde/ZMondeSubsystem.h"
+#include "Armes/ZWeaponTypes.h"
 #include "Blueprint/UserWidget.h"
 #include "Perception/AISense_Hearing.h"
 #include "Engine/World.h"
@@ -31,7 +33,7 @@ AZPlayerCharacter::AZPlayerCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
-	// Capsule : 1,80 m de haut, 0,34 m de rayon (comme le cercle de collision de grid.gd).
+	// Capsule : 1,80 m de haut, 0,34 m de rayon (comme le cercle de collision d'origine).
 	GetCapsuleComponent()->InitCapsuleSize(34.f, 90.f);
 
 	bUseControllerRotationYaw = true;
@@ -56,7 +58,7 @@ AZPlayerCharacter::AZPlayerCharacter()
 	Camera->bUsePawnControlRotation = true;
 	Camera->SetFieldOfView(HipFov);
 
-	// Lampe torche (player.gd) : faisceau chaud de 33°, portée 34 m, ombres.
+	// Lampe torche : faisceau chaud de 33°, portée 34 m, ombres.
 	Torch = CreateDefaultSubobject<USpotLightComponent>(TEXT("Torch"));
 	Torch->SetupAttachment(Camera);
 	Torch->SetRelativeLocation(FVector(10.f, 18.f, -14.f));
@@ -83,7 +85,7 @@ void AZPlayerCharacter::BeginPlay()
 	Weapons->HipFov = HipFov;
 	Weapons->Init(Camera);
 	BindHud();
-	// les tirs et les pas s'entendent : le bruit va aux zombies (port de G.noise)
+	// les tirs et les pas s'entendent : le bruit va aux zombies
 	if (UZPopulationSubsystem* Pop = UZPopulationSubsystem::Get(this))
 	{
 		Weapons->OnNoise.AddUniqueDynamic(Pop, &UZPopulationSubsystem::Noise);
@@ -150,7 +152,7 @@ void AZPlayerCharacter::Die()
 	// L'écran de mort et le retour au dernier refuge : lots U9–U10.
 }
 
-void AZPlayerCharacter::PlaceAtGodot(double X, double Z, double YawRad)
+void AZPlayerCharacter::PlaceAtMap(double X, double Z, double YawRad)
 {
 	const FVector At = ZCoord::Ground(X, Z) + FVector(0, 0, GetCapsuleComponent()->GetScaledCapsuleHalfHeight() + 2.0);
 	SetActorLocation(At, false, nullptr, ETeleportType::TeleportPhysics);
@@ -189,6 +191,8 @@ void AZPlayerCharacter::BuildInput()
 	ActSlot1 = MakeAction(TEXT("IA_Arme1"), EInputActionValueType::Boolean);
 	ActSlot2 = MakeAction(TEXT("IA_Arme2"), EInputActionValueType::Boolean);
 	ActSlot3 = MakeAction(TEXT("IA_Arme3"), EInputActionValueType::Boolean);
+	ActUse = MakeAction(TEXT("IA_Utiliser"), EInputActionValueType::Boolean);
+	ActPadX = MakeAction(TEXT("IA_ManetteX"), EInputActionValueType::Boolean);
 
 	auto Negated = [this](FEnhancedActionKeyMapping& M)
 	{
@@ -232,7 +236,8 @@ void AZPlayerCharacter::BuildInput()
 	Mapping->MapKey(ActAim, EKeys::RightMouseButton);
 	Mapping->MapKey(ActAim, EKeys::Gamepad_LeftTriggerAxis);
 	Mapping->MapKey(ActReload, EKeys::R);
-	Mapping->MapKey(ActReload, EKeys::Gamepad_FaceButton_Left);
+	Mapping->MapKey(ActUse, EKeys::E);
+	Mapping->MapKey(ActPadX, EKeys::Gamepad_FaceButton_Left);   // X : utiliser s'il y a quelque chose devant, sinon recharger
 	Mapping->MapKey(ActNext, EKeys::MouseScrollDown);
 	Mapping->MapKey(ActNext, EKeys::MouseScrollUp);
 	Mapping->MapKey(ActNext, EKeys::Gamepad_FaceButton_Top);
@@ -285,6 +290,10 @@ void AZPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	EIC->BindAction(ActSlot1, ETriggerEvent::Started, this, &AZPlayerCharacter::OnSlot1);
 	EIC->BindAction(ActSlot2, ETriggerEvent::Started, this, &AZPlayerCharacter::OnSlot2);
 	EIC->BindAction(ActSlot3, ETriggerEvent::Started, this, &AZPlayerCharacter::OnSlot3);
+	EIC->BindAction(ActUse, ETriggerEvent::Started, this, &AZPlayerCharacter::OnUseStart);
+	EIC->BindAction(ActUse, ETriggerEvent::Completed, this, &AZPlayerCharacter::OnUseStop);
+	EIC->BindAction(ActPadX, ETriggerEvent::Started, this, &AZPlayerCharacter::OnPadXStart);
+	EIC->BindAction(ActPadX, ETriggerEvent::Completed, this, &AZPlayerCharacter::OnPadXStop);
 }
 
 void AZPlayerCharacter::OnFireStart(const FInputActionValue&) { Weapons->SetFire(true); }
@@ -297,6 +306,219 @@ void AZPlayerCharacter::OnNextWeapon(const FInputActionValue&) { Weapons->NextWe
 void AZPlayerCharacter::OnSlot1(const FInputActionValue&) { Weapons->SelectSlot(0); }
 void AZPlayerCharacter::OnSlot2(const FInputActionValue&) { Weapons->SelectSlot(1); }
 void AZPlayerCharacter::OnSlot3(const FInputActionValue&) { Weapons->SelectSlot(2); }
+
+void AZPlayerCharacter::OnUseStart(const FInputActionValue&)
+{
+	bPad = false;
+	UseBegin();
+}
+
+void AZPlayerCharacter::OnUseStop(const FInputActionValue&)
+{
+	UseEnd();
+}
+
+void AZPlayerCharacter::OnPadXStart(const FInputActionValue& V)
+{
+	bPad = true;
+	bPadXUse = Target.IsValid();
+	if (bPadXUse)
+	{
+		UseBegin();
+	}
+	else
+	{
+		OnReloadStart(V);
+	}
+}
+
+void AZPlayerCharacter::OnPadXStop(const FInputActionValue& V)
+{
+	if (bPadXUse)
+	{
+		UseEnd();
+	}
+	else
+	{
+		OnReloadStop(V);
+	}
+	bPadXUse = false;
+}
+
+void AZPlayerCharacter::UseBegin()
+{
+	AActor* A = Target.Get();
+	IZInteractable* I = Cast<IZInteractable>(A);
+	if (!I || !IsAlive())
+	{
+		return;
+	}
+	FZPrompt Pr;
+	if (!I->Prompt(this, Pr) || !Pr.bCan)
+	{
+		Snd(TEXT("deny"), -10.f);
+		return;
+	}
+	if (Pr.Hold > 0.f)
+	{
+		HoldOn = A;
+		HoldT = 0.f;
+		I->HoldStart(this);
+	}
+	else
+	{
+		I->Interact(this);
+	}
+}
+
+void AZPlayerCharacter::UseEnd()
+{
+	HoldOn.Reset();
+	HoldT = -1.f;
+}
+
+void AZPlayerCharacter::TickUse(float Dt)
+{
+	// la chose la plus en face, la plus près (portes, meubles à fouiller, armes, documents)
+	AActor* Best = nullptr;
+	float BestS = TNumericLimits<float>::Max();
+	const UZMondeSubsystem* M = UZMondeSubsystem::Get(this);
+	if (M && IsAlive() && !(SacWidget && SacWidget->IsInViewport()))
+	{
+		for (const TWeakObjectPtr<AActor>& W : M->Interactables())
+		{
+			const IZInteractable* I = Cast<IZInteractable>(W.Get());
+			const float Sc = I ? I->InteractScore(this) : -1.f;
+			if (Sc >= 0.f && Sc < BestS)
+			{
+				BestS = Sc;
+				Best = W.Get();
+			}
+		}
+	}
+	if (HoldT >= 0.f && HoldOn.IsValid() && HoldOn.Get() != Best)
+	{
+		UseEnd();                        // on s'est éloigné ou détourné : l'action s'arrête
+	}
+	Target = Best;
+	TargetPrompt = FZPrompt();
+	if (IZInteractable* I = Cast<IZInteractable>(Best))
+	{
+		if (!I->Prompt(this, TargetPrompt))
+		{
+			Target.Reset();
+			TargetPrompt = FZPrompt();
+		}
+	}
+	if (HoldT >= 0.f)
+	{
+		IZInteractable* I = Cast<IZInteractable>(HoldOn.Get());
+		if (!I || !Target.IsValid() || !TargetPrompt.bCan)
+		{
+			UseEnd();
+			return;
+		}
+		HoldT += Dt;
+		if (HoldT >= TargetPrompt.Hold)
+		{
+			UseEnd();
+			I->Interact(this);
+		}
+	}
+}
+
+void AZPlayerCharacter::Say(const FString& Text, FLinearColor Color)
+{
+	if (const APlayerController* PC = Cast<APlayerController>(Controller))
+	{
+		if (AZHUD* Hud = Cast<AZHUD>(PC->GetHUD()))
+		{
+			Hud->Say(Text, Color);
+		}
+	}
+}
+
+bool AZPlayerCharacter::GiveLoot(FName Kind, FString& Msg)
+{
+	const FString Plein = bPad ? TEXT("SAC PLEIN (VUE)") : TEXT("SAC PLEIN (TAB)");
+	if (Kind.IsNone())
+	{
+		Msg = Plein;
+		return false;
+	}
+	if (Kind == "munitions")
+	{
+		// une boîte d'un calibre qu'on utilise (l'arme en main deux fois plus souvent), rangée dans le sac
+		TArray<FName> Cals;
+		for (int32 i = 0; i < Weapons->Guns.Num(); ++i)
+		{
+			const FZWeaponDef* D = Weapons->Def(Weapons->Guns[i].Id);
+			if (!D || D->Cal.IsNone() || D->Feed == "energy" || D->Feed == "melee" || Sac->AmmoRoom(D->Cal) <= 0)
+			{
+				continue;
+			}
+			Cals.Add(D->Cal);
+			if (i == Weapons->Cur)
+			{
+				Cals.Add(D->Cal);
+			}
+		}
+		if (Cals.Num() == 0)
+		{
+			Msg = Plein;
+			return false;
+		}
+		const FName C = Cals[FMath::RandRange(0, Cals.Num() - 1)];
+		const int32 Want = FMath::Max(4, FMath::RoundToInt(ZCalibres::Boite(C) * FMath::FRandRange(0.4f, 0.8f)));
+		const int32 Got = FMath::Min(Want, Sac->AmmoRoom(C));
+		if (Got <= 0)
+		{
+			Msg = Plein;
+			return false;
+		}
+		Weapons->Ammo.Add(C, Weapons->Loose(C) + Got);
+		Snd(TEXT("pickup"), -6.f);
+		Snd(*FString::Printf(TEXT("mag_in_%d"), FMath::RandRange(0, 2)), -12.f);
+		Msg = FString::Printf(TEXT("%d CARTOUCHES DE %s · DANS LE SAC"), Got, *ZCalibres::Nom(C).ToUpper());
+		return true;
+	}
+	if (Kind == "piles")
+	{
+		if (!AddBattery(60.f))
+		{
+			Msg = TEXT("LAMPE CHARGÉE");
+			return false;
+		}
+		Snd(TEXT("pickup"), -6.f);
+		Msg = FString::Printf(TEXT("PILES · LAMPE %d %%"), FMath::RoundToInt(Battery * 100.f));
+		return true;
+	}
+	// le reste va dans la grille : trousse, bandage, attelle, dose, biens à troquer, bouteille, brique
+	if (!Sac->Add(Kind))
+	{
+		Msg = Plein;
+		return false;
+	}
+	Snd(TEXT("pickup"), -8.f);
+	const FString Nom = Sac->Info(Kind).Nom.ToUpper();
+	if (Kind == "trousse")
+	{
+		Msg = FString::Printf(TEXT("TROUSSE DE SOIN +1 · %s POUR SE SOIGNER"), bPad ? TEXT("CROIX BAS") : TEXT("H"));
+	}
+	else if (Kind == "bouteille" || Kind == "brique")
+	{
+		Msg = Nom + TEXT(" (POUR LANCER)");
+	}
+	else if (Kind == "conserve" || Kind == "cigarettes" || Kind == "alcool" || Kind == "cafe" || Kind == "antibio" || Kind == "entretien")
+	{
+		Msg = Nom + TEXT(" (TROC)");
+	}
+	else
+	{
+		Msg = Nom;
+	}
+	return true;
+}
 
 void AZPlayerCharacter::OnMoveForward(const FInputActionValue& V)
 {
@@ -383,7 +605,7 @@ bool AZPlayerCharacter::UseMed()
 	{
 		return false;
 	}
-	HealLeft = HealthMax * 0.55f;        // player.gd, MED_HEAL
+	HealLeft = HealthMax * 0.55f;        // MED_HEAL
 	Wounds->OnMed();                     // H6 : la trousse arrête les saignements
 	Snd(TEXT("drink"), -6.f);
 	return true;
@@ -471,6 +693,7 @@ void AZPlayerCharacter::Tick(float Dt)
 	MoveInput = 0.f;
 	TickSteps(Dt);
 	TickTorch(Dt);
+	TickUse(Dt);
 
 	if (HealLeft > 0.f)
 	{

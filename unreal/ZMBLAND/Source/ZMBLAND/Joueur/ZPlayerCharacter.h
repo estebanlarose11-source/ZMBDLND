@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "Monde/ZInteractable.h"
 #include "ZPlayerCharacter.generated.h"
 
 class UCameraComponent;
@@ -12,7 +13,7 @@ class UZWeaponComponent;
 struct FInputActionValue;
 
 /**
- * Le joueur (port de scripts/player.gd) : regard, marche 4,2 m/s, sprint 6,4 m/s limité par l'endurance
+ * Le joueur : regard, marche 4,2 m/s, sprint 6,4 m/s limité par l'endurance
  * (8 s de course, 7 s pour la refaire), saut, lampe torche à piles (6 min de 100 à 0 %).
  *
  * Les touches sont créées dans le code (Enhanced Input), sans asset à fabriquer dans l'éditeur :
@@ -23,7 +24,8 @@ struct FInputActionValue;
  * Armes (lot U3, UZWeaponComponent) : clic gauche / RT tir, clic droit / LT visée, R / X recharger (maintenu :
  * garnir les chargeurs), molette / Y arme suivante, 1-2-3 emplacements.
  * Sac (lot U5) : Tab / I. Blessures (lot U6, UZWoundsComponent) : H / croix bas soigne le plus urgent.
- * Les autres systèmes (interaction, refuges) arrivent aux lots suivants (voir MIGRATION.md).
+ * Utiliser (lot U7) : E / X de la manette devant une porte, un meuble à fouiller, une arme, un document (X recharge
+ * quand il n'y a rien devant soi) ; certaines actions se maintiennent (fouille, pied-de-biche, pince).
  */
 UCLASS()
 class ZMBLAND_API AZPlayerCharacter : public ACharacter
@@ -57,7 +59,7 @@ public:
 	/** Ouvre / ferme l'écran du sac (Tab, I, bouton Vue de la manette). */
 	void ToggleSac();
 
-	// Réglages repris de player.gd (mètres -> centimètres).
+	// Réglages du joueur (mètres -> centimètres).
 	UPROPERTY(EditAnywhere, Category = "ZMB|Deplacement") float WalkSpeed = 420.f;
 	UPROPERTY(EditAnywhere, Category = "ZMB|Deplacement") float SprintSpeed = 640.f;
 	UPROPERTY(EditAnywhere, Category = "ZMB|Deplacement") float EyeHeight = 162.f;
@@ -89,8 +91,24 @@ public:
 	/** Piles trouvées : +pct % ; faux si la lampe est déjà pleine. */
 	bool AddBattery(float Pct);
 
-	/** Place le joueur au point Godot (x, z) avec le yaw Godot (radians). */
-	void PlaceAtGodot(double X, double Z, double YawRad);
+	/** Message au milieu de l'écran (HUD). */
+	void Say(const FString& Text, FLinearColor Color = FLinearColor(0.91f, 0.85f, 0.66f));
+	/**
+	 * Une trouvaille de fouille : munitions, piles, trousse, bandage, attelle, dose, bien à troquer, bouteille, brique.
+	 * Vrai si on l'a prise ; Msg dit ce qu'on a eu (ou « SAC PLEIN… »).
+	 */
+	bool GiveLoot(FName Kind, FString& Msg);
+
+	/** Ce qu'on a devant soi pour E (HUD : la ligne d'aide, la barre de maintien). */
+	AActor* UseTarget() const { return Target.Get(); }
+	const FZPrompt& UsePrompt() const { return TargetPrompt; }
+	/** 0..1 pendant une action maintenue, < 0 sinon. */
+	float HoldProgress() const { return HoldT >= 0.f && TargetPrompt.Hold > 0.f ? FMath::Clamp(HoldT / TargetPrompt.Hold, 0.f, 1.f) : -1.f; }
+	/** La dernière entrée utilisée était la manette (pour écrire « X » au lieu de « E »). */
+	bool bPad = false;
+
+	/** Place le joueur au point (x, z) du repère carte avec son yaw (radians). */
+	void PlaceAtMap(double X, double Z, double YawRad);
 
 protected:
 	virtual void BeginPlay() override;
@@ -119,6 +137,13 @@ private:
 	void OnSlot1(const FInputActionValue& V);
 	void OnSlot2(const FInputActionValue& V);
 	void OnSlot3(const FInputActionValue& V);
+	void OnUseStart(const FInputActionValue& V);
+	void OnUseStop(const FInputActionValue& V);
+	void OnPadXStart(const FInputActionValue& V);
+	void OnPadXStop(const FInputActionValue& V);
+	void TickUse(float Dt);
+	void UseBegin();
+	void UseEnd();
 	void Die();
 	void BindHud();
 	void TickStamina(float Dt);
@@ -147,6 +172,15 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActSlot1;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActSlot2;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActSlot3;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ActUse;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ActPadX;
+
+	TWeakObjectPtr<AActor> Target;     // la chose qu'on utiliserait avec E
+	FZPrompt TargetPrompt;
+	TWeakObjectPtr<AActor> HoldOn;     // action maintenue en cours sur cette chose
+	float HoldT = -1.f;
+	bool bPadXUse = false;             // X de la manette pressé pour utiliser (pas pour recharger)
+	float LootMsgCd = 0.f;
 
 	bool bWantSprint = false;
 	bool bExhausted = false;   // endurance vidée : pas de sprint avant 35 %

@@ -586,7 +586,7 @@ void UZSacWidget::Line(const FCtx& C, const FVector2D& A, const FVector2D& B, co
 
 void UZSacWidget::Txt(const FCtx& C, const FString& S, float X, float Baseline, float Size, const FLinearColor& Col, int32 Align, float W, bool bBold) const
 {
-	// tailles en pixels comme dans sac_ecran.gd ; Slate compte en points (96 ppp) ; y : ligne de base (Godot)
+	// tailles en pixels de l'image de référence ; Slate compte en points (96 ppp) ; y : ligne de base
 	const FSlateFontInfo Font = FCoreStyle::GetDefaultFontStyle(bBold ? "Bold" : "Regular", FMath::Max(1, FMath::RoundToInt(Size * 0.75f * C.S)));
 	const TSharedRef<FSlateFontMeasure> M = FSlateApplication::Get().GetRenderer()->GetFontMeasureService();
 	const FVector2D Sz = M->Measure(S, Font);

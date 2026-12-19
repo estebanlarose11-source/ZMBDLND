@@ -10,7 +10,7 @@ class UTextRenderComponent;
 class UMaterialInstanceDynamic;
 
 /**
- * Une porte du complexe (port de level.gd build_doors, shop.gd, acces.gd) : cadre à bandes de danger, vantail qui
+ * Une porte du complexe : cadre à bandes de danger, vantail qui
  * monte dans le linteau en 1,6 s, voyants au-dessus, panneau avec le nom de la zone. Elle s'ouvre comme une vraie :
  *   badge : lecteur de badge (le badge est sur un corps qu'on fouille) ;
  *   code  : digicode (le code, tiré à chaque partie, est écrit sur un document) ;

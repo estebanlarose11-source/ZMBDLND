@@ -6,7 +6,7 @@
 #include "ZDocWidget.generated.h"
 
 /**
- * Le document en grand (port de documents.gd) : la feuille au milieu de l'écran, l'en-tête, le titre, le texte ; une
+ * Le document en grand : la feuille au milieu de l'écran, l'en-tête, le titre, le texte ; une
  * photo : l'image et sa légende ; un dictaphone : ce qu'on entend. Le jeu s'arrête pendant qu'on lit.
  * E, Échap, Espace, clic ou A / B de la manette : refermer.
  */

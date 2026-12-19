@@ -8,10 +8,10 @@ class AZZombie;
 
 /**
  * La population fixe des zombies (H8, lot U4) : plus de vagues ni de menace affichée. Au lancement de la partie,
- * les zombies de Content/Data/population.json (tirés de la version Godot par godot/tools/population_ue5.gd :
+ * les zombies de Content/Data/population.json (relevés sur la carte d'origine :
  * 89 zombies par quartier, moins nombreux et plus coriaces) sont posés une fois pour toutes. Un zombie tué ne
  * revient pas (la sauvegarde gardera la liste des morts, lot U9).
- * C'est aussi le relais du bruit (port de G.noise) : tirs, pas, cris -> les zombies qui l'entendent vont voir.
+ * C'est aussi le relais du bruit : tirs, pas, cris -> les zombies qui l'entendent vont voir.
  */
 UCLASS()
 class ZMBLAND_API UZPopulationSubsystem : public UWorldSubsystem

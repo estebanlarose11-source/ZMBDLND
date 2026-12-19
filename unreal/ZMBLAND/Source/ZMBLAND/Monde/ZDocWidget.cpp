@@ -5,6 +5,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "Rendering/DrawElements.h"
 #include "Styling/CoreStyle.h"
+#include "Styling/SlateBrush.h"
 #include "Engine/Texture2D.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
@@ -73,8 +74,20 @@ void UZDocWidget::Open(const FZDocText& Doc, const FString& Entete, const FStrin
 	Head = Entete;
 	Body = Texte;
 	OpenT = 0.f;
-	const FString Path = FString::Printf(TEXT("/Game/ZMB/Documents/T_Doc_%s.T_Doc_%s"), *D.Id.ToString(), *D.Id.ToString());
-	Photo = D.Kind == "photo" ? LoadObject<UTexture2D>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet) : nullptr;
+	// une photo : le tirage en grand (T_Doc_<id>_photo), sinon l'image de la feuille (T_Doc_<id>)
+	Photo = nullptr;
+	if (D.Kind == TEXT("photo"))
+	{
+		for (const FString& Suffix : {FString(TEXT("_photo")), FString()})
+		{
+			const FString Name = FString::Printf(TEXT("T_Doc_%s%s"), *D.Id.ToString(), *Suffix);
+			Photo = LoadObject<UTexture2D>(nullptr, *FString::Printf(TEXT("/Game/ZMB/Documents/%s.%s"), *Name, *Name), nullptr, LOAD_NoWarn | LOAD_Quiet);
+			if (Photo)
+			{
+				break;
+			}
+		}
+	}
 	PhotoBrush.Reset();
 	APlayerController* PC = GetOwningPlayer();
 	if (!PC)

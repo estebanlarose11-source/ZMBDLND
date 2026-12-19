@@ -9,7 +9,7 @@ class UStaticMesh;
 
 /**
  * Un même maillage répété beaucoup de fois (herbes, papiers, pièces du kit modulaire) : un seul acteur, des instances.
- * Posé par Content/Python/zmb_import_carte.py (port des MultiMeshInstance3D de la version Godot).
+ * Posé par Content/Python/zmb_import_carte.py.
  */
 UCLASS()
 class ZMBLAND_API AZInstances : public AActor

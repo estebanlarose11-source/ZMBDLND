@@ -1,10 +1,10 @@
 """Importe les sons du jeu dans /Game/ZMB/Sons (lot U2).
 
 À lancer dans l'éditeur (Outils > Exécuter un script Python, ou dans la console Python :
-`import zmb_import_sons; zmb_import_sons.main()`), après `python3 unreal/Outils/preparer_sons.py`.
+`import zmb_import_sons; zmb_import_sons.main()`). Les sons sont déjà prêts dans unreal/Import/Sons (WAV 16 bits).
 
 Un asset par fichier, au même nom (« step_0 », « step_1 »…) : UZAudioSubsystem regroupe « step_0 », « step_1 »… en
-« step » comme sfx.gd. Les boucles (ambiances, musique) listées dans boucles.txt sont réglées en boucle.
+« step ». Les boucles (ambiances, musique) listées dans boucles.txt sont réglées en boucle.
 Relancer le script ne réimporte que les sons nouveaux (main(reimporter=True) pour tout refaire).
 """
 import os
@@ -21,7 +21,7 @@ at = unreal.AssetToolsHelpers.get_asset_tools()
 
 def main(reimporter=False):
     if not os.path.isdir(SONS):
-        unreal.log_error("ZMB sons : %s absent (lancer unreal/Outils/preparer_sons.py)" % SONS)
+        unreal.log_error("ZMB sons : %s absent" % SONS)
         return
     boucles = set()
     bf = os.path.join(SONS, "boucles.txt")

@@ -8,11 +8,11 @@ class USoundBase;
 class USoundAttenuation;
 
 /**
- * Les sons du jeu (port de scripts/sfx.gd). Les sons sont ceux fabriqués par godot/tools/sfx.py, importés dans
+ * Les sons du jeu. Les sons (synthèse faite pour le jeu) sont dans unreal/Import/Sons, importés dans
  * /Game/ZMB/Sons par Content/Python/zmb_import_sons.py (un asset par fichier : « step_0 », « step_1 »…).
- * Comme dans Godot, « step_0 », « step_1 »… forment le groupe « step » : Play("step") en joue un au hasard
+ * « step_0 », « step_1 »… forment le groupe « step » : Play("step") en joue un au hasard
  * (jamais deux fois de suite le même).
- *  - Play : son « dans la tête » (arme, souffle, interface), volume en dB comme dans sfx.gd ;
+ *  - Play : son « dans la tête » (arme, souffle, interface), volume en dB ;
  *  - PlayAt : son placé dans le monde (atténuation 4 m -> 60 m, étouffé derrière un mur) ;
  *  - Shot : tir d'une arme (volume par arme, SHOT_DB) ;
  *  - Reload : bruits du rechargement placés dans sa durée ; changer d'arme les coupe (CancelReload).

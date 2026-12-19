@@ -1,6 +1,7 @@
 # ZMBLAND · La Brèche — version Unreal Engine 5 (branche `ue5`)
 
-Plan de migration : `MIGRATION.md`. Modèles et direction artistique : `ASSETS-UE5.md` et `ASSETS-LISTE.csv`.
+Le jeu est 100 % Unreal Engine 5. Architecture : `MIGRATION.md`. Modèles et direction artistique : `ASSETS-UE5.md`,
+`ASSETS-LISTE.csv` et ce qui manque encore : `MANQUANTS.md`. Ce qui reste à faire : `../A-FAIRE.md`.
 
 ## Premier lancement (lot U0)
 
@@ -24,20 +25,20 @@ Plan de migration : `MIGRATION.md`. Modèles et direction artistique : `ASSETS-U
 ## La carte (lot U1)
 
 7. Toujours dans l'éditeur : **Outils > Exécuter un script Python…** → `Content/Python/zmb_import_carte.py`.
-   La première fois, c'est long (des centaines de fichiers : 98 morceaux de décor, 169 modèles, 150 groupes
+   La première fois, c'est long (des centaines de fichiers : 89 morceaux de décor, 166 modèles, des groupes
    d'instances, 186 textures) : une barre de progression s'affiche, on peut annuler et relancer (ce qui est déjà
    importé ne l'est pas deux fois). La maquette grise est remplacée par la vraie carte, aux mêmes coordonnées.
 8. Jouer : on doit être dans le vrai sas d'entrée. Envoyer à Claude des captures (sas, galeries, la ville) et le
    fichier `unreal/ZMBLAND/Saved/zmb_import_carte.txt` (le journal de l'import, avec le calibrage des axes).
 
-D'où vient la carte : `godot/tools/export_ue5.gd` (lancé par Claude) a écrit `unreal/Import/Carte` (décor en glTF,
-modèles, instances, lumières, `layout_ue.json`) ; `unreal/Outils/preparer_textures.py` a écrit `unreal/Import/Textures`.
+Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances, lumières, `layout_ue.json`),
+`unreal/Import/Textures`, `unreal/Import/Documents` et le pack de textures `GraphicsV3/`. Tout est déjà dans le dépôt.
 
 ## Le joueur, les armes et les sons (lots U2–U3)
 
 9. Recompiler (Unreal le propose à l'ouverture, ou *Générer la solution* dans Visual Studio).
-10. **Outils > Exécuter un script Python…** → `Content/Python/zmb_import_sons.py` (262 sons, fabriqués par
-    `godot/tools/sfx.py`, déjà prêts dans `unreal/Import/Sons`).
+10. **Outils > Exécuter un script Python…** → `Content/Python/zmb_import_sons.py` (262 sons, déjà prêts
+    dans `unreal/Import/Sons`).
 11. Jouer. Touches : clic gauche tirer, clic droit viser, **R** recharger (maintenu : garnir les chargeurs une
     cartouche à la fois avec les cartouches en vrac), molette ou **1 / 2 / 3** (« & é " » en AZERTY) changer d'arme,
     **T** secouer la lampe, **Maj** en visée à la lunette : retenir son souffle. Manette : RT / LT, X, Y, croix.
@@ -87,13 +88,28 @@ modèles, instances, lumières, `layout_ue.json`) ; `unreal/Outils/preparer_text
     `M_ZMB_Surface` est refait une fois (paramètre EchelleUV). L'import de la carte le relance tout seul à la fin.
     À envoyer à Claude : `Saved/zmb_textures_v4.txt` et des captures du sas, d'une galerie, d'une maison en brique.
 
+## Portes, fouille, armes des caches, documents (lot U7)
+
+20. Recompiler, puis **relancer `Content/Python/zmb_import_carte.py`** : les portes, les corps et les armes des caches
+    ont été retirés du décor importé (ce sont maintenant des acteurs C++ posés au lancement de la partie, à partir
+    de `Content/Data/jeu.json`) et les images des documents sont importées dans `/Game/ZMB/Documents`.
+21. Jouer. Devant une chose utilisable, une ligne d'aide apparaît en bas : **E** (manette : **X** ; X recharge quand
+    il n'y a rien devant soi). Fouiller un meuble ou un corps : maintenir E (une barre avance). Portes : badge
+    (trouvé sur le technicien du sas), digicode (le code change à chaque partie, il est écrit dans un document),
+    pied-de-biche (maintenir 2,6 s, ça fait du bruit), pince coupante (chaînes, cadenas des caisses de l'armée).
+    Les armes posées près des soldats morts et dans les caisses se prennent avec E (l'ancienne est posée par terre
+    si sa place est prise). Les documents se lisent en grand (le jeu s'arrête ; E, Échap ou A pour refermer).
+    De petits points pâles signalent, de près seulement, ce qu'on peut fouiller ou lire.
+22. À envoyer à Claude : le journal (`Monde : 10 portes, 79 points de fouille, 3 corps, 12 armes, 18 documents`),
+    des captures d'une porte, d'une fouille, d'un document ouvert, et ce qui cloche.
+
 ## Dossiers
 
     unreal/ZMBLAND/
       ZMBLAND.uproject
       Config/                 réglages (Lumen, Nanite, ombres virtuelles, entrées, données à emporter)
       Source/ZMBLAND/
-        Core/                 mode de jeu, contrôleur, ZCoord (coordonnées Godot -> Unreal)
+        Core/                 mode de jeu, contrôleur, ZCoord (repère des données de la carte -> Unreal)
         Donnees/              lecture des JSON, registre des modèles
         Joueur/               le joueur (endurance, souffle, lampe, pas)
         Armes/                les armes (chargeurs, calibres, usure, enrayement, tir)
@@ -101,10 +117,12 @@ modèles, instances, lumières, `layout_ue.json`) ; `unreal/Outils/preparer_text
         Interface/            le HUD (provisoire jusqu'au lot U10)
         Zombies/              les zombies et leur population fixe
         Outils/               fonctions pour les scripts de l'éditeur (volume de navigation)
-        Monde/                la carte, les portes, les refuges… (lots suivants)
+        Monde/                portes, points de fouille, corps, armes des caches, documents, écran de lecture
       Content/
-        Data/                 les mêmes JSON que la version Godot (+ assets_ue.json, le registre des modèles)
+        Data/                 les données du jeu en JSON (armes, sac, documents, jeu.json, population, assets_ue.json…)
         Python/               scripts de l'éditeur (préparation, import des modèles, construction de la carte)
         ZMB/                  les assets Unreal (créés par l'éditeur : à ne pas écrire à la main)
-    unreal/Import/            la carte exportée de la version Godot (glTF + layout_ue.json), ses textures, les sons
-    unreal/Outils/            scripts à lancer hors d'Unreal (registre des modèles, textures, sons)
+    unreal/Import/            ce que les scripts importent : Carte (glTF + layout_ue.json), Textures, Sons, Documents,
+                              Sources (modèles animés, armes à la 1re personne, voix… pas encore importés)
+    unreal/A-PORTER/          référence des systèmes pas encore écrits en C++ (rien ne l'appelle)
+    unreal/Outils/            registre_assets.py (registre des modèles et ASSETS-LISTE.csv), hors d'Unreal

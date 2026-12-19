@@ -7,7 +7,7 @@
 #include "ZGunPickup.generated.h"
 
 /**
- * Une arme posée là où elle serait vraiment (port de caches.gd, H3) : au sol à côté d'un soldat ou d'un policier mort
+ * Une arme posée là où elle serait vraiment (H3) : au sol à côté d'un soldat ou d'un policier mort
  * (chargeur entamé, déjà usée), sur une caisse de l'armée qu'on vient de fouiller (graissée, deux chargeurs pleins),
  * ou une arme que le joueur a posée (écran du sac, échange). On porte 2 armes longues et 1 de poing : en prendre une
  * quand sa place est prise pose l'ancienne par terre. La même arme : on prend ses chargeurs.
@@ -45,7 +45,7 @@ private:
 };
 
 /**
- * Un document posé dans le décor (port de documents.gd, étape 22) : feuille, carnet, photo, affiche punaisée au mur,
+ * Un document posé dans le décor (étape 22) : feuille, carnet, photo, affiche punaisée au mur,
  * dictaphone. E pour le lire (le jeu s'arrête) ; ramassé, il disparaît (pas les affiches). Repère pâle de près.
  */
 UCLASS()

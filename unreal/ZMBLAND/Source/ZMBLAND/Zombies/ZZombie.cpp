@@ -53,7 +53,7 @@ AZZombie::AZZombie()
 	Move->bOrientRotationToMovement = false;
 	Move->MaxAcceleration = 600.f;
 	Move->BrakingDecelerationWalking = 600.f;
-	Move->bUseRVOAvoidance = true;          // ils s'écartent les uns des autres (sep_x de zombie.gd)
+	Move->bUseRVOAvoidance = true;          // ils s'écartent les uns des autres
 	Move->AvoidanceConsiderationRadius = 150.f;
 	Move->MaxStepHeight = 30.f;
 	Move->SetWalkableFloorAngle(46.f);
@@ -108,7 +108,7 @@ void AZZombie::BeginPlay()
 		}
 	}
 
-	SetActorRotation(FRotator(0.f, 90.f - FMath::RadiansToDegrees(Spawn.Yaw), 0.f));   // Godot (sin, cos) -> Unreal
+	SetActorRotation(FRotator(0.f, 90.f - FMath::RadiansToDegrees(Spawn.Yaw), 0.f));   // repère carte (sin, cos) -> Unreal
 	Home = ErreTo = GetActorLocation();
 	ErreWait = FMath::FRandRange(0.f, 4.f);
 	GroanT = FMath::FRandRange(0.5f, 6.f);
@@ -121,7 +121,7 @@ void AZZombie::BeginPlay()
 	}
 	else if (Spawn.Pose == "mur")
 	{
-		// tourné vers le mur le plus proche, tout contre (zombie.gd, _erre_setup)
+		// tourné vers le mur le plus proche, tout contre
 		FHitResult H;
 		FCollisionQueryParams Q(SCENE_QUERY_STAT(ZMBMur), false, this);
 		const FVector O = GetActorLocation();

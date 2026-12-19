@@ -2,6 +2,8 @@
 #include "Blessures/ZWoundsComponent.h"
 #include "Joueur/ZPlayerCharacter.h"
 #include "Armes/ZWeaponComponent.h"
+#include "Monde/ZMondeSubsystem.h"
+#include "Monde/ZInteractable.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
@@ -82,6 +84,50 @@ void AZHUD::DrawHUD()
 		{
 			const float A = 1.f - Wc->AdsK;
 			DrawRect(FLinearColor(1.f, 1.f, 1.f, 0.7f * A), W * 0.5f - 2.f, H * 0.5f - 2.f, 4.f, 4.f);
+		}
+	}
+
+	// lot U7 : les petits points pâles de ce qu'on peut fouiller ou lire, seulement de près (2,5 m)
+	if (P->IsAlive())
+	{
+		if (const UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
+		{
+			const FVector Eye = P->GetActorLocation();
+			for (const TWeakObjectPtr<AActor>& It : M->Interactables())
+			{
+				const IZInteractable* I = Cast<IZInteractable>(It.Get());
+				FVector At;
+				if (!I || !I->Marker(At) || FVector::DistSquared(At, Eye) > FMath::Square(250.f))
+				{
+					continue;
+				}
+				const FVector Sp = Project(At);
+				if (Sp.Z > 0.f)
+				{
+					const float K = 1.f - FVector::Dist(At, Eye) / 250.f;
+					DrawRect(FLinearColor(0.92f, 0.9f, 0.84f, 0.18f + 0.3f * K), Sp.X - 2.5f * S, Sp.Y - 2.5f * S, 5.f * S, 5.f * S);
+				}
+			}
+		}
+	}
+
+	// lot U7 : la ligne d'aide devant ce qu'on peut utiliser (E ou X), et la barre d'une action maintenue
+	if (P->IsAlive() && P->UseTarget())
+	{
+		const FZPrompt& Pr = P->UsePrompt();
+		const FString Key = P->bPad ? TEXT("X") : TEXT("E");
+		const FString Line = Pr.bCan ? FString::Printf(TEXT("[%s]  %s%s"), *Key, *Pr.Text, Pr.Hold > 0.f ? TEXT(" (maintenir)") : TEXT("")) : Pr.Text;
+		float Tw = 0.f, Th = 0.f;
+		GetTextSize(Line, Tw, Th, Small, 1.4f);
+		const float X = W * 0.5f - Tw * 0.5f, Y = H * 0.68f;
+		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.45f), X - 14.f * S, Y - 8.f * S, Tw + 28.f * S, Th + 16.f * S);
+		DrawText(Line, Pr.bCan ? FLinearColor(0.92f, 0.88f, 0.78f) : FLinearColor(0.85f, 0.55f, 0.45f), X, Y, Small, 1.4f);
+		const float K = P->HoldProgress();
+		if (K >= 0.f)
+		{
+			const float Bw = 260.f * S;
+			DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.55f), W * 0.5f - Bw * 0.5f, Y + Th + 16.f * S, Bw, 8.f * S);
+			DrawRect(FLinearColor(0.91f, 0.85f, 0.66f), W * 0.5f - Bw * 0.5f + 2.f, Y + Th + 16.f * S + 2.f, (Bw - 4.f) * K, 8.f * S - 4.f);
 		}
 	}
 

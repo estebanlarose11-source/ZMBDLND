@@ -13,7 +13,7 @@ namespace
 
 	float Lin(float Db) { return FMath::Pow(10.f, Db / 20.f); }
 
-	/** « step_2 » -> « step » (comme sfx.gd) ; « flesh_head » reste « flesh_head ». */
+	/** « step_2 » -> « step » ; « flesh_head » reste « flesh_head ». */
 	FName GroupOf(const FString& Base)
 	{
 		int32 K = INDEX_NONE;
@@ -28,7 +28,7 @@ namespace
 		return FName(*Base);
 	}
 
-	/** Volume des tirs par arme (sfx.gd, SHOT_DB). */
+	/** Volume des tirs par arme (SHOT_DB). */
 	float ShotDb(FName Id)
 	{
 		static const TMap<FName, float> T = {
@@ -42,7 +42,7 @@ namespace
 void UZAudioSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
-	// sfx.gd : unit_size 4 m, max_distance 60 m, distance inverse, aigus coupés au loin ; derrière un mur : étouffé.
+	// unit_size 4 m, max_distance 60 m, distance inverse, aigus coupés au loin ; derrière un mur : étouffé.
 	Attenuation = NewObject<USoundAttenuation>(this, TEXT("ZMB_Attenuation"));
 	FSoundAttenuationSettings& A = Attenuation->Attenuation;
 	A.bAttenuate = true;

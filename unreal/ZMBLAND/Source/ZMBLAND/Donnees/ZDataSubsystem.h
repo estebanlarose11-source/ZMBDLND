@@ -6,11 +6,11 @@
 #include "ZDataSubsystem.generated.h"
 
 /**
- * Les données du jeu, reprises telles quelles de la version Godot (Content/Data/*.json) :
+ * Les données du jeu (Content/Data/*.json) :
  * game.json (carte du complexe, zones, portes, points d'apparition), ville.json et rues.json (la ville),
  * armes.json, troc.json, documents.json, radio.json (étapes de l'histoire), materiaux.json, vivant.json.
  *
- * Toutes les coordonnées y sont en mètres Godot : passer par ZCoord pour les placer dans Unreal.
+ * Toutes les coordonnées y sont en mètres, repère carte : passer par ZCoord pour les placer dans Unreal.
  */
 UCLASS()
 class ZMBLAND_API UZDataSubsystem : public UGameInstanceSubsystem

@@ -10,20 +10,20 @@ Le code ne connaît que des **identifiants** ; un modèle arrive dans le jeu en 
 
 Tant qu'un identifiant est vide, le jeu pose un **repli** (forme simple à la bonne taille) et l'écrit une fois dans le
 journal (`Registre : « x » n'a pas encore de modèle`). La liste complète des 307 identifiants, avec la taille réelle
-attendue et le modèle actuel de la version Godot comme référence, est dans **`ASSETS-LISTE.csv`** (s'ouvre dans un
+attendue, le modèle actuel comme référence (fichier, licence, auteur), est dans **`ASSETS-LISTE.csv`** (s'ouvre dans un
 tableur). Après un import, relancer `python3 unreal/Outils/registre_assets.py` met la colonne « état » à jour.
 
 On peut aussi envoyer à Claude des images ou des fichiers : il les range, remplit `assets_ue.json` et branche le code.
 
 ## Remplacer un modèle déjà posé dans la carte
 
-La carte est posée par `zmb_import_carte.py` avec les modèles provisoires de la version Godot, importés dans
+La carte est posée par `zmb_import_carte.py` avec les modèles provisoires (`unreal/Import/Carte/modeles`), importés dans
 `/Game/ZMB/_Import/Modeles/<identifiant>`. Chaque pose garde le repère de ce modèle provisoire. Un nouveau modèle qui
 le remplace doit donc **reprendre son repère** : même pivot, même orientation, même taille. Le plus simple : ouvrir le
 modèle provisoire dans l'éditeur, poser le nouveau à côté, aligner, exporter. Ensuite, mettre son chemin dans
 `assets_ue.json` et relancer `zmb_import_carte.py` : toutes les poses prennent le nouveau modèle.
 
-Pour un modèle **neuf** (qui n'existe pas encore dans la version Godot), on suit les règles ci-dessous (avant +X,
+Pour un modèle **neuf** (qui n'a pas encore de modèle provisoire), on suit les règles ci-dessous (avant +X,
 pivot au sol).
 
 ## Règles communes
@@ -60,7 +60,7 @@ pivot au sol).
 | `/Game/ZMB/Audio/...` | ambiances, effets, voix (dictaphones, radio) | `S_`, `SC_` |
 | `/Game/ZMB/Animations` | animations partagées | `A_`, `BS_` |
 | `/Game/ZMB/UI` | icônes du sac, polices, textures d'interface | `T_UI_` |
-| `/Game/ZMB/_Import` | les modèles de la version Godot importés tels quels (repères provisoires) | — |
+| `/Game/ZMB/_Import` | les modèles provisoires de la carte importés tels quels (repères provisoires) | — |
 
 ## Textures PBR
 

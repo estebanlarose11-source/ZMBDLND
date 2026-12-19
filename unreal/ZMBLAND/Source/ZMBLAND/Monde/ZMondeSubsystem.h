@@ -22,8 +22,8 @@ struct FZDocText
 };
 
 /**
- * Le monde du jeu au-delà du décor (lot U7, port de shop.gd, acces.gd, caches.gd, fouille.gd, documents.gd) : pose
- * les acteurs de Content/Data/jeu.json (fait par godot/tools/jeu_ue5.gd) : portes, points de fouille et corps, armes
+ * Le monde du jeu au-delà du décor (lot U7) : pose
+ * les acteurs de Content/Data/jeu.json (relevé sur la carte d'origine, repère carte) : portes, points de fouille et corps, armes
  * au sol, documents. Tient l'état à sauvegarder (lot U9) : zones ouvertes, codes de la partie, documents trouvés,
  * meubles fouillés, cadenas coupés, armes prises. Et la liste des choses qu'on peut utiliser (IZInteractable).
  */
@@ -50,7 +50,7 @@ public:
 	UPROPERTY(SaveGame) TSet<FName> DoneSpots;
 	UPROPERTY(SaveGame) TSet<FName> CutLocks;
 	UPROPERTY(SaveGame) TSet<FName> TakenGuns;
-	/** Courant du complexe : 0 coupé, 1 revient, 2 rétabli (lot U8, quest.gd). */
+	/** Courant du complexe : 0 coupé, 1 revient, 2 rétabli (lot U8). */
 	UPROPERTY(SaveGame) int32 Power = 0;
 
 	bool ZoneOpen(FName Z) const { return OpenZones.Contains(Z); }

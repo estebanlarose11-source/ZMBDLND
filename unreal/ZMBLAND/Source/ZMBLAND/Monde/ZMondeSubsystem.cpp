@@ -92,7 +92,7 @@ void UZMondeSubsystem::SpawnAll()
 	const TSharedPtr<FJsonObject> F = Data ? Data->File(TEXT("jeu")) : nullptr;
 	if (!F.IsValid())
 	{
-		UE_LOG(LogZMB, Warning, TEXT("Monde : jeu.json illisible (godot/tools/jeu_ue5.gd), ni portes ni fouille"));
+		UE_LOG(LogZMB, Warning, TEXT("Monde : Content/Data/jeu.json illisible, ni portes ni fouille"));
 		return;
 	}
 	UWorld* W = GetWorld();
@@ -119,7 +119,7 @@ void UZMondeSubsystem::SpawnAll()
 		for (const auto& KV : (*O)->Values)
 		{
 			CodeDocs.Add(FName(KV.Key), FName(KV.Value->AsString()));
-			// le code de cette partie : 4 chiffres, sans 0 devant (acces.gd reset)
+			// le code de cette partie : 4 chiffres, sans 0 devant
 			if (!Codes.Contains(FName(KV.Key)))
 			{
 				Codes.Add(FName(KV.Key), FString::Printf(TEXT("%d%d%d%d"), FMath::RandRange(1, 9), FMath::RandRange(0, 9), FMath::RandRange(0, 9), FMath::RandRange(0, 9)));

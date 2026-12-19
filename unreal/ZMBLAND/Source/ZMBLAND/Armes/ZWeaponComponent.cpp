@@ -103,7 +103,7 @@ void UZWeaponComponent::BeginPlay()
 	LoadDefs();
 	if (Guns.Num() == 0)
 	{
-		// départ (player.gd) : le Springfield XD, un chargeur de 16 engagé, un chargeur de rechange plein, 18 en vrac
+		// départ : le Springfield XD, un chargeur de 16 engagé, un chargeur de rechange plein, 18 en vrac
 		FString StartId = TEXT("xd");
 		if (UZDataSubsystem* Data = UZDataSubsystem::Get(this))
 		{

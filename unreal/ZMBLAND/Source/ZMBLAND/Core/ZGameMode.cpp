@@ -45,5 +45,5 @@ void AZGameMode::RestartPlayer(AController* NewPlayer)
 	const FRotator R(0.0, ZCoord::FacingYaw(Yaw), 0.0);
 	const FVector At = ZCoord::Ground(X, Z) + FVector(0.0, 0.0, 100.0);
 	RestartPlayerAtTransform(NewPlayer, FTransform(R, At));
-	UE_LOG(LogZMB, Log, TEXT("Départ : sas d'entrée (%.1f, %.1f) Godot -> %s Unreal"), X, Z, *At.ToString());
+	UE_LOG(LogZMB, Log, TEXT("Départ : sas d'entrée (%.1f, %.1f) carte -> %s Unreal"), X, Z, *At.ToString());
 }

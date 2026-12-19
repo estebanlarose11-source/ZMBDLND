@@ -244,7 +244,7 @@ void AZDocument::Setup(const TSharedPtr<FJsonObject>& E)
 	{
 		Size = FVector2D((*T)[0]->AsNumber(), (*T)[1]->AsNumber());
 	}
-	if (Kind == "dictaphone")
+	if (Kind == TEXT("dictaphone"))
 	{
 		// le dictaphone : un petit boîtier noir (le modèle « recit/dictaphone » viendra du registre)
 		Sheet->SetStaticMesh(Cube());
@@ -259,7 +259,7 @@ void AZDocument::Setup(const TSharedPtr<FJsonObject>& E)
 		Sheet->SetRelativeScale3D(FVector(Size.X, Size.Y, 1.f));
 		if (bWall)
 		{
-			// la face (+Z du plan) vers l'avant de l'objet Godot (+Z Godot = +Y ici)
+			// la face (+Z du plan) vers l'avant de l'objet (+Z du repère carte = +Y ici)
 			Sheet->SetRelativeRotation(FRotationMatrix::MakeFromZX(FVector(0.f, 1.f, 0.f), FVector(1.f, 0.f, 0.f)).Rotator());
 			Sheet->SetRelativeLocation(FVector(0.f, 0.6f, 0.f));
 		}
@@ -296,7 +296,7 @@ bool AZDocument::Found() const
 void AZDocument::SetFound()
 {
 	// ramassé (les affiches restent au mur, le dictaphone sur la table)
-	if (!bWall && Kind != "dictaphone")
+	if (!bWall && Kind != TEXT("dictaphone"))
 	{
 		SetActorHiddenInGame(true);
 	}
@@ -304,7 +304,7 @@ void AZDocument::SetFound()
 
 float AZDocument::InteractScore(const AZPlayerCharacter* P) const
 {
-	if (!P || (Found() && Kind != "dictaphone" && !bWall) || IsHidden())
+	if (!P || (Found() && Kind != TEXT("dictaphone") && !bWall) || IsHidden())
 	{
 		return -1.f;
 	}
@@ -324,8 +324,8 @@ bool AZDocument::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const
 	const UZMondeSubsystem* M = UZMondeSubsystem::Get(this);
 	const FZDocText* D = M ? M->Doc(Id) : nullptr;
 	Out = FZPrompt();
-	if (Kind == "dictaphone") Out.Text = TEXT("Écouter le dictaphone");
-	else if (Kind == "photo") Out.Text = TEXT("Regarder la photo");
+	if (Kind == TEXT("dictaphone")) Out.Text = TEXT("Écouter le dictaphone");
+	else if (Kind == TEXT("photo")) Out.Text = TEXT("Regarder la photo");
 	else if (bWall) Out.Text = TEXT("Lire l'affiche");
 	else Out.Text = TEXT("Lire : ") + (D ? D->Titre : Id.ToString());
 	return true;

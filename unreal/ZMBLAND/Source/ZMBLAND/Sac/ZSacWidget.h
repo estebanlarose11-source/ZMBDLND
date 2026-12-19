@@ -10,7 +10,7 @@ class UZWeaponComponent;
 struct FSlateBrush;
 
 /**
- * L'écran du sac (port de godot/scripts/sac_ecran.gd, d'après l'image de référence du propriétaire) : le jeu flouté
+ * L'écran du sac (d'après l'image de référence du propriétaire) : le jeu flouté
  * derrière, une barre d'onglets (Inventaire · Carte · Quêtes · Paramètres) et une croix rouge ; à gauche la grille
  * 6 × 4, à droite le détail de l'objet choisi, l'équipement (2 armes longues + 1 arme de poing) et la ceinture ; en bas
  * les touches (E utiliser, R jeter, F équiper, souris : glisser pour déplacer). En haut à gauche : vie, lampe, souffle,

@@ -52,7 +52,7 @@ DOSSIERS = [
 
 # --- coordonnées : même règle que Source/ZMBLAND/Core/ZCoord.h --------------------------------------------------
 def ue(x, y, z):
-    """(x, y = hauteur, z) Godot en mètres -> unreal.Vector en centimètres."""
+    """(x, y = hauteur, z) (repère carte) en mètres -> unreal.Vector en centimètres."""
     return unreal.Vector(x * 100.0, z * 100.0, y * 100.0)
 
 
@@ -128,7 +128,7 @@ def eclairage():
 
 
 def bloc(cube, x0, z0, x1, z1, y0, y1, nom, dossier, gris=0.5):
-    """Pavé aligné sur la carte Godot : rectangle [x0, x1] x [z0, z1] au sol, de la hauteur y0 à y1 (mètres)."""
+    """Pavé aligné sur le repère carte : rectangle [x0, x1] x [z0, z1] au sol, de la hauteur y0 à y1 (mètres)."""
     cx, cz = (x0 + x1) / 2.0, (z0 + z1) / 2.0
     a = poser(unreal.StaticMeshActor, ue(cx, (y0 + y1) / 2.0, cz), nom=nom, dossier=dossier)
     smc = a.static_mesh_component

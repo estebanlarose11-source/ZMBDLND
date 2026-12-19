@@ -6,10 +6,10 @@
 #include "ZSearchSpot.generated.h"
 
 /**
- * Un meuble ou un corps qu'on fouille en maintenant E 1 à 1,5 s (port de fouille.gd, étape 21). Le meuble est dans le
+ * Un meuble ou un corps qu'on fouille en maintenant E 1 à 1,5 s (étape 21). Le meuble est dans le
  * décor de la carte ; le corps est un AZCorpse posé ici. Ce qu'on trouve : souvent rien ; des munitions (plus quand on
  * en manque), un bien à troquer, une bouteille ou une brique, des piles, un soin ; à coup sûr le badge ou l'outil qu'on
- * vient chercher (acces.gd), le document rangé là (documents.gd), l'arme de la cache (caches.gd). Les caisses de
+ * vient chercher, le document rangé là, l'arme de la cache. Les caisses de
  * l'armée cadenassées : la pince coupante d'abord. Repère : un point pâle, seulement à moins de 2,5 m.
  */
 UCLASS()
@@ -61,7 +61,7 @@ class ZMBLAND_API AZCorpse : public AActor
 
 public:
 	AZCorpse();
-	void Setup(FName Type, const FVector& Where, float GodotYaw);
+	void Setup(FName Type, const FVector& Where, float MapYaw);
 
 private:
 	UPROPERTY() TObjectPtr<class USkeletalMeshComponent> Body;

@@ -1,0 +1,1714 @@
+fichier (avant);ce qu'il est devenu;où il est maintenant
+godot/.gitignore;supprimé : fichier technique de Godot;
+godot/assets/armes/ak74.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/armes/ak74.glb
+godot/assets/armes/ak74.glb.import;supprimé : fichier technique de Godot;
+godot/assets/armes/deagle.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/armes/deagle.glb
+godot/assets/armes/deagle.glb.import;supprimé : fichier technique de Godot;
+godot/assets/armes/kdw.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/armes/kdw.glb
+godot/assets/armes/kdw.glb.import;supprimé : fichier technique de Godot;
+godot/assets/armes/m134.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/armes/m134.glb
+godot/assets/armes/m134.glb.import;supprimé : fichier technique de Godot;
+godot/assets/armes/m4a1.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/armes/m4a1.glb
+godot/assets/armes/m4a1.glb.import;supprimé : fichier technique de Godot;
+godot/assets/armes/saiga.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/armes/saiga.glb
+godot/assets/armes/saiga.glb.import;supprimé : fichier technique de Godot;
+godot/assets/armes/scorpion.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/armes/scorpion.glb
+godot/assets/armes/scorpion.glb.import;supprimé : fichier technique de Godot;
+godot/assets/armes/sniper.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/armes/sniper.glb
+godot/assets/armes/sniper.glb.import;supprimé : fichier technique de Godot;
+godot/assets/armes/spas12.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/armes/spas12.glb
+godot/assets/armes/spas12.glb.import;supprimé : fichier technique de Godot;
+godot/assets/armes/xd.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/armes/xd.glb
+godot/assets/armes/xd.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bricole/acide.glb;supprimé : arme interdite par le propriétaire (pas d'impulsion, d'acide ni de lance-scie);
+godot/assets/bricole/acide.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bricole/arbalete.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/bricole/arbalete.glb
+godot/assets/bricole/arbalete.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bricole/baton.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/bricole/baton.glb
+godot/assets/bricole/baton.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bricole/chalumeau.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/bricole/chalumeau.glb
+godot/assets/bricole/chalumeau.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bricole/etabli.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/bricole__etabli.glb
+godot/assets/bricole/etabli.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bricole/impulsion.glb;supprimé : arme interdite par le propriétaire (pas d'impulsion, d'acide ni de lance-scie);
+godot/assets/bricole/impulsion.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bricole/lancescie.glb;supprimé : arme interdite par le propriétaire (pas d'impulsion, d'acide ni de lance-scie);
+godot/assets/bricole/lancescie.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bricole/masse.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/bricole/masse.glb
+godot/assets/bricole/masse.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bricole/riveteuse.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/bricole/riveteuse.glb
+godot/assets/bricole/riveteuse.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/armoire_ouverte.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/bureau/armoire_ouverte.glb
+godot/assets/bureau/armoire_ouverte.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/armoire_ouverte_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/armoire_ouverte_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/armoire_ouverte_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/armoire_ouverte_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/armoire_ouverte_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/armoire_ouverte_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/armoire_tiroirs.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/bureau__armoire_tiroirs.glb
+godot/assets/bureau/armoire_tiroirs.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/armoire_tiroirs_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/armoire_tiroirs_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/armoire_tiroirs_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/armoire_tiroirs_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/armoire_tiroirs_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/armoire_tiroirs_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/casiers.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/bureau__casiers.glb
+godot/assets/bureau/casiers.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/casiers_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/casiers_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/casiers_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/casiers_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/casiers_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/casiers_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/classeur.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/bureau__classeur.glb
+godot/assets/bureau/classeur.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/classeur_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/classeur_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/classeur_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/classeur_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/classeur_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/classeur_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/trousse_murale.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/bureau__trousse_murale.glb
+godot/assets/bureau/trousse_murale.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/trousse_murale_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/trousse_murale_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/trousse_murale_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/trousse_murale_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/trousse_murale_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/trousse_murale_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/vestiaire.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/bureau__vestiaire.glb
+godot/assets/bureau/vestiaire.glb.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/vestiaire_0.webp;supprimé : déjà dans Unreal (textures);unreal/Import/Textures/bureau/vestiaire_0.webp
+godot/assets/bureau/vestiaire_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/vestiaire_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/bureau/vestiaire_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/bureau/vestiaire_2.webp;supprimé : déjà dans Unreal (textures);unreal/Import/Textures/bureau/vestiaire_2.webp
+godot/assets/bureau/vestiaire_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/badge.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/butin__badge.glb
+godot/assets/butin/badge.glb.import;supprimé : fichier technique de Godot;
+godot/assets/butin/caisse_mystere.glb;supprimé : caisse mystère retirée du jeu (H3);
+godot/assets/butin/caisse_mystere.glb.import;supprimé : fichier technique de Godot;
+godot/assets/butin/caisse_mystere_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/caisse_mystere_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/caisse_mystere_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/caisse_mystere_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/caisse_mystere_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/caisse_mystere_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/cles.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/butin/cles.glb
+godot/assets/butin/cles.glb.import;supprimé : fichier technique de Godot;
+godot/assets/butin/cles_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/cles_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/cles_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/cles_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/cles_10.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/cles_10.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/cles_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/cles_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/cles_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/cles_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/cles_4.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/cles_4.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/cles_5.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/cles_5.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/cles_6.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/cles_6.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/cles_7.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/cles_7.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/cles_8.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/cles_8.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/cles_9.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/cles_9.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/fusible.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/butin__fusible.glb
+godot/assets/butin/fusible.glb.import;supprimé : fichier technique de Godot;
+godot/assets/butin/fusible_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/fusible_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/fusible_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/fusible_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/fusible_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/fusible_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/fusible_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/fusible_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/fusible_4.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/fusible_4.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/fusible_5.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/fusible_5.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/piles.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/butin/piles.glb
+godot/assets/butin/piles.glb.import;supprimé : fichier technique de Godot;
+godot/assets/butin/piles_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/piles_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/piles_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/piles_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/piles_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/piles_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/trousse.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/butin/trousse.glb
+godot/assets/butin/trousse.glb.import;supprimé : fichier technique de Godot;
+godot/assets/butin/trousse_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/trousse_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/trousse_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/trousse_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/trousse_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/trousse_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/trousse_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/trousse_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/trousse_4.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/trousse_4.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/trousse_5.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/trousse_5.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/trousse_6.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/trousse_6.webp.import;supprimé : fichier technique de Godot;
+godot/assets/butin/trousse_7.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/butin/trousse_7.webp.import;supprimé : fichier technique de Godot;
+godot/assets/camp/lit_camp.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/camp__lit_camp.glb
+godot/assets/camp/lit_camp.glb.import;supprimé : fichier technique de Godot;
+godot/assets/camp/lit_camp_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/camp/lit_camp_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/camp/lit_camp_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/camp/lit_camp_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/camp/lit_camp_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/camp/lit_camp_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/camp/lit_camp_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/camp/lit_camp_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/camp/lit_camp_4.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/camp/lit_camp_4.webp.import;supprimé : fichier technique de Godot;
+godot/assets/camp/lit_camp_5.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/camp/lit_camp_5.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/accu.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__accu.glb
+godot/assets/craft/accu.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/accu_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/accu_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/accu_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/accu_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/accu_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/accu_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/anneau.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__anneau.glb
+godot/assets/craft/anneau.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/arc.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__arc.glb
+godot/assets/craft/arc.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/arc_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/arc_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/arc_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/arc_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/arc_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/arc_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/batterie_l.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__batterie_l.glb
+godot/assets/craft/batterie_l.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/batterie_l_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/batterie_l_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/bobine_e.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__bobine_e.glb
+godot/assets/craft/bobine_e.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/bobine_e_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/bobine_e_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/bobine_e_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/bobine_e_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/bobine_e_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/bobine_e_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/cellule.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__cellule.glb
+godot/assets/craft/cellule.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/charge.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__charge.glb
+godot/assets/craft/charge.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/charge_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/charge_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/charge_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/charge_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/charge_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/charge_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/charge_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/charge_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/chassis.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__chassis.glb
+godot/assets/craft/chassis.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/chassis_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/chassis_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/chassis_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/chassis_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/chassis_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/chassis_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/condo.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__condo.glb
+godot/assets/craft/condo.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/condo_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/condo_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/condo_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/condo_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/condo_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/condo_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/cristal.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/cuivre.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__cuivre.glb
+godot/assets/craft/cuivre.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/disque.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__disque.glb
+godot/assets/craft/disque.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/disque_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/disque_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/ferraille.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__ferraille.glb
+godot/assets/craft/ferraille.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/ferraille_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/ferraille_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/ferraille_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/ferraille_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/ferraille_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/ferraille_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/fiole.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__fiole.glb
+godot/assets/craft/fiole.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/fiole_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/fiole_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/fiole_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/fiole_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/fiole_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/fiole_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/fiole_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/fiole_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/fiole_4.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/fiole_4.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/fiole_5.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/fiole_5.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/gaz.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__gaz.glb
+godot/assets/craft/gaz.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/gaz_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/gaz_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/gaz_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/gaz_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/gaz_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/gaz_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/hampe.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__hampe.glb
+godot/assets/craft/hampe.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/hampe_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/hampe_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/hampe_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/hampe_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/hampe_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/hampe_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/masse_t.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__masse_t.glb
+godot/assets/craft/masse_t.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/masse_t_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/masse_t_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/masse_t_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/masse_t_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/masse_t_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/masse_t_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/moteur.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__moteur.glb
+godot/assets/craft/moteur.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/moteur_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/moteur_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/moteur_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/moteur_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/piezo.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__piezo.glb
+godot/assets/craft/piezo.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/piezo_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/piezo_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/piezo_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/piezo_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/piezo_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/piezo_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/pompe.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__pompe.glb
+godot/assets/craft/pompe.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/pompe_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/pompe_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/pompe_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/pompe_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/ressort.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__ressort.glb
+godot/assets/craft/ressort.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/tube.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__tube.glb
+godot/assets/craft/tube.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/tube_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/tube_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/tube_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/tube_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/tube_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/tube_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/tuyau.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/craft__tuyau.glb
+godot/assets/craft/tuyau.glb.import;supprimé : fichier technique de Godot;
+godot/assets/craft/tuyau_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/tuyau_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/tuyau_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/tuyau_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/tuyau_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/tuyau_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/tuyau_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/tuyau_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/craft/tuyau_4.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/craft/tuyau_4.webp.import;supprimé : fichier technique de Godot;
+godot/assets/dicta/d03.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/dicta/d03.ogg
+godot/assets/dicta/d03.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/dicta/d05.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/dicta/d05.ogg
+godot/assets/dicta/d05.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/dicta/d14.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/dicta/d14.ogg
+godot/assets/dicta/d14.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/dicta/d18.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/dicta/d18.ogg
+godot/assets/dicta/d18.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d01.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d01.png
+godot/assets/docs/d01.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d02.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d02.png
+godot/assets/docs/d02.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d04.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d04.png
+godot/assets/docs/d04.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d06.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d06.png
+godot/assets/docs/d06.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d07.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d07.png
+godot/assets/docs/d07.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d07_photo.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d07_photo.png
+godot/assets/docs/d07_photo.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d08.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d08.png
+godot/assets/docs/d08.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d09.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d09.png
+godot/assets/docs/d09.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d10.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d10.png
+godot/assets/docs/d10.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d10_photo.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d10_photo.png
+godot/assets/docs/d10_photo.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d11.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d11.png
+godot/assets/docs/d11.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d12.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d12.png
+godot/assets/docs/d12.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d13.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d13.png
+godot/assets/docs/d13.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d15.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d15.png
+godot/assets/docs/d15.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d16.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d16.png
+godot/assets/docs/d16.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d17.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d17.png
+godot/assets/docs/d17.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d19.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d19.png
+godot/assets/docs/d19.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/d20.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/d20.png
+godot/assets/docs/d20.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/t_gaines.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/t_gaines.png
+godot/assets/docs/t_gaines.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/t_mordus.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/t_mordus.png
+godot/assets/docs/t_mordus.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/t_sas.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/t_sas.png
+godot/assets/docs/t_sas.png.import;supprimé : fichier technique de Godot;
+godot/assets/docs/t_sujet.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Documents/t_sujet.png
+godot/assets/docs/t_sujet.png.import;supprimé : fichier technique de Godot;
+godot/assets/ecole/cartable.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ecole__cartable.glb
+godot/assets/ecole/cartable.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ecole/cartable_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/ecole/cartable_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/ecole/cartable_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/ecole/cartable_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/ecole/cartable_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/ecole/cartable_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/ecole/tableau.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ecole__tableau.glb
+godot/assets/ecole/tableau.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ecole/tableau_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/ecole/tableau_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/ecole/tableau_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/ecole/tableau_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/ecole/tableau_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/ecole/tableau_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/fonts/BebasNeue.woff2;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/fonts/BebasNeue.woff2
+godot/assets/fonts/BebasNeue.woff2.import;supprimé : fichier technique de Godot;
+godot/assets/fonts/Inter-Black.otf;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/fonts/Inter-Black.otf
+godot/assets/fonts/Inter-Black.otf.import;supprimé : fichier technique de Godot;
+godot/assets/fonts/Inter-Bold.otf;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/fonts/Inter-Bold.otf
+godot/assets/fonts/Inter-Bold.otf.import;supprimé : fichier technique de Godot;
+godot/assets/fonts/Inter-Regular.otf;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/fonts/Inter-Regular.otf
+godot/assets/fonts/Inter-Regular.otf.import;supprimé : fichier technique de Godot;
+godot/assets/fonts/Inter-SemiBold.otf;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/fonts/Inter-SemiBold.otf
+godot/assets/fonts/Inter-SemiBold.otf.import;supprimé : fichier technique de Godot;
+godot/assets/fonts/LiberationSerif-Bold.ttf;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/fonts/LiberationSerif-Bold.ttf
+godot/assets/fonts/LiberationSerif-Bold.ttf.import;supprimé : fichier technique de Godot;
+godot/assets/fonts/LiberationSerif-Italic.ttf;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/fonts/LiberationSerif-Italic.ttf
+godot/assets/fonts/LiberationSerif-Italic.ttf.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/brancard.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/hopital__brancard.glb
+godot/assets/hopital/brancard.glb.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/brancard_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/brancard_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/brancard_armee.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/hopital__brancard_armee.glb
+godot/assets/hopital/brancard_armee.glb.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/brancard_armee_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/brancard_armee_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/brancard_armee_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/brancard_armee_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/brancard_armee_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/brancard_armee_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/housse.glb.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/housse_0.webp;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/hopital/housse_0.webp
+godot/assets/hopital/housse_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/housse_1.webp;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/hopital/housse_1.webp
+godot/assets/hopital/housse_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/housse_2.webp;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/hopital/housse_2.webp
+godot/assets/hopital/housse_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/housses.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/hopital__housses.glb
+godot/assets/hopital/housses.glb.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/housses_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/housses_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/housses_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/housses_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/housses_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/housses_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/lit.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/hopital__lit.glb
+godot/assets/hopital/lit.glb.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/lit_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/lit_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/lit_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/lit_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/lit_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/lit_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/lit_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/lit_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/perfusion.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/hopital__perfusion.glb
+godot/assets/hopital/perfusion.glb.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/perfusion_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/perfusion_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/perfusion_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/perfusion_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/perfusion_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/perfusion_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/perfusion_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/perfusion_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/hopital/perfusion_4.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/hopital/perfusion_4.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/blouse.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/horde/blouse.glb
+godot/assets/horde/blouse.glb.import;supprimé : fichier technique de Godot;
+godot/assets/horde/blouse.json;supprimé : données d'animation figée propres à l'ancien moteur;
+godot/assets/horde/blouse_CustomMaterial_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/horde/blouse_CustomMaterial_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/blouse_nrm.res;supprimé : fichier technique de Godot;
+godot/assets/horde/blouse_pos.res;supprimé : fichier technique de Godot;
+godot/assets/horde/brute.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/horde/brute.glb
+godot/assets/horde/brute.glb.import;supprimé : fichier technique de Godot;
+godot/assets/horde/brute.json;supprimé : données d'animation figée propres à l'ancien moteur;
+godot/assets/horde/brute_male_zbrush_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/horde/brute_male_zbrush_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/brute_nrm.res;supprimé : fichier technique de Godot;
+godot/assets/horde/brute_pos.res;supprimé : fichier technique de Godot;
+godot/assets/horde/civil.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/horde/civil.glb
+godot/assets/horde/civil.glb.import;supprimé : fichier technique de Godot;
+godot/assets/horde/civil.json;supprimé : données d'animation figée propres à l'ancien moteur;
+godot/assets/horde/civil_Body_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/horde/civil_Body_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/civil_Bottom_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/horde/civil_Bottom_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/civil_Hair_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/horde/civil_Hair_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/civil_material_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/horde/civil_material_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/civil_nrm.res;supprimé : fichier technique de Godot;
+godot/assets/horde/civil_pos.res;supprimé : fichier technique de Godot;
+godot/assets/horde/costume.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/horde/costume.glb
+godot/assets/horde/costume.glb.import;supprimé : fichier technique de Godot;
+godot/assets/horde/costume.json;supprimé : données d'animation figée propres à l'ancien moteur;
+godot/assets/horde/costume_nrm.res;supprimé : fichier technique de Godot;
+godot/assets/horde/costume_pos.res;supprimé : fichier technique de Godot;
+godot/assets/horde/costume_und_suit_Inst_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/horde/costume_und_suit_Inst_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/employee.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/horde/employee.glb
+godot/assets/horde/employee.glb.import;supprimé : fichier technique de Godot;
+godot/assets/horde/employee.json;supprimé : données d'animation figée propres à l'ancien moteur;
+godot/assets/horde/employee_Material_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/horde/employee_Material_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/employee_nrm.res;supprimé : fichier technique de Godot;
+godot/assets/horde/employee_pos.res;supprimé : fichier technique de Godot;
+godot/assets/horde/femme.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/horde/femme.glb
+godot/assets/horde/femme.glb.import;supprimé : fichier technique de Godot;
+godot/assets/horde/femme.json;supprimé : données d'animation figée propres à l'ancien moteur;
+godot/assets/horde/femme_Body_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/horde/femme_Body_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/femme_Bottom_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/horde/femme_Bottom_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/femme_Hair_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/horde/femme_Hair_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/femme_material_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/horde/femme_material_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/femme_nrm.res;supprimé : fichier technique de Godot;
+godot/assets/horde/femme_pos.res;supprimé : fichier technique de Godot;
+godot/assets/horde/ouvrier.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/horde/ouvrier.glb
+godot/assets/horde/ouvrier.glb.import;supprimé : fichier technique de Godot;
+godot/assets/horde/ouvrier.json;supprimé : données d'animation figée propres à l'ancien moteur;
+godot/assets/horde/ouvrier_material_0_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/horde/ouvrier_material_0_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/ouvrier_nrm.res;supprimé : fichier technique de Godot;
+godot/assets/horde/ouvrier_pos.res;supprimé : fichier technique de Godot;
+godot/assets/horde/policier.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/horde/policier.glb
+godot/assets/horde/policier.glb.import;supprimé : fichier technique de Godot;
+godot/assets/horde/policier.json;supprimé : données d'animation figée propres à l'ancien moteur;
+godot/assets/horde/policier_PackedMaterial0_diffuse.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/horde/policier_PackedMaterial0_diffuse.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/policier_nrm.res;supprimé : fichier technique de Godot;
+godot/assets/horde/policier_pos.res;supprimé : fichier technique de Godot;
+godot/assets/horde/soldat.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/horde/soldat.glb
+godot/assets/horde/soldat.glb.import;supprimé : fichier technique de Godot;
+godot/assets/horde/soldat.json;supprimé : données d'animation figée propres à l'ancien moteur;
+godot/assets/horde/soldat_Image_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/horde/soldat_Image_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/horde/soldat_nrm.res;supprimé : fichier technique de Godot;
+godot/assets/horde/soldat_pos.res;supprimé : fichier technique de Godot;
+godot/assets/jardin/balancoire.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/jardin__balancoire.glb
+godot/assets/jardin/balancoire.glb.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/balancoire_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/jardin/balancoire_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/balancoire_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/jardin/balancoire_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/balancoire_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/jardin/balancoire_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/herbe_haute.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/jardin/herbe_haute.glb
+godot/assets/jardin/herbe_haute.glb.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/herbe_haute_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/jardin/herbe_haute_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/herbe_haute_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/jardin/herbe_haute_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/mauvaise_herbe.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/jardin/mauvaise_herbe.glb
+godot/assets/jardin/mauvaise_herbe.glb.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/mauvaise_herbe_0.webp;supprimé : déjà dans Unreal (textures);unreal/Import/Textures/jardin/mauvaise_herbe_0.webp
+godot/assets/jardin/mauvaise_herbe_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/mauvaise_herbe_1.webp;supprimé : déjà dans Unreal (textures);unreal/Import/Textures/jardin/mauvaise_herbe_1.webp
+godot/assets/jardin/mauvaise_herbe_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/toboggan.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/jardin/toboggan.glb
+godot/assets/jardin/toboggan.glb.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/toboggan_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/jardin/toboggan_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/toboggan_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/jardin/toboggan_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/toboggan_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/jardin/toboggan_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/touffe_seche.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/jardin/touffe_seche.glb
+godot/assets/jardin/touffe_seche.glb.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/touffe_seche_0.webp;supprimé : déjà dans Unreal (textures);unreal/Import/Textures/jardin/touffe_seche_0.webp
+godot/assets/jardin/touffe_seche_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/touffe_seche_1.webp;supprimé : déjà dans Unreal (textures);unreal/Import/Textures/jardin/touffe_seche_1.webp
+godot/assets/jardin/touffe_seche_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/touffe_verte.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/jardin/touffe_verte.glb
+godot/assets/jardin/touffe_verte.glb.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/touffe_verte_0.webp;supprimé : déjà dans Unreal (textures);unreal/Import/Textures/jardin/touffe_verte_0.webp
+godot/assets/jardin/touffe_verte_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/jardin/touffe_verte_1.webp;supprimé : déjà dans Unreal (textures);unreal/Import/Textures/jardin/touffe_verte_1.webp
+godot/assets/jardin/touffe_verte_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/kit/appui.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/kit/appui.glb
+godot/assets/kit/appui.glb.import;supprimé : fichier technique de Godot;
+godot/assets/kit/barreau.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/kit/barreau.glb
+godot/assets/kit/barreau.glb.import;supprimé : fichier technique de Godot;
+godot/assets/kit/butoir.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/kit/butoir.glb
+godot/assets/kit/butoir.glb.import;supprimé : fichier technique de Godot;
+godot/assets/kit/chambranle.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/kit/chambranle.glb
+godot/assets/kit/chambranle.glb.import;supprimé : fichier technique de Godot;
+godot/assets/kit/corniche.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/kit/corniche.glb
+godot/assets/kit/corniche.glb.import;supprimé : fichier technique de Godot;
+godot/assets/kit/escalier.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/kit/escalier.glb
+godot/assets/kit/escalier.glb.import;supprimé : fichier technique de Godot;
+godot/assets/kit/moulure.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/kit/moulure.glb
+godot/assets/kit/moulure.glb.import;supprimé : fichier technique de Godot;
+godot/assets/kit/plinthe.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/kit/plinthe.glb
+godot/assets/kit/plinthe.glb.import;supprimé : fichier technique de Godot;
+godot/assets/kit/poignee.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/kit/poignee.glb
+godot/assets/kit/poignee.glb.import;supprimé : fichier technique de Godot;
+godot/assets/kit/porte.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/kit/porte.glb
+godot/assets/kit/porte.glb.import;supprimé : fichier technique de Godot;
+godot/assets/kit/profil_fenetre.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/kit/profil_fenetre.glb
+godot/assets/kit/profil_fenetre.glb.import;supprimé : fichier technique de Godot;
+godot/assets/kit/profil_vitrine.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/kit/profil_vitrine.glb
+godot/assets/kit/profil_vitrine.glb.import;supprimé : fichier technique de Godot;
+godot/assets/kit/quai.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/kit/quai.glb
+godot/assets/kit/quai.glb.import;supprimé : fichier technique de Godot;
+godot/assets/kit/rail_plafond.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/kit/rail_plafond.glb
+godot/assets/kit/rail_plafond.glb.import;supprimé : fichier technique de Godot;
+godot/assets/kit/rideau_fer.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/kit/rideau_fer.glb
+godot/assets/kit/rideau_fer.glb.import;supprimé : fichier technique de Godot;
+godot/assets/labo/armoire_labo.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/labo/armoire_labo.glb
+godot/assets/labo/armoire_labo.glb.import;supprimé : fichier technique de Godot;
+godot/assets/labo/baie_serveurs.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/labo__baie_serveurs.glb
+godot/assets/labo/baie_serveurs.glb.import;supprimé : fichier technique de Godot;
+godot/assets/labo/chaise_bureau.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/labo__chaise_bureau.glb
+godot/assets/labo/chaise_bureau.glb.import;supprimé : fichier technique de Godot;
+godot/assets/labo/extincteur.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/labo__extincteur.glb
+godot/assets/labo/extincteur.glb.import;supprimé : fichier technique de Godot;
+godot/assets/labo/masque_gaz.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/labo__masque_gaz.glb
+godot/assets/labo/masque_gaz.glb.import;supprimé : fichier technique de Godot;
+godot/assets/labo/microscope.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/labo__microscope.glb
+godot/assets/labo/microscope.glb.import;supprimé : fichier technique de Godot;
+godot/assets/labo/ordinateur.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/labo__ordinateur.glb
+godot/assets/labo/ordinateur.glb.import;supprimé : fichier technique de Godot;
+godot/assets/labo/panneaux_virus.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/labo__panneaux_virus.glb
+godot/assets/labo/panneaux_virus.glb.import;supprimé : fichier technique de Godot;
+godot/assets/labo_fr/ecran_mural.webp;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/labo_fr/ecran_mural.webp
+godot/assets/labo_fr/ecran_mural.webp.import;supprimé : fichier technique de Godot;
+godot/assets/labo_fr/ordinateur_0_fr.webp;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/labo_fr/ordinateur_0_fr.webp
+godot/assets/labo_fr/ordinateur_0_fr.webp.import;supprimé : fichier technique de Godot;
+godot/assets/labo_fr/ordinateur_em.webp;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/labo_fr/ordinateur_em.webp
+godot/assets/labo_fr/ordinateur_em.webp.import;supprimé : fichier technique de Godot;
+godot/assets/labo_fr/panneaux_virus_0_fr.webp;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/labo_fr/panneaux_virus_0_fr.webp
+godot/assets/labo_fr/panneaux_virus_0_fr.webp.import;supprimé : fichier technique de Godot;
+godot/assets/labo_fr/panneaux_virus_3_fr.webp;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/labo_fr/panneaux_virus_3_fr.webp
+godot/assets/labo_fr/panneaux_virus_3_fr.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/caisse.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/magasin__caisse.glb
+godot/assets/magasin/caisse.glb.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/caisse_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/caisse_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/caisse_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/caisse_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/caisse_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/caisse_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/caisse_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/caisse_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/caisse_4.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/caisse_4.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/caisse_5.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/caisse_5.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/congelateur.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/magasin__congelateur.glb
+godot/assets/magasin/congelateur.glb.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/congelateur_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/congelateur_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/congelateur_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/congelateur_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/congelateur_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/congelateur_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/conserves.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/magasin__conserves.glb
+godot/assets/magasin/conserves.glb.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/conserves_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/conserves_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/conserves_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/conserves_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/conserves_10.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/conserves_10.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/conserves_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/conserves_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/conserves_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/conserves_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/conserves_4.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/conserves_4.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/conserves_5.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/conserves_5.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/conserves_6.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/conserves_6.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/conserves_7.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/conserves_7.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/conserves_8.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/conserves_8.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/conserves_9.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/conserves_9.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/etal.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/magasin__etal.glb
+godot/assets/magasin/etal.glb.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/etal_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/etal_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/etal_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/etal_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/etal_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/etal_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/frigo.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/magasin__frigo.glb
+godot/assets/magasin/frigo.glb.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/frigo_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/frigo_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/frigo_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/frigo_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/frigo_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/frigo_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/gondole.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/magasin__gondole.glb
+godot/assets/magasin/gondole.glb.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/gondole_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/gondole_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/gondole_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/gondole_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/gondole_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/gondole_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/gondole_basse.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/magasin__gondole_basse.glb
+godot/assets/magasin/gondole_basse.glb.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/gondole_basse_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/gondole_basse_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/gondole_basse_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/gondole_basse_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/gondole_basse_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/gondole_basse_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/terminal.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/magasin/terminal.glb
+godot/assets/magasin/terminal.glb.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/vitrine_frais.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/magasin__vitrine_frais.glb
+godot/assets/magasin/vitrine_frais.glb.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/vitrine_frais_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/vitrine_frais_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/vitrine_frais_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/vitrine_frais_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/vitrine_frais_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/vitrine_frais_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/magasin/vitrine_frais_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/magasin/vitrine_frais_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_acier.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_barres.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_base.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_blanc.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_bleu.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_bloc_wall.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_cadre.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_caoutchouc.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_ceiling.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_chariot.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_concrete.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_door.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_drap.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_drap_vert.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_ecole_ext.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_ecole_floor.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_ecole_in.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_frigo.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_gym_floor.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_hosp_ext.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_hosp_floor.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_hosp_in.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_jaune.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_kiosk_ext.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_machine.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_matelas.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_noir.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_orange.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_oxy.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_oxy_vert.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_pharma_ext.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_pharma_floor.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_pharma_in.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_plank.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_plank_in.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_plywood.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_police_ext.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_police_floor.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_police_in.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_rideau.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_roof.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_sable.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_sang.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_shutter.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_siege.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_super_ext.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_super_floor.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_super_in.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_tableau.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_tapis.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_toile.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_tube_eteint.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_vert.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/batiments_wood.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/campagne_canvas.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/campagne_floor.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/campagne_gable.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/campagne_plaster.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/campagne_roof.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/campagne_siding.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/campagne_white.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/complexe_cab.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/complexe_cab2.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/complexe_dark.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/complexe_door.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/complexe_grate.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/complexe_metal.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/complexe_painted.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/complexe_rubble.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/complexe_rubble2.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/complexe_trim.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_ceil.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_ceil_raw.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_f_c.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_f_gal.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_f_hangar.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_f_labo.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_f_sas.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_low.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_low_raw.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_low_tiles.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_s_brick.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_s_conc.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_s_dirty.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_s_floor.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_s_gravel.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_s_pave.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_s_quai.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_s_silt.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_s_tile.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_s_tile_b.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_wall.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_wall_block.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/coque_wall_raw.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/jardin_fer.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/kit_beton.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/kit_caoutchouc.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/kit_contreplaque.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/kit_inox.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/kit_metal.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/kit_peinture.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/kit_peinture_sale.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/kit_pierre.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/kit_porte_acier.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/kit_rideau.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/maison_ardoise.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/maison_bardage.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/maison_bois.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/maison_brique.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/maison_enduit.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/maison_enduit_jaune.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/maison_enduit_use.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/maison_garage.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/maison_perron.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/maison_planches.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/maison_rouleau.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/maison_soubassement.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/maison_tuiles.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/maison_volet.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/manquante.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/rue_bordure.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/souterrain_brick.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/souterrain_conc.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/souterrain_debris.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/souterrain_edge.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/souterrain_grate.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/souterrain_margelle.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/souterrain_rubble.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/souterrain_rust.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/souterrain_rust_dark.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/souterrain_shutter.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/souterrain_sleeper.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/souterrain_steel.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/souterrain_tile.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/souterrain_wood.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/ville_beton.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/ville_machine.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/ville_rouge.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/ville_sol.tres;supprimé : fichier technique de Godot;
+godot/assets/materiaux/ville_tuyau.tres;supprimé : fichier technique de Godot;
+godot/assets/nature/branches.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/branches.glb
+godot/assets/nature/branches.glb.import;supprimé : fichier technique de Godot;
+godot/assets/nature/branches_dry_branches_medium_01_arm_2k.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/branches_dry_branches_medium_01_arm_2k.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/branches_dry_branches_medium_01_diff_2k.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/branches_dry_branches_medium_01_diff_2k.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/branches_dry_branches_medium_01_nor_gl_2k.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/branches_dry_branches_medium_01_nor_gl_2k.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/buisson.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/buisson.glb
+godot/assets/nature/buisson.glb.import;supprimé : fichier technique de Godot;
+godot/assets/nature/buisson_shrub_03_arm_2k.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/buisson_shrub_03_arm_2k.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/buisson_shrub_03_diff-shrub_03_alpha_2k.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/buisson_shrub_03_diff-shrub_03_alpha_2k.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/buisson_shrub_03_nor_gl_2k.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/buisson_shrub_03_nor_gl_2k.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/fougere.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/fougere.glb
+godot/assets/nature/fougere.glb.import;supprimé : fichier technique de Godot;
+godot/assets/nature/fougere2.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/fougere2.glb
+godot/assets/nature/fougere2.glb.import;supprimé : fichier technique de Godot;
+godot/assets/nature/fougere2_fern_02_arm_2k.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/fougere2_fern_02_arm_2k.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/fougere2_fern_02_diff-fern_02_alpha-fern_02_alpha_2k.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/fougere2_fern_02_diff-fern_02_alpha-fern_02_alpha_2k.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/fougere2_fern_02_nor_gl_2k.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/fougere2_fern_02_nor_gl_2k.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/fougere_fern_02_arm_2k.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/fougere_fern_02_arm_2k.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/fougere_fern_02_diff-fern_02_alpha-fern_02_alpha_2k.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/fougere_fern_02_diff-fern_02_alpha-fern_02_alpha_2k.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/fougere_fern_02_nor_gl_2k.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/fougere_fern_02_nor_gl_2k.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/herbe_col.webp;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/herbe_col.webp
+godot/assets/nature/herbe_col.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/loin_col.webp;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/loin_col.webp
+godot/assets/nature/loin_col.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/loin_nor.webp;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/loin_nor.webp
+godot/assets/nature/loin_nor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/mort.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/mort.glb
+godot/assets/nature/mort.glb.import;supprimé : fichier technique de Godot;
+godot/assets/nature/mort2.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/mort2.glb
+godot/assets/nature/mort2.glb.import;supprimé : fichier technique de Godot;
+godot/assets/nature/mort2_BarkMat_diffuse.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/mort2_BarkMat_diffuse.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/mort2_BarkMat_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/mort2_BarkMat_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/mort_BarkMat_diffuse.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/mort_BarkMat_diffuse.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/mort_BarkMat_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/mort_BarkMat_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/pelouse.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/pelouse.png
+godot/assets/nature/pelouse.png.import;supprimé : fichier technique de Godot;
+godot/assets/nature/pin.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/pin.glb
+godot/assets/nature/pin.glb.import;supprimé : fichier technique de Godot;
+godot/assets/nature/pin_BarkMat_diffuse.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/pin_BarkMat_diffuse.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/pin_BarkMat_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/pin_BarkMat_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/pin_BranchMat_diffuse.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/pin_BranchMat_diffuse.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/pin_BranchMat_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/pin_BranchMat_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/rocher.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/rocher.glb
+godot/assets/nature/rocher.glb.import;supprimé : fichier technique de Godot;
+godot/assets/nature/rocher2.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/rocher2.glb
+godot/assets/nature/rocher2.glb.import;supprimé : fichier technique de Godot;
+godot/assets/nature/rocher2_BoulderMossy_diffuse.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/rocher2_BoulderMossy_diffuse.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/rocher2_BoulderMossy_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/rocher2_BoulderMossy_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/rocher_BoulderMossy_diffuse.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/rocher_BoulderMossy_diffuse.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/rocher_BoulderMossy_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/rocher_BoulderMossy_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/sapin.glb
+godot/assets/nature/sapin.glb.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin2.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/sapin2.glb
+godot/assets/nature/sapin2.glb.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin2_BarkMat_diffuse.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/sapin2_BarkMat_diffuse.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin2_BarkMat_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/sapin2_BarkMat_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin2_BranchMat_diffuse.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/sapin2_BranchMat_diffuse.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin2_BranchMat_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/sapin2_BranchMat_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin_M_TreeAtlas_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/sapin_M_TreeAtlas_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin_M_TreeAtlas_metallicRoughness.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/sapin_M_TreeAtlas_metallicRoughness.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin_M_TreeAtlas_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/sapin_M_TreeAtlas_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin_Trunk_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/sapin_Trunk_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin_Trunk_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/sapin_Trunk_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin_noble.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/sapin_noble.glb
+godot/assets/nature/sapin_noble.glb.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin_noble_BarkMat_diffuse.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/sapin_noble_BarkMat_diffuse.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin_noble_BarkMat_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/sapin_noble_BarkMat_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin_noble_BranchMat_diffuse.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/sapin_noble_BranchMat_diffuse.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/sapin_noble_BranchMat_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/sapin_noble_BranchMat_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/souche.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/souche.glb
+godot/assets/nature/souche.glb.import;supprimé : fichier technique de Godot;
+godot/assets/nature/souche_tree_stump_01_arm_2k.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/souche_tree_stump_01_arm_2k.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/souche_tree_stump_01_diff_2k.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/souche_tree_stump_01_diff_2k.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/souche_tree_stump_01_nor_gl_2k.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/souche_tree_stump_01_nor_gl_2k.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/tronc.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/nature/tronc.glb
+godot/assets/nature/tronc.glb.import;supprimé : fichier technique de Godot;
+godot/assets/nature/tronc_BarkMat_diffuse.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/tronc_BarkMat_diffuse.webp.import;supprimé : fichier technique de Godot;
+godot/assets/nature/tronc_BarkMat_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/nature/tronc_BarkMat_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/radio/a_bord.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/a_bord.ogg
+godot/assets/radio/a_bord.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/blesse.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/blesse.ogg
+godot/assets/radio/blesse.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/camp.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/camp.ogg
+godot/assets/radio/camp.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/cle.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/cle.ogg
+godot/assets/radio/cle.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/cle_tombee.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/cle_tombee.ogg
+godot/assets/radio/cle_tombee.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/colosse.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/colosse.ogg
+godot/assets/radio/colosse.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/commissariat.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/commissariat.ogg
+godot/assets/radio/commissariat.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/couloirs.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/couloirs.ogg
+godot/assets/radio/couloirs.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/courant.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/courant.ogg
+godot/assets/radio/courant.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/craft_1.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/craft_1.ogg
+godot/assets/radio/craft_1.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/craft_baton.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/craft_baton.ogg
+godot/assets/radio/craft_baton.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/depot_ok.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/depot_ok.ogg
+godot/assets/radio/depot_ok.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/egouts.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/egouts.ogg
+godot/assets/radio/egouts.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/forte.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/forte.ogg
+godot/assets/radio/forte.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/helico_pose.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/helico_pose.ogg
+godot/assets/radio/helico_pose.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/hopital.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/hopital.ogg
+godot/assets/radio/hopital.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/intro.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/intro.ogg
+godot/assets/radio/intro.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/jerrican.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/jerrican.ogg
+godot/assets/radio/jerrican.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/labo.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/labo.ogg
+godot/assets/radio/labo.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/lz.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/lz.ogg
+godot/assets/radio/lz.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/lz_dehors.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/lz_dehors.ogg
+godot/assets/radio/lz_dehors.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/lz_vague.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/lz_vague.ogg
+godot/assets/radio/lz_vague.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/machine.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/machine.ogg
+godot/assets/radio/machine.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/machine_finie.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/machine_finie.ogg
+godot/assets/radio/machine_finie.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/maison.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/maison.ogg
+godot/assets/radio/maison.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/menace.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/menace.ogg
+godot/assets/radio/menace.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/metro.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/metro.ogg
+godot/assets/radio/metro.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/pharmacie.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/pharmacie.ogg
+godot/assets/radio/pharmacie.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/piece.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/piece.ogg
+godot/assets/radio/piece.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/pieces.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/pieces.ogg
+godot/assets/radio/pieces.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/portail.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/portail.ogg
+godot/assets/radio/portail.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/poser.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/poser.ogg
+godot/assets/radio/poser.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/projecteurs.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/projecteurs.ogg
+godot/assets/radio/projecteurs.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_colosse.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_colosse.ogg
+godot/assets/radio/r_colosse.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_commissariat.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_commissariat.ogg
+godot/assets/radio/r_commissariat.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_couloirs.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_couloirs.ogg
+godot/assets/radio/r_couloirs.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_depot.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_depot.ogg
+godot/assets/radio/r_depot.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_egouts.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_egouts.ogg
+godot/assets/radio/r_egouts.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_galeries.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_galeries.ogg
+godot/assets/radio/r_galeries.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_glaciere.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_glaciere.ogg
+godot/assets/radio/r_glaciere.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_hopital.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_hopital.ogg
+godot/assets/radio/r_hopital.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_labo.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_labo.ogg
+godot/assets/radio/r_labo.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_lz.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_lz.ogg
+godot/assets/radio/r_lz.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_machine.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_machine.ogg
+godot/assets/radio/r_machine.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_machine_finie.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_machine_finie.ogg
+godot/assets/radio/r_machine_finie.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_maison.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_maison.ogg
+godot/assets/radio/r_maison.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_metro.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_metro.ogg
+godot/assets/radio/r_metro.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_pharmacien.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_pharmacien.ogg
+godot/assets/radio/r_pharmacien.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_pieces1.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_pieces1.ogg
+godot/assets/radio/r_pieces1.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_pieces2.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_pieces2.ogg
+godot/assets/radio/r_pieces2.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_pieces3.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_pieces3.ogg
+godot/assets/radio/r_pieces3.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_portail.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_portail.ogg
+godot/assets/radio/r_portail.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_poser.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_poser.ogg
+godot/assets/radio/r_poser.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_reserve.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_reserve.ogg
+godot/assets/radio/r_reserve.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_secret.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_secret.ogg
+godot/assets/radio/r_secret.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_sous.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_sous.ogg
+godot/assets/radio/r_sous.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_technique.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_technique.ogg
+godot/assets/radio/r_technique.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/r_vannes.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/r_vannes.ogg
+godot/assets/radio/r_vannes.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/sous.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/sous.ogg
+godot/assets/radio/sous.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/survivant.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/survivant.ogg
+godot/assets/radio/survivant.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/technique.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/technique.ogg
+godot/assets/radio/technique.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/tenir.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/tenir.ogg
+godot/assets/radio/tenir.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/tenir_machine.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/tenir_machine.ogg
+godot/assets/radio/tenir_machine.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/vannes.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/vannes.ogg
+godot/assets/radio/vannes.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/victoire.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/victoire.ogg
+godot/assets/radio/victoire.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/radio/ville.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/radio/ville.ogg
+godot/assets/radio/ville.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/recit/dictaphone.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/recit__dictaphone.glb
+godot/assets/recit/dictaphone.glb.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier1.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/recit__papier1.glb
+godot/assets/recit/papier1.glb.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier1_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/papier1_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier1_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/papier1_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier1_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/papier1_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier1_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/papier1_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier1_4.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/papier1_4.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier2.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/recit__papier2.glb
+godot/assets/recit/papier2.glb.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier2_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/papier2_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier2_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/papier2_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier2_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/papier2_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier2_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/papier2_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier2_4.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/papier2_4.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier3.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/recit__papier3.glb
+godot/assets/recit/papier3.glb.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier3_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/papier3_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier3_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/papier3_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier3_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/papier3_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier3_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/papier3_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/papier3_4.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/papier3_4.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/pile_papiers.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/recit__pile_papiers.glb
+godot/assets/recit/pile_papiers.glb.import;supprimé : fichier technique de Godot;
+godot/assets/recit/pile_papiers_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/pile_papiers_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/pile_papiers_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/pile_papiers_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/porte.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/recit/porte.glb
+godot/assets/recit/porte.glb.import;supprimé : fichier technique de Godot;
+godot/assets/recit/porte_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/porte_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/porte_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/porte_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/recit/porte_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/recit/porte_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/abribus.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/rue__abribus.glb
+godot/assets/rue/abribus.glb.import;supprimé : fichier technique de Godot;
+godot/assets/rue/abribus_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/abribus_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/abribus_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/abribus_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/abribus_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/abribus_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/boite_lettres.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/rue__boite_lettres.glb
+godot/assets/rue/boite_lettres.glb.import;supprimé : fichier technique de Godot;
+godot/assets/rue/boite_lettres_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/boite_lettres_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/hautparleurs.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/rue__hautparleurs.glb
+godot/assets/rue/hautparleurs.glb.import;supprimé : fichier technique de Godot;
+godot/assets/rue/hautparleurs_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/hautparleurs_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/hautparleurs_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/hautparleurs_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/hautparleurs_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/hautparleurs_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/poubelle_roulettes.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/rue__poubelle_roulettes.glb
+godot/assets/rue/poubelle_roulettes.glb.import;supprimé : fichier technique de Godot;
+godot/assets/rue/poubelle_roulettes2.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/rue__poubelle_roulettes2.glb
+godot/assets/rue/poubelle_roulettes2.glb.import;supprimé : fichier technique de Godot;
+godot/assets/rue/poubelle_roulettes2_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/poubelle_roulettes2_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/poubelle_roulettes2_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/poubelle_roulettes2_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/poubelle_roulettes2_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/poubelle_roulettes2_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/poubelle_roulettes_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/poubelle_roulettes_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/poubelle_roulettes_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/poubelle_roulettes_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/poubelle_roulettes_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/poubelle_roulettes_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/sac_sable.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/rue/sac_sable.glb
+godot/assets/rue/sac_sable.glb.import;supprimé : fichier technique de Godot;
+godot/assets/rue/sac_sable_0.webp;supprimé : déjà dans Unreal (textures);unreal/Import/Textures/rue/sac_sable_0.webp
+godot/assets/rue/sac_sable_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/sac_sable_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/sac_sable_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/sac_sable_2.webp;supprimé : déjà dans Unreal (textures);unreal/Import/Textures/rue/sac_sable_2.webp
+godot/assets/rue/sac_sable_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/velo.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/rue__velo.glb
+godot/assets/rue/velo.glb.import;supprimé : fichier technique de Godot;
+godot/assets/rue/velo2.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/rue/velo2.glb
+godot/assets/rue/velo2.glb.import;supprimé : fichier technique de Godot;
+godot/assets/rue/velo_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/velo_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/velo_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/velo_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rue/velo_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rue/velo_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/rues/lierre.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/rues/lierre.png
+godot/assets/rues/lierre.png.import;supprimé : fichier technique de Godot;
+godot/assets/rues/panneaux.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/rues/panneaux.png
+godot/assets/rues/panneaux.png.import;supprimé : fichier technique de Godot;
+godot/assets/rues/papiers.png;supprimé : déjà dans Unreal (textures);unreal/Import/Textures/rues/papiers.png
+godot/assets/rues/papiers.png.import;supprimé : fichier technique de Godot;
+godot/assets/rues/sol.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/rues__sol.glb
+godot/assets/rues/sol.glb.import;supprimé : fichier technique de Godot;
+godot/assets/rues/sol.png;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rues/sol.png.import;supprimé : fichier technique de Godot;
+godot/assets/rues/sol_0.png;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/rues/sol_0.png.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/affiche_1.jpg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/affiche_1.jpg
+godot/assets/souterrain/affiche_1.jpg.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/affiche_2.jpg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/affiche_2.jpg
+godot/assets/souterrain/affiche_2.jpg.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/affiche_3.jpg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/affiche_3.jpg
+godot/assets/souterrain/affiche_3.jpg.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/affiche_4.jpg;supprimé : déjà dans Unreal (textures);unreal/Import/Textures/souterrain/affiche_4.jpg
+godot/assets/souterrain/affiche_4.jpg.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/affiche_5.jpg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/affiche_5.jpg
+godot/assets/souterrain/affiche_5.jpg.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/banc.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/banc.glb
+godot/assets/souterrain/banc.glb.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/banc_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/souterrain/banc_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/bandeau_rame.jpg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/bandeau_rame.jpg
+godot/assets/souterrain/bandeau_rame.jpg.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/distributeur.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/distributeur.glb
+godot/assets/souterrain/distributeur.glb.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/plan_ligne.jpg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/plan_ligne.jpg
+godot/assets/souterrain/plan_ligne.jpg.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/plan_rame.jpg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/plan_rame.jpg
+godot/assets/souterrain/plan_rame.jpg.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/plaque_1.jpg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/plaque_1.jpg
+godot/assets/souterrain/plaque_1.jpg.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/plaque_2.jpg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/plaque_2.jpg
+godot/assets/souterrain/plaque_2.jpg.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/plaque_3.jpg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/plaque_3.jpg
+godot/assets/souterrain/plaque_3.jpg.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/plaque_4.jpg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/plaque_4.jpg
+godot/assets/souterrain/plaque_4.jpg.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/portillon.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/portillon.glb
+godot/assets/souterrain/portillon.glb.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/portillon_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/souterrain/portillon_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/portillon_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/souterrain/portillon_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/portillon_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/souterrain/portillon_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/portillon_3.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/souterrain/portillon_3.webp.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/portillon_4.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/souterrain/portillon_4.webp.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/portillon_5.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/souterrain/portillon_5.webp.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/rame.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/rame.glb
+godot/assets/souterrain/rame.glb.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/rame_0.png;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/souterrain/rame_0.png.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/rame_1.png;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/souterrain/rame_1.png.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/sortie.jpg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/sortie.jpg
+godot/assets/souterrain/sortie.jpg.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/station.jpg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/station.jpg
+godot/assets/souterrain/station.jpg.import;supprimé : fichier technique de Godot;
+godot/assets/souterrain/ventilation.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/souterrain/ventilation.glb
+godot/assets/souterrain/ventilation.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/ambulance.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__ambulance.glb
+godot/assets/ville/ambulance.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/berline.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__berline.glb
+godot/assets/ville/berline.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/briques.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__briques.glb
+godot/assets/ville/briques.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/bus.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__bus.glb
+godot/assets/ville/bus.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/carcasses.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__carcasses.glb
+godot/assets/ville/carcasses.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/citadine.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__citadine.glb
+godot/assets/ville/citadine.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/compacte.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__compacte.glb
+godot/assets/ville/compacte.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/coupe.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__coupe.glb
+godot/assets/ville/coupe.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/familiale.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__familiale.glb
+godot/assets/ville/familiale.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/gravats.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__gravats.glb
+godot/assets/ville/gravats.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/monospace.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__monospace.glb
+godot/assets/ville/monospace.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/papiers.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__papiers.glb
+godot/assets/ville/papiers.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/pickup.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__pickup.glb
+godot/assets/ville/pickup.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/police.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__police.glb
+godot/assets/ville/police.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/police_brulee.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__police_brulee.glb
+godot/assets/ville/police_brulee.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/police_retournee.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__police_retournee.glb
+godot/assets/ville/police_retournee.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/pompiers.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__pompiers.glb
+godot/assets/ville/pompiers.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/sacs.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__sacs.glb
+godot/assets/ville/sacs.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/suv.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__suv.glb
+godot/assets/ville/suv.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/taxi.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__taxi.glb
+godot/assets/ville/taxi.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/tout_terrain.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__tout_terrain.glb
+godot/assets/ville/tout_terrain.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/treteau.glb;supprimé : déjà dans Unreal (carte);unreal/Import/Carte/modeles/ville__treteau.glb
+godot/assets/ville/treteau.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville/ville.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/ville/ville.glb
+godot/assets/ville/ville.glb.import;supprimé : fichier technique de Godot;
+godot/assets/ville_fr/bus_4_fr.webp;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/ville_fr/bus_4_fr.webp
+godot/assets/ville_fr/bus_4_fr.webp.import;supprimé : fichier technique de Godot;
+godot/assets/ville_fr/fenetres.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/ville_fr/fenetres.png
+godot/assets/ville_fr/fenetres.png.import;supprimé : fichier technique de Godot;
+godot/assets/ville_fr/police_4_fr.webp;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/ville_fr/police_4_fr.webp
+godot/assets/ville_fr/police_4_fr.webp.import;supprimé : fichier technique de Godot;
+godot/assets/ville_fr/pompiers_4_fr.webp;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/ville_fr/pompiers_4_fr.webp
+godot/assets/ville_fr/pompiers_4_fr.webp.import;supprimé : fichier technique de Godot;
+godot/assets/vivant/corbeau.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/vivant/corbeau.glb
+godot/assets/vivant/corbeau.glb.import;supprimé : fichier technique de Godot;
+godot/assets/vivant/corbeau_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/vivant/corbeau_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/vivant/feuilles.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/vivant/feuilles.glb
+godot/assets/vivant/feuilles.glb.import;supprimé : fichier technique de Godot;
+godot/assets/vivant/feuilles.png;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/vivant/feuilles.png
+godot/assets/vivant/feuilles.png.import;supprimé : fichier technique de Godot;
+godot/assets/vivant/feuilles_0.webp;supprimé : déjà dans Unreal (textures);unreal/Import/Textures/vivant/feuilles_0.webp
+godot/assets/vivant/feuilles_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/vivant/feuilles_1.webp;supprimé : déjà dans Unreal (textures);unreal/Import/Textures/vivant/feuilles_1.webp
+godot/assets/vivant/feuilles_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/vivant/feuilles_2.webp;supprimé : déjà dans Unreal (textures);unreal/Import/Textures/vivant/feuilles_2.webp
+godot/assets/vivant/feuilles_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/vivant/hautparleur.ogg;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/vivant/hautparleur.ogg
+godot/assets/vivant/hautparleur.ogg.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/blouse.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/zombies3d/blouse.glb
+godot/assets/zombies3d/blouse.glb.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/blouse_CustomMaterial_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/blouse_CustomMaterial_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/blouse_CustomMaterial_metallicRoughness.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/blouse_CustomMaterial_metallicRoughness.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/blouse_CustomMaterial_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/blouse_CustomMaterial_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/brute.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/zombies3d/brute.glb
+godot/assets/zombies3d/brute.glb.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/brute_male_zbrush_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/brute_male_zbrush_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/brute_male_zbrush_metallicRoughness.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/brute_male_zbrush_metallicRoughness.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/brute_male_zbrush_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/brute_male_zbrush_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/civil.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/zombies3d/civil.glb
+godot/assets/zombies3d/civil.glb.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/civil_Body_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/civil_Body_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/civil_Body_metallicRoughness.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/civil_Body_metallicRoughness.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/civil_Body_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/civil_Body_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/civil_Bottom_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/civil_Bottom_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/civil_Bottom_metallicRoughness.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/civil_Bottom_metallicRoughness.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/civil_Bottom_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/civil_Bottom_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/civil_Hair_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/civil_Hair_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/civil_Hair_metallicRoughness.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/civil_Hair_metallicRoughness.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/civil_Hair_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/civil_Hair_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/civil_material_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/civil_material_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/civil_material_metallicRoughness.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/civil_material_metallicRoughness.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/civil_material_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/civil_material_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/colosse.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/zombies3d/colosse.glb
+godot/assets/zombies3d/colosse.glb.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/colosse_Image_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/colosse_Image_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/costume.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/zombies3d/costume.glb
+godot/assets/zombies3d/costume.glb.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/costume_und_suit_Inst_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/costume_und_suit_Inst_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/costume_und_suit_Inst_metallicRoughness.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/costume_und_suit_Inst_metallicRoughness.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/costume_und_suit_Inst_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/costume_und_suit_Inst_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/employee.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/zombies3d/employee.glb
+godot/assets/zombies3d/employee.glb.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/employee_Material_0.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/employee_Material_0.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/employee_Material_0_1.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/employee_Material_0_1.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/employee_Material_0_2.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/employee_Material_0_2.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/femme.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/zombies3d/femme.glb
+godot/assets/zombies3d/femme.glb.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/femme_Body_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/femme_Body_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/femme_Body_metallicRoughness.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/femme_Body_metallicRoughness.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/femme_Bottom_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/femme_Bottom_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/femme_Bottom_metallicRoughness.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/femme_Bottom_metallicRoughness.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/femme_Bottom_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/femme_Bottom_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/femme_Hair_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/femme_Hair_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/femme_Hair_metallicRoughness.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/femme_Hair_metallicRoughness.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/femme_Hair_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/femme_Hair_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/femme_material_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/femme_material_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/femme_material_metallicRoughness.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/femme_material_metallicRoughness.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/femme_material_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/femme_material_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/hazmat.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/zombies3d/hazmat.glb
+godot/assets/zombies3d/hazmat.glb.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/ouvrier.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/zombies3d/ouvrier.glb
+godot/assets/zombies3d/ouvrier.glb.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/ouvrier_material_0_baseColor.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/ouvrier_material_0_baseColor.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/policier.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/zombies3d/policier.glb
+godot/assets/zombies3d/policier.glb.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/policier_PackedMaterial0_diffuse.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/policier_PackedMaterial0_diffuse.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/policier_PackedMaterial0_normal.webp;supprimé : texture extraite par Godot d'un modèle .glb (le .glb contient déjà ses textures);
+godot/assets/zombies3d/policier_PackedMaterial0_normal.webp.import;supprimé : fichier technique de Godot;
+godot/assets/zombies3d/soldat.glb;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/zombies3d/soldat.glb
+godot/assets/zombies3d/soldat.glb.import;supprimé : fichier technique de Godot;
+godot/data/armes.json;supprimé : déjà dans Unreal;unreal/ZMBLAND/Content/Data/armes.json
+godot/data/assets.json;gardé (pas encore dans Unreal), déplacé;unreal/Import/Sources/catalogue.json
+godot/data/documents.json;supprimé : déjà dans Unreal;unreal/ZMBLAND/Content/Data/documents.json
+godot/data/game.json;supprimé : déjà dans Unreal;unreal/ZMBLAND/Content/Data/game.json
+godot/data/generique.txt;supprimé : déjà dans Unreal;unreal/ZMBLAND/Content/Data/generique.txt
+godot/data/materiaux.json;supprimé : déjà dans Unreal;unreal/ZMBLAND/Content/Data/materiaux.json
+godot/data/precharge.json;supprimé : propre à Godot (préchargement);
+godot/data/radio.json;supprimé : déjà dans Unreal;unreal/ZMBLAND/Content/Data/radio.json
+godot/data/rues.json;supprimé : déjà dans Unreal;unreal/ZMBLAND/Content/Data/rues.json
+godot/data/troc.json;supprimé : déjà dans Unreal;unreal/ZMBLAND/Content/Data/troc.json
+godot/data/ville.json;supprimé : déjà dans Unreal;unreal/ZMBLAND/Content/Data/ville.json
+godot/data/vivant.json;supprimé : déjà dans Unreal;unreal/ZMBLAND/Content/Data/vivant.json
+godot/export_presets.cfg;supprimé : fichier technique de Godot;
+godot/icon.png;supprimé : fichier de la version Godot;
+godot/icon.png.import;supprimé : fichier technique de Godot;
+godot/installer/zmbland.ico;supprimé : fichier technique de Godot;
+godot/installer/zmbland.nsi;supprimé : fichier technique de Godot;
+godot/main.tscn;supprimé : fichier technique de Godot;
+godot/project.godot;supprimé : fichier technique de Godot;
+godot/scripts/acces.gd;supprimé : porté en C++ (lot U7, voir unreal/MIGRATION.md);
+godot/scripts/act2.gd;supprimé : porté en C++ (lot U1, voir unreal/MIGRATION.md);
+godot/scripts/act2.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/anim.gd;supprimé : porté en C++ (lot U4, voir unreal/MIGRATION.md);
+godot/scripts/anim.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/audit_murs.gd;supprimé : propre à Godot (Unreal le fait déjà : Nanite, occlusion, streaming, Sequencer) ou outil de test;
+godot/scripts/audit_murs.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/batiments.gd;supprimé : porté en C++ (lot U1, voir unreal/MIGRATION.md);
+godot/scripts/batiments.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/blessures.gd;supprimé : porté en C++ (lot U6, voir unreal/MIGRATION.md);
+godot/scripts/bloc.gd;supprimé : porté en C++ (lot U1, voir unreal/MIGRATION.md);
+godot/scripts/bloc.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/bricole.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/bricole.gd
+godot/scripts/bricole.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/bruit.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/bruit.gd
+godot/scripts/bruit.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/caches.gd;supprimé : porté en C++ (lot U7, voir unreal/MIGRATION.md);
+godot/scripts/campagne.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/campagne.gd
+godot/scripts/campagne.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/cat.gd;supprimé : porté en C++ (lot U0, voir unreal/MIGRATION.md);
+godot/scripts/cat.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/craft.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/craft.gd
+godot/scripts/craft.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/director.gd;supprimé : porté en C++ (lot U4, voir unreal/MIGRATION.md);
+godot/scripts/director.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/documents.gd;supprimé : porté en C++ (lot U7, voir unreal/MIGRATION.md);
+godot/scripts/documents.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/emballage.gd;supprimé : porté en C++ (lot U1, voir unreal/MIGRATION.md);
+godot/scripts/emballage.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/extraction.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/extraction.gd
+godot/scripts/extraction.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/film.gd;supprimé : propre à Godot (Unreal le fait déjà : Nanite, occlusion, streaming, Sequencer) ou outil de test;
+godot/scripts/film.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/fouille.gd;supprimé : porté en C++ (lot U7, voir unreal/MIGRATION.md);
+godot/scripts/fouille.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/fx.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/fx.gd
+godot/scripts/fx.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/g.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/g.gd
+godot/scripts/g.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/grid.gd;supprimé : propre à Godot (Unreal le fait déjà : Nanite, occlusion, streaming, Sequencer) ou outil de test;
+godot/scripts/grid.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/horde.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/horde.gd
+godot/scripts/horde.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/hud.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/hud.gd
+godot/scripts/hud.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/inp.gd;supprimé : porté en C++ (lot U0, voir unreal/MIGRATION.md);
+godot/scripts/inp.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/interphones.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/interphones.gd
+godot/scripts/interphones.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/jardins.gd;supprimé : porté en C++ (lot U1, voir unreal/MIGRATION.md);
+godot/scripts/jardins.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/kit.gd;supprimé : porté en C++ (lot U1, voir unreal/MIGRATION.md);
+godot/scripts/kit.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/level.gd;supprimé : porté en C++ (lot U1, voir unreal/MIGRATION.md);
+godot/scripts/level.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/loot.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/loot.gd
+godot/scripts/loot.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/main.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/main.gd
+godot/scripts/main.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/maisons.gd;supprimé : porté en C++ (lot U1, voir unreal/MIGRATION.md);
+godot/scripts/maisons.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/mat.gd;supprimé : porté en C++ (lot U1, voir unreal/MIGRATION.md);
+godot/scripts/mat.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/miroir.gd;supprimé : propre à Godot (Unreal le fait déjà : Nanite, occlusion, streaming, Sequencer) ou outil de test;
+godot/scripts/miroir.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/mobilier.gd;supprimé : porté en C++ (lot U1, voir unreal/MIGRATION.md);
+godot/scripts/mobilier.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/nature.gd;supprimé : porté en C++ (lot U1, voir unreal/MIGRATION.md);
+godot/scripts/nature.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/occlusion.gd;supprimé : propre à Godot (Unreal le fait déjà : Nanite, occlusion, streaming, Sequencer) ou outil de test;
+godot/scripts/occlusion.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/paint.gd;supprimé : propre à Godot (Unreal le fait déjà : Nanite, occlusion, streaming, Sequencer) ou outil de test;
+godot/scripts/paint.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/pbr.gd;supprimé : propre à Godot (Unreal le fait déjà : Nanite, occlusion, streaming, Sequencer) ou outil de test;
+godot/scripts/pbr.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/peur.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/peur.gd
+godot/scripts/peur.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/player.gd;supprimé : porté en C++ (lot U0, voir unreal/MIGRATION.md);
+godot/scripts/player.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/poupee.gd;supprimé : porté en C++ (lot U4, voir unreal/MIGRATION.md);
+godot/scripts/poupee.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/precharge.gd;supprimé : propre à Godot (Unreal le fait déjà : Nanite, occlusion, streaming, Sequencer) ou outil de test;
+godot/scripts/precharge.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/quest.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/quest.gd
+godot/scripts/quest.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/quetes.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/quetes.gd
+godot/scripts/quetes.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/radio.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/radio.gd
+godot/scripts/radio.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/rayons.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/rayons.gd
+godot/scripts/rayons.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/recit.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/recit.gd
+godot/scripts/recit.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/refuges.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/refuges.gd
+godot/scripts/rues.gd;supprimé : porté en C++ (lot U1, voir unreal/MIGRATION.md);
+godot/scripts/rues.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/sac.gd;supprimé : porté en C++ (lot U5, voir unreal/MIGRATION.md);
+godot/scripts/sac_ecran.gd;supprimé : porté en C++ (lot U5, voir unreal/MIGRATION.md);
+godot/scripts/sauvegarde.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/sauvegarde.gd
+godot/scripts/sauvegarde.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/sfx.gd;supprimé : porté en C++ (lot U2, voir unreal/MIGRATION.md);
+godot/scripts/sfx.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/shop.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/shop.gd
+godot/scripts/shop.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/souterrain.gd;supprimé : porté en C++ (lot U1, voir unreal/MIGRATION.md);
+godot/scripts/souterrain.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/speciaux.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/speciaux.gd
+godot/scripts/speciaux.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/troc.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/troc.gd
+godot/scripts/valcourt.gd;supprimé : porté en C++ (lot U1, voir unreal/MIGRATION.md);
+godot/scripts/valcourt.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/vivant.gd;gardé (pas encore dans Unreal), déplacé;unreal/A-PORTER/scripts/vivant.gd
+godot/scripts/vivant.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/weapons.gd;supprimé : porté en C++ (lot U3, voir unreal/MIGRATION.md);
+godot/scripts/weapons.gd.uid;supprimé : fichier technique de Godot;
+godot/scripts/zombie.gd;supprimé : porté en C++ (lot U4, voir unreal/MIGRATION.md);
+godot/scripts/zombie.gd.uid;supprimé : fichier technique de Godot;
+godot/shaders/arbre_loin.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/arbre_loin.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/city.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/city.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/emballage.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/emballage.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/fire.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/fire.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/flame_jet.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/flame_jet.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/foliage.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/foliage.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/herbe.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/herbe.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/horde.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/horde.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/hud_fx.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/hud_fx.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/menu_bg.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/menu_bg.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/minimap.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/minimap.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/panneau.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/panneau.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/papier.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/papier.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/particle.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/particle.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/rayon.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/rayon.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/route.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/route.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/scope.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/scope.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/sky_out.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/sky_out.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/sol_ville.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/sol_ville.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/surface.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/surface.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/terrain.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/terrain.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/tower.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/tower.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/tracer.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/tracer.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/ui_flou.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/ui_grunge.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/vitre.gdshader;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/shaders/vitre.gdshader.uid;supprimé : shader Godot (à refaire en matériau / Niagara, voir A-FAIRE);
+godot/tools/audit_sf.gd;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/audit_sf.gd.uid;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/audit_sf.json;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/bande.sh;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/bande_montage.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/kit/kit.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/nature/arbres.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/nature/loin.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/nature/loin_atlas.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/nature/pelouse.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/nature/sol.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/nature/sol_dl.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/zombies/colosse.sh;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/zombies/controle.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/zombies/donneur.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/zombies/export.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/zombies/faire.sh;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/zombies/horde.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/zombies/peau.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/zombies/squelette.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/blender/zombies/telecharger.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/catalogue.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/decals.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/documents.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/emballages.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/export_ue5.gd;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/fetch.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/feuilles.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/generique.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/horde_res.gd;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/horde_res.gd.uid;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/imports.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/jeu_ue5.gd;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/labo_textures.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/lierre.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/materiaux.gd;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/materiaux.gd.uid;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/panneaux.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/papiers.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/plan_carte.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/population_ue5.gd;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/prepare.mjs;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/radio.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/rues.png;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/rues.png.import;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/rues.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/sfx.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/sketchfab/.gdignore;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/sketchfab/.gitignore;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/sketchfab/armes.mjs;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/sketchfab/bricole.mjs;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/sketchfab/decor.mjs;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/sketchfab/emprunt.mjs;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/sketchfab/liste.mjs;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/sketchfab/package-lock.json;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/sketchfab/package.json;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/souterrain_sons.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/souterrain_textures.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/test_horde.gd;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/test_horde.gd.uid;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/ville-grille.png;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/ville-grille.png.import;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/ville.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/ville_murs.gd;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/ville_murs.gd.uid;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/ville_textures.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/vivant.py;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+godot/tools/windows.sh;supprimé : outil de la version Godot (export, fabrication d'assets déjà faits);
+telechargement/ZMBLAND-installation-windows.exe;supprimé : installateur et paquet de la version Godot;
+telechargement/ZMBLAND_textures.pck;supprimé : installateur et paquet de la version Godot;
+telechargement/version.json;supprimé : installateur et paquet de la version Godot;

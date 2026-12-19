@@ -1,5 +1,5 @@
 {
-	"_doc": "Le sac de 6 × 4 cases (port de godot/scripts/sac.gd, H4) : taille de chaque objet en cases, nom, couleur de la case, poids, description, catégorie. Lu par UZInventoryComponent.",
+	"_doc": "Le sac de 6 × 4 cases (H4) : taille de chaque objet en cases, nom, couleur de la case, poids, description, catégorie. Lu par UZInventoryComponent.",
 	"W": 6,
 	"H": 4,
 	"OBJETS": {

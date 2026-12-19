@@ -7,16 +7,16 @@
 class UStaticMeshComponent;
 class UAnimSequenceBase;
 
-/** Une place de population.json (tirée de la version Godot, tools/population_ue5.gd). */
+/** Une place de population.json (repère carte, voir ZCoord.h). */
 USTRUCT(BlueprintType)
 struct FZZombieSpawn
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadWrite, Category = "ZMB") double X = 0.0;     // mètres, repère Godot
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") double X = 0.0;     // mètres, repère carte
 	UPROPERTY(BlueprintReadWrite, Category = "ZMB") double Y = 0.0;
 	UPROPERTY(BlueprintReadWrite, Category = "ZMB") double Z = 0.0;
-	UPROPERTY(BlueprintReadWrite, Category = "ZMB") double Yaw = 0.0;   // radians, repère Godot
+	UPROPERTY(BlueprintReadWrite, Category = "ZMB") double Yaw = 0.0;   // radians, repère carte
 	UPROPERTY(BlueprintReadWrite, Category = "ZMB") FName Type = "civil";
 	UPROPERTY(BlueprintReadWrite, Category = "ZMB") FName Kind = "walk"; // walk | jog | run
 	UPROPERTY(BlueprintReadWrite, Category = "ZMB") float Speed = 1.2f;  // m/s
@@ -41,7 +41,7 @@ enum class EZZombieState : uint8
 };
 
 /**
- * Un zombie (port de scripts/zombie.gd, avec la population fixe H8) :
+ * Un zombie (avec la population fixe H8) :
  *  - il erre autour de sa place (petits trajets, longues pauses) ou reste tourné vers un mur, ou dort debout ;
  *  - il voit le joueur dans un cône de ±60° jusqu'à 13 m (×1,7 si la lampe est allumée), mur entre eux = rien ;
  *  - il entend les bruits (UZPopulationSubsystem::Noise : tirs, pas, cris) et va voir ; un tir tout près : il chasse ;

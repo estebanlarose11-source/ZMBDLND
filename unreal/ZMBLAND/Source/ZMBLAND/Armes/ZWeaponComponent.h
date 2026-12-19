@@ -13,7 +13,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FZOnNoise, FVector, Where, float,
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FZOnSay, const FString&, Text, FLinearColor, Color);
 
 /**
- * Les armes du joueur (port de scripts/weapons.gd, refonte H5) :
+ * Les armes du joueur (refonte H5) :
  *  - chargeurs : on recharge avec le chargeur de rechange le plus plein ; un chargeur entamé qu'on retire tombe par
  *    terre (à ramasser), un vide reste dans la poche ; R maintenu = garnir les chargeurs une cartouche à la fois
  *    (0,34 s) avec les cartouches en vrac du sac ; fusil à pompe : cartouche par cartouche ;
@@ -83,7 +83,7 @@ public:
 
 	/** L'emplacement qu'une arme prendrait (2 longues + 1 de poing) s'il est déjà pris, sinon -1. */
 	int32 ReplacedSlot(FName Id) const { return Replaced(Id); }
-	/** Manque-t-on de munitions ? 0 plein, 1 presque vide (l'arme en main compte plus) : port de loot.gd hunger. */
+	/** Manque-t-on de munitions ? 0 plein, 1 presque vide (l'arme en main compte plus). */
 	float Hunger() const;
 
 	/** Chance d'enrayement d'un tir pour une arme (pour les vérifications). */
