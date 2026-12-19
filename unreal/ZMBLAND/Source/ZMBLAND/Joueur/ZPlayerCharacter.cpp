@@ -1,4 +1,5 @@
 #include "Joueur/ZPlayerCharacter.h"
+#include "Progression/ZSaveSubsystem.h"
 #include "Core/ZCoord.h"
 #include "Armes/ZWeaponComponent.h"
 #include "Interface/ZHUD.h"
@@ -90,6 +91,11 @@ void AZPlayerCharacter::BeginPlay()
 	{
 		Weapons->OnNoise.AddUniqueDynamic(Pop, &UZPopulationSubsystem::Noise);
 	}
+	// partie reprise : armes, sac, blessures, vie (lot U9)
+	if (UZSaveSubsystem* Save = UZSaveSubsystem::Get(this))
+	{
+		Save->RestorePlayer(this);
+	}
 }
 
 void AZPlayerCharacter::PossessedBy(AController* NewController)
@@ -149,7 +155,7 @@ void AZPlayerCharacter::Die()
 	}
 	GetCharacterMovement()->DisableMovement();
 	DeadT = 0.f;   // la vue tombe au sol (Tick)
-	// L'écran de mort et le retour au dernier refuge : lots U9–U10.
+	// Retour au dernier refuge (lot U9) quelques secondes après la chute (Tick) ; l'écran de mort : lot U10.
 }
 
 void AZPlayerCharacter::PlaceAtMap(double X, double Z, double YawRad, double Y)
@@ -682,6 +688,14 @@ void AZPlayerCharacter::Tick(float Dt)
 		Camera->bUsePawnControlRotation = false;
 		Camera->SetRelativeRotation(FRotator(-K * 34.f, 0.f, K * 52.f));
 		TickTorch(Dt);
+		if (DeadT > 4.5f && !bDeathHandled)
+		{
+			bDeathHandled = true;
+			if (UZSaveSubsystem* Save = UZSaveSubsystem::Get(this))
+			{
+				Save->AfterDeath(this);
+			}
+		}
 		return;
 	}
 

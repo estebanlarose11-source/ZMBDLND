@@ -1,4 +1,5 @@
 #include "Zombies/ZPopulationSubsystem.h"
+#include "Progression/ZSaveSubsystem.h"
 #include "Zombies/ZZombie.h"
 #include "Donnees/ZDataSubsystem.h"
 #include "Monde/ZMondeSubsystem.h"
@@ -33,6 +34,10 @@ UZPopulationSubsystem* UZPopulationSubsystem::Get(const UObject* WorldContext)
 void UZPopulationSubsystem::OnWorldBeginPlay(UWorld& World)
 {
 	Super::OnWorldBeginPlay(World);
+	if (UZSaveSubsystem* Save = UZSaveSubsystem::Get(&World))
+	{
+		Save->RestoreWorld(&World);     // partie reprise : les morts ne reviennent pas
+	}
 	if (CVarSansZombies.GetValueOnGameThread() != 0)
 	{
 		UE_LOG(LogZMB, Log, TEXT("Population : zmb.sanszombies = 1, pas de zombies"));
@@ -116,7 +121,7 @@ void UZPopulationSubsystem::SpawnAll()
 	for (int32 i = 0; i < Arr->Num(); ++i)
 	{
 		const TSharedPtr<FJsonObject> E = (*Arr)[i]->AsObject();
-		if (!E.IsValid())
+		if (!E.IsValid() || Dead.Contains(i))
 		{
 			continue;
 		}

@@ -45,10 +45,10 @@ public:
 	/** Zombies vivants (population et renforts). */
 	int32 AliveCount() const;
 
-	UPROPERTY(BlueprintReadOnly, Category = "ZMB") int32 Kills = 0;
-	UPROPERTY(BlueprintReadOnly, Category = "ZMB") int32 Heads = 0;
+	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") int32 Kills = 0;
+	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") int32 Heads = 0;
 	/** Indices (dans population.json) des zombies tués : pour la sauvegarde (U9). */
-	UPROPERTY(BlueprintReadOnly, Category = "ZMB") TArray<int32> Dead;
+	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") TArray<int32> Dead;
 
 	const TArray<TWeakObjectPtr<AZZombie>>& Zombies() const { return List; }
 

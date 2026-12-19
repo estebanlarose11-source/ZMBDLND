@@ -1,6 +1,7 @@
 #include "Core/ZGameMode.h"
 #include "Core/ZCoord.h"
 #include "Core/ZPlayerController.h"
+#include "Progression/ZSaveSubsystem.h"
 #include "Donnees/ZDataSubsystem.h"
 #include "Joueur/ZPlayerCharacter.h"
 #include "Interface/ZHUD.h"
@@ -31,6 +32,18 @@ bool AZGameMode::StartPoint(double& X, double& Z, double& Yaw) const
 
 void AZGameMode::RestartPlayer(AController* NewPlayer)
 {
+	// Partie reprise (lot U9) : à l'endroit de la sauvegarde, au refuge
+	if (UZSaveSubsystem* Save = UZSaveSubsystem::Get(this))
+	{
+		FVector Where;
+		float Yaw = 0.f;
+		if (Save->PendingPlayer(Where, Yaw))
+		{
+			RestartPlayerAtTransform(NewPlayer, FTransform(FRotator(0.0, Yaw, 0.0), Where + FVector(0.0, 0.0, 5.0)));
+			UE_LOG(LogZMB, Log, TEXT("Départ : partie reprise -> %s Unreal"), *Where.ToString());
+			return;
+		}
+	}
 	// Un PlayerStart posé à la main dans la carte garde la priorité (essais dans l'éditeur).
 	if (TActorIterator<APlayerStart>(GetWorld()))
 	{

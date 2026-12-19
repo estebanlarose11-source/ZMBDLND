@@ -1,0 +1,260 @@
+#include "Monde/ZRefuge.h"
+#include "Monde/ZMondeSubsystem.h"
+#include "Monde/ZMondeOutils.h"
+#include "Progression/ZSaveSubsystem.h"
+#include "Zombies/ZPopulationSubsystem.h"
+#include "Zombies/ZZombie.h"
+#include "Joueur/ZPlayerCharacter.h"
+#include "Audio/ZAudioSubsystem.h"
+#include "Donnees/ZAssetsSubsystem.h"
+#include "Core/ZCoord.h"
+#include "ZMBLAND.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/SceneComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Camera/PlayerCameraManager.h"
+#include "GameFramework/PlayerController.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+
+namespace
+{
+	/** Repère local de la carte d'origine (x, y en haut, z vers l'avant) -> Unreal. */
+	FVector Gd(double X, double Y, double Z) { return FVector(X, Z, Y); }
+
+	struct FRefugeDef
+	{
+		const TCHAR* Id;
+		const TCHAR* Name;
+		const TCHAR* Kind;
+		double X, Z, Yaw;
+	};
+
+	// refuges.gd LIST : id, nom, sorte, x, z, orientation
+	const FRefugeDef Defs[] = {
+		{ TEXT("forte"), TEXT("Lit de camp · salle forte"), TEXT("lit"), 35.5, -63.0, 0.0 },
+		{ TEXT("maison"), TEXT("Lit de camp · maison de Valcourt"), TEXT("lit"), 70.0, 67.4, UE_DOUBLE_HALF_PI },
+		{ TEXT("hopital"), TEXT("Lit de la salle de soins"), TEXT("lit_kit"), 69.4, 99.0, 0.0 },
+		{ TEXT("camp"), TEXT("Radio du camp médical"), TEXT("radio"), 24.0, 142.5, 0.2 },
+	};
+}
+
+AZRefuge::AZRefuge()
+{
+	PrimaryActorTick.bCanEverTick = false;
+	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Refuge")));
+}
+
+void AZRefuge::SpawnAll(UWorld* W)
+{
+	if (!W)
+	{
+		return;
+	}
+	FActorSpawnParameters Sp;
+	Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	for (const FRefugeDef& D : Defs)
+	{
+		if (AZRefuge* R = W->SpawnActor<AZRefuge>(AZRefuge::StaticClass(), FTransform::Identity, Sp))
+		{
+			R->Setup(D.Id, D.Name, D.Kind, D.X, D.Z, D.Yaw);
+		}
+	}
+}
+
+void AZRefuge::Setup(FName InId, const FString& InName, FName InKind, double X, double Z, double Yaw)
+{
+	Id = InId;
+	Name = InName;
+	Kind = InKind;
+	At = FVector2D(X, Z);
+	MapYaw = Yaw;
+	SetActorLocation(ZCoord::Ground(X, Z, Kind == "radio" ? 1.2 : 0.0));
+	SetActorRotation(FRotator(0.f, ZCoord::ObjectYaw(Yaw), 0.f));
+}
+
+void AZRefuge::BeginPlay()
+{
+	Super::BeginPlay();
+	// le décor est là : on regarde si le lit tient avant de le poser (refuges.gd _free)
+	if (Kind == "lit")
+	{
+		if (!Free())
+		{
+			UE_LOG(LogZMB, Warning, TEXT("Refuge %s : pas la place pour le lit de camp, refuge retiré"), *Id.ToString());
+			bShown = false;
+			return;
+		}
+		BuildBed();
+	}
+	else if (Kind == "radio")
+	{
+		BuildRadio();
+	}
+	if (UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
+	{
+		M->Register(this);
+	}
+}
+
+void AZRefuge::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
+	{
+		M->Unregister(this);
+	}
+	Super::EndPlay(Reason);
+}
+
+bool AZRefuge::Free() const
+{
+	// 0,7 × 1,9 m, de 10 à 90 cm du sol : ni mur, ni meuble (les zombies et le joueur ne comptent pas)
+	const FVector C = GetActorLocation() + FVector(0.f, 0.f, 50.f);
+	const FCollisionShape Box = FCollisionShape::MakeBox(FVector(35.f, 95.f, 40.f));   // X large, Y le long du lit
+	FCollisionObjectQueryParams Obj;
+	Obj.AddObjectTypesToQuery(ECC_WorldStatic);
+	Obj.AddObjectTypesToQuery(ECC_WorldDynamic);
+	FCollisionQueryParams Q(TEXT("RefugeLibre"), false, this);
+	return !GetWorld()->OverlapAnyTestByObjectType(C, GetActorQuat(), Obj, Box, Q);
+}
+
+void AZRefuge::BuildBed()
+{
+	using ZMonde::Piece;
+	using ZMonde::Solid;
+	USceneComponent* Base = GetRootComponent();
+	UZAssetsSubsystem* A = UZAssetsSubsystem::Get(this);
+	if (UStaticMesh* Sm = A ? Cast<UStaticMesh>(A->Asset("camp/lit_camp", UStaticMesh::StaticClass())) : nullptr)
+	{
+		UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this, TEXT("LitDeCamp"));
+		C->SetStaticMesh(Sm);
+		C->SetupAttachment(Base);
+		C->SetCollisionProfileName(TEXT("BlockAll"));
+		C->RegisterComponent();
+	}
+	else
+	{
+		Piece(this, Base, TEXT("LitDeCamp"), Gd(0.7, 0.45, 1.9), Gd(0, 0.225, 0), Solid(this, FLinearColor(0.24f, 0.28f, 0.2f), 0.9f), true);
+	}
+	// le sac de couchage roulé dessus
+	Piece(this, Base, TEXT("SacDeCouchage"), Gd(0.62, 0.1, 1.5), Gd(0, 0.57, 0.15), Solid(this, FLinearColor(FColor(62, 77, 44)), 0.95f), false);
+}
+
+void AZRefuge::BuildRadio()
+{
+	using ZMonde::Piece;
+	using ZMonde::Solid;
+	USceneComponent* Base = GetRootComponent();
+	Piece(this, Base, TEXT("Poste"), Gd(0.42, 0.24, 0.26), Gd(0, 0.12, 0), Solid(this, FLinearColor(FColor(59, 66, 50)), 0.7f, 0.2f), true);
+	Piece(this, Base, TEXT("Facade"), Gd(0.36, 0.16, 0.01), Gd(0, 0.13, 0.131), Solid(this, FLinearColor(FColor(27, 29, 25)), 0.5f, 0.3f), false);
+	Piece(this, Base, TEXT("Voyant"), Gd(0.025, 0.025, 0.01), Gd(0.14, 0.18, 0.137), Solid(this, FLinearColor(0.3f, 1.f, 0.4f), 0.4f, 0.f, 8.f), false);
+	// l'antenne, un peu penchée
+	UStaticMeshComponent* Ant = NewObject<UStaticMeshComponent>(this, TEXT("Antenne"));
+	Ant->SetStaticMesh(ZMonde::Cylinder());
+	Ant->SetupAttachment(Base);
+	Ant->SetRelativeLocation(Gd(-0.16, 0.6, -0.08) * 100.f);
+	Ant->SetRelativeRotation(FRotator(FMath::RadiansToDegrees(0.12f), 0.f, 0.f));
+	Ant->SetRelativeScale3D(FVector(0.014f, 0.014f, 0.7f));
+	Ant->SetMaterial(0, Solid(this, FLinearColor(0.1f, 0.1f, 0.1f), 0.5f, 0.6f));
+	Ant->SetCollisionProfileName(TEXT("NoCollision"));
+	Ant->SetCastShadow(false);
+	Ant->RegisterComponent();
+	// la petite lueur verte du voyant
+	UPointLightComponent* L = NewObject<UPointLightComponent>(this, TEXT("LueurVoyant"));
+	L->SetupAttachment(Base);
+	L->SetRelativeLocation(Gd(0.14, 0.18, 0.2) * 100.f);
+	L->SetIntensityUnits(ELightUnits::Candelas);
+	L->SetIntensity(0.6f);
+	L->SetLightColor(FLinearColor(0.3f, 1.f, 0.4f));
+	L->SetAttenuationRadius(60.f);
+	L->SetCastShadows(false);
+	L->RegisterComponent();
+}
+
+bool AZRefuge::Zombies(const AZPlayerCharacter* P) const
+{
+	const UZPopulationSubsystem* Pop = UZPopulationSubsystem::Get(this);
+	if (!Pop || !P)
+	{
+		return false;
+	}
+	const FVector Me = P->GetActorLocation();
+	for (const TWeakObjectPtr<AZZombie>& Wz : Pop->Zombies())
+	{
+		const AZZombie* Z = Wz.Get();
+		if (!Z || Z->IsDead())
+		{
+			continue;
+		}
+		const FVector D = Z->GetActorLocation() - Me;
+		if (FVector2D(D.X, D.Y).Size() < Danger * 100.f && FMath::Abs(D.Z) < 800.f)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+float AZRefuge::InteractScore(const AZPlayerCharacter* P) const
+{
+	if (!P || !bShown)
+	{
+		return -1.f;
+	}
+	const FVector Me = ZCoord::ToMap(P->GetActorLocation());
+	const FVector Here = ZCoord::ToMap(GetActorLocation());
+	if (FMath::Abs(Me.Y - Here.Y) > 2.5)
+	{
+		return -1.f;            // un autre étage
+	}
+	const float D = FVector2D::Distance(FVector2D(Me.X, Me.Z), At);
+	return D < (Kind == "radio" ? 1.5f : 1.7f) ? D : -1.f;
+}
+
+bool AZRefuge::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const
+{
+	Out = FZPrompt();
+	if (Zombies(P))
+	{
+		Out.bCan = false;
+		Out.Text = TEXT("Trop dangereux · des zombies rôdent");
+		return true;
+	}
+	Out.Text = FString::Printf(TEXT("%s · %s"), Kind == "radio" ? TEXT("Appeler le camp · sauvegarder") : TEXT("Dormir · sauvegarder"), *Name);
+	return true;
+}
+
+void AZRefuge::Interact(AZPlayerCharacter* P)
+{
+	if (!P || Zombies(P))
+	{
+		return;
+	}
+	P->Rested();
+	UZSaveSubsystem* S = UZSaveSubsystem::Get(this);
+	const bool bOk = S && S->Write(P, Id, FString::Printf(TEXT("refuge %s"), *Id.ToString()));
+	// l'écran s'éteint et revient doucement
+	if (APlayerController* PC = Cast<APlayerController>(P->GetController()))
+	{
+		if (PC->PlayerCameraManager)
+		{
+			PC->PlayerCameraManager->StartCameraFade(1.f, 0.f, 1.6f, FLinearColor::Black, false, false);
+		}
+	}
+	if (UZAudioSubsystem* Au = UZAudioSubsystem::Get(this))
+	{
+		Au->Play(TEXT("pickup"), -8.f, 0.6f);
+	}
+	P->Say((bOk ? TEXT("PARTIE SAUVEGARDÉE · ") : TEXT("SAUVEGARDE IMPOSSIBLE · ")) + Name.ToUpper(),
+		bOk ? FLinearColor(FColor(184, 216, 168)) : FLinearColor(FColor(255, 112, 96)));
+}
+
+bool AZRefuge::Marker(FVector& Where) const
+{
+	if (!bShown)
+	{
+		return false;
+	}
+	Where = GetActorLocation() + FVector(0.f, 0.f, Kind == "radio" ? 30.f : 70.f);
+	return true;
+}

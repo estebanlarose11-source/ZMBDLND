@@ -12,6 +12,8 @@
 #include "Monde/ZSalleMachines.h"
 #include "Monde/ZQuetesVille.h"
 #include "Monde/ZSouterrain.h"
+#include "Monde/ZRefuge.h"
+#include "Progression/ZSaveSubsystem.h"
 #include "Sac/ZInventoryComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Audio/ZAudioSubsystem.h"
@@ -42,7 +44,11 @@ UZMondeSubsystem* UZMondeSubsystem::Get(const UObject* WorldContext)
 void UZMondeSubsystem::OnWorldBeginPlay(UWorld& World)
 {
 	Super::OnWorldBeginPlay(World);
-	OpenZones = {TEXT("sas")};
+	if (UZSaveSubsystem* Save = UZSaveSubsystem::Get(&World))
+	{
+		Save->RestoreWorld(&World);     // partie reprise : l'état du monde avant de poser les acteurs
+	}
+	OpenZones.Add(TEXT("sas"));
 	LoadDocs();
 	SpawnAll();
 }
@@ -157,6 +163,11 @@ void UZMondeSubsystem::SpawnAll()
 		{
 			D->Setup(V->AsObject());
 			Doors.Add(D);
+			// partie reprise : les portes ouvertes le restent (le passage secret : AZArmoire, après le courant)
+			if (OpenDoors.Contains(D->Id) && !D->bSecret)
+			{
+				D->Open(true);
+			}
 		}
 	}
 	for (const TSharedPtr<FJsonValue>& V : Arr(TEXT("fouille")))
@@ -221,6 +232,8 @@ void UZMondeSubsystem::SpawnAll()
 	// les quêtes de la ville : maison Valcourt, pharmacie, hôpital, commissariat, camp (lot U8d)
 	W->SpawnActor<AZQuetesVille>(AZQuetesVille::StaticClass(), FTransform::Identity, Sp);
 	W->SpawnActor<AZSouterrain>(AZSouterrain::StaticClass(), FTransform::Identity, Sp);
+	// les refuges : lits de camp, lit de la salle de soins, radio du camp (lot U9)
+	AZRefuge::SpawnAll(W);
 	// le survivant du gymnase (quêtes : il troque à travers la porte)
 	if (AZTroc* Tr = W->SpawnActor<AZTroc>(AZTroc::StaticClass(), FTransform::Identity, Sp))
 	{

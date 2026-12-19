@@ -109,6 +109,8 @@ public:
 
 	/** Place le joueur au point (x, z) du repère carte avec son yaw (radians). */
 	void PlaceAtMap(double X, double Z, double YawRad, double Y = 0.0);
+	/** Une nuit au refuge (AZRefuge) : le souffle revient. */
+	void Rested() { Stamina = 1.f; bExhausted = false; }
 
 protected:
 	virtual void BeginPlay() override;
@@ -196,4 +198,5 @@ private:
 	float Bob = 0.f;
 	float HeartT = 0.f;
 	float DeadT = -1.f;
+	bool bDeathHandled = false;   // la reprise au dernier refuge est demandée (une fois)
 };

@@ -191,6 +191,10 @@ void AZArmoire::BeginPlay()
 		if (AZDoor* S1 = M->FindDoor("s1"))
 		{
 			S1->Reveal(true);
+			if (M->OpenDoors.Contains(S1->Id))
+			{
+				S1->Open(true);
+			}
 		}
 	}
 	// courant en train de revenir à la sauvegarde : la séquence reprend du début (PowerT = 0)

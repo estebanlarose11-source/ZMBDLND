@@ -8,7 +8,6 @@ supprimé quand son lot est fait (voir `../../A-FAIRE.md` et `../MIGRATION.md`).
 |---|---|
 | U7b | troc.gd, shop.gd, loot.gd, recit.gd |
 | U8 | radio.gd, interphones.gd, quest.gd, quetes.gd, campagne.gd |
-| U9 | refuges.gd, sauvegarde.gd |
 | U10 | hud.gd, main.gd (titre, options, score) |
 | U11 | bruit.gd, peur.gd, vivant.gd, horde.gd, rayons.gd, fx.gd, speciaux.gd |
 | U12 | craft.gd, bricole.gd (sans impulsion, acide ni lance-scie) |

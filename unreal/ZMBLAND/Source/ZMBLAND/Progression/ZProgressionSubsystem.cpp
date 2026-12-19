@@ -1,4 +1,5 @@
 #include "Progression/ZProgressionSubsystem.h"
+#include "Progression/ZSaveSubsystem.h"
 #include "Monde/ZMondeSubsystem.h"
 #include "Monde/ZDoor.h"
 #include "Monde/ZSearchSpot.h"
@@ -70,6 +71,10 @@ TStatId UZProgressionSubsystem::GetStatId() const
 void UZProgressionSubsystem::OnWorldBeginPlay(UWorld& World)
 {
 	Super::OnWorldBeginPlay(World);
+	if (UZSaveSubsystem* Save = UZSaveSubsystem::Get(&World))
+	{
+		Save->RestoreWorld(&World);     // partie reprise : l'état des quêtes avant de bâtir les étapes
+	}
 	LoadLines();
 	BuildSteps();
 }

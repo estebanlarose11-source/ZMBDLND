@@ -89,8 +89,14 @@ ni respiration) : seuls le recul et la chute à la mort la font bouger.
 
     À essayer (README 44 à 46). Manquent : la brume verte du bassin (effet), 7 modèles d'objets (voir
     A-ENVOYER-CHATGPT).
-- [ ] **U9. Refuges et sauvegarde** (H7) : lits et radio du camp, `USaveGame` de tout l'état marqué SaveGame
-  (`refuges.gd`, `sauvegarde.gd`).
+- [x] **U9. Refuges et sauvegarde** (H7) : `AZRefuge` (lits de camp de la salle forte et de la maison Valcourt,
+  posés s'ils tiennent ; lit de la salle de soins ; radio du camp ; pas avec des zombies à moins de 14 m ; fondu au
+  noir, endurance rendue). `UZSaveGame` et `UZSaveSubsystem` : les propriétés SaveGame du monde, de la progression, de
+  la population (zombies tués, score), des armes, du sac et des blessures, plus la place, la vie et la pile du joueur.
+  Reprise : la carte est rouverte et tout est remis en place avant le départ des acteurs. Les portes ouvertes se
+  rouvrent. À la mort, on reprend au dernier refuge, ou on recommence sans sauvegarde. Console : `zmb.charger`,
+  `zmb.sauver`. À essayer (README 47 à 49). L'écran de mort, le bouton « Continuer » (`Summary()`) et l'effacement à la
+  victoire viennent avec U10 et U13.
 - [ ] **U10. HUD, titre, pause, mort, carte, options, score** (`hud.gd`, `main.gd`).
 - [ ] **U11. Bruit, peur, ville vivante, horde, rayons, effets Niagara, zombies spéciaux, objets à lancer**
   (`bruit.gd`, `peur.gd`, `vivant.gd`, `horde.gd`, `rayons.gd`, `fx.gd`, `speciaux.gd`).

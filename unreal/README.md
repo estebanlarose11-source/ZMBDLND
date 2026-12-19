@@ -222,6 +222,25 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
 
     Dans le collecteur, regarde si la voûte et les murs ont des trous et si les textures ont la bonne taille.
 
+## Refuges et sauvegarde
+
+47. Recompiler (rien à réimporter). On ne sauvegarde **qu'aux refuges** : le lit de camp de la salle forte, celui de la
+    maison du Dr Henri Valcourt, le lit de la salle de soins de l'hôpital et la radio du camp médical.
+48. Jouer :
+    - Devant un lit, E « Dormir · sauvegarder ». L'écran s'éteint un instant, l'endurance revient, et on lit
+      « PARTIE SAUVEGARDÉE · … ». Avec un zombie vivant à moins de 14 m : « Trop dangereux · des zombies rôdent ».
+    - Ouvrir une porte, prendre une arme, tuer quelques zombies, puis se laisser mourir (ou taper `zmb.charger` dans la
+      console). Quelques secondes après la chute, on reprend au dernier refuge : « PARTIE REPRISE ». Les portes ouvertes,
+      les armes, le sac, les blessures et les quêtes sont comme à la sauvegarde. Les zombies tués ne reviennent pas.
+    - Sans sauvegarde, la mort relance une partie neuve.
+    - Pour les essais, `zmb.sauver` écrit la partie là où l'on est.
+    - Si un lit manque, le journal dit « Refuge … : pas la place pour le lit de camp ».
+49. À envoyer à Claude :
+    - une capture du lit de la salle forte et une de la radio du camp ;
+    - les lignes « Sauvegarde : … » du journal après une reprise ;
+    - ce qui n'est pas revenu comme avant (porte refermée, objet disparu…), s'il y en a ;
+    - les erreurs de compilation s'il y en a.
+
 ## Dossiers
 
     unreal/ZMBLAND/

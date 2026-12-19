@@ -110,6 +110,9 @@ public:
 
 	static constexpr int32 LastAct = 8;
 
+	/** Partie reprise (UZSaveSubsystem) : pas d'attente d'introduction. */
+	void Resumed() { IntroT = 0.f; }
+
 private:
 	void LoadLines();
 	void BuildSteps();
