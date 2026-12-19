@@ -1433,7 +1433,15 @@ des captures, et ne casse pas les autres.
   de poing (touches 1, 2, 3) ; munitions par calibre reportées à H5 avec les chargeurs ; CHECK sac).
   Ancien texte du lot : : grille (sac 6 × 4), 2 armes longues + 1 arme de poing + corps à corps ; munitions par
   calibre ; écran d'inventaire (Tab) ; jeter / ramasser.
-- [ ] **H5. Chargeurs réels et usure** : chargeurs comptés, rechargement qui perd le chargeur entamé, enrayement (plus
+- [x] **H5. Chargeurs réels et usure** (fait le 19 décembre 2026 : weapons.gd ; cartouches par calibre dans le sac
+  (boîtes d'une case : 9 mm, 5,56, 5,45, 7,62, calibre 12, .50 AE…), chaque arme a ses chargeurs de rechange ;
+  recharger met le plus plein, le chargeur entamé tombe par terre (on peut revenir le ramasser), le vide reste dans la
+  poche ; R tenu : garnir les chargeurs une cartouche à la fois ; fusil à pompe chargé cartouche par cartouche ; chaque
+  tir use l'arme, une arme usée s'enraye plus souvent (R : désenrayer, la cartouche coincée est perdue) ; kit
+  d'entretien (fouille, troc) depuis l'écran du sac ; armes trouvées sur les morts déjà usées et à moitié chargées ;
+  bâton : plus de recharge seule, accumulateur qui s'use (moins de charges, ratés), recharge sur la batterie de
+  l'établi ; anciennes sauvegardes converties ; CHECK armes).
+  Ancien texte du lot : chargeurs comptés, rechargement qui perd le chargeur entamé, enrayement (plus
   fréquent quand l'arme est usée), entretien ; bâton électrique : charge, dégradation, recharge sur batterie.
 - [ ] **H6. Blessures localisées** : saignement (bandage), jambe touchée (boiterie → attelle), morsure (infection qui
   monte → doses d'antiviral) ; plus de vie qui remonte seule ; HUD discret (silhouette dans l'inventaire).

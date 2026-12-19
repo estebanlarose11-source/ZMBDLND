@@ -402,6 +402,9 @@ func interact() -> Variant:
 			"use": pick.bind(pid)}
 	if Vector2(P.x - BENCH_USE.x, P.z - BENCH_USE.y).length() < 1.6:
 		var n := ready_arms().size()
+		var low: bool = P.guns.any(func(g): return G.WEAPONS[g.id].has("energy") and int(g.mag) < G.weapons.cap(g))
+		if low and n == 0:
+			return {"text": func(): return k + "  Établi · [color=#7fe8ff]recharger le bâton sur la batterie[/color]", "use": func(): G.main.open_bench()}
 		return {"text": func(): return k + "  Établi · " + ("[color=#9be36a]%d arme%s à fabriquer[/color]" % [n, "s" if n > 1 else ""] if n > 0 else "voir les plans"),
 			"use": func(): G.main.open_bench()}
 	return null

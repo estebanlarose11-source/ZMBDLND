@@ -17,6 +17,7 @@ var use_p := false
 var x_p := false
 var use_h := false                # utiliser maintenu (E, F ou X) : fouiller (étape 21)
 var reload_p := false
+var reload_h := false             # H5 : R tenu (garnir les chargeurs)
 var swap_p := false
 var swap_to := -1
 var knife_p := false
@@ -163,6 +164,7 @@ func poll() -> void:
 	x_p = px
 	use_h = _k(G.key_of("utiliser")) or (G.key_of("utiliser") == KEY_E and _k(KEY_F)) or _b(JOY_BUTTON_X)
 	reload_p = kr
+	reload_h = _k(G.key_of("recharger"))
 	swap_to = -1
 	swap_p = py or _wheel != 0 or k1 or k2 or k3
 	sac_p = _ke(G.key_of("inventaire")) or pback

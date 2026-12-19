@@ -41,6 +41,7 @@ var rel_k := 1.0
 var rof_k := 1.0
 var perks: Array = []
 var guns: Array = []
+var ammo := {}                      # H5 : cartouches en vrac dans le sac, par calibre (weapons.gd CAL)
 var cur := 0
 var ads := 0.0
 var ads_was := false
@@ -179,7 +180,9 @@ func reset(diff: String) -> void:
 	battery = 100.0; torch_on = true; torch_k = 1.0; torch_cut = 0.0
 	spd_k = 1.0; rel_k = 1.0; rof_k = 1.0; perks = []
 	var sw: String = G.D.START_WEAPON
-	guns = [{"id": sw, "mag": G.WEAPONS[sw].mag, "res": G.WEAPONS[sw].res}]
+	# H5 : le pistolet de départ, un chargeur de rechange et une poignée de cartouches
+	guns = [{"id": sw, "mag": int(G.WEAPONS[sw].mag), "mags": [int(G.WEAPONS[sw].mag)], "wear": 0.12, "jam": false}]
+	ammo = {String(G.WEAPONS[sw].get("cal", "9mm")): 18}
 	cur = 0
 	ads = 0.0; sprint = false; sprinting = false; next_shot = 0.0; reload = 0.0; rel_dur = 0.0; swap = 0.0; swap_to = -1
 	knife = 0.0; knife_hit = false; bob = 0.0; shake = 0.0; spread_boost = 0.0; heart_t = 0.0; on_ground = true
@@ -340,14 +343,16 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 	ads_was = I.ads
 	# interactions, rechargement, armes
 	var it = interact.call()
+	var pad_r := false
 	if it != null and it.has("hold"):
 		hold_tick(it, I.use_h and G.mode == "play", dt)
 	else:
 		hold_tick(null, false, dt)
 		if I.use_p or I.x_p:
 			if it != null: it.use.call()
-			elif I.x_p: G.weapons.start_reload()
-	if I.reload_p: G.weapons.start_reload()
+			elif I.x_p: pad_r = true
+	# H5 : appui court = recharger, tenu = garnir les chargeurs (manette : X quand il n'y a rien à faire)
+	G.weapons.reload_input(I.reload_p or pad_r, I.reload_h or (I.dev == "pad" and I.use_h and it == null), dt)
 	if I.swap_p: G.weapons.swap_to_idx(I.swap_to)
 	if I.knife_p: G.weapons.knife_start()
 	G.weapons.tick(dt, I, fwd)

@@ -60,6 +60,7 @@ var pop_list: Array = []
 var wname_l: Label
 var mag_l: Label
 var res_l: Label
+var cond_l: Label                # H5 : chargeurs, cartouches en vrac, arme enrayée, garnir
 var hp_back: Panel
 var hp_fill: ColorRect
 var med_l: Label                     # trousses de soin portées (TROUSSES ×2)
@@ -418,6 +419,8 @@ func _build_hud() -> void:
 	res_l.size_flags_vertical = Control.SIZE_SHRINK_END
 	res_l.custom_minimum_size = Vector2(0, 62)
 	res_l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	cond_l = _label(hud, "", _ls("inter_k", 15, SAND, 2), HORIZONTAL_ALIGNMENT_RIGHT)
+	_at(cond_l, 1, 1, -560, -26, 520, 20, Control.GROW_DIRECTION_BEGIN)
 	# vie
 	hp_back = Panel.new()
 	_at(hp_back, 0.5, 1, -130, -98, 260, 8)
@@ -1299,7 +1302,7 @@ func _draw_sac() -> void:
 	var c := SAC_CELL
 	sac_grid.draw_rect(Rect2(0, 0, c * 6, c * 4), Color(0, 0, 0, 0.55))
 	for e in G.sac.layout():
-		var it: Array = G.sac.ITEMS[e[0]]
+		var it: Array = G.sac.info(e[0])
 		var r := Rect2(e[1] * c + 3, e[2] * c + 3, e[3] * c - 6, e[4] * c - 6)
 		sac_grid.draw_rect(r, it[3])
 		sac_grid.draw_rect(r, Color(1, 1, 1, 0.25), false, 2.0)
@@ -1313,9 +1316,20 @@ func paint_sac() -> void:
 	var P = G.player
 	sac_info.text = "%d cases prises sur 24 · ce qui ne rentre plus reste par terre" % S.cells_used()
 	var gl: PackedStringArray = []
+	var Wp = G.weapons
 	for i in P.guns.size():
-		var w: Dictionary = G.WEAPONS[P.guns[i].id]
-		gl.append("%d · %s  (%s)" % [i + 1, w.name, "arme de poing" if int(w.get("pistol", 0)) == 1 else "arme longue"])
+		var g: Dictionary = P.guns[i]
+		var w: Dictionary = G.WEAPONS[g.id]
+		var l := "%d · %s  (%s)" % [i + 1, w.name, "arme de poing" if int(w.get("pistol", 0)) == 1 else "arme longue"]
+		match Wp.feed(g.id):
+			"mag":
+				l += "\n      %d chargeur%s de rechange : %s" % [g.mags.size(), "s" if g.mags.size() > 1 else "",
+					", ".join(g.mags.map(func(m): return str(int(m)))) if not g.mags.is_empty() else "aucun"]
+				l += "\n      %s · %d en vrac" % [Wp.cal_name(Wp.cal(g.id)), Wp.loose(Wp.cal(g.id))]
+			"tube": l += "\n      %s · %d dans le sac" % [Wp.cal_name(Wp.cal(g.id)), Wp.loose(Wp.cal(g.id))]
+			"energy": l += "\n      %d charges au plus" % Wp.cap(g)
+		if Wp.feed(g.id) != "melee": l += "\n      état %d %%%s" % [roundi(100.0 * (1.0 - float(g.get("wear", 0.0)))), " · ENRAYÉE" if g.get("jam", false) else ""]
+		gl.append(l)
 	sac_guns.text = "\n".join(gl) + "\n2 armes longues et 1 arme de poing au plus"
 	var bl: PackedStringArray = []
 	for id in G.acces.items: bl.append(String(G.acces.ITEMS[id][0]).to_lower())
@@ -1324,11 +1338,22 @@ func paint_sac() -> void:
 		c.queue_free()
 	var seen := {}
 	var first: Button = null
+	# H5 : un kit d'entretien remet une arme usée en état
+	if G.troc.count("entretien") > 0:
+		for i in P.guns.size():
+			var g: Dictionary = P.guns[i]
+			if float(g.get("wear", 0.0)) < 0.05: continue
+			var b0 := _btn(sac_list, "Entretenir · %s (état %d %%)" % [G.WEAPONS[g.id].name, roundi(100.0 * (1.0 - float(g.wear)))], func():
+				G.weapons.maintain(i)
+				paint_sac())
+			if first == null: first = b0
 	for id in S.contents():
 		if seen.has(id): continue
 		seen[id] = true
 		var n: int = S.contents().count(id)
-		var b := _btn(sac_list, "Jeter · %s (%d)" % [S.ITEMS[id][2], n], func():
+		var lab: String = "%s (%d)" % [S.info(id)[2], n]
+		if String(id).begins_with("mun_"): lab = "%s (%d cartouches)" % [S.info(id)[2], G.weapons.loose(String(id).substr(4))]
+		var b := _btn(sac_list, "Jeter · " + lab, func():
 			S.drop(id)
 			paint_sac())
 		if first == null: first = b
@@ -1554,7 +1579,9 @@ func tick(dt: float, prompt) -> void:
 	wname_l.text = String(w.name).to_upper()
 	mag_l.text = "—" if w.get("melee", 0) else str(int(g.mag))
 	mag_l.label_settings.font_color = Color("#ff4030") if (g.mag <= ceili(w.mag * 0.25) and not w.get("melee", 0)) else (Color("#7fe8ff") if w.has("energy") else Color.WHITE)
-	res_l.text = ("/ " + str(int(w.mag)) + " ϟ") if w.has("energy") else ("" if w.get("melee", 0) else "/ " + str(int(g.res)))
+	res_l.text = ("/ " + str(G.weapons.cap(g)) + " ϟ") if w.has("energy") else ("" if w.get("melee", 0) else "/ " + str(G.weapons.spare(g)))
+	cond_l.text = G.weapons.status(g)
+	cond_l.label_settings.font_color = Color("#ff7a50") if g.get("jam", false) else SAND
 	var spread: float = G.weapons.spread_now(w, G.time - G.weapons.last_fire)
 	cross.s = 4.0 + spread * 650.0
 	var hide_x: bool = P.ads > 0.5 or P.sprinting or P.reload > 0.0 or G.mode != "play"

@@ -624,15 +624,302 @@ func _process(_dt: float) -> void:
 	vm_model(id)
 
 # ------------------------------------------------------------------ actions
+# ------------------------------------------------------------------ H5 : calibres, chargeurs comptés, usure
+## Refonte H5 (19 décembre 2026) : les cartouches sont rangées par calibre dans le sac (P.ammo, boîtes d'une case :
+## sac.gd), chaque arme a SES chargeurs de rechange (g.mags, cartouches dans chacun). Recharger met le chargeur le
+## plus plein ; celui qu'on enlève tombe par terre s'il n'est pas vide (« chargeur entamé abandonné » : on peut revenir
+## le ramasser), il reste dans la poche s'il est vide. R tenu : garnir les chargeurs avec les cartouches du sac, une à
+## une. Fusil à pompe et armes bricolées (« feed » tube) : chargés cartouche par cartouche depuis le sac.
+## Chaque tir use l'arme (g.wear 0 → 1, « usure ») ; une arme usée s'enraye plus souvent (R : désenrayer, la cartouche
+## coincée est perdue) ; un kit d'entretien (bien de troc « entretien ») la remet en état depuis l'écran du sac.
+## calibre → [nom, cartouches par boîte]
+const CAL := {"9mm": ["9 mm", 50], "50ae": [".50 AE", 20], "762": ["7,62 OTAN", 20], "556": ["5,56 OTAN", 30],
+	"545": ["5,45 × 39", 30], "12": ["calibre 12", 25], "rivet": ["rivets", 40], "scie": ["lames de scie", 6],
+	"cellule": ["cellules", 4], "acide": ["cartouches d'acide", 8], "gaz": ["gaz", 120], "carreau": ["carreaux", 6]}
+const HOLD_R := 0.4              # R tenu plus longtemps : garnir les chargeurs
+const GARNIR := 0.34             # une cartouche glissée dans un chargeur
+const JAM_CLEAR := 1.15
+var drops: Array = []            # chargeurs lâchés : {id, n, p (Vector3), node}
+var _rh := -1.0                  # depuis quand R est tenu (-1 : relâché)
+var garnit := false              # en train de garnir un chargeur
+var _garn_t := 0.0
+var _rel_kind := ""              # "mag" | "tube" | "jam"
+
+func cal(id: String) -> String:
+	return String(W[id].get("cal", "")) if W.has(id) else ""
+
+func feed(id: String) -> String:
+	var w: Dictionary = W[id]
+	if w.has("energy"): return "energy"
+	if w.get("melee", 0): return "melee"
+	return String(w.get("feed", "mag"))
+
+func loose(c: String) -> int:
+	return int(P.ammo.get(c, 0))
+
+func box(c: String) -> int:
+	return int(CAL[c][1]) if CAL.has(c) else 30
+
+func cal_name(c: String) -> String:
+	return String(CAL[c][0]) if CAL.has(c) else c
+
+## Cartouches de rechange de l'arme : celles de ses chargeurs (ou celles du sac pour un fusil à pompe).
+func spare(g: Dictionary) -> int:
+	match feed(g.id):
+		"mag":
+			var s := 0
+			for m in g.get("mags", []): s += int(m)
+			return s
+		"tube": return loose(cal(g.id))
+	return 0
+
+## Range n cartouches dans le sac (autant qu'il y a de place) : rend combien sont rangées.
+func add_loose(c: String, n: int) -> int:
+	if n <= 0 or c == "": return 0
+	var k: int = mini(n, G.sac.ammo_room(c))
+	if k > 0: P.ammo[c] = loose(c) + k
+	return k
+
+## Une arme : chargeur engagé (mag), chargeurs de rechange, usure.
+func new_gun(id: String, mag := -1, mags = null, wear := 0.0) -> Dictionary:
+	var w: Dictionary = W[id]
+	var ms: Array = []
+	if mags == null:
+		if feed(id) == "mag":
+			for i in int(w.get("start", 1)): ms.append(int(w.mag))
+	else:
+		for m in mags: ms.append(int(m))
+	return {"id": id, "mag": int(w.mag) if mag < 0 else mag, "mags": ms, "wear": wear, "jam": false}
+
+## Le bâton : charges au plus (l'accumulateur s'use).
+func cap(g: Dictionary) -> int:
+	var w: Dictionary = W[g.id]
+	if not w.has("energy"): return int(w.mag)
+	return maxi(3, ceili(float(w.mag) * (1.0 - 0.5 * float(g.get("wear", 0.0)))))
+
+## Le chargeur de rechange le plus plein (-1 : aucun qui ait des cartouches).
+func best_mag(g: Dictionary) -> int:
+	var bi := -1
+	var mags: Array = g.get("mags", [])
+	for i in mags.size():
+		if int(mags[i]) > 0 and (bi < 0 or int(mags[i]) > int(mags[bi])): bi = i
+	return bi
+
+func can_reload(g: Dictionary) -> bool:
+	if g.get("jam", false): return true
+	var w: Dictionary = W[g.id]
+	match feed(g.id):
+		"mag":
+			var b := best_mag(g)
+			return b >= 0 and int(g.mags[b]) > int(g.mag) and int(g.mag) < int(w.mag)
+		"tube": return int(g.mag) < int(w.mag) and loose(cal(g.id)) > 0
+	return false
+
 func start_reload() -> void:
 	var g: Dictionary = P.gun()
 	var w: Dictionary = W[g.id]
-	if P.reload > 0.0 or P.swap > 0.0 or g.mag >= w.mag or g.res <= 0: return
-	P.reload = w.rel * P.rel_k; P.rel_dur = P.reload; P.sprint = false
-	Sfx.reload(g.id, P.rel_dur)
+	if P.reload > 0.0 or P.swap > 0.0 or not can_reload(g): return
+	garnit = false
 	var m = models.get(g.id)
+	if g.get("jam", false):                     # désenrayer : on tire la culasse, la cartouche coincée tombe
+		_rel_kind = "jam"
+		P.reload = JAM_CLEAR * P.rel_k; P.rel_dur = P.reload; P.sprint = false
+		Sfx.play("slide_%d" % randi_range(0, 1), -6.0)
+		if m != null and m.get("pack", false): pack_act(m, "reload", P.rel_dur)
+		return
+	_rel_kind = feed(g.id)
+	var k := 1.0
+	if _rel_kind == "tube" and int(w.mag) > 1:   # quelques cartouches : plus court
+		var need: int = mini(int(w.mag) - int(g.mag), loose(cal(g.id)))
+		k = 0.35 + 0.65 * float(need) / float(w.mag)
+	P.reload = w.rel * P.rel_k * k; P.rel_dur = P.reload; P.sprint = false
+	Sfx.reload(g.id, P.rel_dur)
 	if m != null and m.get("pack", false):
 		pack_act(m, "reload_empty" if g.mag == 0 and m.clips.has("reload_empty") else "reload", P.rel_dur)
+
+## Fin du rechargement (ou du désenrayage).
+func _end_reload(g: Dictionary, w: Dictionary) -> void:
+	match _rel_kind:
+		"jam":
+			g.jam = false
+			if int(g.mag) > 0: g.mag = int(g.mag) - 1
+		"mag":
+			var b := best_mag(g)
+			if b < 0: return
+			var old: int = int(g.mag)
+			g.mag = int(g.mags[b]); g.mags.remove_at(b)
+			if old > 0: drop_mag(g.id, old)      # chargeur entamé : il tombe par terre
+			else: g.mags.append(0)               # vide : dans la poche
+		"tube":
+			var c := cal(g.id)
+			var n: int = mini(int(w.mag) - int(g.mag), loose(c))
+			g.mag = int(g.mag) + n; P.ammo[c] = loose(c) - n
+	_rel_kind = ""
+
+## R : appui court = recharger (au relâchement), tenu = garnir les chargeurs.
+func reload_input(pressed: bool, held: bool, dt: float) -> void:
+	if pressed:
+		if P.gun().get("jam", false): start_reload(); _rh = -2.0; return
+		_rh = 0.0
+	if _rh >= 0.0 and held:
+		_rh += dt
+		if _rh >= HOLD_R and not garnit and garnish_target(P.gun()) != -2:
+			garnit = true; _garn_t = GARNIR
+	elif not held:
+		if _rh >= 0.0 and _rh < HOLD_R: start_reload()
+		_rh = -1.0
+		garnit = false
+
+## Le chargeur à garnir : un de rechange pas plein (le plus plein d'abord), sinon celui de l'arme (-1) ; -2 : rien à faire.
+func garnish_target(g: Dictionary) -> int:
+	if feed(g.id) != "mag" or loose(cal(g.id)) <= 0 or g.get("jam", false): return -2
+	var w: Dictionary = W[g.id]
+	var bi := -2
+	var mags: Array = g.get("mags", [])
+	for i in mags.size():
+		if int(mags[i]) < int(w.mag) and (bi < 0 or int(mags[i]) > int(mags[bi])): bi = i
+	if bi >= 0: return bi
+	return -1 if int(g.mag) < int(w.mag) else -2
+
+func _garnish(dt: float, g: Dictionary) -> void:
+	if not garnit: return
+	if P.reload > 0.0 or P.swap > 0.0 or P.knife > 0.0 or P.sprinting:
+		return
+	_garn_t -= dt
+	if _garn_t > 0.0: return
+	_garn_t = GARNIR
+	var t := garnish_target(g)
+	if t == -2:
+		garnit = false
+		return
+	var c := cal(g.id)
+	P.ammo[c] = loose(c) - 1
+	if t == -1: g.mag = int(g.mag) + 1
+	else: g.mags[t] = int(g.mags[t]) + 1
+	Sfx.play("shell_%d" % randi_range(0, 2), -20.0, randf_range(1.15, 1.35))
+
+## Ce qu'affiche le bas de l'écran sous les munitions.
+func status(g: Dictionary) -> String:
+	var w: Dictionary = W[g.id]
+	if g.get("jam", false): return "ENRAYÉE · %s POUR DÉSENRAYER" % ("CARRÉ" if G.inp.dev == "pad" else G.key_name("recharger"))
+	if garnit:
+		var t := garnish_target(g)
+		var n: int = int(g.mag) if t == -1 else (int(g.mags[t]) if t >= 0 else 0)
+		return "GARNIT UN CHARGEUR · %d/%d" % [n, int(w.mag)]
+	var parts: PackedStringArray = []
+	match feed(g.id):
+		"mag":
+			var ms: Array = g.get("mags", [])
+			parts.append("%d CHARGEUR%s" % [ms.size(), "S" if ms.size() > 1 else ""])
+			var l := loose(cal(g.id))
+			if l > 0: parts.append("%d EN VRAC" % l)
+		"tube":
+			pass
+		"energy":
+			if float(g.get("wear", 0.0)) > 0.3: parts.append("ACCUMULATEUR USÉ")
+	var wr: float = float(g.get("wear", 0.0))
+	if wr >= 0.35 and feed(g.id) != "energy": parts.append("ARME %s" % ("TRÈS USÉE" if wr >= 0.7 else "USÉE"))
+	return " · ".join(parts)
+
+## Après un tir : l'arme s'use, et peut s'enrayer (plus souvent quand elle est usée).
+func wear_shot(w: Dictionary, g: Dictionary) -> void:
+	var u: float = float(w.get("usure", 0.0))
+	if u <= 0.0: return
+	g.wear = minf(1.0, float(g.get("wear", 0.0)) + u)
+	var wr: float = g.wear
+	var p: float = float(w.get("fiab", 1.0)) * (0.0004 + 0.025 * pow(wr, 2.2))
+	if randf() < p:
+		g.jam = true
+		Sfx.play("dry", -4.0, 0.8)
+		G.say("ARME ENRAYÉE", Color("#ff8a5a"))
+
+## Entretien (kit) : l'arme retrouve la plus grande partie de son état.
+func maintain(i: int) -> bool:
+	if i < 0 or i >= P.guns.size() or G.troc.count("entretien") <= 0: return false
+	var g: Dictionary = P.guns[i]
+	if float(g.get("wear", 0.0)) < 0.05: return false
+	G.troc.biens["entretien"] = G.troc.count("entretien") - 1
+	g.wear = maxf(0.0, float(g.wear) - 0.6)
+	g.jam = false
+	Sfx.play("clunk", -8.0)
+	return true
+
+## Le bâton sur la batterie de l'établi : charges pleines.
+func recharge_energy() -> bool:
+	var done := false
+	for g in P.guns:
+		if W[g.id].has("energy") and int(g.mag) < cap(g):
+			g.mag = cap(g); done = true
+	if done:
+		Sfx.play("zap_charge", -8.0)
+		G.say("BÂTON RECHARGÉ SUR LA BATTERIE DE L'ÉTABLI", Color("#7fe8ff"))
+	return done
+
+# ------------------------------------------------------------------ chargeurs par terre
+func drop_mag(id: String, n: int, at = null) -> Dictionary:
+	var p: Vector3
+	if at == null:
+		var f := Vector2(-sin(P.yaw), -cos(P.yaw))
+		var q := Vector2(P.x, P.z) + f * 0.35
+		if not Grid.walkable(Grid.cell_at(q.x, q.y)): q = Vector2(P.x, P.z)
+		p = Vector3(q.x, Rues.floor_y(q.x, q.y), q.y)
+	else:
+		p = at
+	var m := MeshInstance3D.new()
+	var tall: float = 0.11 if int(W[id].get("pistol", 0)) == 1 else 0.19
+	m.mesh = Bloc.box(Vector3(0.028, tall, 0.05), 0.004)
+	m.material_override = Mat.detail(Color(0.09, 0.09, 0.085), 0.6, 0.55, 30.0)
+	m.position = p + Vector3(0, 0.016, 0)
+	m.rotation = Vector3(PI / 2, randf() * TAU, 0)
+	add_child(m)
+	var e := {"id": id, "n": n, "p": p, "node": m}
+	drops.append(e)
+	Sfx.play3d("casing_%d" % randi_range(0, 3), p, -6.0, 0.7)
+	return e
+
+func mag_interact() -> Variant:
+	var me := Vector2(P.x, P.z)
+	var best = null
+	var bd := 1.2
+	for e in drops:
+		var d: float = me.distance_to(Vector2(e.p.x, e.p.z))
+		if d < bd: bd = d; best = e
+	if best == null: return null
+	var k: String = G.shop.key()
+	var txt: String = "Chargeur de %s · %d cartouche%s" % [W[best.id].name, best.n, "s" if best.n > 1 else ""]
+	return {"text": func(): return k + "  Ramasser · " + txt, "use": pick_mag.bind(best)}
+
+func pick_mag(e: Dictionary) -> void:
+	var mine = null
+	for g in P.guns:
+		if g.id == e.id: mine = g
+	if mine != null and mine.mags.size() < int(W[e.id].get("mags", 3)):
+		mine.mags.append(int(e.n))
+		G.say("CHARGEUR · %d CARTOUCHES" % e.n, Color("#e8d8a8"))
+	else:                                       # on n'a pas l'arme (ou plus de place) : on prend les cartouches
+		var k := add_loose(cal(e.id), int(e.n))
+		if k <= 0: G.sac.full_msg(); return
+		G.say("%d CARTOUCHES DE %s" % [k, cal_name(cal(e.id)).to_upper()], Color("#e8d8a8"))
+		if k < int(e.n):
+			e.n = int(e.n) - k
+			return
+	e.node.queue_free()
+	drops.erase(e)
+	Sfx.play("mag_in_%d" % randi_range(0, 2), -10.0)
+
+func reset_drops() -> void:
+	for e in drops: e.node.queue_free()
+	drops.clear()
+	_rh = -1.0; garnit = false; _rel_kind = ""
+
+func drops_state() -> Array:
+	return drops.map(func(e): return {"id": e.id, "n": e.n, "p": [e.p.x, e.p.y, e.p.z]})
+
+func drops_restore(s) -> void:
+	reset_drops()
+	if typeof(s) != TYPE_ARRAY: return
+	for e in s:
+		if W.has(String(e.id)): drop_mag(String(e.id), int(e.n), Vector3(e.p[0], e.p[1], e.p[2]))
 
 func swap_to_idx(to: int) -> void:
 	if P.guns.size() < 2 or P.swap > 0.0 or P.knife > 0.0: return
@@ -652,14 +939,19 @@ func replaced(id: String) -> int:
 	if same.size() < (1 if pist else 2): return -1
 	return P.cur if P.cur in same else same[0]
 
-## Nouvelle arme : prend la place libre de sa sorte, sinon remplace une arme de la même sorte.
-func take_gun(id: String) -> void:
+## Nouvelle arme : prend la place libre de sa sorte, sinon remplace une arme de la même sorte. g : l'arme telle
+## qu'on la trouve (chargeurs, usure) ; sinon neuve. Une arme qu'on a déjà : on prend son chargeur.
+func take_gun(id: String, g = null) -> void:
 	var w: Dictionary = W[id]
-	for g in P.guns:
-		if g.id == id:
-			g.mag = w.mag; g.res = w.res
+	for h in P.guns:
+		if h.id == id:
+			if feed(id) == "mag" and h.mags.size() < int(w.get("mags", 3)): h.mags.append(int(w.mag))
+			elif feed(id) == "energy": h.mag = cap(h)
+			else: add_loose(cal(id), int(w.mag))
 			return
-	var g := {"id": id, "mag": w.mag, "res": w.res}
+	if g == null:
+		g = new_gun(id)
+		if feed(id) == "tube": add_loose(cal(id), int(w.mag) * 2)
 	var at := replaced(id)
 	if at < 0:
 		P.guns.append(g); P.swap = 0.5; P.swap_to = P.guns.size() - 1
@@ -686,9 +978,8 @@ func tick(dt: float, I, fwd: Vector3) -> void:
 			P.cur = P.swap_to; P.swap_to = -1
 	if P.reload > 0.0:
 		P.reload -= dt
-		if P.reload <= 0.0:
-			var n: int = mini(w.mag - g.mag, g.res)
-			g.mag += n; g.res -= n
+		if P.reload <= 0.0: _end_reload(g, w)
+	_garnish(dt, g)
 	if P.knife > 0.0:
 		P.knife -= dt
 		if not P.knife_hit and P.knife < 0.3:
@@ -703,17 +994,24 @@ func tick(dt: float, I, fwd: Vector3) -> void:
 	if busy or not want:
 		if P.next_shot < now: P.next_shot = now
 		return
+	garnit = false
+	if g.get("jam", false):
+		if I.fire_p:
+			Sfx.play("dry", -6.0)
+			G.say("ARME ENRAYÉE · %s" % ("CARRÉ" if G.inp.dev == "pad" else G.key_name("recharger")), Color("#ff8a5a"))
+		return
 	if g.mag <= 0:
 		if I.fire_p:
-			if g.res > 0: start_reload()
+			if can_reload(g): start_reload()
 			else: Sfx.play("dry", -6.0)
 		return
 	if P.next_shot < now - interval: P.next_shot = now
 	var n2 := 0
 	while P.next_shot <= now and g.mag > 0 and n2 < 4:
 		fire(w, g); P.next_shot += interval; n2 += 1
-		if not w.auto: break
-	if g.mag == 0 and g.res > 0: _auto_reload = 0.25
+		wear_shot(w, g)
+		if not w.auto or g.get("jam", false): break
+	if g.mag == 0 and can_reload(g): _auto_reload = 0.25
 
 # ------------------------------------------------------------------ visée : là où partent les balles
 ## Direction du regard au moment du tir (centre de l'écran, recul compris).
@@ -785,6 +1083,12 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 		if w.get("melee", 0) and G.bricole.swing_t > 0.0: return
 		if not w.get("melee", 0):
 			g.mag -= 1
+		if w.has("energy"):                     # H5 : l'accumulateur s'use ; usé, il lui arrive de ne rien lâcher
+			g.wear = minf(1.0, float(g.get("wear", 0.0)) + 0.006)
+			if randf() < maxf(0.0, float(g.wear) - 0.55) * 0.8:
+				Sfx.play("zap_charge", -12.0, 0.6)
+				G.say("LE BÂTON GRÉSILLE · RIEN NE PART", Color("#7fe8ff"))
+				return
 		G.noise(Vector3(P.x, P.y, P.z), float(w.get("bruit", 20)), "tir" if w.get("bruit", 20) >= 12 else "pas")    # étape 20
 		P.sprint = false
 		G.bricole.fire(w, g)

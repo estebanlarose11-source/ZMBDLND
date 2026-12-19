@@ -53,7 +53,8 @@ func price(o: Dictionary) -> String:
 	return " + ".join(t)
 
 const RECOIT := {"munitions": "une boîte de munitions", "piles": "des piles neuves", "trousse": "une trousse de soin",
-	"bouteille": "une bouteille vide (à lancer)", "brique": "une brique (à lancer)"}
+	"bouteille": "une bouteille vide (à lancer)", "brique": "une brique (à lancer)",
+	"entretien": "un kit d'entretien (armes)"}
 
 func trade(m: String, i: int) -> bool:
 	var o: Dictionary = D.MARCHANDS[m].offres[i]
@@ -65,6 +66,10 @@ func trade(m: String, i: int) -> bool:
 		"munitions": ok = G.loot._take("ammo")
 		"piles": ok = G.loot._take("pile")
 		"trousse": ok = G.loot._take("med")
+		"entretien":
+			ok = G.sac.room("entretien")
+			if ok: biens["entretien"] = count("entretien") + 1
+			else: G.sac.full_msg()
 		"bouteille", "brique":
 			ok = G.bruit.give(String(o.recoit))
 			if not ok: G.say("PLUS DE PLACE POUR LANCER", Color("#b8c8b0"))

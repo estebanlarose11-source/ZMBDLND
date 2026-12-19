@@ -46,7 +46,9 @@ func write(why := "") -> bool:
 	var d := {"v": VERSION, "why": why, "date": Time.get_datetime_string_from_system(), "diff": G.diff,
 		"time": G.time, "kills": G.kills, "heads": G.heads, "act": G.radio.steps[G.radio._current()].act,
 		"player": {"x": P.x, "z": P.z, "yaw": P.yaw, "hp": P.hp, "meds": P.meds, "jets": P.jets.duplicate(), "battery": P.battery, "torch": P.torch_on, "perks": P.perks.duplicate(),
-			"guns": P.guns.map(func(g): return {"id": g.id, "mag": g.mag, "res": g.res}), "cur": P.cur, "got": G.guns_got.duplicate()},
+			"guns": P.guns.map(func(g): return {"id": g.id, "mag": g.mag, "mags": Array(g.get("mags", [])).duplicate(), "wear": float(g.get("wear", 0.0)), "jam": bool(g.get("jam", false))}),
+			"ammo": P.ammo.duplicate(), "cur": P.cur, "got": G.guns_got.duplicate()},
+		"chargeurs": G.weapons.drops_state(),
 		"fouille": G.fouille.done.duplicate(),
 		"acces": G.acces.state(),
 		"caches": G.caches.state(),
@@ -135,16 +137,33 @@ func load_game() -> bool:
 	P.hp = minf(float(pd.hp), P.hp_max); P.meds = int(pd.meds)
 	P.jets = Array(pd.get("jets", ["bouteille"])).map(func(j): return String(j))
 	P.battery = float(pd.get("battery", 100.0)); P.torch_on = bool(pd.get("torch", true))
+	P.ammo = {}
+	var am = pd.get("ammo", {})
+	if typeof(am) == TYPE_DICTIONARY:
+		for c in am:
+			if G.weapons.CAL.has(String(c)) and int(am[c]) > 0: P.ammo[String(c)] = int(am[c])
+	G.weapons.drops_restore(d.get("chargeurs"))
 	G.fouille.restore(Array(d.get("fouille", [])))
 	G.troc.restore(d.get("troc"))
 	G.sac.restore(d.get("sac"))
 	G.caches.restore(d.get("caches"))          # après la fouille : les caisses déjà fouillées montrent leur arme
 	G.docs.restore(Array(d.get("documents", [])))
 	P.guns = []
+	var Wp = G.weapons
 	for g in pd.guns:
 		var gid := String(OLD_IDS.get(String(g.id), g.id))
-		if G.WEAPONS.has(gid): P.guns.append({"id": gid, "mag": mini(int(g.mag), int(G.WEAPONS[gid].mag)), "res": int(g.res)})
-	if P.guns.is_empty(): P.guns = [{"id": G.D.START_WEAPON, "mag": G.WEAPONS[G.D.START_WEAPON].mag, "res": G.WEAPONS[G.D.START_WEAPON].res}]
+		if not G.WEAPONS.has(gid): continue
+		var w: Dictionary = G.WEAPONS[gid]
+		var ng: Dictionary = Wp.new_gun(gid, mini(int(g.mag), int(w.mag)), g.get("mags", []), float(g.get("wear", 0.0)))
+		ng.jam = bool(g.get("jam", false))
+		if g.has("res") and not g.has("mags"):      # H5 : ancienne sauvegarde (une réserve) → chargeurs pleins, le reste en vrac
+			var r: int = int(g.res)
+			if Wp.feed(gid) == "mag":
+				while r >= int(w.mag) and ng.mags.size() < int(w.get("mags", 3)):
+					ng.mags.append(int(w.mag)); r -= int(w.mag)
+			if Wp.feed(gid) in ["mag", "tube"]: Wp.add_loose(Wp.cal(gid), r)
+		P.guns.append(ng)
+	if P.guns.is_empty(): P.guns = [Wp.new_gun(G.D.START_WEAPON)]
 	P.cur = clampi(int(pd.cur), 0, P.guns.size() - 1); P.swap = 0.0; P.swap_to = -1; P.reload = 0.0
 	G.guns_got = Array(pd.got).map(func(i): return String(OLD_IDS.get(String(i), i)))
 	G.time = float(d.time); G.kills = int(d.kills); G.heads = int(d.heads)

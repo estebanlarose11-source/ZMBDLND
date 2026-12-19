@@ -20,7 +20,6 @@ var burns := {}              # zombie → secondes de brûlure restantes
 var burn_tick := 0.0
 var swing_t := 0.0           # masse : geste en cours (s)
 var swing_hit := false
-var regen := {}              # bâton : temps avant la prochaine charge, par arme portée
 var boom_lights: Array = []
 
 func _ready() -> void:
@@ -52,7 +51,7 @@ func reset() -> void:
 		if is_instance_valid(s.m): s.m.queue_free()
 	for p in pools:
 		if is_instance_valid(p.m): p.m.queue_free()
-	shots.clear(); pools.clear(); burns.clear(); regen.clear()
+	shots.clear(); pools.clear(); burns.clear()
 	swing_t = 0.0
 
 # ------------------------------------------------------------------ petits outils
@@ -486,14 +485,7 @@ func _lightning(w: Dictionary, a: Dictionary) -> void:
 
 # ------------------------------------------------------------------ chaque image
 func tick(dt: float) -> void:
-	# bâton : les charges reviennent seules (toutes les armes portées, même rangées)
-	for gg in P.guns:
-		var w0: Dictionary = G.WEAPONS[gg.id]
-		if not w0.has("energy"): continue
-		if gg.mag >= w0.mag: regen.erase(gg); continue
-		regen[gg] = regen.get(gg, w0.energy) - dt
-		if regen[gg] <= 0.0:
-			gg.mag += 1; regen[gg] = w0.energy
+	# bâton (H5) : les charges ne reviennent plus seules : batterie de l'établi (weapons.recharge_energy)
 	# masse : le coup porte au milieu du geste
 	if swing_t > 0.0:
 		swing_t -= dt

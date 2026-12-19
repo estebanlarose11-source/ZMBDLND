@@ -466,6 +466,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.director.reset()
 	G.quest.reset()
 	G.caches.reset()
+	G.weapons.reset_drops()
 	G.loot.reset()
 	G.bruit.reset()
 	G.fouille.reset()
@@ -505,6 +506,7 @@ func open_bench() -> void:
 	if G.mode != "play":
 		return
 	G.mode = "etabli"
+	G.weapons.recharge_energy()                  # H5 : le bâton se branche sur la batterie de l'établi
 	hud.show_screen("etabli")
 	_capture(false)
 
@@ -698,6 +700,8 @@ func _interact() -> Variant:
 		it = G.caches.interact()             # H3 : armes au sol, caisses cadenassées (avant la fouille)
 	if it == null:
 		it = G.sac.interact()                # H4 : ce qu'on a jeté par terre
+	if it == null:
+		it = G.weapons.mag_interact()        # H5 : chargeurs entamés tombés par terre
 	if it == null:
 		it = G.craft.interact()
 	if it == null:
@@ -1151,10 +1155,11 @@ func _check_troc() -> void:
 	var g0: Array = P.guns.duplicate(true)
 	var found := [T.find("commode"), T.find("casier"), T.find("trousse")]
 	T.biens = {"conserve": 3, "cigarettes": 1, "alcool": 0}
-	P.guns[0].res = 0
-	var r0: int = P.guns[0].res
+	var a0: Dictionary = P.ammo.duplicate()
+	P.ammo = {}
+	var r0: int = G.weapons.loose("9mm")
 	var ok0: bool = T.trade("gymnase", 0)
-	var r1: int = P.guns[0].res
+	var r1: int = G.weapons.loose("9mm")
 	var no: bool = T.trade("gymnase", 2)            # alcool + conserve : il manque l'alcool
 	var m0: String = G.mode
 	G.mode = "play"
@@ -1162,17 +1167,18 @@ func _check_troc() -> void:
 	var cards: int = hud.troc_grid.get_child_count()
 	var shown: bool = hud.screens.troc.visible
 	close_troc()
-	print("CHECK troc : trouvés %s · 2 conserves → munitions %s (réserve %d → %d), reste %s · sans alcool refusé %s · écran %s, %d offres, refermé %s · Z-Dollars retirés %s" % [
+	print("CHECK troc : trouvés %s · 2 conserves → munitions %s (9 mm dans le sac %d → %d), reste %s · sans alcool refusé %s · écran %s, %d offres, refermé %s · Z-Dollars retirés %s" % [
 		found, ok0, r0, r1, T.biens, not no, shown, cards, G.mode == "play", not ("points" in P)])
 	G.mode = m0
-	T.reset(); P.guns = g0
+	T.reset(); P.guns = g0; P.ammo = a0
 
 ## H4 : le sac de 6 × 4 cases, 2 armes longues et 1 arme de poing.
 func _check_sac() -> void:
 	var S = G.sac
 	var P = G.player
 	var g0: Array = P.guns.duplicate(true); var c0: int = P.cur; var m0: int = P.meds; var j0: Array = P.jets.duplicate()
-	P.meds = 10; P.jets = ["bouteille", "bouteille"]; G.troc.biens = {}
+	var a0: Dictionary = P.ammo.duplicate()
+	P.meds = 10; P.jets = ["bouteille", "bouteille"]; G.troc.biens = {}; P.ammo = {}
 	var full_cells: int = S.cells_used()
 	var room_full: bool = S.room("brique")
 	var med_ok: bool = G.loot._take("med")
@@ -1182,7 +1188,7 @@ func _check_sac() -> void:
 	var pick_txt: String = String(it.text.call()) if it != null else "(rien)"
 	if it != null: it.use.call()
 	var back: int = P.meds
-	P.guns = [{"id": "xd", "mag": 16, "res": 0}]; P.cur = 0
+	P.guns = [G.weapons.new_gun("xd")]; P.cur = 0
 	var r_pistol: int = G.weapons.replaced("deagle")
 	G.weapons.take_gun("m4a1"); G.weapons.take_gun("ak74")
 	var three: Array = P.guns.map(func(g): return g.id)
@@ -1198,7 +1204,82 @@ func _check_sac() -> void:
 	print("CHECK sac : %d/24 cases pleines, place pour une brique %s, trousse refusée %s · après en avoir jeté une %s · « %s » → trousses %d · arme de poing remplacée à %d · 3 armes %s · arme longue remplacée à %d → %s · écran %s (%d boutons Jeter)" % [
 		full_cells, room_full, not med_ok, after, pick_txt, back, r_pistol, three, r_long, after_long, shown, drops])
 	S.reset(); G.troc.reset()
-	P.guns = g0; P.cur = c0; P.meds = m0; P.jets = j0
+	P.guns = g0; P.cur = c0; P.meds = m0; P.jets = j0; P.ammo = a0
+
+## H5 : chargeurs comptés, calibres dans le sac, garnir, fusil à pompe, enrayement, entretien, bâton.
+func _check_armes() -> void:
+	var Wp = G.weapons
+	var P = G.player
+	var g0: Array = P.guns.duplicate(true); var c0: int = P.cur; var a0: Dictionary = P.ammo.duplicate()
+	var m0: int = P.meds; var j0: Array = P.jets.duplicate()
+	P.meds = 0; P.jets = []; G.troc.biens = {}
+	# recharger avec un chargeur entamé : il tombe par terre ; on le ramasse
+	P.guns = [Wp.new_gun("m4a1", 12, [30, 0])]; P.cur = 0; P.reload = 0.0; P.swap = 0.0
+	P.ammo = {"556": 40}
+	var g: Dictionary = P.gun()
+	Wp.start_reload()
+	var started: bool = P.reload > 0.0
+	P.reload = 0.0; Wp._end_reload(g, G.WEAPONS.m4a1)
+	var after := "%d | %s | par terre %s" % [g.mag, g.mags, Wp.drops.map(func(e): return e.n)]
+	var it = Wp.mag_interact()
+	var txt: String = String(it.text.call()) if it != null else "(rien)"
+	if it != null: it.use.call()
+	var picked := "%s · par terre %d" % [g.mags, Wp.drops.size()]
+	# R tenu : garnir (le plus plein d'abord), une cartouche à la fois
+	Wp.garnit = true
+	var steps := 0
+	while Wp.garnit and steps < 200:
+		Wp._garnish(Wp.GARNIR + 0.001, g); steps += 1
+	var garn := "%s · en vrac %d · %d cartouches glissées" % [g.mags, Wp.loose("556"), steps - 1]
+	# fusil à pompe : cartouche par cartouche depuis le sac
+	P.guns = [Wp.new_gun("spas12", 2)]; P.ammo = {"12": 3}
+	g = P.gun()
+	Wp.start_reload()
+	var dur: float = P.reload
+	P.reload = 0.0; Wp._end_reload(g, G.WEAPONS.spas12)
+	var tube := "%d cartouches, sac %d, %.1f s" % [g.mag, Wp.loose("12"), dur]
+	# enrayement : neuve contre usée
+	var jams := []
+	for wr in [0.0, 1.0]:
+		var n := 0
+		for k in 20000:
+			var gg: Dictionary = Wp.new_gun("m4a1", 30, [], wr)
+			Wp.wear_shot(G.WEAPONS.m4a1, gg)
+			if gg.jam: n += 1
+		jams.append("%.2f %%" % (n / 200.0))
+	P.guns = [Wp.new_gun("m4a1", 20, [30], 0.9)]; g = P.gun(); g.jam = true
+	Wp.start_reload()
+	var jk: String = Wp._rel_kind
+	P.reload = 0.0; Wp._end_reload(g, G.WEAPONS.m4a1)
+	var cleared := "%s → enrayée %s, %d cartouches" % [jk, g.jam, g.mag]
+	G.troc.biens = {"entretien": 1}
+	var mt: bool = Wp.maintain(0)
+	var kept := "%s → état %d %%, kits %d" % [mt, roundi(100.0 * (1.0 - g.wear)), G.troc.count("entretien")]
+	# le sac : boîtes par calibre
+	G.troc.biens = {}
+	P.ammo = {"9mm": 120}
+	var boxes: int = G.sac.contents().count("mun_9mm")
+	var room: int = G.sac.ammo_room("9mm")
+	var out: int = G.sac.take_out("mun_9mm")
+	G.sac.put_in("mun_9mm", out)
+	G.sac.drop("mun_9mm")
+	var it2 = G.sac.interact()
+	var t2: String = String(it2.text.call()) if it2 != null else "(rien)"
+	if it2 != null: it2.use.call()
+	var sac_rt := "%d boîtes, place %d, boîte entamée %d, jetée puis reprise « %s » → %d" % [boxes, room, out, t2, Wp.loose("9mm")]
+	# butin : une boîte du calibre porté
+	P.guns = [Wp.new_gun("ak74")]; P.ammo = {}
+	var lt: bool = G.loot._take("ammo")
+	var loot := "%s → %s" % [lt, P.ammo]
+	# le bâton : accumulateur usé, recharge à l'établi
+	P.guns = [Wp.new_gun("baton", 1, [], 0.8)]; g = P.gun()
+	var cp: int = Wp.cap(g)
+	var rc: bool = Wp.recharge_energy()
+	var bat := "plafond %d, rechargé %s → %d" % [cp, rc, g.mag]
+	print("CHECK armes : recharger %s → %s · « %s » → %s · garnir %s · pompe %s · enrayement neuve %s, usée %s · désenrayer %s · entretien %s · sac %s · butin %s · bâton %s" % [
+		started, after, txt, picked, garn, tube, jams[0], jams[1], cleared, kept, sac_rt, loot, bat])
+	Wp.reset_drops(); G.sac.reset(); G.troc.reset()
+	P.guns = g0; P.cur = c0; P.ammo = a0; P.meds = m0; P.jets = j0; P.reload = 0.0
 
 func _check() -> void:
 	Precharge.write()                    # E4 : ce que la construction a chargé, dans l'ordre (data/precharge.json)
@@ -1206,6 +1287,7 @@ func _check() -> void:
 	_check_caches()
 	_check_troc()
 	_check_sac()
+	_check_armes()
 	G.quest.power_now()
 	_open_doors()
 	G.act2.done_now()
@@ -1491,6 +1573,30 @@ func _tour() -> void:
 			G.inter.listen(b)
 			await _snap("interphone_%d_plan" % k, 20)
 		G.radio.skip(); G.inter.reset()
+		G.cheat.noz = false
+	if only.contains("armes"):          # H5 : chargeurs comptés, chargeur entamé par terre, arme enrayée, sac et calibres
+		G.cheat.noz = true
+		var Wp = G.weapons
+		Wp.take_gun("m4a1", Wp.new_gun("m4a1", 11, [30, 0], 0.42))
+		P.cur = P.guns.size() - 1; P.swap = 0.0; P.swap_to = -1
+		P.ammo = {"556": 45, "9mm": 60}
+		G.troc.biens = {"entretien": 1, "conserve": 2}
+		P.pitch = -0.05
+		await _snap("armes_hud", 40)
+		Wp.start_reload()
+		for i in 400:
+			if P.reload <= 0.0: break
+			await get_tree().process_frame
+		P.pitch = -1.05
+		await _snap("armes_chargeur", 20)
+		P.pitch = -0.05
+		P.gun().jam = true
+		await _snap("armes_enrayee", 10)
+		P.gun().jam = false
+		G.mode = "play"
+		open_sac()
+		await _snap("armes_sac", 8)
+		close_sac()
 		G.cheat.noz = false
 	if only.contains("sacinv"):         # H4 : l'écran du sac (grille 6 × 4, armes, ceinture)
 		G.cheat.noz = true
@@ -2393,7 +2499,7 @@ func _tour() -> void:
 			for i in 40:
 				await get_tree().process_frame
 			var morts := zs.filter(func(z): return z.dead).size()
-			print("BRICOLE %s : %d/3 tués · pv %s · chargeur %d/%d" % [id, morts, zs.map(func(z): return int(z.hp)), P.gun().mag, P.gun().res])
+			print("BRICOLE %s : %d/3 tués · pv %s · chargeur %d/%d" % [id, morts, zs.map(func(z): return int(z.hp)), P.gun().mag, G.weapons.spare(P.gun())])
 			clear_zombies()
 			G.bricole.reset()
 		# le bâton sur le Colosse : ×4,5 et étourdi
@@ -2521,7 +2627,7 @@ func _tour() -> void:
 		await _snap("forte_caisse", 20)
 		G.caches._cut("forte_caisse"); G.fouille.search(fc)
 		await _snap("forte_caisse_ouverte", 10)
-		G.caches.reset(); G.fouille.reset()
+		G.caches.reset(); G.fouille.reset(); G.weapons.reset_drops()
 	if _want(only, "machines"):          # acte 2 : la salle des machines, puis la turbine qui tourne
 		G.cheat.noz = true
 		demo_do("machines")
@@ -3061,8 +3167,9 @@ func _tour() -> void:
 		# ce qu'on trouve : 2000 tirages par sorte, munitions pleines puis vides
 		for full in [true, false]:
 			for g2 in P.guns:
-				g2.res = int(G.WEAPONS[g2.id].res) if full else 0
+				g2.mags = G.weapons.new_gun(g2.id).mags if full else []
 				g2.mag = int(G.WEAPONS[g2.id].mag) if full else 0
+			if not full: P.ammo = {}
 			for kd in ["casier", "caisse_mil", "trousse", "corps_soldat", "bureau"]:
 				var cnt := {"rien": 0}
 				for i in 2000:
@@ -3073,14 +3180,14 @@ func _tour() -> void:
 				for k2 in cnt: line.append("%s %d %%" % [k2, roundi(cnt[k2] / 20.0)])
 				print("FOUILLE butin %s (%s) : %s" % [kd, "plein" if full else "à sec", ", ".join(line)])
 		# fouiller pour de vrai : les munitions arrivent
-		var r0: int = P.guns[0].res
+		var r0: int = G.weapons.loose(G.weapons.cal(P.guns[0].id))
 		var got_any := 0
 		for sp in F.spots:
 			if sp.done: continue
 			if sp.kind in ["caisse_mil", "munitions"]:
 				go.call(sp); F.search(sp)
 				if F.last_got.size() > 0: got_any += 1
-		print("FOUILLE caisses de l'armée : %d sur %d donnent quelque chose · réserve %d → %d" % [got_any, F.spots.filter(func(q): return q.kind in ["caisse_mil", "munitions"]).size(), r0, P.guns[0].res])
+		print("FOUILLE caisses de l'armée : %d sur %d donnent quelque chose · réserve %d → %d" % [got_any, F.spots.filter(func(q): return q.kind in ["caisse_mil", "munitions"]).size(), r0, G.weapons.loose(G.weapons.cal(P.guns[0].id))])
 		# la sauvegarde garde ce qui est fouillé
 		G.demo = false
 		var d0: Array = F.done.duplicate()
@@ -3354,7 +3461,7 @@ func _tour() -> void:
 		P.x = 9.5; P.z = 12.0; P.yaw = 0.0; P.pitch = -0.32
 		_open_doors()
 		var g0: Dictionary = P.gun()
-		g0.res = 10; g0.mag = 5
+		P.ammo = {"9mm": 10}; g0.mag = 5
 		P.hp = 38.0; P.meds = 0
 		var n_ammo := 0
 		var n_med := 0
@@ -3368,13 +3475,13 @@ func _tour() -> void:
 		if n_med == 0:
 			G.loot.drop("med", P.x - 0.2, P.z - 1.8)
 		await _snap("butin", 40)
-		var res0: int = g0.res
+		var res0: int = G.weapons.loose("9mm")
 		var keep: Array = G.loot.items.duplicate()
 		for it in keep:
 			P.x = it.x; P.z = it.z
 			for f in 3:
 				await get_tree().process_frame
-		print("BUTIN ramassé : réserve %d → %d · trousses %d · au sol %d" % [res0, g0.res, P.meds, G.loot.items.size()])
+		print("BUTIN ramassé : 9 mm dans le sac %d → %d · trousses %d · au sol %d" % [res0, G.weapons.loose("9mm"), P.meds, G.loot.items.size()])
 		var hp0: float = P.hp
 		P.use_med()
 		for f in 60:

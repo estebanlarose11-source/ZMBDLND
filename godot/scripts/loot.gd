@@ -43,7 +43,9 @@ func hunger() -> float:
 		var g: Dictionary = P.guns[i]
 		if g.id in BOX_ONLY: continue
 		var w: Dictionary = G.WEAPONS[g.id]
-		var have: float = float(g.mag + g.res) / float(w.mag + w.res)
+		if G.weapons.feed(g.id) in ["energy", "melee"]: continue
+		var full: float = float(w.mag) * (1.0 + float(w.get("mags", 3)))
+		var have: float = float(g.mag + G.weapons.spare(g) + (G.weapons.loose(G.weapons.cal(g.id)) if G.weapons.feed(g.id) == "mag" else 0)) / full
 		var h := clampf(1.0 - have * 1.6, 0.0, 1.0)
 		if i == P.cur: h *= 1.0
 		else: h *= 0.6
@@ -134,27 +136,26 @@ func _take(kind: String) -> bool:
 		Sfx.play("pickup", -6.0)
 		G.say("PILES · LAMPE %d %%" % roundi(P.battery), Color("#8ad0ff"))
 		return true
-	var got := 0
+	# H5 : une boîte de cartouches d'un calibre qu'on utilise (l'arme en main deux fois plus souvent), rangée dans le sac
+	var Wp = G.weapons
+	var cals: Array = []
 	for i in P.guns.size():
-		var g: Dictionary = P.guns[i]
-		if g.id in BOX_ONLY: continue
-		var w: Dictionary = G.WEAPONS[g.id]
-		var room: int = int(w.res) - int(g.res)
-		if room <= 0: continue
-		# l'arme en main reçoit un chargeur entier, les autres un peu moins
-		var n: int = maxi(2, ceili(float(w.mag) * (1.0 if i == P.cur else 0.6)))
-		if g.id == "m134": n = 60
-		n = mini(n, room)
-		g.res += n
-		if i == P.cur: got = n
-		elif got == 0: got = -n
-	if got == 0:
+		var c: String = Wp.cal(P.guns[i].id)
+		if c == "" or not Wp.CAL.has(c) or Wp.feed(P.guns[i].id) in ["energy", "melee"]: continue
+		if G.sac.ammo_room(c) <= 0: continue
+		cals.append(c)
+		if i == P.cur: cals.append(c)
+	if cals.is_empty():
 		if full_t <= 0.0:
-			G.say("MUNITIONS AU MAXIMUM", Color("#b8b0a0")); full_t = 2.5
+			if G.sac: G.sac.full_msg()
+			full_t = 2.5
 		return false
+	var cc: String = cals[randi() % cals.size()]
+	var got: int = Wp.add_loose(cc, maxi(4, roundi(Wp.box(cc) * randf_range(0.4, 0.8))))
+	if got <= 0: return false
 	Sfx.play("pickup", -6.0)
 	Sfx.play("mag_in_%d" % randi_range(0, 2), -12.0)
-	G.say("MUNITIONS +%d" % absi(got), Color("#ffd84a"))
+	G.say("%d CARTOUCHES DE %s · DANS LE SAC" % [got, Wp.cal_name(cc).to_upper()], Color("#ffd84a"))
 	return true
 
 # ------------------------------------------------------------------ les modèles (faits en code, partagés)

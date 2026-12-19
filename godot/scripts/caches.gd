@@ -17,7 +17,7 @@ const CRATES := {"forte_caisse": ["spas12", true], "egout_caisse_mil": ["sniper"
 	"camp_caisse_mil": ["sniper", true], "police_caisse": ["spas12", false]}
 const NEAR := 1.4
 
-var guns: Array = []                   # {key, id, mag, res, p (Vector3), yaw, node, shown, taken}
+var guns: Array = []                   # {key, id, mag, mags, wear, p (Vector3), yaw, node, shown, taken}
 var cut: Array = []                    # caisses dont le cadenas est coupé
 var locks := {}                        # point → Node3D du cadenas
 var _lock_mat: Material
@@ -39,6 +39,22 @@ func build() -> void:
 			_add(String(sp.id), c[0], Vector3(sp.p.x, top + 0.03, sp.p.z), sp.yaw + PI / 2, false)
 			if c[1]: locks[sp.id] = _padlock(sp)
 
+## H5 : l'arme telle qu'on la trouve. Sur un mort : chargeur entamé, un chargeur de rechange, déjà usée (elle a servi) ;
+## dans une caisse : graissée, deux chargeurs pleins. Tirage fixe par cache (les mêmes à chaque partie).
+func _fresh(e: Dictionary) -> void:
+	var w: Dictionary = G.WEAPONS[e.id]
+	var r := RandomNumberGenerator.new()
+	r.seed = hash(e.key)
+	var m: int = int(w.mag)
+	if BODIES.has(e.key):
+		e.mag = r.randi_range(maxi(1, m / 4), m)
+		e.mags = [r.randi_range(maxi(1, m / 2), m)] if G.weapons.feed(e.id) == "mag" else []
+		e.wear = r.randf_range(0.25, 0.55)
+	elif e.key != "pose":
+		e.mag = m
+		e.mags = [m, m] if G.weapons.feed(e.id) == "mag" else []
+		e.wear = 0.04
+
 func _beside(c: Vector2, yaw: float) -> Vector2:
 	var side := Vector2(cos(yaw), -sin(yaw))
 	for d in [0.75, -0.75, 0.95, -0.95]:
@@ -48,7 +64,8 @@ func _beside(c: Vector2, yaw: float) -> Vector2:
 
 func _add(key: String, id: String, p: Vector3, yaw: float, shown: bool) -> Dictionary:
 	var w: Dictionary = G.WEAPONS[id]
-	var e := {"key": key, "id": id, "mag": w.mag, "res": int(w.res / 3), "p": p, "yaw": yaw, "node": null, "shown": shown, "taken": false}
+	var e := {"key": key, "id": id, "mag": w.mag, "mags": [], "wear": 0.0, "p": p, "yaw": yaw, "node": null, "shown": shown, "taken": false}
+	_fresh(e)
 	var m: Dictionary = G.weapons.gun_instance(id, false)
 	var g: Node3D = m.g
 	g.position = p
@@ -125,17 +142,21 @@ func take(e: Dictionary) -> void:
 	var mine = null
 	for g in P.guns:
 		if g.id == e.id: mine = g
-	if mine != null:                             # la même arme : on ne prend que ses munitions
-		mine.res += e.mag + e.res
+	if mine != null:                             # la même arme : on prend ses chargeurs (le reste en cartouches)
+		var all: Array = [int(e.mag)] + Array(e.mags)
+		var spill := 0
+		for n in all:
+			if int(n) <= 0: continue
+			if mine.mags.size() < int(G.WEAPONS[e.id].get("mags", 3)) and G.weapons.feed(e.id) == "mag": mine.mags.append(int(n))
+			else: spill += int(n)
+		if spill > 0: G.weapons.add_loose(G.weapons.cal(e.id), spill)
 	else:
 		var at: int = G.weapons.replaced(e.id)
 		if at >= 0:                              # plus de place pour cette sorte d'arme : on pose l'ancienne
 			var old: Dictionary = P.guns[at]
 			var d := _add("pose", old.id, Vector3(P.x, Rues.floor_y(P.x, P.z) + 0.03, P.z) + Vector3(-sin(P.yaw), 0, -cos(P.yaw)) * 0.5, P.yaw, true)
-			d.mag = old.mag; d.res = old.res
-		G.weapons.take_gun(e.id)
-		for g in P.guns:
-			if g.id == e.id: g.mag = e.mag; g.res = e.res
+			d.mag = old.mag; d.mags = Array(old.get("mags", [])).duplicate(); d.wear = float(old.get("wear", 0.0))
+		G.weapons.take_gun(e.id, G.weapons.new_gun(e.id, int(e.mag), e.mags, float(e.wear)))
 	e.taken = true
 	e.node.visible = false
 	Sfx.play("pickup", -6.0)
@@ -148,15 +169,15 @@ func reset() -> void:
 		var e: Dictionary = guns[i]
 		if e.key == "pose":
 			e.node.queue_free(); guns.remove_at(i); continue
-		var w: Dictionary = G.WEAPONS[e.id]
-		e.taken = false; e.mag = w.mag; e.res = int(w.res / 3)
+		e.taken = false
+		_fresh(e)
 		e.shown = BODIES.has(e.key)
 		e.node.visible = e.shown
 
 func state() -> Dictionary:
 	var drops := []
 	for e in guns:
-		if e.key == "pose" and not e.taken: drops.append({"id": e.id, "mag": e.mag, "res": e.res, "p": [e.p.x, e.p.y, e.p.z]})
+		if e.key == "pose" and not e.taken: drops.append({"id": e.id, "mag": e.mag, "mags": e.mags, "wear": e.wear, "p": [e.p.x, e.p.y, e.p.z]})
 	return {"cut": cut.duplicate(), "taken": guns.filter(func(e): return e.taken and e.key != "pose").map(func(e): return e.key),
 		"drops": drops}
 
@@ -172,4 +193,4 @@ func restore(s) -> void:
 	for d in s.get("drops", []):
 		if not G.WEAPONS.has(String(d.id)): continue
 		var e := _add("pose", String(d.id), Vector3(d.p[0], d.p[1], d.p[2]), 0.0, true)
-		e.mag = int(d.mag); e.res = int(d.res)
+		e.mag = int(d.mag); e.mags = Array(d.get("mags", [])).map(func(x): return int(x)); e.wear = float(d.get("wear", 0.3))
