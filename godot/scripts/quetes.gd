@@ -272,6 +272,8 @@ func interact() -> Variant:
 		return {"text": func(): return k + "  Prendre le plan des égouts et la clé de la plaque", "use": _take_plan}
 	if survivor == 0 and me.distance_to(GYM) < 1.6:
 		return {"text": func(): return k + "  Frapper à la porte du gymnase", "use": _knock}
+	if survivor >= 1 and me.distance_to(GYM) < 1.6:      # H2 : il troque à travers la porte (troc.gd)
+		return {"text": func(): return k + "  Troquer avec le survivant · à travers la porte", "use": func(): G.main.open_troc("gymnase")}
 	if survivor >= 1 and not B.unlocked.has("ARMURERIE") and me.distance_to(ARMORY) < 1.6:
 		return {"text": func(): return k + "  Taper le code " + CODE + " · ouvrir l'armurerie", "use": func(): Sfx.play("tick", -6.0); B.open_lock("ARMURERIE"); G.say("ARMURERIE OUVERTE", Color("#8cff5c"))}
 	if jerrican == 0 and me.distance_to(Vector2(JERRY.x, JERRY.z)) < 1.4:

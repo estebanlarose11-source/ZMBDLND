@@ -1416,7 +1416,11 @@ des captures, et ne casse pas les autres.
   ventilation, bruyant), pince coupante (chaînes, grillage), digicodes (code dans un document ramassé). Portes du
   complexe et l1 migrées, postes d'achat retirés, sérums → armoires fouillables, messages de Roussel sans prix.
 - (ordre réel : H3 avant H2, la caisse se payait en Ƶ)
-- [ ] **H2. Plus de Ƶ : le troc** : P.points retiré (HUD, popups, fouille, score) ; valeurs de troc dans data/troc.json ;
+- [x] **H2. Plus de Ƶ : le troc** (fait le 19 décembre 2026 : troc.gd + data/troc.json ; on ne gagne plus rien en
+  tuant ; la fouille donne des conserves, cigarettes, alcool, café, antibiotiques, troqués avec le survivant du gymnase à
+  travers la porte contre munitions, piles, trousses ; écran « TROC » ; Ƶ retirés du HUD, des triches, de la sauvegarde
+  et du score ; CHECK troc).
+  Ancien texte du lot : : P.points retiré (HUD, popups, fouille, score) ; valeurs de troc dans data/troc.json ;
   échange auprès du survivant du gymnase et au camp (menu : je donne / je reçois).
 - [x] **H3. Plus de caisse mystère** (fait le 19 décembre 2026 : caches.gd ; 7 armes posées à côté de soldats et
   d'un policier morts, 5 caisses dont 4 cadenassées (pince), la cache de la salle forte à la place de la caisse ; prendre

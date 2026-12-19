@@ -88,7 +88,6 @@ func _game(radio := false) -> void:
 	G.hud.msg_t = 9.0                 # pas de bandeau « NORMAL »
 	G.cheat.god = true
 	G.cheat.noz = true
-	P.points = 4250
 	G.time = 17.0                     # pas le conseil du début de partie en bas de l'écran
 	G.sauve = null                    # pas de « PARTIE SAUVEGARDÉE » à chaque étape (et rien d'écrit)
 	# place aux titres du montage (tools/bande_montage.py) : ni sous-titres de la radio (la voix reste), ni menace
@@ -368,7 +367,6 @@ func shot_forte() -> void:
 	G.main._open_doors()
 	_radio_now()
 	_gun("m4a1")
-	P.points = 4250
 	_place(40.6, -61.2, 0.12, -0.04)
 	await _wait(0.3)
 	G.hud.msg_t = 9.0

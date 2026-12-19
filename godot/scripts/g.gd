@@ -36,8 +36,8 @@ var zone := ""
 var win := false
 var zombies: Array = []
 var shot_t := -99.0                   # dernier tir (la horde l'entend)
-## mode Démo / test : Z-Dollars illimités, invincible, sans zombies, pièces repérées
-var cheat := {"pts": false, "god": false, "noz": false, "see": false}
+## mode Démo / test : invincible, sans zombies, pièces repérées
+var cheat := {"god": false, "noz": false, "see": false}
 
 # ------------------------------------------------------------------ liens entre modules (posés par main.gd)
 var main: Node3D
@@ -48,6 +48,7 @@ var hud: CanvasLayer
 var fx: Node3D
 var director: Node
 var shop: Node
+var troc: Node                        # H2 : le troc, plus de Z-Dollars (troc.gd)
 var acces: Node                       # H1 : badges, digicodes, pied-de-biche, pince (acces.gd)
 var quest: Node
 var caches: Node3D                    # H3 : armes au sol, caches de l'armée (caches.gd)

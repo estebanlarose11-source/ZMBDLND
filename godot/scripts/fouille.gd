@@ -8,7 +8,7 @@ extends Node3D
 ## tels quels ; les casiers, trousses murales, classeurs, chevets et la commode sont faits ici (pièces taillées).
 ##
 ## Ce qu'on trouve (LOOT, une table par sorte) : souvent rien ; des munitions (plus quand on en manque, loot.hunger),
-## des Ƶ, une bouteille ou une brique (étape 20), des piles pour la lampe, rarement une trousse. Un document viendra
+## un bien à troquer (H2), une bouteille ou une brique (étape 20), des piles pour la lampe, rarement une trousse. Un document viendra
 ## avec l'étape 22. Repère discret seulement de près (moins de 2,5 m) : un point pâle, pas de rayon de loin.
 
 const NEAR := 1.45                    # distance pour fouiller (depuis l'avant du meuble)
@@ -26,7 +26,7 @@ const KINDS := {
 	"corps_policier": ["le policier", 1.5, "policier"], "corps_ouvrier": ["l'ouvrier", 1.5, "ouvrier"],
 	"corps_technicien": ["le technicien", 1.5, "ouvrier"],
 }
-## Ce qu'on y trouve : poids de [rien, munitions, Ƶ, objet à lancer, piles, trousse].
+## Ce qu'on y trouve : poids de [rien, munitions, bien à troquer (H2, troc.gd), objet à lancer, piles, trousse].
 const LOOT := {
 	"casier": [35, 25, 20, 10, 8, 2], "trousse": [30, 0, 5, 0, 15, 50], "classeur": [45, 3, 32, 5, 13, 2],
 	"chevet": [40, 2, 25, 8, 20, 5], "commode": [40, 2, 30, 10, 15, 3], "bureau": [40, 5, 30, 8, 15, 2],
@@ -362,10 +362,10 @@ func search(sp: Dictionary) -> void:
 			"munitions": G.loot._take("ammo")
 			"trousse": G.loot._take("med")
 			"piles": G.loot._take("pile")
-			"zd":
-				var n := randi_range(4, 16) * 10
-				G.shop.add_pts(n)
-				txt.append(G.money(n))
+			"zd":                                # H2 : plus de Z-Dollars, un bien qui se troque
+				var b: String = G.troc.find(sp.kind)
+				Sfx.play("pickup", -8.0)
+				txt.append(("UN " if b in ["cafe", "cigarettes"] else "UNE ") + G.troc.name_of(b).to_upper() + " (TROC)")
 			"jet":
 				var j: String = "brique" if sp.kind in ["outils", "corps_ouvrier", "caisse"] or String(sp.id).begins_with("egout") else "bouteille"
 				if G.bruit.give(j):

@@ -45,11 +45,12 @@ func write(why := "") -> bool:
 	if not P.alive: return false
 	var d := {"v": VERSION, "why": why, "date": Time.get_datetime_string_from_system(), "diff": G.diff,
 		"time": G.time, "kills": G.kills, "heads": G.heads, "act": G.radio.steps[G.radio._current()].act,
-		"player": {"x": P.x, "z": P.z, "yaw": P.yaw, "hp": P.hp, "meds": P.meds, "jets": P.jets.duplicate(), "battery": P.battery, "torch": P.torch_on, "points": P.points, "perks": P.perks.duplicate(),
+		"player": {"x": P.x, "z": P.z, "yaw": P.yaw, "hp": P.hp, "meds": P.meds, "jets": P.jets.duplicate(), "battery": P.battery, "torch": P.torch_on, "perks": P.perks.duplicate(),
 			"guns": P.guns.map(func(g): return {"id": g.id, "mag": g.mag, "res": g.res}), "cur": P.cur, "got": G.guns_got.duplicate()},
 		"fouille": G.fouille.done.duplicate(),
 		"acces": G.acces.state(),
 		"caches": G.caches.state(),
+		"troc": G.troc.state(),
 		"documents": G.docs.found.duplicate(),
 		"doors": G.D.DOORS.filter(func(dd): return dd.open).map(func(dd): return dd.id),
 		"quest": {"power": G.quest.power, "items": {}},
@@ -130,10 +131,11 @@ func load_game() -> bool:
 	for s3 in G.D.SERUMS:
 		if s3.id in pd.perks: Q.drink(s3)
 	P.x = pd.x; P.z = pd.z; P.yaw = pd.yaw; P.pitch = 0.0; P.vx = 0.0; P.vz = 0.0
-	P.hp = minf(float(pd.hp), P.hp_max); P.meds = int(pd.meds); P.points = int(pd.points)
+	P.hp = minf(float(pd.hp), P.hp_max); P.meds = int(pd.meds)
 	P.jets = Array(pd.get("jets", ["bouteille"])).map(func(j): return String(j))
 	P.battery = float(pd.get("battery", 100.0)); P.torch_on = bool(pd.get("torch", true))
 	G.fouille.restore(Array(d.get("fouille", [])))
+	G.troc.restore(d.get("troc"))
 	G.caches.restore(d.get("caches"))          # après la fouille : les caisses déjà fouillées montrent leur arme
 	G.docs.restore(Array(d.get("documents", [])))
 	P.guns = []

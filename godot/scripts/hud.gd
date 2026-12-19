@@ -238,9 +238,9 @@ func _ready() -> void:
 	_build_pause()
 	_build_over()
 	_build_bench()
+	_build_troc()
 	_build_load()
 	G.message.connect(_on_message)
-	G.points.connect(_on_points)
 	G.hit.connect(_on_hit)
 	G.kill.connect(_on_kill)
 	G.spike.connect(_on_spike)
@@ -397,9 +397,9 @@ func _build_hud() -> void:
 	thr.add_child(sub)
 	clock_l = _label(sub, "00:00", _ls("inter_b", 17, Color("#e8e2d0")))
 	kills_l = _label(sub, "0 éliminés", _ls("inter", 17, Color("#c9c2b0")))
-	# Z-Dollars (en bas à droite) et arme
-	pts_l = _label(hud, "500", _ls("bebas", 50, CREAM, 3), HORIZONTAL_ALIGNMENT_RIGHT)
-	_at(pts_l, 1, 1, -460, -200, 420, 56, Control.GROW_DIRECTION_BEGIN)
+	# biens à troquer (H2 : à la place des Z-Dollars, en bas à droite) et arme
+	pts_l = _label(hud, "", _ls("inter_k", 17, SAND, 2), HORIZONTAL_ALIGNMENT_RIGHT)
+	_at(pts_l, 1, 1, -460, -178, 420, 30, Control.GROW_DIRECTION_BEGIN)
 	pops = Control.new()
 	_at(pops, 1, 1, -44, -200, 0, 0)
 	pops.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -604,7 +604,7 @@ func _build_title() -> void:
 	row.add_theme_constant_override("separation", 22)
 	for k in ["cont", "normal", "hard", "demo"]:
 		var nm: String = "MODE DÉMO" if k == "demo" else ("CONTINUER" if k == "cont" else G.MODES[k].name)
-		var desc: String = "Pour visiter : 80 000 Z-Dollars qui reviennent tout seuls, invincible, sans zombies, pièces repérées. Tout se change dans la pause." if k == "demo" else ("" if k == "cont" else G.MODES[k].desc)
+		var desc: String = "Pour visiter : invincible, sans zombies, pièces repérées. Tout se change dans la pause." if k == "demo" else ("" if k == "cont" else G.MODES[k].desc)
 		var keyt: String = {"cont": "C", "normal": "1", "hard": "2", "demo": "3"}[k]
 		var col := GREEN if k == "demo" else (Color("#ff5a40") if k == "hard" else (OBJ_GOLD if k == "cont" else Color("#f0e8d0")))
 		var b := Button.new()
@@ -834,7 +834,7 @@ func _build_pause() -> void:
 	_center(v).add_child(cg)
 	_check(cg, "invert", "Inverser l'axe vertical", G.settings)
 	_check(cg, "fullscreen", "Plein écran", G.settings)
-	for c in [["pts", "Z-Dollars illimités (80 000 Ƶ)"], ["god", "Invincible"], ["noz", "Sans zombies (balade)"], ["see", "Repérer les 3 pièces"]]:
+	for c in [["god", "Invincible"], ["noz", "Sans zombies (balade)"], ["see", "Repérer les 3 pièces"]]:
 		_check(cg, c[0], c[1], G.cheat, true)
 	# les touches du clavier (étape 14) : clic sur une touche, puis appuyer sur la nouvelle (Échap : annuler)
 	_gap(v, 12)
@@ -1195,6 +1195,69 @@ func paint_bench() -> void:
 	else: _grab(screens.etabli, "Fermer")
 
 
+# ------------------------------------------------------------------ le troc (H2, troc.gd) : une carte par offre
+var troc_who: Label
+var troc_say: Label
+var troc_have: Label
+var troc_grid: GridContainer
+
+func _build_troc() -> void:
+	var v := _screen("troc", 0.86)
+	_logo(v, "TROC", 88)
+	troc_who = _label(v, "", _ls("bebas", 34, Color("#ffd84a"), 2), HORIZONTAL_ALIGNMENT_CENTER)
+	troc_say = _label(v, "", _ls("inter_s", 18, Color("#d8ccb0"), 1), HORIZONTAL_ALIGNMENT_CENTER)
+	_gap(v, 10)
+	troc_have = _label(v, "", _ls("inter_k", 16, SAND, 1), HORIZONTAL_ALIGNMENT_CENTER)
+	_gap(v, 14)
+	troc_grid = GridContainer.new()
+	troc_grid.columns = 3
+	troc_grid.add_theme_constant_override("h_separation", 14)
+	troc_grid.add_theme_constant_override("v_separation", 14)
+	_center(v).add_child(troc_grid)
+	_gap(v, 20)
+	_btn(_center(v), "Fermer", func(): G.main.close_troc())
+
+func paint_troc() -> void:
+	var T = G.troc
+	var M: Dictionary = T.D.MARCHANDS.get(T.marchand, {})
+	if M.is_empty(): return
+	troc_who.text = String(M.nom)
+	troc_say.text = String(M.dit)
+	var have: PackedStringArray = []
+	for id in T.D.BIENS:
+		if T.count(id) > 0: have.append("%d %s" % [T.count(id), T.name_of(id, T.count(id))])
+	troc_have.text = "VOUS AVEZ : " + (" · ".join(have) if not have.is_empty() else "rien à troquer (fouillez les meubles et les corps)").to_upper()
+	for c in troc_grid.get_children():
+		c.queue_free()
+	var first: Button = null
+	for i in M.offres.size():
+		var o: Dictionary = M.offres[i]
+		var ok: bool = T.can(o)
+		var p := PanelContainer.new()
+		var sb := _box(Color(0, 0, 0, 0.62), Color("#ffd84a") if ok else Color(1, 1, 1, 0.14), 2, 10)
+		sb.content_margin_left = 16; sb.content_margin_right = 16; sb.content_margin_top = 12; sb.content_margin_bottom = 12
+		p.add_theme_stylebox_override("panel", sb)
+		p.custom_minimum_size = Vector2(330, 150)
+		troc_grid.add_child(p)
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 4)
+		p.add_child(cv)
+		_label(cv, String(T.RECOIT[o.recoit]).to_upper(), _ls("bebas", 30, Color("#ffd84a") if ok else Color("#e8dcc0"), 2))
+		var w := _label(cv, "contre " + T.price(o), _ls("inter_s", 16, Color("#c8bea8"), 1))
+		w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		w.custom_minimum_size = Vector2(296, 0)
+		var fill := Control.new(); fill.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		cv.add_child(fill)
+		if ok:
+			var b := _btn(cv, "Échanger", func():
+				if T.trade(T.marchand, i): paint_troc(), true)
+			if first == null: first = b
+		else:
+			_label(cv, "IL VOUS MANQUE DE QUOI ÉCHANGER", _ls("inter_k", 14, Color("#ff7060"), 1))
+	if first: first.grab_focus.call_deferred()
+	else: _grab(screens.troc, "Fermer")
+
+
 func show_over() -> void:
 	over_title.text = "ZONE LIBÉRÉE · VICTOIRE" if G.win else "TU ES MORT"
 	over_title.label_settings.font_color = Color("#7fd36a") if G.win else Color("#b10d0a")
@@ -1211,7 +1274,7 @@ func show_over() -> void:
 		["Zombies éliminés", "%d  (%d à la tête)" % [G.kills, G.heads]],
 		["Menace atteinte", "%s  (%.1f)" % [G.director.label_of(lv)[1], lv]],
 		["Armes obtenues", " · ".join(guns)],
-		["Z-Dollars", G.money(P.points)],
+		["Trocs faits", str(G.troc.trades)],
 	]
 	# score et records du mode (étape 14)
 	var R: Dictionary = G.end_records()
@@ -1291,6 +1354,8 @@ func show_screen(nm: String) -> void:
 		_grab(screens.over, "Rejouer")
 	elif nm == "etabli":
 		paint_bench()
+	elif nm == "troc":
+		paint_troc()
 
 func _grab(s: Control, text: String) -> void:
 	for b in s.find_children("*", "Button", true, false):
@@ -1361,13 +1426,6 @@ func _on_message(text: String, col: Color) -> void:
 	msg_l.label_settings.font_color = col
 	msg_t = 0.0
 
-func _on_points(n: int) -> void:
-	var l := _label(pops, ("+" if n > 0 else "") + G.money(n), _ls("inter_k", 30, Color("#ffd84a") if n > 0 else Color("#ff5040"), 2), HORIZONTAL_ALIGNMENT_RIGHT)
-	l.size = Vector2(200, 40)
-	var off := randf_range(0.0, 50.0)
-	l.position = Vector2(-200 - off, -40)
-	pop_list.append({"l": l, "t": 0.0, "x": -200 - off})
-
 func _on_hit(_z, h, _how) -> void:
 	cross.hit_t = 0.2 if h else 0.14
 	cross.kill = false
@@ -1410,7 +1468,8 @@ func tick(dt: float, prompt) -> void:
 	var P = G.player
 	var g: Dictionary = P.gun()
 	var w: Dictionary = G.WEAPONS[g.id]
-	pts_l.text = G.money(P.points)
+	var nt: int = G.troc.total() if G.troc else 0
+	pts_l.text = ("%d OBJET%s DE TROC" % [nt, "S" if nt > 1 else ""]) if nt > 0 else ""
 	wname_l.text = String(w.name).to_upper()
 	mag_l.text = "—" if w.get("melee", 0) else str(int(g.mag))
 	mag_l.label_settings.font_color = Color("#ff4030") if (g.mag <= ceili(w.mag * 0.25) and not w.get("melee", 0)) else (Color("#7fe8ff") if w.has("energy") else Color.WHITE)
@@ -1525,7 +1584,7 @@ func tick(dt: float, prompt) -> void:
 		sub_p.modulate.a = move_toward(sub_p.modulate.a, 1.0, dt * 6.0)
 	else:
 		sub_p.modulate.a = move_toward(sub_p.modulate.a, 0.0, dt * 3.0)
-	tip_l.text = "Abats les zombies pour gagner des Z-Dollars (Ƶ)  ·  l'objectif est en haut à gauche, sous la carte" if G.time < 16.0 and not G.demo and st == "" else ""
+	tip_l.text = "Fouille les meubles et les corps : ce qu'on trouve se troque  ·  l'objectif est en haut à gauche, sous la carte" if G.time < 16.0 and not G.demo and st == "" else ""
 	_paint_inv()
 	# animations : message, zone, points
 	msg_t += dt

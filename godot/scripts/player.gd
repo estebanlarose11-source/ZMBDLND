@@ -19,7 +19,6 @@ var hp := 100.0
 var hp_max := 100.0
 var hurt_t := -99.0
 var alive := true
-var points := 500                   # Z-Dollars
 var meds := 1                       # trousses de soin portées (MEDS_MAX au plus)
 var jets: Array = []                # étape 20 : objets à lancer portés (« bouteille », « brique »), 3 au plus (bruit.gd)
 var heal_left := 0.0                # vie encore à rendre par la trousse en cours
@@ -178,7 +177,6 @@ func reset(diff: String) -> void:
 	meds = 1; heal_left = 0.0
 	jets = ["bouteille"]                # une bouteille au départ ; les autres se trouvent en fouillant (étape 21)
 	battery = 100.0; torch_on = true; torch_k = 1.0; torch_cut = 0.0
-	points = G.D.TEST_PTS if G.t_on("pts") else G.POINTS.start
 	spd_k = 1.0; rel_k = 1.0; rof_k = 1.0; perks = []
 	var sw: String = G.D.START_WEAPON
 	guns = [{"id": sw, "mag": G.WEAPONS[sw].mag, "res": G.WEAPONS[sw].res}]

@@ -320,20 +320,11 @@ func interact() -> Variant:
 			return {"text": func(): return k + "  Poser " + ("les %d pièces" % c if c > 1 else "la pièce") + " sur le plan" + ((" " + NO + "· il en manque %d[/color]" % miss) if miss > 0 else ""),
 				"use": place_items}
 		return {"text": func(): return NO + "Il manque %d pièce%s[/color] · plan du complexe" % [miss, "s" if miss > 1 else ""], "use": func(): Sfx.play("deny", -6.0)}
-	for s in G.D.SERUMS:
-		if Vector2(P.x, P.z).distance_to(s.use) > 1.3: continue
-		if s.id in P.perks: return {"text": func(): return s.name + " · " + NO + "déjà bu[/color]", "use": func(): pass}
-		if power < 2: return {"text": func(): return NO + "Pas de courant[/color] · " + s.name, "use": _no_power}
-		return {"text": func(): return k + "  Boire · " + s.name + " " + EM + "[lb]%s[rb][/color] · " % G.money(s.cost) + s.what + ((" " + NO + "· pas assez[/color]") if P.points < s.cost else ""),
-			"use": _buy_serum.bind(s)}
 	return null
 
 func _no_power() -> void:
 	Sfx.play("deny", -6.0)
 	G.say("PAS DE COURANT", Color("#ff6450"))
-
-func _buy_serum(s: Dictionary) -> void:
-	if G.shop.pay(s.cost): drink(s)
 
 func pick_item(id: String) -> void:
 	var st: Dictionary = it[id]

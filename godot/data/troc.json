@@ -1,0 +1,24 @@
+{
+ "_": "Refonte H2 (19 décembre 2026) : plus de Z-Dollars. On troque ce qu'on trouve en fouillant (troc.gd). BIENS : ce qui se troque (nom, pluriel, où on le trouve surtout). MARCHANDS : qui troque, ce qu'il veut (donne) et ce qu'il donne en échange (recoit : munitions, piles, trousse, bouteille, brique).",
+ "BIENS": {
+  "conserve": ["boîte de conserve", "boîtes de conserve", ["commode", "chevet", "cartons", "caisse", "comptoir", "caisse_mil", "corps_soldat"]],
+  "cigarettes": ["paquet de cigarettes", "paquets de cigarettes", ["casier", "bureau", "corps_ouvrier", "corps_technicien", "corps_policier", "corps_soldat"]],
+  "alcool": ["bouteille d'alcool", "bouteilles d'alcool", ["armoire", "commode", "comptoir", "cartons"]],
+  "cafe": ["paquet de café", "paquets de café", ["bureau", "classeur", "casier", "armoire"]],
+  "antibio": ["boîte d'antibiotiques", "boîtes d'antibiotiques", ["trousse", "medic", "corps_medecin", "armoire"]]
+ },
+ "MARCHANDS": {
+  "gymnase": {
+   "nom": "LE SURVIVANT DU GYMNASE",
+   "dit": "« Glisse ça sous la porte. Je te passe ce que j'ai par l'aération. Et ne fais pas de bruit. »",
+   "offres": [
+    {"donne": {"conserve": 2}, "recoit": "munitions"},
+    {"donne": {"cigarettes": 1}, "recoit": "piles"},
+    {"donne": {"alcool": 1, "conserve": 1}, "recoit": "trousse"},
+    {"donne": {"cafe": 1, "cigarettes": 1}, "recoit": "munitions"},
+    {"donne": {"antibio": 1}, "recoit": "trousse"},
+    {"donne": {"conserve": 1}, "recoit": "bouteille"}
+   ]
+  }
+ }
+}

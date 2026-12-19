@@ -162,6 +162,9 @@ func _build() -> void:
 	add_child(G.director)
 	G.shop = preload("res://scripts/shop.gd").new()
 	add_child(G.shop)
+	G.troc = preload("res://scripts/troc.gd").new()
+	G.troc.name = "Troc"
+	add_child(G.troc)
 	G.acces = preload("res://scripts/acces.gd").new()
 	G.acces.name = "Acces"
 	add_child(G.acces)
@@ -255,6 +258,7 @@ func _build() -> void:
 	await _ml("G.player.reset")
 	G.shop.reset()
 	G.acces.reset()
+	G.troc.reset()
 	G.quest.reset()
 	G.act2.reset()
 	G.campagne.reset()
@@ -437,11 +441,12 @@ func start_game(diff: String, demo: bool) -> void:
 	if not demo:
 		G.settings.mode = diff
 		G.save_settings()
-	G.cheat = {"pts": demo, "god": demo, "noz": demo, "see": demo}
+	G.cheat = {"god": demo, "noz": demo, "see": demo}
 	clear_zombies()
 	G.fx.clear()
 	G.shop.reset()
 	G.acces.reset()
+	G.troc.reset()
 	G.diff = diff
 	G.demo = demo
 	G.time = 0.0
@@ -498,6 +503,22 @@ func open_bench() -> void:
 	hud.show_screen("etabli")
 	_capture(false)
 
+## H2 : l'écran de troc avec un survivant (troc.gd, hud.gd « troc »).
+func open_troc(m: String) -> void:
+	if G.mode != "play":
+		return
+	G.troc.marchand = m
+	G.mode = "troc"
+	hud.show_screen("troc")
+	_capture(false)
+
+func close_troc() -> void:
+	if G.mode != "troc":
+		return
+	G.mode = "play"
+	hud.show_screen("")
+	_capture(true)
+
 func close_bench() -> void:
 	if G.mode != "etabli":
 		return
@@ -538,8 +559,6 @@ func _notification(what: int) -> void:
 func set_cheat(k: String, on: bool) -> void:
 	G.cheat[k] = on
 	if on and G.mode != "title": G.cheated = true        # pas de record pour cette partie (étape 14)
-	if k == "pts" and on and G.mode != "title":
-		G.player.points = maxi(G.player.points, G.D.TEST_PTS)
 	if k == "noz" and on:
 		clear_zombies()
 
@@ -833,6 +852,9 @@ func _process(delta: float) -> void:
 		"etabli":
 			if I.pause_p or I.b_p:
 				close_bench()
+		"troc":
+			if I.pause_p or I.b_p:
+				close_troc()
 		"play":
 			if I.pause_p:
 				pause()
@@ -1095,10 +1117,34 @@ func _check_caches() -> void:
 	C.reset(); G.fouille.reset()
 	P.guns = g0; P.cur = c0
 
+## H2 : plus de Z-Dollars ; ce qu'on trouve se troque avec le survivant du gymnase.
+func _check_troc() -> void:
+	var T = G.troc
+	var P = G.player
+	var g0: Array = P.guns.duplicate(true)
+	var found := [T.find("commode"), T.find("casier"), T.find("trousse")]
+	T.biens = {"conserve": 3, "cigarettes": 1, "alcool": 0}
+	P.guns[0].res = 0
+	var r0: int = P.guns[0].res
+	var ok0: bool = T.trade("gymnase", 0)
+	var r1: int = P.guns[0].res
+	var no: bool = T.trade("gymnase", 2)            # alcool + conserve : il manque l'alcool
+	var m0: String = G.mode
+	G.mode = "play"
+	open_troc("gymnase")
+	var cards: int = hud.troc_grid.get_child_count()
+	var shown: bool = hud.screens.troc.visible
+	close_troc()
+	print("CHECK troc : trouvés %s · 2 conserves → munitions %s (réserve %d → %d), reste %s · sans alcool refusé %s · écran %s, %d offres, refermé %s · Z-Dollars retirés %s" % [
+		found, ok0, r0, r1, T.biens, not no, shown, cards, G.mode == "play", not ("points" in P)])
+	G.mode = m0
+	T.reset(); P.guns = g0
+
 func _check() -> void:
 	Precharge.write()                    # E4 : ce que la construction a chargé, dans l'ordre (data/precharge.json)
 	_check_acces()
 	_check_caches()
+	_check_troc()
 	G.quest.power_now()
 	_open_doors()
 	G.act2.done_now()
@@ -1384,6 +1430,22 @@ func _tour() -> void:
 			G.inter.listen(b)
 			await _snap("interphone_%d_plan" % k, 20)
 		G.radio.skip(); G.inter.reset()
+		G.cheat.noz = false
+	if only.contains("troc"):           # H2 : le troc avec le survivant du gymnase, à travers la porte
+		G.cheat.noz = true
+		G.quetes.survivor = 1
+		var gy: Vector2 = G.quetes.GYM
+		var st := gy
+		for k in 16:
+			var q: Vector2 = gy + Vector2.from_angle(k * TAU / 16.0) * 1.1
+			if Grid.walkable(Grid.cell_at(q.x, q.y)): st = q; break
+		P.x = st.x; P.z = st.y; P.yaw = atan2(st.x - gy.x, st.y - gy.y); P.pitch = 0.0
+		G.troc.biens = {"conserve": 3, "cigarettes": 2, "cafe": 1, "antibio": 1}
+		await _snap("troc_porte", 30)
+		G.mode = "play"
+		open_troc("gymnase")
+		await _snap("troc_ecran", 8)
+		close_troc()
 		G.cheat.noz = false
 	if only.contains("acces"):          # H1 : lecteur de badge, technicien, pense-bête, digicode, porte à forcer
 		G.cheat.noz = true
@@ -2199,14 +2261,14 @@ func _tour() -> void:
 		demo_do("ville")
 		for pid in ["ferraille", "ressort", "chassis", "disque", "moteur"]: G.craft.pick(pid)
 		G.craft.make("riveteuse")
-		P.points = 4321; P.hp = 73.0; P.meds = 2
+		G.troc.biens = {"conserve": 3, "cafe": 1}; P.hp = 73.0; P.meds = 2
 		P.x = 30.0; P.z = 40.0; P.yaw = 1.0
 		G.time = 754.0; G.kills = 87
 		G.demo = false
 		var etat := func() -> String:
-			return "zones %s · courant %d · turbine %d · ville %s · vaccin %d · craft %d/25 faites %s · armes %s · Ƶ %d · pv %d · pos (%d, %d) · temps %d · tués %d" % [
+			return "zones %s · courant %d · turbine %d · ville %s · vaccin %d · craft %d/25 faites %s · armes %s · troc %s · pv %d · pos (%d, %d) · temps %d · tués %d" % [
 				G.shop.zones.keys().filter(func(k): return G.shop.zones[k]).size(), G.quest.power, G.act2.turbine, G.act2.city_seen,
-				G.campagne.vaccine, G.craft.found(), G.craft.made, P.guns.map(func(g): return g.id), P.points, int(P.hp), int(P.x), int(P.z), int(G.time), G.kills]
+				G.campagne.vaccine, G.craft.found(), G.craft.made, P.guns.map(func(g): return g.id), G.troc.biens, int(P.hp), int(P.x), int(P.z), int(G.time), G.kills]
 		print("SAUVE avant   : ", etat.call())
 		print("SAUVE écrite : ", G.sauve.write("essai"), " · ", G.sauve.summary())
 		to_title()
