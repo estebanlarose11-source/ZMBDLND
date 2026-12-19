@@ -7,7 +7,7 @@ extends Node
 ## Pas de sauvegarde en mode démo ; effacée à la victoire.
 
 const PATH := "user://sauvegarde.json"
-const VERSION := 1
+const VERSION := 2                    # H7 : v2 = écrite à un refuge (« refuge ») ; les v1 se lisent encore
 ## armes remplacées : une ancienne sauvegarde reçoit la nouvelle (le Benelli M4 → le SPAS-12, 16 décembre 2026)
 const OLD_IDS := {"benelli": "spas12", "m134": "m4a1", "fulg": "ak74", "souffleur": "spas12"}   # H3 : armes retirées
 const RADIO := preload("res://scripts/radio.gd")
@@ -33,7 +33,7 @@ func _read() -> Variant:
 	var f := FileAccess.open(PATH, FileAccess.READ)
 	if f == null: return null
 	var d = JSON.parse_string(f.get_as_text())
-	if typeof(d) != TYPE_DICTIONARY or int(d.get("v", 0)) != VERSION: return null
+	if typeof(d) != TYPE_DICTIONARY or not int(d.get("v", 0)) in [1, VERSION]: return null
 	return d
 
 func _v3(v: Vector3) -> Array: return [snappedf(v.x, 0.01), snappedf(v.y, 0.01), snappedf(v.z, 0.01)]
@@ -55,6 +55,7 @@ func write(why := "") -> bool:
 		"troc": G.troc.state(),
 		"sac": G.sac.state(),
 		"blessures": G.bless.state(),
+		"refuge": G.refuges.last if G.refuges else "",
 		"documents": G.docs.found.duplicate(),
 		"doors": G.D.DOORS.filter(func(dd): return dd.open).map(func(dd): return dd.id),
 		"quest": {"power": G.quest.power, "items": {}},
@@ -147,6 +148,7 @@ func load_game() -> bool:
 	G.fouille.restore(Array(d.get("fouille", [])))
 	G.troc.restore(d.get("troc"))
 	G.bless.restore(d.get("blessures"))
+	if G.refuges: G.refuges.last = String(d.get("refuge", ""))
 	G.sac.restore(d.get("sac"))
 	G.caches.restore(d.get("caches"))          # après la fouille : les caisses déjà fouillées montrent leur arme
 	G.docs.restore(Array(d.get("documents", [])))

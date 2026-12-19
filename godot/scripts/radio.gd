@@ -285,8 +285,7 @@ func tick(dt: float) -> void:
 		cur = c; cur_t = 0.0; remind_t = RAPPEL_1
 		if not first:
 			G.hud.new_objective()
-			var saved: bool = G.sauve != null and G.sauve.write("étape %d" % c)
-			G.say(("PARTIE SAUVEGARDÉE · " if saved else "") + "NOUVEAU MESSAGE À L'INTERPHONE", Color("#8f8670"))
+			G.say("NOUVEAU MESSAGE À L'INTERPHONE", Color("#8f8670"))     # H7 : plus de sauvegarde ici (refuges.gd)
 	cur_t += dt
 	# quelques messages au fil de la partie
 	hurt_cd = maxf(0.0, hurt_cd - dt)

@@ -1457,7 +1457,12 @@ des captures, et ne casse pas les autres.
   remonte seule ; une ligne discrète au-dessus de la vie, la silhouette blessée dans l'écran du sac ; CHECK blessures).
   Ancien texte du lot : saignement (bandage), jambe touchée (boiterie → attelle), morsure (infection qui
   monte → doses d'antiviral) ; plus de vie qui remonte seule ; HUD discret (silhouette dans l'inventaire).
-- [ ] **H7. Sauvegarde en refuge** : lit et radio du camp, format v2, plus d'écriture auto ni depuis la pause.
+- [x] **H7. Sauvegarde en refuge** : lit et radio du camp, format v2, plus d'écriture auto ni depuis la pause.
+  Fait : `scripts/refuges.gd` (G.refuges) pose 4 refuges — lit de camp de la salle forte, lit de la maison Valcourt
+  (s'il y a la place), lit d'hôpital, radio sur caisse au camp. On n'y dort pas avec un zombie à moins de 14 m.
+  Dormir = noir 1,6 s, souffle rendu, sauvegarde v2 avec « refuge » (les v1 se lisent encore). L'interphone
+  n'écrit plus rien ; la pause affiche « Sauvegarde : aux refuges » (bouton grisé) ; l'écran de mort propose
+  « Dernier refuge ». Vérifié par CHECK refuges. Capture : ref_forte (ref_camp dépasse la mémoire du rendu logiciel).
 - [ ] **H8. Population fixe** : fin des vagues et de la menace affichée ; zombies placés par quartier, moins nombreux,
   plus coriaces.
 - [ ] **H9. IA zombie** : attirés par la lampe, repas sur les corps (on peut les contourner), pistage sonore de loin,

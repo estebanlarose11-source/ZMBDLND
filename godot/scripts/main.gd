@@ -228,6 +228,10 @@ func _build() -> void:
 	add_child(G.caches)
 	G.caches.build()
 	await _ml("G.caches.build")
+	G.refuges = preload("res://scripts/refuges.gd").new()
+	G.refuges.name = "Refuges"
+	add_child(G.refuges)
+	G.refuges.build()                            # H7 : on ne sauvegarde plus qu'aux refuges
 	G.inter = preload("res://scripts/interphones.gd").new()
 	G.inter.name = "Interphones"
 	add_child(G.inter)
@@ -267,6 +271,7 @@ func _build() -> void:
 	G.troc.reset()
 	G.sac.reset()
 	G.bless.reset()
+	if G.refuges: G.refuges.reset()
 	G.quest.reset()
 	G.act2.reset()
 	G.campagne.reset()
@@ -457,6 +462,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.troc.reset()
 	G.sac.reset()
 	G.bless.reset()
+	G.refuges.reset()
 	G.diff = diff
 	G.demo = demo
 	G.time = 0.0
@@ -705,6 +711,8 @@ func _interact() -> Variant:
 		it = G.caches.interact()             # H3 : armes au sol, caisses cadenassées (avant la fouille)
 	if it == null:
 		it = G.sac.interact()                # H4 : ce qu'on a jeté par terre
+	if it == null:
+		it = G.refuges.interact()            # H7 : lits et radio, les seuls endroits où l'on sauvegarde
 	if it == null:
 		it = G.weapons.mag_interact()        # H5 : chargeurs entamés tombés par terre
 	if it == null:
@@ -1328,6 +1336,35 @@ func _check_bless() -> void:
 		lost, band, band2, after_b, med, bleed_med, k_leg, run_leg, k_sp, inf3, inf_d, held, rt, in_sac, no_regen, B.status()])
 	B.reset(); G.mode = m0; P.hp = hp0; P.meds = meds0; P.heal_left = 0.0
 
+## H7 : refuges (lits, radio du camp), seuls endroits où l'on sauvegarde.
+func _check_refuges() -> void:
+	var R = G.refuges
+	var P = G.player
+	var m0: String = G.mode; var d0: bool = G.demo; var x0: float = P.x; var z0: float = P.z
+	G.mode = "play"; G.demo = false
+	var built: Array = R.spots.map(func(r): return r.id)
+	var r0 = R.at("forte")
+	P.x = r0.p.x + 1.2; P.z = r0.p.z
+	var it = R.interact()
+	var txt: String = String(it.text.call()) if it != null else "(rien)"
+	var zb = spawn_front(4.0, 0.0)
+	var risky: bool = R.danger()
+	var it2 = R.interact()
+	var txt2: String = String(it2.text.call()) if it2 != null else "(rien)"
+	clear_zombies()
+	var had: bool = G.sauve.exists()
+	var ok: bool = R.rest(r0)
+	var d = G.sauve._read()
+	var v: int = int(d.get("v", 0)) if d != null else -1
+	var ref: String = String(d.get("refuge", "")) if d != null else ""
+	var auto: bool = FileAccess.get_file_as_string("res://scripts/radio.gd").contains("G.sauve.write")
+	var paused: bool = hud.save_b.disabled if hud.save_b else false
+	print("CHECK refuges : %s · « %s » · zombie près %s « %s » · dormir %s (sauvegarde v%d, refuge %s) · écriture aux étapes %s · bouton de la pause désactivé %s" % [
+		built, txt, risky, txt2, ok, v, ref, auto, paused])
+	if not had: G.sauve.erase()
+	G.mode = m0; G.demo = d0; P.x = x0; P.z = z0
+	R.reset()
+
 func _check() -> void:
 	Precharge.write()                    # E4 : ce que la construction a chargé, dans l'ordre (data/precharge.json)
 	_check_acces()
@@ -1336,6 +1373,7 @@ func _check() -> void:
 	_check_sac()
 	_check_armes()
 	_check_bless()
+	_check_refuges()
 	G.quest.power_now()
 	_open_doors()
 	G.act2.done_now()
@@ -1645,6 +1683,19 @@ func _tour() -> void:
 		open_sac()
 		await _snap("armes_sac", 8)
 		close_sac()
+		G.cheat.noz = false
+	if only.contains("ref_"):           # H7 : ref_forte, ref_camp, ref_maison (une prise par lancement : mémoire)
+		G.cheat.noz = true
+		G.demo = false
+		_open_doors()
+		for id in ["forte", "camp", "maison"]:
+			if not only.contains("ref_" + id): continue
+			var r = G.refuges.at(id)
+			if r == null: continue
+			var off := Vector2(1.5, 0.0).rotated(-r.yaw) if r.kind != "radio" else Vector2(0.0, 1.3).rotated(-r.yaw)
+			P.x = r.p.x + off.x; P.z = r.p.z + off.y
+			P.yaw = atan2(P.x - r.p.x, P.z - r.p.z); P.pitch = -0.45 if r.kind != "radio" else -0.3
+			await _snap("refuge_" + id, 40)
 		G.cheat.noz = false
 	if only.contains("blessures"):      # H6 : plaies, jambe, morsure : le bas de l'écran et la silhouette du sac
 		G.cheat.noz = true

@@ -100,6 +100,8 @@ var demo_row: Control
 var q_btn: OptionButton
 var q_note: Label
 var obj_list: VBoxContainer
+var over_ref: Button                 # H7 : fin de partie · reprendre au dernier refuge
+var black: ColorRect                 # H7 : l'écran qui s'éteint quand on dort
 
 class Cross extends Control:
 	var s := 10.0
@@ -239,6 +241,11 @@ func _ready() -> void:
 	_build_title()
 	_build_pause()
 	_build_over()
+	black = ColorRect.new()
+	black.color = Color(0, 0, 0, 0)
+	_full(black)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(black)
 	_build_bench()
 	_build_troc()
 	_build_sac()
@@ -1112,6 +1119,13 @@ func _demo(id: String) -> void:
 func _resume() -> void:
 	G.main.resume()
 
+## H7 : dormir à un refuge, l'écran s'éteint puis revient.
+func flash_black(dur: float) -> void:
+	var t := create_tween()
+	t.tween_property(black, "color:a", 1.0, dur * 0.35)
+	t.tween_interval(dur * 0.3)
+	t.tween_property(black, "color:a", 0.0, dur * 0.35)
+
 func _save_now() -> void:
 	if G.sauve.write("pause"):
 		save_b.text = "Sauvegardé ✓"
@@ -1142,6 +1156,7 @@ func _build_over() -> void:
 	_gap(v, 30)
 	var b := _center(v)
 	b.add_theme_constant_override("separation", 14)
+	over_ref = _btn(b, "Dernier refuge", func(): G.sauve.load_game())
 	_btn(b, "Rejouer", _restart)
 	_btn(b, "Changer de mode", _to_title)
 
@@ -1283,6 +1298,7 @@ func paint_sac() -> void:
 
 
 func show_over() -> void:
+	over_ref.visible = not G.win and not G.demo and G.sauve != null and G.sauve.exists()
 	over_title.text = "ZONE LIBÉRÉE · VICTOIRE" if G.win else "TU ES MORT"
 	over_title.label_settings.font_color = Color("#7fd36a") if G.win else Color("#b10d0a")
 	for c in over_grid.get_children():
@@ -1356,9 +1372,9 @@ func show_screen(nm: String) -> void:
 		screens[k].visible = k == nm
 	hud.visible = nm == ""
 	if nm == "pause":
-		save_b.text = "Sauvegarder"
+		save_b.text = "Sauvegarde : aux refuges"
 		if G.docs: docs_b.text = "Documents %d/%d" % [G.docs.found.size(), G.docs.docs.size()]
-		save_b.disabled = G.demo
+		save_b.disabled = true                 # H7 : on ne sauvegarde qu'aux refuges (lits, radio du camp)
 		paint_settings()
 		paint_objectives()
 		_grab(screens.pause, "Reprendre")
@@ -1366,7 +1382,7 @@ func show_screen(nm: String) -> void:
 		var has: bool = G.sauve != null and G.sauve.exists()
 		mode_cards.cont.visible = has
 		if has:
-			cont_desc.text = "Reprendre la dernière partie sauvegardée.\n" + G.sauve.summary()
+			cont_desc.text = "Reprendre au dernier refuge.\n" + G.sauve.summary()
 		if sel_mode == "cont" and not has: sel_mode = "normal"
 		for k in rec_l:
 			var r: Dictionary = G.records.get(k, {})
