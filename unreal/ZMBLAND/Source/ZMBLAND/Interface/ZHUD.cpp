@@ -1,4 +1,5 @@
 #include "Interface/ZHUD.h"
+#include "Blessures/ZWoundsComponent.h"
 #include "Joueur/ZPlayerCharacter.h"
 #include "Armes/ZWeaponComponent.h"
 #include "Engine/Canvas.h"
@@ -39,6 +40,17 @@ void AZHUD::DrawHUD()
 	if (Since < 0.6f)
 	{
 		DrawRect(FLinearColor(0.55f, 0.f, 0.f, 0.35f * (1.f - Since / 0.6f)), 0.f, 0.f, W, H);
+	}
+
+	// H6 : plaies, jambe, infection (au-dessus de la vie ; clignote tant que ça saigne)
+	if (P->Wounds)
+	{
+		const FString Bl = P->Wounds->Status();
+		if (!Bl.IsEmpty())
+		{
+			const float A = P->Wounds->Bleed > 0 ? 0.65f + 0.35f * FMath::Sin(GetWorld()->GetTimeSeconds() * 5.f) : 1.f;
+			DrawText(Bl, FLinearColor(1.f, 0.48f, 0.35f, A), 40.f * S, H - 150.f * S, Small, 1.2f);
+		}
 	}
 
 	// en bas à gauche : vie, souffle, lampe

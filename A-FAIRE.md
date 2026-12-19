@@ -1539,7 +1539,12 @@ réussi chez lui ([~] = écrit et poussé, en attente d'essai).
   clavier ZQSD et manette ; jeu en pause). Tab / I l'ouvrent. Trousse : soigne 55 % en 1,4 s. Écrit, à essayer sur
   le PC (README, étapes 16 et 17). Reste : onglets Carte (U10) et Quêtes (U8), bandage / attelle / dose (U6),
   armes posées à reprendre (U7), objets à lancer (U11), icônes dessinées (assets ChatGPT, `icones/<id>`).
-- [ ] **U6. Les blessures** (H6).
+- [~] **U6. Les blessures** (H6) : `UZWoundsComponent` (port de blessures.gd) : plaies qui saignent (0,55 PV/s chacune,
+  jusqu'à 3), jambe touchée (coup ou chute de plus de 11 m/s : ×0,62, pas de course ; attelle ×0,86 pendant 4 min),
+  morsure (infection 12 min jusqu'à la mort, dose −35 % et 3 min de répit, fièvre qui essouffle). Bandage, attelle,
+  dose depuis le sac ; H / croix bas soigne le plus urgent ; la trousse arrête les saignements ; ligne d'état au HUD,
+  silhouette dans le sac ; console `zmb.dieu 1`. Écrit, à essayer sur le PC (README, étape 19). Reste : gouttes de
+  sang en Niagara (U11), soins trouvés à la fouille (U7, `RollMed` prêt), sauvegarde (U9).
 - [ ] **U7. Portes à clé et à code, caches, troc, fouille, documents, scènes figées** (H1–H3).
 - [ ] **U8. Progression** : étapes de radio.json, interphones, quêtes, campagne.
 - [ ] **U9. Refuges et sauvegarde** (H7) en `USaveGame`.

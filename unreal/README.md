@@ -71,6 +71,14 @@ modèles, instances, lumières, `layout_ue.json`) ; `unreal/Outils/preparer_text
 17. À envoyer à Claude : une capture du sac ouvert (en 1920 × 1080 si possible), et ce qui cloche (textes qui
     débordent, objet qui ne se pose pas, touche sans effet).
 
+## Les blessures (lot U6)
+
+19. Recompiler et jouer. La vie ne remonte plus seule. Un coup de zombie peut ouvrir une plaie (elle saigne : la vie
+    baisse), mordre (l'infection monte en 12 min jusqu'à la mort) ou toucher la jambe (on boite, pas de course) ;
+    une chute de plus de 6 m aussi. **H** (manette : croix bas) bande une plaie, sinon prend la trousse ; dans le sac,
+    E sur un bandage, une attelle ou une dose. L'état s'affiche au-dessus de la vie et sur la silhouette du sac.
+    Pour visiter sans mourir : console `zmb.dieu 1`. À envoyer à Claude : une capture du sac avec une blessure.
+
 ## Les textures de la direction artistique (pack V4)
 
 18. Après `zmb_import_carte.py` (ou à tout moment) : **Outils > Exécuter un script Python…** →

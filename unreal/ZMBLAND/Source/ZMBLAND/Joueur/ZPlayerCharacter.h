@@ -22,7 +22,8 @@ struct FInputActionValue;
  * de la marche, ni respiration) ; seuls le recul et la chute à la mort la font bouger. L'arme, elle, suit le pas.
  * Armes (lot U3, UZWeaponComponent) : clic gauche / RT tir, clic droit / LT visée, R / X recharger (maintenu :
  * garnir les chargeurs), molette / Y arme suivante, 1-2-3 emplacements.
- * Les autres systèmes (sac, blessures, interaction) arrivent aux lots suivants (voir MIGRATION.md).
+ * Sac (lot U5) : Tab / I. Blessures (lot U6, UZWoundsComponent) : H / croix bas soigne le plus urgent.
+ * Les autres systèmes (interaction, refuges) arrivent aux lots suivants (voir MIGRATION.md).
  */
 UCLASS()
 class ZMBLAND_API AZPlayerCharacter : public ACharacter
@@ -49,6 +50,9 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ZMB")
 	TObjectPtr<class UZInventoryComponent> Sac;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "ZMB")
+	TObjectPtr<class UZWoundsComponent> Wounds;
 
 	/** Ouvre / ferme l'écran du sac (Tab, I, bouton Vue de la manette). */
 	void ToggleSac();
@@ -104,6 +108,7 @@ private:
 	void OnTorch(const FInputActionValue& V);
 	void OnShakeLamp(const FInputActionValue& V);
 	void OnSac(const FInputActionValue& V);
+	void OnHeal(const FInputActionValue& V);
 	void OnFireStart(const FInputActionValue& V);
 	void OnFireStop(const FInputActionValue& V);
 	void OnAimStart(const FInputActionValue& V);
@@ -133,6 +138,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActTorch;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActShake;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActSac;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ActHeal;
 	UPROPERTY(Transient) TObjectPtr<class UZSacWidget> SacWidget;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActFire;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActAim;

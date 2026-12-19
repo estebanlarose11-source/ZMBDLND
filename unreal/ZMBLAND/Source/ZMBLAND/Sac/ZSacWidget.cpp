@@ -2,6 +2,7 @@
 #include "Sac/ZInventoryComponent.h"
 #include "Joueur/ZPlayerCharacter.h"
 #include "Armes/ZWeaponComponent.h"
+#include "Blessures/ZWoundsComponent.h"
 #include "Armes/ZWeaponTypes.h"
 #include "Audio/ZAudioSubsystem.h"
 #include "Donnees/ZAssetsSubsystem.h"
@@ -229,8 +230,15 @@ bool UZSacWidget::CanUse() const
 	{
 		return Inv() && Inv()->Count(TEXT("entretien")) > 0 && Wpn() && Wpn()->Guns.IsValidIndex(Sel.Gun) && Wpn()->Guns[Sel.Gun].Wear >= 0.05f;
 	}
-	static const TSet<FName> Usable = {"trousse", "entretien", "bandage", "attelle", "dose"};
-	return Sel.K == ESel::Item && Usable.Contains(Sel.Id);
+	if (Sel.K != ESel::Item)
+	{
+		return false;
+	}
+	if (Sel.Id == "bandage" || Sel.Id == "attelle" || Sel.Id == "dose")
+	{
+		return Player->Wounds && Player->Wounds->Useful(Sel.Id);
+	}
+	return Sel.Id == "trousse" || Sel.Id == "entretien";
 }
 
 bool UZSacWidget::CanDrop() const
@@ -273,7 +281,10 @@ void UZSacWidget::Use()
 	}
 	else if (Sel.Id == "bandage" || Sel.Id == "attelle" || Sel.Id == "dose")
 	{
-		Say(TEXT("LES BLESSURES ARRIVENT AU LOT U6"));
+		if (!Player->Wounds->Use(Sel.Id))
+		{
+			Say(Sel.Id == "bandage" ? TEXT("AUCUNE PLAIE À BANDER") : (Sel.Id == "attelle" ? TEXT("LA JAMBE VA BIEN") : TEXT("PAS DE MORSURE À SOIGNER")));
+		}
 	}
 	else if (Sel.Id == "entretien")
 	{
@@ -681,14 +692,55 @@ void UZSacWidget::DrawBody(const FCtx& C) const
 	// la silhouette (sous les jauges) : plaies, jambe, morsure (H6, lot U6)
 	const float X = 70.f - C.O.X / C.S;
 	const float Y = 300.f;
+	const UZWoundsComponent* B = Player->Wounds;
 	const FLinearColor Base(0.62f, 0.6f, 0.56f, 0.55f);
+	const FLinearColor Hurt = Hex(TEXT("d0342a"));
+	const FLinearColor LegC = B->Leg == 0 ? Base : (B->Leg == 1 ? Hex(TEXT("e08a2a")) : Hex(TEXT("d6c040")));
 	Box(C, R(X + 80.f, Y + 2.f, 40.f, 40.f), Base, FLinearColor::Transparent, 0.f, 20.f);     // tête
 	Box(C, R(X + 70.f, Y + 48.f, 60.f, 104.f), Base, FLinearColor::Transparent, 0.f, 14.f);   // torse
 	Box(C, R(X + 46.f, Y + 52.f, 20.f, 92.f), Base, FLinearColor::Transparent, 0.f, 9.f);     // bras
 	Box(C, R(X + 134.f, Y + 52.f, 20.f, 92.f), Base, FLinearColor::Transparent, 0.f, 9.f);
 	Box(C, R(X + 72.f, Y + 156.f, 25.f, 118.f), Base, FLinearColor::Transparent, 0.f, 9.f);   // jambes
-	Box(C, R(X + 103.f, Y + 156.f, 25.f, 118.f), Base, FLinearColor::Transparent, 0.f, 9.f);
-	Txt(C, TEXT("Aucune blessure"), X - 20.f, Y + 310.f, 15.f, Hex(TEXT("9c968a")));
+	Box(C, R(X + 103.f, Y + 156.f, 25.f, 118.f), LegC, FLinearColor::Transparent, 0.f, 9.f);
+	if (B->Leg == 2)
+	{
+		for (int32 k = 0; k < 3; ++k)                                                          // les liens de l'attelle
+		{
+			Line(C, FVector2D(X + 100.f, Y + 180.f + k * 30.f), FVector2D(X + 131.f, Y + 180.f + k * 30.f), Hex(TEXT("3a3a3a")), 3.f);
+		}
+	}
+	const FVector2D Plaies[] = {FVector2D(X + 56.f, Y + 96.f), FVector2D(X + 92.f, Y + 90.f), FVector2D(X + 144.f, Y + 110.f)};
+	for (int32 k = 0; k < FMath::Min(B->Bleed, 3); ++k)
+	{
+		const FVector2D& Pp = Plaies[k];
+		Box(C, FBox2D(Pp - FVector2D(9.f, 9.f), Pp + FVector2D(9.f, 9.f)), Hurt, FLinearColor::Transparent, 0.f, 9.f);
+		Box(C, FBox2D(Pp + FVector2D(-3.f, -16.f), Pp + FVector2D(3.f, -4.f)), Hurt, FLinearColor::Transparent, 0.f, 3.f);   // la goutte
+	}
+	if (B->bBite)
+	{
+		// la morsure : deux arcs de dents à l'épaule
+		const FVector2D Bp(X + 144.f, Y + 70.f);
+		for (int32 Side = 0; Side < 2; ++Side)
+		{
+			const float A0 = UE_PI * (Side == 0 ? 0.1f : 1.1f);
+			for (int32 i = 0; i < 6; ++i)
+			{
+				const float A1 = A0 + UE_PI * 0.8f * i / 6.f;
+				const float A2 = A0 + UE_PI * 0.8f * (i + 1) / 6.f;
+				Line(C, Bp + 11.f * FVector2D(FMath::Cos(A1), FMath::Sin(A1)), Bp + 11.f * FVector2D(FMath::Cos(A2), FMath::Sin(A2)), Hex(TEXT("a8d84a")), 3.f);
+			}
+		}
+	}
+	TArray<FString> L = B->Lines();
+	const bool bNone = L.Num() == 0;
+	if (bNone)
+	{
+		L.Add(TEXT("Aucune blessure"));
+	}
+	for (int32 i = 0; i < L.Num(); ++i)
+	{
+		Txt(C, L[i], X - 20.f, Y + 310.f + i * 24.f, 15.f, bNone ? Hex(TEXT("9c968a")) : Hex(TEXT("e0d6c4")));
+	}
 }
 
 void UZSacWidget::DrawTabs(const FCtx& C) const
@@ -928,7 +980,7 @@ int32 UZSacWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allotted
 	FSlateWindowElementList& OutDrawElements, int32 LayerId, const FWidgetStyle& InWidgetStyle, bool bParentEnabled) const
 {
 	LayerId = Super::NativePaint(Args, AllottedGeometry, MyCullingRect, OutDrawElements, LayerId, InWidgetStyle, bParentEnabled);
-	if (!Player || !Inv() || !Wpn())
+	if (!Player || !Inv() || !Wpn() || !Player->Wounds)
 	{
 		return LayerId;
 	}

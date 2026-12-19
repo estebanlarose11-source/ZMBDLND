@@ -6,6 +6,8 @@
 #include "Zombies/ZPopulationSubsystem.h"
 #include "Sac/ZInventoryComponent.h"
 #include "Sac/ZSacWidget.h"
+#include "Blessures/ZWoundsComponent.h"
+#include "Zombies/ZZombie.h"
 #include "Blueprint/UserWidget.h"
 #include "Perception/AISense_Hearing.h"
 #include "Engine/World.h"
@@ -69,6 +71,7 @@ AZPlayerCharacter::AZPlayerCharacter()
 
 	Weapons = CreateDefaultSubobject<UZWeaponComponent>(TEXT("Armes"));
 	Sac = CreateDefaultSubobject<UZInventoryComponent>(TEXT("Sac"));
+	Wounds = CreateDefaultSubobject<UZWoundsComponent>(TEXT("Blessures"));
 }
 
 void AZPlayerCharacter::BeginPlay()
@@ -101,13 +104,14 @@ void AZPlayerCharacter::BindHud()
 		if (AZHUD* Hud = Cast<AZHUD>(PC->GetHUD()))
 		{
 			Weapons->OnSay.AddUniqueDynamic(Hud, &AZHUD::Say);
+			Wounds->OnSay.AddUniqueDynamic(Hud, &AZHUD::Say);
 		}
 	}
 }
 
 float AZPlayerCharacter::TakeDamage(float Damage, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
-	if (!IsAlive())
+	if (!IsAlive() || UZWoundsComponent::God())
 	{
 		return 0.f;
 	}
@@ -115,7 +119,11 @@ float AZPlayerCharacter::TakeDamage(float Damage, const FDamageEvent& DamageEven
 	Health = FMath::Max(0.f, Health - D);
 	LastHurt = GetWorld()->GetTimeSeconds();
 	Snd(TEXT("hurt"), -2.f);
-	// Les blessures (saignement, fractures, morsure) remplacent ce compteur simple au lot U6.
+	// H6 : un coup de zombie ouvre parfois une plaie, mord, ou touche la jambe
+	if (Cast<AZZombie>(DamageCauser))
+	{
+		Wounds->OnHit(false);
+	}
 	if (Health <= 0.f)
 	{
 		Die();
@@ -125,6 +133,11 @@ float AZPlayerCharacter::TakeDamage(float Damage, const FDamageEvent& DamageEven
 
 void AZPlayerCharacter::Die()
 {
+	if (DeadT >= 0.f)
+	{
+		return;
+	}
+	Health = 0.f;
 	UE_LOG(LogZMB, Log, TEXT("Joueur : mort"));
 	Weapons->SetFire(false);
 	Weapons->SetAim(false);
@@ -168,6 +181,7 @@ void AZPlayerCharacter::BuildInput()
 	ActTorch = MakeAction(TEXT("IA_Lampe"), EInputActionValueType::Boolean);
 	ActShake = MakeAction(TEXT("IA_SecouerLampe"), EInputActionValueType::Boolean);
 	ActSac = MakeAction(TEXT("IA_Sac"), EInputActionValueType::Boolean);
+	ActHeal = MakeAction(TEXT("IA_Soin"), EInputActionValueType::Boolean);
 	ActFire = MakeAction(TEXT("IA_Tir"), EInputActionValueType::Boolean);
 	ActAim = MakeAction(TEXT("IA_Visee"), EInputActionValueType::Boolean);
 	ActReload = MakeAction(TEXT("IA_Recharger"), EInputActionValueType::Boolean);
@@ -209,6 +223,8 @@ void AZPlayerCharacter::BuildInput()
 	Mapping->MapKey(ActSac, EKeys::Tab);
 	Mapping->MapKey(ActSac, EKeys::I);
 	Mapping->MapKey(ActSac, EKeys::Gamepad_Special_Left);
+	Mapping->MapKey(ActHeal, EKeys::H);
+	Mapping->MapKey(ActHeal, EKeys::Gamepad_DPad_Down);
 	Mapping->MapKey(ActShake, EKeys::T);
 	Mapping->MapKey(ActShake, EKeys::Gamepad_DPad_Left);
 	Mapping->MapKey(ActFire, EKeys::LeftMouseButton);
@@ -258,6 +274,7 @@ void AZPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	EIC->BindAction(ActTorch, ETriggerEvent::Started, this, &AZPlayerCharacter::OnTorch);
 	EIC->BindAction(ActShake, ETriggerEvent::Started, this, &AZPlayerCharacter::OnShakeLamp);
 	EIC->BindAction(ActSac, ETriggerEvent::Started, this, &AZPlayerCharacter::OnSac);
+	EIC->BindAction(ActHeal, ETriggerEvent::Started, this, &AZPlayerCharacter::OnHeal);
 	EIC->BindAction(ActFire, ETriggerEvent::Started, this, &AZPlayerCharacter::OnFireStart);
 	EIC->BindAction(ActFire, ETriggerEvent::Completed, this, &AZPlayerCharacter::OnFireStop);
 	EIC->BindAction(ActAim, ETriggerEvent::Started, this, &AZPlayerCharacter::OnAimStart);
@@ -330,6 +347,14 @@ void AZPlayerCharacter::OnSac(const FInputActionValue&)
 	ToggleSac();
 }
 
+void AZPlayerCharacter::OnHeal(const FInputActionValue&)
+{
+	if (IsAlive())
+	{
+		Wounds->Urgent();
+	}
+}
+
 void AZPlayerCharacter::ToggleSac()
 {
 	APlayerController* PC = Cast<APlayerController>(Controller);
@@ -354,11 +379,12 @@ void AZPlayerCharacter::ToggleSac()
 
 bool AZPlayerCharacter::UseMed()
 {
-	if (!IsAlive() || HealLeft > 0.f || Health >= HealthMax - 0.5f || !Sac->Remove(TEXT("trousse")))
+	if (!IsAlive() || HealLeft > 0.f || (Health >= HealthMax - 0.5f && Wounds->Bleed == 0) || !Sac->Remove(TEXT("trousse")))
 	{
 		return false;
 	}
-	HealLeft = HealthMax * 0.55f;        // player.gd, MED_HEAL ; les plaies (bandage) : lot U6
+	HealLeft = HealthMax * 0.55f;        // player.gd, MED_HEAL
+	Wounds->OnMed();                     // H6 : la trousse arrête les saignements
 	Snd(TEXT("drink"), -6.f);
 	return true;
 }
@@ -417,7 +443,8 @@ void AZPlayerCharacter::Landed(const FHitResult& Hit)
 {
 	Super::Landed(Hit);
 	Snd(TEXT("land"), -8.f);
-	// Les blessures de chute (jambe) : lot U6.
+	// H6 : une chute de plus de 11 m/s (environ 6 m) touche la jambe ; la vitesse est encore celle de la chute ici
+	Wounds->OnFall(GetCharacterMovement()->Velocity.Z / 100.f);
 }
 
 void AZPlayerCharacter::Tick(float Dt)
@@ -436,9 +463,10 @@ void AZPlayerCharacter::Tick(float Dt)
 		return;
 	}
 
-	bSprinting = bWantSprint && !bExhausted && MoveInput > 0.5f && GetCharacterMovement()->IsMovingOnGround() && Weapons->AdsK < 0.5f;
+	bSprinting = bWantSprint && !bExhausted && MoveInput > 0.5f && GetCharacterMovement()->IsMovingOnGround() && Weapons->AdsK < 0.5f
+		&& Wounds->CanSprint();
 	TickStamina(Dt);
-	GetCharacterMovement()->MaxWalkSpeed = bSprinting ? SprintSpeed : WalkSpeed;
+	GetCharacterMovement()->MaxWalkSpeed = (bSprinting ? SprintSpeed : WalkSpeed) * Wounds->SpeedK();
 	Weapons->bNoAds = bSprinting;
 	MoveInput = 0.f;
 	TickSteps(Dt);
@@ -449,6 +477,12 @@ void AZPlayerCharacter::Tick(float Dt)
 		const float Hh = FMath::Min(HealLeft, HealthMax * 0.55f / 1.4f * Dt);
 		Health = FMath::Min(HealthMax, Health + Hh);
 		HealLeft = Health >= HealthMax ? 0.f : HealLeft - Hh;
+	}
+	Wounds->Step(Dt);                    // plaies qui saignent, infection, attelle
+	if (Health <= 0.f)
+	{
+		Die();
+		return;
 	}
 	if (Health < 50.f)
 	{
@@ -466,7 +500,7 @@ void AZPlayerCharacter::TickStamina(float Dt)
 	const bool bMoving = GetVelocity().Size2D() > 100.f;
 	if (bSprinting && bMoving)
 	{
-		Stamina = FMath::Max(0.f, Stamina - Dt / StaminaRun);
+		Stamina = FMath::Max(0.f, Stamina - Dt / StaminaRun * Wounds->StaminaK());   // la fièvre essouffle
 		StamWait = 0.6f;
 		if (Stamina <= 0.f && !bExhausted)
 		{
