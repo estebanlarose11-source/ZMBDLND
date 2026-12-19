@@ -294,6 +294,19 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
     changée qui ne marche pas, un nom de touche bizarre), le journal (ligne « Touches : refaites… ») et les erreurs
     de compilation s'il y en a.
 
+## Mini-carte du souterrain, discrétion et poursuite des zombies
+
+57. Recompiler (rien à réimporter). À essayer :
+    - **mini-carte** : sous terre, les salles des égouts en vert grisé, le métro en ocre, les remontées en carrés
+      verts creux, « ÉGOUTS » ou « MÉTRO » dessous. Un objectif lointain en diagonale : le losange reste sur le bord,
+      dans la bonne direction ;
+    - **la lampe** : un zombie calme de face à 18 m ne te voit que si le faisceau est sur lui ; éclairé de dos à 12 m,
+      il se retourne et vient voir avant de te repérer ;
+    - **la poursuite** : poursuivi, tourne à un coin et éloigne-toi sans bruit : il va là où il t'a vu en dernier, puis
+      cherche. Un bruit ailleurs (bouteille, tir) déplace sa recherche. Une cloison arrête ses coups.
+58. À envoyer à Claude : une capture de la mini-carte dans les égouts, ce qui cloche avec les zombies (ils te voient à
+    travers un mur, ils abandonnent trop vite ou jamais), et les images par seconde avec plusieurs poursuivants.
+
 ## Dossiers
 
     unreal/ZMBLAND/

@@ -45,6 +45,10 @@ class ZMBLAND_API AZSouterrain : public AActor, public IZInteractable
 
 public:
 	AZSouterrain();
+
+	/** Plan en mètres. Les sorties ne comprennent que les remontées praticables. */
+	static void ParcourirPlan(TFunctionRef<void(FVector2D, FVector2D, int32)> Salle,
+		TFunctionRef<void(FVector2D)> Sortie);
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void Tick(float Dt) override;

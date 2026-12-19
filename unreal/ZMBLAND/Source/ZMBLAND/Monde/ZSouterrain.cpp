@@ -75,6 +75,22 @@ AZSouterrain::AZSouterrain()
 	SetRootComponent(Base);
 }
 
+void AZSouterrain::ParcourirPlan(TFunctionRef<void(FVector2D, FVector2D, int32)> Salle,
+	TFunctionRef<void(FVector2D)> Sortie)
+{
+	for (const FSalle& Room : Salles)
+	{
+		Salle(FVector2D(Room.X0, Room.Z0), FVector2D(Room.X1, Room.Z1), Room.Zone);
+	}
+	for (const FPassage& Link : Passages)
+	{
+		if (Link.bFrom_Under && !Link.bToUnder)
+		{
+			Sortie(FVector2D(Link.X, Link.Z));
+		}
+	}
+}
+
 int32 AZSouterrain::ZoneAt(const FVector& Map)
 {
 	if (Map.Y > SousY + 15.0)

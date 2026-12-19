@@ -5,6 +5,7 @@
 #include "Donnees/ZAssetsSubsystem.h"
 #include "Monde/ZSearchSpot.h"
 #include "EngineUtils.h"
+#include "Components/SpotLightComponent.h"
 #include "ZMBLAND.h"
 #include "AIController.h"
 #include "Animation/AnimSequenceBase.h"
@@ -24,8 +25,6 @@
 namespace
 {
 	constexpr float CorpseT = 25.f;     // le corps reste ce temps-là
-	constexpr float SeeFar = 13.f;      // m (lampe allumée : ×1,7)
-	constexpr float SeeCos = 0.5f;      // ±60° (±75° quand il cherche)
 	constexpr float WakeShot = 24.f;    // un coup de feu à moins de ça le réveille
 	constexpr ECollisionChannel BalleChannel = ECC_GameTraceChannel1;
 
@@ -231,46 +230,33 @@ void AZZombie::FaceYaw(float WantDeg, float Rate, float Dt)
 	SetActorRotation(R);
 }
 
+bool AZZombie::LibreVers(const APawn* Cible) const
+{
+	if (!Cible) return false;
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(ZMBVue), false, this);
+	Q.AddIgnoredActor(Cible);
+	const FVector Eye = GetActorLocation() + FVector(0., 0., GetCapsuleComponent()->GetScaledCapsuleHalfHeight() * 0.75);
+	return !GetWorld()->LineTraceTestByChannel(Eye, Cible->GetPawnViewLocation(), ECC_Visibility, Q);
+}
+
+bool AZZombie::EclairePar(const APawn* Cible) const
+{
+	const AZPlayerCharacter* Pc = Cast<AZPlayerCharacter>(Cible);
+	if (!Pc || !Pc->IsAlive() || !Pc->bTorchOn || Pc->Battery <= 0.f || !Pc->Torch || !Pc->Torch->IsVisible()) return false;
+	const USpotLightComponent* Lampe = Pc->Torch.Get();
+	const FVector Rayon = GetActorLocation() - Lampe->GetComponentLocation();
+	return ZFurtivite::DansCone(Rayon.SizeSquared(), Lampe->AttenuationRadius,
+		FVector::DotProduct(Lampe->GetForwardVector(), Rayon.GetSafeNormal()),
+		FMath::Cos(FMath::DegreesToRadians(Lampe->OuterConeAngle)));
+}
+
 bool AZZombie::Sees(float D, const FVector& ToPlayer) const
 {
 	const APawn* P = Player();
-	if (!P)
-	{
-		return false;
-	}
-	if (const AZPlayerCharacter* Pc = Cast<AZPlayerCharacter>(P))
-	{
-		if (!Pc->IsAlive())
-		{
-			return false;
-		}
-	}
-	if (D < 1.4f)
-	{
-		return true;                            // tout contre lui : il le sent
-	}
 	const AZPlayerCharacter* Pc = Cast<AZPlayerCharacter>(P);
-	const bool bLamp = Pc && Pc->bTorchOn && Pc->Battery > 0.f;
-	float Far = SeeFar * (bLamp ? 1.7f : 1.f) * (AlertT > 0.f ? 1.25f : 1.f);
-	if (!Spawn.Pose.IsNone())
-	{
-		Far *= 0.55f;                           // absorbé (le mur) : il ne remarque que ce qui est près
-	}
-	if (D > Far)
-	{
-		return false;
-	}
+	if (!P || (Pc && !Pc->IsAlive()) || D > 28.f) return false;
 	const float C = FVector::DotProduct(GetActorForwardVector(), ToPlayer.GetSafeNormal2D());
-	if (C < SeeCos - (AlertT > 0.f ? 0.24f : 0.f))
-	{
-		return false;
-	}
-	FHitResult H;
-	FCollisionQueryParams Q(SCENE_QUERY_STAT(ZMBVue), false, this);
-	Q.AddIgnoredActor(P);
-	const FVector Eye = GetActorLocation() + FVector(0.f, 0.f, GetCapsuleComponent()->GetScaledCapsuleHalfHeight() * 0.75f);
-	const FVector Head = P->GetPawnViewLocation();
-	return !GetWorld()->LineTraceSingleByObjectType(H, Eye, Head, FCollisionObjectQueryParams(ECC_WorldStatic), Q);
+	return ZFurtivite::Repere(D, C, EclairePar(P), AlertT > 0.f, !Spawn.Pose.IsNone()) && LibreVers(P);
 }
 
 void AZZombie::Spot()
@@ -280,6 +266,15 @@ void AZZombie::Spot()
 		return;
 	}
 	State = EZZombieState::Chasse;
+	// il sait où était le joueur à cet instant (vu, ou touché par une balle venue de là, même à travers un mur) :
+	// sans ligne de vue au premier contrôle, il y va puis cherche, au lieu de renoncer tout de suite
+	Suivi = {};
+	Suivi.Observer(true, 0.f);
+	if (const APawn* Pj = Player())
+	{
+		DerniereVue = Pj->GetActorLocation();
+	}
+	ControleVue = 0.f;
 	AlertT = 0.f;
 	Spawn.Pose = NAME_None;
 	GroanT = FMath::FRandRange(2.5f, 4.f);
@@ -314,6 +309,13 @@ void AZZombie::Hear(const FVector& Where, float Wd, float Range, FName Kind)
 	{
 		return;
 	}
+	if (State == EZZombieState::Chasse && !ContactVisuel && Suivi.Connu)
+	{
+		// Pendant la perte de vue, un son donne un lieu précis, pas une cible mobile.
+		DerniereVue = Where;
+		RepathT = 0.f;
+		return;
+	}
 	if (State == EZZombieState::Endormi)
 	{
 		// endormi : un coup de feu ou des pas le réveillent ; une bouteille, un cri : il va voir
@@ -322,10 +324,12 @@ void AZZombie::Hear(const FVector& Where, float Wd, float Range, FName Kind)
 			State = EZZombieState::Erre;
 			WakeT = -1.f;
 			Home = GetActorLocation();
-			Alert(Where, FMath::FRandRange(8.f, 12.f));
+			Alert(Where, ZFurtivite::DureeRecherche(Wd, FMath::Min(Spawn.Speed, 1.05f) * 0.9f));
 		}
 		else if (Kind != "tir" || Wd < WakeShot)
 		{
+			DerniereVue = Where;
+			Suivi.Observer(true, 0.f);
 			Wake(FMath::FRandRange(0.05f, 0.4f) + Wd / 40.f);
 		}
 		return;
@@ -336,8 +340,9 @@ void AZZombie::Hear(const FVector& Where, float Wd, float Range, FName Kind)
 		{
 			return;
 		}
-		Alert(Where, Kind != "pas" ? FMath::FRandRange(8.f, 12.f) : FMath::FRandRange(4.f, 6.f));
-		if (Kind == "tir" && Wd < Range * 0.35f)
+		const float Recherche = ZFurtivite::DureeRecherche(Wd, FMath::Min(Spawn.Speed, 1.05f) * 0.9f);
+		Alert(Where, Kind != "pas" ? Recherche : FMath::FRandRange(4.f, 6.f));
+		if (Kind == "tir" && Wd < Range * 0.35f && LibreVers(Player()))
 		{
 			Spot();                              // un coup de feu tout près : il a compris d'où ça vient
 		}
@@ -524,6 +529,13 @@ void AZZombie::TickErre(float Dt, float D, const FVector& ToPlayer)
 			Spot();
 			return;
 		}
+		// Un faisceau dans le dos attire l’attention sans déclencher une poursuite immédiate.
+		const APawn* Source = Player();
+		if (D <= 18.f && EclairePar(Source) && LibreVers(Source))
+		{
+			Alert(Source->GetActorLocation(), 5.f);
+			FaceYaw(YawOf(ToPlayer), 5.f, Dt);
+		}
 	}
 	const float Walk = FMath::Min(Spawn.Speed, 1.05f);
 	const FVector Me = GetActorLocation();
@@ -531,13 +543,13 @@ void AZZombie::TickErre(float Dt, float D, const FVector& ToPlayer)
 	{
 		// un corps tout près de sa place : souvent, il est penché dessus (une fois, au premier passage)
 		bEatChecked = true;
-		if (Spawn.Pose.IsNone() && !Spawn.bBrute && !bCrawl && Anims.Contains(TEXT("devorer")) && FMath::FRand() < 0.7f)
+		if (AlertT <= 0.f && Spawn.Pose.IsNone() && !Spawn.bBrute && !bCrawl && Anims.Contains(TEXT("devorer")) && FMath::FRand() < 0.7f)
 		{
 			float Best = 300.f;
 			for (TActorIterator<AZCorpse> It(GetWorld()); It; ++It)
 			{
 				const float Dd = FVector::Dist2D(It->GetActorLocation(), Home);
-				if (Dd < Best)
+				if (Dd < Best && FMath::Abs(It->GetActorLocation().Z - Home.Z) < 180.f)
 				{
 					Best = Dd;
 					EatAt = It->GetActorLocation();
@@ -624,6 +636,33 @@ void AZZombie::TickChasse(float Dt, float D, const FVector& ToPlayer)
 	APawn* P = Player();
 	AZPlayerCharacter* Pc = Cast<AZPlayerCharacter>(P);
 	const bool bPlaying = Pc && Pc->IsAlive();
+	// La poursuite conserve une position fixe entre deux observations.
+	ControleVue -= Dt;
+	if (ControleVue <= 0.f)
+	{
+		ControleVue = FMath::FRandRange(0.18f, 0.28f);
+		ContactVisuel = bPlaying && D < 35.f && LibreVers(P);
+		if (ContactVisuel) DerniereVue = P->GetActorLocation();
+	}
+	Suivi.Observer(ContactVisuel, Dt);
+	if (Suivi.Chercher())
+	{
+		State = EZZombieState::Erre;
+		Alert(Suivi.Connu ? DerniereVue : GetActorLocation(), 6.f);
+		Suivi = {};
+		ControleVue = 0.f;
+		RepathT = 0.f;
+		return;
+	}
+	if (!ContactVisuel)
+	{
+		State = EZZombieState::Chasse;
+		const FVector Vers = DerniereVue - GetActorLocation();
+		if (Vers.Size2D() > 90.f) MoveTo(DerniereVue, Spawn.Speed, Dt);
+		else GetCharacterMovement()->MaxWalkSpeed = 0.f;
+		if (Vers.Size2D() > 10.f) FaceYaw(YawOf(Vers), 5.f, Dt);
+		return;
+	}
 	const float Extra = Spawn.bBrute ? 0.15f : 0.f;
 	float Sp = Spawn.Speed * (Flinch > 0.f ? 0.35f : 1.f);
 	if (State == EZZombieState::Attaque)
@@ -637,7 +676,7 @@ void AZZombie::TickChasse(float Dt, float D, const FVector& ToPlayer)
 	const float Reach = bCrawl ? 0.6f : (Spawn.bBrute ? 0.85f : 0.72f);
 	if (D > Reach)
 	{
-		MoveTo(P->GetActorLocation(), Sp, Dt);
+		MoveTo(DerniereVue, Sp, Dt);
 	}
 	else
 	{
@@ -696,7 +735,7 @@ void AZZombie::TickChasse(float Dt, float D, const FVector& ToPlayer)
 			if (!bAtkHit && Atk > CurAtkAt)
 			{
 				bAtkHit = true;
-				if (D < (bCrawl ? 1.1f : 1.55f + Extra * 1.3f))
+				if (D < (bCrawl ? 1.1f : 1.55f + Extra * 1.3f) && LibreVers(P))
 				{
 					UGameplayStatics::ApplyDamage(P, BaseDamage * Spawn.DmgK * CurAtkK, GetController(), this, nullptr);
 					Voice(TEXT("zhit"));

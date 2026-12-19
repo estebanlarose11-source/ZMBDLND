@@ -10,6 +10,7 @@
 #include "Progression/ZProgressionSubsystem.h"
 #include "Core/ZCoord.h"
 #include "Monde/ZInterphone.h"
+#include "Monde/ZSouterrain.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
 #include "Engine/Font.h"
@@ -350,6 +351,34 @@ void AZHUD::DrawMiniMap(float W, float H)
 			DrawTexture(Tx, O.X, O.Y, Sz, Sz, Uv.X, Uv.Y, 2.f * R / Wsz.X, 2.f * R / Wsz.Y);
 		}
 	}
+	else
+	{
+		// Réutiliser les salles du jeu et limiter chaque rectangle au cadre.
+		const FLinearColor Sewer = Hx(TEXT("375452"));
+		const FLinearColor Metro = Hx(TEXT("655744"));
+		AZSouterrain::ParcourirPlan(
+			[&](FVector2D Lo, FVector2D Hi, int32 Zone)
+			{
+				const FVector2D A = ToPx(Lo), B = ToPx(Hi);
+				const double X0 = FMath::Max(O.X, A.X), Y0 = FMath::Max(O.Y, A.Y);
+				const double X1 = FMath::Min(O.X + Sz, B.X), Y1 = FMath::Min(O.Y + Sz, B.Y);
+				if (X1 > X0 && Y1 > Y0)
+				{
+					DrawRect(Zone == 1 ? Sewer : Metro, X0, Y0, X1 - X0, Y1 - Y0);
+				}
+			},
+			[&](FVector2D ExitAt)
+			{
+				const FVector2D E = ToPx(ExitAt);
+				const float D = 5.f * S;
+				if (E.X < O.X + D || E.Y < O.Y + D || E.X > O.X + Sz - D || E.Y > O.Y + Sz - D)
+				{
+					return;
+				}
+				DrawRect(Hx(TEXT("9affb3")), E.X - D, E.Y - D, 2.f * D, 2.f * D);
+				DrawRect(FLinearColor::Black, E.X - D * .55f, E.Y - D * .55f, D * 1.1f, D * 1.1f);
+			});
+	}
 	// quadrillage de 10 m
 	for (double G = FMath::CeilToDouble(R0.X / 10.0) * 10.0; G < R0.X + 2.0 * R; G += 10.0)
 	{
@@ -368,9 +397,16 @@ void AZHUD::DrawMiniMap(float W, float H)
 		if (Tg.IsSet())
 		{
 			FVector2D Q = ToPx(*Tg);
-			const bool bOut = Q.X < O.X + 9.f * S || Q.X > O.X + Sz - 9.f * S || Q.Y < O.Y + 9.f * S || Q.Y > O.Y + Sz - 9.f * S;
-			Q.X = FMath::Clamp(Q.X, O.X + 9.f * S, O.X + Sz - 9.f * S);
-			Q.Y = FMath::Clamp(Q.Y, O.Y + 9.f * S, O.Y + Sz - 9.f * S);
+			// Intersection du rayon joueur-objectif avec le cadre, sans changer le cap.
+			const FVector2D Center = O + FVector2D(Sz, Sz) * 0.5;
+			const FVector2D Delta = Q - Center;
+			const double Extent = FMath::Max(FMath::Abs(Delta.X), FMath::Abs(Delta.Y));
+			const double Limit = Sz * 0.5 - 9.0 * S;
+			const bool bOut = Extent > Limit;
+			if (bOut)
+			{
+				Q = Center + Delta * (Limit / Extent);
+			}
 			const float Rr = (bOut ? 5.5f : 7.f + 1.5f * FMath::Sin(GetWorld()->GetTimeSeconds() * 5.f)) * S;
 			Diamond(Q, Rr, bOut ? FLinearColor(Gold.R, Gold.G, Gold.B, 0.75f) : Gold);
 		}
@@ -388,7 +424,13 @@ void AZHUD::DrawMiniMap(float W, float H)
 	Txt(TEXT("N"), O.X + Sz - 8.f * S, O.Y + 4.f * S, 16.f, Sand, 2, true);
 	// sous la carte : où l'on est
 	FString Where = bUnder ? TEXT("SOUS TERRE") : (Pm.Y < 12.0 ? TEXT("COMPLEXE") : TEXT("VILLE"));
-	if (!bUnder)
+	if (bUnder)
+	{
+		const int32 Zone = AZSouterrain::ZoneAt(Mp);
+		if (Zone == 1) Where = TEXT("ÉGOUTS");
+		if (Zone == 2) Where = TEXT("MÉTRO");
+	}
+	else
 	{
 		double Best = 22.0;
 		for (const ZCarte::FLieu& L : ZCarte::Lieux())

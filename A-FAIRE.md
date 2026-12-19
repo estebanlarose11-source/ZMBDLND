@@ -111,6 +111,9 @@ ni respiration) : seuls le recul et la chute à la mort la font bouger.
     joueur, l'objectif, les refuges (le dernier en vert vif), les bornes et les lieux. Elle sert aussi au plan des
     bornes d'interphone. L'onglet Quêtes liste les quêtes faites, les étapes de la quête en cours et les titres des
     suivantes. À essayer (README 53).
+  - [x] **U10c+.** Mini-carte sous terre (correctif `MiniCarte/mini-carte.patch` de graphics-v3, intégré) : salles
+    des égouts (vert grisé) et du métro (ocre), remontées en carrés verts, nom ÉGOUTS / MÉTRO dessous ; le losange de
+    l'objectif hors cadre garde le bon cap (bord du cadre sur la droite joueur-objectif). À essayer (README 57).
   - [x] **U10c.** Le HUD au propre (`AZHUD`, style de l'écran du sac, texte net en police Slate) : vie, souffle,
     lampe et soins en bas à gauche, arme en bas à droite, objectif en haut à gauche, mini-carte en haut à droite
     (ZCarte). L'ancien « VOUS ÊTES MORT » est retiré. À essayer (README 54).
@@ -133,6 +136,14 @@ dans `unreal/A-PORTER/scripts/`, rien ne les appelle) ; chacun sera supprimé qu
 
 - [ ] **H9. IA zombie** : attirés par la lampe, repas sur les corps (on peut les contourner), pistage sonore de loin,
   faux morts au sol.
+  - [x] Discrétion et poursuite (correctif `Furtivite/h9.patch` de graphics-v3, intégré et relu) : seul le faisceau
+    de la lampe dirigé sur un zombie allonge sa vue (13 → 22 m) ; éclairé de dos, il se tourne et vient voir ;
+    en poursuite, il va à la dernière place où il a vu le joueur (contrôle de vue toutes les 0,18 à 0,28 s), cherche
+    après 2,5 s sans le voir, et un bruit déplace sa recherche ; durée de recherche selon la distance du bruit ;
+    coups arrêtés par une cloison (canal Visibility) ; repas seulement sur un corps au même étage. Ajout de Claude :
+    touché sans le voir (balle à travers un mur), il va d'abord là où était le joueur. `Zombies/ZFurtivite.h`
+    (tests hors moteur passés). À essayer (README 57).
+  - [ ] Faux morts au sol.
 - [ ] **H10. Démembrement fonctionnel** : jambes → rampe, bras → ne saisit plus (os `thigh`, `calf`, `upperarm`,
   `lowerarm`, `head` dans les squelettes).
 - [ ] **H11. Horde errante** : un groupe de vrais zombies qui parcourt les rues, attiré par le bruit, qu'on contourne.

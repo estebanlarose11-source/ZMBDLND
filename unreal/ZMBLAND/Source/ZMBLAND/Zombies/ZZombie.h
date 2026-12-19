@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "Zombies/ZFurtivite.h"
 #include "ZZombie.generated.h"
 
 class UStaticMeshComponent;
@@ -93,6 +94,12 @@ private:
 	void TickMort(float Dt);
 	void Spot();
 	void Alert(const FVector& Where, float Dur);
+	bool LibreVers(const APawn* Cible) const;
+	bool EclairePar(const APawn* Cible) const;
+	ZFurtivite::FSuivi Suivi;
+	FVector DerniereVue = FVector::ZeroVector;
+	float ControleVue = 0.f;
+	bool ContactVisuel = false;
 	bool Sees(float D, const FVector& ToPlayer) const;
 	void MoveTo(const FVector& Target, float SpeedMs, float Dt);
 	void FaceYaw(float WantDeg, float Rate, float Dt);
