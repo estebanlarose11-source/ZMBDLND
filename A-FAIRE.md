@@ -49,10 +49,12 @@ ni respiration) : seuls le recul et la chute à la mort la font bouger.
   `AZCorpse`, `AZGunPickup` (armes sur les morts et dans les caisses, échange d'arme), `AZDocument` et l'écran de
   lecture `UZDocWidget` ; E / X de la manette (X recharge quand il n'y a rien devant soi), ligne d'aide, barre de
   maintien, petits repères pâles de près. À essayer sur le PC.
-- [ ] **U7b. Troc, butin des zombies, dictaphones** : fait en C++, à essayer sur le PC (README, étapes 29 à 31) :
+- [x] **U7b. Troc, butin des zombies, dictaphones** : fait en C++, à essayer sur le PC (README, étapes 29 à 31) :
   `AZTroc` (porte du gymnase : frapper, le code 4071, puis troquer) et l'écran `UZTrocWidget` (troc.json),
   `AZLootDrop` et `UZMondeSubsystem::ZombieKilled` (munitions, piles, trousse), dictaphones joués et sous-titrés
-  (`AZHUD::Subtitle`). Reste : scènes figées du récit (`recit.gd`).
+  (`AZHUD::Subtitle`). Les scènes figées du récit (`recit.gd` : campement du sas, barricade, bureau évacué, traînée
+  de sang, dernier carré du métro, porte défoncée) sont déjà dans la carte exportée (groupe « recit » de
+  `layout_ue.json`) ; les trois soldats du dernier carré sont les corps de `jeu.json` (`AZCorpse`).
 - [ ] **U8. Progression** : étapes de `radio.json` (voix dans `unreal/Import/Sources/radio/`), interphones, quêtes,
   campagne, courant du complexe (portes qui en ont besoin), portes secrètes révélées (`radio.gd`, `interphones.gd`,
   `quest.gd`, `quetes.gd`, `campagne.gd`).
