@@ -269,6 +269,16 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
     d'interphone montre aussi les bâtiments. L'onglet **Quêtes** liste les quêtes faites, les étapes de la quête en
     cours et les suivantes. À envoyer à Claude : une capture de chaque onglet.
 
+## Le HUD
+
+54. Recompiler. Le HUD a le style de l'écran du sac : en bas à gauche, la vie (avec les chiffres), le souffle, la
+    lampe et les soins (trousses, bandages, et la touche H quand il faut se soigner) ; en bas à droite, l'arme, ses
+    emplacements 1 2 3, le chargeur en grand (rouge sous le quart) et la réserve ; en haut à gauche, la quête et
+    l'objectif ; en haut à droite, la **mini-carte** (46 m autour de toi en ville, 28 m dans le complexe, l'objectif
+    au bord quand il est loin, le nom du lieu dessous). À côté d'une borne d'interphone, le grand plan remplace la
+    mini-carte. À la mort, le HUD disparaît (plus de « VOUS ÊTES MORT » : l'écran de fin suffit). À envoyer à
+    Claude : une capture en ville et une dans le complexe.
+
 ## Dossiers
 
     unreal/ZMBLAND/

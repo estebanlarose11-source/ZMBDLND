@@ -111,7 +111,10 @@ ni respiration) : seuls le recul et la chute à la mort la font bouger.
     joueur, l'objectif, les refuges (le dernier en vert vif), les bornes et les lieux. Elle sert aussi au plan des
     bornes d'interphone. L'onglet Quêtes liste les quêtes faites, les étapes de la quête en cours et les titres des
     suivantes. À essayer (README 53).
-  - [ ] **U10c.** Le HUD au propre (style de l'écran du sac), changer les touches du clavier, volume de l'ambiance.
+  - [x] **U10c.** Le HUD au propre (`AZHUD`, style de l'écran du sac, texte net en police Slate) : vie, souffle,
+    lampe et soins en bas à gauche, arme en bas à droite, objectif en haut à gauche, mini-carte en haut à droite
+    (ZCarte). L'ancien « VOUS ÊTES MORT » est retiré. À essayer (README 54).
+  - [ ] **U10d.** Changer les touches du clavier (Options), volume de l'ambiance.
 - [ ] **U11. Bruit, peur, ville vivante, horde, rayons, effets Niagara, zombies spéciaux, objets à lancer**
   (`bruit.gd`, `peur.gd`, `vivant.gd`, `horde.gd`, `rayons.gd`, `fx.gd`, `speciaux.gd`).
 - [ ] **U12. Établi et armes bricolées** (sans impulsion, acide ni lance-scie) (`craft.gd`, `bricole.gd`).
