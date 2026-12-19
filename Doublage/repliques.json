@@ -1,0 +1,495 @@
+[
+  {
+    "fichier": "radio/intro.ogg",
+    "role": "ROUSSEL",
+    "texte": "Ici le lieutenant Roussel, vous m'entendez ? Le complexe est en confinement et la sortie s'est effondrée derrière vous. La porte des galeries de service s'ouvre au badge. Un technicien est mort dans le sas : il avait le sien sur lui. Fouillez-le.",
+    "duree": 15.88,
+    "source": "1a006be2476d5db95f81d18701a6989b0092e02d"
+  },
+  {
+    "fichier": "radio/r_galeries.ogg",
+    "role": "ROUSSEL",
+    "texte": "La porte des galeries s'ouvre au badge. Le technicien, dans le sas : fouillez-le.",
+    "duree": 6.32,
+    "source": "fb35cd0450b46323ae2907679e2cb9114f8c7419"
+  },
+  {
+    "fichier": "radio/labo.ogg",
+    "role": "ROUSSEL",
+    "texte": "Les galeries sont ouvertes. Le laboratoire 1 est au bout. Sa porte a un digicode, et le code change chaque semaine : le personnel le notait quelque part, dans un casier ou sur un bureau.",
+    "duree": 11.76,
+    "source": "7a5f0f4201ea1dc2151901ec08ea2ccb6a1e6cd3"
+  },
+  {
+    "fichier": "radio/r_labo.ogg",
+    "role": "ROUSSEL",
+    "texte": "Le digicode du laboratoire 1, au bout des galeries. Cherchez le code dans les casiers.",
+    "duree": 5.61,
+    "source": "c4f6f43f613107c37d15d2b7989876201630b470"
+  },
+  {
+    "fichier": "radio/couloirs.ogg",
+    "role": "ROUSSEL",
+    "texte": "Vous êtes dans le laboratoire. Pour lever le confinement, il faut purger le réacteur du secteur technique, et pour ça, il faut du courant. Au nord, il y a quatre couloirs, portes bloquées sans courant : il vous faut un pied-de-biche. Il y en avait dans les caisses des galeries, à l'ouest. Un seul couloir mène à la salle du plan.",
+    "duree": 19.53,
+    "source": "4d33f13ae4214a932eb41df6a878a5fb788c8690"
+  },
+  {
+    "fichier": "radio/r_couloirs.ogg",
+    "role": "ROUSSEL",
+    "texte": "Les quatre couloirs sont au nord du labo. Forcez les portes au pied-de-biche : un seul mène à la salle du plan.",
+    "duree": 6.83,
+    "source": "7e1df56086b9fd82205c3de2d2e295e9aaf924bc"
+  },
+  {
+    "fichier": "radio/pieces.ogg",
+    "role": "ROUSSEL",
+    "texte": "C'est la salle du plan. Le secteur n'a plus de courant : il manque trois pièces dans l'armoire électrique. Un fusible haute tension, une carte de commande et une batterie de secours. Elles sont quelque part dans le complexe. Fouillez partout, même les culs-de-sac.",
+    "duree": 15.91,
+    "source": "77e2ba9910f7a72979fc08ba71939da667c6c9ba"
+  },
+  {
+    "fichier": "radio/r_pieces3.ogg",
+    "role": "ROUSSEL",
+    "texte": "Il vous manque les trois pièces : le fusible haute tension, la carte de commande et la batterie de secours. Fouillez tout le complexe.",
+    "duree": 7.66,
+    "source": "c41a0626fecd80acba040a4f6a31bcc57af88d39"
+  },
+  {
+    "fichier": "radio/r_pieces2.ogg",
+    "role": "ROUSSEL",
+    "texte": "Encore deux pièces à trouver. Regardez dans les couloirs et au fond des culs-de-sac.",
+    "duree": 5.23,
+    "source": "d78b804e4ce4f472165102b12a0bb23d2f5b5244"
+  },
+  {
+    "fichier": "radio/r_pieces1.ogg",
+    "role": "ROUSSEL",
+    "texte": "Plus qu'une pièce ! Elle est quelque part dans le complexe.",
+    "duree": 3.96,
+    "source": "136bebee064d49e82075af9f6b6b1aadd72163dd"
+  },
+  {
+    "fichier": "radio/piece.ogg",
+    "role": "ROUSSEL",
+    "texte": "Bien joué. Gardez-la, elle se branche sur le mur du plan.",
+    "duree": 4.54,
+    "source": "d546577f979bdb4562fdf8fde021118d770be4d8"
+  },
+  {
+    "fichier": "radio/craft_1.ogg",
+    "role": "ROUSSEL",
+    "texte": "Ce bric-à-brac peut servir. Il y a un établi dans la salle forte, à côté de la caisse. Avec les bonnes pièces, vous pourrez y bricoler des armes.",
+    "duree": 9.31,
+    "source": "936feff161dbe6a576eceadab1d789f334856348"
+  },
+  {
+    "fichier": "radio/craft_baton.ogg",
+    "role": "VALCOURT",
+    "texte": "Ces pièces viennent de mon laboratoire. Montez-les ensemble à l'établi : le Bâton Électrique. Même le Colosse ne tiendra pas debout.",
+    "duree": 9.07,
+    "source": "4ab856874962727266018a62a6307c80a7d9651e"
+  },
+  {
+    "fichier": "radio/poser.ogg",
+    "role": "ROUSSEL",
+    "texte": "Vous avez les trois pièces. Retournez à la salle du plan et branchez-les sur le mur.",
+    "duree": 5.62,
+    "source": "b24df62a88c972a6b428d4c646c3263123958c77"
+  },
+  {
+    "fichier": "radio/r_poser.ogg",
+    "role": "ROUSSEL",
+    "texte": "Les pièces se branchent sur le grand mur de la salle du plan.",
+    "duree": 3.74,
+    "source": "a96b40c93a6bba88a686216588dc3c4af4c236ba"
+  },
+  {
+    "fichier": "radio/courant.ogg",
+    "role": "ROUSSEL",
+    "texte": "Le courant est revenu ! Et un pan de mur vient de descendre dans la salle du plan. Allez voir.",
+    "duree": 6.01,
+    "source": "0553fb2ec419b18c90c25dc793cc30582d46aced"
+  },
+  {
+    "fichier": "radio/r_secret.ogg",
+    "role": "ROUSSEL",
+    "texte": "Le passage s'est ouvert dans le mur de la salle du plan. Passez-le.",
+    "duree": 4.49,
+    "source": "7c16ea94eb18643b739a5eb088e8b68792019532"
+  },
+  {
+    "fichier": "radio/forte.ogg",
+    "role": "ROUSSEL",
+    "texte": "La salle forte. Il y a un établi : avec les pièces que vous trouverez, vous pourrez bricoler vos propres armes. Le chef technicien est mort ici. Son badge ouvre la porte du secteur technique, dans le sas.",
+    "duree": 13.06,
+    "source": "01c228c89047841b4558e54b1952657dbb616506"
+  },
+  {
+    "fichier": "radio/r_technique.ogg",
+    "role": "ROUSSEL",
+    "texte": "Le badge du chef technicien ouvre la porte du secteur technique, dans le sas.",
+    "duree": 4.95,
+    "source": "2126be1cf4f576d5350ccb54ee835aabee7c6f61"
+  },
+  {
+    "fichier": "radio/vannes.ogg",
+    "role": "ROUSSEL",
+    "texte": "La salle des machines. Le réacteur est en surpression : tant qu'il n'est pas purgé, le grand portail reste verrouillé. Ouvrez les trois vannes de purge rouges, autour de la salle.",
+    "duree": 11.1,
+    "source": "060bbadc460ab414db28b06ecb6d606e69753e22"
+  },
+  {
+    "fichier": "radio/r_vannes.ogg",
+    "role": "ROUSSEL",
+    "texte": "Il reste des vannes de purge à ouvrir dans la salle des machines.",
+    "duree": 3.96,
+    "source": "8e93c5f8b15282be41eb92cb45be6305343f179b"
+  },
+  {
+    "fichier": "radio/tenir.ogg",
+    "role": "ROUSSEL",
+    "texte": "La purge commence ! Tenez 60 secondes. Avec ce bruit, ils vont tous venir !",
+    "duree": 6.37,
+    "source": "ba3b3f002c71d2bad80ba637e4ffbb354587158c"
+  },
+  {
+    "fichier": "radio/portail.ogg",
+    "role": "ROUSSEL",
+    "texte": "La purge est terminée, le confinement est levé ! Le grand portail s'ouvre. Sortez dans la ville.",
+    "duree": 6.53,
+    "source": "af443384898c55264f764c9a5db188ca683d7e1b"
+  },
+  {
+    "fichier": "radio/r_portail.ogg",
+    "role": "ROUSSEL",
+    "texte": "Le grand portail de la salle des machines est ouvert. Sortez dans la ville.",
+    "duree": 4.61,
+    "source": "43b8a461547faf8dcc12c719ac3822a89a9cf46d"
+  },
+  {
+    "fichier": "radio/ville.ogg",
+    "role": "VALCOURT",
+    "texte": "Ici le docteur Valcourt, depuis la zone de recherche de l'armée. Écoutez-moi bien. Avant l'évacuation, j'ai mis au point un vaccin. Il est resté chez moi, dans une glacière médicale. Ma maison est à quelques rues d'ici, une maison en planches au bord du terrain vague. Je vous la marque sur votre carte.",
+    "duree": 19.16,
+    "source": "bfecfd47c679facaedd9c019316d8803c4e7f2c7"
+  },
+  {
+    "fichier": "radio/r_maison.ogg",
+    "role": "VALCOURT",
+    "texte": "Ma maison est marquée sur votre carte. La porte d'entrée donne sur la rue.",
+    "duree": 5.6,
+    "source": "57f7532a24aa418dd50021dc695f7af24e5c17ff"
+  },
+  {
+    "fichier": "radio/maison.ogg",
+    "role": "VALCOURT",
+    "texte": "Vous y êtes. La glacière est sur la table du bureau, au fond. Faites attention : je ne sais pas ce qui est entré depuis mon départ.",
+    "duree": 8.81,
+    "source": "b4c4707087cd9c64fbc49327388d6c934e768f55"
+  },
+  {
+    "fichier": "radio/r_glaciere.ogg",
+    "role": "VALCOURT",
+    "texte": "La glacière médicale est dans le bureau du fond, sur la table.",
+    "duree": 4.26,
+    "source": "2ec5b88aadde04af21306393db16b5c1a4093532"
+  },
+  {
+    "fichier": "radio/pharmacie.ogg",
+    "role": "VALCOURT",
+    "texte": "Une seule dose ? Alors mes notes disent vrai : il manque le stabilisant. Il y en a dans la réserve de la pharmacie du quartier, mais elle est fermée à clé. Le pharmacien gardait la clé sur lui. Il erre encore dans les rues, en blouse blanche.",
+    "duree": 15.22,
+    "source": "25ffd106da8f462eb9554858afbc77896ad028be"
+  },
+  {
+    "fichier": "radio/r_pharmacien.ogg",
+    "role": "ROUSSEL",
+    "texte": "Le pharmacien porte une blouse blanche. Il a la clé de la réserve sur lui : abattez-le.",
+    "duree": 5.99,
+    "source": "e137d4ca8bfd0cc8c5cde395722efa98cd141ca2"
+  },
+  {
+    "fichier": "radio/cle_tombee.ogg",
+    "role": "ROUSSEL",
+    "texte": "Il a lâché quelque chose en tombant. C'est la clé de la réserve, ramassez-la !",
+    "duree": 5.12,
+    "source": "c23a2e0a0aa448140f75d857cc2037845676a327"
+  },
+  {
+    "fichier": "radio/cle.ogg",
+    "role": "VALCOURT",
+    "texte": "C'est la bonne clé. La réserve est derrière le comptoir de la pharmacie. Le stabilisant est dans une mallette blanche à bande bleue.",
+    "duree": 8.42,
+    "source": "2a14529662103a753fe2ca26f85755277cd7d8e1"
+  },
+  {
+    "fichier": "radio/r_reserve.ogg",
+    "role": "VALCOURT",
+    "texte": "La réserve est derrière le comptoir. Cherchez la mallette blanche à bande bleue.",
+    "duree": 5.63,
+    "source": "e01b537d55cf75d02f3daf6c3b4c392a087c4c4c"
+  },
+  {
+    "fichier": "radio/hopital.ogg",
+    "role": "VALCOURT",
+    "texte": "Vous l'avez. Maintenant, il faut finir le vaccin. La machine de synthèse est dans mon labo de recherche, à l'hôpital. L'entrée des urgences est condamnée par l'armée : passez par l'arrière, le quai de livraison. Attention, c'est tout près du barrage, et la horde est là.",
+    "duree": 16.71,
+    "source": "e6e1367800ad1c4bb450f8d21d156c759b44e8be"
+  },
+  {
+    "fichier": "radio/r_hopital.ogg",
+    "role": "ROUSSEL",
+    "texte": "Le quai de livraison est à l'arrière de l'hôpital, côté barrage. Le labo de recherche est à l'autre bout du bâtiment.",
+    "duree": 7.43,
+    "source": "d86e9615a8b38e8a73b72014252b68d7ac9eb81d"
+  },
+  {
+    "fichier": "radio/machine.ogg",
+    "role": "VALCOURT",
+    "texte": "C'est mon labo. Mettez la dose et le stabilisant dans la machine de synthèse, et lancez-la. Elle met une minute et demie, et elle fait du bruit. Beaucoup de bruit.",
+    "duree": 10.64,
+    "source": "60b5d6f5aa8fcb2832c061dce9dc4cecb1b160f8"
+  },
+  {
+    "fichier": "radio/r_machine.ogg",
+    "role": "VALCOURT",
+    "texte": "La machine de synthèse est contre le mur du labo, avec l'écran. Mettez-y la dose et le stabilisant.",
+    "duree": 6.25,
+    "source": "1d4898f951aa91f210bb159f1e5ea096de669729"
+  },
+  {
+    "fichier": "radio/tenir_machine.ogg",
+    "role": "ROUSSEL",
+    "texte": "Ils entendent la machine, ils arrivent de partout ! Tenez le labo jusqu'à la fin de la synthèse !",
+    "duree": 5.91,
+    "source": "523fd56e6609917682e9b6f95a01a6bb4f6f6dc8"
+  },
+  {
+    "fichier": "radio/machine_finie.ogg",
+    "role": "VALCOURT",
+    "texte": "La synthèse est terminée ! Prenez le flacon dans la machine. Cette fois, c'est le vrai vaccin.",
+    "duree": 6.68,
+    "source": "d8eca353d84b45c48b6e9dc5a069685e2b227ad7"
+  },
+  {
+    "fichier": "radio/r_machine_finie.ogg",
+    "role": "VALCOURT",
+    "texte": "Le vaccin fini est dans la machine, derrière la vitre. Prenez-le.",
+    "duree": 4.84,
+    "source": "15d6ff0d541d8b173906ffc9533c975555d63465"
+  },
+  {
+    "fichier": "radio/commissariat.ogg",
+    "role": "ROUSSEL",
+    "texte": "Bien joué. Le problème, c'est le barrage : mes hommes tirent sur tout ce qui approche, je ne peux pas vous faire passer. Il reste les égouts. La police a scellé les plaques. Le plan des égouts et la clé sont au commissariat.",
+    "duree": 13.92,
+    "source": "2907821a2b1a6f2a612b52f714b89eab8beb8e10"
+  },
+  {
+    "fichier": "radio/r_commissariat.ogg",
+    "role": "ROUSSEL",
+    "texte": "Le plan des égouts et la clé de la plaque sont sur un bureau du commissariat.",
+    "duree": 4.7,
+    "source": "21bf92477a879505633ab4b4323cd056b12de1ba"
+  },
+  {
+    "fichier": "radio/egouts.ogg",
+    "role": "ROUSSEL",
+    "texte": "Vous avez le plan. La plaque est dans la rue, juste devant le commissariat. Descendez, et suivez le collecteur jusqu'à la station de métro.",
+    "duree": 9.31,
+    "source": "f5a39686d7eea1eb79bc6fc0a3a5854069d91426"
+  },
+  {
+    "fichier": "radio/r_egouts.ogg",
+    "role": "ROUSSEL",
+    "texte": "La plaque d'égout est dans la rue, devant le commissariat.",
+    "duree": 4.1,
+    "source": "c2f00cc1acde29d98bfc9e03229f69750bb84173"
+  },
+  {
+    "fichier": "radio/sous.ogg",
+    "role": "ROUSSEL",
+    "texte": "Vous êtes dans les égouts. Suivez le grand collecteur. Plus loin, un mur s'est effondré sur la station de métro. Gardez votre lampe allumée.",
+    "duree": 9.11,
+    "source": "7f7eeb8ac0952d01592b1aeb869083365859072b"
+  },
+  {
+    "fichier": "radio/r_sous.ogg",
+    "role": "ROUSSEL",
+    "texte": "Suivez le collecteur jusqu'au mur effondré : la station de métro est derrière.",
+    "duree": 4.9,
+    "source": "fb71600f78f05bc7e2c244ef8239f968739d75fe"
+  },
+  {
+    "fichier": "radio/metro.ogg",
+    "role": "ROUSSEL",
+    "texte": "La station Bellevigne. Traversez le quai, passez par la rame s'il le faut. Un seul escalier est ouvert : il ressort derrière le barrage, à côté du camp.",
+    "duree": 10.01,
+    "source": "9a0b60ecce35b12b96e1563fe1c2b7cb976cd1fe"
+  },
+  {
+    "fichier": "radio/r_metro.ogg",
+    "role": "ROUSSEL",
+    "texte": "Un seul escalier de la station est ouvert, au bout du quai. Il ressort derrière le barrage.",
+    "duree": 6,
+    "source": "14fb23fdda4a49fe253200caa0665de2eb87adbe"
+  },
+  {
+    "fichier": "radio/survivant.ogg",
+    "role": "SURVIVANT",
+    "texte": "Qui est là ? N'entrez pas ! Vous n'êtes pas l'un d'eux. Écoutez, moi je ne sors pas d'ici. Au commissariat, l'armurerie est fermée par un code : 4071. Prenez ce qu'il y a dedans.",
+    "duree": 15.19,
+    "source": "af2f2cc439a674d144a05af7e17936c0b47b5b10"
+  },
+  {
+    "fichier": "radio/jerrican.ogg",
+    "role": "ROUSSEL",
+    "texte": "Du carburant ! Le groupe électrogène du camp est à sec. Apportez ce jerrican au camp, et on rallume les projecteurs.",
+    "duree": 7.86,
+    "source": "a34b3e0b3657e34c338e49e488505fce78ae3f2d"
+  },
+  {
+    "fichier": "radio/projecteurs.ogg",
+    "role": "ROUSSEL",
+    "texte": "Les projecteurs sont allumés. Si quelque chose sort des égouts, au moins, on le verra venir.",
+    "duree": 6.63,
+    "source": "ab36c485b6ea140f3ac2ce6c3b90fb39909cd8ce"
+  },
+  {
+    "fichier": "radio/camp.ogg",
+    "role": "VALCOURT",
+    "texte": "Vous êtes passé derrière le barrage ! Le camp médical est juste là. Déposez le vaccin dans le sas de dépôt, sur la façade du module blanc.",
+    "duree": 9.31,
+    "source": "6920a1ac295f49fbd04fb8020d889e08d23af7cb"
+  },
+  {
+    "fichier": "radio/r_depot.ogg",
+    "role": "VALCOURT",
+    "texte": "Le sas de dépôt est sur la façade du module blanc du camp, juste derrière le barrage.",
+    "duree": 5.95,
+    "source": "e199c082d03af2e0ef4ed2474cd1780c8f23cb37"
+  },
+  {
+    "fichier": "radio/depot_ok.ogg",
+    "role": "VALCOURT",
+    "texte": "Je l'ai ! Le vaccin est intact. Merci. Nous commençons tout de suite.",
+    "duree": 6.2,
+    "source": "d374d95797bba84246a8797af67bba646f8ebf81"
+  },
+  {
+    "fichier": "radio/colosse.ogg",
+    "role": "ROUSSEL",
+    "texte": "Attention ! Quelque chose d'énorme arrive par les égouts. C'est le Colosse. Abattez-le, et tous ceux qui restent. Après ça, la zone sera libérée.",
+    "duree": 10.47,
+    "source": "ec122433f8f6e437251c942cf8e00f9568fe7136"
+  },
+  {
+    "fichier": "radio/r_colosse.ogg",
+    "role": "ROUSSEL",
+    "texte": "Ne restez pas à portée du Colosse, et visez la tête !",
+    "duree": 3.97,
+    "source": "2b6533d516602a6967917c41f54aaa339e082991"
+  },
+  {
+    "fichier": "radio/victoire.ogg",
+    "role": "ROUSSEL",
+    "texte": "Le Colosse est tombé ! Bravo. L'hélicoptère arrive, mais il ne se posera pas au milieu de ces choses. Rejoignez le terrain vague, après les tentes du camp : j'y ai fait tirer une fusée verte.",
+    "duree": 12.3,
+    "source": "f321a6296abc09c55c0ce3ebf88da193b84cebd2"
+  },
+  {
+    "fichier": "radio/r_lz.ogg",
+    "role": "ROUSSEL",
+    "texte": "La zone d'atterrissage est sur le terrain vague, après les tentes du camp. Suivez la fumée verte.",
+    "duree": 5.88,
+    "source": "3ed2f6cfdcf5d3d3f4e69004743fe8d0e13a6e24"
+  },
+  {
+    "fichier": "radio/lz.ogg",
+    "role": "ROUSSEL",
+    "texte": "Vous y êtes, le pilote vous voit. Tenez la zone jusqu'à ce qu'il se pose, et restez près de la fumée verte !",
+    "duree": 7.18,
+    "source": "eff47cbf8eb37b044e02ec72cd96bddc4db60ae6"
+  },
+  {
+    "fichier": "radio/lz_dehors.ogg",
+    "role": "ROUSSEL",
+    "texte": "Revenez dans la zone ! Il ne se posera pas sans vous.",
+    "duree": 3.83,
+    "source": "d1f3984b4e9e4c477e56ef2d1984e1b805e87022"
+  },
+  {
+    "fichier": "radio/lz_vague.ogg",
+    "role": "ROUSSEL",
+    "texte": "Le bruit du rotor les attire tous. Ils arrivent de partout, tenez bon !",
+    "duree": 5.38,
+    "source": "e6fcff21f37c04d4218595b7f5f21da2867c4cac"
+  },
+  {
+    "fichier": "radio/helico_pose.ogg",
+    "role": "ROUSSEL",
+    "texte": "Il est posé ! Montez à bord, vite !",
+    "duree": 3.58,
+    "source": "2b8e8277211a67919635efc2c1bbcbfcb052e5c2"
+  },
+  {
+    "fichier": "radio/a_bord.ogg",
+    "role": "VALCOURT",
+    "texte": "Merci. Grâce à vous, le vaccin va sauver des milliers de gens. Rentrez, maintenant.",
+    "duree": 6.22,
+    "source": "89a46e7a2efd554e707f16249e52c3ef6fe86a3a"
+  },
+  {
+    "fichier": "radio/blesse.ogg",
+    "role": "ROUSSEL",
+    "texte": "Vous êtes touché ! Reculez et mettez-vous à l'abri.",
+    "duree": 3.96,
+    "source": "81fbd1f56deeb38d1b84fa05aefbed7369f39fe5"
+  },
+  {
+    "fichier": "radio/menace.ogg",
+    "role": "ROUSSEL",
+    "texte": "Ils sont de plus en plus nombreux. Tenez bon, ne restez pas dans un coin !",
+    "duree": 4.85,
+    "source": "869f4f667143e4b00454c83a17851388c269183a"
+  },
+  {
+    "fichier": "radio/technique.ogg",
+    "role": "ROUSSEL",
+    "texte": "Avec le courant, la porte du secteur technique a dû se débloquer. Elle est dans le sas, à droite de l’entrée. C’est par là qu’on rejoint la salle des machines. Deux mille points.",
+    "duree": 10.926,
+    "source": "0267565b6846ab03d68f442ad68b1164c45839a3"
+  },
+  {
+    "fichier": "dicta/d03.ogg",
+    "role": "MARCHAL",
+    "texte": "9 novembre, 6 heures. Ici Marchal, sécurité du sas. On devait sortir à 5 heures avec le premier groupe. L'armée a fait sauter l'entrée. Avec nous dedans. Ils disent que c'est pour contenir la souche. On était quarante. Je ne sais pas combien on est maintenant. Si quelqu'un trouve ça, dites à ma femme que j'ai essayé.",
+    "source": "1488ffc2fd51a2d5d0f9122db849afa7eac331f5"
+  },
+  {
+    "fichier": "dicta/d05.ogg",
+    "role": "VALCOURT",
+    "texte": "Journal de recherche, 4 novembre. Aubertin refuse d'arrêter l'essai. L'armée paie, l'armée décide. Le sujet 01 ne dort plus. Il fait plus de 2,50 m maintenant, et il ne répond plus à son nom. Ils l'ont descendu dans la cuve du secteur technique. Je travaille sur un vaccin, à partir du sang du sujet 06, le seul qui a résisté. Si je n'arrive pas à le finir ici, je le finirai chez moi.",
+    "source": "52554c2a9dc7a7db517b05a8efb49be8f6a30f26"
+  },
+  {
+    "fichier": "dicta/d14.ogg",
+    "role": "MOREAU",
+    "texte": "Ici Claire Moreau, infirmière aux urgences. Il est 14 heures. On a quatre-vingts mordus dans le hall et plus aucun lit. L'armée vient de condamner l'entrée des urgences, avec des planches et des barbelés. Ceux qui sont morts ce matin se sont relevés. Je m'enferme dans la réserve avec les derniers patients.",
+    "source": "9a373b4c28e35522ce710103ec649bbad56f9604"
+  },
+  {
+    "fichier": "dicta/d18.ogg",
+    "role": "FERRAND",
+    "texte": "Sergent Ferrand. On tenait le quai de Bellevigne pour l'évacuation par la rame. La rame n'est jamais partie. Ils sont arrivés par le tunnel, des dizaines. Lambert et Diallo sont tombés. Il me reste un chargeur. Le lieutenant Roussel tient le barrage en surface. Il faut lui dire que l'escalier du bout du quai est encore ouvert. Je vais…",
+    "source": "751f69928dad9f6a16846903ae2897f4bbd67533"
+  },
+  {
+    "fichier": "vivant/hautparleur.ogg",
+    "role": "ARMÉE",
+    "texte": "Avis à la population. Ici l’armée. Le quartier est en quarantaine. Restez à l’intérieur, fermez vos portes et vos fenêtres. N’approchez pas des barrages. Les soldats ont ordre de tirer. Ne laissez entrer personne qui ait été mordu. Je répète, restez à l’intérieur.",
+    "duree": 21.54,
+    "source": "4bc4e178a5f685b629d1d1600a237a86fddf6ce5"
+  }
+]
