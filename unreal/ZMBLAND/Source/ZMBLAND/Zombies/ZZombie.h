@@ -73,6 +73,8 @@ public:
 	void Hear(const FVector& Where, float Wd, float Range, FName Kind);
 	/** Réveil (endormi) dans Delay s. */
 	void Wake(float Delay);
+	/** Il a vu le joueur : il chasse tout de suite (zombies posés par une quête). */
+	void Hunt() { Spot(); }
 
 	UFUNCTION(BlueprintPure, Category = "ZMB") bool IsDead() const { return State == EZZombieState::Mort; }
 	UFUNCTION(BlueprintPure, Category = "ZMB") bool IsCalm() const { return State == EZZombieState::Erre || State == EZZombieState::Endormi; }

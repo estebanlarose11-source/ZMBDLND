@@ -68,9 +68,15 @@ ni respiration) : seuls le recul et la chute à la mort la font bouger.
     Pièces mobiles retirées du décor exporté (`unreal/Outils/retirer_mobiles_carte.py`). Restent pour U11 : les
     lampadaires et fenêtres de la ville qui s'allument quand le portail s'ouvre, les feux et gyrophares des véhicules.
     À essayer (README 38 à 40).
-  - [ ] **U8d.** Maison du docteur Valcourt et glacière du vaccin, pharmacie (pharmacien, clé, réserve), hôpital
-    (machine de synthèse, tenir 90 s), commissariat (plan, armurerie 4071), égouts et métro, jerrican du camp
-    (`campagne.gd`, `quetes.gd`).
+  - [x] **U8d.** `Monde/ZQuetesVille` : maison du Dr Henri Valcourt (deux habitants dans le bureau du fond, glacière
+    du vaccin), pharmacien en blouse blanche qui erre avec la clé (abattu, il la lâche), portes de la réserve et de
+    l'armurerie (deux battants qui tournent ; clé, code du survivant), stabilisant, machine de synthèse (90 s, vague de
+    renfort, écran, voyant, flacon), plan des égouts, jerrican et groupe électrogène (3 projecteurs du camp), sas de
+    dépôt. Renforts posés en cours de partie (`UZPopulationSubsystem::SpawnExtra`, `PickSpawn`). Objets retirés du
+    décor exporté (`unreal/Outils/retirer_quetes_carte.py`). À essayer (README 41 à 43).
+  - [ ] **U8e.** Le souterrain (`souterrain.gd`) : les égouts et le métro n'ont pas été exportés (ils étaient cachés
+    pendant l'export) ; à refaire en C++ (galeries, collecteur, station, rame, lumières qui grésillent, eau, brume),
+    passages plaque -> égouts -> métro -> escalier derrière le barrage (plaque scellée sans le plan), état `Sous`.
 - [ ] **U9. Refuges et sauvegarde** (H7) : lits et radio du camp, `USaveGame` de tout l'état marqué SaveGame
   (`refuges.gd`, `sauvegarde.gd`).
 - [ ] **U10. HUD, titre, pause, mort, carte, options, score** (`hud.gd`, `main.gd`).

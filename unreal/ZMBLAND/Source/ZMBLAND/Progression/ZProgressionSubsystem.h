@@ -70,7 +70,7 @@ public:
 	UPROPERTY(SaveGame) int32 FinalLeft = 0;       // zombies de la dernière vague encore à venir
 	UPROPERTY(SaveGame) int32 Extraction = 0;      // 0, 1 en route, 2 dans la zone, 3 hélico posé, 4 à bord (lot U13)
 	UPROPERTY(SaveGame) int32 Heard = -1;          // étape dont le message a été écouté à une borne
-	FVector2D KeyAt = FVector2D::ZeroVector;       // clé de la réserve par terre
+	UPROPERTY(SaveGame) FVector2D KeyAt = FVector2D::ZeroVector;   // clé de la réserve par terre (x, z)
 	TOptional<FVector2D> PharmacistAt;             // le pharmacien (zombie) tant qu'il marche
 	TOptional<FVector2D> BossAt;                   // le Colosse (lot U13)
 	float ExtractLeft = 0.f;                       // temps à tenir dans la zone d'atterrissage (lot U13)

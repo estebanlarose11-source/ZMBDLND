@@ -178,6 +178,22 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
 40. À envoyer à Claude : une capture d'une vanne de près, une de la turbine en marche, et la ligne « Salle des
     machines : … » du journal.
 
+## Les quêtes de la ville
+
+41. Recompiler, puis **relancer `Content/Python/zmb_import_carte.py`** : la glacière, le stabilisant, le plan des égouts,
+    le jerrican, les voyants de la machine et de la trappe, les battants des portes de la réserve et de l'armurerie sont
+    retirés du décor figé (`unreal/Outils/retirer_quetes_carte.py`, déjà passé) et refaits en acteurs C++.
+42. Jouer (la console `zmb.dieu 1` aide) : entrer dans la maison du Dr Henri Valcourt (deux habitants sortent du bureau
+    du fond), prendre la première dose dans la glacière (le couvercle se lève). Le pharmacien en blouse blanche erre
+    alors dans le quartier de la pharmacie : l'abattre, ramasser la clé, ouvrir la réserve (les deux battants
+    tournent), prendre le stabilisant. À l'hôpital (quai de livraison), lancer la machine de synthèse et tenir 90 s
+    (des renforts arrivent), prendre le vaccin fini. Au commissariat, prendre le plan des égouts ; après avoir frappé
+    au gymnase, taper le code de l'armurerie. Le jerrican de la station rallume les projecteurs du camp ; le vaccin se
+    dépose dans le sas du module blanc.
+43. À envoyer à Claude : une capture de la glacière ouverte, une de la porte de la réserve ouverte, une de l'écran de
+    la machine pendant la synthèse, et les lignes « Quêtes de la ville » et « Quêtes : le pharmacien erre… » du
+    journal. Les égouts et le métro ne sont pas encore là (lot U8e).
+
 ## Dossiers
 
     unreal/ZMBLAND/

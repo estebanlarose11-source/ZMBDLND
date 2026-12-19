@@ -2,9 +2,10 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "Zombies/ZZombie.h"
+#include "Dom/JsonObject.h"
 #include "ZPopulationSubsystem.generated.h"
 
-class AZZombie;
 
 /**
  * La population fixe des zombies (H8, lot U4) : plus de vagues ni de menace affichée. Au lancement de la partie,
@@ -33,6 +34,17 @@ public:
 
 	void OnDeath(AZZombie* Z, bool bHead);
 
+	/**
+	 * Un zombie de plus, posé en cours de partie par une quête (lot U8d : le pharmacien, les deux du bureau de la maison
+	 * Valcourt, la vague de la machine de synthèse). Taille et rayon viennent de game.json ZTYPES ; il ne compte pas dans
+	 * la population fixe (pas dans Dead). bHunt : il chasse tout de suite. Nul si on joue sans zombies.
+	 */
+	AZZombie* SpawnExtra(FZZombieSpawn S, bool bHunt);
+	/** Une place pour un zombie de renfort : sur le navmesh, entre RMin et RMax m du joueur, hors de sa vue. */
+	bool PickSpawn(float RMin, float RMax, FVector& Out) const;
+	/** Zombies vivants (population et renforts). */
+	int32 AliveCount() const;
+
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") int32 Kills = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") int32 Heads = 0;
 	/** Indices (dans population.json) des zombies tués : pour la sauvegarde (U9). */
@@ -42,6 +54,12 @@ public:
 
 private:
 	void SpawnAll();
+	void ReadTypes();
+	AZZombie* SpawnOne(FZZombieSpawn& S, int32 I);
+
+	TSharedPtr<FJsonObject> ZTypes;
+	float BaseDamage = 28.f;
+	bool bOff = false;
 
 	TArray<TWeakObjectPtr<AZZombie>> List;
 	TMap<TWeakObjectPtr<AZZombie>, int32> Index;
