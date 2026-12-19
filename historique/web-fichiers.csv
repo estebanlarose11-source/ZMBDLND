@@ -1,0 +1,127 @@
+fichier (avant);ce qu'il est devenu;où il est maintenant
+art/env.py;supprimé : première version web (Three.js), remplacée par Unreal;
+art/fetch.py;supprimé : première version web (Three.js), remplacée par Unreal;
+art/guns.py;supprimé : première version web (Three.js), remplacée par Unreal;
+art/hands.py;supprimé : première version web (Three.js), remplacée par Unreal;
+art/kit.py;supprimé : première version web (Three.js), remplacée par Unreal;
+art/preview.py;supprimé : première version web (Three.js), remplacée par Unreal;
+art/props.py;supprimé : première version web (Three.js), remplacée par Unreal;
+art/sdf.py;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombie.py;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/make.py;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/brute-poids.png;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/brute-relief.png;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/brute.png;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/civil-poids.png;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/civil-relief.png;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/civil.png;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/femme-poids.png;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/femme-relief.png;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/femme.png;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/pose.json;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/soldat-poids.png;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/soldat-relief.png;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/soldat.png;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/tactique-poids.png;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/tactique-relief.png;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/out/tactique.png;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/pose.py;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/relief.py;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/src/brute.jpg;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/src/civil.jpg;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/src/femme.jpg;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/src/soldat.jpg;supprimé : première version web (Three.js), remplacée par Unreal;
+art/zombies/src/tactique.jpg;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/models/arms.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/arms.glb
+assets/models/gun_bar.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/gun_bar.glb
+assets/models/gun_dbl.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/gun_dbl.glb
+assets/models/gun_fulg.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/gun_fulg.glb
+assets/models/gun_knife.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/gun_knife.glb
+assets/models/gun_mg42.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/gun_mg42.glb
+assets/models/gun_mosin.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/gun_mosin.glb
+assets/models/gun_p38.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/gun_p38.glb
+assets/models/gun_ppsh.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/gun_ppsh.glb
+assets/models/gun_stg44.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/gun_stg44.glb
+assets/models/gun_thompson.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/gun_thompson.glb
+assets/models/gun_trench.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/gun_trench.glb
+assets/models/p_ammo_box.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/p_ammo_box.glb
+assets/models/p_barrel_01.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/p_barrel_01.glb
+assets/models/p_barrel_03.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/p_barrel_03.glb
+assets/models/p_metal_jerrycan_green.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/p_metal_jerrycan_green.glb
+assets/models/p_old_gas_mask.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/p_old_gas_mask.glb
+assets/models/p_old_military_crate.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/p_old_military_crate.glb
+assets/models/p_wooden_crate_01.glb;supprimé : copie identique gardée;unreal/Import/Sources/game/models/p_wooden_crate_01.glb
+assets/tex/concrete_floor_worn_001_arm.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/concrete_floor_worn_001_diff.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/concrete_floor_worn_001_nor.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/concrete_slab_wall_diff.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/concrete_slab_wall_nor.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/concrete_wall_006_diff.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/concrete_wall_006_nor.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/hangar_concrete_floor_diff.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/hangar_concrete_floor_nor.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/metal_plate_arm.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/metal_plate_diff.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/metal_plate_nor.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/painted_metal_shutter_arm.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/painted_metal_shutter_diff.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/painted_metal_shutter_nor.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/rusty_metal_grid_arm.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/rusty_metal_grid_diff.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/tex/rusty_metal_grid_nor.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/zombies/brute-n.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/zombies/brute.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/zombies/civil-n.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/zombies/civil.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/zombies/femme-n.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/zombies/femme.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/zombies/soldat-n.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/zombies/soldat.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/zombies/tactique-n.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+assets/zombies/tactique.webp;supprimé : première version web (Three.js), remplacée par Unreal;
+legacy/build.py;supprimé : première version web (Three.js), remplacée par Unreal;
+legacy/game.js;supprimé : première version web (Three.js), remplacée par Unreal;
+legacy/parts/head.js;supprimé : première version web (Three.js), remplacée par Unreal;
+legacy/parts/render.js;supprimé : première version web (Three.js), remplacée par Unreal;
+legacy/parts/weapons.js;supprimé : première version web (Three.js), remplacée par Unreal;
+legacy/parts/world.js;supprimé : première version web (Three.js), remplacée par Unreal;
+legacy/parts/zombie.js;supprimé : première version web (Three.js), remplacée par Unreal;
+legacy/shell.html;supprimé : première version web (Three.js), remplacée par Unreal;
+package-lock.json;supprimé : première version web (Three.js), remplacée par Unreal;
+package.json;supprimé : première version web (Three.js), remplacée par Unreal;
+src/core/assets.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/core/audio.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/core/engine.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/core/events.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/core/input.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/core/settings.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/core/touch.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/core/util.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/fx/particles.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/game/config.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/game/director.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/game/mystery.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/game/player.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/game/puppet.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/game/quest.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/game/shop.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/game/state.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/game/weapons.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/game/zgen.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/game/zombies.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/main.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/shell.html;supprimé : première version web (Three.js), remplacée par Unreal;
+src/ui/hud.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/world/grid.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/world/layout.js;supprimé : première version web (Three.js), remplacée par Unreal;
+src/world/map.js;supprimé : première version web (Three.js), remplacée par Unreal;
+tools/build.py;supprimé : première version web (Three.js), remplacée par Unreal;
+tools/dbg.js;supprimé : première version web (Three.js), remplacée par Unreal;
+tools/eval.js;supprimé : première version web (Three.js), remplacée par Unreal;
+tools/phone.js;supprimé : première version web (Three.js), remplacée par Unreal;
+tools/play.js;supprimé : première version web (Three.js), remplacée par Unreal;
+tools/shot.js;supprimé : première version web (Three.js), remplacée par Unreal;
+tools/view.js;supprimé : première version web (Three.js), remplacée par Unreal;
+tools/vm.js;supprimé : première version web (Three.js), remplacée par Unreal;
+tools/zc.js;supprimé : première version web (Three.js), remplacée par Unreal;
+tools/zt.js;supprimé : première version web (Three.js), remplacée par Unreal;

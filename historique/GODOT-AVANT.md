@@ -35,3 +35,13 @@ sur polyhaven.com ; les versions utilisées sont déjà dans `unreal/Import/Cart
 
 Retirés aussi parce qu'interdits par le propriétaire : les modèles et les données du canon à impulsion, du pistolet
 à acide et du lance-scie, et la caisse mystère (lot H3).
+
+## La première version web (Three.js), retirée le même jour
+
+Avant Godot, le jeu était une page web (Three.js, esbuild) : `src/` (le jeu en JavaScript), `legacy/`, `tools/`
+(construction et essais Playwright), `art/` (scripts Blender et textures des zombies), `assets/` (modèles et
+textures), `package.json`. Retirée à la demande du propriétaire (« supprime aussi »). Liste fichier par fichier :
+**`historique/web-fichiers.csv`** (126 fichiers). Les 19 modèles de `assets/models/` (bras, anciennes armes,
+caisses, barils) sont gardés à l'identique dans `unreal/Import/Sources/game/models/`. Le reste se récupère avec
+`git show c6a89cc:<chemin>` (dernier commit qui les contient). La description de cette version est dans
+`README-avant.md`.
