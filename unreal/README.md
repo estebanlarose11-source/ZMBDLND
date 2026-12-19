@@ -241,6 +241,26 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
     - ce qui n'est pas revenu comme avant (porte refermée, objet disparu…), s'il y en a ;
     - les erreurs de compilation s'il y en a.
 
+## Titre, pause, options, fin de partie
+
+50. Recompiler (rien à réimporter). Le jeu s'ouvre sur l'**écran titre**, la carte arrêtée et floutée derrière :
+    CONTINUER (si une partie est sauvegardée), NORMAL, COMPLIQUÉ (avec leur record), Options, Quitter. Souris,
+    flèches et Entrée, ou manette (croix et A). Touches C, 1 et 2.
+51. Jouer :
+    - **P** (ou Start) ouvre la **pause**. Échap aussi, en jeu lancé hors de l'éditeur : dans l'éditeur, Échap arrête
+      la partie. La pause montre la quête en cours et ses étapes, et propose : reprendre, options, reprendre au
+      dernier refuge, recommencer, écran titre, quitter.
+    - Les **options** sont : sensibilités, axe inversé, champ de vision, luminosité, volume, taille des sous-titres,
+      qualité, plein écran. Elles sont gardées d'une partie à l'autre. L'onglet Paramètres du sac y mène aussi.
+    - En **Compliqué**, les zombies sont plus coriaces, plus rapides et frappent plus fort.
+    - À la **mort**, l'écran « TU ES MORT » donne le bilan (temps, zombies, documents, trocs), le score et le record du
+      mode. Il propose : reprendre au dernier refuge, nouvelle partie, écran titre. Pas de record avec `zmb.dieu` ou
+      `zmb.sanszombies`.
+52. À envoyer à Claude :
+    - une capture de l'écran titre, une de la pause et une des options ;
+    - une capture de l'écran de fin ;
+    - les erreurs de compilation s'il y en a.
+
 ## Dossiers
 
     unreal/ZMBLAND/

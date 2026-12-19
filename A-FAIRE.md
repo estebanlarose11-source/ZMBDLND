@@ -98,6 +98,16 @@ ni respiration) : seuls le recul et la chute à la mort la font bouger.
   `zmb.sauver`. À essayer (README 47 à 49). L'écran de mort, le bouton « Continuer » (`Summary()`) et l'effacement à la
   victoire viennent avec U10 et U13.
 - [ ] **U10. HUD, titre, pause, mort, carte, options, score** (`hud.gd`, `main.gd`).
+  - [x] **U10a.** `UZMenuWidget` (dessiné en code, jeu flouté et arrêté derrière) :
+    - écran titre (Continuer et ce que contient la sauvegarde, Normal, Compliqué, records) ;
+    - pause (Échap, P, Start) : la quête en cours et ses étapes, reprendre au dernier refuge, recommencer, titre ;
+    - options : sensibilités, axe inversé, champ de vision, luminosité, volume, sous-titres, qualité, plein écran ;
+    - écran de fin : bilan, score, record du mode.
+
+    `UZPartieSubsystem` : mode de jeu (zombies plus coriaces, rapides et forts en Compliqué, d'après game.json
+    MODES), réglages et records gardés dans leur fichier, score. À essayer (README 50 à 52).
+  - [ ] **U10b.** Onglets Carte et Quêtes de l'écran du sac.
+  - [ ] **U10c.** Le HUD au propre (style de l'écran du sac), changer les touches du clavier, volume de l'ambiance.
 - [ ] **U11. Bruit, peur, ville vivante, horde, rayons, effets Niagara, zombies spéciaux, objets à lancer**
   (`bruit.gd`, `peur.gd`, `vivant.gd`, `horde.gd`, `rayons.gd`, `fx.gd`, `speciaux.gd`).
 - [ ] **U12. Établi et armes bricolées** (sans impulsion, acide ni lance-scie) (`craft.gd`, `bricole.gd`).

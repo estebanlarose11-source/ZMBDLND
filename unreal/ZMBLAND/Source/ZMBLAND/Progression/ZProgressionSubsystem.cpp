@@ -333,6 +333,11 @@ FString UZProgressionSubsystem::Objective() const
 	return Steps.Num() ? Steps[Cur()].Obj() : FString();
 }
 
+FString UZProgressionSubsystem::QuestName(int32 Act)
+{
+	return FString(Quests[FMath::Clamp(Act, 0, LastAct)]);
+}
+
 FString UZProgressionSubsystem::QuestTitle() const
 {
 	return Steps.Num() ? FString(Quests[FMath::Clamp(Steps[Cur()].Act, 0, LastAct)]) : FString();

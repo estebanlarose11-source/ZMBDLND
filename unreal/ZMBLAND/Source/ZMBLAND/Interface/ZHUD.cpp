@@ -1,4 +1,5 @@
 #include "Interface/ZHUD.h"
+#include "Core/ZPartieSubsystem.h"
 #include "Blessures/ZWoundsComponent.h"
 #include "Joueur/ZPlayerCharacter.h"
 #include "Armes/ZWeaponComponent.h"
@@ -85,7 +86,8 @@ void AZHUD::DrawSubtitle(float W, float H, float S, UFont* F)
 	}
 	// le texte coupé en lignes de 60 % de l'écran au plus, centrées, sur un bandeau sombre
 	const float MaxW = W * 0.6f;
-	const float Sc = 1.15f;
+	const UZPartieSubsystem* Pa = UZPartieSubsystem::Get(this);
+	const float Sc = 1.15f * (Pa ? Pa->R.Subs : 1.f);    // taille des sous-titres (options, lot U10)
 	TArray<FString> Lines;
 	FString Ln;
 	TArray<FString> Words;

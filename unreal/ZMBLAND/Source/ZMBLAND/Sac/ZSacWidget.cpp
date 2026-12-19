@@ -1,4 +1,5 @@
 #include "Sac/ZSacWidget.h"
+#include "Interface/ZMenuWidget.h"
 #include "Sac/ZInventoryComponent.h"
 #include "Joueur/ZPlayerCharacter.h"
 #include "Armes/ZWeaponComponent.h"
@@ -373,7 +374,13 @@ void UZSacWidget::SetTab(FName T)
 {
 	if (T == "params")
 	{
-		Close();                           // le menu pause et ses réglages : lot U10
+		// les réglages : l'écran des options (lot U10), par la pause
+		APlayerController* PC = GetOwningPlayer();
+		Close();
+		if (UZMenuWidget* M = UZMenuWidget::Show(PC, EZEcran::Pause))
+		{
+			M->ShowOptions();
+		}
 		return;
 	}
 	Tab = T;

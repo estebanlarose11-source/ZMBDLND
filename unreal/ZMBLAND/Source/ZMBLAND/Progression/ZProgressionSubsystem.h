@@ -85,6 +85,8 @@ public:
 	int32 StepState(int32 I) const;
 	FString Objective() const;
 	FString QuestTitle() const;
+	/** Le titre d'une quête (1 à 8) : « QUÊTE 4 · LA PHARMACIE ». */
+	static FString QuestName(int32 Act);
 	TOptional<FVector2D> Target() const;
 	/** Le message de l'étape en cours (ce qu'on entend à une borne). */
 	FName MessageId() const;

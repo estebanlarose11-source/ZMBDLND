@@ -122,6 +122,8 @@ private:
 	void OnMoveForward(const FInputActionValue& V);
 	void OnMoveRight(const FInputActionValue& V);
 	void OnLook(const FInputActionValue& V);
+	void OnLookPad(const FInputActionValue& V);
+	void OnPause(const FInputActionValue& V);
 	void OnSprintStart(const FInputActionValue& V);
 	void OnSprintStop(const FInputActionValue& V);
 	void OnJump(const FInputActionValue& V);
@@ -176,6 +178,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActSlot3;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActUse;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActPadX;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ActPause;
 
 	TWeakObjectPtr<AActor> Target;     // la chose qu'on utiliserait avec E
 	FZPrompt TargetPrompt;
@@ -198,5 +201,5 @@ private:
 	float Bob = 0.f;
 	float HeartT = 0.f;
 	float DeadT = -1.f;
-	bool bDeathHandled = false;   // la reprise au dernier refuge est demandée (une fois)
+	bool bDeathHandled = false;   // l'écran de fin est montré (une fois)
 };

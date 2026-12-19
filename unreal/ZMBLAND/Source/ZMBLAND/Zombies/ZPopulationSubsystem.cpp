@@ -1,5 +1,6 @@
 #include "Zombies/ZPopulationSubsystem.h"
 #include "Progression/ZSaveSubsystem.h"
+#include "Core/ZPartieSubsystem.h"
 #include "Zombies/ZZombie.h"
 #include "Donnees/ZDataSubsystem.h"
 #include "Monde/ZMondeSubsystem.h"
@@ -89,7 +90,16 @@ AZZombie* UZPopulationSubsystem::SpawnOne(FZZombieSpawn& S, int32 I)
 	{
 		return nullptr;
 	}
-	Z->Setup(S, BaseDamage);
+	// le mode de jeu (lot U10) : plus coriaces, plus rapides, plus forts en Compliqué
+	float DmgK = 1.f;
+	if (UZPartieSubsystem* Pa = UZPartieSubsystem::Get(this))
+	{
+		const FZMode M = Pa->Mode(this);
+		S.Hp *= M.HpK;
+		S.Speed *= M.SpeedK;
+		DmgK = M.DmgK;
+	}
+	Z->Setup(S, BaseDamage * DmgK);
 	Z->FinishSpawning(Tr);
 	List.Add(Z);
 	if (I >= 0)
@@ -104,6 +114,10 @@ void UZPopulationSubsystem::SpawnAll()
 	UZDataSubsystem* Data = UZDataSubsystem::Get(GetWorld());
 	const TSharedPtr<FJsonObject> F = Data ? Data->File(TEXT("population")) : nullptr;
 	ReadTypes();
+	if (UZPartieSubsystem* Pa = UZPartieSubsystem::Get(this))
+	{
+		Pa->SpawnedDiff = Pa->Diff;
+	}
 	if (!F.IsValid())
 	{
 		UE_LOG(LogZMB, Warning, TEXT("Population : population.json illisible, pas de zombies"));

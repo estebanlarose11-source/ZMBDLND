@@ -1,5 +1,6 @@
 #include "Progression/ZSaveSubsystem.h"
 #include "Progression/ZSaveGame.h"
+#include "Core/ZPartieSubsystem.h"
 #include "Progression/ZProgressionSubsystem.h"
 #include "Monde/ZMondeSubsystem.h"
 #include "Zombies/ZPopulationSubsystem.h"
@@ -101,7 +102,7 @@ FString UZSaveSubsystem::Summary() const
 	{
 		return FString();
 	}
-	return FString::Printf(TEXT("%s · %d min de jeu"), *S->Quest, FMath::FloorToInt(S->PlayTime / 60.f));
+	return FString::Printf(TEXT("%s · %d min de jeu · %s"), *S->Quest, FMath::FloorToInt(S->PlayTime / 60.f), S->Diff == "hard" ? TEXT("Compliqué") : TEXT("Normal"));
 }
 
 float UZSaveSubsystem::PlayTime(const UWorld* World) const
@@ -147,6 +148,10 @@ bool UZSaveSubsystem::Write(AZPlayerCharacter* P, FName InRefuge, const FString&
 	S->Where = P->GetActorLocation();
 	S->Yaw = P->GetControlRotation().Yaw;
 	S->Health = P->Health;
+	if (const UZPartieSubsystem* Pa = UZPartieSubsystem::Get(P))
+	{
+		S->Diff = Pa->Diff;
+	}
 	S->Battery = P->Battery;
 	UZProgressionSubsystem* Pr = UZProgressionSubsystem::Get(P);
 	if (Pr)
@@ -196,6 +201,11 @@ bool UZSaveSubsystem::LoadAndRestart(const UObject* WorldContext)
 		return false;
 	}
 	Pending = S;
+	if (UZPartieSubsystem* Pa = UZPartieSubsystem::Get(WorldContext))
+	{
+		Pa->Diff = S->Diff;
+		Pa->bTitle = false;
+	}
 	bWorldPending = true;
 	bPlayerPending = true;
 	UE_LOG(LogZMB, Log, TEXT("Sauvegarde : reprise (%s, %s)"), *S->Why, *S->Date.ToString());
@@ -217,7 +227,7 @@ void UZSaveSubsystem::AfterDeath(AZPlayerCharacter* P)
 	{
 		return;
 	}
-	// l'écran de mort (choix reprendre / titre) vient au lot U10 : pour l'instant on reprend tout de suite
+	// sans écran (essais) : on reprend tout de suite ; en jeu, l'écran de fin propose le choix (UZMenuWidget)
 	if (!LoadAndRestart(P))
 	{
 		UE_LOG(LogZMB, Log, TEXT("Sauvegarde : aucune, la partie recommence"));

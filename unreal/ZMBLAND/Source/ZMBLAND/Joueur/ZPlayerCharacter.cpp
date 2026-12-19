@@ -1,5 +1,8 @@
 #include "Joueur/ZPlayerCharacter.h"
 #include "Progression/ZSaveSubsystem.h"
+#include "Core/ZPartieSubsystem.h"
+#include "Core/ZPlayerController.h"
+#include "Interface/ZMenuWidget.h"
 #include "Core/ZCoord.h"
 #include "Armes/ZWeaponComponent.h"
 #include "Interface/ZHUD.h"
@@ -90,6 +93,11 @@ void AZPlayerCharacter::BeginPlay()
 	if (UZPopulationSubsystem* Pop = UZPopulationSubsystem::Get(this))
 	{
 		Weapons->OnNoise.AddUniqueDynamic(Pop, &UZPopulationSubsystem::Noise);
+	}
+	// réglages : champ de vision, luminosité (lot U10)
+	if (const UZPartieSubsystem* Pa = UZPartieSubsystem::Get(this))
+	{
+		Pa->ApplyToPlayer(this);
 	}
 	// partie reprise : armes, sac, blessures, vie (lot U9)
 	if (UZSaveSubsystem* Save = UZSaveSubsystem::Get(this))
@@ -199,6 +207,7 @@ void AZPlayerCharacter::BuildInput()
 	ActSlot3 = MakeAction(TEXT("IA_Arme3"), EInputActionValueType::Boolean);
 	ActUse = MakeAction(TEXT("IA_Utiliser"), EInputActionValueType::Boolean);
 	ActPadX = MakeAction(TEXT("IA_ManetteX"), EInputActionValueType::Boolean);
+	ActPause = MakeAction(TEXT("IA_Pause"), EInputActionValueType::Boolean);
 
 	auto Negated = [this](FEnhancedActionKeyMapping& M)
 	{
@@ -253,6 +262,10 @@ void AZPlayerCharacter::BuildInput()
 	Mapping->MapKey(ActSlot2, EKeys::E_AccentAigu);   // « é »
 	Mapping->MapKey(ActSlot3, EKeys::Three);
 	Mapping->MapKey(ActSlot3, EKeys::Quote);          // « " »
+	// la pause (lot U10) ; dans l'éditeur, Échap arrête le jeu : P fait la même chose
+	Mapping->MapKey(ActPause, EKeys::Escape);
+	Mapping->MapKey(ActPause, EKeys::P);
+	Mapping->MapKey(ActPause, EKeys::Gamepad_Special_Right);
 }
 
 void AZPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -278,7 +291,8 @@ void AZPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	EIC->BindAction(ActForward, ETriggerEvent::Triggered, this, &AZPlayerCharacter::OnMoveForward);
 	EIC->BindAction(ActRight, ETriggerEvent::Triggered, this, &AZPlayerCharacter::OnMoveRight);
 	EIC->BindAction(ActLook, ETriggerEvent::Triggered, this, &AZPlayerCharacter::OnLook);
-	EIC->BindAction(ActLookPad, ETriggerEvent::Triggered, this, &AZPlayerCharacter::OnLook);
+	EIC->BindAction(ActLookPad, ETriggerEvent::Triggered, this, &AZPlayerCharacter::OnLookPad);
+	EIC->BindAction(ActPause, ETriggerEvent::Started, this, &AZPlayerCharacter::OnPause);
 	EIC->BindAction(ActSprint, ETriggerEvent::Started, this, &AZPlayerCharacter::OnSprintStart);
 	EIC->BindAction(ActSprint, ETriggerEvent::Completed, this, &AZPlayerCharacter::OnSprintStop);
 	EIC->BindAction(ActJump, ETriggerEvent::Started, this, &AZPlayerCharacter::OnJump);
@@ -540,9 +554,41 @@ void AZPlayerCharacter::OnMoveRight(const FInputActionValue& V)
 
 void AZPlayerCharacter::OnLook(const FInputActionValue& V)
 {
-	const FVector2D L = V.Get<FVector2D>();
+	// réglages (lot U10) : sensibilité de la souris, axe vertical inversé
+	const UZPartieSubsystem* Pa = UZPartieSubsystem::Get(this);
+	const float K = Pa ? Pa->R.SensMouse : 1.f;
+	const FVector2D L = V.Get<FVector2D>() * K;
 	AddControllerYawInput(L.X);
-	AddControllerPitchInput(-L.Y);
+	AddControllerPitchInput(Pa && Pa->R.bInvert ? L.Y : -L.Y);
+}
+
+void AZPlayerCharacter::OnLookPad(const FInputActionValue& V)
+{
+	const UZPartieSubsystem* Pa = UZPartieSubsystem::Get(this);
+	const float K = Pa ? Pa->R.SensPad : 1.f;
+	const FVector2D L = V.Get<FVector2D>() * K;
+	AddControllerYawInput(L.X);
+	AddControllerPitchInput(Pa && Pa->R.bInvert ? L.Y : -L.Y);
+}
+
+void AZPlayerCharacter::OnPause(const FInputActionValue&)
+{
+	if (!IsAlive())
+	{
+		return;              // l'écran de fin arrive tout seul
+	}
+	if (SacWidget && SacWidget->IsInViewport())
+	{
+		SacWidget->Close();
+		return;
+	}
+	Weapons->SetFire(false);
+	Weapons->SetAim(false);
+	bWantSprint = false;
+	if (AZPlayerController* PC = Cast<AZPlayerController>(Controller))
+	{
+		PC->TogglePause();
+	}
 }
 
 void AZPlayerCharacter::OnSprintStart(const FInputActionValue&) { bWantSprint = true; }
@@ -688,12 +734,16 @@ void AZPlayerCharacter::Tick(float Dt)
 		Camera->bUsePawnControlRotation = false;
 		Camera->SetRelativeRotation(FRotator(-K * 34.f, 0.f, K * 52.f));
 		TickTorch(Dt);
-		if (DeadT > 4.5f && !bDeathHandled)
+		if (DeadT > 2.8f && !bDeathHandled)
 		{
+			// l'écran de fin (lot U10) : reprendre au dernier refuge, nouvelle partie, écran titre
 			bDeathHandled = true;
-			if (UZSaveSubsystem* Save = UZSaveSubsystem::Get(this))
+			if (!UZMenuWidget::Show(Cast<APlayerController>(Controller), EZEcran::Fin, false))
 			{
-				Save->AfterDeath(this);
+				if (UZSaveSubsystem* Save = UZSaveSubsystem::Get(this))
+				{
+					Save->AfterDeath(this);
+				}
 			}
 		}
 		return;

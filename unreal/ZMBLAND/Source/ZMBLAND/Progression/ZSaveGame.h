@@ -36,6 +36,8 @@ public:
 	UPROPERTY() FName Refuge;
 	/** Le titre de la quête en cours (bouton « Continuer »). */
 	UPROPERTY() FString Quest;
+	/** Le mode de la partie (normal, hard). */
+	UPROPERTY() FName Diff = TEXT("normal");
 
 	// --- le joueur
 	UPROPERTY() FVector Where = FVector::ZeroVector;    // position Unreal de l'acteur (centre de la capsule)
