@@ -35,6 +35,7 @@ func find(kind: String) -> String:
 		var w := 3 if kind in D.BIENS[id][2] else 1
 		for i in w: ids.append(id)
 	var id: String = ids[randi() % ids.size()]
+	if G.sac and not G.sac.room(id): return ""     # H4 : sac plein, on le laisse
 	biens[id] = count(id) + 1
 	return id
 

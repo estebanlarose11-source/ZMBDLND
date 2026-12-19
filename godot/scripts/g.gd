@@ -48,6 +48,7 @@ var hud: CanvasLayer
 var fx: Node3D
 var director: Node
 var shop: Node
+var sac: Node3D                       # H4 : le sac de 6 × 4 cases (sac.gd)
 var troc: Node                        # H2 : le troc, plus de Z-Dollars (troc.gd)
 var acces: Node                       # H1 : badges, digicodes, pied-de-biche, pince (acces.gd)
 var quest: Node
@@ -90,6 +91,7 @@ const KEYS := {
 	"utiliser": ["Utiliser, acheter", KEY_E], "recharger": ["Recharger", KEY_R], "couteau": ["Couteau", KEY_V],
 	"soin": ["Trousse de soin", KEY_H], "lampe": ["Lampe torche", KEY_L],
 	"lancer": ["Lancer (bouteille, brique)", KEY_G], "secouer": ["Secouer la lampe", KEY_T],
+	"inventaire": ["Sac (inventaire)", KEY_TAB],
 }
 ## Records par mode (user://records.cfg) : meilleur score, meilleur temps de victoire (0 = pas encore gagné).
 var records := {}

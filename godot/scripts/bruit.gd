@@ -83,7 +83,7 @@ func throw() -> void:
 
 func give(kind: String) -> bool:
 	var P = G.player
-	if P.jets.size() >= MAX_JETS: return false
+	if G.sac and not G.sac.room(kind): return false      # H4 : ce qui rentre dans le sac
 	P.jets.append(kind)
 	return true
 

@@ -239,6 +239,7 @@ func _ready() -> void:
 	_build_over()
 	_build_bench()
 	_build_troc()
+	_build_sac()
 	_build_load()
 	G.message.connect(_on_message)
 	G.hit.connect(_on_hit)
@@ -1258,6 +1259,84 @@ func paint_troc() -> void:
 	else: _grab(screens.troc, "Fermer")
 
 
+# ------------------------------------------------------------------ le sac (H4, sac.gd) : la grille, la ceinture, les armes
+const SAC_CELL := 92
+var sac_grid: Control
+var sac_info: Label
+var sac_belt: Label
+var sac_guns: Label
+var sac_list: VBoxContainer
+
+func _build_sac() -> void:
+	var v := _screen("sac", 0.86)
+	_logo(v, "SAC", 88)
+	sac_info = _label(v, "", _ls("inter_s", 18, Color("#d8ccb0"), 1), HORIZONTAL_ALIGNMENT_CENTER)
+	_gap(v, 12)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 30)
+	_center(v).add_child(row)
+	sac_grid = Control.new()
+	sac_grid.custom_minimum_size = Vector2(SAC_CELL * 6, SAC_CELL * 4)
+	sac_grid.draw.connect(_draw_sac)
+	row.add_child(sac_grid)
+	var side := VBoxContainer.new()
+	side.add_theme_constant_override("separation", 6)
+	side.custom_minimum_size = Vector2(380, 0)
+	row.add_child(side)
+	_label(side, "ARMES", _ls("bebas", 28, Color("#ffd84a"), 2))
+	sac_guns = _label(side, "", _ls("inter_s", 16, Color("#e8dcc0"), 1))
+	_label(side, "À LA CEINTURE", _ls("bebas", 28, Color("#ffd84a"), 2))
+	sac_belt = _label(side, "", _ls("inter_s", 16, Color("#e8dcc0"), 1))
+	sac_belt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label(side, "JETER", _ls("bebas", 28, Color("#ffd84a"), 2))
+	sac_list = VBoxContainer.new()
+	sac_list.add_theme_constant_override("separation", 4)
+	side.add_child(sac_list)
+	_gap(v, 18)
+	_btn(_center(v), "Fermer", func(): G.main.close_sac())
+
+func _draw_sac() -> void:
+	var c := SAC_CELL
+	sac_grid.draw_rect(Rect2(0, 0, c * 6, c * 4), Color(0, 0, 0, 0.55))
+	for e in G.sac.layout():
+		var it: Array = G.sac.ITEMS[e[0]]
+		var r := Rect2(e[1] * c + 3, e[2] * c + 3, e[3] * c - 6, e[4] * c - 6)
+		sac_grid.draw_rect(r, it[3])
+		sac_grid.draw_rect(r, Color(1, 1, 1, 0.25), false, 2.0)
+		var f: Font = Paint.font("inter_b")
+		sac_grid.draw_string(f, r.position + Vector2(8, 22), String(it[2]).to_upper(), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 12, 13, Color("#f0e8d8"))
+	for x in 7: sac_grid.draw_line(Vector2(x * c, 0), Vector2(x * c, c * 4), Color(1, 1, 1, 0.12), 1.0)
+	for y in 5: sac_grid.draw_line(Vector2(0, y * c), Vector2(c * 6, y * c), Color(1, 1, 1, 0.12), 1.0)
+
+func paint_sac() -> void:
+	var S = G.sac
+	var P = G.player
+	sac_info.text = "%d cases prises sur 24 · ce qui ne rentre plus reste par terre" % S.cells_used()
+	var gl: PackedStringArray = []
+	for i in P.guns.size():
+		var w: Dictionary = G.WEAPONS[P.guns[i].id]
+		gl.append("%d · %s  (%s)" % [i + 1, w.name, "arme de poing" if int(w.get("pistol", 0)) == 1 else "arme longue"])
+	sac_guns.text = "\n".join(gl) + "\n2 armes longues et 1 arme de poing au plus"
+	var bl: PackedStringArray = []
+	for id in G.acces.items: bl.append(String(G.acces.ITEMS[id][0]).to_lower())
+	sac_belt.text = ", ".join(bl) if not bl.is_empty() else "rien"
+	for c in sac_list.get_children():
+		c.queue_free()
+	var seen := {}
+	var first: Button = null
+	for id in S.contents():
+		if seen.has(id): continue
+		seen[id] = true
+		var n: int = S.contents().count(id)
+		var b := _btn(sac_list, "Jeter · %s (%d)" % [S.ITEMS[id][2], n], func():
+			S.drop(id)
+			paint_sac())
+		if first == null: first = b
+	sac_grid.queue_redraw()
+	if first: first.grab_focus.call_deferred()
+	else: _grab(screens.sac, "Fermer")
+
+
 func show_over() -> void:
 	over_title.text = "ZONE LIBÉRÉE · VICTOIRE" if G.win else "TU ES MORT"
 	over_title.label_settings.font_color = Color("#7fd36a") if G.win else Color("#b10d0a")
@@ -1356,6 +1435,8 @@ func show_screen(nm: String) -> void:
 		paint_bench()
 	elif nm == "troc":
 		paint_troc()
+	elif nm == "sac":
+		paint_sac()
 
 func _grab(s: Control, text: String) -> void:
 	for b in s.find_children("*", "Button", true, false):

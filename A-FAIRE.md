@@ -1427,7 +1427,11 @@ des captures, et ne casse pas les autres.
   une arme les mains pleines pose celle qu'on tient ; Fulgurant, Souffleur et minigun retirés, mystery.gd supprimé ;
   CHECK caches) : mystery.gd retiré, caches militaires verrouillées (pince ou code), râtelier de
   l'armurerie de police, armes sur les soldats morts ; armes de science-fiction retirées.
-- [ ] **H4. Inventaire limité** : grille (sac 6 × 4), 2 armes longues + 1 arme de poing + corps à corps ; munitions par
+- [x] **H4. Inventaire limité** (fait le 19 décembre 2026 : sac.gd ; sac de 6 × 4 cases, chaque objet a sa taille,
+  « SAC PLEIN » quand rien ne rentre (fini les maximums de 3 trousses / 3 objets à lancer) ; Tab ou Select ouvre le sac,
+  on y jette (l'objet est posé par terre, on peut le reprendre) ; badges et outils à la ceinture ; 2 armes longues + 1 arme
+  de poing (touches 1, 2, 3) ; munitions par calibre reportées à H5 avec les chargeurs ; CHECK sac).
+  Ancien texte du lot : : grille (sac 6 × 4), 2 armes longues + 1 arme de poing + corps à corps ; munitions par
   calibre ; écran d'inventaire (Tab) ; jeter / ramasser.
 - [ ] **H5. Chargeurs réels et usure** : chargeurs comptés, rechargement qui perd le chargeur entamé, enrayement (plus
   fréquent quand l'arme est usée), entretien ; bâton électrique : charge, dégradation, recharge sur batterie.

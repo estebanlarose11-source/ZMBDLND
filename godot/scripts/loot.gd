@@ -118,9 +118,9 @@ func tick(dt: float) -> void:
 func _take(kind: String) -> bool:
 	var P = G.player
 	if kind == "med":
-		if P.meds >= P.MEDS_MAX:
+		if not G.sac.room("trousse"):            # H4 : plus de maximum de 3, la place dans le sac
 			if full_t <= 0.0:
-				G.say("TROUSSES AU MAXIMUM (%d)" % P.MEDS_MAX, Color("#b8c8b0")); full_t = 2.5
+				G.sac.full_msg(); full_t = 2.5
 			return false
 		P.meds += 1
 		Sfx.play("pickup", -6.0)

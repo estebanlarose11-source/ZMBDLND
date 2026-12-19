@@ -364,8 +364,11 @@ func search(sp: Dictionary) -> void:
 			"piles": G.loot._take("pile")
 			"zd":                                # H2 : plus de Z-Dollars, un bien qui se troque
 				var b: String = G.troc.find(sp.kind)
-				Sfx.play("pickup", -8.0)
-				txt.append(("UN " if b in ["cafe", "cigarettes"] else "UNE ") + G.troc.name_of(b).to_upper() + " (TROC)")
+				if b == "":
+					txt.append("SAC PLEIN (%s)" % ("SELECT" if G.inp.dev == "pad" else G.key_name("inventaire")))
+				else:
+					Sfx.play("pickup", -8.0)
+					txt.append(("UN " if b in ["cafe", "cigarettes"] else "UNE ") + G.troc.name_of(b).to_upper() + " (TROC)")
 			"jet":
 				var j: String = "brique" if sp.kind in ["outils", "corps_ouvrier", "caisse"] or String(sp.id).begins_with("egout") else "bouteille"
 				if G.bruit.give(j):
@@ -382,7 +385,7 @@ func roll(kind: String) -> Array:
 	var h: float = G.loot.hunger()
 	w[1] = float(w[1]) * (0.35 + 1.5 * h)
 	if G.player.battery > 85.0: w[4] = float(w[4]) * 0.3
-	if G.player.jets.size() >= 3: w[3] = 0.0
+	if not G.sac.room("brique"): w[3] = 0.0
 	var out: Array = []
 	var names := ["", "munitions", "zd", "jet", "piles", "trousse"]
 	for n in 2:

@@ -23,6 +23,7 @@ var knife_p := false
 var heal_p := false               # H ou croix bas : trousse de soin
 var torch_p := false              # L ou croix haut : lampe torche
 var throw_p := false              # G ou LB : lancer une bouteille, une brique (étape 20)
+var sac_p := false                # Tab ou Select : le sac (H4)
 var shake_p := false              # T ou gauche de la croix : secouer la lampe (étape 23)
 var hold_pad := false             # clic du stick gauche maintenu : retenir son souffle à la lunette (étape 23)
 var sprint_p := false
@@ -163,9 +164,11 @@ func poll() -> void:
 	use_h = _k(G.key_of("utiliser")) or (G.key_of("utiliser") == KEY_E and _k(KEY_F)) or _b(JOY_BUTTON_X)
 	reload_p = kr
 	swap_to = -1
-	swap_p = py or _wheel != 0 or k1 or k2
+	swap_p = py or _wheel != 0 or k1 or k2 or k3
+	sac_p = _ke(G.key_of("inventaire")) or pback
 	if k1: swap_to = 0
 	elif k2: swap_to = 1
+	elif k3: swap_to = 2
 	_wheel = 0
 	knife_p = kv or pb or prb or prs
 	heal_p = kh or pdd
@@ -175,7 +178,7 @@ func poll() -> void:
 	hold_pad = _b(JOY_BUTTON_LEFT_STICK)
 	sprint_p = pls
 	sprint_k = _k(G.key_of("courir"))
-	pause_p = kp or kesc or pstart or pback
+	pause_p = kp or kesc or pstart              # Select ouvre le sac (H4)
 	a_p = kent or kspace or pa
 	b_p = kesc or pb
 	y_p = py

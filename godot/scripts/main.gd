@@ -162,6 +162,9 @@ func _build() -> void:
 	add_child(G.director)
 	G.shop = preload("res://scripts/shop.gd").new()
 	add_child(G.shop)
+	G.sac = preload("res://scripts/sac.gd").new()
+	G.sac.name = "Sac"
+	add_child(G.sac)
 	G.troc = preload("res://scripts/troc.gd").new()
 	G.troc.name = "Troc"
 	add_child(G.troc)
@@ -259,6 +262,7 @@ func _build() -> void:
 	G.shop.reset()
 	G.acces.reset()
 	G.troc.reset()
+	G.sac.reset()
 	G.quest.reset()
 	G.act2.reset()
 	G.campagne.reset()
@@ -447,6 +451,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.shop.reset()
 	G.acces.reset()
 	G.troc.reset()
+	G.sac.reset()
 	G.diff = diff
 	G.demo = demo
 	G.time = 0.0
@@ -511,6 +516,21 @@ func open_troc(m: String) -> void:
 	G.mode = "troc"
 	hud.show_screen("troc")
 	_capture(false)
+
+## H4 : le sac (sac.gd, hud.gd « sac »). Le jeu s'arrête pendant qu'on range.
+func open_sac() -> void:
+	if G.mode != "play":
+		return
+	G.mode = "sac"
+	hud.show_screen("sac")
+	_capture(false)
+
+func close_sac() -> void:
+	if G.mode != "sac":
+		return
+	G.mode = "play"
+	hud.show_screen("")
+	_capture(true)
 
 func close_troc() -> void:
 	if G.mode != "troc":
@@ -676,6 +696,8 @@ func _interact() -> Variant:
 		it = G.extraction.interact()
 	if it == null:
 		it = G.caches.interact()             # H3 : armes au sol, caisses cadenassées (avant la fouille)
+	if it == null:
+		it = G.sac.interact()                # H4 : ce qu'on a jeté par terre
 	if it == null:
 		it = G.craft.interact()
 	if it == null:
@@ -855,9 +877,14 @@ func _process(delta: float) -> void:
 		"troc":
 			if I.pause_p or I.b_p:
 				close_troc()
+		"sac":
+			if I.pause_p or I.b_p or I.sac_p:
+				close_sac()
 		"play":
 			if I.pause_p:
 				pause()
+			elif I.sac_p:
+				open_sac()
 		"fin":
 			if I.pause_p or I.b_p or I.a_p:
 				G.extraction.skip()
@@ -1140,11 +1167,45 @@ func _check_troc() -> void:
 	G.mode = m0
 	T.reset(); P.guns = g0
 
+## H4 : le sac de 6 × 4 cases, 2 armes longues et 1 arme de poing.
+func _check_sac() -> void:
+	var S = G.sac
+	var P = G.player
+	var g0: Array = P.guns.duplicate(true); var c0: int = P.cur; var m0: int = P.meds; var j0: Array = P.jets.duplicate()
+	P.meds = 10; P.jets = ["bouteille", "bouteille"]; G.troc.biens = {}
+	var full_cells: int = S.cells_used()
+	var room_full: bool = S.room("brique")
+	var med_ok: bool = G.loot._take("med")
+	S.drop("trousse")
+	var after: bool = S.room("brique")
+	var it = S.interact()
+	var pick_txt: String = String(it.text.call()) if it != null else "(rien)"
+	if it != null: it.use.call()
+	var back: int = P.meds
+	P.guns = [{"id": "xd", "mag": 16, "res": 0}]; P.cur = 0
+	var r_pistol: int = G.weapons.replaced("deagle")
+	G.weapons.take_gun("m4a1"); G.weapons.take_gun("ak74")
+	var three: Array = P.guns.map(func(g): return g.id)
+	P.cur = 1
+	var r_long: int = G.weapons.replaced("spas12")
+	G.weapons.take_gun("spas12")
+	var after_long: Array = P.guns.map(func(g): return g.id)
+	G.mode = "play"
+	open_sac()
+	var shown: bool = hud.screens.sac.visible
+	var drops: int = hud.sac_list.get_child_count()
+	close_sac()
+	print("CHECK sac : %d/24 cases pleines, place pour une brique %s, trousse refusée %s · après en avoir jeté une %s · « %s » → trousses %d · arme de poing remplacée à %d · 3 armes %s · arme longue remplacée à %d → %s · écran %s (%d boutons Jeter)" % [
+		full_cells, room_full, not med_ok, after, pick_txt, back, r_pistol, three, r_long, after_long, shown, drops])
+	S.reset(); G.troc.reset()
+	P.guns = g0; P.cur = c0; P.meds = m0; P.jets = j0
+
 func _check() -> void:
 	Precharge.write()                    # E4 : ce que la construction a chargé, dans l'ordre (data/precharge.json)
 	_check_acces()
 	_check_caches()
 	_check_troc()
+	_check_sac()
 	G.quest.power_now()
 	_open_doors()
 	G.act2.done_now()
@@ -1430,6 +1491,17 @@ func _tour() -> void:
 			G.inter.listen(b)
 			await _snap("interphone_%d_plan" % k, 20)
 		G.radio.skip(); G.inter.reset()
+		G.cheat.noz = false
+	if only.contains("sacinv"):         # H4 : l'écran du sac (grille 6 × 4, armes, ceinture)
+		G.cheat.noz = true
+		P.meds = 2; P.jets = ["bouteille", "brique"]
+		G.troc.biens = {"conserve": 3, "cigarettes": 2, "alcool": 1, "antibio": 1}
+		G.acces.items = {"badge_service": true, "pied_de_biche": true}
+		G.weapons.take_gun("m4a1")
+		G.mode = "play"
+		open_sac()
+		await _snap("sac_ecran", 8)
+		close_sac()
 		G.cheat.noz = false
 	if only.contains("troc"):           # H2 : le troc avec le survivant du gymnase, à travers la porte
 		G.cheat.noz = true

@@ -641,7 +641,18 @@ func swap_to_idx(to: int) -> void:
 	P.swap = 0.5; P.swap_to = to; P.reload = 0.0
 	Sfx.play("swap", -8.0)
 
-## Nouvelle arme : prend la place libre, sinon remplace celle en main.
+## H4 : 2 armes longues et 1 arme de poing. L'arme que prendre « id » remplacerait (-1 : il y a la place) : celle de
+## la même sorte, celle en main si elle en est.
+func replaced(id: String) -> int:
+	var pist: bool = int(W[id].get("pistol", 0)) == 1
+	var same: Array = []
+	for i in P.guns.size():
+		if P.guns[i].id == id: return i
+		if (int(W[P.guns[i].id].get("pistol", 0)) == 1) == pist: same.append(i)
+	if same.size() < (1 if pist else 2): return -1
+	return P.cur if P.cur in same else same[0]
+
+## Nouvelle arme : prend la place libre de sa sorte, sinon remplace une arme de la même sorte.
 func take_gun(id: String) -> void:
 	var w: Dictionary = W[id]
 	for g in P.guns:
@@ -649,10 +660,11 @@ func take_gun(id: String) -> void:
 			g.mag = w.mag; g.res = w.res
 			return
 	var g := {"id": id, "mag": w.mag, "res": w.res}
-	if P.guns.size() < G.D.MAX_GUNS:
+	var at := replaced(id)
+	if at < 0:
 		P.guns.append(g); P.swap = 0.5; P.swap_to = P.guns.size() - 1
 	else:
-		P.guns[P.cur] = g; P.swap = 0.5; P.swap_to = P.cur
+		P.guns[at] = g; P.swap = 0.5; P.swap_to = at
 	P.reload = 0.0
 	if not id in G.guns_got: G.guns_got.append(id)
 	Sfx.play("swap", -6.0)

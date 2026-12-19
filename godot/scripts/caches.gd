@@ -5,7 +5,8 @@ extends Node3D
 ##   dans les caches de l'armée : caisses fermées par un cadenas qu'on coupe à la pince coupante (acces.gd), puis
 ##     qu'on fouille ; l'arme est posée dessus ;
 ##   à l'armurerie du commissariat (fermée par le code que donne le survivant du gymnase, quetes.gd).
-## On porte 2 armes (G.D.MAX_GUNS) : prendre une arme les mains pleines pose celle qu'on tient à sa place (échange).
+## On porte 2 armes longues et 1 arme de poing (H4, weapons.replaced) : prendre une arme quand sa place est prise pose
+## l'ancienne par terre (échange).
 ## Sauvegardé : cadenas coupés, armes prises, armes posées par le joueur (state / restore).
 
 ## arme au sol à côté d'un corps : point de fouille → arme
@@ -112,9 +113,10 @@ func interact() -> Variant:
 		if d < bd: bd = d; best = e
 	if best == null: return null
 	var w: Dictionary = G.WEAPONS[best.id]
-	var full: bool = P.guns.size() >= G.D.MAX_GUNS and not P.guns.any(func(g): return g.id == best.id)
+	var at: int = G.weapons.replaced(best.id)
+	var full: bool = at >= 0 and P.guns[at].id != best.id
 	var k: String = G.shop.key()
-	var cur: String = G.WEAPONS[P.gun().id].name
+	var cur: String = G.WEAPONS[P.guns[at].id].name if full else ""
 	return {"text": func(): return k + "  Prendre · " + w.name + ((" [color=#a8a090]· pose le %s[/color]" % cur) if full else ""),
 		"use": take.bind(best)}
 
@@ -126,8 +128,9 @@ func take(e: Dictionary) -> void:
 	if mine != null:                             # la même arme : on ne prend que ses munitions
 		mine.res += e.mag + e.res
 	else:
-		if P.guns.size() >= G.D.MAX_GUNS:        # les mains pleines : on pose celle qu'on tient
-			var old: Dictionary = P.gun()
+		var at: int = G.weapons.replaced(e.id)
+		if at >= 0:                              # plus de place pour cette sorte d'arme : on pose l'ancienne
+			var old: Dictionary = P.guns[at]
 			var d := _add("pose", old.id, Vector3(P.x, Rues.floor_y(P.x, P.z) + 0.03, P.z) + Vector3(-sin(P.yaw), 0, -cos(P.yaw)) * 0.5, P.yaw, true)
 			d.mag = old.mag; d.res = old.res
 		G.weapons.take_gun(e.id)
