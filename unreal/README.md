@@ -131,6 +131,20 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
 28. À envoyer à Claude : `Saved/zmb_import_polyhaven.txt` (les lignes ATTENTION surtout) et des captures de près
     (une caisse, un bureau métallique, un lampadaire).
 
+## Troc, butin des zombies, dictaphones
+
+29. Recompiler, puis **relancer `Content/Python/zmb_import_sons.py`** (5 nouveaux sons : les quatre dictaphones
+    `dicta_d03`, `dicta_d05`, `dicta_d14`, `dicta_d18` et la voix du survivant `radio_survivant`).
+30. Jouer :
+    - **le gymnase** (au nord-est de la rue) : E devant la porte pour frapper ; le survivant répond à travers la porte
+      (sous-titré) et donne le code de l'armurerie, 4071. Ensuite, E ouvre le troc : ses offres à droite, ce qu'on a à
+      gauche ; ↑ ↓ ou la souris pour choisir, E / Entrée / clic pour échanger, Échap pour partir ;
+    - **les zombies abattus** lâchent parfois une boîte de munitions (plus souvent quand on en manque), des piles
+      (quand la lampe faiblit) ou une trousse : on marche dessus ou on appuie sur E. Elle disparaît au bout de 50 s ;
+    - **les dictaphones** se jouent sans arrêter le jeu, sous-titrés en bas de l'écran.
+31. À envoyer à Claude : une capture de l'écran de troc, une d'une boîte au sol, une d'un sous-titre, et les erreurs
+    de compilation s'il y en a.
+
 ## Dossiers
 
     unreal/ZMBLAND/

@@ -4,6 +4,12 @@
 #include "Monde/ZGunPickup.h"
 #include "Monde/ZDocWidget.h"
 #include "Monde/ZMondeOutils.h"
+#include "Interface/ZHUD.h"
+#include "Monde/ZLootDrop.h"
+#include "Monde/ZTroc.h"
+#include "Sac/ZInventoryComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Audio/ZAudioSubsystem.h"
 #include "Joueur/ZPlayerCharacter.h"
 #include "Armes/ZWeaponComponent.h"
 #include "Zombies/ZPopulationSubsystem.h"
@@ -63,6 +69,7 @@ void UZMondeSubsystem::LoadDocs()
 			D.Entete = ZMonde::Str(O, TEXT("entete"));
 			D.Texte = ZMonde::Str(O, TEXT("texte"));
 			D.Quete = int32(ZMonde::Num(O, TEXT("quete")));
+			D.Dur = float(ZMonde::Num(O, TEXT("dur")));
 			Docs.Add(D.Id, D);
 		}
 	}
@@ -190,6 +197,11 @@ void UZMondeSubsystem::SpawnAll()
 			Documents.Add(D);
 		}
 	}
+	// le survivant du gymnase (quêtes : il troque à travers la porte)
+	if (AZTroc* Tr = W->SpawnActor<AZTroc>(AZTroc::StaticClass(), FTransform::Identity, Sp))
+	{
+		Tr->Setup("gymnase", 59.3, 46.0);
+	}
 	UE_LOG(LogZMB, Log, TEXT("Monde : %d portes, %d points de fouille, %d corps, %d armes, %d documents"),
 		Doors.Num(), NS, NC, Guns.Num(), Documents.Num());
 }
@@ -278,8 +290,104 @@ void UZMondeSubsystem::Noise(const FVector& Where, float RangeM, FName Kind) con
 	}
 }
 
+void UZMondeSubsystem::ZombieKilled(const FVector& Where)
+{
+	AZPlayerCharacter* P = Cast<AZPlayerCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
+	if (!P || !P->IsAlive())
+	{
+		return;
+	}
+	++SinceDrop;
+	FName Kind;
+	const bool bNoMed = P->Sac && P->Sac->Count(TEXT("trousse")) == 0;
+	if (FMath::FRand() < 0.04f + ((bNoMed && P->Health < P->HealthMax * 0.5f) ? 0.04f : 0.f))
+	{
+		Kind = TEXT("trousse");
+	}
+	else if (FMath::FRand() < 0.03f + 0.3f * FMath::Clamp((0.4f - P->Battery) / 0.4f, 0.f, 1.f))
+	{
+		Kind = TEXT("piles");
+	}
+	else if (SinceDrop >= 9 || FMath::FRand() < 0.16f + 0.26f * (P->Weapons ? P->Weapons->Hunger() : 0.f))
+	{
+		Kind = TEXT("munitions");
+		SinceDrop = 0;
+	}
+	if (Kind.IsNone())
+	{
+		return;
+	}
+	Drops.RemoveAll([](const TWeakObjectPtr<AActor>& A) { return !A.IsValid(); });
+	if (Drops.Num() >= 14)
+	{
+		Drops[0]->Destroy();
+		Drops.RemoveAt(0);
+	}
+	// un peu à côté du corps, posé sur le sol (pas dans un mur : on cherche le sol juste sous ce point)
+	UWorld* W = GetWorld();
+	const float Ang = FMath::FRandRange(0.f, UE_TWO_PI);
+	FVector Pos = Where + FVector(FMath::Cos(Ang), FMath::Sin(Ang), 0.f) * 45.f;
+	FCollisionQueryParams Q(SCENE_QUERY_STAT(ZMBButin), false);
+	Q.AddIgnoredActor(P);
+	FHitResult H;
+	if (W->LineTraceSingleByObjectType(H, Where, Pos, FCollisionObjectQueryParams(ECC_WorldStatic), Q))
+	{
+		Pos = Where;                                    // un mur entre le corps et ce point : au pied du corps
+	}
+	FVector Floor = Pos - FVector(0.f, 0.f, 90.f);
+	if (W->LineTraceSingleByObjectType(H, Pos + FVector(0.f, 0.f, 50.f), Pos - FVector(0.f, 0.f, 400.f), FCollisionObjectQueryParams(ECC_WorldStatic), Q))
+	{
+		Floor = H.ImpactPoint;
+	}
+	FActorSpawnParameters Sp;
+	Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	if (AZLootDrop* L = W->SpawnActor<AZLootDrop>(AZLootDrop::StaticClass(), FTransform(Floor), Sp))
+	{
+		L->Setup(Kind, Floor, Where.Z + 20.f);
+		Drops.Add(L);
+		if (UZAudioSubsystem* Au = UZAudioSubsystem::Get(this))
+		{
+			Au->PlayAt(TEXT("clunk"), Floor + FVector(0.f, 0.f, 20.f), -14.f);
+		}
+	}
+}
+
 void UZMondeSubsystem::ReadDoc(FName Id, AZPlayerCharacter* P)
 {
+	const FZDocText* Dt = Doc(Id);
+	if (Dt && Dt->Kind == TEXT("dictaphone"))
+	{
+		// le dictaphone : on appuie sur lecture, la voix sort du petit haut-parleur ; le jeu continue
+		if (GetWorld()->GetTimeSeconds() < DictaUntil)
+		{
+			return;                                     // il joue déjà
+		}
+		const bool bFirst = !FoundDocs.Contains(Id);
+		FoundDocs.Add(Id);
+		if (AZDocument* D = FindDocument(Id))
+		{
+			D->SetFound();
+		}
+		const float Dur = Dt->Dur > 0.f ? Dt->Dur : 20.f;
+		DictaUntil = GetWorld()->GetTimeSeconds() + Dur + 0.5f;
+		if (UZAudioSubsystem* Au = UZAudioSubsystem::Get(this))
+		{
+			Au->Play(FName(*(TEXT("dicta_") + Id.ToString())), -2.f, 1.f);
+		}
+		FString Who = Dt->Entete;
+		Who.Split(TEXT("·"), nullptr, &Who);            // « Dictaphone · agent Marchal, … » -> « agent Marchal, … »
+		Who.TrimStartAndEndInline();
+		APlayerController* PC = P ? Cast<APlayerController>(P->GetController()) : nullptr;
+		if (AZHUD* Hud = PC ? Cast<AZHUD>(PC->GetHUD()) : nullptr)
+		{
+			Hud->Subtitle(TEXT("DICTAPHONE · ") + Who.ToUpper(), Fill(Dt->Texte), Dur);
+		}
+		if (bFirst && P)
+		{
+			P->Say(FString::Printf(TEXT("DOCUMENT %d / %d"), FoundDocs.Num(), Docs.Num()), FLinearColor(FColor(216, 200, 160)));
+		}
+		return;
+	}
 	const bool bNew = !FoundDocs.Contains(Id);
 	FoundDocs.Add(Id);
 	if (AZDocument* D = FindDocument(Id))

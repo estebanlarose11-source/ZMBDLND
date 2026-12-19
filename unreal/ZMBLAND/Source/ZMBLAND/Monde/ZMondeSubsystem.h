@@ -19,6 +19,7 @@ struct FZDocText
 	FString Entete;
 	FString Texte;
 	int32 Quete = 0;
+	float Dur = 0.f;         // dictaphone : durée de l'enregistrement (s)
 };
 
 /**
@@ -52,6 +53,10 @@ public:
 	UPROPERTY(SaveGame) TSet<FName> TakenGuns;
 	/** Courant du complexe : 0 coupé, 1 revient, 2 rétabli (lot U8). */
 	UPROPERTY(SaveGame) int32 Power = 0;
+	/** Le survivant du gymnase : 0 caché, 1 il a répondu (code de l'armurerie donné, il troque). */
+	UPROPERTY(SaveGame) int32 Survivant = 0;
+	/** Échanges faits (fin de partie : bilan). */
+	UPROPERTY(SaveGame) int32 Trocs = 0;
 
 	bool ZoneOpen(FName Z) const { return OpenZones.Contains(Z); }
 	void OpenZone(FName Z);
@@ -76,7 +81,12 @@ public:
 	/** Le bruit (pas, porte forcée…) : les zombies l'entendent (UZPopulationSubsystem). */
 	void Noise(const FVector& Where, float RangeM, FName Kind) const;
 
-	/** Lit un document (pause, écran plein) ; le marque trouvé. */
+	/** Un zombie vient de tomber là (centre du corps) : parfois il lâche une boîte de munitions, des piles ou une
+	 *  trousse (AZLootDrop). 16 % par zombie, jusqu'à 42 % quand le joueur manque de munitions, au plus tard une boîte
+	 *  toutes les 9 éliminations ; piles plus probables quand la lampe faiblit ; trousse rare. 14 au sol au plus. */
+	void ZombieKilled(const FVector& Where);
+
+	/** Lit un document (pause, écran plein) ; le marque trouvé. Un dictaphone se joue sans pause, sous-titré. */
 	void ReadDoc(FName Id, AZPlayerCharacter* P);
 
 private:
@@ -92,4 +102,7 @@ private:
 	TMap<FName, TArray<float>> Loot;
 	TMap<FName, FZDocText> Docs;
 	TArray<TPair<FName, TArray<FName>>> Biens;          // bien -> sortes de meubles où on le trouve surtout
+	float DictaUntil = -1.f;                            // un dictaphone joue jusqu'à ce moment (temps du monde)
+	int32 SinceDrop = 0;                                // éliminations depuis la dernière boîte de munitions
+	TArray<TWeakObjectPtr<AActor>> Drops;               // butin au sol, le plus ancien d'abord
 };

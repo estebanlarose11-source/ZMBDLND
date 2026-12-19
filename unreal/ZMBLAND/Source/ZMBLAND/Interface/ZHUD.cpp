@@ -16,6 +16,109 @@ void AZHUD::Say(const FString& Text, FLinearColor Color)
 	MsgUntil = GetWorld()->GetTimeSeconds() + 2.5f;
 }
 
+void AZHUD::Subtitle(const FString& Who, const FString& Text, float Dur)
+{
+	// une phrase à la fois, chacune affichée le temps de la dire (au prorata de sa longueur)
+	SubWho = Who;
+	SubParts.Reset();
+	SubEnds.Reset();
+	FString Cur;
+	for (int32 i = 0; i < Text.Len(); ++i)
+	{
+		const TCHAR C = Text[i];
+		Cur.AppendChar(C);
+		if ((C == TEXT('.') || C == TEXT('!') || C == TEXT('?')) && (i + 1 >= Text.Len() || Text[i + 1] == TEXT(' ')))
+		{
+			Cur.TrimStartAndEndInline();
+			if (!Cur.IsEmpty())
+			{
+				SubParts.Add(Cur);
+			}
+			Cur.Reset();
+		}
+	}
+	Cur.TrimStartAndEndInline();
+	if (!Cur.IsEmpty())
+	{
+		if (Cur.Len() <= 2 && SubParts.Num() > 0)
+		{
+			SubParts.Last() += TEXT(" ") + Cur;      // le « » » de fin reste avec la dernière phrase
+		}
+		else
+		{
+			SubParts.Add(Cur);
+		}
+	}
+	int32 Total = 0;
+	for (const FString& P : SubParts)
+	{
+		Total += P.Len();
+	}
+	const float T0 = GetWorld()->GetTimeSeconds();
+	int32 Acc = 0;
+	for (const FString& P : SubParts)
+	{
+		Acc += P.Len();
+		SubEnds.Add(T0 + FMath::Max(Dur, 2.f) * float(Acc) / float(FMath::Max(1, Total)));
+	}
+}
+
+bool AZHUD::SubtitleOn() const
+{
+	return SubEnds.Num() > 0 && GetWorld() && GetWorld()->GetTimeSeconds() < SubEnds.Last();
+}
+
+void AZHUD::DrawSubtitle(float W, float H, float S, UFont* F)
+{
+	if (!SubtitleOn())
+	{
+		return;
+	}
+	const float Now = GetWorld()->GetTimeSeconds();
+	int32 I = 0;
+	while (I < SubEnds.Num() - 1 && Now >= SubEnds[I])
+	{
+		++I;
+	}
+	// le texte coupé en lignes de 60 % de l'écran au plus, centrées, sur un bandeau sombre
+	const float MaxW = W * 0.6f;
+	const float Sc = 1.15f;
+	TArray<FString> Lines;
+	FString Ln;
+	TArray<FString> Words;
+	SubParts[I].ParseIntoArray(Words, TEXT(" "));
+	for (const FString& Wd : Words)
+	{
+		const FString Try = Ln.IsEmpty() ? Wd : Ln + TEXT(" ") + Wd;
+		float Tw = 0.f, Th = 0.f;
+		GetTextSize(Try, Tw, Th, F, Sc);
+		if (Tw > MaxW && !Ln.IsEmpty())
+		{
+			Lines.Add(Ln);
+			Ln = Wd;
+		}
+		else
+		{
+			Ln = Try;
+		}
+	}
+	if (!Ln.IsEmpty())
+	{
+		Lines.Add(Ln);
+	}
+	const float Lh = 24.f * S * Sc;
+	float Y = H * 0.84f - Lines.Num() * Lh;
+	DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.45f), W * 0.2f - 16.f * S, Y - 30.f * S, W * 0.6f + 32.f * S, Lines.Num() * Lh + 40.f * S);
+	DrawText(SubWho, FLinearColor(0.91f, 0.78f, 0.45f), W * 0.2f, Y - 24.f * S, F, 1.f);
+	for (const FString& L : Lines)
+	{
+		float Tw = 0.f, Th = 0.f;
+		GetTextSize(L, Tw, Th, F, Sc);
+		DrawText(L, FLinearColor(0.93f, 0.91f, 0.86f), W * 0.5f - Tw * 0.5f, Y, F, Sc);
+		Y += Lh;
+	}
+}
+
 void AZHUD::Bar(float X, float Y, float W, float H, float K, const FLinearColor& C, const FString& Label)
 {
 	DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.55f), X, Y, W, H);
@@ -130,6 +233,8 @@ void AZHUD::DrawHUD()
 			DrawRect(FLinearColor(0.91f, 0.85f, 0.66f), W * 0.5f - Bw * 0.5f + 2.f, Y + Th + 16.f * S + 2.f, (Bw - 4.f) * K, 8.f * S - 4.f);
 		}
 	}
+
+	DrawSubtitle(W, H, S, Small);
 
 	// messages
 	if (GetWorld()->GetTimeSeconds() < MsgUntil && !Msg.IsEmpty())

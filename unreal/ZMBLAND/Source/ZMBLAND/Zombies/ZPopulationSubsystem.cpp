@@ -1,6 +1,7 @@
 #include "Zombies/ZPopulationSubsystem.h"
 #include "Zombies/ZZombie.h"
 #include "Donnees/ZDataSubsystem.h"
+#include "Monde/ZMondeSubsystem.h"
 #include "Core/ZCoord.h"
 #include "ZMBLAND.h"
 #include "Engine/World.h"
@@ -180,5 +181,9 @@ void UZPopulationSubsystem::OnDeath(AZZombie* Z, bool bHead)
 	if (const int32* I = Index.Find(Z))
 	{
 		Dead.AddUnique(*I);
+	}
+	if (UZMondeSubsystem* M = Z ? UZMondeSubsystem::Get(Z) : nullptr)
+	{
+		M->ZombieKilled(Z->GetActorLocation());        // parfois, il lâche quelque chose
 	}
 }

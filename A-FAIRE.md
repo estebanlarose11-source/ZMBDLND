@@ -49,9 +49,10 @@ ni respiration) : seuls le recul et la chute à la mort la font bouger.
   `AZCorpse`, `AZGunPickup` (armes sur les morts et dans les caisses, échange d'arme), `AZDocument` et l'écran de
   lecture `UZDocWidget` ; E / X de la manette (X recharge quand il n'y a rien devant soi), ligne d'aide, barre de
   maintien, petits repères pâles de près. À essayer sur le PC.
-- [ ] **U7b. Troc, butin des zombies, dictaphones** : écran de troc avec le survivant du gymnase (référence :
-  `unreal/A-PORTER/scripts/troc.gd`, `shop.gd`), ce que lâchent les zombies (`loot.gd`), dictaphones qu'on entend
-  (sons dans `unreal/Import/Sources/dicta/`), scènes figées du récit (`recit.gd`).
+- [ ] **U7b. Troc, butin des zombies, dictaphones** : fait en C++, à essayer sur le PC (README, étapes 29 à 31) :
+  `AZTroc` (porte du gymnase : frapper, le code 4071, puis troquer) et l'écran `UZTrocWidget` (troc.json),
+  `AZLootDrop` et `UZMondeSubsystem::ZombieKilled` (munitions, piles, trousse), dictaphones joués et sous-titrés
+  (`AZHUD::Subtitle`). Reste : scènes figées du récit (`recit.gd`).
 - [ ] **U8. Progression** : étapes de `radio.json` (voix dans `unreal/Import/Sources/radio/`), interphones, quêtes,
   campagne, courant du complexe (portes qui en ont besoin), portes secrètes révélées (`radio.gd`, `interphones.gd`,
   `quest.gd`, `quetes.gd`, `campagne.gd`).
