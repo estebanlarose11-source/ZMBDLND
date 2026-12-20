@@ -50,8 +50,8 @@ namespace
 
 	void Box(const FCtx& C, const FBox2D& B, const FLinearColor& Fill, const FLinearColor& Edge = FLinearColor::Transparent, float Bw = 0.f, float Rad = 8.f)
 	{
-		const FSlateRoundedBoxBrush Brush(Fill, Rad * C.S, Edge, Bw * C.S);
-		FSlateDrawElement::MakeBox(C.L, C.Layer, C.G.ToPaintGeometry(B.GetSize() * C.S, FSlateLayoutTransform(C.P(B.Min.X, B.Min.Y))), &Brush);
+		const FSlateRoundedBoxBrush Brush(FLinearColor::White, Rad * C.S, Edge, Bw * C.S);
+		FSlateDrawElement::MakeBox(C.L, C.Layer, C.G.ToPaintGeometry(B.GetSize() * C.S, FSlateLayoutTransform(C.P(B.Min.X, B.Min.Y))), &Brush, ESlateDrawEffect::None, Fill);
 	}
 
 	/** Texte ; Baseline : ligne de base ; Align 0 gauche, 1 centré, 2 droite (dans la largeur W). */
@@ -151,7 +151,8 @@ TSharedRef<SWidget> UZMenuWidget::RebuildWidget()
 	if (WidgetTree && !WidgetTree->RootWidget)
 	{
 		UBackgroundBlur* Blur = WidgetTree->ConstructWidget<UBackgroundBlur>(UBackgroundBlur::StaticClass(), TEXT("Flou"));
-		Blur->SetBlurStrength(10.f);
+		Blur->SetBlurStrength(0.f);
+		Blur->SetVisibility(ESlateVisibility::HitTestInvisible);
 		WidgetTree->RootWidget = Blur;
 	}
 	return Super::RebuildWidget();
@@ -215,15 +216,18 @@ void UZMenuWidget::Open(EZEcran InScreen, bool bWin)
 		bFullscreen = Us->GetFullscreenMode() != EWindowMode::Windowed;
 	}
 	Build();
+	SetVisibility(ESlateVisibility::Visible);
 	if (!IsInViewport())
 	{
 		AddToViewport(30);
 	}
 	FInputModeUIOnly Mode;
 	Mode.SetWidgetToFocus(TakeWidget());
-	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
+	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 	PC->SetInputMode(Mode);
 	PC->bShowMouseCursor = true;
+	SetUserFocus(PC);
+	SetKeyboardFocus();
 	if (AHUD* Hud = PC->GetHUD())
 	{
 		Hud->bShowHUD = Screen != EZEcran::Titre;
@@ -765,7 +769,7 @@ void UZMenuWidget::SetFromMouse(int32 I, float RefX)
 FReply UZMenuWidget::NativeOnKeyDown(const FGeometry& G, const FKeyEvent& E)
 {
 	const FKey K = E.GetKey();
-	if (OpenT < 0.2f)
+	if (Screen != EZEcran::Titre && OpenT < 0.2f)
 	{
 		return FReply::Handled();       // la touche qui a ouvert l'écran ne le referme pas
 	}
@@ -847,7 +851,7 @@ FReply UZMenuWidget::NativeOnMouseButtonDown(const FGeometry& G, const FPointerE
 		}
 		return FReply::Handled();
 	}
-	if (OpenT < 0.2f || E.GetEffectingButton() != EKeys::LeftMouseButton)
+	if ((Screen != EZEcran::Titre && OpenT < 0.2f) || E.GetEffectingButton() != EKeys::LeftMouseButton)
 	{
 		return FReply::Handled();
 	}
@@ -912,9 +916,11 @@ int32 UZMenuWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allotte
 	const float S = FMath::Min(Size.X / Ref.X, Size.Y / Ref.Y);
 	const FCtx C{OutDrawElements, AllottedGeometry, (Size - Ref * S) * 0.5f, S, LayerId + 1};
 	{
-		const float Dark = Screen == EZEcran::Titre ? 0.55f : (Screen == EZEcran::Fin ? 0.7f : 0.66f);
-		const FSlateRoundedBoxBrush Veil(FLinearColor(0.f, 0.f, 0.f, Dark), 0.f);
-		FSlateDrawElement::MakeBox(OutDrawElements, C.Layer, AllottedGeometry.ToPaintGeometry(), &Veil);
+		const FLinearColor Fond = Screen == EZEcran::Titre
+			? FLinearColor(0.009f, 0.015f, 0.019f, 1.f)
+			: FLinearColor(0.f, 0.f, 0.f, Screen == EZEcran::Fin ? 0.82f : 0.78f);
+		const FSlateRoundedBoxBrush Veil(FLinearColor::White, 0.f);
+		FSlateDrawElement::MakeBox(OutDrawElements, C.Layer, AllottedGeometry.ToPaintGeometry(), &Veil, ESlateDrawEffect::None, Fond);
 	}
 	const APlayerController* PC = GetOwningPlayer();
 	const float Blink = 0.75f + 0.25f * FMath::Sin(OpenT * 5.f);
