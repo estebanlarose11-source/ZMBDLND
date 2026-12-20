@@ -87,11 +87,11 @@ public:
  UPROPERTY(SaveGame) bool bExitOpen = false;
  UPROPERTY(SaveGame) bool bPhaseTwo = false;
  UPROPERTY(SaveGame) float BossHealth = 2200.f;
- FString CendresPrompt() const;
- void CendresUse();
+ FString CendresPrompt(const AZPlayerCharacter* User = nullptr) const;
+ void CendresUse(AZPlayerCharacter* User = nullptr);
  void FreeElise();
  void Betrayal();
- int32 EvacCount() const { return 2 + int32(bCamille) + int32(bMarc); }
+ int32 EvacCount() const;
 
 	bool bInLZ = false;
 
@@ -136,6 +136,8 @@ public:
 	void Resumed() { IntroT = 0.f; }
 
 private:
+    friend class AZPlayerCharacter;
+    TOptional<FVector2D> SharedTarget;
 	void LoadLines();
  void TickCendres(float Dt, AZPlayerCharacter* P);
  TWeakObjectPtr<AZZombie> Colosse;

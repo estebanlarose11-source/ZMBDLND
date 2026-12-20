@@ -16,10 +16,18 @@ namespace ZCendres
  constexpr double Rayon = 6.;
 }
 
-FString UZProgressionSubsystem::CendresPrompt() const
+int32 UZProgressionSubsystem::EvacCount() const
 {
- if (!InCity()) return FString();
- const FVector2D Here = PlayerMap();
+ return 2 + int32(bCamille) + int32(bMarc) + int32(GetWorld()->GetNumPlayerControllers() > 1 || GetWorld()->GetNetMode()==NM_Client);
+}
+
+FString UZProgressionSubsystem::CendresPrompt(const AZPlayerCharacter* User) const
+{
+ if (!User) User=Player();
+ if (!User) return {};
+ const FVector Map=ZCoord::ToMap(User->GetActorLocation());
+ if (Map.Y < -1.5 || Map.Z <= 16.5) return {};
+ const FVector2D Here(Map.X, Map.Z);
  if (Final == 0)
  {
   if (Stab && !bMarc && FVector2D::Distance(Here,ZCendres::Reserve)<2.8)
@@ -34,12 +42,14 @@ FString UZProgressionSubsystem::CendresPrompt() const
  return FString();
 }
 
-void UZProgressionSubsystem::CendresUse()
+void UZProgressionSubsystem::CendresUse(AZPlayerCharacter* User)
 {
- if (CendresPrompt().IsEmpty()) return;
+ if (!User) User=Player();
+ if (!User || CendresPrompt(User).IsEmpty()) return;
+ const FVector Map=ZCoord::ToMap(User->GetActorLocation());
  if (Final == 0)
  {
-  if (FVector2D::Distance(PlayerMap(),ZCendres::Reserve)<2.8)
+  if (FVector2D::Distance(FVector2D(Map.X,Map.Z),ZCendres::Reserve)<2.8)
   {
    bMarc = true;
    if (!bCamille) { Say("seul"); Say("mensonge"); }
@@ -54,6 +64,16 @@ void UZProgressionSubsystem::CendresUse()
  }
  else if (Extraction == 3)
  {
+  for (auto It=GetWorld()->GetPlayerControllerIterator(); It; ++It)
+  {
+   auto* Ally=It->Get() ? Cast<AZPlayerCharacter>(It->Get()->GetPawn()) : nullptr;
+   if (!Ally || !Ally->IsAlive()) { User->Say(TEXT("Attends ton équipe")); return; }
+   const FVector At=ZCoord::ToMap(Ally->GetActorLocation());
+   if (At.Y < -1.5 || FVector2D::Distance(FVector2D(At.X,At.Z),ZCendres::Piste)>ZCendres::Rayon)
+   { User->Say(TEXT("Regroupez-vous tous dans la zone")); return; }
+  }
+  for (auto It=GetWorld()->GetPlayerControllerIterator(); It; ++It)
+   if (It->Get() && It->Get()->GetPawn()) It->Get()->GetPawn()->SetCanBeDamaged(false);
   Extraction = 4;
   if (auto* P = Player()) P->SetCanBeDamaged(false);
   Say(EvacCount()>2 ? FName("compter") : FName("oublie"));
@@ -185,6 +205,17 @@ void UZProgressionSubsystem::TickCendres(float Dt, AZPlayerCharacter* P)
  }
  const bool WasInside=bInLZ;
  bInLZ=InCity() && FVector2D::Distance(PlayerMap(),ZCendres::Piste)<=ZCendres::Rayon;
+ if (!bInLZ && GetWorld()->GetNumPlayerControllers()>1)
+ {
+  for (auto It=GetWorld()->GetPlayerControllerIterator(); It; ++It)
+  {
+   auto* Ally=It->Get() ? Cast<AZPlayerCharacter>(It->Get()->GetPawn()) : nullptr;
+   if (!Ally || !Ally->IsAlive()) continue;
+   const FVector At=ZCoord::ToMap(Ally->GetActorLocation());
+   if (At.Y > -1.5 && FVector2D::Distance(FVector2D(At.X,At.Z),ZCendres::Piste)<=ZCendres::Rayon)
+   { bInLZ=true; break; }
+  }
+ }
  DrawDebugCircle(GetWorld(),ZCoord::ToUE(70.,.25,142.),600.f,64,FColor::Green,false,-1.f,0,5.f,FVector::ForwardVector,FVector::RightVector,false);
  if (!bInLZ)
  {

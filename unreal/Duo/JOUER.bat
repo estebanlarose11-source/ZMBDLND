@@ -23,6 +23,9 @@ powershell.exe -NoProfile -Command "Get-NetIPAddress -AddressFamily IPv4 | Where
 echo Autorise le jeu sur reseau prive seulement. Pas de redirection de port.
 pause
 set "URL=/Game/ZMB/Cartes/L_LaBreche?listen"
+choice /c ON /n /m "Reprendre le dernier refuge duo si disponible ? O/N "
+if errorlevel 2 goto run
+set "URL=/Game/ZMB/Cartes/L_LaBreche?listen?DuoResume"
 goto run
 :join
 set "ADDR="

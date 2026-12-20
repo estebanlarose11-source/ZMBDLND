@@ -52,6 +52,11 @@ public:
 	FName LastRefuge() const { return Refuge; }
 
 	static const TCHAR* Slot;
+    const TCHAR* ActiveSlot() const;
+    void BeginDuo(bool bResume);
+    void RememberGuest(AZPlayerCharacter* Guest);
+    void RestoreGuest(AZPlayerCharacter* Guest);
+    void SyncClock(float Time) { if (GetWorld()) PlayBase=Time-PlayTime(GetWorld())+PlayBase; }
 
 private:
 	static void Store(UObject* Obj, TArray<uint8>& Out);
@@ -61,6 +66,7 @@ private:
 	void Reopen(const UObject* WorldContext);
 
 	UPROPERTY(Transient) TObjectPtr<UZSaveGame> Pending;
+    UPROPERTY(Transient) TObjectPtr<UZSaveGame> GuestSave;
 	bool bWorldPending = false;
 	bool bPlayerPending = false;
 	TWeakObjectPtr<UWorld> RestoredWorld;

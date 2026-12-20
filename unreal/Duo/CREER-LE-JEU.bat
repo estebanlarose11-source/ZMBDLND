@@ -22,6 +22,7 @@ set "ZMBROOT=%CD%"
 set "PROJ=%ROOT%\ZMBLAND.uproject"
 if not exist "%PROJ%" goto missing
 if not exist "Source\ZMBLANDEditor.Target.cs" goto missing
+if not exist "Source\ZMBLAND\Joueur\ZDuo.cpp" goto missing
 findstr /c:"ServerSupport" "Source\ZMBLAND\Joueur\ZPlayerCharacter.h" >nul || goto missing
 if not exist "%HERE%JOUER.bat" goto missing
 if not exist "Content\Python\zmb_import_carte.py" goto missing

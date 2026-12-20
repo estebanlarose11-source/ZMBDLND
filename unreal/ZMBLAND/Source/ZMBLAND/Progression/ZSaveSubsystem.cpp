@@ -68,14 +68,15 @@ UZSaveSubsystem* UZSaveSubsystem::Get(const UObject* WorldContext)
 
 bool UZSaveSubsystem::Exists() const
 {
-	return UGameplayStatics::DoesSaveGameExist(Slot, 0);
+	return UGameplayStatics::DoesSaveGameExist(ActiveSlot(), 0);
 }
 
 void UZSaveSubsystem::Erase()
 {
+    if (GetWorld() && GetWorld()->GetNetMode()==NM_Client) return;
 	if (Exists())
 	{
-		UGameplayStatics::DeleteGameInSlot(Slot, 0);
+		UGameplayStatics::DeleteGameInSlot(ActiveSlot(), 0);
 		UE_LOG(LogZMB, Log, TEXT("Sauvegarde : effacée"));
 	}
 }
@@ -86,7 +87,7 @@ UZSaveGame* UZSaveSubsystem::Read() const
 	{
 		return nullptr;
 	}
-	UZSaveGame* S = Cast<UZSaveGame>(UGameplayStatics::LoadGameFromSlot(Slot, 0));
+	UZSaveGame* S = Cast<UZSaveGame>(UGameplayStatics::LoadGameFromSlot(ActiveSlot(), 0));
 	if (!S || S->Version != UZSaveGame::CurrentVersion)
 	{
 		UE_LOG(LogZMB, Warning, TEXT("Sauvegarde : illisible ou d'une autre version, ignorée"));
@@ -132,6 +133,15 @@ void UZSaveSubsystem::Load(UObject* Obj, const TArray<uint8>& In)
 bool UZSaveSubsystem::Write(AZPlayerCharacter* P, FName InRefuge, const FString& Why)
 {
 	UWorld* W = P ? P->GetWorld() : nullptr;
+    if (!W || W->GetNetMode()==NM_Client) return false;
+    if (W->GetNetMode()==NM_ListenServer)
+    {
+        P=FirstPlayer(W);
+        if (!P) return false;
+        for (auto It=W->GetPlayerControllerIterator(); It; ++It)
+            if (auto* PC=It->Get(); PC && !PC->IsLocalController())
+                RememberGuest(Cast<AZPlayerCharacter>(PC->GetPawn()));
+    }
 	if (const auto* Pr = UZProgressionSubsystem::Get(P); Pr && (Pr->Final == 1 || Pr->Extraction == 4))
  {
   // Le boss et la file de dialogues ne sont pas sérialisés. Garder la sauvegarde du refuge.
@@ -176,7 +186,14 @@ bool UZSaveSubsystem::Write(AZPlayerCharacter* P, FName InRefuge, const FString&
 	Put(TEXT("armes"), P->Weapons);
 	Put(TEXT("sac"), P->Sac);
 	Put(TEXT("blessures"), P->Wounds);
-	const bool bOk = UGameplayStatics::SaveGameToSlot(S, Slot, 0);
+    if (W->GetNetMode()==NM_ListenServer && GuestSave)
+    {
+        S->GuestHealth=GuestSave->GuestHealth;
+        S->GuestBattery=GuestSave->GuestBattery;
+        for (const auto& Entry : GuestSave->Blobs)
+            if (Entry.Key.ToString().StartsWith(TEXT("duo_"))) S->Blobs.Add(Entry.Key,Entry.Value);
+    }
+	const bool bOk = UGameplayStatics::SaveGameToSlot(S, ActiveSlot(), 0);
 	if (bOk && !InRefuge.IsNone())
 	{
 		Refuge = InRefuge;
@@ -189,6 +206,7 @@ bool UZSaveSubsystem::Write(AZPlayerCharacter* P, FName InRefuge, const FString&
 
 void UZSaveSubsystem::Reopen(const UObject* WorldContext)
 {
+    if (WorldContext && WorldContext->GetWorld() && WorldContext->GetWorld()->GetNetMode()!=NM_Standalone) return;
 	UWorld* W = WorldContext ? WorldContext->GetWorld() : nullptr;
 	if (!W)
 	{
@@ -200,6 +218,7 @@ void UZSaveSubsystem::Reopen(const UObject* WorldContext)
 
 bool UZSaveSubsystem::LoadAndRestart(const UObject* WorldContext)
 {
+    if (WorldContext && WorldContext->GetWorld() && WorldContext->GetWorld()->GetNetMode()!=NM_Standalone) return false;
 	UZSaveGame* S = Read();
 	if (!S)
 	{
@@ -220,6 +239,7 @@ bool UZSaveSubsystem::LoadAndRestart(const UObject* WorldContext)
 
 void UZSaveSubsystem::NewGame(const UObject* WorldContext)
 {
+    if (WorldContext && WorldContext->GetWorld() && WorldContext->GetWorld()->GetNetMode()!=NM_Standalone) return;
 	Pending = nullptr;
 	bWorldPending = false;
 	bPlayerPending = false;
@@ -314,4 +334,53 @@ void UZSaveSubsystem::RestorePlayer(AZPlayerCharacter* P)
 		}
 	}), 0.6f, false);
 	UE_LOG(LogZMB, Log, TEXT("Sauvegarde : joueur remis en place (vie %.0f, %d armes)"), P->Health, P->Weapons->Guns.Num());
+}
+
+const TCHAR* UZSaveSubsystem::ActiveSlot() const
+{
+    return GetWorld() && GetWorld()->GetNetMode()!=NM_Standalone ? TEXT("ZMBLAND_duo_v1") : Slot;
+}
+
+void UZSaveSubsystem::BeginDuo(bool bResume)
+{
+    GuestSave=nullptr;
+    Pending=nullptr;
+    bWorldPending=bPlayerPending=false;
+    if (!bResume) return;
+    auto* Data=Cast<UZSaveGame>(UGameplayStatics::LoadGameFromSlot(TEXT("ZMBLAND_duo_v1"),0));
+    if (!Data || Data->Version!=UZSaveGame::CurrentVersion)
+    {
+        UE_LOG(LogZMB, Warning, TEXT("Aucun refuge duo compatible. Nouvelle partie."));
+        return;
+    }
+    Pending=Data;
+    GuestSave=Data;
+    bWorldPending=bPlayerPending=true;
+    if (auto* Pa=UZPartieSubsystem::Get(this)) Pa->Diff=Data->Diff;
+}
+
+void UZSaveSubsystem::RememberGuest(AZPlayerCharacter* Guest)
+{
+    if (!IsValid(Guest) || Guest->IsLocallyControlled() || !Guest->HasActorBegunPlay()) return;
+    GuestSave=NewObject<UZSaveGame>(this);
+    GuestSave->GuestHealth=FMath::Max(1.f,Guest->Health);
+    GuestSave->GuestBattery=Guest->Battery;
+    Store(Guest->Sac,GuestSave->Blobs.Add(TEXT("duo_sac")).Bytes);
+    Store(Guest->Weapons,GuestSave->Blobs.Add(TEXT("duo_armes")).Bytes);
+    Store(Guest->Wounds,GuestSave->Blobs.Add(TEXT("duo_blessures")).Bytes);
+}
+
+void UZSaveSubsystem::RestoreGuest(AZPlayerCharacter* Guest)
+{
+    if (!GuestSave || !Guest || !GuestSave->Blobs.Contains(TEXT("duo_sac"))) return;
+    auto Restore=[this](UObject* Obj,FName Key)
+    {
+        if (const auto* Blob=GuestSave->Blobs.Find(Key); Blob && Blob->Bytes.Num()) Load(Obj,Blob->Bytes);
+    };
+    Restore(Guest->Sac,TEXT("duo_sac"));
+    Restore(Guest->Weapons,TEXT("duo_armes"));
+    Restore(Guest->Wounds,TEXT("duo_blessures"));
+    Guest->Health=FMath::Clamp(GuestSave->GuestHealth,1.f,Guest->HealthMax);
+    Guest->Battery=FMath::Clamp(GuestSave->GuestBattery,0.f,1.f);
+    Guest->Weapons->Cur=FMath::Clamp(Guest->Weapons->Cur,0,FMath::Max(0,Guest->Weapons->Guns.Num()-1));
 }

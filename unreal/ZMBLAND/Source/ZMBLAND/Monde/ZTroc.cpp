@@ -84,7 +84,8 @@ void AZTroc::Interact(AZPlayerCharacter* P)
 	{
 		return;
 	}
-	if (!Widget)
+	if (!PC->IsLocalController()) { P->Trader = this; P->ClientTrade(Marchand); return; }
+    if (!Widget)
 	{
 		Widget = CreateWidget<UZTrocWidget>(PC, UZTrocWidget::StaticClass());
 	}

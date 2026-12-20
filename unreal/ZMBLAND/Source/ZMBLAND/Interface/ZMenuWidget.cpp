@@ -180,7 +180,7 @@ void UZMenuWidget::Open(EZEcran InScreen, bool bWin)
 		Rows.Reset();
 		if (const auto* Story = UZProgressionSubsystem::Get(PC); bWin && Story)
   {
-   Rows.Emplace(TEXT("Extraction"), FString::Printf(TEXT("%d · Julien, Élise%s%s"), Story->EvacCount(),
+   Rows.Emplace(TEXT("Extraction"), FString::Printf(TEXT("%d · Julien, Élise%s%s%s"), Story->EvacCount(), Story->EvacCount()>2+int32(Story->bCamille)+int32(Story->bMarc) ? TEXT(", coéquipier") : TEXT(""),
     Story->bCamille ? TEXT(", Camille") : TEXT(""), Story->bMarc ? TEXT(", Marc") : TEXT("")));
    Rows.Emplace(TEXT("Opération Cendres"), Story->bEvidence ? TEXT("Preuves transmises") : TEXT("Roussel en fuite"));
   }
@@ -228,7 +228,7 @@ void UZMenuWidget::Open(EZEcran InScreen, bool bWin)
 	{
 		Hud->bShowHUD = Screen != EZEcran::Titre;
 	}
-	UGameplayStatics::SetGamePaused(this, true);
+	if (GetOwningPlayer() && GetOwningPlayer()->GetNetMode()==NM_Standalone) UGameplayStatics::SetGamePaused(this, true);
 }
 
 void UZMenuWidget::Close()
@@ -243,7 +243,7 @@ void UZMenuWidget::Close()
 			Hud->bShowHUD = true;
 		}
 	}
-	UGameplayStatics::SetGamePaused(this, false);
+	if (GetOwningPlayer() && GetOwningPlayer()->GetNetMode()==NM_Standalone) UGameplayStatics::SetGamePaused(this, false);
 }
 
 void UZMenuWidget::Snd(FName Name, float Db) const
@@ -547,6 +547,12 @@ void UZMenuWidget::Changed(bool bSave)
 
 void UZMenuWidget::Do(FName Act)
 {
+    if (GetOwningPlayer() && GetOwningPlayer()->GetNetMode()!=NM_Standalone &&
+        (Act=="restart" || Act=="refuge" || Act=="title" || Act=="cont"))
+    {
+        GetOwningPlayer()->ClientMessage(TEXT("Duo · Alt+F4 puis JOUER.bat pour relancer ou reprendre"));
+        return;
+    }
 	APlayerController* PC = GetOwningPlayer();
 	UZPartieSubsystem* Pa = UZPartieSubsystem::Get(PC);
 	UZSaveSubsystem* Save = UZSaveSubsystem::Get(PC);

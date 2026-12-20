@@ -98,7 +98,7 @@ void UZSacWidget::Open(AZPlayerCharacter* InPlayer)
 	Mode.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
 	PC->SetInputMode(Mode);
 	PC->bShowMouseCursor = true;
-	UGameplayStatics::SetGamePaused(this, true);
+	if (GetOwningPlayer() && GetOwningPlayer()->GetNetMode()==NM_Standalone) UGameplayStatics::SetGamePaused(this, true);
 	Snd(TEXT("ui_ok"), -10.f);
 }
 
@@ -111,7 +111,7 @@ void UZSacWidget::Close()
 		PC->SetInputMode(FInputModeGameOnly());
 		PC->bShowMouseCursor = false;
 	}
-	UGameplayStatics::SetGamePaused(this, false);
+	if (GetOwningPlayer() && GetOwningPlayer()->GetNetMode()==NM_Standalone) UGameplayStatics::SetGamePaused(this, false);
 }
 
 void UZSacWidget::NativeTick(const FGeometry& MyGeometry, float Dt)
@@ -267,6 +267,12 @@ bool UZSacWidget::CanEquip() const
 
 void UZSacWidget::Use()
 {
+    if (Player && !Player->HasAuthority())
+    {
+        if (Sel.K!=ESel::None) Player->ServerBag(0,Sel.Id,Sel.K==ESel::Gun ? Sel.Gun : -1,Sel.Key);
+        Sel=FSel();
+        return;
+    }
 	UZInventoryComponent* S = Inv();
 	UZWeaponComponent* W = Wpn();
 	if (!S || !W || Sel.K == ESel::None)
@@ -334,6 +340,12 @@ void UZSacWidget::Use()
 
 void UZSacWidget::Drop()
 {
+    if (Player && !Player->HasAuthority())
+    {
+        if (Sel.K!=ESel::None) Player->ServerBag(1,Sel.Id,Sel.K==ESel::Gun ? Sel.Gun : -1,Sel.Key);
+        Sel=FSel();
+        return;
+    }
 	if (!CanDrop())
 	{
 		return;
@@ -367,6 +379,12 @@ void UZSacWidget::Drop()
 
 void UZSacWidget::Equip()
 {
+    if (Player && !Player->HasAuthority())
+    {
+        if (Sel.K!=ESel::None) Player->ServerBag(2,Sel.Id,Sel.K==ESel::Gun ? Sel.Gun : -1,Sel.Key);
+        Sel=FSel();
+        return;
+    }
 	if (Sel.K == ESel::Gun && Wpn() && Sel.Gun != Wpn()->Cur)
 	{
 		Wpn()->SelectSlot(Sel.Gun);

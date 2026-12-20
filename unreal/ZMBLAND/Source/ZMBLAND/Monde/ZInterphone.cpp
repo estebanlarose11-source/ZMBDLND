@@ -111,7 +111,8 @@ void AZInterphone::Interact(AZPlayerCharacter* P)
 	const FName Id = Pr->MessageId();
 	Pr->PlayNow(Id);
 	Pr->Heard = Pr->Cur();
-	Pr->ShownBorne = this;
+	if (P && !P->IsLocallyControlled()) P->ActivePhone=this;
+    else Pr->ShownBorne = this;
 }
 
 bool AZInterphone::Marker(FVector& Where) const

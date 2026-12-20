@@ -40,7 +40,7 @@ public:
 
 	// --- entrées
 	void SetFire(bool bDown);
-    UFUNCTION(Client, Unreliable) void ClientShot(FName WeaponId);
+    UFUNCTION(NetMulticast, Unreliable) void ClientShot(FName WeaponId);
 	void SetAim(bool bDown);
 	void ReloadInput(bool bDown);
 	void NextWeapon();
@@ -48,11 +48,11 @@ public:
 
 	// --- état
 	UPROPERTY(Replicated, BlueprintReadOnly, SaveGame, Category = "ZMB") TArray<FZGun> Guns;
-	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") int32 Cur = 0;
+	UPROPERTY(Replicated, BlueprintReadOnly, SaveGame, Category = "ZMB") int32 Cur = 0;
 	/** Cartouches en vrac dans le sac, par calibre (le sac limitera la place au lot U5). */
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") TMap<FName, int32> Ammo;
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float AdsK = 0.f;          // 0 hanche -> 1 visée
-	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float ReloadT = 0.f;       // reste du rechargement
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "ZMB") float ReloadT = 0.f;       // reste du rechargement
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") bool bGarnish = false;
 
 	// --- donnés par le joueur chaque image

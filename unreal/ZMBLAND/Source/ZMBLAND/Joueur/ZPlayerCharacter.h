@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "Monde/ZInteractable.h"
+#include "Joueur/ZDuo.h"
 #include "ZPlayerCharacter.generated.h"
 
 class UCameraComponent;
@@ -36,13 +37,33 @@ public:
 	AZPlayerCharacter();
     UPROPERTY(Replicated) TArray<FName> LanDoors;
     UPROPERTY(Replicated) FString LanObjective;
-    UPROPERTY(Replicated) int32 LanLoose = 0;
+    UPROPERTY(Replicated) FZDuo Duo;
+    UFUNCTION(Client, Reliable) void ClientNote(const FString& Message, FLinearColor Tint);
+    UFUNCTION(Client, Reliable) void ClientPage(FName Id, const FString& Head, const FString& Body);
+    UFUNCTION(Client, Reliable) void ClientTrade(FName Merchant);
+    UFUNCTION(Server, Reliable) void ServerBag(uint8 Request, FName Item, int32 Index, const FString& Key);
+    UFUNCTION(Server, Reliable) void ServerTrade(int32 Index);
+    UFUNCTION(Client, Reliable) void ClientLine(FName SoundId, const FString& Speaker, const FString& Line, float Duration);
+    void MirrorDuo();
+    void ApplyDuo();
+    bool bSawVictory = false;
+    UPROPERTY(Transient) TArray<TObjectPtr<class UStaticMeshComponent>> Nearby;
+    void GatherProps();
+    void ApplyProps();
+    float NextProps = 0.f;
+    float NextTrade = 0.f;
+    int32 LastAllyHP = -1;
+    TWeakObjectPtr<class AZTroc> Trader;
+    TWeakObjectPtr<AActor> ActivePhone;
+    UFUNCTION(Client, Unreliable) void ClientSound(FName SoundId, FVector Where, float Db, float Pitch);
+    UPROPERTY(Transient) TObjectPtr<class UZTrocWidget> TradeUI;
     UFUNCTION(Server, Reliable) void ServerSupport(uint8 Action, bool bDown);
     void SupportTick(float Dt);
     float LanCountdown = 0.f;
     float LanReturn = 0.f;
     UPROPERTY(Transient) TObjectPtr<class UTextRenderComponent> LanLabel;
     virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+    virtual void UnPossessed() override;
 
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
@@ -84,9 +105,9 @@ public:
 
 	UPROPERTY(EditAnywhere, Category = "ZMB|Vie") float HealthMax = 100.f;
 	UPROPERTY(Replicated, BlueprintReadOnly, SaveGame, Category = "ZMB") float Health = 100.f;
-	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float Stamina = 1.f;   // 0..1
-	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float Battery = 1.f;   // 0..1
-	UPROPERTY(BlueprintReadOnly, Category = "ZMB") bool bTorchOn = true;
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "ZMB") float Stamina = 1.f;   // 0..1
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "ZMB") float Battery = 1.f;   // 0..1
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "ZMB") bool bTorchOn = true;
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") bool bSprinting = false;
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float Puff = 0.f;      // essoufflement ressenti 0..1
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float HeldBreath = 0.f; // s de souffle retenu
@@ -195,7 +216,8 @@ private:
 
 	TWeakObjectPtr<AActor> Target;     // la chose qu'on utiliserait avec E
 	FZPrompt TargetPrompt;
-	TWeakObjectPtr<AActor> HoldOn;     // action maintenue en cours sur cette chose
+	TWeakObjectPtr<AActor> HoldOn;
+    FString HoldIntent;     // action maintenue en cours sur cette chose
 	float HoldT = -1.f;
 	bool bPadXUse = false;             // X de la manette pressé pour utiliser (pas pour recharger)
 	float LootMsgCd = 0.f;

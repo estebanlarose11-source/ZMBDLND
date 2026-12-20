@@ -1,4 +1,5 @@
 #include "Monde/ZSearchSpot.h"
+#include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
 #include "Monde/ZMondeSubsystem.h"
 #include "Monde/ZMondeOutils.h"
@@ -154,6 +155,13 @@ void AZSearchSpot::Search(AZPlayerCharacter* P)
 	{
 		// le badge, l'outil qu'on vient chercher
 		P->Sac->Tools.Add(Item);
+        if (GetNetMode()==NM_ListenServer)
+            for (auto It=GetWorld()->GetPlayerControllerIterator(); It; ++It)
+                if (auto* Other=It->Get() ? Cast<AZPlayerCharacter>(It->Get()->GetPawn()) : nullptr; Other && Other!=P)
+                {
+                    Other->Sac->Tools.Add(Item);
+                    Other->Say(M->ToolName(Item,false),Sable);
+                }
 		if (UZAudioSubsystem* A = UZAudioSubsystem::Get(this))
 		{
 			A->Play(TEXT("pickup"), -6.f);

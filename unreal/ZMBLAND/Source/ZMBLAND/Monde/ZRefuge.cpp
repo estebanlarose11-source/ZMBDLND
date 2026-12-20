@@ -249,11 +249,18 @@ void AZRefuge::Interact(AZPlayerCharacter* P)
 	{
 		return;
 	}
-	if (Kind == "radio")
+	
+ if (GetNetMode()==NM_ListenServer)
  {
-  if (auto* Story = UZProgressionSubsystem::Get(this)) Story->FreeElise();
+    for (auto It=GetWorld()->GetPlayerControllerIterator(); It; ++It)
+    {
+        auto* Ally=It->Get() ? Cast<AZPlayerCharacter>(It->Get()->GetPawn()) : nullptr;
+        if (!Ally || !Ally->IsAlive() || FVector::DistSquared(Ally->GetActorLocation(),P->GetActorLocation())>1000000.)
+        { P->Say(TEXT("Regroupez-vous au refuge pour sauvegarder")); return; }
+    }
  }
  P->Rested();
+ if (Kind == "radio") if (auto* Story = UZProgressionSubsystem::Get(this)) Story->FreeElise();
 	UZSaveSubsystem* S = UZSaveSubsystem::Get(this);
 	const bool bOk = S && S->Write(P, Id, FString::Printf(TEXT("refuge %s"), *Id.ToString()));
 	// l'écran s'éteint et revient doucement

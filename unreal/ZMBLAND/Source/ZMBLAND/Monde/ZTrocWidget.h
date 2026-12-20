@@ -30,6 +30,8 @@ class ZMBLAND_API UZTrocWidget : public UUserWidget
 public:
 	void Open(AZPlayerCharacter* P, FName Marchand);
 	void Close();
+    static void TradeRemote(AZPlayerCharacter* Customer, FName Merchant, int32 Index);
+    void Prepare(AZPlayerCharacter* P, FName Marchand);
 
 	/** Nom d'un bien (troc.json BIENS) : singulier ou pluriel. */
 	static FString BienName(const UObject* Ctx, FName Id, int32 N);

@@ -343,6 +343,7 @@ FString UZProgressionSubsystem::QuestTitle() const
 
 TOptional<FVector2D> UZProgressionSubsystem::Target() const
 {
+    if (GetWorld() && GetWorld()->GetNetMode()==NM_Client) return SharedTarget;
 	return Steps.Num() ? Steps[Cur()].At() : TOptional<FVector2D>();
 }
 
@@ -414,6 +415,14 @@ void UZProgressionSubsystem::Start(FName Id)
 	{
 		VoiceComp = L.bSubtitleOnly ? nullptr : Au->Voice(FName(*(TEXT("radio_") + Snd)), -1.f);
 	}
+    if (GetWorld()->GetNetMode()==NM_ListenServer)
+    {
+        const auto* State=UZMondeSubsystem::Get(this);
+        for (auto It=GetWorld()->GetPlayerControllerIterator(); It; ++It)
+            if (auto* PC=It->Get(); PC && !PC->IsLocalController())
+                if (auto* Guest=Cast<AZPlayerCharacter>(PC->GetPawn()))
+                    Guest->ClientLine(L.bSubtitleOnly ? NAME_None : FName(*(TEXT("radio_")+Snd)), L.Who, State ? State->Fill(L.Txt) : L.Txt,L.Dur);
+    }
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
 	{
 		if (AZHUD* Hud = Cast<AZHUD>(PC->GetHUD()))

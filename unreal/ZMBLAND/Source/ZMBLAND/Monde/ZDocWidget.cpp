@@ -98,7 +98,7 @@ void UZDocWidget::Open(const FZDocText& Doc, const FString& Entete, const FStrin
 	FInputModeUIOnly Mode;
 	Mode.SetWidgetToFocus(TakeWidget());
 	PC->SetInputMode(Mode);
-	UGameplayStatics::SetGamePaused(this, true);
+	if (GetOwningPlayer() && GetOwningPlayer()->GetNetMode()==NM_Standalone) UGameplayStatics::SetGamePaused(this, true);
 	if (UZAudioSubsystem* A = UZAudioSubsystem::Get(PC))
 	{
 		A->Play(TEXT("pickup"), -14.f, 0.7f);
@@ -116,7 +116,7 @@ void UZDocWidget::Close()
 			A->Play(TEXT("pickup"), -16.f, 0.6f);
 		}
 	}
-	UGameplayStatics::SetGamePaused(this, false);
+	if (GetOwningPlayer() && GetOwningPlayer()->GetNetMode()==NM_Standalone) UGameplayStatics::SetGamePaused(this, false);
 }
 
 void UZDocWidget::NativeTick(const FGeometry& G, float Dt)

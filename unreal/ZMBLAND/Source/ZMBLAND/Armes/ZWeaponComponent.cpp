@@ -653,7 +653,7 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
 	}
     if (GetWorld()->GetNetMode() == NM_ListenServer)
     {
-        if (auto* Player = Cast<APawn>(Owner); Player && !Player->IsLocallyControlled()) ClientShot(G.Id);
+        ClientShot(G.Id);
     }
 	UAISense_Hearing::ReportNoiseEvent(GetWorld(), Me, 1.f, Owner, W.Bruit * 100.f, TEXT("tir"));
 
@@ -746,15 +746,15 @@ void UZWeaponComponent::TickComponent(float Dt, ELevelTick TickType, FActorCompo
 			SwapTo = -1;
 		}
 	}
-	if (ReloadT > 0.f)
-	{
-		ReloadT -= Dt;
+	if (GetOwner()->HasAuthority() && ReloadT > 0.f)
+    {
+        ReloadT -= Dt;
 		if (ReloadT <= 0.f)
 		{
 			EndReload();
 		}
 	}
-	TickGarnish(Dt);
+    if (GetOwner()->HasAuthority()) TickGarnish(Dt);
 	if (AutoReload >= 0.f)
 	{
 		AutoReload -= Dt;
@@ -903,10 +903,13 @@ void UZWeaponComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& Ou
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(UZWeaponComponent, Guns);
+    DOREPLIFETIME(UZWeaponComponent, Cur);
+    DOREPLIFETIME(UZWeaponComponent, ReloadT);
 }
 
 void UZWeaponComponent::ClientShot_Implementation(FName WeaponId)
 {
+    if (GetOwner()->HasAuthority()) return;
     if (auto* Sound = UZAudioSubsystem::Get(this)) Sound->Shot(WeaponId);
     FlashT = 0.05f;
     Kick = 0.75f;

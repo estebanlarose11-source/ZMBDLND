@@ -4,6 +4,8 @@
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
+#include "Joueur/ZPlayerCharacter.h"
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundBase.h"
@@ -201,6 +203,13 @@ UAudioComponent* UZAudioSubsystem::LoopAt(FName Name, const FVector& Where, floa
 
 void UZAudioSubsystem::PlayAt(FName Name, const FVector& Where, float Db, float Pitch)
 {
+    if (GetWorld() && GetWorld()->GetNetMode()==NM_ListenServer && Name!="door")
+    {
+        for (auto It=GetWorld()->GetPlayerControllerIterator(); It; ++It)
+            if (auto* PC=It->Get(); PC && !PC->IsLocalController())
+                if (auto* Other=Cast<AZPlayerCharacter>(PC->GetPawn()); Other && FVector::DistSquared(Where,Other->GetActorLocation())<36000000.)
+                    Other->ClientSound(Name,Where,Db,Pitch);
+    }
 	if (USoundBase* S = Pick(Name))
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, S, Where, Lin(Db), Pitch * FMath::FRandRange(0.95f, 1.05f), 0.f, Attenuation);

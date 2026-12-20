@@ -64,7 +64,7 @@ void UZTrocWidget::NativeOnInitialized()
 	SetIsFocusable(true);
 }
 
-void UZTrocWidget::Open(AZPlayerCharacter* P, FName Marchand)
+void UZTrocWidget::Prepare(AZPlayerCharacter* P, FName Marchand)
 {
 	Player = P;
 	Offres.Reset();
@@ -105,7 +105,21 @@ void UZTrocWidget::Open(AZPlayerCharacter* P, FName Marchand)
 			}
 		}
 	}
-	Sel = 0;
+}
+
+void UZTrocWidget::TradeRemote(AZPlayerCharacter* Customer, FName Merchant, int32 Index)
+{
+    if (!Customer || !Customer->HasAuthority()) return;
+    UZTrocWidget* Model=NewObject<UZTrocWidget>(Customer);
+    Model->Prepare(Customer,Merchant);
+    Model->Trade(Index);
+    if (!Model->Info.IsEmpty()) Customer->Say(Model->Info,Model->InfoCol);
+}
+
+void UZTrocWidget::Open(AZPlayerCharacter* P, FName Marchand)
+{
+    Prepare(P,Marchand);
+    Sel = 0;
 	OpenT = 0.f;
 	Info.Reset();
 	APlayerController* PC = GetOwningPlayer();
@@ -118,7 +132,7 @@ void UZTrocWidget::Open(AZPlayerCharacter* P, FName Marchand)
 	Mode.SetWidgetToFocus(TakeWidget());
 	PC->SetInputMode(Mode);
 	PC->SetShowMouseCursor(true);
-	UGameplayStatics::SetGamePaused(this, true);
+	if (GetOwningPlayer() && GetOwningPlayer()->GetNetMode()==NM_Standalone) UGameplayStatics::SetGamePaused(this, true);
 }
 
 void UZTrocWidget::Close()
@@ -129,7 +143,7 @@ void UZTrocWidget::Close()
 		PC->SetInputMode(FInputModeGameOnly());
 		PC->SetShowMouseCursor(false);
 	}
-	UGameplayStatics::SetGamePaused(this, false);
+	if (GetOwningPlayer() && GetOwningPlayer()->GetNetMode()==NM_Standalone) UGameplayStatics::SetGamePaused(this, false);
 }
 
 void UZTrocWidget::NativeTick(const FGeometry& G, float Dt)
@@ -157,6 +171,7 @@ bool UZTrocWidget::Can(const FZTrocOffre& O) const
 
 void UZTrocWidget::Trade(int32 I)
 {
+    if (Player && !Player->HasAuthority()) { Player->ServerTrade(I); return; }
 	if (!Offres.IsValidIndex(I) || !Player)
 	{
 		return;

@@ -223,7 +223,8 @@ void AZHUD::DrawObjective(float W, float H)
 		return;
 	}
 	const FString Q = Pr->QuestTitle().ToUpper();
-	const FString O = Pr->Objective();
+	const auto* LocalPawn = Cast<AZPlayerCharacter>(GetOwningPawn());
+    const FString O = GetNetMode()==NM_Client && LocalPawn ? LocalPawn->LanObjective : Pr->Objective();
 	if (O.IsEmpty())
 	{
 		return;
@@ -589,6 +590,8 @@ void AZHUD::DrawHUD()
 		DrawRect(FLinearColor(0.55f, 0.f, 0.f, 0.35f * (1.f - Since / 0.6f)), 0.f, 0.f, W, H);
 	}
 	// à la mort, plus rien d'autre : la chute, puis l'écran de fin (UZMenuWidget)
+    if (!P->IsAlive() && GetNetMode()!=NM_Standalone)
+        Txt(TEXT("À terre · retour auprès de l’équipe"), W*.5f,H*.5f,28.f,Light,1,true);
 	if (!P->IsAlive())
 	{
 		return;
@@ -596,6 +599,15 @@ void AZHUD::DrawHUD()
 
 	DrawVitals(P, W, H);
 	DrawWeapon(P, W, H);
+    if (GetNetMode()==NM_Client)
+    {
+        for (const FVector& Point : P->Duo.Markers)
+        {
+            const FVector Screen=Project(Point);
+            if (Screen.Z>0.f && FVector::DistSquared(Point,P->GetActorLocation())<62500.)
+                DrawRect(Light,Screen.X-2.f*S,Screen.Y-2.f*S,4.f*S,4.f*S);
+        }
+    }
 
 
 	// point de visée (disparaît en visée)
@@ -606,15 +618,11 @@ void AZHUD::DrawHUD()
 		DrawRect(FLinearColor(1.f, 1.f, 1.f, 0.8f * A), W * 0.5f - 2.f * S, H * 0.5f - 2.f * S, 4.f * S, 4.f * S);
 	}
 
-	if (GetNetMode() == NM_Client)
-    {
-        DrawText(TEXT("DUO  /  Soutien  -  ") + P->LanObjective, FLinearColor::White, 28.f, 28.f);
-        return;
-    }
+	
     // lot U7 : les petits points pâles de ce qu'on peut fouiller ou lire, seulement de près (2,5 m)
-	if (const UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
-	{
-		const FVector Eye = P->GetActorLocation();
+	if (const UZMondeSubsystem* M = UZMondeSubsystem::Get(this); M && GetNetMode()!=NM_Client)
+    {
+        const FVector Eye = P->GetActorLocation();
 		for (const TWeakObjectPtr<AActor>& It : M->Interactables())
 		{
 			const IZInteractable* I = Cast<IZInteractable>(It.Get());

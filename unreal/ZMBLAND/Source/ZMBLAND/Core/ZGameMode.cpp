@@ -10,6 +10,23 @@
 #include "GameFramework/PlayerStart.h"
 #include "EngineUtils.h"
 #include "GameFramework/GameSession.h"
+#include "Kismet/GameplayStatics.h"
+
+void AZGameMode::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
+{
+    Super::InitGame(MapName,Options,ErrorMessage);
+    if (UGameplayStatics::HasOption(Options,TEXT("listen")) || GetNetMode()==NM_ListenServer)
+        if (auto* Save=UZSaveSubsystem::Get(this))
+            Save->BeginDuo(UGameplayStatics::HasOption(Options,TEXT("DuoResume")));
+}
+
+void AZGameMode::Logout(AController* Exiting)
+{
+    if (Exiting && !Exiting->IsLocalController())
+        if (auto* Save=UZSaveSubsystem::Get(this))
+            Save->RememberGuest(Cast<AZPlayerCharacter>(Exiting->GetPawn()));
+    Super::Logout(Exiting);
+}
 
 void AZGameMode::PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage)
 {

@@ -171,8 +171,7 @@ void UZMondeSubsystem::SpawnAll()
 			}
 		}
 	}
-	if (W->GetNetMode() == NM_Client) return; // Décor statique et portes locales, interactions chez l’hôte.
-    for (const TSharedPtr<FJsonValue>& V : Arr(TEXT("fouille")))
+	for (const TSharedPtr<FJsonValue>& V : Arr(TEXT("fouille")))
 	{
 		if (AZSearchSpot* S = W->SpawnActor<AZSearchSpot>(AZSearchSpot::StaticClass(), FTransform::Identity, Sp))
 		{
@@ -190,7 +189,24 @@ void UZMondeSubsystem::SpawnAll()
 			++NC;
 		}
 	}
-	// les armes des caches (leur état est tiré à la première rencontre, avec les définitions des armes du joueur)
+	// les bornes d'interphone (E1) : le message de l'étape en cours
+	int32 NI = 0;
+	for (const TSharedPtr<FJsonValue>& V : Arr(TEXT("interphones")))
+	{
+		const TSharedPtr<FJsonObject> E = V->AsObject();
+		if (AZInterphone* B = W->SpawnActor<AZInterphone>(AZInterphone::StaticClass(), FTransform::Identity, Sp))
+		{
+			B->Setup(ZMonde::Num(E, TEXT("x")), ZMonde::Num(E, TEXT("z")), ZMonde::Num(E, TEXT("y")), ZMonde::Num(E, TEXT("yaw")));
+			++NI;
+		}
+	}
+	UE_LOG(LogZMB, Log, TEXT("Monde : %d bornes d'interphone"), NI);
+	    if (W->GetNetMode()==NM_Client)
+    {
+        W->SpawnActor<AZSouterrain>(AZSouterrain::StaticClass(), FTransform::Identity, Sp);
+        return;
+    }
+    // les armes des caches (leur état est tiré à la première rencontre, avec les définitions des armes du joueur)
 	for (const TSharedPtr<FJsonValue>& V : Arr(TEXT("armes")))
 	{
 		const TSharedPtr<FJsonObject> E = V->AsObject();
@@ -215,18 +231,6 @@ void UZMondeSubsystem::SpawnAll()
 			Documents.Add(D);
 		}
 	}
-	// les bornes d'interphone (E1) : le message de l'étape en cours
-	int32 NI = 0;
-	for (const TSharedPtr<FJsonValue>& V : Arr(TEXT("interphones")))
-	{
-		const TSharedPtr<FJsonObject> E = V->AsObject();
-		if (AZInterphone* B = W->SpawnActor<AZInterphone>(AZInterphone::StaticClass(), FTransform::Identity, Sp))
-		{
-			B->Setup(ZMonde::Num(E, TEXT("x")), ZMonde::Num(E, TEXT("z")), ZMonde::Num(E, TEXT("y")), ZMonde::Num(E, TEXT("yaw")));
-			++NI;
-		}
-	}
-	UE_LOG(LogZMB, Log, TEXT("Monde : %d bornes d'interphone"), NI);
 	// le mur du plan (secteur C) : il pose les 3 pièces de l'armoire électrique et rend le courant (lot U8b)
 	W->SpawnActor<AZArmoire>(AZArmoire::StaticClass(), FTransform::Identity, Sp);
 	// la salle des machines : 3 vannes de purge, la turbine, le grand portail (lot U8c)
@@ -421,11 +425,14 @@ void UZMondeSubsystem::ReadDoc(FName Id, AZPlayerCharacter* P)
 		FString Who = Dt->Entete;
 		Who.Split(TEXT("·"), nullptr, &Who);            // « Dictaphone · agent Marchal, … » -> « agent Marchal, … »
 		Who.TrimStartAndEndInline();
-		APlayerController* PC = P ? Cast<APlayerController>(P->GetController()) : nullptr;
-		if (AZHUD* Hud = PC ? Cast<AZHUD>(PC->GetHUD()) : nullptr)
-		{
-			Hud->Subtitle(TEXT("DICTAPHONE · ") + Who.ToUpper(), Fill(Dt->Texte), Dur);
-		}
+		for (auto It=GetWorld()->GetPlayerControllerIterator(); It; ++It)
+        {
+            auto* PC=It->Get();
+            if (!PC) continue;
+            if (auto* Member=Cast<AZPlayerCharacter>(PC->GetPawn()))
+                Member->ClientLine(PC->IsLocalController() ? NAME_None : FName(*(TEXT("dicta_")+Id.ToString())),
+                    TEXT("DICTAPHONE · ")+Who.ToUpper(),Fill(Dt->Texte),Dur);
+        }
 		if (bFirst && P)
 		{
 			P->Say(FString::Printf(TEXT("DOCUMENT %d / %d"), FoundDocs.Num(), Docs.Num()), FLinearColor(FColor(216, 200, 160)));
@@ -448,7 +455,8 @@ void UZMondeSubsystem::ReadDoc(FName Id, AZPlayerCharacter* P)
 	{
 		P->Say(FString::Printf(TEXT("DOCUMENT %d / %d"), FoundDocs.Num(), Docs.Num()), FLinearColor(FColor(216, 200, 160)));
 	}
-	if (UZDocWidget* Wd = CreateWidget<UZDocWidget>(PC, UZDocWidget::StaticClass()))
+	if (!PC->IsLocalController()) { P->ClientPage(Id,Fill(T->Entete),Fill(T->Texte)); return; }
+    if (UZDocWidget* Wd = CreateWidget<UZDocWidget>(PC, UZDocWidget::StaticClass()))
 	{
 		Wd->Open(*T, Fill(T->Entete), Fill(T->Texte));
 	}

@@ -414,7 +414,7 @@ void AZSouterrain::Interact(AZPlayerCharacter* P)
 		P->Say(Pr.Text, Deny);
 		return;
 	}
-	Go(I);
+	if (PendingLink < 0 && I >= 0 && I < int32(UE_ARRAY_COUNT(Passages))) Go(I);
 }
 
 void AZSouterrain::Go(int32 Link)
@@ -449,6 +449,21 @@ void AZSouterrain::Jump()
 			}
 		}
 		P->PlaceAtMap(L.ToX, L.ToZ, L.ToYaw, Y);
+        for (auto It=GetWorld()->GetPlayerControllerIterator(); It; ++It)
+        {
+            auto* Other=It->Get();
+            auto* Ally=Other ? Cast<AZPlayerCharacter>(Other->GetPawn()) : nullptr;
+            if (!Ally || Ally==P) continue;
+            const FVector Side=P->GetActorRightVector()*90.;
+            const FVector Center=P->GetActorLocation();
+            const FRotator Facing=P->GetActorRotation();
+            Ally->GetCharacterMovement()->StopMovementImmediately();
+            if (!Ally->TeleportTo(Center+Side,Facing) && !Ally->TeleportTo(Center-Side,Facing))
+                Ally->SetActorLocation(Center,false,nullptr,ETeleportType::TeleportPhysics);
+            Other->SetControlRotation(Facing);
+            Other->ClientSetRotation(Facing,true);
+            Ally->ForceNetUpdate();
+        }
 		if (UCharacterMovementComponent* Mv = P->GetCharacterMovement())
 		{
 			Mv->StopMovementImmediately();
@@ -556,9 +571,9 @@ void AZSouterrain::Tick(float Dt)
 	}
 
 	// l'état de la progression : égouts, métro, ressorti derrière le barrage
-	if (UZProgressionSubsystem* Pr = UZProgressionSubsystem::Get(this))
-	{
-		if (Zone == 1 && Pr->Sous < 1)
+	if (UZProgressionSubsystem* Pr = UZProgressionSubsystem::Get(this); Pr && GetNetMode()!=NM_Client)
+    {
+        if (Zone == 1 && Pr->Sous < 1)
 		{
 			Pr->Sous = 1;
 		}

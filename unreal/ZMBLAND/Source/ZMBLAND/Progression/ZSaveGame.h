@@ -44,6 +44,8 @@ public:
 	UPROPERTY() float Yaw = 0.f;                        // vers où il regarde (degrés Unreal)
 	UPROPERTY() float Health = 100.f;
 	UPROPERTY() float Battery = 1.f;
+    UPROPERTY() float GuestHealth = 100.f;
+    UPROPERTY() float GuestBattery = 1.f;
 
 	UPROPERTY() TMap<FName, FZSaveBlob> Blobs;
 };
