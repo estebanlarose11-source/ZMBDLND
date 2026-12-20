@@ -35,6 +35,7 @@ UZPopulationSubsystem* UZPopulationSubsystem::Get(const UObject* WorldContext)
 void UZPopulationSubsystem::OnWorldBeginPlay(UWorld& World)
 {
 	Super::OnWorldBeginPlay(World);
+    if (World.GetNetMode() == NM_Client) { bOff = true; return; }
 	if (UZSaveSubsystem* Save = UZSaveSubsystem::Get(&World))
 	{
 		Save->RestoreWorld(&World);     // partie reprise : les morts ne reviennent pas

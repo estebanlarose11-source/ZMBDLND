@@ -9,6 +9,20 @@
 #include "ZMBLAND.h"
 #include "GameFramework/PlayerStart.h"
 #include "EngineUtils.h"
+#include "GameFramework/GameSession.h"
+
+void AZGameMode::PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage)
+{
+    Super::PreLogin(Options, Address, UniqueId, ErrorMessage);
+    if (GetWorld()->GetNumPlayerControllers() >= 2) ErrorMessage = TEXT("Duo complet");
+}
+
+void AZGameMode::PostLogin(APlayerController* NewPlayer)
+{
+    Super::PostLogin(NewPlayer);
+    if (GetWorld()->GetNumPlayerControllers() > 2 && GameSession && !NewPlayer->IsLocalController())
+        GameSession->KickPlayer(NewPlayer, FText::FromString(TEXT("Duo complet")));
+}
 
 AZGameMode::AZGameMode()
 {
@@ -33,6 +47,20 @@ bool AZGameMode::StartPoint(double& X, double& Z, double& Yaw) const
 
 void AZGameMode::RestartPlayer(AController* NewPlayer)
 {
+    if (NewPlayer && !NewPlayer->IsLocalController() && GetNetMode() == NM_ListenServer)
+    {
+        APlayerController* Lead = GetWorld()->GetFirstPlayerController();
+        if (APawn* Anchor = Lead ? Lead->GetPawn() : nullptr)
+        {
+            FVector Loc = Anchor->GetActorLocation() + Anchor->GetActorRightVector() * 95.;
+            FRotator Rot = Anchor->GetActorRotation();
+            if (GetWorld()->FindTeleportSpot(Anchor, Loc, Rot))
+            {
+                RestartPlayerAtTransform(NewPlayer, FTransform(Rot, Loc));
+                if (NewPlayer->GetPawn()) return;
+            }
+        }
+    }
 	// Partie reprise (lot U9) : à l'endroit de la sauvegarde, au refuge
 	if (UZSaveSubsystem* Save = UZSaveSubsystem::Get(this))
 	{

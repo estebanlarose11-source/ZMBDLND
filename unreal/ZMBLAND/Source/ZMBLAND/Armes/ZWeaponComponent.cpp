@@ -1,9 +1,11 @@
 #include "Armes/ZWeaponComponent.h"
+#include "Net/UnrealNetwork.h"
 #include "Donnees/ZDataSubsystem.h"
 #include "Donnees/ZAssetsSubsystem.h"
 #include "Audio/ZAudioSubsystem.h"
 #include "ZMBLAND.h"
 #include "Camera/CameraComponent.h"
+#include "Joueur/ZPlayerCharacter.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -43,6 +45,7 @@ namespace
 
 UZWeaponComponent::UZWeaponComponent()
 {
+    SetIsReplicatedByDefault(true);
 	PrimaryComponentTick.bCanEverTick = true;
 }
 
@@ -101,7 +104,7 @@ void UZWeaponComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	LoadDefs();
-	if (Guns.Num() == 0)
+	if (GetOwner()->HasAuthority() && Guns.Num() == 0)
 	{
 		// départ : le Springfield XD, un chargeur de 16 engagé, un chargeur de rechange plein, 18 en vrac
 		FString StartId = TEXT("xd");
@@ -135,6 +138,7 @@ void UZWeaponComponent::Init(UCameraComponent* InCamera)
 	ViewModel->RegisterComponent();
 	ViewModel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	ViewModel->SetCastShadow(false);
+    ViewModel->SetOnlyOwnerSee(true);
 	ViewModel->SetRelativeLocation(FVector(34.f, 13.f, -14.f));
 	ViewModel->SetRelativeScale3D(FVector(0.26f, 0.045f, 0.09f));
 	if (UZAssetsSubsystem* A = UZAssetsSubsystem::Get(this))
@@ -597,7 +601,8 @@ void UZWeaponComponent::SelectSlot(int32 Index)
 
 void UZWeaponComponent::SetFire(bool bDown)
 {
-	bFirePressed = bDown && !bFireDown;
+	if (GetWorld()->GetNetMode() == NM_Standalone) bFirePressed = bDown && !bFireDown;
+    else if (bDown && !bFireDown) bFirePressed = true;
 	bFireDown = bDown;
 }
 
@@ -646,10 +651,15 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
 	{
 		Au->Shot(G.Id);
 	}
+    if (GetWorld()->GetNetMode() == NM_ListenServer)
+    {
+        if (auto* Player = Cast<APawn>(Owner); Player && !Player->IsLocallyControlled()) ClientShot(G.Id);
+    }
 	UAISense_Hearing::ReportNoiseEvent(GetWorld(), Me, 1.f, Owner, W.Bruit * 100.f, TEXT("tir"));
 
 	const FVector O = Camera ? Camera->GetComponentLocation() : Me;
-	const FVector Base = Camera ? Camera->GetForwardVector() : Owner->GetActorForwardVector();
+	const APawn* Shooter = Cast<APawn>(Owner);
+    const FVector Base = Shooter && !Shooter->IsLocallyControlled() ? Shooter->GetBaseAimRotation().Vector() : Camera ? Camera->GetForwardVector() : Owner->GetActorForwardVector();
 	const float Spread = SpreadNow(W);
 	LastFire = GetWorld()->GetTimeSeconds();
 
@@ -667,6 +677,7 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
 		for (const FHitResult& H : Hits)
 		{
 			AActor* A = H.GetActor();
+            if (A && A->IsA<AZPlayerCharacter>()) break;
 			if (A && Seen.Contains(A))
 			{
 				continue;
@@ -778,6 +789,8 @@ void UZWeaponComponent::TickComponent(float Dt, ELevelTick TickType, FActorCompo
 	}
 	SpreadBoost = FMath::Max(0.f, SpreadBoost - Dt * 0.06f);
 	UpdateViewModel(Dt);
+    if (!GetOwner()->HasAuthority()) return;
+    if (const auto* User = Cast<AZPlayerCharacter>(GetOwner()); User && !User->IsAlive()) return;
 
 	const bool bPressed = bFirePressed;
 	bFirePressed = false;
@@ -884,4 +897,17 @@ float UZWeaponComponent::Hunger() const
 		Worst = FMath::Max(Worst, H);
 	}
 	return Worst;
+}
+
+void UZWeaponComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(UZWeaponComponent, Guns);
+}
+
+void UZWeaponComponent::ClientShot_Implementation(FName WeaponId)
+{
+    if (auto* Sound = UZAudioSubsystem::Get(this)) Sound->Shot(WeaponId);
+    FlashT = 0.05f;
+    Kick = 0.75f;
 }

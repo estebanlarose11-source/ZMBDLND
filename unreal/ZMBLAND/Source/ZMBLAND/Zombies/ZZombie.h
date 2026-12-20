@@ -63,6 +63,7 @@ class ZMBLAND_API AZZombie : public ACharacter
 
 public:
 	AZZombie();
+    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	/** À appeler avant FinishSpawning (UZPopulationSubsystem). */
 	void Setup(const FZZombieSpawn& S, float BaseDamage);
@@ -80,10 +81,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "ZMB") bool IsDead() const { return State == EZZombieState::Mort; }
 	UFUNCTION(BlueprintPure, Category = "ZMB") bool IsCalm() const { return State == EZZombieState::Erre || State == EZZombieState::Endormi; }
 
-	UPROPERTY(BlueprintReadOnly, Category = "ZMB") EZZombieState State = EZZombieState::Erre;
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "ZMB") EZZombieState State = EZZombieState::Erre;
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float Hp = 180.f;
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float MaxHp = 180.f;
-	UPROPERTY(BlueprintReadOnly, Category = "ZMB") FZZombieSpawn Spawn;
+	UPROPERTY(Replicated, BlueprintReadOnly, Category = "ZMB") FZZombieSpawn Spawn;
 
 protected:
 	virtual void BeginPlay() override;

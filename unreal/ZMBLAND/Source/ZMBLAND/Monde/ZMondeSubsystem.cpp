@@ -171,7 +171,8 @@ void UZMondeSubsystem::SpawnAll()
 			}
 		}
 	}
-	for (const TSharedPtr<FJsonValue>& V : Arr(TEXT("fouille")))
+	if (W->GetNetMode() == NM_Client) return; // Décor statique et portes locales, interactions chez l’hôte.
+    for (const TSharedPtr<FJsonValue>& V : Arr(TEXT("fouille")))
 	{
 		if (AZSearchSpot* S = W->SpawnActor<AZSearchSpot>(AZSearchSpot::StaticClass(), FTransform::Identity, Sp))
 		{

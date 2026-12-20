@@ -34,6 +34,15 @@ class ZMBLAND_API AZPlayerCharacter : public ACharacter
 
 public:
 	AZPlayerCharacter();
+    UPROPERTY(Replicated) TArray<FName> LanDoors;
+    UPROPERTY(Replicated) FString LanObjective;
+    UPROPERTY(Replicated) int32 LanLoose = 0;
+    UFUNCTION(Server, Reliable) void ServerSupport(uint8 Action, bool bDown);
+    void SupportTick(float Dt);
+    float LanCountdown = 0.f;
+    float LanReturn = 0.f;
+    UPROPERTY(Transient) TObjectPtr<class UTextRenderComponent> LanLabel;
+    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
@@ -74,7 +83,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "ZMB|Lampe") float TorchIntensity = 2500.f; // candelas
 
 	UPROPERTY(EditAnywhere, Category = "ZMB|Vie") float HealthMax = 100.f;
-	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") float Health = 100.f;
+	UPROPERTY(Replicated, BlueprintReadOnly, SaveGame, Category = "ZMB") float Health = 100.f;
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float Stamina = 1.f;   // 0..1
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") float Battery = 1.f;   // 0..1
 	UPROPERTY(BlueprintReadOnly, Category = "ZMB") bool bTorchOn = true;

@@ -30,6 +30,7 @@ class ZMBLAND_API UZWeaponComponent : public UActorComponent
 
 public:
 	UZWeaponComponent();
+    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	virtual void BeginPlay() override;
 	virtual void TickComponent(float Dt, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
@@ -39,13 +40,14 @@ public:
 
 	// --- entrées
 	void SetFire(bool bDown);
+    UFUNCTION(Client, Unreliable) void ClientShot(FName WeaponId);
 	void SetAim(bool bDown);
 	void ReloadInput(bool bDown);
 	void NextWeapon();
 	void SelectSlot(int32 Index);
 
 	// --- état
-	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") TArray<FZGun> Guns;
+	UPROPERTY(Replicated, BlueprintReadOnly, SaveGame, Category = "ZMB") TArray<FZGun> Guns;
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") int32 Cur = 0;
 	/** Cartouches en vrac dans le sac, par calibre (le sac limitera la place au lot U5). */
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") TMap<FName, int32> Ammo;

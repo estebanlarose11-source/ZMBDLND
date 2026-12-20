@@ -1,10 +1,12 @@
 #include "Zombies/ZZombie.h"
+#include "Net/UnrealNetwork.h"
 #include "Zombies/ZPopulationSubsystem.h"
 #include "Joueur/ZPlayerCharacter.h"
 #include "Audio/ZAudioSubsystem.h"
 #include "Donnees/ZAssetsSubsystem.h"
 #include "Monde/ZSearchSpot.h"
 #include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
 #include "Components/SpotLightComponent.h"
 #include "ZMBLAND.h"
 #include "AIController.h"
@@ -34,6 +36,8 @@ namespace
 
 AZZombie::AZZombie()
 {
+    bReplicates = true;
+    SetReplicateMovement(true);
 	PrimaryActorTick.bCanEverTick = true;
 	AIControllerClass = AAIController::StaticClass();
 	AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
@@ -70,7 +74,7 @@ void AZZombie::Setup(const FZZombieSpawn& S, float InBaseDamage)
 void AZZombie::BeginPlay()
 {
 	Super::BeginPlay();
-	const float K = Scale() * FMath::FRandRange(0.95f, 1.05f);
+	const float K = Scale() * (GetNetMode() == NM_Standalone ? FMath::FRandRange(0.95f, 1.05f) : 1.f);
 	const float Half = Spawn.Height * 100.f * 0.5f * (K / Scale());
 	GetCapsuleComponent()->SetCapsuleSize(FMath::Max(18.f, Spawn.Radius * 100.f), FMath::Max(Half, 40.f));
 	GetCharacterMovement()->MaxWalkSpeed = Spawn.Speed * 100.f;
@@ -110,7 +114,8 @@ void AZZombie::BeginPlay()
 		}
 	}
 
-	SetActorRotation(FRotator(0.f, 90.f - FMath::RadiansToDegrees(Spawn.Yaw), 0.f));   // repère carte (sin, cos) -> Unreal
+	if (!HasAuthority()) return;
+    SetActorRotation(FRotator(0.f, 90.f - FMath::RadiansToDegrees(Spawn.Yaw), 0.f));   // repère carte (sin, cos) -> Unreal
 	Home = ErreTo = GetActorLocation();
 	ErreWait = FMath::FRandRange(0.f, 4.f);
 	GroanT = FMath::FRandRange(0.5f, 6.f);
@@ -155,7 +160,18 @@ void AZZombie::BeginPlay()
 
 APawn* AZZombie::Player() const
 {
-	return UGameplayStatics::GetPlayerPawn(this, 0);
+	APawn* Closest = UGameplayStatics::GetPlayerPawn(this, 0);
+    if (GetNetMode() != NM_ListenServer) return Closest;
+    double Best = TNumericLimits<double>::Max();
+    for (auto It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
+    {
+        APlayerController* PC = It->Get();
+        auto* Candidate = PC ? Cast<AZPlayerCharacter>(PC->GetPawn()) : nullptr;
+        if (!Candidate || !Candidate->IsAlive()) continue;
+        const double D = FVector::DistSquared(Candidate->GetActorLocation(), GetActorLocation());
+        if (D < Best) { Best = D; Closest = Candidate; }
+    }
+    return Closest;
 }
 
 void AZZombie::Voice(FName Name, float Db)
@@ -396,6 +412,18 @@ void AZZombie::MoveTo(const FVector& Target, float SpeedMs, float Dt)
 void AZZombie::Tick(float Dt)
 {
 	Super::Tick(Dt);
+    if (!HasAuthority())
+    {
+        if (IsDead())
+        {
+            SetActorEnableCollision(false);
+            PlayAnim(TEXT("death"), false);
+            if (!Anims.Contains(TEXT("death"))) SetActorHiddenInGame(true);
+        }
+        else if (State == EZZombieState::Attaque) PlayAnim(TEXT("attack"), true);
+        else PlayAnim(GetVelocity().SizeSquared2D() > 100. ? FName("walk") : FName("idle"), true);
+        return;
+    }
 	T += Dt;
 	HitCd -= Dt;
 	if (State == EZZombieState::Mort)
@@ -942,4 +970,11 @@ void AZZombie::TickMort(float Dt)
 	{
 		Destroy();
 	}
+}
+
+void AZZombie::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(AZZombie, Spawn);
+    DOREPLIFETIME(AZZombie, State);
 }

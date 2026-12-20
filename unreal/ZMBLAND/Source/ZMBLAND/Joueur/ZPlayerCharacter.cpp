@@ -1,4 +1,5 @@
 #include "Joueur/ZPlayerCharacter.h"
+#include "Net/UnrealNetwork.h"
 #include "Progression/ZProgressionSubsystem.h"
 #include "Progression/ZSaveSubsystem.h"
 #include "Core/ZPartieSubsystem.h"
@@ -33,9 +34,14 @@
 #include "InputModifiers.h"
 #include "InputActionValue.h"
 #include "Engine/DamageEvents.h"
+#include "Monde/ZDoor.h"
+#include "Components/TextRenderComponent.h"
+#include "GameFramework/GameModeBase.h"
 
 AZPlayerCharacter::AZPlayerCharacter()
 {
+    bReplicates = true;
+    SetReplicateMovement(true);
 	PrimaryActorTick.bCanEverTick = true;
 
 	// Capsule : 1,80 m de haut, 0,34 m de rayon (comme le cercle de collision d'origine).
@@ -86,9 +92,22 @@ void AZPlayerCharacter::BeginPlay()
 	Super::BeginPlay();
 	Torch->SetIntensity(TorchIntensity);
 	Camera->SetFieldOfView(HipFov);
-	Health = HealthMax;
+	if (HasAuthority()) Health = HealthMax;
 	Weapons->HipFov = HipFov;
 	Weapons->Init(Camera);
+    if (GetNetMode() != NM_Standalone)
+    {
+        auto* Label = NewObject<UTextRenderComponent>(this);
+        Label->SetupAttachment(GetCapsuleComponent());
+        Label->SetText(FText::FromString(TEXT("COEQUIPIER")));
+        Label->SetTextRenderColor(FColor(90,235,210));
+        Label->SetHorizontalAlignment(EHTA_Center);
+        Label->SetWorldSize(18.f);
+        Label->SetRelativeLocation(FVector(0,0,110));
+        Label->SetOwnerNoSee(true);
+        Label->RegisterComponent();
+        LanLabel = Label;
+    }
 	BindHud();
 	// les tirs et les pas s'entendent : le bruit va aux zombies
 	if (UZPopulationSubsystem* Pop = UZPopulationSubsystem::Get(this))
@@ -150,6 +169,7 @@ float AZPlayerCharacter::TakeDamage(float Damage, const FDamageEvent& DamageEven
 
 void AZPlayerCharacter::Die()
 {
+    if (GetNetMode() == NM_ListenServer && !IsLocallyControlled()) { Health = 0; Weapons->SetFire(false); GetCharacterMovement()->DisableMovement(); return; }
 	if (DeadT >= 0.f)
 	{
 		return;
@@ -352,12 +372,12 @@ void AZPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	EIC->BindAction(ActPadX, ETriggerEvent::Canceled, this, &AZPlayerCharacter::OnPadXStop);
 }
 
-void AZPlayerCharacter::OnFireStart(const FInputActionValue&) { Weapons->SetFire(true); }
-void AZPlayerCharacter::OnFireStop(const FInputActionValue&) { Weapons->SetFire(false); }
-void AZPlayerCharacter::OnAimStart(const FInputActionValue&) { Weapons->SetAim(true); }
-void AZPlayerCharacter::OnAimStop(const FInputActionValue&) { Weapons->SetAim(false); }
-void AZPlayerCharacter::OnReloadStart(const FInputActionValue&) { Weapons->ReloadInput(true); }
-void AZPlayerCharacter::OnReloadStop(const FInputActionValue&) { Weapons->ReloadInput(false); }
+void AZPlayerCharacter::OnFireStart(const FInputActionValue&) { if (!HasAuthority()) { ServerSupport(0, true); return; } Weapons->SetFire(true); }
+void AZPlayerCharacter::OnFireStop(const FInputActionValue&) { if (!HasAuthority()) { ServerSupport(0, false); return; } Weapons->SetFire(false); }
+void AZPlayerCharacter::OnAimStart(const FInputActionValue&) { if (!HasAuthority()) { ServerSupport(2, true);  } Weapons->SetAim(true); }
+void AZPlayerCharacter::OnAimStop(const FInputActionValue&) { if (!HasAuthority()) { ServerSupport(2, false);  } Weapons->SetAim(false); }
+void AZPlayerCharacter::OnReloadStart(const FInputActionValue&) { if (!HasAuthority()) { ServerSupport(1, true); return; } Weapons->ReloadInput(true); }
+void AZPlayerCharacter::OnReloadStop(const FInputActionValue&) { if (!HasAuthority()) { ServerSupport(1, false); return; } Weapons->ReloadInput(false); }
 void AZPlayerCharacter::OnNextWeapon(const FInputActionValue&) { Weapons->NextWeapon(); }
 void AZPlayerCharacter::OnSlot1(const FInputActionValue&) { Weapons->SelectSlot(0); }
 void AZPlayerCharacter::OnSlot2(const FInputActionValue&) { Weapons->SelectSlot(1); }
@@ -376,7 +396,8 @@ void AZPlayerCharacter::OnUseStop(const FInputActionValue&)
 
 void AZPlayerCharacter::OnPadXStart(const FInputActionValue& V)
 {
-	bPad = true;
+    if (!HasAuthority()) { OnReloadStart(V); return; }
+    bPad = true;
 	bPadXUse = Target.IsValid();
 	if (bPadXUse)
 	{
@@ -390,7 +411,8 @@ void AZPlayerCharacter::OnPadXStart(const FInputActionValue& V)
 
 void AZPlayerCharacter::OnPadXStop(const FInputActionValue& V)
 {
-	if (bPadXUse)
+    if (!HasAuthority()) { OnReloadStop(V); return; }
+    if (bPadXUse)
 	{
 		UseEnd();
 	}
@@ -403,6 +425,7 @@ void AZPlayerCharacter::OnPadXStop(const FInputActionValue& V)
 
 void AZPlayerCharacter::UseBegin()
 {
+    if (!HasAuthority()) return;
 	AActor* A = Target.Get();
  if (A == this && IsAlive())
  {
@@ -685,6 +708,7 @@ void AZPlayerCharacter::OnSac(const FInputActionValue&)
 
 void AZPlayerCharacter::OnHeal(const FInputActionValue&)
 {
+    if (!HasAuthority()) return;
 	if (IsAlive())
 	{
 		Wounds->Urgent();
@@ -693,6 +717,7 @@ void AZPlayerCharacter::OnHeal(const FInputActionValue&)
 
 void AZPlayerCharacter::ToggleSac()
 {
+    if (!HasAuthority()) return;
 	APlayerController* PC = Cast<APlayerController>(Controller);
 	if (!PC || !IsAlive())
 	{
@@ -787,6 +812,11 @@ void AZPlayerCharacter::Landed(const FHitResult& Hit)
 void AZPlayerCharacter::Tick(float Dt)
 {
 	Super::Tick(Dt);
+    if (GetNetMode() != NM_Standalone)
+    {
+        SupportTick(Dt);
+        if (!IsLocallyControlled() || !HasAuthority()) return;
+    }
 
 	if (DeadT >= 0.f)
 	{
@@ -1007,4 +1037,84 @@ void AZPlayerCharacter::TickTorch(float Dt)
 	TorchNear = FMath::FInterpTo(TorchNear, FMath::Clamp(FMath::Pow(Wd / 4.f, 1.3f), 0.25f, 1.f), Dt, 8.f);
 	Torch->SetIntensity(TorchIntensity * TorchK * TorchNear);
 	Torch->SetVisibility(TorchK > 0.01f);
+}
+
+void AZPlayerCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    DOREPLIFETIME(AZPlayerCharacter, Health);
+    DOREPLIFETIME(AZPlayerCharacter, LanDoors);
+    DOREPLIFETIME(AZPlayerCharacter, LanObjective);
+    DOREPLIFETIME(AZPlayerCharacter, LanLoose);
+}
+
+void AZPlayerCharacter::ServerSupport_Implementation(uint8 Action, bool bDown)
+{
+    if (!IsAlive() || !Weapons) return;
+    switch (Action)
+    {
+    case 0: Weapons->SetFire(bDown); break;
+    case 1: Weapons->ReloadInput(bDown); break;
+    case 2: Weapons->SetAim(bDown); break;
+    default: break;
+    }
+}
+
+void AZPlayerCharacter::SupportTick(float Dt)
+{
+    if (LanLabel && !IsLocallyControlled())
+    {
+        if (auto* Local = GetWorld()->GetFirstPlayerController())
+        {
+            FVector Eye; FRotator View;
+            Local->GetPlayerViewPoint(Eye, View);
+            LanLabel->SetWorldRotation((Eye - LanLabel->GetComponentLocation()).Rotation());
+        }
+    }
+    if (HasAuthority() && IsLocallyControlled()) return;
+    if (!HasAuthority() && !IsLocallyControlled()) return;
+    if (HasAuthority() && !IsAlive())
+    {
+        LanReturn += Dt;
+        if (LanReturn > 5.f)
+        {
+            AController* PC = GetController();
+            if (PC)
+            {
+                PC->UnPossess();
+                GetWorld()->GetAuthGameMode()->RestartPlayer(PC);
+                Destroy();
+            }
+        }
+        return;
+    }
+    if (!HasAuthority()) TickTorch(Dt);
+    else TickSteps(Dt);
+    LanCountdown -= Dt;
+    if (LanCountdown > 0) return;
+    LanCountdown = 0.2f;
+    auto* WorldState = UZMondeSubsystem::Get(this);
+    if (!WorldState) return;
+    const auto* Def = Weapons->CurDef();
+    if (HasAuthority())
+    {
+        if (WorldState->OpenDoors.Num() != LanDoors.Num()) LanDoors = WorldState->OpenDoors.Array();
+        if (auto* Story = UZProgressionSubsystem::Get(this)) LanObjective = Story->Objective();
+        if (Def)
+        {
+            // Le soutien ne peut pas fouiller. Une boîte de secours quand il n'a plus de réserve.
+            if (Weapons->Loose(Def->Cal) == 0) Weapons->Ammo.Add(Def->Cal, 30);
+            LanLoose = Weapons->Loose(Def->Cal);
+        }
+    }
+    else
+    {
+        if (Def) Weapons->Ammo.Add(Def->Cal, LanLoose);
+        for (FName Key : LanDoors)
+            if (auto* Door = WorldState->FindDoor(Key); Door && !Door->bOpen)
+            {
+                if (Door->bSecret) Door->Reveal(true);
+                Door->Open();
+            }
+    }
 }

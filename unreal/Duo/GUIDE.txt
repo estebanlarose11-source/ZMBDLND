@@ -1,0 +1,32 @@
+ZMBLAND / La Breche - Windows 64 bits, test prive
+1. Createur uniquement : GitHub Desktop, ZMBDLND, ue5, Fetch puis Pull origin.
+   Conserve tes modifications locales. Ferme Unreal apres sauvegarde.
+   UE 5.6, Visual Studio 2022 avec MSVC v143 x64 et SDK Windows requis.
+   Extrais tout le ZIP. Double-clique CREER-LE-JEU.bat. Si demande,
+   choisis unreal/ZMBLAND/ZMBLAND.uproject. Garde le repertoire Import.
+   Une carte existante est conservee. Un rapport absent bloque l'export.
+   Le pilote graphique doit deja fonctionner avec DX12 et SM6.
+   Aucun pilote n'est installe. Le script affiche la version sans certifier
+   la compatibilite. En cas d'erreur, conserve le journal indique.
+2. Apres succes, copie le dossier Windows entier sur le second PC.
+   Retrouve-le sous %LOCALAPPDATA%\ZMBLAND-Builds dans le dossier Test cree.
+   Pas besoin de Visual Studio ou Unreal pour jouer. Si une dependance
+   manque, voir Engine/Extras/Redist/en-us
+   et chercher UEPrereqSetup_x64.exe dans Windows.
+3. Sur chaque PC ouvre JOUER.bat dans Windows. 1 = solo. Pour le duo,
+   meme version sur le meme reseau prive de confiance. 2 sur l'hote.
+   Note son IPv4, puis attends son apparition en jeu. 3 sur l'autre PC,
+   saisis cette IPv4. Pare-feu prive, UDP 7777. Aucun port a ouvrir sur
+   la box. Ne pas exposer sur Internet. Pas de mot de passe.
+4. Essai duo, nouvelle partie. L'hote gere les interactions, l'histoire,
+   le sac et les sauvegardes. L'invite couvre au pistolet, clic gauche,
+   clic droit pour viser, R pour recharger. Maintiens R pour garnir
+   les chargeurs avec la reserve de secours. Repere texte provisoire.
+   Pas de pause commune. Alt+F4 quitte. Si l'hote quitte ou change de
+   carte, relancer le duo. Aucun service en ligne.
+5. Premier test : verifiez les deux reperes, ouvrez la premiere porte
+   avec l'hote, traversez a deux, tirez sur le meme zombie, rechargez.
+   Verifiez sa mort sur les deux ecrans et le retour de l'invite apres
+   sa mort. Les objets de quete, les transitions, la fin et les sons
+   ne sont pas tous synchronises. Ne comptez pas sur une reprise en duo.
+   Version Development experimentale, non validee sous UE ni sur deux PC.

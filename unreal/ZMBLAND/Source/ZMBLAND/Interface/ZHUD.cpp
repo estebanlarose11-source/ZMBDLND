@@ -597,6 +597,7 @@ void AZHUD::DrawHUD()
 	DrawVitals(P, W, H);
 	DrawWeapon(P, W, H);
 
+
 	// point de visée (disparaît en visée)
 	if (P->Weapons && P->Weapons->AdsK < 0.8f)
 	{
@@ -605,7 +606,12 @@ void AZHUD::DrawHUD()
 		DrawRect(FLinearColor(1.f, 1.f, 1.f, 0.8f * A), W * 0.5f - 2.f * S, H * 0.5f - 2.f * S, 4.f * S, 4.f * S);
 	}
 
-	// lot U7 : les petits points pâles de ce qu'on peut fouiller ou lire, seulement de près (2,5 m)
+	if (GetNetMode() == NM_Client)
+    {
+        DrawText(TEXT("DUO  /  Soutien  -  ") + P->LanObjective, FLinearColor::White, 28.f, 28.f);
+        return;
+    }
+    // lot U7 : les petits points pâles de ce qu'on peut fouiller ou lire, seulement de près (2,5 m)
 	if (const UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
 	{
 		const FVector Eye = P->GetActorLocation();

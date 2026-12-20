@@ -427,6 +427,7 @@ void UZProgressionSubsystem::Start(FName Id)
 void UZProgressionSubsystem::Tick(float Dt)
 {
 	Super::Tick(Dt);
+    if (GetWorld()->GetNetMode() == NM_Client) return;
 	UWorld* W = GetWorld();
 	if (!W || W->IsPaused() || !Steps.Num()) return;
 	Clock += Dt;
