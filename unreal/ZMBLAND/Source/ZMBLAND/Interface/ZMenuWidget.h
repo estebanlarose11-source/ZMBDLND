@@ -39,6 +39,8 @@ public:
 	void Close();
 	/** Passe à la page des options (retour : l'écran d'où l'on vient). */
 	void ShowOptions() { Do(TEXT("options")); }
+	/** Tour de captures : la page des touches du clavier (depuis les options). */
+	void ShowKeys() { Do(TEXT("keys")); }
 
 protected:
 	virtual void NativeOnInitialized() override;

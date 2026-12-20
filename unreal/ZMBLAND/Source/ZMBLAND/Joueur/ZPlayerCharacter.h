@@ -91,6 +91,7 @@ public:
 
 	/** Ouvre / ferme l'écran du sac (Tab, I, bouton Vue de la manette). */
 	void ToggleSac();
+	class UZSacWidget* GetSacWidget() const { return SacWidget; }
 
 	// Réglages du joueur (mètres -> centimètres).
 	UPROPERTY(EditAnywhere, Category = "ZMB|Deplacement") float WalkSpeed = 420.f;

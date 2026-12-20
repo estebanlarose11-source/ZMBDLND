@@ -33,3 +33,7 @@ ZMBLAND / La Breche - Windows 64 bits, test prive
    tester egouts et metro, sauver les survivants, finir le combat puis
    embarquer ensemble. Une invitation en cours de dialogue peut en manquer
    le debut. Version Development experimentale, non validee sous UE.
+7. Captures pour Claude : double-clique CAPTURES.bat dans Windows. Le jeu
+   passe tout seul par les lieux et les ecrans, prend une image a chaque
+   fois et se ferme (2 a 3 minutes). Le dossier des images s'ouvre ensuite.
+   Dans l'editeur : Jouer, puis console (touche au-dessus de Tab) zmb.captures.

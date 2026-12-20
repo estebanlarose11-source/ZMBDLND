@@ -106,6 +106,7 @@ if not exist "%OUT%\ZMBLAND\Content\Paks\*.pak" goto packfail
 if not exist "%OUT%\ZMBLAND\Content\Paks\*.ucas" goto packfail
 copy /y "%HERE%JOUER.bat" "%OUT%\JOUER.bat" >nul || goto packfail
 copy /y "%HERE%GUIDE.txt" "%OUT%\GUIDE.txt" >nul || goto packfail
+if exist "%HERE%CAPTURES.bat" copy /y "%HERE%CAPTURES.bat" "%OUT%\CAPTURES.bat" >nul
 echo Jeu cree. Partage tout le dossier Windows :
 echo "%OUT%"
 start "" explorer.exe "%DEST%"

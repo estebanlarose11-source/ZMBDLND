@@ -1,6 +1,7 @@
 #include "Core/ZPlayerController.h"
 #include "Core/ZPartieSubsystem.h"
 #include "Interface/ZMenuWidget.h"
+#include "Core/ZCaptures.h"
 #include "TimerManager.h"
 #include "Engine/World.h"
 
@@ -8,6 +9,7 @@ void AZPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
     if (!IsLocalController()) return;
+	AZCaptures::CheckCommandLine(GetWorld());     // option -zmbcaptures : le tour de captures part tout seul
 	FInputModeGameOnly Mode;
 	SetInputMode(Mode);
 	bShowMouseCursor = false;

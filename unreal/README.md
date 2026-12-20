@@ -307,6 +307,21 @@ Ce que lit l'import : `unreal/Import/Carte` (décor en glTF, modèles, instances
 58. À envoyer à Claude : une capture de la mini-carte dans les égouts, ce qui cloche avec les zombies (ils te voient à
     travers un mur, ils abandonnent trop vite ou jamais), et les images par seconde avec plusieurs poursuivants.
 
+## Captures pour Claude (tour automatique)
+
+59. Recompiler. Pour que Claude voie le vrai jeu, deux façons, au choix :
+    - **dans l'éditeur** : Jouer, puis la console (touche ², au-dessus de Tab) : `zmb.captures` ;
+    - **jeu Windows** (après `Duo/CREER-LE-JEU.bat`) : double-cliquer `CAPTURES.bat` dans le dossier Windows. Le jeu
+      se lance en 1920 × 1080 avec l'option `-zmbcaptures` et se ferme tout seul à la fin.
+
+    Pendant 2 à 3 minutes, sans toucher à la souris ni au clavier, le joueur est posé à 21 endroits : 12 rues et lieux de
+    la ville, 5 salles du complexe, les égouts, la chambre des vannes, le quai et la rame du métro. Puis il se met devant
+    un zombie, et le tour passe par les écrans : titre, pause, options, touches, et les onglets inventaire, carte et quêtes
+    du sac. Une image par arrêt (29 en tout), HUD compris. Rien ne blesse pendant le tour (`zmb.dieu` est remis comme
+    avant à la fin). Les images vont dans `Saved/Screenshots/…/ZMB_Captures/` (`01_rue_nord.png`…). À envoyer à Claude :
+    le dossier entier (ou le mettre sur GitHub dans `unreal/Captures/`). Une image dans un mur ou mal cadrée : dire son
+    numéro, Claude corrige le point de vue.
+
 ## Dossiers
 
     unreal/ZMBLAND/

@@ -26,6 +26,8 @@ class ZMBLAND_API UZSacWidget : public UUserWidget
 public:
 	void Open(AZPlayerCharacter* InPlayer);
 	void Close();
+	/** Tour de captures (zmb.captures) : montrer un onglet (inv, carte, quetes, params). */
+	void ShowTab(FName T) { SetTab(T); }
 
 protected:
 	virtual void NativeOnInitialized() override;
