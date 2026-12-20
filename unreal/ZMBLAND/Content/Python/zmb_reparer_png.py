@@ -1,46 +1,61 @@
-"""UE 5.6 : actualiser uniquement les textures converties, sans reconstruire la carte."""
+"""Après mise à jour de la branche ue5, réparer les textures sans reconstruire le niveau."""
 import os
 import unreal
 import zmb_import_carte as carte
 
-CLES = (
-    "anon_2dbbd227", "anon_301f7d90", "anon_330da288", "anon_35714df1",
-    "anon_3ac31e52", "anon_3cb0cfc5", "anon_4202a026", "anon_42892e0b",
-    "anon_472a458c", "anon_565f9497", "anon_61278fb4",
-)
+
+def erreurs_session():
+    """Extraits locaux du journal, qui peuvent précéder la réparation."""
+    path = os.path.join(unreal.Paths.project_saved_dir(), "Logs", "ZMBLAND.log")
+    lignes = []
+    try:
+        with open(path, "rb") as f:
+            f.seek(max(0, os.fstat(f.fileno()).st_size - 4000000))
+            for raw in f:
+                ligne = raw.decode("utf-8", errors="replace").strip()
+                texte = ligne.casefold()
+                if any(x in texte for x in ("interchange", "import", "logpython", ".webp")) and (
+                        any(x in texte for x in ("error:", "warning:", "failed", "échec", "traceback", ".webp"))):
+                    lignes.append(ligne[:500])
+    except OSError as exc:
+        return [str(exc)]
+    return lignes[-60:]
 
 
 def run():
-    data = carte.lire_json(os.path.join(carte.DOSSIER_CARTE, "layout_ue.json"))["matieres"]
-    carte._tex_cache.clear()
+    rapport = []
     erreurs = []
     total = 0
-    for cle in CLES:
-        chemin = "/Game/ZMB/Materiaux/Instances/Carte/MI_" + cle
-        if not carte.eal.does_asset_exist(chemin):
-            erreurs.append(chemin + " absent (terminer zmb_import_carte.py)")
-            continue
-        mi = carte.eal.load_asset(chemin)
-        for champ, genre, param in (("tex", "bc", "BC"), ("tex_n", "n", "N")):
-            source = data[cle].get(champ)
-            if not source:
-                continue
-            rel = carte.res_vers_rel(source)
-            if not rel or not rel.endswith(".png"):
-                raise RuntimeError("Mettre à jour layout_ue.json : " + source)
-            tx = carte.texture(rel, genre, False)
-            if not tx or not carte.mel.set_material_instance_texture_parameter_value(mi, param, tx):
-                erreurs.append(source)
-                continue
-            total += 1
-        carte.mel.update_material_instance(mi)
-        if not carte.eal.save_loaded_asset(mi, only_if_is_dirty=False):
-            erreurs.append("Enregistrement impossible : " + chemin)
-    message = "%d textures PNG affectées. %d problème(s)." % (total, len(erreurs))
+    try:
+        layout = carte.lire_json(os.path.join(carte.DOSSIER_CARTE, "layout_ue.json"))
+        carte.verifier_png(layout)
+        data = layout["matieres"]
+        carte._tex_cache.clear()
+        carte._mi_cache.clear()
+        for cle in carte.CLES_PNG:
+            try:
+                chemin = "/Game/ZMB/Materiaux/Instances/Carte/MI_" + cle
+                if not carte.eal.does_asset_exist(chemin):
+                    if not carte.eal.does_asset_exist(carte.MAITRE):
+                        raise RuntimeError("Matériau maître absent : terminer zmb_import_carte.py")
+                    mi = carte.instance_matiere(cle, {}, data, False)
+                else:
+                    mi = carte.eal.load_asset(chemin)
+                total += carte.appliquer_png(mi, cle, data[cle])
+                rapport.append("OK " + cle + " " + str(data[cle].get("tex")))
+            except Exception as exc:
+                erreurs.append(cle + " : " + str(exc))
+    except Exception as exc:
+        erreurs.append(str(exc))
+    message = "%d/13 textures PNG affectées. %d problème(s)." % (total, len(erreurs))
     for erreur in erreurs:
         unreal.log_error(erreur)
     unreal.log("ZMBLAND : " + message)
-    unreal.EditorDialog.show_message("ZMBLAND", message + (" Voir le journal de sortie." if erreurs else ""), unreal.AppMsgType.OK)
+    with open(os.path.join(unreal.Paths.project_saved_dir(), "zmb_reparation.txt"), "w", encoding="utf-8") as f:
+        f.write("\n".join([message] + erreurs + rapport) + "\n")
+        f.write("\nHistorique de la session (peut inclure des alertes antérieures) :\n")
+        f.write("\n".join(erreurs_session()) + "\n")
+    unreal.EditorDialog.show_message("ZMBLAND", message + " Rapport : Saved/zmb_reparation.txt", unreal.AppMsgType.OK)
 
 
 if __name__ == "__main__":

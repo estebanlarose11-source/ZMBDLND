@@ -164,8 +164,68 @@ MAITRE = "/Game/ZMB/Materiaux/Maitres/M_ZMB_Surface"
 _tex_cache = {}
 
 
+# Les chemins des PNG sont lus dans le layout, y compris pour un ancien export WebP.
+CLES_PNG = (
+    "anon_2dbbd227", "anon_301f7d90", "anon_330da288", "anon_35714df1",
+    "anon_3ac31e52", "anon_3cb0cfc5", "anon_4202a026", "anon_42892e0b",
+    "anon_472a458c", "anon_565f9497", "anon_61278fb4",
+)
+
+
+def chemin_png(rel):
+    if rel and rel.lower().endswith(".webp"):
+        return rel[:-5] + ".png"
+    return rel
+
+
+def verifier_png(layout):
+    """Contrôler les sources avant toute modification du niveau."""
+    sources = set()
+    erreurs = []
+    for cle, mat in layout["matieres"].items():
+        for champ in ("tex", "tex_n"):
+            valeur = mat.get(champ)
+            if valeur and (cle in CLES_PNG or valeur.lower().endswith(".webp")):
+                sources.add(chemin_png(res_vers_rel(valeur) or valeur))
+    for source in layout.get("textures", []):
+        if source.lower().endswith(".webp"):
+            sources.add(chemin_png(res_vers_rel(source) or source))
+    for rel in sorted(sources):
+        try:
+            with open(os.path.join(DOSSIER_TEX, rel), "rb") as f:
+                debut = f.read(24)
+            if not debut.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR") or len(debut) != 24:
+                erreurs.append(rel + " (PNG invalide ou pointeur Git LFS)")
+        except OSError as exc:
+            erreurs.append(rel + " : " + str(exc))
+    if erreurs:
+        raise RuntimeError("Import arrêté avant modification de la carte. Vérifier la branche ue5 et Pull origin :\n"
+                           + "\n".join(erreurs))
+    log("Contrôle PNG : %d fichiers vérifiés dans %s" % (len(sources), DOSSIER_TEX))
+
+
+def appliquer_png(mi, cle, mat):
+    """Réparer les deux paramètres concernés sans changer les réglages de l'artiste."""
+    total = 0
+    for champ, genre, param in (("tex", "bc", "BC"), ("tex_n", "n", "N")):
+        if not mat.get(champ):
+            continue
+        rel = chemin_png(res_vers_rel(mat[champ]))
+        tx = texture(rel, genre, False)
+        if not tx or not mel.set_material_instance_texture_parameter_value(mi, param, tx):
+            raise RuntimeError("Texture non affectée : %s / %s / %s" % (cle, param, rel))
+        total += 1
+    mel.update_material_instance(mi)
+    if not eal.save_loaded_asset(mi, only_if_is_dirty=False):
+        raise RuntimeError("Sauvegarde impossible : " + mi.get_path_name())
+    return total
+
+
 def texture(rel, kind, reimporter):
     """rel : chemin sous Import/Textures (ex. ph/tex/Concrete034_diff.jpg). kind : bc | n | orm."""
+    rel = chemin_png(rel)
+    if not rel:
+        return None
     if rel in _tex_cache:
         return _tex_cache[rel]
     f = os.path.join(DOSSIER_TEX, rel)
@@ -174,6 +234,12 @@ def texture(rel, kind, reimporter):
         return None
     dossier = "/Game/ZMB/Textures/Import/" + nom_propre(os.path.splitext(rel)[0])
     tx = importer(f, dossier, reimporter, unreal.Texture2D)
+    if tx and kind == "bc" and rel.lower().endswith(".png") and (
+            tx.get_editor_property("compression_settings") == unreal.TextureCompressionSettings.TC_NORMALMAP):
+        # Interchange peut détecter une normale pour une image de couleur.
+        tx.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_DEFAULT)
+        tx.set_editor_property("srgb", True)
+        eal.save_loaded_asset(tx)
     if tx and kind in ("n", "orm"):
         tx.set_editor_property("srgb", False)
         if kind == "n":
@@ -307,6 +373,8 @@ def instance_matiere(cle, biblio, anonymes, reimporter):
     chemin = "/Game/ZMB/Materiaux/Instances/Carte/MI_" + nom_propre(cle)
     if eal.does_asset_exist(chemin) and not reimporter:
         mi = eal.load_asset(chemin)
+        if cle in CLES_PNG and cle in anonymes:
+            appliquer_png(mi, cle, anonymes[cle])
         _mi_cache[cle] = mi
         return mi
     if eal.does_asset_exist(chemin):
@@ -344,6 +412,9 @@ def instance_matiere(cle, biblio, anonymes, reimporter):
             emission = [[em[0], em[1], em[2]], em[3]]
         double = bool(d.get("double_face"))
         sommets = bool(d.get("teinte_sommets"))
+    if cle in CLES_PNG and cle in anonymes:
+        if not bc or (anonymes[cle].get("tex_n") and not n):
+            raise RuntimeError("Échec des textures PNG pour " + cle)
     if bc:
         mel.set_material_instance_texture_parameter_value(mi, "BC", bc)
     if n:
@@ -563,6 +634,7 @@ def verifier_carte(layout):
 def run(reimporter=False, lumieres=True):
     layout = lire_json(os.path.join(DOSSIER_CARTE, "layout_ue.json"))
     biblio = lire_json(os.path.join(DATA, "materiaux.json"))
+    verifier_png(layout)
     verifier_carte(layout)
     journal.clear()
     _mi_cache.clear()
