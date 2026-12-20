@@ -4,6 +4,7 @@
   - morceau vide : une primitive sans triangle (accessor de 0 indice, bufferView de 0 octet, posé hors du tampon).
     Unreal en fait une section de maillage vide (« LogStaticMesh: Invalid material ») et lit hors du fichier.
     La primitive est retirée (elle ne dessinait rien), puis les accessors et bufferViews qui ne servent plus.
+  - poids d'os (JOINTS_n, WEIGHTS_n) sur un maillage sans squelette (arbalète) : retirés.
   - animations : « byteStride » interdit sur les bufferViews des animations (soldat, hazmat). Les données sont déjà
     serrées (pas = taille d'un élément) : le champ est simplement retiré.
 
@@ -86,6 +87,19 @@ def reparer(js):
         if not garde:
             raise ValueError("maillage %d : toutes ses primitives sont vides" % mi)
         m["primitives"] = garde
+    # 3. poids d'os sans squelette : un maillage qu'aucun nœud à squelette (« skin ») n'utilise ne doit pas porter
+    #    JOINTS_n / WEIGHTS_n (arbalète : NODE_SKINNED_MESH_WITHOUT_SKIN). L'importeur ne sait pas s'il doit en faire
+    #    un maillage statique ou à squelette : les attributs, qui ne servent à rien, sont retirés.
+    avec_skin = {n["mesh"] for n in js.get("nodes", []) if "mesh" in n and "skin" in n}
+    for mi, m in enumerate(js.get("meshes", [])):
+        if mi in avec_skin:
+            continue
+        for p in m["primitives"]:
+            os_ = [k for k in p.get("attributes", {}) if k.startswith(("JOINTS_", "WEIGHTS_"))]
+            for k in os_:
+                del p["attributes"][k]
+            if os_:
+                notes.append("maillage %d : %s retirés (aucun squelette)" % (mi, ", ".join(sorted(os_))))
     n = compacter(js, "accessors", accessors_utilises(js))
     if n:
         notes.append("%d accessor(s) inutilisé(s) retiré(s)" % n)

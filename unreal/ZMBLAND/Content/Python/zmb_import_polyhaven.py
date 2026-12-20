@@ -32,7 +32,6 @@ API = "https://api.polyhaven.com/files/"
 RESOLUTION = "2k"
 
 eal = unreal.EditorAssetLibrary
-at = unreal.AssetToolsHelpers.get_asset_tools()
 journal = []
 
 
@@ -108,23 +107,10 @@ def telecharger(nom, ciel):
 
 
 def importer(fichier, dossier, classe, reimporter):
-    if not reimporter and eal.does_directory_exist(dossier):
-        for p in eal.list_assets(dossier, recursive=True, include_folder=False):
-            a = eal.load_asset(p)
-            if isinstance(a, classe):
-                return a
-    t = unreal.AssetImportTask()
-    t.set_editor_property("filename", fichier)
-    t.set_editor_property("destination_path", dossier)
-    t.set_editor_property("automated", True)
-    t.set_editor_property("replace_existing", True)
-    t.set_editor_property("save", True)
-    at.import_asset_tasks([t])
-    for p in t.get_editor_property("imported_object_paths") or []:
-        a = eal.load_asset(p)
-        if isinstance(a, classe):
-            return a
-    return None
+    """Même importeur que la carte : reprise après plantage (Saved/ZMB_reprise.json, dossier à moitié écrit refait,
+    fichier sauté après 2 plantages), textures vides refusées, pauses mémoire entre les imports."""
+    import zmb_import_carte as carte
+    return carte.importer(fichier, dossier, reimporter, classe)
 
 
 def nanite(mesh):
@@ -191,7 +177,6 @@ def main(reimporter=False):
             n = False
             if not ciel and not carte.proteger_mesh(asset):
                 n = nanite(asset)
-            carte.pause_import()
             reg[groupe][ident] = asset.get_path_name().split(".")[0]
             faits += 1
             log("%s -> %s%s" % (ident, reg[groupe][ident], " (Nanite)" if n else ""))

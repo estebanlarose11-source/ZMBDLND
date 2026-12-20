@@ -35,7 +35,7 @@ def glb(p):
                              % (i, p))
 
 
-def zombies(reg, types, erreur):
+def zombies(reg, types, erreur, z):
     def asset(k, cls):
         path = reg.get(k)
         if path and unreal.EditorAssetLibrary.does_asset_exist(path):
@@ -53,7 +53,10 @@ def zombies(reg, types, erreur):
             erreur(key + " : modèle ou squelette absent")
             continue
         nb += 1
-        for action in ("idle", "walk", "run", "attack", "death"):
+        src = Path(z.MODELES) / (typ + ".glb")
+        # seulement les animations que le modèle source contient (hazmat : ni course ni mort, signalé par l'étape
+        # Zombies ; le jeu s'en passe)
+        for action in sorted(z.cles_source(str(src))) if src.exists() else z.CLES:
             k = key + "/anim_" + action
             anim = asset(k, unreal.AnimSequence)
             if not anim or anim.get_editor_property("skeleton") != sk:
@@ -166,7 +169,7 @@ def main():
         if not eal.does_asset_exist(c.CARTE):
             setup.run()
         etape("Zombies", z, z.main)
-        nb = zombies(lire(registre).get("zombies3d", {}), types, erreur)
+        nb = zombies(lire(registre).get("zombies3d", {}), types, erreur, z)
         note("%d/%d modèles de zombies avec squelette" % (nb, len(types)))
         for mod, attr, prefix, extensions in lots:
             etape(attr, mod, mod.main)

@@ -64,6 +64,18 @@ def cle_du_modele(nom):
     return None
 
 
+CLES = ("idle", "walk", "run", "attack", "death")
+
+
+def cles_source(fichier):
+    """Les clés (idle, walk, run, attack, death) des animations que le glb contient vraiment. hazmat.glb n'a ni course
+    ni mort : on ne les lui réclame pas (sinon il serait réimporté à chaque lancement, et signalé incomplet)."""
+    with open(fichier, "rb") as f:
+        h = f.read(20)
+        js = json.loads(f.read(int.from_bytes(h[12:16], "little")).decode("utf-8"))
+    return {cle_du_modele(a.get("name", "")) for a in js.get("animations", [])} - {None}
+
+
 def importer_glb(fichier, dossier, reimporter):
     """Le glb animé -> (SkeletalMesh, {clé: AnimSequence})."""
     import zmb_import_carte as carte
@@ -109,8 +121,8 @@ def importer_glb(fichier, dossier, reimporter):
             cle = cle_du_modele(nom)
             if cle and cle not in anims:
                 anims[cle] = a
-    if existant and (not sk.get_editor_property("skeleton") or
-                     not {"idle", "walk", "run", "attack", "death"}.issubset(anims)):
+    attendues = cles_source(fichier) if os.path.isfile(fichier) else set(CLES)
+    if existant and (not sk.get_editor_property("skeleton") or not attendues.issubset(anims)):
         # Une seule reprise pour un import partiel dans notre dossier généré.
         if os.path.isfile(fichier):
             return importer_glb(fichier, dossier, True)
@@ -198,6 +210,10 @@ def main(reimporter=False):
             if sk is None:
                 avert("%s : pas de maillage à squelette importé" % f)
                 continue
+            absentes = [k for k in CLES if k not in cles_source(os.path.join(MODELES, f))]
+            if absentes:
+                avert("%s : le modèle source n'a pas d'animation %s (en jeu : il marche au lieu de courir, ragdoll "
+                      "à la mort)" % (typ, ", ".join(absentes)))
             import zmb_import_carte as carte
             for m in sk.get_editor_property("materials"):
                 try:

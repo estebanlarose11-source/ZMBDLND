@@ -19,6 +19,17 @@
    libérer la mémoire. → nouvelle fonction C++ `UZEditorOutils::AttendreCompilation` (pause tous les 8 imports et après
    chaque zombie).
 
+4. **Suite de la reprise (20 décembre 2026, soir)**, vérifiée hors Unreal :
+   - **Zombie hazmat** : son modèle n'a que 4 animations (repérage, attaque, repos, marche), **ni course ni mort**.
+     Le script lui réclamait les 5 : il le **réimportait à chaque lancement** (import « incomplet ») et finissait
+     toujours en « Import incomplet » (2 erreurs). Il ne réclame plus que les animations présentes dans le .glb, et
+     écrit une ligne ATTENTION pour hazmat. En jeu, rien ne change : il marche au lieu de courir, ragdoll à la mort.
+   - **Arbalète** (`Sources/bricole/arbalete.glb`) : des poids d'os sans aucun squelette (avertissement Khronos
+     `NODE_SKINNED_MESH_WITHOUT_SKIN`), ambigu pour l'importeur (maillage statique ou à squelette ?). Retirés par
+     `glb_reparer.py` ; le fichier ayant changé, il est réimporté une fois, tout seul.
+   - **Poly Haven** passe maintenant par le même importeur que la carte : reprise après plantage, textures vides
+     refusées, pauses mémoire (avant, un dossier à moitié écrit par un plantage était réutilisé tel quel).
+
 Vérification : les 402 .glb passent le validateur officiel de Khronos sans erreur (`npx gltf-validator`, ou le petit
 script de `glb_reparer.py`) ; `ZMB_TOUT_IMPORTER.py` refuse maintenant tout .glb avec du WebP ou un bloc abîmé
 **avant** de toucher à la carte.
