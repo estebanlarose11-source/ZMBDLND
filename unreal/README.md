@@ -19,11 +19,16 @@ Le jeu est 100 % Unreal Engine 5. Architecture : `MIGRATION.md`. Modèles et dir
      à Claude le contenu de la fenêtre « Liste d'erreurs » (ou de la fenêtre « Sortie »).
    - Si une version plus récente d'Unreal est installée : clic droit sur `ZMBLAND.uproject` →
      *Switch Unreal Engine version*.
-4. Dans l'éditeur : **Outils > Exécuter un script Python…** → `Content/Python/zmb_setup_projet.py`.
-   Le script crée les dossiers, la carte `L_LaBreche`, l'éclairage (Lumen) et une maquette grise du complexe.
-5. Appuyer sur **Jouer**. On doit apparaître **debout dans le sas d'entrée** (un repère « DEPART (sas) » flotte
-   au-dessus), face à la porte des galeries. ZQSD/WASD + souris, Maj pour courir, Espace pour sauter, F pour la lampe.
-6. Envoyer à Claude : une capture, et le fichier `unreal/ZMBLAND/Saved/Logs/ZMBLAND.log` (ou les lignes `LogZMB`).
+4. Hors partie, enregistrer les niveaux puis choisir **Outils > Exécuter un script Python…**
+   et sélectionner **Content/Python/ZMB_TOUT_IMPORTER.py**. Garder le dépôt complet, y compris unreal/Import.
+   Le script de démarrage zmb_setup_projet.py seul crée une maquette grise.
+5. Lire Saved/ZMB_IMPORT.txt et vérifier le bilan des erreurs, les zombies et les 17 modèles de ramassage.
+   Vérifier aussi les avertissements concernant les matériaux et Poly Haven.
+6. Ouvrir /Game/ZMB/Cartes/L_LaBreche puis Jouer. Tester le sas, une cache, un échange d’arme et les
+   trois butins (piles, soins, munitions) avec inventaire plein puis disponible. Vérifier la pose au sol,
+   les textures et les quantités avant et après rechargement. Comparer les captures à éclairage identique.
+
+## Anciennes étapes par lot pour diagnostic uniquement
 
 ## La carte (lot U1)
 

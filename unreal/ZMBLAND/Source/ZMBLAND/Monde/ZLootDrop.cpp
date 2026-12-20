@@ -60,9 +60,9 @@ void AZLootDrop::Setup(FName InKind, const FVector& Floor, float StartZ)
 	SetActorRotation(FRotator(0.f, FMath::FRandRange(0.f, 360.f), 0.f));
 	const FLootLook L = Look(Kind);
 	UZAssetsSubsystem* A = UZAssetsSubsystem::Get(this);
-	if (A && !A->PathOf(FName(L.Id)).IsEmpty())
+	if (UStaticMesh* Model = A ? Cast<UStaticMesh>(A->Asset(FName(L.Id), UStaticMesh::StaticClass())) : nullptr)
 	{
-		Mesh->SetStaticMesh(A->Mesh(FName(L.Id)));
+		Mesh->SetStaticMesh(Model);
 		Mesh->SetRelativeScale3D(FVector(L.Scale));
 	}
 	else
@@ -72,6 +72,9 @@ void AZLootDrop::Setup(FName InKind, const FVector& Floor, float StartZ)
 		Mesh->SetRelativeScale3D(L.Size / 100.f);
 		Mesh->SetMaterial(0, ZMonde::Solid(this, L.Col, 0.6f, Kind == "munitions" ? 0.5f : 0.f));
 	}
+	const FBoxSphereBounds Bounds = Mesh->Bounds;
+	BaseOffset = GetActorLocation().Z - Bounds.Origin.Z + Bounds.BoxExtent.Z;
+	AddActorWorldOffset(FVector(0.f, 0.f, BaseOffset));
 	if (UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
 	{
 		M->Register(this);
@@ -94,12 +97,12 @@ void AZLootDrop::Tick(float Dt)
 	FullT -= Dt;
 	// elle tombe du corps (0,35 s), puis un petit rebond qui s'éteint
 	const float K = FMath::Min(T / 0.35f, 1.f);
-	float Z = (1.f - K) * (1.f - K) * Drop;
+	float Z = (1.f - K * K) * Drop;
 	if (T > 0.35f)
 	{
 		Z += FMath::Abs(FMath::Sin((T - 0.35f) * 15.f)) * 4.f * (1.f - FMath::Min((T - 0.35f) / 0.6f, 1.f));
 	}
-	SetActorLocation(FloorP + FVector(0.f, 0.f, Z));
+	SetActorLocation(FloorP + FVector(0.f, 0.f, Z + BaseOffset));
 	// la fin approche : elle clignote, de plus en plus vite
 	if (T > Life - 6.f)
 	{

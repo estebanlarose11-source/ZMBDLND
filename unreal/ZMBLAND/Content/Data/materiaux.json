@@ -574,6 +574,7 @@
  },
  "kit_pierre": {
   "tex": "painted_concrete",
+  "tex_repli": "concrete_wall_006",
   "couleur": "#bdb9b0",
   "uv": 0.5,
   "note": "corniches et appuis en béton peint"
@@ -771,6 +772,7 @@
  },
  "batiments_tableau": {
   "tex": "Plastic006",
+  "tex_repli": "Plastic010",
   "couleur": "#2b4535",
   "rugosite": 0.95,
   "uv": 1.0,
@@ -879,6 +881,7 @@
  },
  "batiments_sable": {
   "tex": "hessian_230",
+  "tex_repli": "rough_linen",
   "couleur": "#a8946c",
   "rugosite": 1.0,
   "uv": 2.5,

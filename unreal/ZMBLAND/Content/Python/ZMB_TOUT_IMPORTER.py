@@ -64,6 +64,44 @@ def zombies(reg, types, erreur, z):
     return nb
 
 
+def sources_ramassage(root):
+    dossier = root.parent / "Import/Ramassage"
+    armes = set(lire(root / "Content/Data/armes.json")["WEAPONS"])
+    armes.add("m134")  # modèle historique encore référencé par le registre
+    fichiers = {"armes/" + k: dossier / (k + "_sol.glb") for k in sorted(armes)}
+    for nom in ("trousse", "piles"):
+        fichiers["butin/" + nom] = dossier / (nom + ".glb")
+    return fichiers
+
+
+def ramassage(c, registre, fichiers, erreur, note):
+    reg = lire(registre)
+    eal = unreal.EditorAssetLibrary
+    total = 0
+    for ident, source in fichiers.items():
+        groupe = reg.setdefault(ident.split("/")[0], {})
+        ancien = groupe.get(ident, "").split(".")[0]
+        # Conserver les substitutions manuelles, remplacer les modèles temporaires de la carte.
+        if ancien and not ancien.startswith(c.DEST + "/") and eal.does_asset_exist(ancien):
+            mesh = eal.load_asset(ancien)
+        else:
+            dossier = c.DEST + "/Ramassage/" + c.nom_propre(ident)
+            mesh = c.importer(str(source), dossier, False, unreal.StaticMesh)
+        if not isinstance(mesh, unreal.StaticMesh):
+            erreur("Modèle de ramassage absent ou incompatible : " + ident)
+            continue
+        slots = mesh.get_editor_property("static_materials")
+        if not slots or any(not slot.get_editor_property("material_interface") for slot in slots):
+            erreur("Matériau manquant : " + ident)
+            continue
+        groupe[ident] = mesh.get_path_name().split(".")[0]
+        total += 1
+    tmp = registre.with_suffix(".json.tmp")
+    tmp.write_text(json.dumps(reg, ensure_ascii=False, indent="\t", sort_keys=True) + "\n", encoding="utf-8")
+    tmp.replace(registre)
+    note("%d/%d modèles de ramassage" % (total, len(fichiers)))
+
+
 def main():
     root = Path(unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()))
     data = root / "Content/Data"
@@ -142,6 +180,9 @@ def main():
         groupes = [m for m in layout["multiples"] if m["poses"]]
         for m in groupes:
             glb(base / m["fichier"])
+        objets = sources_ramassage(root)
+        for source in objets.values():
+            glb(source)
         mauvais = []
         for dossier_glb in (base, Path(z.MODELES).parent):
             for f in sorted(dossier_glb.rglob("*.glb")):
@@ -187,6 +228,8 @@ def main():
                     erreur("Ressource absente : " + path)
             note("%d sources vérifiées" % len(sources))
         etape("Poly Haven", p, p.main, True)
+        c.journal.clear()
+        etape("Armes et butin", c, lambda: ramassage(c, registre, objets, erreur, note))
         result = etape("Carte et navigation", c, lambda: c.run(annexes=False))
         if result is None:
             raise RuntimeError("Carte incomplète. Ne sauvegarde pas le niveau modifié, rouvre la version sur disque.")
