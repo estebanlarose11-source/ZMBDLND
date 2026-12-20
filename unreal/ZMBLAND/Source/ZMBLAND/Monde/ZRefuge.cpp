@@ -1,4 +1,6 @@
 #include "Monde/ZRefuge.h"
+#include "Progression/ZProgressionSubsystem.h"
+
 #include "Monde/ZMondeSubsystem.h"
 #include "Monde/ZMondeOutils.h"
 #include "Progression/ZSaveSubsystem.h"
@@ -214,23 +216,44 @@ float AZRefuge::InteractScore(const AZPlayerCharacter* P) const
 bool AZRefuge::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const
 {
 	Out = FZPrompt();
-	if (Zombies(P))
+	if (const auto* Story = UZProgressionSubsystem::Get(this); Story && Story->Final == 1)
+ {
+  Out.bCan = false;
+  Out.Text = TEXT("Radio occupée · piège de Roussel");
+  return true;
+ }
+ if (Zombies(P))
 	{
 		Out.bCan = false;
 		Out.Text = TEXT("Trop dangereux · des zombies rôdent");
 		return true;
 	}
-	Out.Text = FString::Printf(TEXT("%s · %s"), Kind == "radio" ? TEXT("Appeler le camp · sauvegarder") : TEXT("Dormir · sauvegarder"), *Name);
+	if (Kind == "radio")
+ {
+  const auto* Story = UZProgressionSubsystem::Get(this);
+  if (Story && !Story->bElise && Story->Machine >= 3)
+  {
+   Out.bCan = true;
+   Out.Text = TEXT("Déverrouiller l’infirmerie · libérer Élise et sauvegarder");
+   return true;
+  }
+ }
+ Out.Text = FString::Printf(TEXT("%s · %s"), Kind == "radio" ? TEXT("Appeler le camp · sauvegarder") : TEXT("Dormir · sauvegarder"), *Name);
 	return true;
 }
 
 void AZRefuge::Interact(AZPlayerCharacter* P)
 {
-	if (!P || Zombies(P))
+	if (const auto* Story = UZProgressionSubsystem::Get(this); Story && Story->Final == 1) return;
+ if (!P || Zombies(P))
 	{
 		return;
 	}
-	P->Rested();
+	if (Kind == "radio")
+ {
+  if (auto* Story = UZProgressionSubsystem::Get(this)) Story->FreeElise();
+ }
+ P->Rested();
 	UZSaveSubsystem* S = UZSaveSubsystem::Get(this);
 	const bool bOk = S && S->Write(P, Id, FString::Printf(TEXT("refuge %s"), *Id.ToString()));
 	// l'écran s'éteint et revient doucement

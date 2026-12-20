@@ -62,7 +62,7 @@ bool AZTroc::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const
 {
 	Out = FZPrompt();
 	const UZMondeSubsystem* M = UZMondeSubsystem::Get(this);
-	Out.Text = M && M->Survivant >= 1 ? TEXT("Troquer avec le survivant · à travers la porte") : TEXT("Frapper à la porte du gymnase");
+	Out.Text = M && M->Survivant >= 1 && UZProgressionSubsystem::Get(this) && UZProgressionSubsystem::Get(this)->bCamille ? TEXT("Parler au réseau du gymnase · troc") : TEXT("Déverrouiller le gymnase · sauver Camille");
 	return true;
 }
 
@@ -73,7 +73,7 @@ void AZTroc::Interact(AZPlayerCharacter* P)
 	{
 		return;
 	}
-	if (M->Survivant < 1)
+	if (M->Survivant < 1 || (UZProgressionSubsystem::Get(this) && !UZProgressionSubsystem::Get(this)->bCamille))
 	{
 		Knock(P);
 		return;
@@ -105,7 +105,12 @@ void AZTroc::Knock(AZPlayerCharacter* P)
 	// sa réponse à travers la porte : la réplique « survivant » de radio.json (voix radio_survivant, sous-titrée)
 	if (UZProgressionSubsystem* Pr = UZProgressionSubsystem::Get(this))
 	{
-		Pr->PlayNow("survivant");
+		Pr->Say("survivant");
+  Pr->Say("seul");
+  Pr->Say("mensonge");
+  Pr->Say("draps");
+  Pr->bCamille = true;
+  Pr->Say("cam_ok");
 	}
 	P->Say(TEXT("CODE DE L'ARMURERIE : 4071"), FLinearColor(FColor(255, 216, 74)));
 }

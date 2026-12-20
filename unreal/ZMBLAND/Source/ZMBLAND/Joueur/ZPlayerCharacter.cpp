@@ -1,4 +1,5 @@
 #include "Joueur/ZPlayerCharacter.h"
+#include "Progression/ZProgressionSubsystem.h"
 #include "Progression/ZSaveSubsystem.h"
 #include "Core/ZPartieSubsystem.h"
 #include "Core/ZPlayerController.h"
@@ -127,7 +128,7 @@ void AZPlayerCharacter::BindHud()
 
 float AZPlayerCharacter::TakeDamage(float Damage, const FDamageEvent& DamageEvent, AController* EventInstigator, AActor* DamageCauser)
 {
-	if (!IsAlive() || UZWoundsComponent::God())
+	if (!CanBeDamaged() || !IsAlive() || UZWoundsComponent::God())
 	{
 		return 0.f;
 	}
@@ -401,6 +402,11 @@ void AZPlayerCharacter::OnPadXStop(const FInputActionValue& V)
 void AZPlayerCharacter::UseBegin()
 {
 	AActor* A = Target.Get();
+ if (A == this && IsAlive())
+ {
+  if (auto* Story = UZProgressionSubsystem::Get(this)) Story->CendresUse();
+  return;
+ }
 	IZInteractable* I = Cast<IZInteractable>(A);
 	if (!I || !IsAlive())
 	{
@@ -454,7 +460,21 @@ void AZPlayerCharacter::TickUse(float Dt)
 		UseEnd();                        // on s'est éloigné ou détourné : l'action s'arrête
 	}
 	Target = Best;
-	TargetPrompt = FZPrompt();
+ TargetPrompt = FZPrompt();
+ if (IsAlive() && !(SacWidget && SacWidget->IsInViewport()))
+ {
+  if (auto* Story = UZProgressionSubsystem::Get(this))
+  {
+   const FString Hint = Story->CendresPrompt();
+   if (!Hint.IsEmpty() && HoldT < 0.f)
+   {
+    Target = this;
+    TargetPrompt.Text = Hint;
+    TargetPrompt.bCan = true;
+    return;
+   }
+  }
+ }
 	if (IZInteractable* I = Cast<IZInteractable>(Best))
 	{
 		if (!I->Prompt(this, TargetPrompt))
@@ -782,10 +802,23 @@ void AZPlayerCharacter::Tick(float Dt)
 		return;
 	}
 
-	bSprinting = bWantSprint && !bExhausted && MoveInput > 0.5f && GetCharacterMovement()->IsMovingOnGround() && Weapons->AdsK < 0.5f
+	if (auto* Story = UZProgressionSubsystem::Get(this); Story && Story->Extraction == 4)
+ {
+  GetCharacterMovement()->StopMovementImmediately();
+  return;
+ }
+ bSprinting = bWantSprint && !bExhausted && MoveInput > 0.5f && GetCharacterMovement()->IsMovingOnGround() && Weapons->AdsK < 0.5f
 		&& Wounds->CanSprint();
 	TickStamina(Dt);
 	GetCharacterMovement()->MaxWalkSpeed = (bSprinting ? SprintSpeed : WalkSpeed) * Wounds->SpeedK();
+ // Le piège bloque les déplacements au comptoir, sans bloquer la caméra, le tir ou la poignée.
+ if (const auto* Story = UZProgressionSubsystem::Get(this);
+     Story && Story->Final == 1 && !Story->bExitOpen &&
+     FVector2D::Distance(Story->PlayerMap(), FVector2D(19.5,140.1)) < 2.5)
+ {
+  GetCharacterMovement()->MaxWalkSpeed = 0.f;
+  GetCharacterMovement()->StopMovementImmediately();
+ }
 	Weapons->bNoAds = bSprinting;
 	MoveInput = 0.f;
 	TickSteps(Dt);

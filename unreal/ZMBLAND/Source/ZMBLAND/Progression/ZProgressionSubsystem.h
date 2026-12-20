@@ -7,6 +7,7 @@
 class AZPlayerCharacter;
 class UAudioComponent;
 class AZInterphone;
+class AZZombie;
 
 /** Une réplique de Content/Data/radio.json : texte, durée de la voix, qui parle. */
 struct FZRadioLine
@@ -14,6 +15,7 @@ struct FZRadioLine
 	FString Txt;
 	float Dur = 0.f;
 	FString Who;
+	bool bSubtitleOnly = false;
 };
 
 /** Une étape de l'histoire (radio.gd, STEPS). */
@@ -73,7 +75,24 @@ public:
 	UPROPERTY(SaveGame) FVector2D KeyAt = FVector2D::ZeroVector;   // clé de la réserve par terre (x, z)
 	TOptional<FVector2D> PharmacistAt;             // le pharmacien (zombie) tant qu'il marche
 	TOptional<FVector2D> BossAt;                   // le Colosse (lot U13)
-	float ExtractLeft = 0.f;                       // temps à tenir dans la zone d'atterrissage (lot U13)
+	UPROPERTY(SaveGame) float ExtractLeft = 0.f;
+ UPROPERTY(SaveGame) bool bCamille = false;
+ UPROPERTY(SaveGame) bool bMarc = false;
+ UPROPERTY(SaveGame) bool bElise = false;
+ UPROPERTY(SaveGame) bool bEvidence = false;
+ UPROPERTY(SaveGame) bool bPhoto = false;
+ UPROPERTY(SaveGame) bool bIntercept = false;
+ UPROPERTY(SaveGame) bool bKit = false;
+ UPROPERTY(SaveGame) bool bOrder = false;
+ UPROPERTY(SaveGame) bool bExitOpen = false;
+ UPROPERTY(SaveGame) bool bPhaseTwo = false;
+ UPROPERTY(SaveGame) float BossHealth = 2200.f;
+ FString CendresPrompt() const;
+ void CendresUse();
+ void FreeElise();
+ void Betrayal();
+ int32 EvacCount() const { return 2 + int32(bCamille) + int32(bMarc); }
+
 	bool bInLZ = false;
 
 	// --- les étapes
@@ -117,6 +136,13 @@ public:
 
 private:
 	void LoadLines();
+ void TickCendres(float Dt, AZPlayerCharacter* P);
+ TWeakObjectPtr<AZZombie> Colosse;
+ float SpawnDelay = 0.f;
+ float TrackDelay = 0.f;
+ UPROPERTY(SaveGame) bool bBossStarted = false;
+ bool bWinShown = false;
+ UPROPERTY(SaveGame) bool bApproach = false;
 	void BuildSteps();
 	void Start(FName Id);
 	AZPlayerCharacter* Player() const;

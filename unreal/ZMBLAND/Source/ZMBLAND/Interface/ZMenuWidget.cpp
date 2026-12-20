@@ -177,7 +177,13 @@ void UZMenuWidget::Open(EZEcran InScreen, bool bWin)
 		const UZSaveSubsystem* Save = UZSaveSubsystem::Get(PC);
 		Fin = Pa ? Pa->End(PC, bWin) : FZFin();
 		Rows.Reset();
-		Rows.Emplace(TEXT("Mode"), Pa ? Pa->Mode(PC).Name : FString());
+		if (const auto* Story = UZProgressionSubsystem::Get(PC); bWin && Story)
+  {
+   Rows.Emplace(TEXT("Extraction"), FString::Printf(TEXT("%d · Julien, Élise%s%s"), Story->EvacCount(),
+    Story->bCamille ? TEXT(", Camille") : TEXT(""), Story->bMarc ? TEXT(", Marc") : TEXT("")));
+   Rows.Emplace(TEXT("Opération Cendres"), Story->bEvidence ? TEXT("Preuves transmises") : TEXT("Roussel en fuite"));
+  }
+  else Rows.Emplace(TEXT("Mode"), Pa ? Pa->Mode(PC).Name : FString());
 		Rows.Emplace(bWin ? TEXT("Temps de jeu") : TEXT("Temps survécu"), UZPartieSubsystem::FmtTime(Save ? Save->PlayTime(PC->GetWorld()) : 0.f));
 		Rows.Emplace(TEXT("Zombies éliminés"), Pop ? FString::Printf(TEXT("%d  (%d à la tête)"), Pop->Kills, Pop->Heads) : FString(TEXT("0")));
 		if (Mo)

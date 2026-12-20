@@ -289,9 +289,10 @@
  },
  {
   "id": "survivant",
-  "txt": "Qui est là ? N'entrez pas ! Vous n'êtes pas l'un d'eux. Écoutez, moi je ne sors pas d'ici. Au commissariat, l'armurerie est fermée par un code : 4071. Prenez ce qu'il y a dedans.",
-  "dur": 15.19,
-  "who": "SURVIVANT"
+  "who": "CAMILLE",
+  "txt": "C’est Roussel ? Coupe ton micro. Ouvre la sortie du gymnase. J’ai le code de l’armurerie, 4071.",
+  "dur": 6.49,
+  "subtitleOnly": true
  },
  {
   "id": "jerrican",
@@ -307,75 +308,87 @@
  },
  {
   "id": "camp",
-  "txt": "Vous êtes passé derrière le barrage ! Le camp médical est juste là. Déposez le vaccin dans le sas de dépôt, sur la façade du module blanc.",
-  "dur": 9.31,
-  "who": "VALCOURT"
+  "who": "JULIEN",
+  "txt": "L’infirmerie communique avec le poste radio du camp. Je vais essayer de déverrouiller sa porte.",
+  "dur": 6.49,
+  "subtitleOnly": true
  },
  {
   "id": "r_depot",
-  "txt": "Le sas de dépôt est sur la façade du module blanc du camp, juste derrière le barrage.",
-  "dur": 5.95,
-  "who": "VALCOURT"
+  "who": "ÉLISE",
+  "txt": "Le dépôt donne sur la piste. Je vais écouter leur canal interne. Fais gaffe, Julien.",
+  "dur": 5.8,
+  "subtitleOnly": true
  },
  {
   "id": "depot_ok",
-  "txt": "Je l'ai ! Le vaccin est intact. Merci. Nous commençons tout de suite.",
-  "dur": 6.2,
-  "who": "VALCOURT"
+  "who": "ROUSSEL",
+  "txt": "Une dernière chose, Mercier. Vous êtes bien seul ?",
+  "dur": 3.67,
+  "subtitleOnly": true
  },
  {
   "id": "colosse",
-  "txt": "Attention ! Quelque chose d'énorme arrive par les égouts. C'est le Colosse. Abattez-le, et tous ceux qui restent. Après ça, la zone sera libérée.",
-  "dur": 10.47,
-  "who": "ROUSSEL"
+  "who": "ÉLISE",
+  "txt": "Le Colosse ! Roussel vient de le lâcher sur la piste ! Écarte-toi !",
+  "dur": 4.74,
+  "subtitleOnly": true
  },
  {
   "id": "r_colosse",
-  "txt": "Ne restez pas à portée du Colosse, et visez la tête !",
-  "dur": 3.97,
-  "who": "ROUSSEL"
+  "who": "ÉLISE",
+  "txt": "Utilise les obstacles, Julien ! Vise la tête !",
+  "dur": 3.42,
+  "subtitleOnly": true
  },
  {
   "id": "victoire",
-  "txt": "Le Colosse est tombé ! Bravo. L'hélicoptère arrive, mais il ne se posera pas au milieu de ces choses. Rejoignez le terrain vague, après les tentes du camp : j'y ai fait tirer une fusée verte.",
-  "dur": 12.3,
-  "who": "ROUSSEL"
+  "who": "ÉLISE",
+  "txt": "Il est tombé ! Je retransmets l’ordre de Roussel au pilote. Rejoins le terrain après les tentes.",
+  "dur": 6.55,
+  "subtitleOnly": true
  },
  {
   "id": "r_lz",
-  "txt": "La zone d'atterrissage est sur le terrain vague, après les tentes du camp. Suivez la fumée verte.",
-  "dur": 5.88,
-  "who": "ROUSSEL"
+  "who": "PILOTE",
+  "txt": "Rejoignez le point d’extraction derrière les tentes du camp.",
+  "dur": 4.3,
+  "subtitleOnly": true
  },
  {
   "id": "lz",
-  "txt": "Vous y êtes, le pilote vous voit. Tenez la zone jusqu'à ce qu'il se pose, et restez près de la fumée verte !",
-  "dur": 7.18,
-  "who": "ROUSSEL"
+  "who": "PILOTE",
+  "txt": "Je vous vois. Restez dans le cercle, je lance l’approche.",
+  "dur": 4.11,
+  "subtitleOnly": true
  },
  {
   "id": "lz_dehors",
-  "txt": "Revenez dans la zone ! Il ne se posera pas sans vous.",
-  "dur": 3.83,
-  "who": "ROUSSEL"
+  "who": "PILOTE",
+  "txt": "Revenez dans la zone, je perds le visuel !",
+  "dur": 3.17,
+  "subtitleOnly": true
  },
  {
   "id": "lz_vague",
-  "txt": "Le bruit du rotor les attire tous. Ils arrivent de partout, tenez bon !",
-  "dur": 5.38,
-  "who": "ROUSSEL"
+  "who": "PILOTE",
+  "txt": "Attention au bruit du rotor. Surveillez vos arrières.",
+  "dur": 3.86,
+  "subtitleOnly": true
  },
  {
   "id": "helico_pose",
-  "txt": "Il est posé ! Montez à bord, vite !",
-  "dur": 3.58,
-  "who": "ROUSSEL"
+  "who": "PILOTE",
+  "txt": "Au sol ! Regroupez-vous et embarquez !",
+  "dur": 2.92,
+  "subtitleOnly": true
  },
  {
   "id": "a_bord",
-  "txt": "Merci. Grâce à vous, le vaccin va sauver des milliers de gens. Rentrez, maintenant.",
-  "dur": 6.22,
-  "who": "VALCOURT"
+  "who": "JULIEN",
+  "txt": "Cinq sur cinq.",
+  "dur": 2.1,
+  "subtitleOnly": true
  },
  {
   "id": "blesse",
@@ -388,5 +401,271 @@
   "txt": "Ils sont de plus en plus nombreux. Tenez bon, ne restez pas dans un coin !",
   "dur": 4.85,
   "who": "ROUSSEL"
+ },
+ {
+  "id": "photo",
+  "who": "JULIEN",
+  "txt": "Sur son bureau… c’est nous deux, avec les gobelets. Attends, j’ai encore son message.",
+  "dur": 5.86,
+  "subtitleOnly": true
+ },
+ {
+  "id": "dimanche",
+  "who": "ÉLISE · RÉPONDEUR",
+  "txt": "Coucou ! Dimanche, ramène la photo des gobelets chez maman. Elle soutient encore que ça marchait pas.",
+  "dur": 6.86,
+  "subtitleOnly": true
+ },
+ {
+  "id": "ficelle",
+  "who": "JULIEN",
+  "txt": "Ça marchait très bien. C’est toi qui lâchais la ficelle.",
+  "dur": 4.05,
+  "subtitleOnly": true
+ },
+ {
+  "id": "seul",
+  "who": "ROUSSEL",
+  "txt": "Mercier ? Vous êtes toujours seul ?",
+  "dur": 2.74,
+  "subtitleOnly": true
+ },
+ {
+  "id": "mensonge",
+  "who": "JULIEN",
+  "txt": "Ouais. Toujours. Je coupe le micro.",
+  "dur": 2.74,
+  "subtitleOnly": true
+ },
+ {
+  "id": "draps",
+  "who": "CAMILLE",
+  "txt": "Il nous a fait mettre des draps blancs aux fenêtres. Pour que les secours nous trouvent. Ils ont tiré sur les fenêtres, Julien.",
+  "dur": 8.49,
+  "subtitleOnly": true
+ },
+ {
+  "id": "cam_ok",
+  "who": "CAMILLE",
+  "txt": "Je suis sortie. On reste sur le canal de l’école. Pas un mot à Roussel.",
+  "dur": 4.99,
+  "subtitleOnly": true
+ },
+ {
+  "id": "marc_appel",
+  "who": "MARC",
+  "txt": "Hé ! Derrière la réserve ! Débloquez le verrou, je suis coincé !",
+  "dur": 4.55,
+  "subtitleOnly": true
+ },
+ {
+  "id": "marc_ok",
+  "who": "MARC",
+  "txt": "Merci. Marc Delacroix. J’ai trouvé la liste des morts sur un militaire. D’après lui, je suis mort mardi.",
+  "dur": 7.05,
+  "subtitleOnly": true
+ },
+ {
+  "id": "onde",
+  "who": "ÉLISE",
+  "txt": "Julien ? Si tu m’entends, la mallette, surtout tu…",
+  "dur": 3.67,
+  "subtitleOnly": true
+ },
+ {
+  "id": "interdit",
+  "who": "JULIEN",
+  "txt": "Élise ?! Répète ! T’es où ?",
+  "dur": 2.24,
+  "subtitleOnly": true
+ },
+ {
+  "id": "gaffe",
+  "who": "ROUSSEL",
+  "txt": "Elle n’est plus à l’hôpital, Mercier. Continuez la procédure.",
+  "dur": 4.36,
+  "subtitleOnly": true
+ },
+ {
+  "id": "doute",
+  "who": "JULIEN",
+  "txt": "Comment vous savez que je cherche ma sœur ? Je vous ai jamais parlé d’elle.",
+  "dur": 5.24,
+  "subtitleOnly": true
+ },
+ {
+  "id": "registre",
+  "who": "JULIEN",
+  "txt": "Opération Cendres. Élimination des témoins… Signé Roussel. Élise Mercier, transférée à l’infirmerie du camp.",
+  "dur": 7.3,
+  "subtitleOnly": true
+ },
+ {
+  "id": "preuve",
+  "who": "JULIEN",
+  "txt": "Je garde une copie. Essaie un peu de nier ça, maintenant.",
+  "dur": 4.11,
+  "subtitleOnly": true
+ },
+ {
+  "id": "retrouve",
+  "who": "ÉLISE",
+  "txt": "Julien ? La porte vient de s’ouvrir ! T’as fait tout ce chemin tout seul ?",
+  "dur": 5.17,
+  "subtitleOnly": true
+ },
+ {
+  "id": "debut",
+  "who": "JULIEN",
+  "txt": "Au début, ouais.",
+  "dur": 2.1,
+  "subtitleOnly": true
+ },
+ {
+  "id": "ensemble",
+  "who": "JULIEN",
+  "txt": "Plus maintenant.",
+  "dur": 2.1,
+  "subtitleOnly": true
+ },
+ {
+  "id": "poste",
+  "who": "ÉLISE",
+  "txt": "Je prends la radio de secours. Le dépôt de la mallette ouvre l’accès à la piste. Je te couvre sur leur fréquence.",
+  "dur": 7.61,
+  "subtitleOnly": true
+ },
+ {
+  "id": "poste_cam",
+  "who": "CAMILLE",
+  "txt": "Je passe par la maintenance. Au moindre problème, je t’ouvre l’issue et je coupe les renforts.",
+  "dur": 6.42,
+  "subtitleOnly": true
+ },
+ {
+  "id": "poste_marc",
+  "who": "MARC",
+  "txt": "J’ai préparé une trousse au camp. Si tu prends un mauvais coup, sers-toi.",
+  "dur": 5.11,
+  "subtitleOnly": true
+ },
+ {
+  "id": "pourquoi",
+  "who": "JULIEN",
+  "txt": "Pourquoi vous me demandez toujours ça ?",
+  "dur": 2.99,
+  "subtitleOnly": true
+ },
+ {
+  "id": "ordre",
+  "who": "ROUSSEL · CANAL INTERNE",
+  "txt": "Vaccin récupéré. Un témoin sur la piste. Ouvrez la grille six.",
+  "dur": 4.42,
+  "subtitleOnly": true
+ },
+ {
+  "id": "operateur",
+  "who": "OPÉRATEUR",
+  "txt": "Mon lieutenant, il est encore dans le sas.",
+  "dur": 3.17,
+  "subtitleOnly": true
+ },
+ {
+  "id": "ouvrez",
+  "who": "ROUSSEL",
+  "txt": "Je sais. Ouvrez.",
+  "dur": 2.1,
+  "subtitleOnly": true
+ },
+ {
+  "id": "issue",
+  "who": "CAMILLE",
+  "txt": "Julien, baisse-toi ! J’ouvre le passage !",
+  "dur": 3.11,
+  "subtitleOnly": true
+ },
+ {
+  "id": "qui",
+  "who": "ROUSSEL",
+  "txt": "Qui vient d’ouvrir cette porte ?",
+  "dur": 2.55,
+  "subtitleOnly": true
+ },
+ {
+  "id": "fenetre",
+  "who": "CAMILLE",
+  "txt": "Le gymnase. Deuxième fenêtre à gauche.",
+  "dur": 2.92,
+  "subtitleOnly": true
+ },
+ {
+  "id": "mardi",
+  "who": "MARC",
+  "txt": "Marc Delacroix à l’appareil. Vous m’avez déclaré mort mardi.",
+  "dur": 4.3,
+  "subtitleOnly": true
+ },
+ {
+  "id": "liste",
+  "who": "ÉLISE",
+  "txt": "Relisez votre liste, lieutenant.",
+  "dur": 2.55,
+  "subtitleOnly": true
+ },
+ {
+  "id": "soin",
+  "who": "MARC",
+  "txt": "La trousse, Julien ! Appuie sur la plaie !",
+  "dur": 3.17,
+  "subtitleOnly": true
+ },
+ {
+  "id": "phase",
+  "who": "ÉLISE",
+  "txt": "Il accélère ! Reste pas devant lui !",
+  "dur": 2.8,
+  "subtitleOnly": true
+ },
+ {
+  "id": "dossier",
+  "who": "PILOTE",
+  "txt": "Dossier Cendres reçu. Je l’ai transmis au sol. Ils vont devoir rendre des comptes.",
+  "dur": 5.67,
+  "subtitleOnly": true
+ },
+ {
+  "id": "annule",
+  "who": "ROUSSEL",
+  "txt": "Appareil sanitaire, annulez l’approche. Je confirme, aucun survivant.",
+  "dur": 4.86,
+  "subtitleOnly": true
+ },
+ {
+  "id": "pilote",
+  "who": "PILOTE",
+  "txt": "Alors qui est en train de me faire de grands signes sur la piste ?",
+  "dur": 4.67,
+  "subtitleOnly": true
+ },
+ {
+  "id": "compter",
+  "who": "JULIEN",
+  "txt": "Vous vouliez savoir si j’étais seul, Roussel ? Je vous laisse compter.",
+  "dur": 4.92,
+  "subtitleOnly": true
+ },
+ {
+  "id": "oublie",
+  "who": "JULIEN",
+  "txt": "Vous en avez oublié une, Roussel.",
+  "dur": 2.61,
+  "subtitleOnly": true
+ },
+ {
+  "id": "mercier",
+  "who": "ÉLISE",
+  "txt": "Radio Mercier, tu me reçois ?",
+  "dur": 2.36,
+  "subtitleOnly": true
  }
 ]

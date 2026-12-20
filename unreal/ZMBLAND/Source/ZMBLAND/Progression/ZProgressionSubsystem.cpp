@@ -44,7 +44,7 @@ namespace
 	const FVector2D LZ(70.0, 142.0);
 	const TCHAR* const Quests[] = {TEXT(""), TEXT("QUÊTE 1 · SORTIR DU CONFINEMENT"), TEXT("QUÊTE 2 · LA PURGE DU RÉACTEUR"),
 		TEXT("QUÊTE 3 · LA MAISON DU DOCTEUR"), TEXT("QUÊTE 4 · LA PHARMACIE"), TEXT("QUÊTE 5 · L'HÔPITAL"),
-		TEXT("QUÊTE 6 · LE COMMISSARIAT"), TEXT("QUÊTE 7 · LE SOUTERRAIN"), TEXT("QUÊTE 8 · LE CAMP ET LE COLOSSE")};
+		TEXT("QUÊTE 6 · LE COMMISSARIAT"), TEXT("QUÊTE 7 · LE SOUTERRAIN"), TEXT("QUÊTE 8 · OPÉRATION CENDRES")};
 	constexpr float HoldTurbine = 60.f;
 	constexpr float HurtEvery = 150.f;
 
@@ -99,6 +99,7 @@ void UZProgressionSubsystem::LoadLines()
 		double D = 0.0;
 		O->TryGetNumberField(TEXT("dur"), D);
 		L.Dur = float(D);
+		O->TryGetBoolField(TEXT("subtitleOnly"), L.bSubtitleOnly);
 		if (!O->TryGetStringField(TEXT("who"), L.Who)) L.Who = TEXT("ROUSSEL");
 		Lines.Add(FName(O->GetStringField(TEXT("id"))), L);
 	}
@@ -178,12 +179,9 @@ FAt UZProgressionSubsystem::Nearest(const TArray<FVector2D>& Pts) const
 
 FString UZProgressionSubsystem::FinalObj() const
 {
-	const int32 N = FinalLeft;
-	if (BossAt.IsSet())
-	{
-		return TEXT("Abattre le Colosse") + (N > 0 ? FString::Printf(TEXT(" · encore %d zombies ensuite"), N) : FString());
-	}
-	return FString::Printf(TEXT("Abattre les derniers zombies · %d"), N);
+	if (!bOrder) return TEXT("Écouter le canal interne · dépôt verrouillé");
+ if (!bCamille && !bExitOpen) return TEXT("Actionner le déverrouillage de secours au sas");
+ return FString::Printf(TEXT("Abattre le Colosse · %d PV"), FMath::CeilToInt(BossHealth));
 }
 
 void UZProgressionSubsystem::BuildSteps()
@@ -295,19 +293,19 @@ void UZProgressionSubsystem::BuildSteps()
 		Fixed(TEXT("Traverser la station · le seul escalier ouvert remonte derrière le barrage")),
 		[this, Fini]() { return Sous >= 3 && Fini(); }, TEXT("metro"), Name(TEXT("r_metro")), AtP(Stairs));
 	// ---- Q8 · Le camp et le Colosse
-	Add(8, TEXT("Déposer le vaccin dans le sas du camp médical"), Fixed(TEXT("Déposer le vaccin dans le sas de dépôt du camp médical")),
+	Add(8, TEXT("Déposer le vaccin dans le sas du camp médical"), [this]() { return FString(bElise ? TEXT("Déposer le vaccin dans le sas du camp") : TEXT("Libérer Élise à la radio du camp · infirmerie 2")); },
 		[this]() { return Vaccine >= 2; }, TEXT("camp"), Name(TEXT("r_depot")),
-		[this, Portal]() { return !InCity() ? Portal() : FAt(Hatch); });
-	Add(8, TEXT("Abattre le Colosse et les derniers zombies"), [this]() { return FinalObj(); },
+		[this, Portal]() { return !InCity() ? Portal() : FAt(bElise ? Hatch : FVector2D(24.,142.5)); });
+	Add(8, TEXT("Survivre au piège de Roussel"), [this]() { return FinalObj(); },
 		[this]() { return Final >= 2; }, TEXT("colosse"), Name(TEXT("r_colosse")), [this]() { return BossAt; });
 	// ---- la vraie fin : l'extraction (lot U13)
-	Add(8, TEXT("Rejoindre la zone d'atterrissage (fumée verte)"), Fixed(TEXT("Rejoindre la zone d'atterrissage · fumée verte, après les tentes du camp")),
+	Add(8, TEXT("Rejoindre la zone d'atterrissage"), Fixed(TEXT("Rejoindre la zone d’atterrissage après les tentes")),
 		[this]() { return Extraction >= 2; }, TEXT("victoire"), Name(TEXT("r_lz")), AtP(LZ));
 	Add(8, TEXT("Tenir la zone jusqu'à ce que l'hélicoptère se pose"),
 		[this]() { const int32 L = FMath::CeilToInt(ExtractLeft);
 			return bInLZ ? FString::Printf(TEXT("Tenir la zone d'atterrissage · hélicoptère dans %d:%02d"), L / 60, L % 60) : FString(TEXT("Revenir dans la zone d'atterrissage !")); },
 		[this]() { return Extraction >= 3; }, TEXT("lz"), Name(TEXT("")), AtP(LZ));
-	Add(8, TEXT("Monter dans l'hélicoptère"), Fixed(TEXT("Monter dans l'hélicoptère · porte de côté")),
+	Add(8, TEXT("Monter dans l'hélicoptère"), Fixed(TEXT("Regrouper les survivants et embarquer dans la zone")),
 		[this]() { return Extraction >= 4; }, TEXT("helico_pose"), Name(TEXT("helico_pose")), AtP(LZ));
 	Add(8, TEXT("Zone libérée"), Fixed(TEXT("ZONE LIBÉRÉE · VICTOIRE")), []() { return false; }, TEXT(""), Name(TEXT("")), []() { return FAt(); });
 }
@@ -376,6 +374,8 @@ void UZProgressionSubsystem::Event(FName Id)
 
 void UZProgressionSubsystem::PlayNow(FName Id)
 {
+	if (Final >= 1 || bElise) return;
+ if (Speaking() || Queue.Num()) { Say(Id); return; }
 	if (VoiceComp) VoiceComp->Stop();
 	Playing = NAME_None;
 	Queue.Reset();
@@ -407,7 +407,7 @@ void UZProgressionSubsystem::Start(FName Id)
 	}
 	if (UZAudioSubsystem* Au = UZAudioSubsystem::Get(this))
 	{
-		VoiceComp = Au->Voice(FName(*(TEXT("radio_") + Snd)), -1.f);
+		VoiceComp = L.bSubtitleOnly ? nullptr : Au->Voice(FName(*(TEXT("radio_") + Snd)), -1.f);
 	}
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
 	{
@@ -433,6 +433,7 @@ void UZProgressionSubsystem::Tick(float Dt)
 		return;
 	}
 	// l'étape en cours
+	if (P->IsAlive()) TickCendres(Dt, P);
 	const int32 C = Current();
 	if (C != CurStep)
 	{
@@ -447,7 +448,7 @@ void UZProgressionSubsystem::Tick(float Dt)
 				if (AZHUD* Hud = Cast<AZHUD>(PC->GetHUD()))
 				{
 					Hud->NewObjective();
-					Hud->Say(TEXT("NOUVEAU MESSAGE À L'INTERPHONE"), FLinearColor(FColor(143, 134, 112)));
+					if (!bElise && Final == 0) Hud->Say(TEXT("NOUVEAU MESSAGE À L'INTERPHONE"), FLinearColor(FColor(143, 134, 112)));
 				}
 			}
 		}
@@ -455,7 +456,7 @@ void UZProgressionSubsystem::Tick(float Dt)
 	CurT += Dt;
 	// quelques mots au fil de la partie
 	HurtCd = FMath::Max(0.f, HurtCd - Dt);
-	if (P->IsAlive() && P->Health < P->HealthMax * 0.33f && HurtCd <= 0.f)
+	if (Final == 0 && !bElise && P->IsAlive() && P->Health < P->HealthMax * 0.33f && HurtCd <= 0.f)
 	{
 		HurtCd = HurtEvery;
 		Say("blesse");

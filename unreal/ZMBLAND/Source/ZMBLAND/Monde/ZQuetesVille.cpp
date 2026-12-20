@@ -351,11 +351,13 @@ void AZObjetQuete::Interact(AZPlayerCharacter* P)
 	if (Kind == "stab")
 	{
 		Pr->Stab = 1;
+		Pr->Say("marc_appel");
 		P->Say(TEXT("STABILISANT"), Blue);
 	}
 	else if (Kind == "plan")
 	{
 		Pr->bPlan = true;
+		Pr->Say("registre");
 		P->Say(TEXT("PLAN DES ÉGOUTS · CLÉ DE LA PLAQUE"), Gold);
 	}
 	else if (Kind == "jerrican")
@@ -887,6 +889,7 @@ bool AZDepot::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const
 	if (!Pr) return false;
 	if (AtHatch(P))
 	{
+		if (!Pr->bElise) { Out.bCan = false; Out.Text = TEXT("Libérer Élise à la radio du camp avant le dépôt"); return true; }
 		Out.bCan = Pr->Machine >= 3;
 		Out.Text = Out.bCan ? TEXT("Déposer le vaccin dans le sas") : TEXT("Sas de dépôt · la première dose ne suffit pas : il faut le vaccin fini");
 		return true;
@@ -903,16 +906,16 @@ void AZDepot::Interact(AZPlayerCharacter* P)
 {
 	UZProgressionSubsystem* Pr = UZProgressionSubsystem::Get(this);
 	if (!Pr || !P) return;
-	if (AtHatch(P) && Pr->Machine >= 3)
+	if (AtHatch(P) && Pr->Machine >= 3 && Pr->bElise)
 	{
 		// le vaccin est livré : la dernière bataille commence (le Colosse et une dernière vague : lot U13)
 		Pr->Vaccine = 2;
 		Pr->Final = 1;
-		Pr->FinalLeft = 14;
+		Pr->FinalLeft = Pr->bCamille ? 3 : 6;
 		Lamp->SetMaterial(0, LampGreen);
 		Snd(this, TEXT("pickup"), -2.f);
 		P->Say(TEXT("VACCIN LIVRÉ"), Green);
-		Pr->Say("depot_ok", true);
+		Pr->Betrayal();
 	}
 	else if (AtGene(P))
 	{
