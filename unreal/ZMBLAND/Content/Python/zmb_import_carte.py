@@ -541,7 +541,7 @@ def ecrire_registre(nouveaux):
     n = 0
     for groupe in reg.values():
         for ident in groupe:
-            if not groupe[ident] and ident in nouveaux:
+            if ident in nouveaux and (not groupe[ident] or not eal.does_asset_exist(groupe[ident])):
                 groupe[ident] = nouveaux[ident]
                 n += 1
     with open(chemin, "w", encoding="utf-8") as f:
@@ -631,7 +631,7 @@ def verifier_carte(layout):
             raise RuntimeError("Fichier GLB incomplet ou Git LFS absent : " + chemin)
 
 
-def run(reimporter=False, lumieres=True):
+def run(reimporter=False, lumieres=True, annexes=True):
     layout = lire_json(os.path.join(DOSSIER_CARTE, "layout_ue.json"))
     biblio = lire_json(os.path.join(DATA, "materiaux.json"))
     verifier_png(layout)
@@ -665,7 +665,7 @@ def run(reimporter=False, lumieres=True):
 
         for m in morceaux:
             if tache.should_cancel():
-                return
+                raise InterruptedError("Carte annulée")
             tache.enter_progress_frame(1, "morceau " + m["fichier"])
             nom = os.path.splitext(os.path.basename(m["fichier"]))[0]
             mesh = importer(os.path.join(DOSSIER_CARTE, m["fichier"]), DEST + "/Carte/" + nom_propre(nom), reimporter,
@@ -693,10 +693,10 @@ def run(reimporter=False, lumieres=True):
         mailles = {}
         for ident, e in modeles.items():
             if tache.should_cancel():
-                return
+                raise InterruptedError("Carte annulée")
             tache.enter_progress_frame(1, "modèle " + ident)
             mesh = None
-            if ident in chemins:
+            if ident in chemins and eal.does_asset_exist(chemins[ident].split(".")[0]):
                 mesh = eal.load_asset(chemins[ident].split(".")[0])
                 if mesh is not None and not isinstance(mesh, unreal.StaticMesh):
                     mesh = None
@@ -734,7 +734,7 @@ def run(reimporter=False, lumieres=True):
         groupes_poses = 0
         for mm in multiples:
             if tache.should_cancel():
-                return
+                raise InterruptedError("Carte annulée")
             tache.enter_progress_frame(1, "instances " + mm["nom"])
             f = os.path.join(DOSSIER_CARTE, mm["fichier"])
             if not os.path.exists(f) or not mm["poses"]:
@@ -767,30 +767,31 @@ def run(reimporter=False, lumieres=True):
         navigation()
 
         tache.enter_progress_frame(1, "sauvegarde")
-        # les textures de la direction artistique (pack V4, dossier GraphicsV3) par-dessus les matières d'origine
-        try:
-            import zmb_textures_v4
-            zmb_textures_v4.appliquer(reimporter)
-        except Exception as ex:   # noqa: BLE001
-            avert("textures V4 non posées : %s" % ex)
-        # les images des documents (feuilles, affiches, photos), lues par AZDocument et l'écran de lecture
-        try:
-            import zmb_import_documents
-            zmb_import_documents.main(reimporter)
-        except Exception as ex:   # noqa: BLE001
-            avert("documents non importés : %s" % ex)
-        # les icônes du sac et du HUD (registre « icones/<id> »)
-        try:
-            import zmb_import_icones
-            zmb_import_icones.main(reimporter)
-        except Exception as ex:   # noqa: BLE001
-            avert("icônes non importées : %s" % ex)
-        # les 11 zombies animés et leurs animations (dont les 5 de la direction artistique), registre compris
-        try:
-            import zmb_import_zombies
-            zmb_import_zombies.main(reimporter)
-        except Exception as ex:   # noqa: BLE001
-            avert("zombies non importés : %s" % ex)
+        if annexes:
+            # les textures de la direction artistique (pack V4, dossier GraphicsV3) par-dessus les matières d'origine
+            try:
+                import zmb_textures_v4
+                zmb_textures_v4.appliquer(reimporter)
+            except Exception as ex:   # noqa: BLE001
+                avert("textures V4 non posées : %s" % ex)
+            # les images des documents (feuilles, affiches, photos), lues par AZDocument et l'écran de lecture
+            try:
+                import zmb_import_documents
+                zmb_import_documents.main(reimporter)
+            except Exception as ex:   # noqa: BLE001
+                avert("documents non importés : %s" % ex)
+            # les icônes du sac et du HUD (registre « icones/<id> »)
+            try:
+                import zmb_import_icones
+                zmb_import_icones.main(reimporter)
+            except Exception as ex:   # noqa: BLE001
+                avert("icônes non importées : %s" % ex)
+            # les 11 zombies animés et leurs animations (dont les 5 de la direction artistique), registre compris
+            try:
+                import zmb_import_zombies
+                zmb_import_zombies.main(reimporter)
+            except Exception as ex:   # noqa: BLE001
+                avert("zombies non importés : %s" % ex)
         if nouveaux:
             ecrire_registre(nouveaux)
         if not les.save_current_level():
@@ -803,6 +804,7 @@ def run(reimporter=False, lumieres=True):
            groupes_poses, len(layout["lumieres"]) if lumieres else 0))
     with open(os.path.join(unreal.Paths.project_saved_dir(), "zmb_import_carte.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(journal) + "\n")
+    return len(prepares), len(mailles), groupes_poses, nb_oiseaux
 
 
 if __name__ == "__main__":

@@ -53,13 +53,13 @@ def nom_propre(s):
 def lire(url):
     if not url.startswith(("https://api.polyhaven.com/", "https://dl.polyhaven.org/")):
         raise ValueError("adresse inattendue : " + url)
-    for essai in range(3):
+    for essai in range(2):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "zmbland-import"})
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with urllib.request.urlopen(req, timeout=25) as r:
                 return r.read()
         except Exception:   # noqa: BLE001
-            if essai == 2:
+            if essai == 1:
                 raise
             time.sleep(2 + 3 * essai)
     return b""
@@ -71,7 +71,9 @@ def fichier_verifie(dossier, rel, meta):
     if not p.startswith(os.path.normpath(dossier) + os.sep):
         raise ValueError("chemin hors du dossier : " + rel)
     if os.path.isfile(p) and os.path.getsize(p) == meta["size"]:
-        return p
+        with open(p, "rb") as f:
+            if hashlib.md5(f.read()).hexdigest() == meta["md5"]:
+                return p
     corps = lire(meta["url"])
     if len(corps) != meta["size"] or hashlib.md5(corps).hexdigest() != meta["md5"]:
         raise ValueError("fichier abîmé : " + rel)
@@ -144,31 +146,45 @@ def nanite(mesh):
 
 
 def main(reimporter=False):
+    journal.clear()
     chemin_reg = os.path.join(DATA, "assets_ue.json")
     with open(chemin_reg, encoding="utf-8") as f:
         reg = json.load(f)
     ids = [(g, k) for g in ("ph", "hdri") for k in sorted(reg.get(g, {}))]
     faits, echecs, gardes = 0, [], []
+    pannes = 0
     with unreal.ScopedSlowTask(len(ids), "ZMBLAND : modèles Poly Haven") as tache:
         tache.make_dialog(True)
         for groupe, ident in ids:
             if tache.should_cancel():
-                break
+                raise InterruptedError("Import Poly Haven annulé")
             nom = ident.split("/", 1)[1]
             tache.enter_progress_frame(1, nom)
             actuel = reg[groupe].get(ident, "")
-            if actuel and not actuel.startswith(PROVISOIRE) and not actuel.startswith(DEST + "/"):
+            classe = unreal.TextureCube if groupe == "hdri" else unreal.StaticMesh
+            if (actuel and not actuel.startswith(PROVISOIRE) and eal.does_asset_exist(actuel)
+                    and isinstance(eal.load_asset(actuel), classe) and (not reimporter or not actuel.startswith(DEST + "/"))):
                 gardes.append(ident)               # posé à la main ailleurs : on n'y touche pas
                 continue
             ciel = groupe == "hdri"
             try:
                 fichier = telecharger(nom, ciel)
+                pannes = 0
             except Exception as ex:   # noqa: BLE001
                 echecs.append(nom)
                 avert("%s : téléchargement impossible (%s)" % (nom, ex))
+                if isinstance(ex, OSError):
+                    pannes += 1
+                    if pannes >= 3:
+                        avert("Poly Haven suspendu après trois erreurs réseau. Relancer pour reprendre.")
+                        break
                 continue
             dossier = "%s/%s%s" % (DEST, "Ciels/" if ciel else "", nom_propre(nom))
-            asset = importer(fichier, dossier, unreal.TextureCube if ciel else unreal.StaticMesh, reimporter)
+            try:
+                asset = importer(fichier, dossier, classe, reimporter)
+            except Exception as exc:
+                avert("%s : exception import (%s)" % (nom, exc))
+                asset = None
             if asset is None:
                 echecs.append(nom)
                 avert("%s : import sans résultat (%s)" % (nom, fichier))
@@ -181,7 +197,7 @@ def main(reimporter=False):
         json.dump(reg, f, ensure_ascii=False, indent="\t", sort_keys=True)
         f.write("\n")
     if gardes:
-        log("gardés (chemin choisi à la main) : " + ", ".join(gardes))
+        log("déjà présents : " + ", ".join(gardes))
     if echecs:
         avert("%d échecs : %s (relancer le script : il reprend où il en était)" % (len(echecs), ", ".join(echecs)))
     log("%d sur %d importés ; relancer zmb_import_carte.py pour les poser dans la carte" % (faits, len(ids)))

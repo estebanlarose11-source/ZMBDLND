@@ -66,7 +66,10 @@ def cle_du_modele(nom):
 
 def importer_glb(fichier, dossier, reimporter):
     """Le glb animé -> (SkeletalMesh, {clé: AnimSequence})."""
-    if reimporter or not eal.does_directory_exist(dossier):
+    existant = not reimporter and eal.does_directory_exist(dossier) and any(
+        isinstance(eal.load_asset(p), unreal.SkeletalMesh)
+        for p in eal.list_assets(dossier, recursive=True, include_folder=False))
+    if not existant:
         t = unreal.AssetImportTask()
         t.set_editor_property("filename", fichier)
         t.set_editor_property("destination_path", dossier)
@@ -74,6 +77,8 @@ def importer_glb(fichier, dossier, reimporter):
         t.set_editor_property("replace_existing", True)
         t.set_editor_property("save", True)
         at.import_asset_tasks([t])
+    if not eal.does_directory_exist(dossier):
+        return None, {}
     sk = None
     anims = {}
     for p in eal.list_assets(dossier, recursive=True, include_folder=False):
@@ -87,6 +92,11 @@ def importer_glb(fichier, dossier, reimporter):
             cle = cle_du_modele(nom)
             if cle and cle not in anims:
                 anims[cle] = a
+    if existant and (not sk.get_editor_property("skeleton") or
+                     not {"idle", "walk", "run", "attack", "death"}.issubset(anims)):
+        # Une seule reprise pour un import partiel dans notre dossier généré.
+        if os.path.isfile(fichier):
+            return importer_glb(fichier, dossier, True)
     return sk, anims
 
 
@@ -144,6 +154,7 @@ def chemin(a):
 
 
 def main(reimporter=False):
+    journal.clear()
     if not os.path.isdir(MODELES):
         avert("%s absent" % MODELES)
         return 0
@@ -158,11 +169,15 @@ def main(reimporter=False):
         tache.make_dialog(True)
         for f in fichiers:
             if tache.should_cancel():
-                break
+                raise InterruptedError("Import zombies annulé")
             typ = os.path.splitext(f)[0]
             dossier = "%s/%s" % (DEST, nom_propre(typ))
             tache.enter_progress_frame(1, typ)
-            sk, anims = importer_glb(os.path.join(MODELES, f), dossier, reimporter)
+            try:
+                sk, anims = importer_glb(os.path.join(MODELES, f), dossier, reimporter)
+            except Exception as exc:
+                avert("%s : import GLB impossible (%s)" % (f, exc))
+                continue
             if sk is None:
                 avert("%s : pas de maillage à squelette importé" % f)
                 continue
@@ -175,13 +190,28 @@ def main(reimporter=False):
                 cle = NOUVELLES.get(base)
                 if cle is None:
                     continue
-                a = importer_fbx(os.path.join(ANIMATIONS, nom), dossier + "/Animations", base, squelette, reimporter)
+                try:
+                    a = importer_fbx(os.path.join(ANIMATIONS, nom), dossier + "/Animations", base, squelette, reimporter)
+                except Exception as exc:
+                    avert("%s / %s : animation non importée (%s)" % (typ, nom, exc))
+                    continue
                 if a is not None:
                     anims[cle] = a
-            if not groupe.get("zombies3d/" + typ):
+            actuel = groupe.get("zombies3d/" + typ)
+            if actuel and eal.does_asset_exist(actuel) and isinstance(eal.load_asset(actuel), unreal.SkeletalMesh):
+                if eal.load_asset(actuel) != sk:
+                    avert("%s : modèle personnalisé conservé, animations non remplacées" % typ)
+                    continue
+            else:
                 groupe["zombies3d/" + typ] = chemin(sk)
             for cle, a in sorted(anims.items()):
-                regler(a, cle)
+                if a.get_editor_property("skeleton") != squelette:
+                    avert("%s / %s : squelette incompatible" % (typ, cle))
+                    continue
+                try:
+                    regler(a, cle)
+                except Exception as exc:
+                    avert("%s / %s : réglage impossible (%s)" % (typ, cle, exc))
                 groupe["zombies3d/%s/anim_%s" % (typ, cle)] = chemin(a)
                 if typ == "costume" and not groupe.get("zombies3d/anim_" + cle):
                     groupe["zombies3d/anim_" + cle] = chemin(a)

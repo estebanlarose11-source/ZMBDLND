@@ -49,7 +49,7 @@ def main(reimporter=False):
             # par paquets : la barre avance et on peut annuler
             for i in range(0, len(taches), 20):
                 if tache.should_cancel():
-                    break
+                    raise InterruptedError("Sons annulés")
                 lot = taches[i:i + 20]
                 at.import_asset_tasks(lot)
                 tache.enter_progress_frame(len(lot))
