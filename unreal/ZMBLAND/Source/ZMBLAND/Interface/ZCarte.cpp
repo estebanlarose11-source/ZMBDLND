@@ -10,10 +10,16 @@
 
 namespace
 {
-	constexpr double X0 = -80.0, Z0 = -74.0, X1 = 136.0, Z1 = 196.0;
+	constexpr double X0 = -201.0, Z0 = -89.0, X1 = 257.0, Z1 = 319.0;
 	constexpr int32 Ppm = 2;
 
 	const ZCarte::FLieu LieuxDef[] = {
+		{ TEXT("Maison Mercier"), FVector2D(-180.0, 43.0) },
+		{ TEXT("Usine"), FVector2D(210.0, -61.0) },
+		{ TEXT("Horlogerie"), FVector2D(185.0, 65.0) },
+		{ TEXT("Gare"), FVector2D(185.0, 145.0) },
+		{ TEXT("Mini-golf"), FVector2D(-169.0, -53.0) },
+		{ TEXT("Poste militaire"), FVector2D(45.0, 246.0) },
 		{ TEXT("Complexe"), FVector2D(28.0, -28.0) },
 		{ TEXT("Maison Valcourt"), FVector2D(70.0, 70.0) },
 		{ TEXT("Pharmacie"), FVector2D(10.0, 76.0) },
@@ -70,7 +76,13 @@ UTexture2D* ZCarte::Texture(const UObject* WorldContext)
 	// la ville : le sol, les rues, puis les murets et les bâtiments (une case par mètre)
 	const TSharedPtr<FJsonObject> V = Data ? Data->File(TEXT("ville")) : nullptr;
 	const TSharedPtr<FJsonObject> Ru = Data ? Data->File(TEXT("rues")) : nullptr;
-	if (V.IsValid())
+	struct FRectQ { double A,B,C,D; int32 Type; };
+    static const FRectQ Quartiers[] = {
+        #include "Monde/ZRects.inl"
+    };
+    const FColor PaletteQ[] = { FColor(46,52,44), FColor(87,86,79), FColor(122,107,81), FColor(48,103,71), FColor(160,94,58) };
+    for (const auto& R : Quartiers) Fill(R.A,R.B,R.C,R.D,PaletteQ[R.Type]);
+    if (V.IsValid())
 	{
 		const int32 Vx0 = int32(V->GetNumberField(TEXT("x0"))), Vz0 = int32(V->GetNumberField(TEXT("z0")));
 		const int32 Nx = int32(V->GetNumberField(TEXT("nx"))), Nz = int32(V->GetNumberField(TEXT("nz")));

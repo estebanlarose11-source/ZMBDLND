@@ -155,6 +155,11 @@ void UZPopulationSubsystem::SpawnAll()
 		E->TryGetStringField(TEXT("quartier"), Q);
 		S.Pose = Pose.IsEmpty() ? FName() : FName(*Pose);
 		S.Quartier = Q;
+		FString Variante;
+		if (E->TryGetStringField(TEXT("role"),Variante)) S.Variante=FName(*Variante);
+		double Rang=0;
+		if (E->TryGetNumberField(TEXT("rang"),Rang)) S.Rang=FMath::Clamp(int32(Rang),0,2);
+		if (S.Variante=="gonfle") { S.Hp*=1.35f; S.Speed*=.72f; }
 		if (SpawnOne(S, i))
 		{
 			++N;

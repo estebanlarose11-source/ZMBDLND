@@ -49,6 +49,16 @@ public:
 	UPROPERTY(SaveGame) TMap<FName, FString> Codes;     // code -> « 4071 », tiré à chaque partie
 	UPROPERTY(SaveGame) TSet<FName> FoundDocs;
 	UPROPERTY(SaveGame) TSet<FName> DoneSpots;
+	UPROPERTY(SaveGame) TSet<FName> Fabriquees;
+	UPROPERTY(SaveGame) TMap<FName, FString> ResteFouille;
+	UPROPERTY(SaveGame) TMap<FName, FName> TiroirBas;
+	UPROPERTY(SaveGame) TSet<FName> HautVide;
+	UPROPERTY(SaveGame) TMap<FName, int32> NiveauAbri;
+	UPROPERTY(SaveGame) TSet<FName> Secourus;
+	UPROPERTY(SaveGame) TMap<FName,int32> CoffrePersonnel;
+	UPROPERTY(SaveGame) TMap<FName,int32> OrdresAllies;
+	UPROPERTY(SaveGame) TMap<FName,FVector> PostesAllies;
+	UPROPERTY(SaveGame) TMap<FName,float> DelaisAllies;
 	UPROPERTY(SaveGame) TSet<FName> CutLocks;
 	UPROPERTY(SaveGame) TSet<FName> TakenGuns;
 	/** Courant du complexe : 0 coupé, 1 revient, 2 rétabli (lot U8). */

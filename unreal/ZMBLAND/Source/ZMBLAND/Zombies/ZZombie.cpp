@@ -1,5 +1,6 @@
 #include "Zombies/ZZombie.h"
 #include "Net/UnrealNetwork.h"
+#include "ZSurvie.h"
 #include "Zombies/ZPopulationSubsystem.h"
 #include "Joueur/ZPlayerCharacter.h"
 #include "Audio/ZAudioSubsystem.h"
@@ -22,6 +23,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "NavigationPath.h"
 #include "NavigationSystem.h"
+#include "ZEntraide.h"
 #include "PhysicsEngine/PhysicsAsset.h"
 
 namespace
@@ -50,7 +52,7 @@ AZZombie::AZZombie()
 	Cap->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
 
 	USkeletalMeshComponent* M = GetMesh();
-	M->SetCollisionEnabled(ECollisionEnabled::NoCollision);    // vivant : la capsule suffit (tête = haut de capsule)
+	M->SetCollisionEnabled(ECollisionEnabled::NoCollision);    // capsule de repli sans physique adaptée
 	M->SetCollisionResponseToChannel(BalleChannel, ECR_Ignore);
 	M->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
 
@@ -86,6 +88,29 @@ void AZZombie::BeginPlay()
 	{
 		bHasSkeleton = true;
 		GetMesh()->SetSkeletalMesh(Sk);
+		// Réserver les impacts précis aux squelettes avec tête, tronc et membres.
+		USkeletalMeshComponent* Corps = GetMesh();
+		bool Tete = false, Tronc = false, Bras = false, Jambe = false;
+		if (Corps->GetPhysicsAsset())
+		{
+			for (int32 I = 0; I < Corps->GetNumBones(); ++I)
+			{
+				const FName Os = Corps->GetBoneName(I);
+				if (Corps->GetPhysicsAsset()->FindBodyIndex(Os) == INDEX_NONE) continue;
+				const FString Nom = Os.ToString().ToLower();
+				Tete |= Nom.Contains(TEXT("head"));
+				Tronc |= Nom.Contains(TEXT("spine")) || Nom.Contains(TEXT("chest"));
+				Bras |= Nom.Contains(TEXT("upperarm")) || Nom.Contains(TEXT("lowerarm"));
+				Jambe |= Nom.Contains(TEXT("thigh")) || Nom.Contains(TEXT("calf"));
+			}
+			if (Tete && Tronc && Bras && Jambe)
+			{
+				Corps->SetCollisionResponseToAllChannels(ECR_Ignore);
+				Corps->SetCollisionResponseToChannel(BalleChannel, ECR_Overlap);
+				Corps->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+				GetCapsuleComponent()->SetCollisionResponseToChannel(BalleChannel, ECR_Ignore);
+			}
+		}
 		// les modèles du registre ont les pieds à l'origine, face à +X (ASSETS-UE5.md)
 		GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -Half));
 		GetMesh()->SetRelativeScale3D(FVector(K / Scale()));   // le modèle est livré à sa vraie taille ; ±5 % chacun
@@ -156,6 +181,13 @@ void AZZombie::BeginPlay()
 		}
 	}
 	PlayAnim(TEXT("idle"), true);
+	if (Spawn.Variante=="rampant" && Anims.Contains("ramper"))
+	{
+		bCrawl=true;
+		Spawn.Speed=.3f;
+		Spawn.Kind="walk";
+		EndFall();
+	}
 }
 
 APawn* AZZombie::Player() const
@@ -299,7 +331,13 @@ void AZZombie::Spot()
 	// ses voisins l'entendent et viennent voir
 	if (UZPopulationSubsystem* Pop = UZPopulationSubsystem::Get(this))
 	{
-		Pop->Noise(GetActorLocation(), 9.f, TEXT("cri"));
+		const bool Hurle=Spawn.Variante=="hurleur" && GetWorld()->GetTimeSeconds()>=CriPret;
+		if (Hurle)
+		{
+			CriPret=GetWorld()->GetTimeSeconds()+25.f;
+			Voice("zatk");
+		}
+		Pop->Noise(GetActorLocation(), Hurle ? 38.f : 9.f, TEXT("cri"));
 	}
 }
 
@@ -428,6 +466,17 @@ void AZZombie::Tick(float Dt)
 	HitCd -= Dt;
 	if (State == EZZombieState::Mort)
 	{
+		// Six secondes de danger autour du corps, sans traverser les murs.
+		if (Spawn.Variante=="gonfle" && T<6.f && T>=ProchaineToux)
+		{
+			ProchaineToux=T+1.f;
+			APawn* Cible=Player();
+			if (Cible && FVector::Dist(Cible->GetActorLocation(),GetActorLocation())<320 && LibreVers(Cible))
+			{
+				UGameplayStatics::ApplyDamage(Cible,3.f,nullptr,nullptr,nullptr);
+				if (auto* Victime=Cast<AZPlayerCharacter>(Cible)) Victime->Say(TEXT("AIR IRRESPIRABLE · ÉLOIGNEZ-VOUS DU CORPS"));
+			}
+		}
 		TickMort(Dt);
 		return;
 	}
@@ -487,6 +536,8 @@ void AZZombie::Tick(float Dt)
 	{
 		// il titube : repoussé dans le sens du coup, de moins en moins, avec un pas de travers
 		const float E = StagT / StagDur;
+		if (RotationChoc != 0.f)
+			AddActorWorldRotation(FRotator(0., RotationChoc * FMath::Min(Dt / StagDur, 1.f), 0.));
 		const FVector Side(-StagDir.Y * StagSide, StagDir.X * StagSide, 0.f);
 		const FVector V = StagDir * 1.9f * E * E + Side * FMath::Sin((1.f - E) * UE_PI * 2.f) * 0.6f;
 		GetCharacterMovement()->MaxWalkSpeed = FMath::Max(50.f, V.Size() * 100.f);
@@ -567,6 +618,19 @@ void AZZombie::TickErre(float Dt, float D, const FVector& ToPlayer)
 	}
 	const float Walk = FMath::Min(Spawn.Speed, 1.05f);
 	const FVector Me = GetActorLocation();
+	if (Spawn.Variante=="patrouille" && AlertT<=0.f)
+	{
+		// Même horloge pour le groupe. Les alertes et la poursuite restent prioritaires.
+		static const FVector Etapes[]={FVector(725,9552,0),FVector(1037,8664,0),FVector(2373,8175,0),FVector(1037,8664,0)};
+		const int32 Phase=int32(GetWorld()->GetTimeSeconds()/23.f)%4;
+		const FVector But=Etapes[Phase]+FVector(0,145*(Spawn.Rang-1),Me.Z);
+		if(FVector::Dist2D(Me,But)>100)
+		{
+			MoveTo(But,Walk*.85f,Dt);
+			FaceYaw(YawOf(GetVelocity()),4.f,Dt);
+		}
+		return;
+	}
 	if (!bEatChecked)
 	{
 		// un corps tout près de sa place : souvent, il est penché dessus (une fois, au premier passage)
@@ -735,15 +799,15 @@ void AZZombie::TickChasse(float Dt, float D, const FVector& ToPlayer)
 			Voice(TEXT("zatk"));
 			CurAtkLen = AtkLen;
 			CurAtkAt = AtkAt;
-			CurAtkK = 1.f;
+			CurAtkK = BrasPerdu ? .65f : 1.f;
 			if (bCrawl)
 			{
 				// par terre : il agrippe une cheville et mord, plus lentement, moins fort
 				CurAtkLen = 1.4f;
 				CurAtkAt = 0.75f;
-				CurAtkK = 0.6f;
+				CurAtkK = BrasPerdu ? .39f : .6f;
 			}
-			else if (!Spawn.bBrute && Anims.Contains(TEXT("saisie")) && FMath::FRand() < 0.35f)
+			else if (!BrasPerdu && !Spawn.bBrute && Anims.Contains(TEXT("saisie")) && FMath::FRand() < 0.35f)
 			{
 				// il agrippe : les bras tendus se referment (geste plus long, la prise au milieu)
 				CurAtkLen = 1.5f;
@@ -818,6 +882,10 @@ float AZZombie::TakeDamage(float Damage, const FDamageEvent& DamageEvent, AContr
 		{
 			bHead = true;
 		}
+		else if (!PE.HitInfo.BoneName.IsNone())
+		{
+			bHead = false;  // un bras levé ne devient pas une tête
+		}
 		else if (bCrawl)
 		{
 			// couché, la tête est devant lui
@@ -850,15 +918,27 @@ float AZZombie::TakeDamage(float Damage, const FDamageEvent& DamageEvent, AContr
 	Flinch = 0.16f;
 	// il titube : un tir à la tête, ou beaucoup de dégâts d'un coup (chevrotine, gros calibre, rafale serrée)
 	Stag += Dmg * (bHead ? 1.8f : 1.f);
+	const FVector LocalHit = GetActorTransform().InverseTransformPosition(Pt);
+	const FString OsChoc = Hit ? Hit->BoneName.ToString().ToLower() : FString();
+	const double Taille = GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+	const double Hauteur = (LocalHit.Z / FMath::Max(Taille,1.) + 1.) * .5;
+	const bool Approx = Hit && Hit->BoneName.IsNone();
+	const bool Epaule = OsChoc.Contains(TEXT("upperarm")) || OsChoc.Contains(TEXT("clavicle")) ||
+		(Approx && Hauteur > .66 && Hauteur < .84 && FMath::Abs(LocalHit.Y) > 12.);
+	const bool Genou = OsChoc.Contains(TEXT("calf")) || OsChoc.Contains(TEXT("thigh")) ||
+		(Approx && Hauteur > .16 && Hauteur < .38);
+	const int32 Choc = ZEntraide::Choc(Epaule,Genou,Dmg/FMath::Max(1.f,MaxHp),Spawn.bBrute);
 	const float Seuil = MaxHp * (Spawn.bBrute ? 0.5f : 0.3f);
-	if (!bCrawl && StagCd <= 0.f && StagT <= 0.f && (Stag >= Seuil || (bHead && Dmg > MaxHp * 0.12f)))
+	if (!bCrawl && StagCd <= 0.f && StagT <= 0.f && (Choc || Stag >= Seuil || (bHead && Dmg > MaxHp * 0.12f)))
 	{
 		StagDir = Dir.GetSafeNormal2D();
 		StagDur = Spawn.bBrute ? FMath::FRandRange(0.42f, 0.55f) : FMath::FRandRange(0.6f, 0.85f);
+		if (Choc == 2) StagDur = .97f;
+		RotationChoc = Choc == 1 ? (LocalHit.Y > 0. ? 32.f : -32.f) : 0.f;
 		StagT = StagDur;
 		StagCd = StagDur + 1.1f;
 		Stag = 0.f;
-		StagSide = FMath::FRand() < 0.5f ? -1.f : 1.f;
+		StagSide = Choc ? (LocalHit.Y > 0. ? -1.f : 1.f) : (FMath::FRand() < 0.5f ? -1.f : 1.f);
 		if (State == EZZombieState::Attaque)
 		{
 			State = EZZombieState::Chasse;
@@ -869,6 +949,28 @@ float AZZombie::TakeDamage(float Damage, const FDamageEvent& DamageEvent, AContr
 	else if (!bCrawl && StagT <= 0.f && LockT <= 0.f && State != EZZombieState::Attaque && Dmg > MaxHp * 0.15f)
 	{
 		PlayOnce(TEXT("coup"), 0.55f);          // gros impact sans tituber : le buste part en arrière, un instant
+	}
+	if (Hit && !Hit->BoneName.IsNone() && !bHead && !Spawn.bBrute && bHasSkeleton)
+	{
+		const FString Nom = Hit->BoneName.ToString().ToLower();
+		const bool Bras = Nom.Contains(TEXT("upperarm")) || Nom.Contains(TEXT("lowerarm"));
+		const bool Jambe = Nom.Contains(TEXT("thigh")) || Nom.Contains(TEXT("calf"));
+		const bool PeutRamper = Anims.Contains(TEXT("chute")) && Anims.Contains(TEXT("ramper"));
+		if (Bras || (Jambe && PeutRamper))
+		{
+			if (ZSurvie::Rupture(ImpactsMembres.FindOrAdd(Hit->BoneName), Dmg, MaxHp, Bras))
+			{
+				GetMesh()->HideBoneByName(Hit->BoneName, EPhysBodyOp::PBO_Term);
+				if (Bras)
+				{
+					BrasPerdu = true;
+					if (State == EZZombieState::Attaque) State = EZZombieState::Chasse;
+				}
+				else if (!bCrawl) StartCrawl();
+			}
+			return Dmg;
+		}
+		if (!Jambe) return Dmg;
 	}
 	// dans les jambes : il finit par boiter (plus lent, ne court plus)
 	const float Feet = GetActorLocation().Z - GetCapsuleComponent()->GetScaledCapsuleHalfHeight();

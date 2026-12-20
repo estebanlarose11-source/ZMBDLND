@@ -301,9 +301,9 @@ void UZProgressionSubsystem::BuildSteps()
 	// ---- la vraie fin : l'extraction (lot U13)
 	Add(8, TEXT("Rejoindre la zone d'atterrissage"), Fixed(TEXT("Rejoindre la zone d’atterrissage après les tentes")),
 		[this]() { return Extraction >= 2; }, TEXT("victoire"), Name(TEXT("r_lz")), AtP(LZ));
-	Add(8, TEXT("Tenir la zone jusqu'à ce que l'hélicoptère se pose"),
+	Add(8, TEXT("Tenir la zone jusqu'à ce que l’autocar arrive"),
 		[this]() { const int32 L = FMath::CeilToInt(ExtractLeft);
-			return bInLZ ? FString::Printf(TEXT("Tenir la zone d'atterrissage · hélicoptère dans %d:%02d"), L / 60, L % 60) : FString(TEXT("Revenir dans la zone d'atterrissage !")); },
+			return bInLZ ? FString::Printf(TEXT("Tenir la zone de départ · autocar dans %d:%02d"), L / 60, L % 60) : FString(TEXT("Revenir dans la zone de départ !")); },
 		[this]() { return Extraction >= 3; }, TEXT("lz"), Name(TEXT("")), AtP(LZ));
 	Add(8, TEXT("Monter dans l'hélicoptère"), Fixed(TEXT("Regrouper les survivants et embarquer dans la zone")),
 		[this]() { return Extraction >= 4; }, TEXT("helico_pose"), Name(TEXT("helico_pose")), AtP(LZ));

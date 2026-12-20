@@ -305,7 +305,71 @@
    ],
    "titre": "Message de l'état-major",
    "entete": "MESSAGE · ÉTAT-MAJOR DE ZONE · PRIORITÉ ABSOLUE\nÀ : Lt Roussel, camp médical de Bellevigne",
-   "texte": "Si aucune contre-mesure n'est livrée au camp sous **72 heures**, la zone sera stérilisée.\n\nL'évacuation des personnels militaires se fera par hélicoptère, depuis le terrain vague au nord du camp. Aucun civil ne sera embarqué sans autorisation.\n\nFin du message."
+   "texte": "Si aucune contre-mesure n'est livrée au camp sous **72 heures**, la zone sera stérilisée.\n\nUn autocar civil est réquisitionné pour l’évacuation. Le rassemblement aura lieu après les tentes du camp médical. Toute personne embarquée devra figurer sur le registre de sortie.\n\nFin du message."
+  },
+  {
+   "id": "e01",
+   "kind": "carnet",
+   "quete": 1,
+   "titre": "Le papier plié",
+   "entete": "AU DOS D’UN BADGE DE VISITEUR · 04 h 19",
+   "texte": "Ju,\n\nJ’ai pris ta veste. Il y a du sang sur ta manche et ils contrôlent tout le monde à la sortie. Si tu te réveilles avant que je revienne, garde le pansement.\n\nÀ la maison, regarde dans le bureau de papa. Le tiroir qui coince. Tu sais comment faire.\n\n**Ne donne pas ton nom à la radio.**\n\nÉlise"
+  },
+  {
+   "id": "e02",
+   "kind": "carnet",
+   "quete": 3,
+   "titre": "Le tiroir qui coince",
+   "entete": "MAISON MERCIER · Cahier de comptes familial",
+   "texte": "Une page entière de dépenses barrées. Dans la marge, trois lignes de la main d’Élise.\n\n« Depuis hier, la fièvre de Julien est tombée. Les autres ont tous changé avant l’aube. Valcourt m’a demandé de refaire la prise de sang. Il tremblait tellement qu’il n’arrivait pas à remettre le capuchon de son stylo.\n\nJ’ai laissé la copie du registre dans le coffre de l’horloger. »"
+  },
+  {
+   "id": "e03",
+   "kind": "carnet",
+   "quete": 4,
+   "titre": "Dix heures dix",
+   "entete": "HORLOGERIE · Enveloppe glissée sous le plateau des bracelets",
+   "texte": "Dépôt 41 · montre mécanique, verre rayé. Réserve de marche correcte. Sur le fond, une gravure, « Pour ton retour, Martin ».\n\nUne feuille dépasse du reçu.\n\n**Sujet 01 · Martin Avel.** Effets remis au centre. La famille demande à récupérer sa montre. Refus du lieutenant Roussel, le dossier doit rester anonyme.\n\nAu crayon, l’horloger a ajouté « Elle tourne encore. »"
+  },
+  {
+   "id": "e04",
+   "kind": "carnet",
+   "quete": 5,
+   "titre": "La chambre vide",
+   "entete": "HÔPITAL · Feuille de relève · 06 h 40",
+   "texte": "Le patient de la chambre 12 a reconnu sa femme. Ils sont restés presque une heure à parler de leur chien. À 06 h 15 il ne la reconnaissait plus.\n\nLe docteur a rayé le mot « guéri » de ma feuille. Il veut que je note la durée exacte de chaque retour à la conscience.\n\n**La dose nous fait gagner du temps.** Combien, personne ici ne le sait."
+  },
+  {
+   "id": "e05",
+   "kind": "carnet",
+   "quete": 5,
+   "titre": "Le double du bulletin",
+   "entete": "MAINTENANCE · Copie carbone du bon de transport",
+   "texte": "Passager accompagné depuis le camp médical · Dr Henri Valcourt.\n\nDestination déclarée · gare de Bellevigne. Destination réelle · accès technique sous le quai de livraison de l’hôpital.\n\nIl est descendu de lui-même. J’ai reconnu sa voix quand il a demandé qu’on coupe le moteur. Quelqu’un lui a ouvert de l’intérieur.\n\nLe lieutenant m’a fait signer la feuille de retour à vide."
+  },
+  {
+   "id": "e06",
+   "kind": "carnet",
+   "quete": 7,
+   "titre": "Une voix sur la ligne",
+   "entete": "GARE · Journal du chef de quai",
+   "texte": "08 h 12. Une femme a appelé sur la ligne de maintenance. Elle cherchait son frère Julien. J’ai branché le haut-parleur pour que les autres puissent répondre.\n\n08 h 14. La radio de l’armée a couvert la ligne. J’ai tout de même entendu la fin de son message.\n\n« Dis-lui que c’est moi qui ai arrêté le monte-charge. Si je le laissais monter, **le premier sujet** montait avec lui. »"
+  },
+  {
+   "id": "e07",
+   "kind": "carnet",
+   "quete": 6,
+   "titre": "Deux chemins",
+   "entete": "CAMPING · Carnet du gardien",
+   "texte": "Les familles ont pris le chemin de terre. Il reste des traces de roues jusque dans les pins.\n\nJ’ai entendu Roussel refuser un ordre pour la première fois. Il a fait reculer ses hommes devant les enfants. Puis il a demandé à l’opérateur d’effacer les cinq dernières minutes.\n\nJe n’arrive toujours pas à décider de quel côté il est."
+  },
+  {
+   "id": "e08",
+   "kind": "carnet",
+   "quete": 8,
+   "titre": "Les places libres",
+   "entete": "TRANSMISSIONS · Bordereau d’évacuation",
+   "texte": "Un seul autocar civil reste en état de partir. Les places du fond ont été réservées au personnel du centre.\n\nRoussel a remplacé la liste des noms par une feuille blanche. En dessous, il a écrit « Les blessés d’abord. Je prends la responsabilité. »\n\nAgrafé au bordereau, un ordre intact exige la destruction des registres avant le départ."
   }
  ],
  "tags": [

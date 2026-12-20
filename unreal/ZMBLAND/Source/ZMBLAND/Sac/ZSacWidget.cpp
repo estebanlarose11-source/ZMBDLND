@@ -7,6 +7,8 @@
 #include "Core/ZPartieSubsystem.h"
 #include "Monde/ZMondeSubsystem.h"
 #include "Monde/ZRefuge.h"
+#include "Monde/ZSecours.h"
+#include "ZRelais.h"
 #include "Monde/ZInterphone.h"
 #include "Core/ZCoord.h"
 #include "Sac/ZInventoryComponent.h"
@@ -34,8 +36,19 @@ namespace
 	constexpr float Gap = 9.f;
 	const FVector2D Grid0(427.f, 290.f);
 	struct FTab { const TCHAR* Id; const TCHAR* Nom; float X; float W; };
-	const FTab Tabs[] = {{TEXT("inv"), TEXT("INVENTAIRE"), 428.f, 307.f}, {TEXT("carte"), TEXT("CARTE"), 750.f, 270.f},
-		{TEXT("quetes"), TEXT("QUÊTES"), 1030.f, 260.f}, {TEXT("params"), TEXT("PARAMÈTRES"), 1300.f, 330.f}};
+	const FTab Tabs[] = {{TEXT("inv"), TEXT("INVENTAIRE"), 428.f, 290.f}, {TEXT("carte"), TEXT("CARTE"), 726.f, 198.f},
+		{TEXT("quetes"), TEXT("QUÊTES"), 932.f, 220.f}, {TEXT("groupe"), TEXT("GROUPE"),1160.f,226.f},
+		{TEXT("params"), TEXT("PARAMÈTRES"),1394.f,360.f}};
+	const TCHAR* OrdreLibelle(int32 V)
+	{
+		switch(V)
+		{
+			case 1: return TEXT("Attendre");
+			case 2: return TEXT("Discrétion");
+			case 3: return TEXT("Défendre");
+			default: return TEXT("Suivre");
+		}
+	}
 
 	FLinearColor Hex(const TCHAR* H, float A = 1.f) { FLinearColor C(FColor::FromHex(H)); C.A = A; return C; }
 	const FLinearColor Sand = Hex(TEXT("d8ccb0"));
@@ -410,6 +423,9 @@ void UZSacWidget::SetTab(FName T)
 		}
 		return;
 	}
+	Drag.Reset();
+	ColGroupe = LigneGroupe = 0;
+	MsgT = 0.f;
 	Tab = T;
 	Snd(TEXT("ui_move"), -8.f);
 }
@@ -447,6 +463,32 @@ FReply UZSacWidget::NativeOnMouseButtonUp(const FGeometry& G, const FPointerEven
 
 void UZSacWidget::Press(const FVector2D& P)
 {
+	if (Tab=="quetes" && In(R(1370,190,500,75),P))
+	{
+		TournerPage(P.X<1620 ? -1 : 1);
+		return;
+	}
+	if (Tab=="groupe" && In(R(430,312,1425,480),P))
+	{
+		const int32 Col = int32((P.X-430.)/475.);
+		const int32 L = (Col==ColGroupe ? ZRelais::Debut(LigneGroupe) : 0)+int32((P.Y-312.)/60.);
+		if (ListeGroupe(Col).IsValidIndex(L))
+		{
+			ColGroupe=Col;
+			LigneGroupe=L;
+			ChoisirGroupe();
+		}
+		return;
+	}
+	if (Tab=="groupe" && In(R(430,812,1425,50),P))
+	{
+		const int32 Col = int32((P.X-430.)/475.);
+		const int32 Total=ListeGroupe(Col).Num();
+		const int32 Page=Col==ColGroupe ? ZRelais::Debut(LigneGroupe) : 0;
+		ColGroupe=Col;
+		LigneGroupe=Page+8<Total ? Page+8 : 0;
+		return;
+	}
 	for (const FTab& T : Tabs)
 	{
 		if (In(R(T.X, 49.f, T.W, 89.f), P))
@@ -585,13 +627,18 @@ FReply UZSacWidget::NativeOnKeyDown(const FGeometry& G, const FKeyEvent& E)
 	else if (K == EKeys::One || K == EKeys::Ampersand) SetTab("inv");
 	else if (K == EKeys::Two || K == EKeys::E_AccentAigu) SetTab("carte");
 	else if (K == EKeys::Three || K == EKeys::Quote) SetTab("quetes");
+	else if (K == EKeys::Five || K == EKeys::G) SetTab("groupe");
 	else if (K == EKeys::Four || K == EKeys::Apostrophe) SetTab("params");
 	else if (K == EKeys::Gamepad_LeftShoulder || K == EKeys::Gamepad_RightShoulder)
 	{
 		int32 I = 0;
-		for (int32 i = 0; i < 4; ++i) { if (Tab == Tabs[i].Id) I = i; }
-		I = (I + (K == EKeys::Gamepad_LeftShoulder ? 3 : 1)) % 4;
+		for (int32 i = 0; i < 5; ++i) { if (Tab == Tabs[i].Id) I = i; }
+		I = (I + (K == EKeys::Gamepad_LeftShoulder ? 4 : 1)) % 5;
 		SetTab(FName(Tabs[I].Id));
+	}
+	else if (Tab=="groupe" && (K==EKeys::E || K==EKeys::Enter || K==EKeys::Gamepad_FaceButton_Bottom))
+	{
+		if (!E.IsRepeat()) ChoisirGroupe();
 	}
 	else if (Tab == "inv" && (K == EKeys::E || K == EKeys::Gamepad_FaceButton_Bottom)) Use();
 	else if (Tab == "inv" && (K == EKeys::R || K == EKeys::Gamepad_FaceButton_Left)) Drop();
@@ -599,6 +646,13 @@ FReply UZSacWidget::NativeOnKeyDown(const FGeometry& G, const FKeyEvent& E)
 	else
 	{
 		return FReply::Unhandled();
+	}
+	if (Tab=="quetes" && Mv.X) TournerPage(Mv.X);
+	if (Tab=="groupe" && Mv!=FIntPoint(0,0))
+	{
+		if (Mv.X) { ColGroupe=(ColGroupe+Mv.X+3)%3; LigneGroupe=0; }
+		const int32 N=ListeGroupe(ColGroupe).Num();
+		LigneGroupe=N ? (LigneGroupe+Mv.Y+N)%N : 0;
 	}
 	if (Mv != FIntPoint(0, 0) && Tab == "inv" && Inv())
 	{
@@ -781,9 +835,9 @@ void UZSacWidget::DrawBody(const FCtx& C) const
 
 void UZSacWidget::DrawTabs(const FCtx& C) const
 {
-	static const TMap<FName, FName> Ic = {{"inv", "sac"}, {"carte", "repere"}, {"quetes", "alerte"}, {"params", "rouage"}};
+	static const TMap<FName, FName> Ic = {{"inv", "sac"}, {"carte", "repere"}, {"quetes", "alerte"}, {"groupe","repere"}, {"params", "rouage"}};
 	Box(C, R(428.f, 49.f, 1326.f, 89.f), FLinearColor(0.05f, 0.045f, 0.04f, 0.88f), FLinearColor(0.4f, 0.38f, 0.35f, 0.6f));
-	for (int32 i = 0; i < 4; ++i)
+	for (int32 i = 0; i < 5; ++i)
 	{
 		const FTab& T = Tabs[i];
 		const bool bOn = Tab == T.Id;
@@ -793,9 +847,9 @@ void UZSacWidget::DrawTabs(const FCtx& C) const
 			Box(C, Tb, FLinearColor(0.5f, 0.07f, 0.06f, 0.96f), FLinearColor(0.86f, 0.35f, 0.3f, 0.7f));
 		}
 		const FLinearColor Col = bOn ? FLinearColor::White : (In(Tb, Mouse) ? Hex(TEXT("efe6d4")) : Pale);
-		Icon(C, Ic.FindRef(FName(T.Id)), R(T.X + 30.f, 70.f, 44.f, 44.f), Col);
-		Txt(C, T.Nom, T.X + 62.f, 109.f, 40.f, Col, 1, T.W - 40.f);
-		if (i < 3 && !bOn && Tab != Tabs[i + 1].Id)
+		Icon(C, Ic.FindRef(FName(T.Id)), R(T.X + 14.f, 75.f, 34.f, 34.f), Col);
+		Txt(C, T.Nom, T.X + 48.f, 104.f, 29.f, Col, 1, T.W - 52.f);
+		if (i < 4 && !bOn && Tab != Tabs[i + 1].Id)
 		{
 			const float Sx = T.X + T.W + (Tabs[i + 1].X - T.X - T.W) * 0.5f;
 			Line(C, FVector2D(Sx, 66.f), FVector2D(Sx, 122.f), FLinearColor(0.6f, 0.57f, 0.52f, 0.55f));
@@ -1041,7 +1095,8 @@ int32 UZSacWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allotted
 	else
 	{
 		Box(C2, R(402.f, 177.f, 1495.f, 737.f), FLinearColor(0.04f, 0.037f, 0.034f, 0.86f), FLinearColor(0.36f, 0.34f, 0.31f, 0.6f));
-		if (Tab == "carte")
+		if (Tab=="groupe") DrawGroupe(C2);
+		else if (Tab == "carte")
 		{
 			DrawMap(C2);
 		}
@@ -1178,6 +1233,27 @@ void UZSacWidget::DrawMap(const FCtx& C) const
 	}
 }
 
+TArray<FName> UZSacWidget::IndicesLus() const
+{
+	TArray<FName> Resultat;
+	if (const UZMondeSubsystem* Monde=UZMondeSubsystem::Get(this))
+	{
+		for (int32 I=1; I<=8; ++I)
+		{
+			const FName Id(*FString::Printf(TEXT("e%02d"),I));
+			if (Monde->FoundDocs.Contains(Id) && Monde->Doc(Id)) Resultat.Add(Id);
+		}
+	}
+	return Resultat;
+}
+
+void UZSacWidget::TournerPage(int32 Sens)
+{
+	const int32 N=IndicesLus().Num()+1;
+	PageIndices=(PageIndices+N+Sens)%N;
+	Snd(TEXT("ui_move"),-12.f);
+}
+
 void UZSacWidget::DrawQuests(const FCtx& C) const
 {
 	const UZProgressionSubsystem* Pr = UZProgressionSubsystem::Get(this);
@@ -1228,10 +1304,143 @@ void UZSacWidget::DrawQuests(const FCtx& C) const
 	// à droite : où écouter les messages, la partie
 	const float Rx = 1380.f;
 	float Ry = 280.f;
+	const TArray<FName> Indices=IndicesLus();
+	Txt(C,FString::Printf(TEXT("<    INDICES  %d / 8    >"),Indices.Num()),Rx,235,23,Gold,1,470);
+	if (Indices.IsValidIndex(PageIndices-1))
+	{
+		const UZMondeSubsystem* Monde=UZMondeSubsystem::Get(this);
+		if (const FZDocText* D=Monde ? Monde->Doc(Indices[PageIndices-1]) : nullptr)
+		{
+			Ry+=Wrap(C,D->Titre,Rx,Ry,24,Gold,470)+15.f;
+			Ry+=Wrap(C,D->Entete,Rx,Ry,16,Sand,470)+24.f;
+			Wrap(C,D->Texte.Replace(TEXT("**"),TEXT("")).Replace(TEXT("\n"),TEXT(" ")),Rx,Ry,19,Light,470);
+			Txt(C,FString::Printf(TEXT("Gauche / droite · page %d sur %d"),PageIndices,Indices.Num()),Rx,874,17,Pale);
+			return;
+		}
+	}
+	Ry+=Wrap(C,TEXT("Gauche / droite pour relire les indices découverts pendant la fouille."),Rx,Ry,18,Gold,470)+20.f;
 	Ry += Wrap(C, TEXT("Le message de chaque étape s'écoute aux bornes d'interphone : une dans chaque lieu, leur voyant clignote en orange tant que le nouveau message n'a pas été écouté."), Rx, Ry, 17.f, Pale, 470.f) + 24.f;
 	Ry += Wrap(C, TEXT("On sauvegarde en dormant à un refuge (lits de camp de la salle forte et de la maison Valcourt, lit de la salle de soins de l'hôpital, radio du camp médical), jamais avec des zombies tout près."), Rx, Ry, 17.f, Pale, 470.f) + 24.f;
 	if (const UZSaveSubsystem* Save = UZSaveSubsystem::Get(this))
 	{
 		Wrap(C, FString::Printf(TEXT("Temps de jeu : %s"), *UZPartieSubsystem::FmtTime(Save->PlayTime(GetWorld()))), Rx, Ry, 17.f, Sand, 470.f);
 	}
+}
+
+bool UZSacWidget::PresDuCoffre() const
+{
+	const UZMondeSubsystem* Monde=UZMondeSubsystem::Get(this);
+	if (!Monde || !Player || !Player->IsAlive()) return false;
+	for (const auto& Ref : Monde->Interactables())
+	{
+		const AZRefuge* Lit=Cast<AZRefuge>(Ref.Get());
+		if (Lit && Lit->CoffreAccessible(Player.Get())) return true;
+	}
+	return false;
+}
+
+TArray<FName> UZSacWidget::ListeGroupe(int32 Colonne) const
+{
+	TArray<FName> Liste;
+	const UZMondeSubsystem* Monde=UZMondeSubsystem::Get(this);
+	if (!Monde || !Inv()) return Liste;
+	if (Colonne==0)
+	{
+		for (FName Id : Monde->Secourus) Liste.Add(Id);
+	}
+	else
+	{
+		const TMap<FName,int32>& Stock=Colonne==1 ? Inv()->Items : Monde->CoffrePersonnel;
+		for (const auto& E : Stock) if (E.Value>0) Liste.Add(E.Key);
+	}
+	Liste.Sort(FNameLexicalLess());
+	return Liste;
+}
+
+void UZSacWidget::ChoisirGroupe()
+{
+	UZMondeSubsystem* Monde=UZMondeSubsystem::Get(this);
+	const TArray<FName> Liste=ListeGroupe(ColGroupe);
+	if (!Monde || !Inv() || !Liste.IsValidIndex(LigneGroupe)) return;
+	const FName Id=Liste[LigneGroupe];
+	if (!ColGroupe)
+	{
+		for (const auto& Ref : Monde->Interactables())
+		{
+			const AZSecours* Allie=Cast<AZSecours>(Ref.Get());
+			if (!Allie || Allie->Identite()!=Id) continue;
+			int32& Ordre=Monde->OrdresAllies.FindOrAdd(Id);
+			Ordre=ZRelais::Suivant(Ordre);
+			if (ZRelais::Mobile(Ordre)) Monde->PostesAllies.Remove(Id);
+			else Monde->PostesAllies.Add(Id,Allie->GetActorLocation());
+			Say(FString(TEXT("Ordre transmis · "))+OrdreLibelle(Ordre));
+			Snd(TEXT("ui_ok"),-10.f);
+			return;
+		}
+		Say(TEXT("Compagnon indisponible"));
+		return;
+	}
+	if (!PresDuCoffre()) { Say(TEXT("Approchez d’un refuge sécurisé.")); return; }
+	int32 Total=0;
+	for (const auto& E : Monde->CoffrePersonnel) Total+=E.Value;
+	const bool Retrait=ColGroupe==2;
+	const int32 N=Retrait ? Monde->CoffrePersonnel.FindRef(Id) : Inv()->Count(Id);
+	if (!ZRelais::Accepte(Total,N,Retrait,!Retrait || Inv()->Room(Id)))
+	{
+		Say(Retrait ? TEXT("Plus de place dans le sac") : TEXT("Coffre plein"));
+		return;
+	}
+	if (Retrait)
+	{
+		if (!Inv()->Add(Id,1)) return;
+		if (N==1) Monde->CoffrePersonnel.Remove(Id);
+		else Monde->CoffrePersonnel.Add(Id,N-1);
+	}
+	else
+	{
+		if (!Inv()->Remove(Id,1)) return;
+		++Monde->CoffrePersonnel.FindOrAdd(Id);
+	}
+	Say(Inv()->Info(Id).Nom+(Retrait ? TEXT(" · dans le sac") : TEXT(" · dans le coffre")));
+	Snd(TEXT("pickup"),-9.f);
+	CheckSel();
+	LigneGroupe=FMath::Max(0,FMath::Min(LigneGroupe,ListeGroupe(ColGroupe).Num()-1));
+}
+
+void UZSacWidget::DrawGroupe(const FCtx& C) const
+{
+	const UZMondeSubsystem* Monde=UZMondeSubsystem::Get(this);
+	if (!Monde || !Inv()) return;
+	const bool Acces=PresDuCoffre();
+	int32 Total=0;
+	for (const auto& E : Monde->CoffrePersonnel) Total+=E.Value;
+	Txt(C,Acces ? TEXT("REFUGE SÉCURISÉ") : TEXT("COFFRE À DISTANCE · CONSULTATION"),435,226,24,Acces ? Gold : Pale);
+	Txt(C,TEXT("Sauvegardez au refuge pour conserver vos changements."),1080,225,18,Pale);
+	const FString Titres[]={TEXT("COMPAGNONS"),TEXT("SAC · DÉPOSER"),FString::Printf(TEXT("COFFRE · RETIRER   %d/%d"),Total,ZRelais::Capacite)};
+	for (int32 Col=0; Col<3; ++Col)
+	{
+		const float X=430.f+475.f*Col;
+		const TArray<FName> Liste=ListeGroupe(Col);
+		const int32 Offset=ColGroupe==Col ? ZRelais::Debut(LigneGroupe) : 0;
+		Txt(C,Titres[Col],X+8,288,23,ColGroupe==Col ? Gold : Light);
+		if (!Liste.Num()) Txt(C,Col ? TEXT("Vide") : TEXT("Aucun survivant secouru"),X+8,350,18,Pale);
+		for (int32 I=0; I<8 && Liste.IsValidIndex(I+Offset); ++I)
+		{
+			const FName Id=Liste[I+Offset];
+			const float Y=312.f+60.f*I;
+			const FBox2D Cadre=R(X,Y,465,54);
+			const bool Actif=ColGroupe==Col && LigneGroupe==Offset+I;
+			Box(C,Cadre,Actif ? Hex(TEXT("592a22")) : Hex(TEXT("222322")),Actif || In(Cadre,Mouse) ? Gold : Hex(TEXT("4d4946")),1.f,4.f);
+			const FString Nom=Col ? Inv()->Info(Id).Nom :
+				(Id=="soins_hopital" ? FString(TEXT("Secouriste")) : FString(TEXT("Éclaireur")));
+			const FString Valeur=Col ? FString::FromInt(Col==1 ? Inv()->Count(Id) : Monde->CoffrePersonnel.FindRef(Id)) :
+				FString(OrdreLibelle(Monde->OrdresAllies.FindRef(Id)));
+			Txt(C,Nom.Len()>28 ? Nom.Left(27)+TEXT("…") : Nom,X+14,Y+34,18,Light);
+			Txt(C,Valeur,X+318,Y+34,17,Gold,2,132);
+		}
+		if (Liste.Num()>8) Txt(C,FString::Printf(TEXT("Page %d / %d · suivante"),1+Offset/8,(Liste.Num()+7)/8),X+15,844,18,Gold);
+	}
+	Txt(C,TEXT("Flèches · naviguer      E / A ou clic · changer l’ordre ou transférer un objet"),435,892,19,Sand);
+	if (MsgT>0.f) Txt(C,Msg,435,971,22,Gold);
+	else Txt(C,TEXT("Suivre   /   Attendre   /   Discrétion   /   Défendre     ·     Les outils, armes et munitions restent sur vous."),435,971,18,Pale);
 }

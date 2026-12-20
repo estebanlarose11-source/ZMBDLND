@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "Monde/ZInteractable.h"
+#include "ZSurvie.h"
 #include "ZDoor.generated.h"
 
 class UStaticMeshComponent;
@@ -59,6 +60,13 @@ public:
 	static constexpr float CutS = 1.8f;
 
 private:
+	ZSurvie::FRenforts Renforts;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Traverses;
+	float ProchainCoup = 0.f;
+	bool RetraitEnCours = false;
+	bool PassageLibre() const;
+	void AppliquerRenforts();
+	void Assaut(float Dt);
 	void Lit(const FLinearColor& C);
 	FString Sign() const;
 	FVector At() const;

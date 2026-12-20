@@ -10,6 +10,8 @@
 #include "Interface/ZHUD.h"
 #include "Audio/ZAudioSubsystem.h"
 #include "Zombies/ZPopulationSubsystem.h"
+#include "Zombies/ZZombie.h"
+#include "ZSurvie.h"
 #include "Sac/ZInventoryComponent.h"
 #include "Sac/ZSacWidget.h"
 #include "Blessures/ZWoundsComponent.h"
@@ -22,6 +24,7 @@
 #include "CollisionQueryParams.h"
 #include "ZMBLAND.h"
 #include "Camera/CameraComponent.h"
+#include "Monde/ZLeurre.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/SpotLightComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -228,6 +231,7 @@ void AZPlayerCharacter::BuildInput()
 	ActTorch = MakeAction(TEXT("IA_Lampe"), EInputActionValueType::Boolean);
 	ActShake = MakeAction(TEXT("IA_SecouerLampe"), EInputActionValueType::Boolean);
 	ActSac = MakeAction(TEXT("IA_Sac"), EInputActionValueType::Boolean);
+	ActLancer = MakeAction(TEXT("IA_Lancer"), EInputActionValueType::Boolean);
 	ActHeal = MakeAction(TEXT("IA_Soin"), EInputActionValueType::Boolean);
 	ActFire = MakeAction(TEXT("IA_Tir"), EInputActionValueType::Boolean);
 	ActAim = MakeAction(TEXT("IA_Visee"), EInputActionValueType::Boolean);
@@ -293,6 +297,8 @@ void AZPlayerCharacter::BuildMapping()
 
 	Map(ActSac, TEXT("sac"));
 	Mapping->MapKey(ActSac, EKeys::Gamepad_Special_Left);
+	Map(ActLancer, TEXT("lancer"));
+	Mapping->MapKey(ActLancer, EKeys::Gamepad_RightShoulder);
 	Map(ActHeal, TEXT("soigner"));
 	Mapping->MapKey(ActHeal, EKeys::Gamepad_DPad_Down);
 	Map(ActShake, TEXT("secouer"));
@@ -365,6 +371,7 @@ void AZPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	EIC->BindAction(ActTorch, ETriggerEvent::Started, this, &AZPlayerCharacter::OnTorch);
 	EIC->BindAction(ActShake, ETriggerEvent::Started, this, &AZPlayerCharacter::OnShakeLamp);
 	EIC->BindAction(ActSac, ETriggerEvent::Started, this, &AZPlayerCharacter::OnSac);
+	EIC->BindAction(ActLancer, ETriggerEvent::Started, this, &AZPlayerCharacter::OnLancer);
 	EIC->BindAction(ActHeal, ETriggerEvent::Started, this, &AZPlayerCharacter::OnHeal);
 	EIC->BindAction(ActFire, ETriggerEvent::Started, this, &AZPlayerCharacter::OnFireStart);
 	EIC->BindAction(ActFire, ETriggerEvent::Completed, this, &AZPlayerCharacter::OnFireStop);
@@ -627,7 +634,8 @@ bool AZPlayerCharacter::GiveLoot(FName Kind, FString& Msg)
 	}
 	else if (Kind == "bouteille" || Kind == "brique")
 	{
-		Msg = Nom + TEXT(" (POUR LANCER)");
+		const auto* Partie=UZPartieSubsystem::Get(this);
+		Msg = Nom + TEXT(" · lancer avec ") + (Partie ? Partie->KeyLabel("lancer") : FString(TEXT("B")));
 	}
 	else if (Kind == "conserve" || Kind == "cigarettes" || Kind == "alcool" || Kind == "cafe" || Kind == "antibio" || Kind == "entretien")
 	{
@@ -722,6 +730,21 @@ void AZPlayerCharacter::OnShakeLamp(const FInputActionValue&)
 void AZPlayerCharacter::OnSac(const FInputActionValue&)
 {
 	ToggleSac();
+}
+
+void AZPlayerCharacter::OnLancer(const FInputActionValue&)
+{
+	if (!IsAlive() || !Sac || !Camera || HoldT>=0.f || (SacWidget && SacWidget->IsInViewport())) return;
+	const bool Verre=Sac->Count("bouteille")>0;
+	const FName Objet=Verre ? "bouteille" : "brique";
+	if (Sac->Count(Objet)<1) { Say(TEXT("Aucune bouteille ni brique")); return; }
+	FActorSpawnParameters Sp;
+	Sp.Owner=this;
+	Sp.Instigator=this;
+	auto* L=GetWorld()->SpawnActor<AZLeurre>(Camera->GetComponentLocation(),FRotator::ZeroRotator,Sp);
+	if (!L) return;
+	if (!Sac->Remove(Objet)) { L->Destroy(); return; }
+	L->Lancer(Verre,Camera->GetForwardVector());
 }
 
 void AZPlayerCharacter::OnHeal(const FInputActionValue&)
@@ -969,19 +992,40 @@ void AZPlayerCharacter::TickStamina(float Dt)
 		ReleaseBreath();
 	}
 
+	// Stress purement sonore. Ne touche ni la caméra ni la stabilité de la visée.
+	ProchaineMenace -= Dt;
+	if (ProchaineMenace <= 0.f)
+	{
+		ProchaineMenace = .25f;
+		double Best2 = 1400. * 1400.;
+		if (const UZPopulationSubsystem* Pop = UZPopulationSubsystem::Get(this))
+		{
+			for (const auto& Ref : Pop->Zombies())
+			{
+				const AZZombie* Z = Ref.Get();
+				if (!Z || Z->IsDead() || Z->IsCalm()) continue;
+				Best2 = FMath::Min(Best2, FVector::DistSquared(GetActorLocation(), Z->GetActorLocation()));
+			}
+		}
+		MenaceMetres = FMath::Sqrt(Best2) * .01;
+	}
+	StressAudio = ZSurvie::Souffle(StressAudio, MenaceMetres, Health / FMath::Max(1.f, HealthMax),
+		GetWorld()->GetTimeSeconds() - LastHurt, Dt);
+	const float Intensite = FMath::Max(Puff, StressAudio);
+
 	// les souffles qu'on entend (plus forts dans une pièce fermée)
 	BreathT -= Dt;
 	if (HeldBreath > 0.f)
 	{
 		return;
 	}
-	if (Puff > 0.3f)
+	if (Intensite > 0.3f)
 	{
 		CalmLeft = 3;
 		if (BreathT <= 0.f)
 		{
-			BreathT = FMath::Lerp(1.5f, 0.78f, Puff) * FMath::FRandRange(0.92f, 1.08f);
-			Snd(TEXT("souffle_fort"), FMath::Lerp(-24.f, -11.f, Puff) + (Enclosed() ? 3.5f : 0.f), FMath::FRandRange(0.96f, 1.04f));
+			BreathT = FMath::Lerp(1.5f, 0.78f, Intensite) * FMath::FRandRange(0.92f, 1.08f);
+			Snd(TEXT("souffle_fort"), FMath::Lerp(-24.f, -11.f, Intensite) + (Enclosed() ? 3.5f : 0.f), FMath::FRandRange(0.96f, 1.04f));
 		}
 	}
 	else if (CalmLeft > 0 && BreathT <= 0.f)

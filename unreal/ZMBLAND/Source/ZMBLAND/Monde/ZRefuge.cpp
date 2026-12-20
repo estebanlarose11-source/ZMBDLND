@@ -1,6 +1,6 @@
 #include "Monde/ZRefuge.h"
 #include "Progression/ZProgressionSubsystem.h"
-
+#include "ZEntraide.h"
 #include "Monde/ZMondeSubsystem.h"
 #include "Monde/ZMondeOutils.h"
 #include "Progression/ZSaveSubsystem.h"
@@ -53,13 +53,13 @@ void AZRefuge::SpawnAll(UWorld* W)
 	{
 		return;
 	}
-	FActorSpawnParameters Sp;
-	Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
 	for (const FRefugeDef& D : Defs)
 	{
-		if (AZRefuge* R = W->SpawnActor<AZRefuge>(AZRefuge::StaticClass(), FTransform::Identity, Sp))
+		if (AZRefuge* R = W->SpawnActorDeferred<AZRefuge>(AZRefuge::StaticClass(), FTransform::Identity, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
 		{
 			R->Setup(D.Id, D.Name, D.Kind, D.X, D.Z, D.Yaw);
+			R->FinishSpawning(R->GetActorTransform());
 		}
 	}
 }
@@ -95,8 +95,37 @@ void AZRefuge::BeginPlay()
 	}
 	if (UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
 	{
+		Equiper(M->NiveauAbri.FindRef(Id));
 		M->Register(this);
 	}
+}
+
+void AZRefuge::Equiper(int32 Nouveau)
+{
+	const float Sol = Kind == "radio" ? -1.2f : 0.f;
+	if (Niveau < 1 && Nouveau >= 1)
+	{
+		auto* Vert = ZMonde::Solid(this,FLinearColor(.07f,.6f,.37f),.5f,.2f,2.f);
+		ZMonde::Piece(this,GetRootComponent(),NAME_None,FVector(.12,.12,.70),FVector(.52,0.,Sol+.35),ZMonde::Mat(TEXT("complexe_dark")),false);
+		ZMonde::Piece(this,GetRootComponent(),NAME_None,FVector(.13,.13,.08),FVector(.52,0.,Sol+.74),Vert,false);
+		UPointLightComponent* Lampe = NewObject<UPointLightComponent>(this);
+		Lampe->SetupAttachment(GetRootComponent());
+		Lampe->SetRelativeLocation(FVector(52.,0.,Sol*100.+85.));
+		Lampe->SetCastShadows(false);
+		Lampe->SetLightColor(FLinearColor(.70f,1.f,.82f));
+		Lampe->SetAttenuationRadius(210.f);
+		Lampe->SetIntensity(90.f);
+		Lampe->RegisterComponent();
+	}
+	if (Niveau < 2 && Nouveau >= 2)
+	{
+		auto* Boite = ZMonde::Solid(this,FLinearColor(.04f,.22f,.13f));
+		auto* Blanc = ZMonde::Solid(this,FLinearColor(.85f,.85f,.8f));
+		ZMonde::Piece(this,GetRootComponent(),NAME_None,FVector(.32,.23,.26),FVector(.56,.30,Sol+.13),Boite,false);
+		ZMonde::Piece(this,GetRootComponent(),NAME_None,FVector(.15,.04,.01),FVector(.56,.30,Sol+.264),Blanc,false);
+		ZMonde::Piece(this,GetRootComponent(),NAME_None,FVector(.04,.15,.01),FVector(.56,.30,Sol+.266),Blanc,false);
+	}
+	Niveau = Nouveau;
 }
 
 void AZRefuge::EndPlay(const EEndPlayReason::Type Reason)
@@ -238,7 +267,16 @@ bool AZRefuge::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const
    return true;
   }
  }
- Out.Text = FString::Printf(TEXT("%s · %s"), Kind == "radio" ? TEXT("Appeler le camp · sauvegarder") : TEXT("Dormir · sauvegarder"), *Name);
+	if (const UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
+	{
+		const int32 Possible = ZEntraide::Niveau(Niveau,M->Secourus.Num(),M->DoneSpots.Num());
+		if (Possible > Niveau)
+		{
+			Out.Text = Possible == 2 ? TEXT("Installer le poste de soins et sauvegarder") : TEXT("Installer le chargeur et sauvegarder");
+			return true;
+		}
+	}
+	Out.Text = FString::Printf(TEXT("%s · %s"), Kind == "radio" ? TEXT("Appeler le camp · sauvegarder") : TEXT("Dormir · sauvegarder"), *Name);
 	return true;
 }
 
@@ -259,7 +297,14 @@ void AZRefuge::Interact(AZPlayerCharacter* P)
         { P->Say(TEXT("Regroupez-vous au refuge pour sauvegarder")); return; }
     }
  }
- P->Rested();
+	if (UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
+	{
+		Equiper(ZEntraide::Niveau(Niveau,M->Secourus.Num(),M->DoneSpots.Num()));
+		M->NiveauAbri.Add(Id,Niveau);
+		if (Niveau >= 1) P->AddBattery(100.f);
+		if (Niveau >= 2) P->Health = FMath::Max(P->Health,P->HealthMax*.75f);
+	}
+	P->Rested();
  if (Kind == "radio") if (auto* Story = UZProgressionSubsystem::Get(this)) Story->FreeElise();
 	UZSaveSubsystem* S = UZSaveSubsystem::Get(this);
 	const bool bOk = S && S->Write(P, Id, FString::Printf(TEXT("refuge %s"), *Id.ToString()));

@@ -201,6 +201,7 @@ const TArray<FZAction>& UZPartieSubsystem::Actions()
 		{TEXT("utiliser"), TEXT("Utiliser · fouiller"), {EKeys::E}},
 		{TEXT("lampe"), TEXT("Lampe torche"), {EKeys::F}},
 		{TEXT("secouer"), TEXT("Secouer la lampe"), {EKeys::T}},
+		{TEXT("lancer"), TEXT("Lancer une bouteille ou une brique"), {EKeys::B}},
 		{TEXT("soigner"), TEXT("Se soigner"), {EKeys::H}},
 		{TEXT("sac"), TEXT("Ouvrir le sac"), {EKeys::Tab, EKeys::I}},
 		{TEXT("arme1"), TEXT("Arme 1"), {EKeys::One, EKeys::Ampersand}},

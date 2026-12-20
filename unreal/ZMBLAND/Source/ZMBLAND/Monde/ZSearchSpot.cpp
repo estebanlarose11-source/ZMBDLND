@@ -1,6 +1,8 @@
 #include "Monde/ZSearchSpot.h"
 #include "GameFramework/PlayerController.h"
+#include "Monde/ZAtelier.h"
 #include "Engine/World.h"
+#include "ZEntraide.h"
 #include "Monde/ZMondeSubsystem.h"
 #include "Monde/ZMondeOutils.h"
 #include "Joueur/ZPlayerCharacter.h"
@@ -21,7 +23,8 @@ namespace
 
 AZSearchSpot::AZSearchSpot()
 {
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bStartWithTickEnabled = false;
 	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Racine")));
 }
 
@@ -62,6 +65,7 @@ void AZSearchSpot::Setup(const TSharedPtr<FJsonObject>& E)
 	if (UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
 	{
 		bDone = M->DoneSpots.Contains(Id);
+		Bas = M->HautVide.Contains(Id);
 		M->Register(this);
 	}
 }
@@ -74,7 +78,7 @@ bool AZSearchSpot::Locked() const
 
 float AZSearchSpot::InteractScore(const AZPlayerCharacter* P) const
 {
-	if (bDone || !P)
+	if (bDone || !P || FMath::Abs(P->GetActorLocation().Z - Front.Z) > 200.)
 	{
 		return -1.f;
 	}
@@ -103,13 +107,80 @@ bool AZSearchSpot::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const
 		Out.Text = Out.bCan ? TEXT("Couper le cadenas à la pince") : TEXT("Cadenas · il faut une pince coupante");
 		return true;
 	}
+	if (const UZMondeSubsystem* Monde = UZMondeSubsystem::Get(this))
+	{
+		if (Monde->ResteFouille.Contains(Id))
+		{
+			Out.Hold = .35f;
+			Out.Text = TEXT("Récupérer le reste · ") + Nom;
+			return true;
+		}
+	}
 	Out.Hold = Duree;
-	Out.Text = TEXT("Fouiller ") + Nom;
+	Out.Text = DeuxTiroirs() ? (Bas ? TEXT("Fouiller le tiroir du bas") : TEXT("Fouiller le tiroir du haut")) : TEXT("Fouiller ") + Nom;
 	return true;
+}
+
+void AZSearchSpot::PreparerMeuble(AZPlayerCharacter* P)
+{
+	Pivotant = Kind == "casier" || Kind == "armoire";
+	if (!Pivotant && Kind != "bureau" && Kind != "chevet" && Kind != "classeur" && Kind != "commode") return;
+	FVector Axe = (Front - Look).GetSafeNormal2D();
+	if (Axe.IsNearlyZero()) Axe = (P->GetActorLocation() - Look).GetSafeNormal2D();
+	if (Axe.IsNearlyZero()) return;
+	const FVector Centre = Look - FVector(0., 0., Pivotant ? 0. : 17.);
+	FHitResult Hit;
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(ZMBMeuble), false, P);
+
+	FVector Face = Centre + Axe * 28.;
+	if (GetWorld()->LineTraceSingleByChannel(Hit, Centre + Axe * 65., Centre, ECC_Visibility, Params))
+		Face = Hit.ImpactPoint;
+	SetActorLocationAndRotation(Face + Axe * 2., Axe.Rotation());
+	Battant = NewObject<USceneComponent>(this);
+	Battant->SetupAttachment(GetRootComponent());
+	Battant->RegisterComponent();
+	const float Largeur = Kind == "chevet" ? .32f : .40f;
+	auto* Metal = ZMonde::Solid(this, FLinearColor(.12f,.135f,.14f),.65f,.45f);
+	auto* Clair = ZMonde::Solid(this, FLinearColor(.36f,.34f,.29f),.48f,.7f);
+	const double Milieu = Pivotant ? Largeur / 2. : 0.;
+	ZMonde::Piece(this, Battant, NAME_None, FVector(.025,Largeur,Pivotant ? 1.24 : .15), FVector(0.,Milieu,0.), Metal,false);
+	ZMonde::Piece(this, Battant, NAME_None, FVector(.045,.09,.024), FVector(.032,Milieu*1.65,0.), Clair,false);
+	if (!Pivotant)
+	{
+		ZMonde::Piece(this,Battant,NAME_None,FVector(.26,Largeur,.016),FVector(-.13,0.,-.068),Metal,false);
+		for (int32 Signe : {-1,1})
+			ZMonde::Piece(this,Battant,NAME_None,FVector(.26,.012,.12),FVector(-.13,Signe*(Largeur*.5-.01),0.),Metal,false);
+	}
+}
+
+void AZSearchSpot::Tick(float Dt)
+{
+	Super::Tick(Dt);
+	const AZPlayerCharacter* P = Fouilleur.Get();
+	const float Cible = P && P->UseTarget() == this && !bDone ? FMath::Clamp(P->HoldProgress()*2.f,0.f,1.f) : 0.f;
+	Ouverture = FMath::FInterpConstantTo(Ouverture,Cible,Dt,4.f);
+	const float K = FMath::SmoothStep(0.f,1.f,Ouverture);
+	Battant->SetRelativeLocation(FVector(Pivotant ? 0. : 25.*K,Pivotant ? -20. : 0.,Bas ? -18. : 0.));
+	Battant->SetRelativeRotation(FRotator(0.,Pivotant ? -78.*K : 0.,0.));
+	if (Ouverture <= 0.f && (!P || P->UseTarget()!=this || P->HoldProgress()<0.f || bDone))
+	{
+		SetActorTickEnabled(false);
+		Battant->SetVisibility(false,true);
+	}
 }
 
 void AZSearchSpot::HoldStart(AZPlayerCharacter* P)
 {
+	if (P && !Locked())
+	{
+		if (!Battant) PreparerMeuble(P);
+		if (Battant)
+		{
+			Fouilleur = P;
+			Battant->SetVisibility(true,true);
+			SetActorTickEnabled(true);
+		}
+	}
 	if (UZAudioSubsystem* A = UZAudioSubsystem::Get(this))
 	{
 		A->PlayAt(Locked() ? FName(TEXT("horror_metal")) : FName(TEXT("fouille")), Look, Locked() ? -10.f : -4.f);
@@ -144,6 +215,8 @@ void AZSearchSpot::Search(AZPlayerCharacter* P)
 	{
 		return;
 	}
+	if (!M || !P || !P->Sac) return;
+	const bool Suite = M->ResteFouille.Contains(Id);
 	bDone = true;
 	M->DoneSpots.Add(Id);
 	if (UZAudioSubsystem* A = UZAudioSubsystem::Get(this))
@@ -169,35 +242,87 @@ void AZSearchSpot::Search(AZPlayerCharacter* P)
 		P->Say(M->ToolName(Item, false), Sable);
 		return;
 	}
-	M->RevealGun(Id);                                      // l'arme de la cache apparaît dessus
-	const TArray<FName> Got = Roll(P);
-	if (!DocId.IsNone() && !M->FoundDocs.Contains(DocId))
+	if (!Suite && !Bas) M->RevealGun(Id);                                      // l'arme de la cache apparaît dessus
+	TArray<FName> Got;
+	if (Suite)
 	{
-		M->ReadDoc(DocId, P);                              // un document rangé là
-		return;
+		TArray<FString> Noms;
+		M->ResteFouille.FindRef(Id).ParseIntoArray(Noms, TEXT("|"), true);
+		for (const FString& Valeur : Noms) Got.Add(FName(*Valeur));
 	}
+	else if (Bas)
+	{
+		const FName Reserve = M->TiroirBas.FindRef(Id);
+		if (!Reserve.IsNone()) Got.Add(Reserve);
+	}
+	else Got = Roll(P);
+	const bool Haut = DeuxTiroirs() && !Bas;
+	FName ReserveBas = NAME_None;
+	if (Haut && !Suite && Got.Num() && (Got.Num()>1 || FMath::FRand()<.45f))
+	{
+		ReserveBas = Got.Last();
+		Got.SetNum(Got.Num()-1);
+	}
+	TArray<FString> Refuses;
 	TArray<FString> Txt;
 	for (const FName& G : Got)
 	{
 		FString Msg;
 		FName Give = G;
-		if (G == "trousse")
+		if (!Suite && G == "trousse")
 		{
 			Give = UZWoundsComponent::RollMed(Kind);
 		}
-		else if (G == "jet")
+		else if (!Suite && G == "jet")
 		{
 			const bool bBrique = Kind == "outils" || Kind == "corps_ouvrier" || Kind == "caisse" || Id.ToString().StartsWith(TEXT("egout"));
 			Give = bBrique ? FName(TEXT("brique")) : FName(TEXT("bouteille"));
 		}
-		else if (G == "zd")
+		else if (!Suite && G == "zd")
 		{
 			Give = M->TrocFind(Kind);
 		}
-		if (P->GiveLoot(Give, Msg) || !Msg.IsEmpty())
+		const bool Pris = P->GiveLoot(Give, Msg);
+		if (!Pris && !Give.IsNone()) Refuses.Add(Give.ToString());
+		if (Pris || !Msg.IsEmpty())
 		{
 			Txt.Add(Msg);
 		}
+	}
+	if (Haut && !Suite)
+	{
+		M->TiroirBas.Add(Id,ReserveBas);
+	}
+	if (Refuses.Num())
+	{
+		M->ResteFouille.Add(Id,FString::Join(Refuses,TEXT("|")));
+		Txt.Add(TEXT("RESTE SUR PLACE"));
+	}
+	else M->ResteFouille.Remove(Id);
+	const auto Etat = ZEntraide::ApresFouille(Haut,Refuses.Num());
+	if (Etat != ZEntraide::ESuite::Fini)
+	{
+		bDone = false;
+		M->DoneSpots.Remove(Id);
+	}
+	if (Etat == ZEntraide::ESuite::Bas)
+	{
+		M->HautVide.Add(Id);
+		Bas = true;
+		if (Battant) Battant->SetVisibility(false,true);
+		Ouverture = 0.f;
+		SetActorTickEnabled(false);
+	}
+	if (bDone)
+	{
+		const FString ObjetAtelier=AZAtelier::Trouvaille(Id);
+		if (!ObjetAtelier.IsEmpty()) Txt.Add(TEXT("ÉTABLI · ")+ObjetAtelier);
+	}
+	if (bDone) { M->TiroirBas.Remove(Id); M->HautVide.Remove(Id); }
+	if (!Suite && !Haut && !DocId.IsNone() && !M->FoundDocs.Contains(DocId))
+	{
+		M->ReadDoc(DocId,P);
+		return;
 	}
 	P->Say(Txt.Num() ? FString::Join(Txt, TEXT(" · ")) : FString(TEXT("RIEN")), Txt.Num() ? Sable : FLinearColor(0.72f, 0.7f, 0.66f));
 }

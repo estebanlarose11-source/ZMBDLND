@@ -1,4 +1,8 @@
 #include "Monde/ZDoor.h"
+#include "Zombies/ZPopulationSubsystem.h"
+#include "Zombies/ZZombie.h"
+#include "Kismet/GameplayStatics.h"
+#include "CollisionShape.h"
 #include "Monde/ZMondeSubsystem.h"
 #include "Monde/ZMondeOutils.h"
 #include "Joueur/ZPlayerCharacter.h"
@@ -252,10 +256,78 @@ void AZDoor::Reveal(bool bInstant)
 	}
 }
 
+bool AZDoor::PassageLibre() const
+{
+	const FVector Centre = GetActorLocation() + FVector(0., 0., H * 50.);
+	return !GetWorld()->OverlapAnyTestByObjectType(Centre, GetActorQuat(),
+		FCollisionObjectQueryParams(ECC_Pawn),
+		FCollisionShape::MakeBox(FVector(Width * 50., 32., H * 50.)),
+		FCollisionQueryParams(SCENE_QUERY_STAT(ZMBPassage), false, this));
+}
+
+void AZDoor::AppliquerRenforts()
+{
+	if (Traverses.IsEmpty() && Renforts.Pose)
+	{
+		for (int32 I = 0; I < 3; ++I)
+		{
+			Traverses.Add(ZMonde::Piece(this, Frame, NAME_None, FVector(Width, .22, .26),
+				FVector(0., 0., .44 + .55 * I), ZMonde::Mat(TEXT("complexe_door")), false));
+		}
+	}
+	for (int32 I = 0; I < Traverses.Num(); ++I)
+	{
+		Traverses[I]->SetVisibility(Renforts.Pose && I < Renforts.Restants);
+	}
+	// Le vantail est déjà rentré. Les traverses bloquent les pions mais laissent passer les tirs.
+	for (UStaticMeshComponent* Barre : Traverses)
+	{
+		Barre->SetCollisionResponseToAllChannels(ECR_Ignore);
+		Barre->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
+		Barre->SetCollisionEnabled(Barre->IsVisible() ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
+	}
+	if (Renforts.Pose) SetActorTickEnabled(true);
+	if (UZAudioSubsystem* A = UZAudioSubsystem::Get(this)) A->PlayAt(TEXT("clunk"), At(), 0.f);
+}
+
+void AZDoor::Assaut(float Dt)
+{
+	ProchainCoup -= Dt;
+	if (ProchainCoup > 0.f) return;
+	ProchainCoup = .25f;
+	const UZPopulationSubsystem* Pop = UZPopulationSubsystem::Get(this);
+	const APawn* Joueur = UGameplayStatics::GetPlayerPawn(this, 0);
+	if (!Pop || !Joueur) return;
+	const auto Tr = GetActorTransform();
+	const double Cote = Tr.InverseTransformPosition(Joueur->GetActorLocation()).Y;
+	int32 ForceCoup = 0;
+	for (const auto& Ref : Pop->Zombies())
+	{
+		const AZZombie* Z = Ref.Get();
+		if (!Z || Z->IsDead() || Z->IsCalm()) continue;
+		const FVector L = Tr.InverseTransformPosition(Z->GetActorLocation());
+		if (L.Y * Cote >= 0. || FMath::Abs(L.Y) > 115. || FMath::Abs(L.X) > Width * 50.
+			|| L.Z < 0. || L.Z > H * 100.) continue;
+		const FVector Dest = Tr.TransformPosition(FVector(L.X, 0., L.Z));
+		if (GetWorld()->LineTraceTestByChannel(Z->GetActorLocation(), Dest, ECC_Visibility,
+			FCollisionQueryParams(SCENE_QUERY_STAT(ZMBAssaut), false, Z))) continue;
+		ForceCoup += Z->Spawn.bBrute ? 2 : 1;
+		if (ForceCoup >= 2) break;
+	}
+	if (ForceCoup > 0)
+	{
+		ProchainCoup = 1.8f;
+		Renforts.Frapper(FMath::Min(2, ForceCoup));
+		AppliquerRenforts();
+		if (const UZMondeSubsystem* M = UZMondeSubsystem::Get(this)) M->Noise(At(), 12.f, TEXT("porte"));
+	}
+}
+
 void AZDoor::Tick(float Dt)
 {
 	Super::Tick(Dt);
-	bool bBusy = false;
+	if (Renforts.Pose) Assaut(Dt);
+	bool bBusy = Renforts.Pose;
 	if (bSecret && bShown && Patch->IsVisible())
 	{
 		RevealK = FMath::Min(1.f, RevealK + Dt / 2.4f);
@@ -300,7 +372,7 @@ void AZDoor::Tick(float Dt)
 // ------------------------------------------------------------------------------------------------ devant la porte
 float AZDoor::InteractScore(const AZPlayerCharacter* P) const
 {
-	if (bOpen || !bShown || !P)
+	if (!bShown || !P || (bOpen && (Anim < 1.f || bPortal || bSecret || bSealed || !Renforts.Restants)))
 	{
 		return -1.f;
 	}
@@ -309,6 +381,11 @@ float AZDoor::InteractScore(const AZPlayerCharacter* P) const
 	if (FMath::Abs(L.Z) > 3.0 || FMath::Abs(L.X) > Width / 2.f + 0.6f || FMath::Abs(L.Y) > 1.9f)
 	{
 		return -1.f;
+	}
+	if (bOpen)
+	{
+		if (FMath::Abs(L.Y) < .55 || FMath::Abs(L.Z) > 2. ||
+			FVector::DotProduct(P->GetControlRotation().Vector(), (At() - P->GetPawnViewLocation()).GetSafeNormal()) < .7) return -1.f;
 	}
 	return FMath::Abs(L.Y) + 0.5f;
 }
@@ -322,6 +399,14 @@ bool AZDoor::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const
 		return false;
 	}
 	Out = FZPrompt();
+	if (bOpen)
+	{
+		if (!Renforts.Restants) return false;
+		Out.Hold = Renforts.Pose ? .8f : 1.6f;
+		Out.Text = FString::Printf(TEXT("%s la barricade · %d/3"),
+			Renforts.Pose ? TEXT("Retirer") : TEXT("Poser"), Renforts.Restants);
+		return true;
+	}
 	if (bLocked)
 	{
 		Out.bCan = false;
@@ -367,6 +452,7 @@ bool AZDoor::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const
 
 void AZDoor::HoldStart(AZPlayerCharacter* P)
 {
+	RetraitEnCours = Renforts.Pose;
 	if (UZAudioSubsystem* A = UZAudioSubsystem::Get(this))
 	{
 		A->PlayAt(TEXT("horror_metal"), At(), -6.f);
@@ -379,6 +465,22 @@ void AZDoor::HoldStart(AZPlayerCharacter* P)
 
 void AZDoor::Interact(AZPlayerCharacter* P)
 {
+	if (bOpen)
+	{
+		if (InteractScore(P) < 0.f || RetraitEnCours != Renforts.Pose) return;
+		if (Renforts.Pose) Renforts.Pose = false;
+		else
+		{
+			if (!Renforts.Poser(PassageLibre()))
+			{
+				P->Say(TEXT("Passage occupé"), FLinearColor::White);
+				return;
+			}
+			ProchainCoup = 1.8f;
+		}
+		AppliquerRenforts();
+		return;
+	}
 	UZAudioSubsystem* A = UZAudioSubsystem::Get(this);
 	if (Acces == "badge" && A)
 	{

@@ -152,6 +152,9 @@ protected:
 	virtual void Landed(const FHitResult& Hit) override;
 
 private:
+	float StressAudio = 0.f;
+	float ProchaineMenace = 0.f;
+	float MenaceMetres = 14.f;
 	void BuildInput();
 	void BuildMapping();
 	void OnMoveForward(const FInputActionValue& V);
@@ -165,6 +168,7 @@ private:
 	void OnTorch(const FInputActionValue& V);
 	void OnShakeLamp(const FInputActionValue& V);
 	void OnSac(const FInputActionValue& V);
+	void OnLancer(const FInputActionValue& V);
 	void OnHeal(const FInputActionValue& V);
 	void OnFireStart(const FInputActionValue& V);
 	void OnFireStop(const FInputActionValue& V);
@@ -202,6 +206,7 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActTorch;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActShake;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActSac;
+	UPROPERTY(Transient) TObjectPtr<UInputAction> ActLancer;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActHeal;
 	UPROPERTY(Transient) TObjectPtr<class UZSacWidget> SacWidget;
 	UPROPERTY(Transient) TObjectPtr<UInputAction> ActFire;

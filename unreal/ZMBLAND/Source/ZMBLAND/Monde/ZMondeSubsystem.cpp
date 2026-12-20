@@ -1,5 +1,6 @@
 #include "Monde/ZMondeSubsystem.h"
 #include "Progression/ZProgressionSubsystem.h"
+#include "Monde/ZAtelier.h"
 #include "Monde/ZDoor.h"
 #include "Monde/ZSearchSpot.h"
 #include "Monde/ZGunPickup.h"
@@ -14,6 +15,8 @@
 #include "Monde/ZQuetesVille.h"
 #include "Monde/ZSouterrain.h"
 #include "Monde/ZRefuge.h"
+#include "Monde/ZQuartiers.h"
+#include "Monde/ZSecours.h"
 #include "Progression/ZSaveSubsystem.h"
 #include "Sac/ZInventoryComponent.h"
 #include "Kismet/GameplayStatics.h"
@@ -219,7 +222,7 @@ void UZMondeSubsystem::SpawnAll()
 		const FRotator R(0.f, ZCoord::ObjectYaw(ZMonde::Num(E, TEXT("yaw"))), 90.f);
 		if (AZGunPickup* Gp = W->SpawnActor<AZGunPickup>(AZGunPickup::StaticClass(), FTransform(R, At), Sp))
 		{
-			Gp->Setup(Key, GunId, bBody, ZMonde::Bool(E, TEXT("visible")) || DoneSpots.Contains(Key));
+			Gp->Setup(Key, GunId, bBody, ZMonde::Bool(E, TEXT("visible")) || DoneSpots.Contains(Key) || ResteFouille.Contains(Key) || TiroirBas.Contains(Key));
 			Guns.Add(Gp);
 		}
 	}
@@ -240,6 +243,9 @@ void UZMondeSubsystem::SpawnAll()
 	W->SpawnActor<AZSouterrain>(AZSouterrain::StaticClass(), FTransform::Identity, Sp);
 	// les refuges : lits de camp, lit de la salle de soins, radio du camp (lot U9)
 	AZRefuge::SpawnAll(W);
+	AZAtelier::Installer(W);
+	W->SpawnActor<AZQuartiers>(AZQuartiers::StaticClass(), FTransform::Identity, Sp);
+	AZSecours::Creer(W);
 	// le survivant du gymnase (quêtes : il troque à travers la porte)
 	if (AZTroc* Tr = W->SpawnActor<AZTroc>(AZTroc::StaticClass(), FTransform::Identity, Sp))
 	{

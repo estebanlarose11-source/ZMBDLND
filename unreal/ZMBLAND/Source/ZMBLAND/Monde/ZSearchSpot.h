@@ -19,6 +19,14 @@ class ZMBLAND_API AZSearchSpot : public AActor, public IZInteractable
 
 public:
 	AZSearchSpot();
+	virtual void Tick(float Dt) override;
+	UPROPERTY() TObjectPtr<USceneComponent> Battant;
+	TWeakObjectPtr<AZPlayerCharacter> Fouilleur;
+	bool Pivotant = false;
+	bool Bas = false;
+	bool DeuxTiroirs() const { return Kind == "bureau" || Kind == "classeur" || Kind == "commode"; }
+	float Ouverture = 0.f;
+	void PreparerMeuble(AZPlayerCharacter* P);
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	void Setup(const TSharedPtr<class FJsonObject>& E);
 

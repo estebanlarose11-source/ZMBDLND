@@ -199,8 +199,8 @@
  },
  {
   "id": "hopital",
-  "txt": "Vous l'avez. Maintenant, il faut finir le vaccin. La machine de synthèse est dans mon labo de recherche, à l'hôpital. L'entrée des urgences est condamnée par l'armée : passez par l'arrière, le quai de livraison. Attention, c'est tout près du barrage, et la horde est là.",
-  "dur": 16.71,
+  "txt": "Le stabilisant est intact ? Portez-le au laboratoire de l’hôpital. Les urgences sont condamnées. Entrez par le quai de livraison, à l’arrière. Restez à couvert près du barrage.",
+  "dur": 12.57,
   "who": "VALCOURT"
  },
  {

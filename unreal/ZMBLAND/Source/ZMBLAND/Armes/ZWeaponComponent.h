@@ -124,6 +124,7 @@ private:
 	float SwapT = 0.f;
 	int32 SwapTo = -1;
 	float NextShot = 0.f;
+	float RechargeCellule=0.f;
 	float LastFire = -9.f;
 	float AutoReload = -1.f;
 	float RecoilPitch = 0.f;       // degrés de visée montés par le recul (reviennent seuls)
@@ -131,4 +132,7 @@ private:
 	float SpreadBoost = 0.f;
 	float FlashT = 0.f;
 	float Kick = 0.f;
+	UPROPERTY(Transient) TObjectPtr<class UInstancedStaticMeshComponent> ImpactsFixes;
+	int32 IndexImpact = 0;
+	void MarquerSurface(const FHitResult& H);
 };

@@ -46,7 +46,13 @@
 		"ville_3_1": 1,
 		"ville_3_2": 1,
 		"ville_3_3": 1,
-		"ville_3_4": 0
+		"ville_3_4": 0,
+		"q6_0": 3,
+		"q6_1": 3,
+		"q6_2": 3,
+		"q6_3": 2,
+		"q6_4": 1,
+		"q6_5": 3
 	},
 	"version": 1,
 	"zombies": [
@@ -440,7 +446,8 @@
 			"x": -6.22,
 			"y": 0.12,
 			"yaw": 4.762,
-			"z": 34.63
+			"z": 34.63,
+			"role": "gonfle"
 		},
 		{
 			"dmg": 1.1,
@@ -468,7 +475,8 @@
 			"x": -26.22,
 			"y": 0.0,
 			"yaw": 1.069,
-			"z": 73.62
+			"z": 73.62,
+			"role": "rampant"
 		},
 		{
 			"dmg": 1.0,
@@ -650,7 +658,8 @@
 			"x": -71.73,
 			"y": 0.12,
 			"yaw": 5.078,
-			"z": 65.6
+			"z": 65.6,
+			"role": "hurleur"
 		},
 		{
 			"dmg": 0.9,
@@ -678,7 +687,8 @@
 			"x": -63.32,
 			"y": 0.12,
 			"yaw": 3.243,
-			"z": 100.79
+			"z": 100.79,
+			"role": "gonfle"
 		},
 		{
 			"dmg": 0.9,
@@ -804,7 +814,8 @@
 			"x": 37.53,
 			"y": 0.0,
 			"yaw": 5.19,
-			"z": 79.74
+			"z": 79.74,
+			"role": "rampant"
 		},
 		{
 			"dmg": 0.9,
@@ -832,7 +843,9 @@
 			"x": 7.25,
 			"y": 0.12,
 			"yaw": 3.293,
-			"z": 95.52
+			"z": 95.52,
+			"role": "patrouille",
+			"rang": 0
 		},
 		{
 			"dmg": 1.0,
@@ -846,7 +859,9 @@
 			"x": 10.37,
 			"y": 0.0,
 			"yaw": 2.414,
-			"z": 86.64
+			"z": 86.64,
+			"role": "patrouille",
+			"rang": 1
 		},
 		{
 			"dmg": 0.9,
@@ -860,7 +875,9 @@
 			"x": 23.73,
 			"y": 0.0,
 			"yaw": 2.205,
-			"z": 81.75
+			"z": 81.75,
+			"role": "patrouille",
+			"rang": 2
 		},
 		{
 			"dmg": 1.0,
@@ -1112,7 +1129,8 @@
 			"x": 83.58,
 			"y": 0.0,
 			"yaw": 5.374,
-			"z": 48.32
+			"z": 48.32,
+			"role": "rampant"
 		},
 		{
 			"dmg": 1.7,
@@ -1295,6 +1313,216 @@
 			"y": 0.0,
 			"yaw": 5.718,
 			"z": 144.32
+		},
+		{
+			"x": -153,
+			"z": 43,
+			"y": 0,
+			"yaw": 0,
+			"type": "civil",
+			"sorte": "ville",
+			"quartier": "q6_0",
+			"kind": "walk",
+			"speed": 1.1,
+			"hp": 180,
+			"dmg": 1,
+			"pose": ""
+		},
+		{
+			"x": -153,
+			"z": 65,
+			"y": 0,
+			"yaw": 0,
+			"type": "civil",
+			"sorte": "ville",
+			"quartier": "q6_0",
+			"kind": "walk",
+			"speed": 1.1,
+			"hp": 180,
+			"dmg": 1,
+			"pose": ""
+		},
+		{
+			"x": -153,
+			"z": 101,
+			"y": 0,
+			"yaw": 0,
+			"type": "civil",
+			"sorte": "ville",
+			"quartier": "q6_0",
+			"kind": "walk",
+			"speed": 1.1,
+			"hp": 180,
+			"dmg": 1,
+			"pose": ""
+		},
+		{
+			"x": 210,
+			"z": -61,
+			"y": 0,
+			"yaw": 0,
+			"type": "ouvrier",
+			"sorte": "ville",
+			"quartier": "q6_1",
+			"kind": "walk",
+			"speed": 1.1,
+			"hp": 180,
+			"dmg": 1,
+			"pose": ""
+		},
+		{
+			"x": 210,
+			"z": -31,
+			"y": 0,
+			"yaw": 0,
+			"type": "ouvrier",
+			"sorte": "ville",
+			"quartier": "q6_1",
+			"kind": "walk",
+			"speed": 1.1,
+			"hp": 180,
+			"dmg": 1,
+			"pose": ""
+		},
+		{
+			"x": 210,
+			"z": -2,
+			"y": 0,
+			"yaw": 0,
+			"type": "ouvrier",
+			"sorte": "ville",
+			"quartier": "q6_1",
+			"kind": "walk",
+			"speed": 1.1,
+			"hp": 180,
+			"dmg": 1,
+			"pose": ""
+		},
+		{
+			"x": 210,
+			"z": 43,
+			"y": 0,
+			"yaw": 0,
+			"type": "employee",
+			"sorte": "ville",
+			"quartier": "q6_2",
+			"kind": "walk",
+			"speed": 1.1,
+			"hp": 180,
+			"dmg": 1,
+			"pose": ""
+		},
+		{
+			"x": 210,
+			"z": 65,
+			"y": 0,
+			"yaw": 0,
+			"type": "employee",
+			"sorte": "ville",
+			"quartier": "q6_2",
+			"kind": "walk",
+			"speed": 1.1,
+			"hp": 180,
+			"dmg": 1,
+			"pose": ""
+		},
+		{
+			"x": 210,
+			"z": 101,
+			"y": 0,
+			"yaw": 0,
+			"type": "employee",
+			"sorte": "ville",
+			"quartier": "q6_2",
+			"kind": "walk",
+			"speed": 1.1,
+			"hp": 180,
+			"dmg": 1,
+			"pose": ""
+		},
+		{
+			"x": 210,
+			"z": 145,
+			"y": 0,
+			"yaw": 0,
+			"type": "policier",
+			"sorte": "ville",
+			"quartier": "q6_3",
+			"kind": "walk",
+			"speed": 1.1,
+			"hp": 180,
+			"dmg": 1,
+			"pose": ""
+		},
+		{
+			"x": 210,
+			"z": 176,
+			"y": 0,
+			"yaw": 0,
+			"type": "policier",
+			"sorte": "ville",
+			"quartier": "q6_3",
+			"kind": "walk",
+			"speed": 1.1,
+			"hp": 180,
+			"dmg": 1,
+			"pose": ""
+		},
+		{
+			"x": -149,
+			"z": -7,
+			"y": 0,
+			"yaw": 0,
+			"type": "ouvrier",
+			"sorte": "ville",
+			"quartier": "q6_4",
+			"kind": "walk",
+			"speed": 1.1,
+			"hp": 180,
+			"dmg": 1,
+			"pose": ""
+		},
+		{
+			"x": 45,
+			"z": 246,
+			"y": 0,
+			"yaw": 0,
+			"type": "soldat",
+			"sorte": "ville",
+			"quartier": "q6_5",
+			"kind": "walk",
+			"speed": 1.1,
+			"hp": 180,
+			"dmg": 1,
+			"pose": ""
+		},
+		{
+			"x": 45,
+			"z": 282,
+			"y": 0,
+			"yaw": 0,
+			"type": "soldat",
+			"sorte": "ville",
+			"quartier": "q6_5",
+			"kind": "walk",
+			"speed": 1.1,
+			"hp": 180,
+			"dmg": 1,
+			"pose": ""
+		},
+		{
+			"x": 45,
+			"z": 306,
+			"y": 0,
+			"yaw": 0,
+			"type": "soldat",
+			"sorte": "ville",
+			"quartier": "q6_5",
+			"kind": "walk",
+			"speed": 1.1,
+			"hp": 180,
+			"dmg": 1,
+			"pose": ""
 		}
 	]
 }

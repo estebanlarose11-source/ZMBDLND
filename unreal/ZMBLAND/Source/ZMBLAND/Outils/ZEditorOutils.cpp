@@ -49,6 +49,7 @@ FVector UZEditorOutils::CreerNavigation(UObject* WorldContext, float Marge)
 	}
 	// le souterrain (lot U8e), 40 m sous la ville : ses murs bas invisibles sont posés en jeu, sa coque est de la carte
 	Box += FBox(ZCoord::ToUE(-77.0, -42.5, -71.0), ZCoord::ToUE(-13.0, -33.0, 11.0));
+	Box += FBox(ZCoord::ToUE(-197., -1., -85.), ZCoord::ToUE(253., 15., 315.));
 	Box = Box.ExpandBy(Marge);
 	for (TActorIterator<ANavMeshBoundsVolume> It(World); It; ++It)
 	{

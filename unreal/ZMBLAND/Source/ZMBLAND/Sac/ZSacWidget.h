@@ -87,6 +87,15 @@ private:
 	/** Lot U10b : l'onglet Carte (vue de dessus, joueur, objectif, refuges, lieux) et l'onglet Quêtes. */
 	void DrawMap(const FCtx& C) const;
 	void DrawQuests(const FCtx& C) const;
+	void DrawGroupe(const FCtx& C) const;
+	void ChoisirGroupe();
+	TArray<FName> ListeGroupe(int32 Colonne) const;
+	bool PresDuCoffre() const;
+	int32 PageIndices = 0;
+	TArray<FName> IndicesLus() const;
+	void TournerPage(int32 Sens);
+	int32 ColGroupe = 0;
+	int32 LigneGroupe = 0;
 
 	UPROPERTY(Transient) TObjectPtr<AZPlayerCharacter> Player;
 	UZInventoryComponent* Inv() const;
