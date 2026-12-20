@@ -27,7 +27,7 @@ def main(reimporter=False):
         if ext.lower() not in (".png", ".jpg", ".jpeg"):
             continue
         nom = "T_Doc_" + base
-        if not reimporter and eal.does_asset_exist("%s/%s" % (DEST, nom)):
+        if not reimporter and base not in ("d01", "d02") and eal.does_asset_exist("%s/%s" % (DEST, nom)):
             continue
         t = unreal.AssetImportTask()
         t.set_editor_property("filename", os.path.join(DOCS, f))

@@ -43,7 +43,7 @@ def paper(rng, w, h, base, noise=10, stain=True):
     a -= (np.exp(-((yy - h * 0.5) / 2.5) ** 2) * 18)[..., None]            # pli au milieu
     edge = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
     a -= (np.clip(1 - edge / 18.0, 0, 1) ** 2 * 35)[..., None]             # bords salis
-    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGB")
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
 def wrap(d, text, f, width):
@@ -88,11 +88,20 @@ def feuille(doc):
     f = font("LiberationSerif-Italic.ttf", 19) if hand else font("Inter-Regular.otf", 13)
     step = 22 if hand else 17
     x0 = 60 if k == "carnet" else 26
-    for ln in wrap(d, doc.get("texte", ""), f, W - x0 - 22):
+    texte, sep, ajout = doc.get("texte", "").partition("Ajout au stylo, ")
+    for ln in wrap(d, texte.rstrip(), f, W - x0 - 22):
         if y > H - 30:
             break
         d.text((x0 + (rng.uniform(-1, 1) if hand else 0), y), ln, font=f, fill=ink)
         y += step
+    if sep:
+        stylo = font("LiberationSerif-Italic.ttf", 19)
+        y += 14
+        for ln in wrap(d, ajout, stylo, W - 62):
+            d.text((30 + rng.uniform(-1, 1), y), ln, font=stylo, fill=(34, 52, 104))
+            y += 21
+        if y > H - 10:
+            raise ValueError("Annotation trop longue pour " + doc["id"])
     if k == "rapport" and "CONFIDENTIEL" in doc.get("entete", ""):
         st = Image.new("RGBA", (220, 60), (0, 0, 0, 0))
         sd = ImageDraw.Draw(st)

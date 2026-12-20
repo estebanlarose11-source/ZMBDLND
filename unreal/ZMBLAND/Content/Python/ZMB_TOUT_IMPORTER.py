@@ -76,16 +76,25 @@ def sources_ramassage(root):
 
 def ramassage(c, registre, fichiers, erreur, note):
     reg = lire(registre)
+    # Utiliser les mêmes axes que la carte, même si Interchange change le repère des GLB.
+    c.calibrer(False)
+    def axe(ligne):
+        i = max(range(3), key=lambda k: abs(ligne[k]))
+        return (i + 1) * (1 if ligne[i] > 0 else -1)
+    reg["_axes_glb"] = {"longueur": axe(c.C_INV[0]), "bas": axe(c.C_INV[2])}
     eal = unreal.EditorAssetLibrary
     total = 0
     for ident, source in fichiers.items():
         groupe = reg.setdefault(ident.split("/")[0], {})
         ancien = groupe.get(ident, "").split(".")[0]
         # Conserver les substitutions manuelles, remplacer les modèles temporaires de la carte.
-        if ancien and not ancien.startswith(c.DEST + "/") and eal.does_asset_exist(ancien):
+        genere = ancien.startswith((c.DEST + "/Ramassage/", c.DEST + "/Modeles/"))
+        perso = ancien and not genere and eal.does_asset_exist(ancien)
+        dossier = c.DEST + "/Ramassage/" + c.nom_propre(ident)
+        arme = ident.startswith("armes/")
+        if perso and not arme:
             mesh = eal.load_asset(ancien)
         else:
-            dossier = c.DEST + "/Ramassage/" + c.nom_propre(ident)
             mesh = c.importer(str(source), dossier, False, unreal.StaticMesh)
         if not isinstance(mesh, unreal.StaticMesh):
             erreur("Modèle de ramassage absent ou incompatible : " + ident)
@@ -94,12 +103,70 @@ def ramassage(c, registre, fichiers, erreur, note):
         if not slots or any(not slot.get_editor_property("material_interface") for slot in slots):
             erreur("Matériau manquant : " + ident)
             continue
-        groupe[ident] = mesh.get_path_name().split(".")[0]
+        chemin = mesh.get_path_name().split(".")[0]
+        if arme:
+            # La vue utilise toujours la pose calibrée, même avec une arme au sol personnalisée.
+            reg.setdefault("profil", {})["profil/" + ident.split("/")[1]] = chemin
+        if not perso:
+            groupe[ident] = chemin
         total += 1
     tmp = registre.with_suffix(".json.tmp")
     tmp.write_text(json.dumps(reg, ensure_ascii=False, indent="\t", sort_keys=True) + "\n", encoding="utf-8")
     tmp.replace(registre)
     note("%d/%d modèles de ramassage" % (total, len(fichiers)))
+
+
+def verifier_rendu(c, data, objets, note, erreur, alerte):
+    """Contrôles sur ce qu'Unreal a réellement créé, avant d'annoncer le succès."""
+    eal = unreal.EditorAssetLibrary
+    reg = lire(data / "assets_ue.json")
+    actifs = 0
+    for ident in sorted(set(objets) | {"ph/ammo_box"}):
+        chemin = reg.get(ident.split("/")[0], {}).get(ident, "")
+        mesh = eal.load_asset(chemin) if chemin and eal.does_asset_exist(chemin) else None
+        if not isinstance(mesh, unreal.StaticMesh):
+            erreur("Objet inutilisable : " + ident)
+            continue
+        if ident.startswith("armes/"):
+            vue = reg.get("profil", {}).get("profil/" + ident.split("/")[1], "")
+            if not vue or not eal.does_asset_exist(vue):
+                erreur("Vue en main absente : " + ident)
+        actifs += 1
+    note("Armes et butin avec boîte de munitions : %d/%d" % (actifs, len(objets) + 1))
+
+    gris = sas = 0
+    for acteur in c.eas.get_all_level_actors():
+        tags = {str(t) for t in acteur.tags}
+        if "zmb_gris" in tags and str(acteur.get_folder_path()).startswith("ZMB/Gris"):
+            gris += 1
+        if "zmb_sas_accueil_v1" in tags:
+            sas += 1
+    note("Décors accueil : %d, éléments de maquette restants : %d" % (sas, gris))
+    if sas != 1 or gris:
+        erreur("Contrôler la maquette et les doublons dans Carte/Sas et ZMB/Gris.")
+
+    materiaux = lire(data / "materiaux.json")
+    controles = valides = 0
+    for cle, spec in materiaux.items():
+        if not spec.get("tex"):
+            continue
+        path = "/Game/ZMB/Materiaux/Instances/Carte/MI_" + c.nom_propre(cle)
+        if not eal.does_asset_exist(path):
+            if cle in ("coque_f_sas", "complexe_door", "coque_f_gal") or cle.startswith("sas01_"):
+                erreur("Matériau du départ absent : " + cle)
+            continue
+        controles += 1
+        mi = eal.load_asset(path)
+        problemes = []
+        for canal in ("BC", "N", "ORM"):
+            tx = c.mel.get_material_instance_texture_parameter_value(mi, canal)
+            if not tx or tx.get_name() in ("WhiteSquareTexture", "DefaultNormal"):
+                problemes.append(canal)
+        if problemes:
+            alerte("Textures à vérifier pour " + cle + " : " + ", ".join(problemes))
+        else:
+            valides += 1
+    note("Matériaux de bibliothèque avec couleur, normale et ORM : %d/%d importés" % (valides, controles))
 
 
 def main():
@@ -152,7 +219,7 @@ def main():
             raise RuntimeError("Arrête la partie avant de lancer l'import.")
         if unreal.EditorLoadingAndSavingUtils.get_dirty_map_packages():
             raise RuntimeError("Enregistre d'abord les niveaux modifiés, puis relance.")
-        note("Diagnostic v2 — " + str(root))
+        note("Diagnostic chapitre 1 — sas PBR et armes — " + str(root))
         for nom in ("ZEditorOutils", "ZInstances"):
             if not hasattr(unreal, nom):
                 unreal.load_class(None, "/Script/ZMBLAND." + nom)
@@ -256,6 +323,7 @@ def main():
             alerte("Pack V4 absent, textures de base conservées")
         if not eal.save_directory("/Game/ZMB", only_if_is_dirty=True, recursive=True):
             erreur("Sauvegarde des ressources impossible")
+        verifier_rendu(c, data, objets, note, erreur, alerte)
     except InterruptedError:
         erreur("Annulé. Ne sauvegarde pas une carte partielle. Rouvre le niveau sur disque avant de relancer.")
     except Exception as exc:

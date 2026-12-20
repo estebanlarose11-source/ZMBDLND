@@ -60,6 +60,11 @@ public:
 private:
 	USoundBase* Pick(FName Name);
 	void Scan();
+	void TickSas(float Dt);
+	UPROPERTY(Transient) TObjectPtr<UAudioComponent> Ventilation;
+	float SasVolume = 0.f;
+	float NextDrip = 7.f;
+	float NextVentAttempt = 0.f;
 
 	bool bScanned = false;
 	TMap<FName, TArray<FSoftObjectPath>> Groups;

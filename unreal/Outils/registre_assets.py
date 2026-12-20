@@ -86,11 +86,14 @@ def main():
     with open(CATALOGUE, encoding="utf-8") as f:
         cat = json.load(f)
     ancien = {}
+    axes = None
     if os.path.exists(REGISTRE):
         with open(REGISTRE, encoding="utf-8") as f:
-            for groupe in json.load(f).values():
+            sauvegarde = json.load(f)
+            axes = sauvegarde.pop("_axes_glb", None)
+            for groupe in sauvegarde.values():
                 if isinstance(groupe, dict):
-                    ancien.update({k: v for k, v in groupe.items() if v})
+                    ancien.update({k: v for k, v in groupe.items() if isinstance(v, str) and v})
     registre = {}
     lignes = []
     for ident in sorted(cat):
@@ -122,6 +125,8 @@ def main():
     for ident, chemin in sorted(ancien.items()):
         if ident not in connus:
             registre.setdefault(ident.split("/")[0], {})[ident] = chemin
+    if axes:
+        registre["_axes_glb"] = axes
     with open(REGISTRE, "w", encoding="utf-8") as f:
         json.dump(registre, f, ensure_ascii=False, indent="\t", sort_keys=True)
         f.write("\n")

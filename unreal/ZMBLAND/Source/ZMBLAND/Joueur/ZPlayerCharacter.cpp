@@ -459,7 +459,12 @@ void AZPlayerCharacter::UseBegin()
 	FZPrompt Pr;
 	if (!I->Prompt(this, Pr) || !Pr.bCan)
 	{
-		Snd(TEXT("deny"), -10.f);
+		const AZDoor* Door = Cast<AZDoor>(A);
+		UZAudioSubsystem* Audio = UZAudioSubsystem::Get(this);
+		if (Door && Door->Acces == "badge" && Audio && Audio->Has(TEXT("S_Badge_Refuse")))
+			Audio->PlayAt(TEXT("S_Badge_Refuse"), Door->GetActorLocation() + FVector(0., 0., 130.), -6.f);
+		else
+			Snd(TEXT("deny"), -10.f);
 		return;
 	}
 	if (Pr.Hold > 0.f)
@@ -605,7 +610,7 @@ bool AZPlayerCharacter::GiveLoot(FName Kind, FString& Msg)
 		}
 		Weapons->Ammo.Add(C, Weapons->Loose(C) + Got);
 		Snd(TEXT("pickup"), -6.f);
-		Snd(*FString::Printf(TEXT("mag_in_%d"), FMath::RandRange(0, 2)), -12.f);
+		Snd(TEXT("mag_in"), -12.f);
 		Msg = FString::Printf(TEXT("%d CARTOUCHES DE %s · DANS LE SAC"), Got, *ZCalibres::Nom(C).ToUpper());
 		return true;
 	}

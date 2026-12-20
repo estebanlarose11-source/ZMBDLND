@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Subsystems/WorldSubsystem.h"
+#include "Monde/ZOuverture.h"
 #include "ZProgressionSubsystem.generated.h"
 
 class AZPlayerCharacter;
@@ -166,6 +167,7 @@ private:
 	int32 CurStep = -1;
 	float CurT = 0.f;
 	float IntroT = 2.2f;
+	ZOuverture::FConduite Conduite;
 	float HurtCd = 0.f;
 	float Clock = 0.f;
 };

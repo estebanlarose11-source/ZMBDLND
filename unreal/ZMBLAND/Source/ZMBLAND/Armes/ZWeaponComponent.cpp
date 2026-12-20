@@ -135,19 +135,15 @@ void UZWeaponComponent::Init(UCameraComponent* InCamera)
 	{
 		return;
 	}
-	// arme en main : un repère provisoire tant que les bras et armes animés n'existent pas (ASSETS-UE5.md)
+	// Modèle statique attaché à la caméra locale, indépendant de la collision de tir.
 	ViewModel = NewObject<UStaticMeshComponent>(GetOwner(), TEXT("ArmeEnMain"));
 	ViewModel->SetupAttachment(Camera);
 	ViewModel->RegisterComponent();
 	ViewModel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	ViewModel->SetCastShadow(false);
     ViewModel->SetOnlyOwnerSee(true);
-	ViewModel->SetRelativeLocation(FVector(34.f, 13.f, -14.f));
-	ViewModel->SetRelativeScale3D(FVector(0.26f, 0.045f, 0.09f));
-	if (UZAssetsSubsystem* A = UZAssetsSubsystem::Get(this))
-	{
-		ViewModel->SetStaticMesh(A->Mesh(TEXT("vue/arme_provisoire")));
-	}
+	ViewModel->SetCanEverAffectNavigation(false);
+	ViewModel->SetVisibility(false);
 
 	MuzzleLight = NewObject<UPointLightComponent>(GetOwner(), TEXT("LueurDuCanon"));
 	MuzzleLight->SetupAttachment(Camera);
@@ -892,6 +888,55 @@ void UZWeaponComponent::TickComponent(float Dt, ELevelTick TickType, FActorCompo
 	}
 }
 
+void UZWeaponComponent::EquipViewModel(FName Id)
+{
+	DisplayedGun = Id;
+	ViewModel->SetStaticMesh(nullptr);
+	GripRotation = FQuat::Identity;
+	GripOffset = FVector::ZeroVector;
+	BarrelReach = 0.f;
+	UZAssetsSubsystem* Assets = UZAssetsSubsystem::Get(this);
+	if (!Assets || Id.IsNone()) return;
+
+	const FName Key(*(TEXT("profil/") + Id.ToString()));
+	UStaticMesh* Model = Cast<UStaticMesh>(Assets->Asset(Key, UStaticMesh::StaticClass()));
+	UZDataSubsystem* Data = UZDataSubsystem::Get(this);
+	const auto Axes = Data ? Data->Object(TEXT("assets_ue"), TEXT("_axes_glb")) : nullptr;
+	if (!Model || !Axes.IsValid() || !Assets->PathOf(Key).StartsWith(TEXT("/Game/ZMB/_Import/Ramassage/")))
+	{
+		// Respecter les modèles de vue dédiés, sans charger le cube de secours.
+		const FName Custom(*(TEXT("vue/") + Id.ToString()));
+		ViewModel->SetStaticMesh(Cast<UStaticMesh>(Assets->Asset(Custom, UStaticMesh::StaticClass())));
+		return;
+	}
+	auto Axis = [](int32 N)
+	{
+		FVector V = FVector::ZeroVector;
+		if (N >= -3 && N <= 3 && N != 0) V[FMath::Abs(N) - 1] = N < 0 ? -1. : 1.;
+		return V;
+	};
+	const FVector Along = Axis(static_cast<int32>(Axes->GetNumberField(TEXT("longueur"))));
+	const FVector Down = Axis(static_cast<int32>(Axes->GetNumberField(TEXT("bas"))));
+	if (FVector::CrossProduct(Along, Down).IsNearlyZero()) return;
+	const double Direction = (Id == "masse" || Id == "chalumeau") ? -1. : 1.;
+	// Inclinaison du canon dans les poses au sol, en degrés.
+	const double Slope = Id == "xd" ? 22. : Id == "deagle" ? 14. : Id == "kdw" ? 10. :
+		Id == "saiga" ? 6. : Id == "sniper" ? 7. : Id == "spas12" ? 3. : 0.;
+	const double Angle = FMath::DegreesToRadians(Slope);
+	const FVector Forward = Along * (Direction * FMath::Cos(Angle)) + Down * FMath::Sin(Angle);
+	const FVector Up = Along * (Direction * FMath::Sin(Angle)) - Down * FMath::Cos(Angle);
+	GripRotation = FRotationMatrix::MakeFromXZ(Forward, Up).ToQuat().Inverse();
+	const FBoxSphereBounds Bounds = Model->GetBounds();
+	const double Half = FVector::DotProduct(Bounds.BoxExtent, Along.GetAbs());
+	const double Height = FVector::DotProduct(Bounds.BoxExtent, Down.GetAbs());
+	const bool Pistol = Id == "xd" || Id == "deagle";
+	// Ancrer la culasse, laisser la crosse des armes longues derrière le plan proche.
+	BarrelReach = static_cast<float>(Pistol ? Half : FMath::Min(42., Half * 1.15));
+	GripOffset = FVector(BarrelReach - Half, 0., 4. - Height * (Pistol ? .65 : .82))
+		- GripRotation.RotateVector(Bounds.Origin);
+	ViewModel->SetStaticMesh(Model);
+}
+
 void UZWeaponComponent::UpdateViewModel(float Dt)
 {
 	Kick = FMath::Max(0.f, Kick - Dt * 6.f);
@@ -904,16 +949,17 @@ void UZWeaponComponent::UpdateViewModel(float Dt)
 	{
 		return;
 	}
-	// hanche -> visée (au centre), recul en arrière, arme baissée pendant le rechargement et le changement d'arme
-	const float Low = (ReloadT > 0.f ? 0.6f : 0.f) + (SwapT > 0.f ? 1.f : 0.f);
-	const FVector Hip(34.f, 13.f, -14.f);
-	const FVector Aim(30.f, 0.f, -8.f);
-	// l'arme suit le pas (balancement donné par le joueur, moins fort en visée)
-	const float B = 1.f - AdsK * 0.8f;
-	FVector L = FMath::Lerp(Hip, Aim, AdsK) + FVector(-Kick * 4.f, BobX * 100.f * B, -Low * 12.f - BobY * 100.f * B);
-	ViewModel->SetRelativeLocation(L);
-	ViewModel->SetRelativeRotation(FRotator(-Kick * 6.f + Low * -25.f, 0.f, 0.f));
-	ViewModel->SetVisibility(Gun() != nullptr);
+	const FName Id = Gun() ? Gun()->Id : NAME_None;
+	if (DisplayedGun != Id) EquipViewModel(Id);
+	Lowered = FMath::FInterpTo(Lowered, SwapT > 0.f ? 1.f : ReloadT > 0.f ? .6f : 0.f, Dt, 12.f);
+	const float B = 1.f - AdsK * .85f;
+	const FVector Anchor = FMath::Lerp(FVector(37., 13., -13.), FVector(39., 0., -7.), AdsK)
+		+ FVector(-Kick * 3.f, BobX * 100.f * B, -Lowered * 14.f - BobY * 100.f * B);
+	const FQuat Pose = FRotator(Kick * 5.f - Lowered * 24.f, -5.f * (1.f - AdsK), Lowered * 17.f).Quaternion();
+	ViewModel->SetRelativeLocationAndRotation(Anchor + Pose.RotateVector(GripOffset), Pose * GripRotation);
+	ViewModel->SetVisibility(ViewModel->GetStaticMesh() != nullptr);
+	if (MuzzleLight && FlashT > 0.f)
+		MuzzleLight->SetRelativeLocation(Anchor + Pose.RotateVector(FVector(BarrelReach, 0., 2.)));
 }
 
 float UZWeaponComponent::Hunger() const

@@ -106,6 +106,12 @@ private:
 	void Snd(FName Name, float Db, float Pitch = 1.f);
 	void Say(const FString& Text, const FLinearColor& Color) { OnSay.Broadcast(Text, Color); }
 	void UpdateViewModel(float Dt);
+	void EquipViewModel(FName Id);
+	FName DisplayedGun = NAME_None;
+	FQuat GripRotation = FQuat::Identity;
+	FVector GripOffset = FVector::ZeroVector;
+	float BarrelReach = 0.f;
+	float Lowered = 0.f;
 
 	TMap<FName, FZWeaponDef> Defs;
 
