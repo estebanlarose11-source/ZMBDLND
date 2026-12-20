@@ -114,11 +114,16 @@ def main():
             raise RuntimeError("Arrête la partie avant de lancer l'import.")
         if unreal.EditorLoadingAndSavingUtils.get_dirty_map_packages():
             raise RuntimeError("Enregistre d'abord les niveaux modifiés, puis relance.")
-        if not all(hasattr(unreal, k) for k in ("ZEditorOutils", "ZInstances")) or not hasattr(
-                unreal.ZEditorOutils, "attendre_compilation"):
-            raise RuntimeError("Recompile le projet (ZMBLANDEditor, Development Editor) puis redémarre Unreal : "
-                               "il manque ZEditorOutils.AttendreCompilation (pauses mémoire entre les imports).")
+        note("Diagnostic v2 — " + str(root))
+        for nom in ("ZEditorOutils", "ZInstances"):
+            if not hasattr(unreal, nom):
+                unreal.load_class(None, "/Script/ZMBLAND." + nom)
+            if not hasattr(unreal, nom):
+                raise RuntimeError("Module v2 : classe unreal." + nom + " absente dans " + str(root))
         c, z, p, v, setup = map(module, ("import_carte", "import_zombies", "import_polyhaven", "textures_v4", "setup_projet"))
+        note("Fonctions éditeur : " + str([k for k in dir(unreal.ZEditorOutils) if "compil" in k.lower()]))
+        c.attendre_zmb(False)
+        note("Pause de compilation C++ vérifiée")
         lots = [(module("import_" + n), attr, prefix, extensions) for n, attr, prefix, extensions in (
             ("documents", "DOCS", "T_Doc_", (".png", ".jpg", ".jpeg")),
             ("icones", "ICONES", "T_Ico_", (".png",)), ("sons", "SONS", "", (".wav",)))]

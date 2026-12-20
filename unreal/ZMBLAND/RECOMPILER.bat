@@ -25,8 +25,12 @@ if not exist "%EDITOR%" goto engine
 if not exist "%UE%\Engine\Build\BatchFiles\Build.bat" goto engine
 powershell.exe -NoProfile -Command "$v=Get-Content -LiteralPath (Join-Path $env:UE 'Engine\Build\Build.version') -Raw | ConvertFrom-Json; if($v.MajorVersion -ne 5 -or $v.MinorVersion -ne 6){exit 1}"
 if errorlevel 1 goto engine
+echo Recompilation v2 - verification des sources
+set "ZMBTOOLS=%~dp0Source\ZMBLAND\Outils\ZEditorOutils"
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; foreach($ext in '.h','.cpp'){ $f=Get-Item -LiteralPath ($env:ZMBTOOLS+$ext); if(!(Select-String -LiteralPath $f.FullName -SimpleMatch 'AttendreCompilation' -Quiet)){throw 'Sources incompletes. Verifie Pull origin sur ue5.'}; $f.LastWriteTime=Get-Date }"
+if errorlevel 1 goto fail
 echo Compilation de ZMBLANDEditor. Laisse cette fenetre ouverte.
-call "%UE%\Engine\Build\BatchFiles\Build.bat" ZMBLANDEditor Win64 Development -Project="%PROJ%" -WaitMutex -NoHotReloadFromIDE -MaxParallelActions=2
+call "%UE%\Engine\Build\BatchFiles\Build.bat" ZMBLANDEditor Win64 Development -Project="%PROJ%" -NoUBTMakefiles -ForceHeaderGeneration -WaitMutex -NoHotReloadFromIDE -MaxParallelActions=2
 if errorlevel 1 (
  echo Echec de compilation. Prends en photo la premiere erreur ci-dessus.
  goto fail

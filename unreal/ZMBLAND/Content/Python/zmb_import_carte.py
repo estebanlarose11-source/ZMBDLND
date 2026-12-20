@@ -119,6 +119,18 @@ def ecrire_reprise():
     os.replace(REPRISE + ".tmp", REPRISE)
 
 
+def attendre_zmb(liberer):
+    """Utiliser la fonction réfléchie si le wrapper Python généré manque."""
+    fn = getattr(unreal.ZEditorOutils, "attendre_compilation", None)
+    if callable(fn):
+        return fn(liberer)
+    try:
+        objet = unreal.get_default_object(unreal.ZEditorOutils)
+        return objet.call_method("AttendreCompilation", (liberer,))
+    except Exception as exc:
+        raise RuntimeError("Diagnostic v2 : appel C++ AttendreCompilation impossible : " + str(exc)) from exc
+
+
 def pause_import(forcer=False):
     """Laisse Unreal finir ses compilations (textures, Nanite, shaders) et libérer la mémoire avant la suite."""
     global _depuis_pause
@@ -126,10 +138,7 @@ def pause_import(forcer=False):
     if not forcer and _depuis_pause < PAUSE_TOUS:
         return
     _depuis_pause = 0
-    if hasattr(unreal, "ZEditorOutils") and hasattr(unreal.ZEditorOutils, "attendre_compilation"):
-        unreal.ZEditorOutils.attendre_compilation(True)
-    else:
-        unreal.SystemLibrary.collect_garbage()
+    attendre_zmb(True)
 
 
 def texture_valide(tx):
@@ -142,10 +151,8 @@ def texture_valide(tx):
             return False
     if taille():
         return True
-    if hasattr(unreal, "ZEditorOutils") and hasattr(unreal.ZEditorOutils, "attendre_compilation"):
-        unreal.ZEditorOutils.attendre_compilation(False)
-        return taille()
-    return True     # module C++ pas encore recompilé : on ne juge pas (ZMB_TOUT_IMPORTER l'exige)
+    attendre_zmb(False)
+    return taille()
 
 
 def importer(fichier, dossier, reimporter=False, classe=None):
