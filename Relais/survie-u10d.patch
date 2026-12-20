@@ -1,0 +1,462 @@
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Armes/ZWeaponComponent.cpp b/unreal/ZMBLAND/Source/ZMBLAND/Armes/ZWeaponComponent.cpp
+index 82756ae..4e346bd 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Armes/ZWeaponComponent.cpp
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Armes/ZWeaponComponent.cpp
+@@ -654,7 +654,7 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
+ 	LastFire = GetWorld()->GetTimeSeconds();
+ 
+ 	struct FAcc { float Dmg = 0.f; bool bHead = false; FHitResult Hit; };
+-	TMap<AActor*, FAcc> Acc;
++	TMap<AActor*, TMap<FName, FAcc>> Acc;
+ 	FCollisionQueryParams Q(SCENE_QUERY_STAT(ZMBTir), true, Owner);
+ 	Q.bReturnPhysicalMaterial = true;
+ 	for (int32 p = 0; p < W.Pel; ++p)
+@@ -688,7 +688,7 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
+ 			float Dm = W.Dmg * (bHead ? W.Head : 1.f) * (Pen < W.Pen ? 0.7f : 1.f);
+ 			const float Dist = H.Distance / 100.f;
+ 			Dm *= FMath::Clamp(1.f - (Dist - W.Range) / (W.Range * 2.5f), W.Pel > 1 ? 0.15f : 0.6f, 1.f);
+-			FAcc& E = Acc.FindOrAdd(A);
++			FAcc& E = Acc.FindOrAdd(A).FindOrAdd(H.BoneName);
+ 			E.Dmg += Dm;
+ 			E.bHead = E.bHead || bHead;
+ 			E.Hit = H;
+@@ -696,9 +696,13 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
+ 		}
+ 	}
+ 	AController* Inst = Owner->GetInstigatorController();
+-	for (const TPair<AActor*, FAcc>& E : Acc)
++	for (const auto& Cible : Acc)
+ 	{
+-		UGameplayStatics::ApplyPointDamage(E.Key, E.Value.Dmg, Base, E.Value.Hit, Inst, Owner, nullptr);
++		for (const auto& Os : Cible.Value)
++		{
++			if (!IsValid(Cible.Key)) break;
++			UGameplayStatics::ApplyPointDamage(Cible.Key, Os.Value.Dmg, Base, Os.Value.Hit, Inst, Owner, nullptr);
++		}
+ 	}
+ 
+ 	// recul : la visée monte et revient seule ; le petit écart sur le côté revient aussi
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Joueur/ZPlayerCharacter.cpp b/unreal/ZMBLAND/Source/ZMBLAND/Joueur/ZPlayerCharacter.cpp
+index 0581c58..ad8a706 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Joueur/ZPlayerCharacter.cpp
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Joueur/ZPlayerCharacter.cpp
+@@ -8,6 +8,8 @@
+ #include "Interface/ZHUD.h"
+ #include "Audio/ZAudioSubsystem.h"
+ #include "Zombies/ZPopulationSubsystem.h"
++#include "Zombies/ZZombie.h"
++#include "ZSurvie.h"
+ #include "Sac/ZInventoryComponent.h"
+ #include "Sac/ZSacWidget.h"
+ #include "Blessures/ZWoundsComponent.h"
+@@ -861,19 +863,40 @@ void AZPlayerCharacter::TickStamina(float Dt)
+ 		ReleaseBreath();
+ 	}
+ 
++	// Stress purement sonore. Ne touche ni la caméra ni la stabilité de la visée.
++	ProchaineMenace -= Dt;
++	if (ProchaineMenace <= 0.f)
++	{
++		ProchaineMenace = .25f;
++		double Best2 = 1400. * 1400.;
++		if (const UZPopulationSubsystem* Pop = UZPopulationSubsystem::Get(this))
++		{
++			for (const auto& Ref : Pop->Zombies())
++			{
++				const AZZombie* Z = Ref.Get();
++				if (!Z || Z->IsDead() || Z->IsCalm()) continue;
++				Best2 = FMath::Min(Best2, FVector::DistSquared(GetActorLocation(), Z->GetActorLocation()));
++			}
++		}
++		MenaceMetres = FMath::Sqrt(Best2) * .01;
++	}
++	StressAudio = ZSurvie::Souffle(StressAudio, MenaceMetres, Health / FMath::Max(1.f, HealthMax),
++		GetWorld()->GetTimeSeconds() - LastHurt, Dt);
++	const float Intensite = FMath::Max(Puff, StressAudio);
++
+ 	// les souffles qu'on entend (plus forts dans une pièce fermée)
+ 	BreathT -= Dt;
+ 	if (HeldBreath > 0.f)
+ 	{
+ 		return;
+ 	}
+-	if (Puff > 0.3f)
++	if (Intensite > 0.3f)
+ 	{
+ 		CalmLeft = 3;
+ 		if (BreathT <= 0.f)
+ 		{
+-			BreathT = FMath::Lerp(1.5f, 0.78f, Puff) * FMath::FRandRange(0.92f, 1.08f);
+-			Snd(TEXT("souffle_fort"), FMath::Lerp(-24.f, -11.f, Puff) + (Enclosed() ? 3.5f : 0.f), FMath::FRandRange(0.96f, 1.04f));
++			BreathT = FMath::Lerp(1.5f, 0.78f, Intensite) * FMath::FRandRange(0.92f, 1.08f);
++			Snd(TEXT("souffle_fort"), FMath::Lerp(-24.f, -11.f, Intensite) + (Enclosed() ? 3.5f : 0.f), FMath::FRandRange(0.96f, 1.04f));
+ 		}
+ 	}
+ 	else if (CalmLeft > 0 && BreathT <= 0.f)
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Joueur/ZPlayerCharacter.h b/unreal/ZMBLAND/Source/ZMBLAND/Joueur/ZPlayerCharacter.h
+index 7b5090c..9bd79d8 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Joueur/ZPlayerCharacter.h
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Joueur/ZPlayerCharacter.h
+@@ -121,6 +121,9 @@ protected:
+ 	virtual void Landed(const FHitResult& Hit) override;
+ 
+ private:
++	float StressAudio = 0.f;
++	float ProchaineMenace = 0.f;
++	float MenaceMetres = 14.f;
+ 	void BuildInput();
+ 	void BuildMapping();
+ 	void OnMoveForward(const FInputActionValue& V);
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZDoor.cpp b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZDoor.cpp
+index 627ec0d..712b0e6 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZDoor.cpp
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZDoor.cpp
+@@ -1,4 +1,8 @@
+ #include "Monde/ZDoor.h"
++#include "Zombies/ZPopulationSubsystem.h"
++#include "Zombies/ZZombie.h"
++#include "Kismet/GameplayStatics.h"
++#include "CollisionShape.h"
+ #include "Monde/ZMondeSubsystem.h"
+ #include "Monde/ZMondeOutils.h"
+ #include "Joueur/ZPlayerCharacter.h"
+@@ -252,10 +256,78 @@ void AZDoor::Reveal(bool bInstant)
+ 	}
+ }
+ 
++bool AZDoor::PassageLibre() const
++{
++	const FVector Centre = GetActorLocation() + FVector(0., 0., H * 50.);
++	return !GetWorld()->OverlapAnyTestByObjectType(Centre, GetActorQuat(),
++		FCollisionObjectQueryParams(ECC_Pawn),
++		FCollisionShape::MakeBox(FVector(Width * 50., 32., H * 50.)),
++		FCollisionQueryParams(SCENE_QUERY_STAT(ZMBPassage), false, this));
++}
++
++void AZDoor::AppliquerRenforts()
++{
++	if (Traverses.IsEmpty() && Renforts.Pose)
++	{
++		for (int32 I = 0; I < 3; ++I)
++		{
++			Traverses.Add(ZMonde::Piece(this, Frame, NAME_None, FVector(Width, .22, .26),
++				FVector(0., 0., .44 + .55 * I), ZMonde::Mat(TEXT("complexe_door")), false));
++		}
++	}
++	for (int32 I = 0; I < Traverses.Num(); ++I)
++	{
++		Traverses[I]->SetVisibility(Renforts.Pose && I < Renforts.Restants);
++	}
++	// Le vantail est déjà rentré. Les traverses bloquent les pions mais laissent passer les tirs.
++	for (UStaticMeshComponent* Barre : Traverses)
++	{
++		Barre->SetCollisionResponseToAllChannels(ECR_Ignore);
++		Barre->SetCollisionResponseToChannel(ECC_Pawn, ECR_Block);
++		Barre->SetCollisionEnabled(Barre->IsVisible() ? ECollisionEnabled::QueryOnly : ECollisionEnabled::NoCollision);
++	}
++	if (Renforts.Pose) SetActorTickEnabled(true);
++	if (UZAudioSubsystem* A = UZAudioSubsystem::Get(this)) A->PlayAt(TEXT("clunk"), At(), 0.f);
++}
++
++void AZDoor::Assaut(float Dt)
++{
++	ProchainCoup -= Dt;
++	if (ProchainCoup > 0.f) return;
++	ProchainCoup = .25f;
++	const UZPopulationSubsystem* Pop = UZPopulationSubsystem::Get(this);
++	const APawn* Joueur = UGameplayStatics::GetPlayerPawn(this, 0);
++	if (!Pop || !Joueur) return;
++	const auto Tr = GetActorTransform();
++	const double Cote = Tr.InverseTransformPosition(Joueur->GetActorLocation()).Y;
++	int32 ForceCoup = 0;
++	for (const auto& Ref : Pop->Zombies())
++	{
++		const AZZombie* Z = Ref.Get();
++		if (!Z || Z->IsDead() || Z->IsCalm()) continue;
++		const FVector L = Tr.InverseTransformPosition(Z->GetActorLocation());
++		if (L.Y * Cote >= 0. || FMath::Abs(L.Y) > 115. || FMath::Abs(L.X) > Width * 50.
++			|| L.Z < 0. || L.Z > H * 100.) continue;
++		const FVector Dest = Tr.TransformPosition(FVector(L.X, 0., L.Z));
++		if (GetWorld()->LineTraceTestByChannel(Z->GetActorLocation(), Dest, ECC_Visibility,
++			FCollisionQueryParams(SCENE_QUERY_STAT(ZMBAssaut), false, Z))) continue;
++		ForceCoup += Z->Spawn.bBrute ? 2 : 1;
++		if (ForceCoup >= 2) break;
++	}
++	if (ForceCoup > 0)
++	{
++		ProchainCoup = 1.8f;
++		Renforts.Frapper(FMath::Min(2, ForceCoup));
++		AppliquerRenforts();
++		if (const UZMondeSubsystem* M = UZMondeSubsystem::Get(this)) M->Noise(At(), 12.f, TEXT("porte"));
++	}
++}
++
+ void AZDoor::Tick(float Dt)
+ {
+ 	Super::Tick(Dt);
+-	bool bBusy = false;
++	if (Renforts.Pose) Assaut(Dt);
++	bool bBusy = Renforts.Pose;
+ 	if (bSecret && bShown && Patch->IsVisible())
+ 	{
+ 		RevealK = FMath::Min(1.f, RevealK + Dt / 2.4f);
+@@ -300,7 +372,7 @@ void AZDoor::Tick(float Dt)
+ // ------------------------------------------------------------------------------------------------ devant la porte
+ float AZDoor::InteractScore(const AZPlayerCharacter* P) const
+ {
+-	if (bOpen || !bShown || !P)
++	if (!bShown || !P || (bOpen && (Anim < 1.f || bPortal || bSecret || bSealed || !Renforts.Restants)))
+ 	{
+ 		return -1.f;
+ 	}
+@@ -310,6 +382,11 @@ float AZDoor::InteractScore(const AZPlayerCharacter* P) const
+ 	{
+ 		return -1.f;
+ 	}
++	if (bOpen)
++	{
++		if (FMath::Abs(L.Y) < .55 || FMath::Abs(L.Z) > 2. ||
++			FVector::DotProduct(P->GetControlRotation().Vector(), (At() - P->GetPawnViewLocation()).GetSafeNormal()) < .7) return -1.f;
++	}
+ 	return FMath::Abs(L.Y) + 0.5f;
+ }
+ 
+@@ -322,6 +399,14 @@ bool AZDoor::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const
+ 		return false;
+ 	}
+ 	Out = FZPrompt();
++	if (bOpen)
++	{
++		if (!Renforts.Restants) return false;
++		Out.Hold = Renforts.Pose ? .8f : 1.6f;
++		Out.Text = FString::Printf(TEXT("%s la barricade · %d/3"),
++			Renforts.Pose ? TEXT("Retirer") : TEXT("Poser"), Renforts.Restants);
++		return true;
++	}
+ 	if (bLocked)
+ 	{
+ 		Out.bCan = false;
+@@ -367,6 +452,7 @@ bool AZDoor::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const
+ 
+ void AZDoor::HoldStart(AZPlayerCharacter* P)
+ {
++	RetraitEnCours = Renforts.Pose;
+ 	if (UZAudioSubsystem* A = UZAudioSubsystem::Get(this))
+ 	{
+ 		A->PlayAt(TEXT("horror_metal"), At(), -6.f);
+@@ -379,6 +465,22 @@ void AZDoor::HoldStart(AZPlayerCharacter* P)
+ 
+ void AZDoor::Interact(AZPlayerCharacter* P)
+ {
++	if (bOpen)
++	{
++		if (InteractScore(P) < 0.f || RetraitEnCours != Renforts.Pose) return;
++		if (Renforts.Pose) Renforts.Pose = false;
++		else
++		{
++			if (!Renforts.Poser(PassageLibre()))
++			{
++				P->Say(TEXT("Passage occupé"), FLinearColor::White);
++				return;
++			}
++			ProchainCoup = 1.8f;
++		}
++		AppliquerRenforts();
++		return;
++	}
+ 	UZAudioSubsystem* A = UZAudioSubsystem::Get(this);
+ 	if (Acces == "badge" && A)
+ 	{
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZDoor.h b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZDoor.h
+index 7e8b717..aa086a8 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZDoor.h
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Monde/ZDoor.h
+@@ -3,6 +3,7 @@
+ #include "CoreMinimal.h"
+ #include "GameFramework/Actor.h"
+ #include "Monde/ZInteractable.h"
++#include "ZSurvie.h"
+ #include "ZDoor.generated.h"
+ 
+ class UStaticMeshComponent;
+@@ -59,6 +60,13 @@ public:
+ 	static constexpr float CutS = 1.8f;
+ 
+ private:
++	ZSurvie::FRenforts Renforts;
++	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> Traverses;
++	float ProchainCoup = 0.f;
++	bool RetraitEnCours = false;
++	bool PassageLibre() const;
++	void AppliquerRenforts();
++	void Assaut(float Dt);
+ 	void Lit(const FLinearColor& C);
+ 	FString Sign() const;
+ 	FVector At() const;
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/ZSurvie.h b/unreal/ZMBLAND/Source/ZMBLAND/ZSurvie.h
+new file mode 100644
+index 0000000..2f259c7
+--- /dev/null
++++ b/unreal/ZMBLAND/Source/ZMBLAND/ZSurvie.h
+@@ -0,0 +1,40 @@
++#pragma once
++
++namespace ZSurvie
++{
++	inline float Souffle(float Actuel, float Distance, float Vie, float DepuisCoup, float Dt)
++	{
++		float Cible = Distance >= 14.f ? 0.f : (14.f - Distance) / 12.f;
++		if (Vie < .3f) Cible += .35f;
++		if (DepuisCoup < 2.f) Cible += .65f;
++		if (Cible > 1.f) Cible = 1.f;
++		const float K = Dt * (Cible > Actuel ? 2.f : .32f);
++		return Actuel + (Cible - Actuel) * (K > 1.f ? 1.f : K);
++	}
++
++	struct FRenforts
++	{
++		int Restants = 3;
++		bool Pose = false;
++		bool Poser(bool Libre)
++		{
++			if (Pose || !Libre || !Restants) return false;
++			Pose = true;
++			return true;
++		}
++		void Frapper(int Force)
++		{
++			if (!Pose || Force <= 0) return;
++			Restants = Force >= Restants ? 0 : Restants - Force;
++			Pose = Restants > 0;
++		}
++	};
++
++	inline bool Rupture(float& Cumul, float Impact, float VieMax, bool Bras)
++	{
++		const float Seuil = VieMax * (Bras ? 30.f : 45.f) / 100.f;
++		if (Cumul >= Seuil || Impact <= 0.f) return false;
++		Cumul += Impact;
++		return Cumul >= Seuil;
++	}
++}
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.cpp b/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.cpp
+index d1de0ee..fb47cba 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.cpp
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.cpp
+@@ -1,4 +1,5 @@
+ #include "Zombies/ZZombie.h"
++#include "ZSurvie.h"
+ #include "Zombies/ZPopulationSubsystem.h"
+ #include "Joueur/ZPlayerCharacter.h"
+ #include "Audio/ZAudioSubsystem.h"
+@@ -46,7 +47,7 @@ AZZombie::AZZombie()
+ 	Cap->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+ 
+ 	USkeletalMeshComponent* M = GetMesh();
+-	M->SetCollisionEnabled(ECollisionEnabled::NoCollision);    // vivant : la capsule suffit (tête = haut de capsule)
++	M->SetCollisionEnabled(ECollisionEnabled::NoCollision);    // capsule de repli sans physique adaptée
+ 	M->SetCollisionResponseToChannel(BalleChannel, ECR_Ignore);
+ 	M->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::OnlyTickPoseWhenRendered;
+ 
+@@ -82,6 +83,29 @@ void AZZombie::BeginPlay()
+ 	{
+ 		bHasSkeleton = true;
+ 		GetMesh()->SetSkeletalMesh(Sk);
++		// Réserver les impacts précis aux squelettes avec tête, tronc et membres.
++		USkeletalMeshComponent* Corps = GetMesh();
++		bool Tete = false, Tronc = false, Bras = false, Jambe = false;
++		if (Corps->GetPhysicsAsset())
++		{
++			for (int32 I = 0; I < Corps->GetNumBones(); ++I)
++			{
++				const FName Os = Corps->GetBoneName(I);
++				if (Corps->GetPhysicsAsset()->FindBodyIndex(Os) == INDEX_NONE) continue;
++				const FString Nom = Os.ToString().ToLower();
++				Tete |= Nom.Contains(TEXT("head"));
++				Tronc |= Nom.Contains(TEXT("spine")) || Nom.Contains(TEXT("chest"));
++				Bras |= Nom.Contains(TEXT("upperarm")) || Nom.Contains(TEXT("lowerarm"));
++				Jambe |= Nom.Contains(TEXT("thigh")) || Nom.Contains(TEXT("calf"));
++			}
++			if (Tete && Tronc && Bras && Jambe)
++			{
++				Corps->SetCollisionResponseToAllChannels(ECR_Ignore);
++				Corps->SetCollisionResponseToChannel(BalleChannel, ECR_Overlap);
++				Corps->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
++				GetCapsuleComponent()->SetCollisionResponseToChannel(BalleChannel, ECR_Ignore);
++			}
++		}
+ 		// les modèles du registre ont les pieds à l'origine, face à +X (ASSETS-UE5.md)
+ 		GetMesh()->SetRelativeLocation(FVector(0.f, 0.f, -Half));
+ 		GetMesh()->SetRelativeScale3D(FVector(K / Scale()));   // le modèle est livré à sa vraie taille ; ±5 % chacun
+@@ -707,15 +731,15 @@ void AZZombie::TickChasse(float Dt, float D, const FVector& ToPlayer)
+ 			Voice(TEXT("zatk"));
+ 			CurAtkLen = AtkLen;
+ 			CurAtkAt = AtkAt;
+-			CurAtkK = 1.f;
++			CurAtkK = BrasPerdu ? .65f : 1.f;
+ 			if (bCrawl)
+ 			{
+ 				// par terre : il agrippe une cheville et mord, plus lentement, moins fort
+ 				CurAtkLen = 1.4f;
+ 				CurAtkAt = 0.75f;
+-				CurAtkK = 0.6f;
++				CurAtkK = BrasPerdu ? .39f : .6f;
+ 			}
+-			else if (!Spawn.bBrute && Anims.Contains(TEXT("saisie")) && FMath::FRand() < 0.35f)
++			else if (!BrasPerdu && !Spawn.bBrute && Anims.Contains(TEXT("saisie")) && FMath::FRand() < 0.35f)
+ 			{
+ 				// il agrippe : les bras tendus se referment (geste plus long, la prise au milieu)
+ 				CurAtkLen = 1.5f;
+@@ -790,6 +814,10 @@ float AZZombie::TakeDamage(float Damage, const FDamageEvent& DamageEvent, AContr
+ 		{
+ 			bHead = true;
+ 		}
++		else if (!PE.HitInfo.BoneName.IsNone())
++		{
++			bHead = false;  // un bras levé ne devient pas une tête
++		}
+ 		else if (bCrawl)
+ 		{
+ 			// couché, la tête est devant lui
+@@ -842,6 +870,28 @@ float AZZombie::TakeDamage(float Damage, const FDamageEvent& DamageEvent, AContr
+ 	{
+ 		PlayOnce(TEXT("coup"), 0.55f);          // gros impact sans tituber : le buste part en arrière, un instant
+ 	}
++	if (Hit && !Hit->BoneName.IsNone() && !bHead && !Spawn.bBrute && bHasSkeleton)
++	{
++		const FString Nom = Hit->BoneName.ToString().ToLower();
++		const bool Bras = Nom.Contains(TEXT("upperarm")) || Nom.Contains(TEXT("lowerarm"));
++		const bool Jambe = Nom.Contains(TEXT("thigh")) || Nom.Contains(TEXT("calf"));
++		const bool PeutRamper = Anims.Contains(TEXT("chute")) && Anims.Contains(TEXT("ramper"));
++		if (Bras || (Jambe && PeutRamper))
++		{
++			if (ZSurvie::Rupture(ImpactsMembres.FindOrAdd(Hit->BoneName), Dmg, MaxHp, Bras))
++			{
++				GetMesh()->HideBoneByName(Hit->BoneName, EPhysBodyOp::PBO_Term);
++				if (Bras)
++				{
++					BrasPerdu = true;
++					if (State == EZZombieState::Attaque) State = EZZombieState::Chasse;
++				}
++				else if (!bCrawl) StartCrawl();
++			}
++			return Dmg;
++		}
++		if (!Jambe) return Dmg;
++	}
+ 	// dans les jambes : il finit par boiter (plus lent, ne court plus)
+ 	const float Feet = GetActorLocation().Z - GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
+ 	if (!bCrawl && !bHead && Pt.Z - Feet < Spawn.Height * 100.f * 0.46f)
+diff --git a/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.h b/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.h
+index 1b2d76c..bfc4761 100644
+--- a/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.h
++++ b/unreal/ZMBLAND/Source/ZMBLAND/Zombies/ZZombie.h
+@@ -135,6 +135,8 @@ private:
+ 	float StagCd = 0.f;
+ 	FVector StagDir = FVector::ZeroVector;
+ 	float StagSide = 1.f;
++	TMap<FName, float> ImpactsMembres;
++	bool BrasPerdu = false;
+ 	float LegDmg = 0.f;
+ 	bool bLame = false;
+ 	bool bCrawl = false;     // il rampe (jambes brisées)
