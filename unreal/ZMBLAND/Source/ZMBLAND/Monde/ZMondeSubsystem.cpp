@@ -1,4 +1,5 @@
 #include "Monde/ZMondeSubsystem.h"
+#include "Progression/ZProgressionSubsystem.h"
 #include "Monde/ZDoor.h"
 #include "Monde/ZSearchSpot.h"
 #include "Monde/ZGunPickup.h"
@@ -395,7 +396,12 @@ void UZMondeSubsystem::ReadDoc(FName Id, AZPlayerCharacter* P)
 	if (Dt && Dt->Kind == TEXT("dictaphone"))
 	{
 		// le dictaphone : on appuie sur lecture, la voix sort du petit haut-parleur ; le jeu continue
-		if (GetWorld()->GetTimeSeconds() < DictaUntil)
+		if (auto* Story = UZProgressionSubsystem::Get(this); Story && Story->Speaking())
+  {
+   if (P) P->Say(TEXT("Radio en cours · réessayez après le message"));
+   return;
+  }
+  if (PlayingRecorder(GetWorld()->GetTimeSeconds()))
 		{
 			return;                                     // il joue déjà
 		}

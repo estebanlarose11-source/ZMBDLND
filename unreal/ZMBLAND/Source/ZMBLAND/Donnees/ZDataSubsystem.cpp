@@ -17,7 +17,7 @@ void UZDataSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
 	// Les fichiers indispensables sont lus tout de suite : une erreur se voit dès le lancement.
-	for (const TCHAR* Name : { TEXT("game"), TEXT("armes"), TEXT("radio"), TEXT("troc"), TEXT("documents") })
+	for (const TCHAR* Name : { TEXT("game"), TEXT("armes"), TEXT("jeu"), TEXT("population"), TEXT("troc"), TEXT("documents") })
 	{
 		File(Name);
 	}

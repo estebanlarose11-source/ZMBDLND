@@ -132,7 +132,12 @@ void UZSaveSubsystem::Load(UObject* Obj, const TArray<uint8>& In)
 bool UZSaveSubsystem::Write(AZPlayerCharacter* P, FName InRefuge, const FString& Why)
 {
 	UWorld* W = P ? P->GetWorld() : nullptr;
-	if (!W || !P->IsAlive())
+	if (const auto* Pr = UZProgressionSubsystem::Get(P); Pr && (Pr->Final == 1 || Pr->Extraction == 4))
+ {
+  // Le boss et la file de dialogues ne sont pas sérialisés. Garder la sauvegarde du refuge.
+  return false;
+ }
+ if (!W || !P->IsAlive())
 	{
 		return false;
 	}
@@ -288,8 +293,10 @@ void UZSaveSubsystem::RestorePlayer(AZPlayerCharacter* P)
 	{
 		return;
 	}
-	bPlayerPending = false;
-	P->Health = FMath::Clamp(Pending->Health, 1.f, P->HealthMax);
+	// BeginPlay du personnage peut précéder OnWorldBeginPlay des sous-systèmes.
+ RestoreWorld(P->GetWorld());
+ bPlayerPending = false;
+ P->Health = FMath::Clamp(Pending->Health, 1.f, P->HealthMax);
 	P->Battery = FMath::Clamp(Pending->Battery, 0.f, 1.f);
 	LoadBlob(P->Weapons, TEXT("armes"));
 	LoadBlob(P->Sac, TEXT("sac"));

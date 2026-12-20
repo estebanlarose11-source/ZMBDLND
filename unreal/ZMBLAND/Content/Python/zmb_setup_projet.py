@@ -66,9 +66,10 @@ def donnees(nom):
 def ouvrir_carte():
     les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     if unreal.EditorAssetLibrary.does_asset_exist(CARTE):
-        les.load_level(CARTE)
-    else:
-        les.new_level(CARTE)
+        if not les.load_level(CARTE):
+            raise RuntimeError("Ouverture impossible : " + CARTE)
+    elif not les.new_level(CARTE):
+        raise RuntimeError("Création impossible : " + CARTE)
     return les
 
 
@@ -168,10 +169,15 @@ def run():
     les = ouvrir_carte()
     effacer_ancien()
     eclairage()
-    maquette_grise()
+    acteurs = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_all_level_actors()
+    if not any(unreal.Name("zmb_carte") in a.tags for a in acteurs):
+        maquette_grise()
+    else:
+        unreal.log("ZMB : carte importée conservée, aucun obstacle gris ajouté.")
     if hasattr(unreal, "ZEditorOutils"):      # lot U4 : volume de navigation des zombies
         unreal.ZEditorOutils.creer_navigation(unreal.EditorLevelLibrary.get_editor_world(), 300.0)
-    les.save_current_level()
+    if not les.save_current_level():
+        raise RuntimeError("Échec de sauvegarde : " + CARTE)
     unreal.log("ZMB : projet prêt. Appuyer sur Jouer (Alt+P) : le joueur apparaît dans le sas d'entrée.")
 
 

@@ -58,6 +58,7 @@ public:
 	/** Échanges faits (fin de partie : bilan). */
 	UPROPERTY(SaveGame) int32 Trocs = 0;
 
+	bool PlayingRecorder(float Now) const { return Now < DictaUntil; }
 	bool ZoneOpen(FName Z) const { return OpenZones.Contains(Z); }
 	void OpenZone(FName Z);
 	FString Code(FName Id) const { const FString* C = Codes.Find(Id); return C ? *C : FString(TEXT("0000")); }

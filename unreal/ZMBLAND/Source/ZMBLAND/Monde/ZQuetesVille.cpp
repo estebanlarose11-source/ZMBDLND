@@ -889,7 +889,8 @@ bool AZDepot::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const
 	if (!Pr) return false;
 	if (AtHatch(P))
 	{
-		if (!Pr->bElise) { Out.bCan = false; Out.Text = TEXT("Libérer Élise à la radio du camp avant le dépôt"); return true; }
+		if (Pr->bElise && Pr->RadioBusy()) { Out.bCan = false; Out.Text = TEXT("Attendre la fin du message avant le dépôt"); return true; }
+  if (Pr->Machine >= 3 && !Pr->bElise) { Out.bCan = false; Out.Text = TEXT("Libérer Élise à la radio du camp avant le dépôt"); return true; }
 		Out.bCan = Pr->Machine >= 3;
 		Out.Text = Out.bCan ? TEXT("Déposer le vaccin dans le sas") : TEXT("Sas de dépôt · la première dose ne suffit pas : il faut le vaccin fini");
 		return true;
@@ -906,7 +907,7 @@ void AZDepot::Interact(AZPlayerCharacter* P)
 {
 	UZProgressionSubsystem* Pr = UZProgressionSubsystem::Get(this);
 	if (!Pr || !P) return;
-	if (AtHatch(P) && Pr->Machine >= 3 && Pr->bElise)
+	if (AtHatch(P) && Pr->Machine >= 3 && Pr->bElise && !Pr->RadioBusy())
 	{
 		// le vaccin est livré : la dernière bataille commence (le Colosse et une dernière vague : lot U13)
 		Pr->Vaccine = 2;
@@ -1125,6 +1126,13 @@ void AZQuetesVille::Tick(float Dt)
 	if (SpawnCd <= 0.f && Pr->InCity())
 	{
 		SpawnCd = 2.f;
-		SpawnPharmacist();
+		// Le mode de test sans zombies doit permettre de finir la quête.
+  const auto* Pop = UZPopulationSubsystem::Get(this);
+  if (Pop && Pop->DisabledForTest())
+  {
+   Pr->PharmKey = 2;
+   DropKey(GroundAt(GetWorld(), PharmaAt.X, PharmaAt.Y));
+  }
+  else SpawnPharmacist();
 	}
 }

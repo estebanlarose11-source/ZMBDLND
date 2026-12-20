@@ -120,6 +120,7 @@ public:
 	/** Coupe ce qui joue et lit ce message tout de suite (borne d'interphone). */
 	void PlayNow(FName Id);
 	bool Speaking() const;
+	bool RadioBusy() const { return Speaking() || Queue.Num() > 0; }
 	FString LastWho() const;
 
 	/** La borne dont le plan de zone est affiché (AZInterphone::Listen) ; le HUD le dessine tant qu'on reste à côté. */

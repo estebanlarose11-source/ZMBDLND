@@ -1,4 +1,5 @@
 #include "Monde/ZSearchSpot.h"
+#include "Engine/World.h"
 #include "Monde/ZMondeSubsystem.h"
 #include "Monde/ZMondeOutils.h"
 #include "Joueur/ZPlayerCharacter.h"
@@ -78,7 +79,7 @@ float AZSearchSpot::InteractScore(const AZPlayerCharacter* P) const
 	}
 	const FVector Me = P->GetActorLocation();
 	const float D = FVector::Dist2D(Me, Front) / 100.f;
-	if (D > Near)
+	if (D > Near || FMath::Abs(Me.Z - Front.Z) > 250.f)
 	{
 		return -1.f;
 	}
@@ -88,7 +89,7 @@ float AZSearchSpot::InteractScore(const AZPlayerCharacter* P) const
 	{
 		return -1.f;
 	}
-	return D - Face * 0.6f;
+	return FMath::Max(0.f, D - Face * 0.6f);
 }
 
 bool AZSearchSpot::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const

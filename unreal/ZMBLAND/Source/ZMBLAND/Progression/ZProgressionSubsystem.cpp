@@ -243,7 +243,7 @@ void UZProgressionSubsystem::BuildSteps()
 		[Zone]() { return Zone("technique"); }, TEXT("forte"), Name(TEXT("r_technique")),
 		[this]() { return HasTool("badge_tech") ? DoorAt("l1") : SpotAt("forte_technicien"); });
 	Add(2, TEXT("Ouvrir les 3 vannes de purge rouges de la salle des machines"),
-		[this]() { return FString::Printf(TEXT("Ouvrir les 3 vannes de purge rouges · %d/3"), FMath::CountBits(uint64(Valves & 7))); },
+		[this]() { return FString::Printf(TEXT("Ouvrir les 3 vannes de purge rouges · %d/3"), int32(FMath::CountBits(uint64(Valves & 7)))); },
 		[this]() { return Turbine > 0; }, TEXT("vannes"), Name(TEXT("r_vannes")),
 		[this]() { TArray<FVector2D> L; for (int32 i = 0; i < 3; ++i) if (!(Valves & (1 << i))) L.Add(ValveAt[i]); return Nearest(L); });
 	Add(2, TEXT("Tenir 60 secondes pendant la purge du réacteur"),
@@ -266,7 +266,7 @@ void UZProgressionSubsystem::BuildSteps()
 		[this]() { return PharmKey == 2 ? FAt(KeyAt) : (PharmacistAt.IsSet() ? PharmacistAt : FAt(Pharmacy)); });
 	Add(4, TEXT("Ouvrir la réserve de la pharmacie et prendre le stabilisant"), Fixed(TEXT("Ouvrir la réserve de la pharmacie · prendre le stabilisant")),
 		[this]() { return Stab >= 1; }, TEXT("cle"), Name(TEXT("r_reserve")),
-		[this]() { return FAt(PharmKey >= 3 ? StabAt : Reserve); });
+		[this]() { const auto* WorldState = UZMondeSubsystem::Get(this); return FAt(WorldState && WorldState->OpenDoors.Contains("reserve") ? StabAt : Reserve); });
 	// ---- Q5 · L'hôpital
 	auto Hosp = [this]() { return FAt(Hospital.IsInside(PlayerMap()) ? MachineAt : Dock); };
 	Add(5, TEXT("Entrer dans l'hôpital par le quai de livraison et rejoindre le labo de recherche"),
@@ -363,7 +363,7 @@ void UZProgressionSubsystem::Say(FName Id, bool bMain)
 	{
 		Queue.RemoveAll([](FName Q) { return Q.ToString().StartsWith(TEXT("r_")); });
 	}
-	if (Queue.Contains(Id) || Playing == Id) return;
+	if (Queue.Contains(Id) || (Playing == Id && Clock < PlayUntil)) return;
 	Queue.Add(Id);
 }
 
@@ -374,7 +374,8 @@ void UZProgressionSubsystem::Event(FName Id)
 
 void UZProgressionSubsystem::PlayNow(FName Id)
 {
-	if (Final >= 1 || bElise) return;
+	if (Final >= 1) return;
+ if (bElise && Id == "camp") Id = "r_depot";
  if (Speaking() || Queue.Num()) { Say(Id); return; }
 	if (VoiceComp) VoiceComp->Stop();
 	Playing = NAME_None;
@@ -384,7 +385,11 @@ void UZProgressionSubsystem::PlayNow(FName Id)
 
 bool UZProgressionSubsystem::Speaking() const
 {
-	return !Playing.IsNone() && Clock < PlayUntil;
+	if (const auto* WorldState = UZMondeSubsystem::Get(this))
+ {
+  if (WorldState->PlayingRecorder(GetWorld()->GetTimeSeconds())) return true;
+ }
+ return !Playing.IsNone() && Clock < PlayUntil;
 }
 
 FString UZProgressionSubsystem::LastWho() const

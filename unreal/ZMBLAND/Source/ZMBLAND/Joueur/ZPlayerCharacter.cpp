@@ -346,8 +346,10 @@ void AZPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	EIC->BindAction(ActSlot3, ETriggerEvent::Started, this, &AZPlayerCharacter::OnSlot3);
 	EIC->BindAction(ActUse, ETriggerEvent::Started, this, &AZPlayerCharacter::OnUseStart);
 	EIC->BindAction(ActUse, ETriggerEvent::Completed, this, &AZPlayerCharacter::OnUseStop);
+	EIC->BindAction(ActUse, ETriggerEvent::Canceled, this, &AZPlayerCharacter::OnUseStop);
 	EIC->BindAction(ActPadX, ETriggerEvent::Started, this, &AZPlayerCharacter::OnPadXStart);
 	EIC->BindAction(ActPadX, ETriggerEvent::Completed, this, &AZPlayerCharacter::OnPadXStop);
+	EIC->BindAction(ActPadX, ETriggerEvent::Canceled, this, &AZPlayerCharacter::OnPadXStop);
 }
 
 void AZPlayerCharacter::OnFireStart(const FInputActionValue&) { Weapons->SetFire(true); }
@@ -408,7 +410,7 @@ void AZPlayerCharacter::UseBegin()
   return;
  }
 	IZInteractable* I = Cast<IZInteractable>(A);
-	if (!I || !IsAlive())
+	if (!I || !IsAlive() || I->InteractScore(this) < 0.f)
 	{
 		return;
 	}
@@ -448,14 +450,20 @@ void AZPlayerCharacter::TickUse(float Dt)
 		{
 			const IZInteractable* I = Cast<IZInteractable>(W.Get());
 			const float Sc = I ? I->InteractScore(this) : -1.f;
-			if (Sc >= 0.f && Sc < BestS)
+			// Ne pas interrompre une fouille valide si un autre objet passe au premier plan.
+   if (Sc >= 0.f && HoldT >= 0.f && W.Get() == HoldOn.Get())
+   {
+    Best = W.Get();
+    break;
+   }
+   if (Sc >= 0.f && Sc < BestS)
 			{
 				BestS = Sc;
 				Best = W.Get();
 			}
 		}
 	}
-	if (HoldT >= 0.f && HoldOn.IsValid() && HoldOn.Get() != Best)
+	if (HoldT >= 0.f && (!HoldOn.IsValid() || HoldOn.Get() != Best))
 	{
 		UseEnd();                        // on s'est éloigné ou détourné : l'action s'arrête
 	}
@@ -635,6 +643,7 @@ void AZPlayerCharacter::OnPause(const FInputActionValue&)
 		SacWidget->Close();
 		return;
 	}
+	UseEnd();
 	Weapons->SetFire(false);
 	Weapons->SetAim(false);
 	bWantSprint = false;
@@ -694,6 +703,7 @@ void AZPlayerCharacter::ToggleSac()
 		SacWidget->Close();
 		return;
 	}
+	UseEnd();
 	Weapons->SetFire(false);
 	Weapons->SetAim(false);
 	bWantSprint = false;

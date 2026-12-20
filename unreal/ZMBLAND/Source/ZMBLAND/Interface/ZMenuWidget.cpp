@@ -1,4 +1,5 @@
 #include "Interface/ZMenuWidget.h"
+#include "Engine/World.h"
 #include "Core/ZPlayerController.h"
 #include "Progression/ZSaveSubsystem.h"
 #include "Progression/ZProgressionSubsystem.h"

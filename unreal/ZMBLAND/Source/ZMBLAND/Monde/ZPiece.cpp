@@ -141,6 +141,7 @@ float AZPiece::InteractScore(const AZPlayerCharacter* P) const
 	{
 		return -1.f;
 	}
+	if (FMath::Abs(P->GetActorLocation().Z - GetActorLocation().Z) > 250.f) return -1.f;
 	const float D = FVector::Dist2D(P->GetActorLocation(), GetActorLocation()) / 100.f;
 	return D < 1.5f ? D : -1.f;
 }

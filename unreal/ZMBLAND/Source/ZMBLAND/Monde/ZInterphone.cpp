@@ -58,7 +58,7 @@ void AZInterphone::Tick(float Dt)
 {
 	Super::Tick(Dt);
 	const UZProgressionSubsystem* Pr = UZProgressionSubsystem::Get(this);
-	const bool bFresh = Pr && Pr->Fresh();
+	const bool bFresh = Pr && Pr->Final == 0 && Pr->Fresh();
 	const int32 St = bFresh && FMath::Fmod(GetWorld()->GetTimeSeconds(), 1.f) < 0.5f ? 1 : 0;
 	if (St != LedState)
 	{
@@ -69,11 +69,13 @@ void AZInterphone::Tick(float Dt)
 
 float AZInterphone::InteractScore(const AZPlayerCharacter* P) const
 {
-	if (!P)
+	const auto* Story = UZProgressionSubsystem::Get(this);
+	if (!P || (Story && Story->Final >= 1))
 	{
 		return -1.f;
 	}
 	const FVector To = GetActorLocation() - P->GetActorLocation();
+	if (FMath::Abs(To.Z) > 250.f) return -1.f;
 	const float D = FVector(To.X, To.Y, 0.f).Size() / 100.f;
 	if (D > Near)
 	{

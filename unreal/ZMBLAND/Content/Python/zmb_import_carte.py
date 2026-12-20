@@ -105,6 +105,8 @@ def calibrer(reimporter):
                   "centre » dans les réglages d'import glTF" % (j, mn[j], mx[j]))
         vals.append(mx[j] if abs(mx[j]) >= abs(mn[j]) else mn[j])
     f = min(abs(v) for v in vals)
+    if f < 1e-6:
+        raise RuntimeError("Calibrage GLB dégénéré : %s" % vals)
     C = [[0.0] * 3 for _ in range(3)]
     pris = set()
     for j, v in enumerate(vals):
@@ -483,12 +485,88 @@ def navigation():
         avert("navigation : recompiler le projet (lot U4), puis relancer ce script ou zmb_navigation.py")
         return
     taille = unreal.ZEditorOutils.creer_navigation(unreal.EditorLevelLibrary.get_editor_world(), 300.0)
+    if taille.x <= 0 or taille.y <= 0 or taille.z <= 0:
+        raise RuntimeError("Navigation absente : vérifier le volume avant de jouer.")
     log("navigation : volume de %.0f x %.0f x %.0f m" % (taille.x / 100.0, taille.y / 100.0, taille.z / 100.0))
+
+
+def poser_corbeaux(poses, reimporter):
+    """Le corbeau est animé : il ne figure pas dans la table des maillages statiques."""
+    if not poses:
+        return 0
+    import zmb_import_zombies
+    source = os.path.join(IMPORT, "Sources", "vivant", "corbeau.glb")
+    dossier = "/Game/ZMB/Environnement/Nature/Corbeau"
+    if not os.path.isfile(source):
+        avert("source absente : " + source)
+        return 0
+    modele, _ = zmb_import_zombies.importer_glb(source, dossier, reimporter)
+    if not modele:
+        avert("corbeau : modèle squelettique absent")
+        return 0
+    animations = []
+    for path in eal.list_assets(dossier, recursive=True, include_folder=False):
+        a = eal.load_asset(path)
+        if isinstance(a, unreal.AnimSequence) and "crow_look" in a.get_name().lower():
+            if a.get_editor_property("skeleton") == modele.get_editor_property("skeleton"):
+                animations.append(a)
+    if not animations:
+        avert("corbeau : animation de repos absente")
+        return 0
+    n = 0
+    for i, pose in enumerate(poses):
+        actor = None
+        try:
+            actor = eas.spawn_actor_from_class(unreal.SkeletalMeshActor, unreal.Vector(0, 0, 0))
+            actor.tags = [unreal.Name(TAG), unreal.Name("id:vivant/corbeau")]
+            comp = actor.get_component_by_class(unreal.SkeletalMeshComponent)
+            comp.set_skeletal_mesh_asset(modele)
+            comp.set_collision_profile_name("NoCollision")
+            comp.set_editor_property("cast_shadow", False)
+            comp.set_editor_property("animation_mode", unreal.AnimationMode.ANIMATION_SINGLE_NODE)
+            anim = unreal.SingleAnimationPlayData(anim_to_play=animations[i % len(animations)],
+                                                 saved_playing=True, saved_looping=True,
+                                                 saved_play_rate=0.9 + (i % 7) * 0.03)
+            comp.set_editor_property("animation_data", anim)
+            actor.set_actor_transform(transform_ue(pose["t"]), False, False)
+            actor.set_actor_label("Corbeau_%02d" % i)
+            actor.set_folder_path("Carte/Modeles/Vivant")
+            n += 1
+        except Exception as exc:
+            if actor:
+                eas.destroy_actor(actor)
+            avert("corbeau %d non posé : %s" % (i, exc))
+            break
+    return n
+
+
+def verifier_carte(layout):
+    """Refuser un export vide, tronqué ou remplacé par un pointeur Git LFS."""
+    morceaux = layout["morceaux"]
+    if not morceaux:
+        raise RuntimeError("Carte vide")
+    vus = set()
+    for m in morceaux:
+        chemin = os.path.join(DOSSIER_CARTE, m["fichier"])
+        cle = nom_propre(os.path.splitext(os.path.basename(chemin))[0]).casefold()
+        if cle in vus or not m.get("ok", True):
+            raise RuntimeError("Morceau en double ou export incomplet : " + chemin)
+        vus.add(cle)
+        with open(chemin, "rb") as f:
+            entete = f.read(12)
+        if (len(entete) != 12 or entete[:4] != b"glTF" or
+                int.from_bytes(entete[4:8], "little") != 2 or
+                int.from_bytes(entete[8:], "little") != os.path.getsize(chemin)):
+            raise RuntimeError("Fichier GLB incomplet ou Git LFS absent : " + chemin)
 
 
 def run(reimporter=False, lumieres=True):
     layout = lire_json(os.path.join(DOSSIER_CARTE, "layout_ue.json"))
     biblio = lire_json(os.path.join(DATA, "materiaux.json"))
+    verifier_carte(layout)
+    journal.clear()
+    _mi_cache.clear()
+    _tex_cache.clear()
     anonymes = layout.get("matieres", {})
     registre = lire_json(os.path.join(DATA, "assets_ue.json"))
     chemins = {}
@@ -497,13 +575,14 @@ def run(reimporter=False, lumieres=True):
 
     les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     if eal.does_asset_exist(CARTE):
-        les.load_level(CARTE)
-    else:
-        les.new_level(CARTE)
+        if not les.load_level(CARTE):
+            raise RuntimeError("Ouverture impossible : " + CARTE)
+    elif not les.new_level(CARTE):
+        raise RuntimeError("Création impossible : " + CARTE)
 
     calibrer(reimporter)
     maitre()
-    effacer()
+    prepares = []
 
     morceaux = layout["morceaux"]
     modeles = layout["modeles"]
@@ -520,9 +599,14 @@ def run(reimporter=False, lumieres=True):
             mesh = importer(os.path.join(DOSSIER_CARTE, m["fichier"]), DEST + "/Carte/" + nom_propre(nom), reimporter,
                             unreal.StaticMesh)
             if mesh is None:
-                continue
+                raise RuntimeError("Morceau indispensable non importé : " + m["fichier"])
             habiller(mesh, biblio, anonymes, reimporter)
             regler_maillage(mesh)
+            prepares.append((m, nom, mesh))
+
+        # Laisser les anciens acteurs en place tant que la géométrie n'est pas prête.
+        effacer()
+        for m, nom, mesh in prepares:
             dyn = m["groupe"].startswith("dyn-")
             poser_maillage(mesh, IDENTITE, "Morceau_" + nom, ("Carte/Dynamique/" if dyn else "Carte/Morceaux/") + m["groupe"],
                            ("zmb_dyn",) if dyn else ())
@@ -554,16 +638,28 @@ def run(reimporter=False, lumieres=True):
                 nouveaux[ident] = mesh.get_path_name().split(".")[0]
             mailles[ident] = mesh
 
+        oiseaux = [p for p in layout["poses"] if p["id"] == "vivant/corbeau" and p["id"] not in mailles]
+        nb_oiseaux = 0
+        try:
+            nb_oiseaux = poser_corbeaux(oiseaux, reimporter)
+            log("corbeaux : %d / %d" % (nb_oiseaux, len(oiseaux)))
+        except Exception as ex:
+            avert("import des corbeaux : %s" % ex)
+        absents = {"vivant/corbeau"}
         for p in layout["poses"]:
             tache.enter_progress_frame(1)
             mesh = mailles.get(p["id"])
             if mesh is None:
+                if p["id"] not in absents:
+                    avert("modèle non posé : " + p["id"])
+                    absents.add(p["id"])
                 continue
             dyn = p["groupe"].startswith("dyn-")
             poser_maillage(mesh, p["t"], p["id"].split("/")[-1],
                            ("Carte/Dynamique/" if dyn else "Carte/Modeles/") + p["groupe"],
                            (("zmb_dyn",) if dyn else ()) + ("id:" + p["id"],))
 
+        groupes_poses = 0
         for mm in multiples:
             if tache.should_cancel():
                 return
@@ -581,6 +677,7 @@ def run(reimporter=False, lumieres=True):
             a = eas.spawn_actor_from_class(unreal.ZInstances, unreal.Vector(0, 0, 0))
             a.set_mesh(mesh)
             a.set_instances([transform_ue(t) for t in mm["poses"]])
+            groupes_poses += 1
             a.set_editor_property("origine", mm["fichier"])
             if leger:
                 a.get_component_by_class(unreal.InstancedStaticMeshComponent).set_collision_profile_name("NoCollision")
@@ -624,11 +721,14 @@ def run(reimporter=False, lumieres=True):
             avert("zombies non importés : %s" % ex)
         if nouveaux:
             ecrire_registre(nouveaux)
-        les.save_current_level()
-        eal.save_directory("/Game/ZMB", only_if_is_dirty=True, recursive=True)
+        if not les.save_current_level():
+            raise RuntimeError("Échec de sauvegarde de la carte " + CARTE)
+        if not eal.save_directory("/Game/ZMB", only_if_is_dirty=True, recursive=True):
+            raise RuntimeError("Échec de sauvegarde des ressources /Game/ZMB")
 
     log("terminé : %d morceaux, %d modèles, %d poses, %d groupes d'instances, %d lumières"
-        % (len(morceaux), len(mailles), len(layout["poses"]), len(multiples), len(layout["lumieres"]) if lumieres else 0))
+        % (len(prepares), len(mailles), nb_oiseaux + sum(p["id"] in mailles for p in layout["poses"]),
+           groupes_poses, len(layout["lumieres"]) if lumieres else 0))
     with open(os.path.join(unreal.Paths.project_saved_dir(), "zmb_import_carte.txt"), "w", encoding="utf-8") as f:
         f.write("\n".join(journal) + "\n")
 

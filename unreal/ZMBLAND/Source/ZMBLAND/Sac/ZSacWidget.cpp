@@ -1,4 +1,5 @@
 #include "Sac/ZSacWidget.h"
+#include "Engine/World.h"
 #include "Interface/ZMenuWidget.h"
 #include "Interface/ZCarte.h"
 #include "Progression/ZProgressionSubsystem.h"

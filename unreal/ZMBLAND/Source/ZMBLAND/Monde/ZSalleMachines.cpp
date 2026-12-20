@@ -131,6 +131,7 @@ float AZVanne::InteractScore(const AZPlayerCharacter* P) const
 		return -1.f;
 	}
 	const FVector Mp = ZCoord::ToMap(P->GetActorLocation());
+	if (FMath::Abs(Mp.Y) > 3.) return -1.f;
 	const float D = FVector2D::Distance(FVector2D(Mp.X, Mp.Z), UseAt);
 	return D < 1.7f ? D : -1.f;
 }
@@ -139,7 +140,7 @@ bool AZVanne::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const
 {
 	Out = FZPrompt();
 	const UZProgressionSubsystem* Pr = UZProgressionSubsystem::Get(this);
-	Out.Text = FString::Printf(TEXT("Ouvrir la vanne rouge · %d/3"), (Pr ? FMath::CountBits(uint64(Pr->Valves & 7)) : 0) + 1);
+	Out.Text = FString::Printf(TEXT("Ouvrir la vanne rouge · %d/3"), (Pr ? int32(FMath::CountBits(uint64(Pr->Valves & 7))) : 0) + 1);
 	return true;
 }
 

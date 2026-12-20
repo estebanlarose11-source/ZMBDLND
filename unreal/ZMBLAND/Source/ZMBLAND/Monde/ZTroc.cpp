@@ -54,6 +54,7 @@ float AZTroc::InteractScore(const AZPlayerCharacter* P) const
 	{
 		return -1.f;
 	}
+	if (FMath::Abs(P->GetActorLocation().Z - GetActorLocation().Z) > 250.f) return -1.f;
 	const float D = FVector::Dist2D(P->GetActorLocation(), GetActorLocation()) / 100.f;
 	return D < Reach ? D + 0.2f : -1.f;
 }

@@ -123,6 +123,7 @@ float AZGunPickup::InteractScore(const AZPlayerCharacter* P) const
 	{
 		return -1.f;
 	}
+	if (FMath::Abs(P->GetActorLocation().Z - GetActorLocation().Z) > 250.f) return -1.f;
 	const float D = FVector::Dist2D(P->GetActorLocation(), GetActorLocation()) / 100.f;
 	return D < NearGun ? D : -1.f;
 }
@@ -316,7 +317,7 @@ float AZDocument::InteractScore(const AZPlayerCharacter* P) const
 		return -1.f;
 	}
 	const float Face = Flat > 0.1f ? FVector::DotProduct(P->GetControlRotation().Vector().GetSafeNormal2D(), To.GetSafeNormal2D()) : 1.f;
-	return Face < 0.2f ? -1.f : Flat - Face;
+	return Face < 0.2f ? -1.f : FMath::Max(0.f, Flat - Face);
 }
 
 bool AZDocument::Prompt(const AZPlayerCharacter* P, FZPrompt& Out) const

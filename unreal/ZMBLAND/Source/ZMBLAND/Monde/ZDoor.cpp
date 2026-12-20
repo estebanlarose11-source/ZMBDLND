@@ -306,7 +306,7 @@ float AZDoor::InteractScore(const AZPlayerCharacter* P) const
 	}
 	// devant l'ouverture : moins de la demi-largeur + 0,6 m le long, 1,9 m à travers
 	const FVector L = GetActorTransform().InverseTransformPosition(P->GetActorLocation()) / 100.f;
-	if (FMath::Abs(L.X) > Width / 2.f + 0.6f || FMath::Abs(L.Y) > 1.9f)
+	if (FMath::Abs(L.Z) > 3.0 || FMath::Abs(L.X) > Width / 2.f + 0.6f || FMath::Abs(L.Y) > 1.9f)
 	{
 		return -1.f;
 	}

@@ -1,4 +1,5 @@
 #include "Core/ZGameMode.h"
+#include "Engine/World.h"
 #include "Core/ZCoord.h"
 #include "Core/ZPlayerController.h"
 #include "Progression/ZSaveSubsystem.h"

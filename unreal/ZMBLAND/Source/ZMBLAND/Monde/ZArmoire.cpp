@@ -14,6 +14,7 @@
 #include "Components/SceneComponent.h"
 #include "Engine/PointLight.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "EngineUtils.h"
 #include "Dom/JsonObject.h"
 #include "Dom/JsonValue.h"
@@ -256,7 +257,7 @@ float AZArmoire::InteractScore(const AZPlayerCharacter* P) const
 		return -1.f;
 	}
 	const FVector Mp = ZCoord::ToMap(P->GetActorLocation());
-	if (!PlanRoom.IsInside(FVector2D(Mp.X, Mp.Z)))
+	if (FMath::Abs(Mp.Y) > 3. || !PlanRoom.IsInside(FVector2D(Mp.X, Mp.Z)))
 	{
 		return -1.f;
 	}
