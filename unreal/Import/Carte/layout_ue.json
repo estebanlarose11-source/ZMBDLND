@@ -4605,7 +4605,7 @@
 			"double_face": true,
 			"metal": 0.0,
 			"rugosite": 1.0,
-			"tex": "res://assets/jardin/touffe_seche_0.webp",
+			"tex": "res://assets/jardin/touffe_seche_0.png",
 			"type": "StandardMaterial3D"
 		},
 		"anon_2e862096": {
@@ -4659,7 +4659,7 @@
 			"double_face": true,
 			"metal": 0.0,
 			"rugosite": 1.0,
-			"tex": "res://assets/vivant/feuilles_0.webp",
+			"tex": "res://assets/vivant/feuilles_0.png",
 			"type": "StandardMaterial3D"
 		},
 		"anon_3051d74a": {
@@ -4706,7 +4706,7 @@
 			"double_face": true,
 			"metal": 0.0,
 			"rugosite": 1.0,
-			"tex": "res://assets/jardin/touffe_seche_1.webp",
+			"tex": "res://assets/jardin/touffe_seche_1.png",
 			"type": "StandardMaterial3D"
 		},
 		"anon_35714df1": {
@@ -4719,7 +4719,7 @@
 			"double_face": true,
 			"metal": 0.0,
 			"rugosite": 1.0,
-			"tex": "res://assets/vivant/feuilles_1.webp",
+			"tex": "res://assets/vivant/feuilles_1.png",
 			"type": "StandardMaterial3D"
 		},
 		"anon_3732a2b3": {
@@ -4793,7 +4793,7 @@
 			"double_face": true,
 			"metal": 0.0,
 			"rugosite": 1.0,
-			"tex": "res://assets/vivant/feuilles_2.webp",
+			"tex": "res://assets/vivant/feuilles_2.png",
 			"type": "StandardMaterial3D"
 		},
 		"anon_3ae30f1e": {
@@ -4883,7 +4883,7 @@
 			"double_face": true,
 			"metal": 0.0,
 			"rugosite": 1.0,
-			"tex": "res://assets/jardin/touffe_verte_0.webp",
+			"tex": "res://assets/jardin/touffe_verte_0.png",
 			"type": "StandardMaterial3D"
 		},
 		"anon_3de6e8c8": {
@@ -4923,7 +4923,7 @@
 			"double_face": true,
 			"metal": 0.0,
 			"rugosite": 1.0,
-			"tex": "res://assets/jardin/touffe_verte_1.webp",
+			"tex": "res://assets/jardin/touffe_verte_1.png",
 			"type": "StandardMaterial3D"
 		},
 		"anon_424e29a0": {
@@ -4939,8 +4939,8 @@
 			],
 			"metal": 1.0,
 			"rugosite": 1.0,
-			"tex": "res://assets/rue/sac_sable_0.webp",
-			"tex_n": "res://assets/rue/sac_sable_2.webp",
+			"tex": "res://assets/rue/sac_sable_0.png",
+			"tex_n": "res://assets/rue/sac_sable_2.png",
 			"type": "StandardMaterial3D"
 		},
 		"anon_4320b57d": {
@@ -5005,8 +5005,8 @@
 			"double_face": true,
 			"metal": 1.0,
 			"rugosite": 1.0,
-			"tex": "res://assets/bureau/vestiaire_0.webp",
-			"tex_n": "res://assets/bureau/vestiaire_2.webp",
+			"tex": "res://assets/bureau/vestiaire_0.png",
+			"tex_n": "res://assets/bureau/vestiaire_2.png",
 			"type": "StandardMaterial3D"
 		},
 		"anon_47915d97": {
@@ -5273,7 +5273,7 @@
 			"double_face": true,
 			"metal": 0.0,
 			"rugosite": 1.0,
-			"tex": "res://assets/jardin/mauvaise_herbe_0.webp",
+			"tex": "res://assets/jardin/mauvaise_herbe_0.png",
 			"type": "StandardMaterial3D"
 		},
 		"anon_56a03128": {
@@ -5503,7 +5503,7 @@
 			"double_face": true,
 			"metal": 0.0,
 			"rugosite": 1.0,
-			"tex": "res://assets/jardin/mauvaise_herbe_1.webp",
+			"tex": "res://assets/jardin/mauvaise_herbe_1.png",
 			"transparent": true,
 			"type": "StandardMaterial3D"
 		},
@@ -124769,8 +124769,8 @@
 		"res://assets/rues/papiers.png",
 		"res://assets/ville/verre_sale.png",
 		"res://assets/souterrain/affiche_4.jpg",
-		"res://assets/bureau/vestiaire_0.webp",
-		"res://assets/bureau/vestiaire_2.webp",
+		"res://assets/bureau/vestiaire_0.png",
+		"res://assets/bureau/vestiaire_2.png",
 		"res://assets/docs/t_gaines.png",
 		"res://assets/docs/t_sas.png",
 		"res://assets/docs/t_sujet.png",
@@ -124780,19 +124780,19 @@
 		"res://assets/decals/blood_floor_1.png",
 		"res://assets/ph/models/modular_metal_gutter/textures/modular_metal_gutter_diff_1k.jpg",
 		"res://assets/ph/models/modular_metal_gutter/textures/modular_metal_gutter_nor_gl_1k.jpg",
-		"res://assets/jardin/mauvaise_herbe_1.webp",
-		"res://assets/jardin/mauvaise_herbe_0.webp",
-		"res://assets/jardin/touffe_verte_0.webp",
-		"res://assets/jardin/touffe_verte_1.webp",
-		"res://assets/jardin/touffe_seche_0.webp",
-		"res://assets/jardin/touffe_seche_1.webp",
+		"res://assets/jardin/mauvaise_herbe_1.png",
+		"res://assets/jardin/mauvaise_herbe_0.png",
+		"res://assets/jardin/touffe_verte_0.png",
+		"res://assets/jardin/touffe_verte_1.png",
+		"res://assets/jardin/touffe_seche_0.png",
+		"res://assets/jardin/touffe_seche_1.png",
 		"res://assets/ph/models/garden_hose_wall_mounted_01/textures/garden_hose_wall_mounted_01_diff_1k.jpg",
 		"res://assets/ph/models/garden_hose_wall_mounted_01/textures/garden_hose_wall_mounted_01_nor_gl_1k.jpg",
 		"res://assets/ph/models/shrub_02/textures/shrub_02_diff_1k.jpg",
 		"res://assets/ph/models/shrub_02/textures/shrub_02_nor_gl_1k.jpg",
-		"res://assets/vivant/feuilles_0.webp",
-		"res://assets/vivant/feuilles_1.webp",
-		"res://assets/vivant/feuilles_2.webp",
+		"res://assets/vivant/feuilles_0.png",
+		"res://assets/vivant/feuilles_1.png",
+		"res://assets/vivant/feuilles_2.png",
 		"res://assets/ph/models/exterior_aircon_unit/textures/exterior_aircon_unit_rusted_01_diff_1k.jpg",
 		"res://assets/ph/models/exterior_aircon_unit/textures/exterior_aircon_unit_rusted_01_nor_gl_1k.jpg",
 		"res://assets/ph/models/exterior_aircon_unit/textures/exterior_aircon_unit_rusted_02_opacity_1k.jpg",
@@ -124801,8 +124801,8 @@
 		"res://assets/ph/models/modular_electricity_poles/textures/modular_electricity_poles_pieces_nor_gl_1k.jpg",
 		"res://assets/ph/models/modular_electricity_poles/textures/modular_electricity_poles_diff_1k.jpg",
 		"res://assets/ph/models/modular_electricity_poles/textures/modular_electricity_poles_nor_gl_1k.jpg",
-		"res://assets/rue/sac_sable_0.webp",
-		"res://assets/rue/sac_sable_2.webp"
+		"res://assets/rue/sac_sable_0.png",
+		"res://assets/rue/sac_sable_2.png"
 	],
 	"version": 1
 }
