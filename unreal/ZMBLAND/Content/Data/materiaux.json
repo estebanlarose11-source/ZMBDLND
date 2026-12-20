@@ -374,6 +374,7 @@
  },
  "campagne_roof": {
   "tex": "grey_roof_01",
+  "tex_repli": "grey_roof_tiles",
   "monde": 0.35,
   "double_face": true
  },

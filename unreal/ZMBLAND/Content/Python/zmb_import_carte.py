@@ -491,6 +491,23 @@ def res_vers_rel(res):
 
 
 _mi_cache = {}
+GRIS = (0.42, 0.42, 0.41)
+
+
+def reste_blanc(mi, e):
+    """Instance de la bibliothèque faite quand sa texture manquait : BC est resté le blanc du maître (toit « enneigé »)
+    alors qu'une texture (tex ou tex_repli) est maintenant là, ou qu'il faut au moins une couleur."""
+    if e is None:
+        return False
+    dispo = any(os.path.exists(os.path.join(DOSSIER_TEX, "ph", "tex", "%s_diff.%s" % (t, x)))
+                for t in (e.get("tex"), e.get("tex_repli")) if t for x in ("jpg", "png"))
+    if not dispo and (e.get("couleur") or e.get("teinte")):
+        return False    # pas de texture, mais sa couleur est déjà posée
+    try:
+        bc = mel.get_material_instance_texture_parameter_value(mi, "BC")
+    except Exception:   # noqa: BLE001
+        return False
+    return bc is None or bc.get_name() == "WhiteSquareTexture"
 
 
 def instance_matiere(cle, biblio, anonymes, reimporter):
@@ -501,8 +518,10 @@ def instance_matiere(cle, biblio, anonymes, reimporter):
         mi = eal.load_asset(chemin)
         if cle in CLES_PNG and cle in anonymes:
             appliquer_png(mi, cle, anonymes[cle])
-        _mi_cache[cle] = mi
-        return mi
+        if not reste_blanc(mi, biblio.get(cle)):
+            _mi_cache[cle] = mi
+            return mi
+        log("MI_%s : restée sans texture au premier import, refaite" % nom_propre(cle))
     if eal.does_asset_exist(chemin):
         mi = eal.load_asset(chemin)
     else:
@@ -519,7 +538,10 @@ def instance_matiere(cle, biblio, anonymes, reimporter):
             bc = texture("ph/tex/%s_diff.jpg" % tex, "bc", reimporter) or texture("ph/tex/%s_diff.png" % tex, "bc", reimporter)
             n = texture("ph/tex/%s_nor.jpg" % tex, "n", reimporter) or texture("ph/tex/%s_nor.png" % tex, "n", reimporter)
             orm = texture("ph/tex/%s_arm.jpg" % tex, "orm", reimporter) or texture("ph/tex/%s_arm.png" % tex, "orm", reimporter)
-        teinte = couleur(e.get("couleur") or e.get("teinte"))
+        # une texture absente ne laisse jamais du blanc pur (les toits de la campagne paraissaient enneigés)
+        teinte = couleur(e.get("couleur") or e.get("teinte"), (1, 1, 1) if bc else GRIS)
+        if not bc:
+            avert("MI_%s : aucune texture trouvée (%s), couleur seule" % (nom_propre(cle), e.get("tex")))
         rug = float(e.get("rugosite", 1.0 if orm else 0.9))
         met = float(e.get("metal", 0.0))
         emission = e.get("emission")
