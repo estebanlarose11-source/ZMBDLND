@@ -61,6 +61,7 @@ def importer(fichier, dossier, reimporter=False, classe=None):
             a = eal.load_asset(p)
             if classe is None or isinstance(a, classe):
                 return a
+    trace_import(fichier)
     t = unreal.AssetImportTask()
     t.set_editor_property("filename", fichier)
     t.set_editor_property("destination_path", dossier)
@@ -241,12 +242,16 @@ def texture(rel, kind, reimporter):
         tx.set_editor_property("srgb", True)
         eal.save_loaded_asset(tx)
     if tx and kind in ("n", "orm"):
-        tx.set_editor_property("srgb", False)
+        if tx.get_editor_property("srgb"):
+            tx.set_editor_property("srgb", False)
         if kind == "n":
-            tx.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
-            tx.set_editor_property("flip_green_channel", True)    # cartes de relief au format OpenGL (glTF)
+            if tx.get_editor_property("compression_settings") != unreal.TextureCompressionSettings.TC_NORMALMAP:
+                tx.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
+            if tx.get_editor_property("flip_green_channel") != True:
+                tx.set_editor_property("flip_green_channel", True)    # cartes de relief au format OpenGL (glTF)
         else:
-            tx.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
+            if tx.get_editor_property("compression_settings") != unreal.TextureCompressionSettings.TC_MASKS:
+                tx.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
         eal.save_loaded_asset(tx)
     _tex_cache[rel] = tx
     return tx
@@ -273,7 +278,7 @@ def maitre():
 
 def graphe(m):
     blanc = eal.load_asset("/Engine/EngineResources/WhiteSquareTexture")
-    plat = eal.load_asset("/Engine/EngineMaterials/DefaultNormal")
+    plat = normale_neutre()
     E = unreal
 
     def expr(cls, x, y):
@@ -458,6 +463,85 @@ def habiller(mesh, biblio, anonymes, reimporter):
     return change
 
 
+def trace_import(msg):
+    # Le journal Unreal peut perdre ses dernières lignes lors d'un crash natif.
+    with open(os.path.join(unreal.Paths.project_saved_dir(), "ZMB_derniere_etape.txt"), "w", encoding="utf-8") as f:
+        f.write(str(msg) + "\n")
+
+
+def normale_neutre():
+    tx = eal.load_asset("/Engine/EngineMaterials/DefaultNormal")
+    if not isinstance(tx, unreal.Texture2D):
+        raise RuntimeError("DefaultNormal introuvable. Vérifier l'installation du moteur.")
+    return tx
+
+
+def proteger_mesh(mesh, rame=False):
+    """Seulement les ressources générées, jamais les matériaux du moteur."""
+    chemin = mesh.get_path_name()
+    if not chemin.startswith(("/Game/ZMB/_Import/", "/Game/ZMB/Environnement/PolyHaven/")):
+        return
+    trace_import(chemin)
+    verre = rame or "souterrain__rame" in chemin.lower() or "souterrain_rame" in chemin.lower()
+    for slot in mesh.get_editor_property("static_materials"):
+        mi = slot.get_editor_property("material_interface")
+        if not mi:
+            continue
+        if mi.get_name().lower() in ("glass", "frostedglass"):
+            verre = True
+        if not isinstance(mi, unreal.MaterialInstanceConstant) or not mi.get_path_name().startswith("/Game/ZMB/"):
+            continue
+        base = mi.get_base_material()
+        if not base:
+            avert("Matériau parent absent : " + mi.get_path_name())
+            continue
+        if base.get_editor_property("blend_mode") not in (unreal.BlendMode.BLEND_OPAQUE, unreal.BlendMode.BLEND_MASKED):
+            verre = True
+        for param in mel.get_texture_parameter_names(base):
+            if str(param).lower() != "normaltexture":
+                continue
+            tx = mel.get_material_instance_texture_parameter_value(mi, param)
+            if isinstance(tx, unreal.Texture2D):
+                continue
+            if tx is not None:
+                avert("NormalTexture non standard conservée : " + mi.get_path_name())
+                continue
+            if not mel.set_material_instance_texture_parameter_value(mi, param, normale_neutre()):
+                raise RuntimeError("NormalTexture impossible à réparer : " + mi.get_path_name())
+            mel.update_material_instance(mi)
+            if not eal.save_loaded_asset(mi):
+                raise RuntimeError("Sauvegarde impossible : " + mi.get_path_name())
+            avert("NormalTexture absente, normale neutre appliquée : " + mi.get_path_name())
+    if verre:
+        regler_nanite(mesh, False)
+    return verre
+
+
+def regler_nanite(mesh, actif):
+    ns = mesh.get_editor_property("nanite_settings")
+    if ns.get_editor_property("enabled") != actif:
+        ns.set_editor_property("enabled", actif)
+        sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
+        sub.set_nanite_settings(mesh, ns, apply_changes=True)
+        if not eal.save_loaded_asset(mesh):
+            raise RuntimeError("Nanite non enregistré : " + mesh.get_path_name())
+
+
+def proteger_niveau():
+    monde = unreal.EditorLevelLibrary.get_editor_world()
+    if not monde or monde.get_path_name().split(".")[0] != CARTE:
+        return
+    vus = set()
+    for acteur in eas.get_all_level_actors():
+        if not isinstance(acteur, unreal.StaticMeshActor):
+            continue
+        comp = acteur.get_component_by_class(unreal.StaticMeshComponent)
+        mesh = comp and comp.get_editor_property("static_mesh")
+        if mesh and mesh.get_path_name() not in vus:
+            vus.add(mesh.get_path_name())
+            proteger_mesh(mesh)
+
+
 def regler_maillage(mesh, nanite=True):
     try:
         bs = mesh.get_editor_property("body_setup")
@@ -465,15 +549,8 @@ def regler_maillage(mesh, nanite=True):
             bs.set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
     except Exception as ex:   # noqa: BLE001
         avert("collision non réglée pour %s : %s" % (mesh.get_name(), ex))
-    if nanite:
-        try:
-            ns = mesh.get_editor_property("nanite_settings")
-            if not ns.get_editor_property("enabled"):
-                ns.set_editor_property("enabled", True)
-                sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem)
-                sub.set_nanite_settings(mesh, ns, apply_changes=True)
-        except Exception as ex:   # noqa: BLE001
-            avert("Nanite non activé pour %s : %s" % (mesh.get_name(), ex))
+    if not proteger_mesh(mesh, not nanite):
+        regler_nanite(mesh, nanite)
     eal.save_loaded_asset(mesh)
 
 
@@ -647,12 +724,15 @@ def run(reimporter=False, lumieres=True, annexes=True):
 
     les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     if eal.does_asset_exist(CARTE):
-        if not les.load_level(CARTE):
+        world = unreal.EditorLevelLibrary.get_editor_world()
+        if (not world or world.get_path_name().split(".")[0] != CARTE) and not les.load_level(CARTE):
             raise RuntimeError("Ouverture impossible : " + CARTE)
     elif not les.new_level(CARTE):
         raise RuntimeError("Création impossible : " + CARTE)
 
+    trace_import("Calibrage")
     calibrer(reimporter)
+    trace_import("Matériau maître")
     maitre()
     prepares = []
 
@@ -667,6 +747,7 @@ def run(reimporter=False, lumieres=True, annexes=True):
             if tache.should_cancel():
                 raise InterruptedError("Carte annulée")
             tache.enter_progress_frame(1, "morceau " + m["fichier"])
+            trace_import(m["fichier"])
             nom = os.path.splitext(os.path.basename(m["fichier"]))[0]
             mesh = importer(os.path.join(DOSSIER_CARTE, m["fichier"]), DEST + "/Carte/" + nom_propre(nom), reimporter,
                             unreal.StaticMesh)
@@ -708,6 +789,8 @@ def run(reimporter=False, lumieres=True, annexes=True):
                 # la rame du métro a des vitres translucides : pas de Nanite (lot U8e)
                 regler_maillage(mesh, nanite=not ident.startswith("souterrain/rame"))
                 nouveaux[ident] = mesh.get_path_name().split(".")[0]
+            else:
+                proteger_mesh(mesh, ident.startswith("souterrain/rame"))
             mailles[ident] = mesh
 
         oiseaux = [p for p in layout["poses"] if p["id"] == "vivant/corbeau" and p["id"] not in mailles]

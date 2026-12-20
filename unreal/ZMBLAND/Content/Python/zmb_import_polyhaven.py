@@ -146,6 +146,7 @@ def nanite(mesh):
 
 
 def main(reimporter=False):
+    import zmb_import_carte as carte
     journal.clear()
     chemin_reg = os.path.join(DATA, "assets_ue.json")
     with open(chemin_reg, encoding="utf-8") as f:
@@ -168,6 +169,7 @@ def main(reimporter=False):
                 continue
             ciel = groupe == "hdri"
             try:
+                carte.trace_import("Poly Haven " + nom)
                 fichier = telecharger(nom, ciel)
                 pannes = 0
             except Exception as ex:   # noqa: BLE001
@@ -189,7 +191,9 @@ def main(reimporter=False):
                 echecs.append(nom)
                 avert("%s : import sans résultat (%s)" % (nom, fichier))
                 continue
-            n = nanite(asset) if not ciel else False
+            n = False
+            if not ciel and not carte.proteger_mesh(asset):
+                n = nanite(asset)
             reg[groupe][ident] = asset.get_path_name().split(".")[0]
             faits += 1
             log("%s -> %s%s" % (ident, reg[groupe][ident], " (Nanite)" if n else ""))

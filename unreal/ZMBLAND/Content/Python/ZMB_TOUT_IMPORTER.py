@@ -129,6 +129,12 @@ def main():
             if src.exists():
                 shutil.copy2(src, backup / src.name)
         note("Copies de sécurité : " + str(backup))
+        note("Contrôle des matériaux présents dans La Brèche")
+        c.journal.clear()
+        c.proteger_niveau()
+        for msg in c.journal:
+            if msg.startswith("ATTENTION"):
+                alerte(msg)
         if not eal.does_asset_exist(c.CARTE):
             setup.run()
         etape("Zombies", z, z.main)
