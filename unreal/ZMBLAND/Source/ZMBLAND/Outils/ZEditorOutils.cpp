@@ -9,7 +9,11 @@
 
 #if WITH_EDITOR
 #include "ActorFactories/ActorFactory.h"
+#include "AssetCompilingManager.h"
 #include "Builders/CubeBuilder.h"
+#include "RenderingThread.h"
+#include "ShaderCompiler.h"
+#include "UObject/UObjectGlobals.h"
 #endif
 
 FVector UZEditorOutils::CreerNavigation(UObject* WorldContext, float Marge)
@@ -78,5 +82,26 @@ FVector UZEditorOutils::CreerNavigation(UObject* WorldContext, float Marge)
 	return Size;
 #else
 	return FVector::ZeroVector;
+#endif
+}
+
+int32 UZEditorOutils::AttendreCompilation(bool bLibererMemoire)
+{
+#if WITH_EDITOR
+	FAssetCompilingManager::Get().FinishAllCompilation();
+	if (GShaderCompilingManager)
+	{
+		GShaderCompilingManager->FinishAllCompilation();
+	}
+	FAssetCompilingManager::Get().ProcessAsyncTasks();
+	FlushRenderingCommands();
+	if (bLibererMemoire)
+	{
+		CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS, true);
+		FlushRenderingCommands();
+	}
+	return GShaderCompilingManager ? GShaderCompilingManager->GetNumRemainingJobs() : 0;
+#else
+	return 0;
 #endif
 }

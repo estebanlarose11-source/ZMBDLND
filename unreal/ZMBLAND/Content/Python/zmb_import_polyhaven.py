@@ -134,11 +134,8 @@ def nanite(mesh):
         if not mats or not all(m and m.get_base_material().get_editor_property("blend_mode") in
                                (unreal.BlendMode.BLEND_OPAQUE, unreal.BlendMode.BLEND_MASKED) for m in mats):
             return False
-        cfg = mesh.get_editor_property("nanite_settings")
-        if not cfg.get_editor_property("enabled"):
-            cfg.set_editor_property("enabled", True)
-            mesh.set_editor_property("nanite_settings", cfg)
-            eal.save_loaded_asset(mesh)
+        import zmb_import_carte as carte
+        carte.regler_nanite(mesh, True)     # par le sous-système : Nanite vraiment reconstruit, puis enregistré
         return True
     except Exception as ex:   # noqa: BLE001
         avert("%s : Nanite non réglé (%s)" % (mesh.get_name(), ex))
@@ -194,6 +191,7 @@ def main(reimporter=False):
             n = False
             if not ciel and not carte.proteger_mesh(asset):
                 n = nanite(asset)
+            carte.pause_import()
             reg[groupe][ident] = asset.get_path_name().split(".")[0]
             faits += 1
             log("%s -> %s%s" % (ident, reg[groupe][ident], " (Nanite)" if n else ""))

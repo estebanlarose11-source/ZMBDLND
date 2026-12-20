@@ -66,6 +66,12 @@ def cle_du_modele(nom):
 
 def importer_glb(fichier, dossier, reimporter):
     """Le glb animé -> (SkeletalMesh, {clé: AnimSequence})."""
+    import zmb_import_carte as carte
+    if not reimporter and carte.a_refaire(fichier) and eal.does_directory_exist(dossier):
+        # importé avant la correction des textures WebP : textures vides, on refait tout le dossier (le modèle
+        # n'est posé dans aucun niveau, les zombies sont créés en jeu)
+        log("refait (fichier source corrigé) : %s" % fichier)
+        eal.delete_directory(dossier)
     existant = not reimporter and eal.does_directory_exist(dossier) and any(
         isinstance(eal.load_asset(p), unreal.SkeletalMesh)
         for p in eal.list_assets(dossier, recursive=True, include_folder=False))
@@ -76,7 +82,18 @@ def importer_glb(fichier, dossier, reimporter):
         t.set_editor_property("automated", True)
         t.set_editor_property("replace_existing", True)
         t.set_editor_property("save", True)
+        r = carte.reprise()
+        if r["plantages"].get(fichier, 0) >= 2:
+            avert("sauté (Unreal a planté 2 fois sur ce fichier ; effacer Saved/ZMB_reprise.json pour réessayer) : "
+                  + fichier)
+            return None, {}
+        carte.trace_import(fichier)
+        r["en_cours"] = {"fichier": fichier, "dossier": dossier}
+        carte.ecrire_reprise()
         at.import_asset_tasks([t])
+        r.pop("en_cours", None)
+        r["plantages"].pop(fichier, None)
+        carte.importe_ok(fichier)
     if not eal.does_directory_exist(dossier):
         return None, {}
     sk = None
@@ -181,6 +198,13 @@ def main(reimporter=False):
             if sk is None:
                 avert("%s : pas de maillage à squelette importé" % f)
                 continue
+            import zmb_import_carte as carte
+            for m in sk.get_editor_property("materials"):
+                try:
+                    carte.reparer_materiau(m.get_editor_property("material_interface"))
+                except Exception as exc:   # noqa: BLE001
+                    avert("%s : matériau non vérifié (%s)" % (typ, exc))
+            carte.pause_import(True)
             squelette = sk.get_editor_property("skeleton")
             if not sk.get_editor_property("physics_asset"):
                 avert("%s : pas de physics asset (le zombie tombera par son animation de mort, sans ragdoll)" % typ)

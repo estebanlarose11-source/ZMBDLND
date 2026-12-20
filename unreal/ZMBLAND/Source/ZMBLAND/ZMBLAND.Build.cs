@@ -23,7 +23,7 @@ public class ZMBLAND : ModuleRules
 		// Outils de l'éditeur (UZEditorOutils : volume de navigation de la carte) : seulement dans l'éditeur.
 		if (Target.bBuildEditor)
 		{
-			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd" });
+			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "RenderCore" });
 		}
 	}
 }

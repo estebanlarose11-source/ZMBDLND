@@ -20,4 +20,12 @@ public:
 	 */
 	UFUNCTION(BlueprintCallable, Category = "ZMB|Editeur", meta = (WorldContext = "WorldContext"))
 	static FVector CreerNavigation(UObject* WorldContext, float Marge = 300.f);
+
+	/**
+	 * Entre deux imports : attend la fin des compilations en cours (textures, maillages, Nanite, shaders), vide les
+	 * commandes du rendu puis libère la mémoire (ramasse-miettes). Sans cela, l'import de centaines de fichiers dans
+	 * un seul script entasse tout en mémoire vive et vidéo jusqu'au plantage. Renvoie le nombre de shaders restants.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "ZMB|Editeur")
+	static int32 AttendreCompilation(bool bLibererMemoire = true);
 };

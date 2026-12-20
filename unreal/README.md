@@ -3,6 +3,9 @@
 Le jeu est 100 % Unreal Engine 5. Architecture : `MIGRATION.md`. Modèles et direction artistique : `ASSETS-UE5.md`,
 `ASSETS-LISTE.csv` et ce qui manque encore : `MANQUANTS.md`. Ce qui reste à faire : `../A-FAIRE.md`.
 
+**Plantage pendant l'import (textures WebP, « Texture not valid! UE-23902! ») : corrigé le 20 décembre 2026, voir
+`Outils/IMPORT-UE5.md`** (recompiler, puis `Content/Python/ZMB_TOUT_IMPORTER.py`).
+
 ## Premier lancement (lot U0)
 
 1. Installer **Unreal Engine 5.6** (ou plus récent) depuis le launcher Epic, et **Visual Studio 2022** avec

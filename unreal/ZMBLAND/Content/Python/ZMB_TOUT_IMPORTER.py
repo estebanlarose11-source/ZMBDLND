@@ -14,10 +14,25 @@ def lire(p):
 
 
 def glb(p):
+    """En-tête, Git LFS, et ce qui fait planter l'importeur glTF d'Unreal : textures WebP (EXT_texture_webp, non lu
+    par Unreal 5.6 : textures vides puis « Texture not valid! UE-23902! »), données hors du fichier, morceau vide.
+    Réparation : unreal/Outils/glb_sans_webp.py puis unreal/Outils/glb_reparer.py (voir unreal/Outils/IMPORT-UE5.md)."""
     with p.open("rb") as f:
-        h = f.read(12)
-    if len(h) != 12 or h[:8] != b"glTF\x02\0\0\0" or int.from_bytes(h[8:], "little") != p.stat().st_size:
-        raise ValueError("GLB incomplet, vérifier Git LFS : " + str(p))
+        h = f.read(20)
+        if len(h) != 20 or h[:8] != b"glTF\x02\0\0\0" or int.from_bytes(h[8:12], "little") != p.stat().st_size:
+            raise ValueError("GLB incomplet, vérifier Git LFS : " + str(p))
+        n = int.from_bytes(h[12:16], "little")
+        js = json.loads(f.read(n).decode("utf-8"))
+        b = f.read(8)
+    taille_bin = int.from_bytes(b[:4], "little") if len(b) == 8 else 0
+    if "EXT_texture_webp" in js.get("extensionsUsed", []) or any(
+            i.get("mimeType") == "image/webp" for i in js.get("images", [])):
+        raise ValueError("textures WebP (Unreal ne les lit pas) : lancer unreal/Outils/glb_sans_webp.py : " + str(p))
+    for i, v in enumerate(js.get("bufferViews", [])):
+        if v.get("buffer", 0) == 0 and (v.get("byteLength", 0) <= 0 or
+                                        v.get("byteOffset", 0) + v.get("byteLength", 0) > taille_bin):
+            raise ValueError("bloc de données %d vide ou hors du fichier : lancer unreal/Outils/glb_reparer.py : %s"
+                             % (i, p))
 
 
 def zombies(reg, types, erreur):
@@ -96,8 +111,10 @@ def main():
             raise RuntimeError("Arrête la partie avant de lancer l'import.")
         if unreal.EditorLoadingAndSavingUtils.get_dirty_map_packages():
             raise RuntimeError("Enregistre d'abord les niveaux modifiés, puis relance.")
-        if not all(hasattr(unreal, k) for k in ("ZEditorOutils", "ZInstances")):
-            raise RuntimeError("Recompile ZMBLANDEditor puis redémarre Unreal.")
+        if not all(hasattr(unreal, k) for k in ("ZEditorOutils", "ZInstances")) or not hasattr(
+                unreal.ZEditorOutils, "attendre_compilation"):
+            raise RuntimeError("Recompile le projet (ZMBLANDEditor, Development Editor) puis redémarre Unreal : "
+                               "il manque ZEditorOutils.AttendreCompilation (pauses mémoire entre les imports).")
         c, z, p, v, setup = map(module, ("import_carte", "import_zombies", "import_polyhaven", "textures_v4", "setup_projet"))
         lots = [(module("import_" + n), attr, prefix, extensions) for n, attr, prefix, extensions in (
             ("documents", "DOCS", "T_Doc_", (".png", ".jpg", ".jpeg")),
@@ -117,6 +134,17 @@ def main():
         groupes = [m for m in layout["multiples"] if m["poses"]]
         for m in groupes:
             glb(base / m["fichier"])
+        mauvais = []
+        for dossier_glb in (base, Path(z.MODELES).parent):
+            for f in sorted(dossier_glb.rglob("*.glb")):
+                try:
+                    glb(f)
+                except ValueError as exc:
+                    mauvais.append(str(exc))
+        if mauvais:
+            raise RuntimeError("%d fichier(s) .glb refusé(s), rien n'a été modifié :\n%s"
+                               % (len(mauvais), "\n".join(mauvais[:10])))
+        note("Contrôle des .glb : aucune texture WebP, aucun bloc abîmé")
         for typ in sorted(types):
             src = Path(z.MODELES) / (typ + ".glb")
             if src.exists():

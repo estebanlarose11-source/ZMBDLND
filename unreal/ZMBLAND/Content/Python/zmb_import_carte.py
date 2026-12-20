@@ -54,14 +54,118 @@ def nom_propre(s):
 
 
 # ------------------------------------------------------------------------------------------------- import de fichiers
+REPRISE = os.path.join(unreal.Paths.project_saved_dir(), "ZMB_reprise.json")
+_reprise = None
+_depuis_pause = 0
+PAUSE_TOUS = 8          # imports entre deux pauses (compilations finies, mémoire libérée)
+
+
+def reprise():
+    """Saved/ZMB_reprise.json : le fichier en cours d'import et le nombre de plantages par fichier.
+    Si Unreal plante pendant un import, « en_cours » reste écrit : au lancement suivant, le dossier de ce fichier
+    (peut-être à moitié écrit) est effacé puis refait ; après 2 plantages sur le même fichier, il est sauté (ATTENTION
+    dans le rapport) pour que le reste de l'import passe quand même."""
+    global _reprise
+    if _reprise is None:
+        try:
+            with open(REPRISE, encoding="utf-8") as f:
+                _reprise = json.load(f)
+        except (OSError, ValueError):
+            _reprise = {}
+        _reprise.setdefault("plantages", {})
+        cours = _reprise.pop("en_cours", None)
+        if cours:
+            n = _reprise["plantages"].get(cours["fichier"], 0) + 1
+            _reprise["plantages"][cours["fichier"]] = n
+            avert("Unreal s'est arrêté pendant l'import de %s (%d fois) : son dossier %s est refait"
+                  % (cours["fichier"], n, cours["dossier"]))
+            if eal.does_directory_exist(cours["dossier"]):
+                eal.delete_directory(cours["dossier"])
+            ecrire_reprise()
+    return _reprise
+
+
+_refaire = None
+
+
+def _rel(fichier):
+    return os.path.relpath(os.path.normpath(fichier), IMPORT).replace(os.sep, "/")
+
+
+def a_refaire(fichier):
+    """Vrai si ce fichier source a été corrigé (Import/REIMPORTER.json) et que l'import du projet date d'avant."""
+    global _refaire
+    if _refaire is None:
+        try:
+            with open(os.path.join(IMPORT, "REIMPORTER.json"), encoding="utf-8") as f:
+                _refaire = set(json.load(f)["fichiers"])
+        except (OSError, ValueError, KeyError):
+            _refaire = set()
+    rel = _rel(fichier)
+    return rel in _refaire and os.path.isfile(fichier) and \
+        reprise().setdefault("sources", {}).get(rel) != os.path.getsize(fichier)
+
+
+def importe_ok(fichier):
+    """Note la taille du fichier source importé (pour a_refaire)."""
+    if os.path.isfile(fichier):
+        reprise().setdefault("sources", {})[_rel(fichier)] = os.path.getsize(fichier)
+        ecrire_reprise()
+
+
+def ecrire_reprise():
+    with open(REPRISE + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(_reprise, f, ensure_ascii=False, indent=1)
+    os.replace(REPRISE + ".tmp", REPRISE)
+
+
+def pause_import(forcer=False):
+    """Laisse Unreal finir ses compilations (textures, Nanite, shaders) et libérer la mémoire avant la suite."""
+    global _depuis_pause
+    _depuis_pause += 1
+    if not forcer and _depuis_pause < PAUSE_TOUS:
+        return
+    _depuis_pause = 0
+    if hasattr(unreal, "ZEditorOutils") and hasattr(unreal.ZEditorOutils, "attendre_compilation"):
+        unreal.ZEditorOutils.attendre_compilation(True)
+    else:
+        unreal.SystemLibrary.collect_garbage()
+
+
+def texture_valide(tx):
+    """Une texture importée vide (image illisible, WebP) fait planter le rendu : on la refuse.
+    Une taille 0 peut aussi être une texture encore en compilation : on attend la fin des compilations avant de juger."""
+    def taille():
+        try:
+            return tx.blueprint_get_size_x() > 0 and tx.blueprint_get_size_y() > 0
+        except Exception:   # noqa: BLE001
+            return False
+    if taille():
+        return True
+    if hasattr(unreal, "ZEditorOutils") and hasattr(unreal.ZEditorOutils, "attendre_compilation"):
+        unreal.ZEditorOutils.attendre_compilation(False)
+        return taille()
+    return True     # module C++ pas encore recompilé : on ne juge pas (ZMB_TOUT_IMPORTER l'exige)
+
+
 def importer(fichier, dossier, reimporter=False, classe=None):
     """Importe un fichier dans `dossier` (un dossier par fichier) ; renvoie le premier asset de la classe voulue."""
+    r = reprise()
+    if not reimporter and a_refaire(fichier):
+        log("refait (fichier source corrigé) : " + fichier)
+        reimporter = True
     if not reimporter and eal.does_directory_exist(dossier):
         for p in eal.list_assets(dossier, recursive=True, include_folder=False):
             a = eal.load_asset(p)
             if classe is None or isinstance(a, classe):
                 return a
+    if r["plantages"].get(fichier, 0) >= 2:
+        avert("sauté (Unreal a planté 2 fois sur ce fichier ; effacer Saved/ZMB_reprise.json pour réessayer) : "
+              + fichier)
+        return None
     trace_import(fichier)
+    r["en_cours"] = {"fichier": fichier, "dossier": dossier}
+    ecrire_reprise()
     t = unreal.AssetImportTask()
     t.set_editor_property("filename", fichier)
     t.set_editor_property("destination_path", dossier)
@@ -72,10 +176,20 @@ def importer(fichier, dossier, reimporter=False, classe=None):
     trouve = None
     for p in t.get_editor_property("imported_object_paths") or []:
         a = eal.load_asset(p)
+        if isinstance(a, unreal.Texture2D) and not texture_valide(a):
+            avert("texture vide après import (image illisible ?) : %s dans %s" % (p, fichier))
+            if classe is unreal.Texture2D:
+                continue
         if a and (classe is None or isinstance(a, classe)) and trouve is None:
             trouve = a
+    r.pop("en_cours", None)
+    r["plantages"].pop(fichier, None)
+    if trouve is not None:
+        importe_ok(fichier)
+    ecrire_reprise()
     if trouve is None:
         avert("import sans résultat : %s" % fichier)
+    pause_import()
     return trouve
 
 
@@ -476,6 +590,40 @@ def normale_neutre():
     return tx
 
 
+def reparer_materiau(mi):
+    """Un matériau importé (instance de M_Default / M_Transmission… d'Interchange, ou des nôtres) dont un paramètre de
+    texture est vide ou pointe sur une texture vide : « Texture not valid! UE-23902! », puis plantage du rendu.
+    Relief -> normale neutre du moteur, autre -> blanc. Jamais les matériaux du moteur."""
+    if not isinstance(mi, unreal.MaterialInstanceConstant) or not mi.get_path_name().startswith("/Game/ZMB/"):
+        return False
+    base = mi.get_base_material()
+    if not base:
+        avert("Matériau parent absent : " + mi.get_path_name())
+        return False
+    change = False
+    for param in mel.get_texture_parameter_names(base):
+        nom = str(param)
+        tx = mel.get_material_instance_texture_parameter_value(mi, param)
+        if tx is None:
+            # vide dans l'instance : seule la normale est obligatoire (M_Default n'a pas de texture par défaut)
+            if nom.lower() != "normaltexture":
+                continue
+        elif not isinstance(tx, unreal.Texture2D) or texture_valide(tx):
+            continue
+        relief = "normal" in nom.lower()
+        neuf = normale_neutre() if relief else eal.load_asset("/Engine/EngineResources/WhiteSquareTexture")
+        if not mel.set_material_instance_texture_parameter_value(mi, param, neuf):
+            raise RuntimeError("%s impossible à réparer : %s" % (nom, mi.get_path_name()))
+        avert("%s %s, %s appliquée : %s" % (nom, "absente" if tx is None else "vide (texture illisible)",
+                                            "normale neutre" if relief else "blanc", mi.get_path_name()))
+        change = True
+    if change:
+        mel.update_material_instance(mi)
+        if not eal.save_loaded_asset(mi):
+            raise RuntimeError("Sauvegarde impossible : " + mi.get_path_name())
+    return change
+
+
 def proteger_mesh(mesh, rame=False):
     """Seulement les ressources générées, jamais les matériaux du moteur."""
     chemin = mesh.get_path_name()
@@ -489,29 +637,10 @@ def proteger_mesh(mesh, rame=False):
             continue
         if mi.get_name().lower() in ("glass", "frostedglass"):
             verre = True
-        if not isinstance(mi, unreal.MaterialInstanceConstant) or not mi.get_path_name().startswith("/Game/ZMB/"):
-            continue
         base = mi.get_base_material()
-        if not base:
-            avert("Matériau parent absent : " + mi.get_path_name())
-            continue
-        if base.get_editor_property("blend_mode") not in (unreal.BlendMode.BLEND_OPAQUE, unreal.BlendMode.BLEND_MASKED):
+        if base and base.get_editor_property("blend_mode") not in (unreal.BlendMode.BLEND_OPAQUE, unreal.BlendMode.BLEND_MASKED):
             verre = True
-        for param in mel.get_texture_parameter_names(base):
-            if str(param).lower() != "normaltexture":
-                continue
-            tx = mel.get_material_instance_texture_parameter_value(mi, param)
-            if isinstance(tx, unreal.Texture2D):
-                continue
-            if tx is not None:
-                avert("NormalTexture non standard conservée : " + mi.get_path_name())
-                continue
-            if not mel.set_material_instance_texture_parameter_value(mi, param, normale_neutre()):
-                raise RuntimeError("NormalTexture impossible à réparer : " + mi.get_path_name())
-            mel.update_material_instance(mi)
-            if not eal.save_loaded_asset(mi):
-                raise RuntimeError("Sauvegarde impossible : " + mi.get_path_name())
-            avert("NormalTexture absente, normale neutre appliquée : " + mi.get_path_name())
+        reparer_materiau(mi)
     if verre:
         regler_nanite(mesh, False)
     return verre
@@ -716,6 +845,7 @@ def run(reimporter=False, lumieres=True, annexes=True):
     journal.clear()
     _mi_cache.clear()
     _tex_cache.clear()
+    reprise()
     anonymes = layout.get("matieres", {})
     registre = lire_json(os.path.join(DATA, "assets_ue.json"))
     chemins = {}
@@ -850,6 +980,7 @@ def run(reimporter=False, lumieres=True, annexes=True):
         navigation()
 
         tache.enter_progress_frame(1, "sauvegarde")
+        pause_import(True)
         if annexes:
             # les textures de la direction artistique (pack V4, dossier GraphicsV3) par-dessus les matières d'origine
             try:
