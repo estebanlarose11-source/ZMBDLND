@@ -17,6 +17,7 @@ namespace
 		{ TEXT("Maison Mercier"), FVector2D(-180.0, 43.0) },
 		{ TEXT("Usine"), FVector2D(210.0, -61.0) },
 		{ TEXT("Horlogerie"), FVector2D(185.0, 65.0) },
+		{ TEXT("Bijouterie"), FVector2D(235.0, 101.0) },
 		{ TEXT("Gare"), FVector2D(185.0, 145.0) },
 		{ TEXT("Mini-golf"), FVector2D(-169.0, -53.0) },
 		{ TEXT("Poste militaire"), FVector2D(45.0, 246.0) },

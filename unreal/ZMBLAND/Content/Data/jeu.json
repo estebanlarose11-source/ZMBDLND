@@ -2596,7 +2596,7 @@
   {
    "id": "q6_26_0",
    "sorte": "comptoir",
-   "nom": "le comptoir",
+   "nom": "la vitrine des montres",
    "x": 227.62,
    "z": 103.88,
    "h": 1.02,
@@ -2609,7 +2609,7 @@
   {
    "id": "q6_26_1",
    "sorte": "bureau",
-   "nom": "le bureau",
+   "nom": "le tiroir du bijoutier",
    "x": 227.62,
    "z": 98.12,
    "h": 0.86,
@@ -2622,7 +2622,7 @@
   {
    "id": "q6_26_2",
    "sorte": "classeur",
-   "nom": "le classeur",
+   "nom": "le meuble des écrins",
    "x": 242.38,
    "z": 103.88,
    "h": 1.07,
@@ -2634,8 +2634,8 @@
   },
   {
    "id": "q6_26_3",
-   "sorte": "casier",
-   "nom": "le casier",
+   "sorte": "caisse_mil",
+   "nom": "le coffre du bijoutier",
    "x": 242.38,
    "z": 98.12,
    "h": 1.07,
@@ -2643,7 +2643,8 @@
    "duree": 1.1,
    "avant_x": 241.34,
    "avant_z": 98.12,
-   "yaw": -1.5708
+   "yaw": -1.5708,
+   "cadenas": true
   },
   {
    "id": "q6_27_0",

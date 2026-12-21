@@ -31,7 +31,7 @@ CARTES_SOL = {"boite": [-110.0, 17.0, 170.0, 222.0]}
 # couleur moyenne visée (sRGB) pour les surfaces dont la photo d'origine est trop ocre : ciel couvert, ville grise et passée
 CIBLES = {
     "batiments_super_ext": (182, 180, 172), "batiments_police_ext": (168, 160, 142), "batiments_hosp_ext": (178, 180, 174),
-    "batiments_pharma_ext": (184, 178, 162), "batiments_kiosk_ext": (160, 154, 142), "maison_enduit": (186, 179, 166),
+    "batiments_pharma_ext": (184, 178, 162), "batiments_kiosk_ext": (160, 154, 142), "maison_enduit": (166, 159, 146),
     "maison_enduit_jaune": (176, 160, 126), "maison_enduit_use": (170, 160, 143), "maison_ardoise": (74, 78, 84),
     "maison_tuiles": (122, 80, 62), "maison_brique": (124, 84, 70), "batiments_ecole_ext": (122, 80, 66),
 }
@@ -226,10 +226,18 @@ def principal():
         out[cle] = {"maitre": "surface", "bc": "sol/%s_diff.jpg" % tex, "n": "sol/%s_nor.jpg" % tex, "orm": "sol/%s_arm.jpg" % tex,
                     "teinte": teinte_sol(tex), "rug": 1.0, "metal": 0, "sommets": 1, "metres": metres}
     out["quartier_enseignes"] = {"maitre": "surface", "bc": "ville/enseignes.png", "teinte": [.85, .85, .85], "rug": .55, "metal": 0}
-    out["quartier_gazon"] = {"maitre": "surface", "bc": "sol/withered_grass_diff.jpg", "n": "sol/withered_grass_nor.jpg", "teinte": [.16, .52, .2], "rug": 1, "metal": 0}
+    out["quartier_gazon"] = {"maitre": "surface", "bc": "sol/withered_grass_diff.jpg", "n": "sol/withered_grass_nor.jpg", "teinte": [.17, .36, .17], "rug": 1, "metal": 0}
     out["quartier_or"] = {"maitre": "surface", "teinte": [1.0, .62, .18], "rug": .22, "metal": 1}
     out["quartier_velours"] = {"maitre": "surface", "teinte": [.05, .012, .03], "rug": .95, "metal": 0}
     out["quartier_vitre"] = dict(out.get("anon_72e635b9", masque))
+    tole = {k: out["maison_rouleau"][k] for k in ("maitre", "bc", "n", "orm") if k in out["maison_rouleau"]}
+    for cle, c in (("kaki", (92, 96, 68)), ("rouge", (126, 44, 34)), ("bleu", (46, 78, 104)), ("creme", (188, 180, 156)), ("grise", (122, 126, 126)),
+                   ("vert", (44, 78, 60))):
+        out["quartier_tole_" + cle] = dict(tole, teinte=vers(tole["bc"], c), rug=1, metal=0)
+    bois = {k: out["maison_bois"][k] for k in ("maitre", "bc", "n", "orm", "ech") if k in out["maison_bois"]}
+    for cle, c in (("vert", (38, 62, 50)), ("bleu", (40, 62, 86)), ("rouge", (104, 34, 30)), ("noir", (26, 25, 27)), ("brun", (92, 62, 40)), ("blanc", (196, 192, 180))):
+        out["quartier_bois_" + cle] = dict(bois, teinte=vers(bois["bc"], c), rug=1, metal=0)
+    out["quartier_lumiere"] = {"maitre": "surface", "teinte": [.9, .85, .75], "rug": .6, "metal": 0, "emission": [220, 190, 140]}
     out["quartier_noir"] = {"maitre": "surface", "teinte": [.004, .004, .004], "rug": 1, "metal": 0}
     absents = sorted({s[c] for s in out.values() for c in ("bc", "n", "orm") if s.get(c) and not s[c].startswith("v4:")
                       and not os.path.isfile(os.path.join(TEX, s[c]))})

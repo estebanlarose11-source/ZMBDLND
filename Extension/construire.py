@@ -11,7 +11,7 @@ zones=[
  ('Bois des Pins',-197,-85,-76,17),
  ('Secteur militaire',-197,192,253,315)]
 lieux=[('Maison Mercier',-180,43),('Usine',210,-61),('Horlogerie',185,65),
- ('Gare',185,145),('Mini-golf',-169,-53),('Poste militaire',45,246)]
+ ('Bijouterie',235,101),('Gare',185,145),('Mini-golf',-169,-53),('Poste militaire',45,246)]
 sites=[];pieces=[];butin=[];noms=[];routes=[]
 def bloc(m,x,z,y,w,d,h,collision=True,interieur=False):
     pieces.append((m,x,z,y,w,d,h,int(collision),int(interieur)))
@@ -49,6 +49,11 @@ def maison(x,z,nom,groupe):
         noms.append(('10 h 10',x-3.4,z-d/2-.23,2.77,-90))
         bloc('acier',x+2.6,z, .58,1.15,1.05,1.16,True,True)
         bloc('verre',x+2.6,z-.54,.62,.9,.05,.92,False,True)
+    if nom=='Bijouterie':
+        for n,(quoi,sorte,cad) in enumerate((('la vitrine des montres','comptoir',False),('le tiroir du bijoutier','bureau',False),
+                                             ('le meuble des écrins','classeur',False),('le coffre du bijoutier','caisse_mil',True))):
+            butin[n-4].update(nom=quoi,sorte=sorte)
+            if cad:butin[n-4]['cadenas']=True
     if groupe==0:
         for t in (-1,1):bloc('haie',x+t*8.6,z,.6,.35,14,1.2)
     if groupe==1:
@@ -62,7 +67,9 @@ def plan():
     for x in (-136.5,192.5):
         bloc('beton',x,-85,1.65,121,.55,3.3)
         bloc('barrage',x,119,2.2,121.5,.9,4.4)
-        for z in (25,85,157):route(x,z,121,7)
+        for z in (25,85):route(x,z,121,7)
+    # La rue du sud s'arrête aux avenues : au-delà elle traversait les jardins et les maisons du chapitre 1.
+    route(-152.5,157,89,7);route(210.5,157,85,7)
     for x in (-76,132):bloc('beton',x,-34,1.65,.5,102,3.3)
     bloc('beton',28,315,1.65,450,.55,3.3)
     for x in (-111,171):
@@ -73,7 +80,7 @@ def plan():
     for g,xs,zs,labels in [
       (0,[-180,-153,-126],[43,65,101],['Maison Mercier','Garage','Résidence des Lilas','Pavillon','Épicerie','Logements','Garage nord','Atelier vélo','Maison du garde']),
       (1,[185,210,235],[-61,-31,-2],['Dépôt','Usine','Atelier mécanique','Entrepôt','Maintenance','Archives','Magasin de pièces','Hangar','Vestiaires']),
-      (2,[185,210,235],[43,65,101],['Mairie','Banque','Café','Horlogerie','Restaurant','Quincaillerie','Librairie','Boulangerie','Poste']),
+      (2,[185,210,235],[43,65,101],['Mairie','Banque','Café','Horlogerie','Restaurant','Quincaillerie','Librairie','Boulangerie','Bijouterie']),
       (3,[185,210,235],[145,176],['Gare','Billetterie','Consigne','Maintenance voies','Bagages','Aiguillage']),
       (4,[-181,-149,-116],[-7],['Cabane','Accueil du camping','Infirmerie']),
       (5,[-64,29,116],[246,282,308],['Dortoir','Poste militaire','Dépôt','Cantine','Transmissions','Infirmerie','Atelier','Commandement','Réserve'])]:
