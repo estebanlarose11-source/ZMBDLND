@@ -145,7 +145,7 @@
  },
  {
   "id": "ville",
-  "txt": "Ici la docteure Valcourt, depuis la zone de recherche de l'armée. Écoutez-moi bien. Avant l'évacuation, j'ai mis au point un vaccin. Il est resté chez moi, dans une glacière médicale. Ma maison est à quelques rues d'ici, une maison en planches au bord du terrain vague. Je vous la marque sur votre carte.",
+  "txt": "Ici le docteur Valcourt, depuis la zone de recherche de l'armée. Écoutez-moi bien. Avant l'évacuation, j'ai mis au point un vaccin. Il est resté chez moi, dans une glacière médicale. Ma maison est à quelques rues d'ici, une maison en planches au bord du terrain vague. Je vous la marque sur votre carte.",
   "dur": 19.16,
   "who": "VALCOURT"
  },
@@ -199,8 +199,8 @@
  },
  {
   "id": "hopital",
-  "txt": "Vous l'avez. Maintenant, il faut finir le vaccin. La machine de synthèse est dans mon labo de recherche, à l'hôpital. L'entrée des urgences est condamnée par l'armée : passez par l'arrière, le quai de livraison. Attention, c'est tout près du barrage, et la horde est là.",
-  "dur": 16.71,
+  "txt": "Le stabilisant est intact ? Portez-le au laboratoire de l’hôpital. Les urgences sont condamnées. Entrez par le quai de livraison, à l’arrière. Restez à couvert près du barrage.",
+  "dur": 12.57,
   "who": "VALCOURT"
  },
  {
@@ -289,9 +289,9 @@
  },
  {
   "id": "survivant",
-  "txt": "Qui est là ? N'entrez pas ! Vous n'êtes pas l'un d'eux. Écoutez, moi je ne sors pas d'ici. Au commissariat, l'armurerie est fermée par un code : 4071. Prenez ce qu'il y a dedans.",
-  "dur": 15.19,
-  "who": "SURVIVANT"
+  "txt": "C’est Roussel ? Coupe ton micro. Ouvre la sortie du gymnase. J’ai le code de l’armurerie, 4071.",
+  "dur": 6.49,
+  "who": "CAMILLE"
  },
  {
   "id": "jerrican",
@@ -307,75 +307,75 @@
  },
  {
   "id": "camp",
-  "txt": "Vous êtes passé derrière le barrage ! Le camp médical est juste là. Déposez le vaccin dans le sas de dépôt, sur la façade du module blanc.",
-  "dur": 9.31,
-  "who": "VALCOURT"
+  "txt": "L’infirmerie communique avec le poste radio du camp. Je vais essayer de déverrouiller sa porte.",
+  "dur": 6.49,
+  "who": "JULIEN"
  },
  {
   "id": "r_depot",
-  "txt": "Le sas de dépôt est sur la façade du module blanc du camp, juste derrière le barrage.",
-  "dur": 5.95,
-  "who": "VALCOURT"
+  "txt": "Le dépôt donne sur la piste. Je vais écouter leur canal interne. Fais gaffe, Julien.",
+  "dur": 5.8,
+  "who": "ÉLISE"
  },
  {
   "id": "depot_ok",
-  "txt": "Je l'ai ! Le vaccin est intact. Merci. Nous commençons tout de suite.",
-  "dur": 6.2,
-  "who": "VALCOURT"
+  "txt": "Une dernière chose, Mercier. Vous êtes bien seul ?",
+  "dur": 3.67,
+  "who": "ROUSSEL"
  },
  {
   "id": "colosse",
-  "txt": "Attention ! Quelque chose d'énorme arrive par les égouts. C'est le Colosse. Abattez-le, et tous ceux qui restent. Après ça, la zone sera libérée.",
-  "dur": 10.47,
-  "who": "ROUSSEL"
+  "txt": "Le Colosse ! Roussel vient de le lâcher sur la piste ! Écarte-toi !",
+  "dur": 4.74,
+  "who": "ÉLISE"
  },
  {
   "id": "r_colosse",
-  "txt": "Ne restez pas à portée du Colosse, et visez la tête !",
-  "dur": 3.97,
-  "who": "ROUSSEL"
+  "txt": "Utilise les obstacles, Julien ! Vise la tête !",
+  "dur": 3.42,
+  "who": "ÉLISE"
  },
  {
   "id": "victoire",
-  "txt": "Le Colosse est tombé ! Bravo. L'hélicoptère arrive, mais il ne se posera pas au milieu de ces choses. Rejoignez le terrain vague, après les tentes du camp : j'y ai fait tirer une fusée verte.",
-  "dur": 12.3,
-  "who": "ROUSSEL"
+  "txt": "Il est tombé ! Je retransmets l’ordre de Roussel au pilote. Rejoins le terrain après les tentes.",
+  "dur": 6.55,
+  "who": "ÉLISE"
  },
  {
   "id": "r_lz",
-  "txt": "La zone d'atterrissage est sur le terrain vague, après les tentes du camp. Suivez la fumée verte.",
-  "dur": 5.88,
-  "who": "ROUSSEL"
+  "txt": "Rejoignez le point d’extraction derrière les tentes du camp.",
+  "dur": 4.3,
+  "who": "PILOTE"
  },
  {
   "id": "lz",
-  "txt": "Vous y êtes, le pilote vous voit. Tenez la zone jusqu'à ce qu'il se pose, et restez près de la fumée verte !",
-  "dur": 7.18,
-  "who": "ROUSSEL"
+  "txt": "Je vous vois. Restez dans le cercle, je lance l’approche.",
+  "dur": 4.11,
+  "who": "PILOTE"
  },
  {
   "id": "lz_dehors",
-  "txt": "Revenez dans la zone ! Il ne se posera pas sans vous.",
-  "dur": 3.83,
-  "who": "ROUSSEL"
+  "txt": "Revenez dans la zone, je perds le visuel !",
+  "dur": 3.17,
+  "who": "PILOTE"
  },
  {
   "id": "lz_vague",
-  "txt": "Le bruit du rotor les attire tous. Ils arrivent de partout, tenez bon !",
-  "dur": 5.38,
-  "who": "ROUSSEL"
+  "txt": "Attention au bruit du rotor. Surveillez vos arrières.",
+  "dur": 3.86,
+  "who": "PILOTE"
  },
  {
   "id": "helico_pose",
-  "txt": "Il est posé ! Montez à bord, vite !",
-  "dur": 3.58,
-  "who": "ROUSSEL"
+  "txt": "Au sol ! Regroupez-vous et embarquez !",
+  "dur": 2.92,
+  "who": "PILOTE"
  },
  {
   "id": "a_bord",
-  "txt": "Merci. Grâce à vous, le vaccin va sauver des milliers de gens. Rentrez, maintenant.",
-  "dur": 6.22,
-  "who": "VALCOURT"
+  "txt": "Cinq sur cinq.",
+  "dur": 2.1,
+  "who": "JULIEN"
  },
  {
   "id": "blesse",
@@ -388,5 +388,479 @@
   "txt": "Ils sont de plus en plus nombreux. Tenez bon, ne restez pas dans un coin !",
   "dur": 4.85,
   "who": "ROUSSEL"
+ },
+ {
+  "id": "photo",
+  "txt": "Sur son bureau… c’est nous deux, avec les gobelets. Attends, j’ai encore son message.",
+  "dur": 5.86,
+  "who": "JULIEN"
+ },
+ {
+  "id": "dimanche",
+  "txt": "Coucou ! Dimanche, ramène la photo des gobelets chez maman. Elle soutient encore que ça marchait pas.",
+  "dur": 6.86,
+  "who": "ÉLISE · RÉPONDEUR"
+ },
+ {
+  "id": "ficelle",
+  "txt": "Ça marchait très bien. C’est toi qui lâchais la ficelle.",
+  "dur": 4.05,
+  "who": "JULIEN"
+ },
+ {
+  "id": "seul",
+  "txt": "Mercier ? Vous êtes toujours seul ?",
+  "dur": 2.74,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "mensonge",
+  "txt": "Ouais. Toujours. Je coupe le micro.",
+  "dur": 2.74,
+  "who": "JULIEN"
+ },
+ {
+  "id": "draps",
+  "txt": "Il nous a fait mettre des draps blancs aux fenêtres. Pour que les secours nous trouvent. Ils ont tiré sur les fenêtres, Julien.",
+  "dur": 8.49,
+  "who": "CAMILLE"
+ },
+ {
+  "id": "cam_ok",
+  "txt": "Je suis sortie. On reste sur le canal de l’école. Pas un mot à Roussel.",
+  "dur": 4.99,
+  "who": "CAMILLE"
+ },
+ {
+  "id": "marc_appel",
+  "txt": "Hé ! Derrière la réserve ! Débloquez le verrou, je suis coincé !",
+  "dur": 4.55,
+  "who": "MARC"
+ },
+ {
+  "id": "marc_ok",
+  "txt": "Merci. Marc Delacroix. J’ai trouvé la liste des morts sur un militaire. D’après lui, je suis mort mardi.",
+  "dur": 7.05,
+  "who": "MARC"
+ },
+ {
+  "id": "onde",
+  "txt": "Julien ? Si tu m’entends, la mallette, surtout tu…",
+  "dur": 3.67,
+  "who": "ÉLISE"
+ },
+ {
+  "id": "interdit",
+  "txt": "Élise ?! Répète ! T’es où ?",
+  "dur": 2.24,
+  "who": "JULIEN"
+ },
+ {
+  "id": "gaffe",
+  "txt": "Elle n’est plus à l’hôpital, Mercier. Continuez la procédure.",
+  "dur": 4.36,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "doute",
+  "txt": "Comment vous savez que je cherche ma sœur ? Je vous ai jamais parlé d’elle.",
+  "dur": 5.24,
+  "who": "JULIEN"
+ },
+ {
+  "id": "registre",
+  "txt": "Opération Cendres. Élimination des témoins… Signé Roussel. Élise Mercier, transférée à l’infirmerie du camp.",
+  "dur": 7.3,
+  "who": "JULIEN"
+ },
+ {
+  "id": "preuve",
+  "txt": "Je garde une copie. Essaie un peu de nier ça, maintenant.",
+  "dur": 4.11,
+  "who": "JULIEN"
+ },
+ {
+  "id": "retrouve",
+  "txt": "Julien ? La porte vient de s’ouvrir ! T’as fait tout ce chemin tout seul ?",
+  "dur": 5.17,
+  "who": "ÉLISE"
+ },
+ {
+  "id": "debut",
+  "txt": "Au début, ouais.",
+  "dur": 2.1,
+  "who": "JULIEN"
+ },
+ {
+  "id": "ensemble",
+  "txt": "Plus maintenant.",
+  "dur": 2.1,
+  "who": "JULIEN"
+ },
+ {
+  "id": "poste",
+  "txt": "Je prends la radio de secours. Le dépôt de la mallette ouvre l’accès à la piste. Je te couvre sur leur fréquence.",
+  "dur": 7.61,
+  "who": "ÉLISE"
+ },
+ {
+  "id": "poste_cam",
+  "txt": "Je passe par la maintenance. Au moindre problème, je t’ouvre l’issue et je coupe les renforts.",
+  "dur": 6.42,
+  "who": "CAMILLE"
+ },
+ {
+  "id": "poste_marc",
+  "txt": "J’ai préparé une trousse au camp. Si tu prends un mauvais coup, sers-toi.",
+  "dur": 5.11,
+  "who": "MARC"
+ },
+ {
+  "id": "pourquoi",
+  "txt": "Pourquoi vous me demandez toujours ça ?",
+  "dur": 2.99,
+  "who": "JULIEN"
+ },
+ {
+  "id": "ordre",
+  "txt": "Vaccin récupéré. Un témoin sur la piste. Ouvrez la grille six.",
+  "dur": 4.42,
+  "who": "ROUSSEL · CANAL INTERNE"
+ },
+ {
+  "id": "operateur",
+  "txt": "Mon lieutenant, il est encore dans le sas.",
+  "dur": 3.17,
+  "who": "OPÉRATEUR"
+ },
+ {
+  "id": "ouvrez",
+  "txt": "Je sais. Ouvrez.",
+  "dur": 2.1,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "issue",
+  "txt": "Julien, baisse-toi ! J’ouvre le passage !",
+  "dur": 3.11,
+  "who": "CAMILLE"
+ },
+ {
+  "id": "qui",
+  "txt": "Qui vient d’ouvrir cette porte ?",
+  "dur": 2.55,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "fenetre",
+  "txt": "Le gymnase. Deuxième fenêtre à gauche.",
+  "dur": 2.92,
+  "who": "CAMILLE"
+ },
+ {
+  "id": "mardi",
+  "txt": "Marc Delacroix à l’appareil. Vous m’avez déclaré mort mardi.",
+  "dur": 4.3,
+  "who": "MARC"
+ },
+ {
+  "id": "liste",
+  "txt": "Relisez votre liste, lieutenant.",
+  "dur": 2.55,
+  "who": "ÉLISE"
+ },
+ {
+  "id": "soin",
+  "txt": "La trousse, Julien ! Appuie sur la plaie !",
+  "dur": 3.17,
+  "who": "MARC"
+ },
+ {
+  "id": "phase",
+  "txt": "Il accélère ! Reste pas devant lui !",
+  "dur": 2.8,
+  "who": "ÉLISE"
+ },
+ {
+  "id": "dossier",
+  "txt": "Dossier Cendres reçu. Je l’ai transmis au sol. Ils vont devoir rendre des comptes.",
+  "dur": 5.67,
+  "who": "PILOTE"
+ },
+ {
+  "id": "annule",
+  "txt": "Appareil sanitaire, annulez l’approche. Je confirme, aucun survivant.",
+  "dur": 4.86,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "pilote",
+  "txt": "Alors qui est en train de me faire de grands signes sur la piste ?",
+  "dur": 4.67,
+  "who": "PILOTE"
+ },
+ {
+  "id": "compter",
+  "txt": "Vous vouliez savoir si j’étais seul, Roussel ? Je vous laisse compter.",
+  "dur": 4.92,
+  "who": "JULIEN"
+ },
+ {
+  "id": "oublie",
+  "txt": "Vous en avez oublié une, Roussel.",
+  "dur": 2.61,
+  "who": "JULIEN"
+ },
+ {
+  "id": "mercier",
+  "txt": "Radio Mercier, tu me reçois ?",
+  "dur": 2.36,
+  "who": "ÉLISE"
+ },
+ {
+  "id": "pro_1",
+  "txt": "Trois jours que le complexe ne répond plus.",
+  "dur": 2.87,
+  "who": "JULIEN"
+ },
+ {
+  "id": "pro_2",
+  "txt": "Mercier, le monte-charge arrive en bas. Dernière vérification. Vous êtes bien seul ?",
+  "dur": 5.6,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "pro_3",
+  "txt": "Oui. Seul.",
+  "dur": 0.67,
+  "who": "JULIEN"
+ },
+ {
+  "id": "pro_4",
+  "txt": "Bien. Que ça reste comme ça.",
+  "dur": 1.87,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "pro_5",
+  "txt": "Ma sœur travaille là-dessous. Ça, je le lui ai pas dit.",
+  "dur": 3.67,
+  "who": "JULIEN"
+ },
+ {
+  "id": "pro_6",
+  "txt": "Merde ! Le plafond !",
+  "dur": 1.33,
+  "who": "JULIEN"
+ },
+ {
+  "id": "pro_7",
+  "txt": "Tiens bon, Élise. J'arrive.",
+  "dur": 1.8,
+  "who": "JULIEN"
+ },
+ {
+  "id": "vil_1",
+  "txt": "Bellevigne… La semaine dernière, y avait des gamins dans cette rue.",
+  "dur": 4.47,
+  "who": "JULIEN"
+ },
+ {
+  "id": "vil_2",
+  "txt": "Pas un bruit. J'aime pas ça.",
+  "dur": 1.87,
+  "who": "JULIEN"
+ },
+ {
+  "id": "cam_1",
+  "txt": "Recule. J'ai une barre de fer, et je sais m'en servir.",
+  "dur": 3.6,
+  "who": "CAMILLE"
+ },
+ {
+  "id": "cam_2",
+  "txt": "Doucement. Je suis tout seul, et je mords pas.",
+  "dur": 3.07,
+  "who": "JULIEN"
+ },
+ {
+  "id": "cam_3",
+  "txt": "Ça, c'est ce que disait le directeur.",
+  "dur": 2.47,
+  "who": "CAMILLE"
+ },
+ {
+  "id": "cam_4",
+  "txt": "Venez avec moi. On va trouver un moyen de sortir d'ici.",
+  "dur": 3.67,
+  "who": "JULIEN"
+ },
+ {
+  "id": "marc_1",
+  "txt": "Vous êtes blessé ?",
+  "dur": 1.2,
+  "who": "JULIEN"
+ },
+ {
+  "id": "marc_2",
+  "txt": "Que l'amour-propre. Plombier, trente ans de métier, et je me fais enfermer par une porte.",
+  "dur": 5.93,
+  "who": "MARC"
+ },
+ {
+  "id": "marc_3",
+  "txt": "Allez, passe devant. Je porte la trousse.",
+  "dur": 2.73,
+  "who": "MARC"
+ },
+ {
+  "id": "aveu_1",
+  "txt": "Monsieur Mercier… Coupez l'autre canal. Votre sœur a essayé de me prévenir.",
+  "dur": 5.0,
+  "who": "VALCOURT"
+ },
+ {
+  "id": "aveu_2",
+  "txt": "Prévenir de quoi ?",
+  "dur": 1.2,
+  "who": "JULIEN"
+ },
+ {
+  "id": "aveu_3",
+  "txt": "Roussel ne laissera repartir personne. Pardonnez-moi. J'aurais dû parler bien avant.",
+  "dur": 5.6,
+  "who": "VALCOURT"
+ },
+ {
+  "id": "eli_1",
+  "txt": "Hé. Je suis là. C'est fini.",
+  "dur": 1.8,
+  "who": "JULIEN"
+ },
+ {
+  "id": "eli_2",
+  "txt": "J'ai lu leurs dossiers. Ils cherchent pas des survivants, Julien. Ils cherchent des témoins.",
+  "dur": 6.13,
+  "who": "ÉLISE"
+ },
+ {
+  "id": "eli_3",
+  "txt": "Alors on va leur en donner, des témoins.",
+  "dur": 2.67,
+  "who": "JULIEN"
+ },
+ {
+  "id": "col_1",
+  "txt": "Oh non… C'est quoi, ce truc ?",
+  "dur": 1.93,
+  "who": "JULIEN"
+ },
+ {
+  "id": "fin_1",
+  "txt": "On rentre.",
+  "dur": 0.67,
+  "who": "JULIEN"
+ },
+ {
+  "id": "fin_2",
+  "txt": "Commandante… vous saignez ?",
+  "dur": 1.8,
+  "who": "ÉLISE"
+ },
+ {
+  "id": "fin_3",
+  "txt": "Ce n'est rien. Juste une égratignure.",
+  "dur": 2.47,
+  "who": "PILOTE"
+ },
+ {
+  "id": "fin_4",
+  "txt": "Ici Roussel. Ils ont décollé. Prévenez l'aéroport.",
+  "dur": 3.33,
+  "who": "ROUSSEL"
+ },
+ {
+  "id": "ines_appel",
+  "txt": "À l'aide ! Je suis dans l'hôpital ! Quelqu'un m'entend ?",
+  "dur": 3.73,
+  "who": "INÈS"
+ },
+ {
+  "id": "ines_ok",
+  "txt": "Merci. Je suis secouriste. Reste près de moi, je te soigne si ça tourne mal.",
+  "dur": 5.07,
+  "who": "INÈS"
+ },
+ {
+  "id": "ines_soin",
+  "txt": "Bouge pas. Voilà, ça va tenir.",
+  "dur": 2.0,
+  "who": "INÈS"
+ },
+ {
+  "id": "ines_suit",
+  "txt": "Je te suis.",
+  "dur": 0.73,
+  "who": "INÈS"
+ },
+ {
+  "id": "ines_reste",
+  "txt": "D'accord, je reste là.",
+  "dur": 1.47,
+  "who": "INÈS"
+ },
+ {
+  "id": "sami_appel",
+  "txt": "Hé ! À l'école ! Ne me laissez pas là !",
+  "dur": 2.6,
+  "who": "SAMI"
+ },
+ {
+  "id": "sami_ok",
+  "txt": "T'es un vrai, toi. Vas-y, avance, je couvre tes arrières.",
+  "dur": 3.8,
+  "who": "SAMI"
+ },
+ {
+  "id": "sami_pousse",
+  "txt": "Dégage de lui !",
+  "dur": 1.0,
+  "who": "SAMI"
+ },
+ {
+  "id": "sami_suit",
+  "txt": "Je bouge avec toi.",
+  "dur": 1.2,
+  "who": "SAMI"
+ },
+ {
+  "id": "sami_reste",
+  "txt": "Ça marche, je tiens la position.",
+  "dur": 2.13,
+  "who": "SAMI"
+ },
+ {
+  "id": "barri_1",
+  "txt": "Ça tiendra ce que ça tiendra.",
+  "dur": 1.93,
+  "who": "JULIEN"
+ },
+ {
+  "id": "golf_1",
+  "txt": "Un mini-golf. Au milieu de tout ça. Allez… juste un trou.",
+  "dur": 3.8,
+  "who": "JULIEN"
+ },
+ {
+  "id": "golf_2",
+  "txt": "Et voilà, dedans ! Élise va jamais me croire.",
+  "dur": 3.0,
+  "who": "JULIEN"
+ },
+ {
+  "id": "bijou_1",
+  "txt": "Une bijouterie. La semaine dernière, ça valait une fortune. Aujourd'hui, je préfère une boîte de raviolis.",
+  "dur": 7.07,
+  "who": "JULIEN"
  }
 ]

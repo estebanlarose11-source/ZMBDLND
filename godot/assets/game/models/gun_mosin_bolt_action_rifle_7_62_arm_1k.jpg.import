@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cx0bovih1rcnq"
-path="res://.godot/imported/gun_mosin_bolt_action_rifle_7_62_arm_1k.jpg-e88e46c2d6a8f8149400ed1adc3cc12e.ctex"
+path.s3tc="res://.godot/imported/gun_mosin_bolt_action_rifle_7_62_arm_1k.jpg-e88e46c2d6a8f8149400ed1adc3cc12e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "41fe3a4752fde485acefcec82e30e573"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/game/models/gun_mosin_bolt_action_rifle_7_62_arm_1k.jpg"
-dest_files=["res://.godot/imported/gun_mosin_bolt_action_rifle_7_62_arm_1k.jpg-e88e46c2d6a8f8149400ed1adc3cc12e.ctex"]
+dest_files=["res://.godot/imported/gun_mosin_bolt_action_rifle_7_62_arm_1k.jpg-e88e46c2d6a8f8149400ed1adc3cc12e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

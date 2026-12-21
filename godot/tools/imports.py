@@ -28,7 +28,7 @@ for imp in ROOT.glob('assets/**/*.import'):
         'mipmaps/generate': 'true',
         'detect_3d/compress_to': '0',
         'compress/high_quality': 'false',
-        'compress/normal_map': '1' if re.search(r'(_nor|-n)\b|_nor_|_normal', src) else '0',
+        'compress/normal_map': '1' if re.search(r'(_nor|-n)\b|_nor_|_normal|_n\.(jpg|png)', src) else '0',
     }
     want['process/size_limit'] = '0'   # pleine taille partout (installateur ≈ 620 Mo, mis en ligne sur GitHub)
     if re.search(r'loin_col|herbe_col|TreeAtlas_baseColor|BranchMat_diffuse|fern_02|shrub_0\d|grass_medium|moss_01', src):

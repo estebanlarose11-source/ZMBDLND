@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://be4kk3jq6ejlx"
-path="res://.godot/imported/gun_mg42_gun_mg42_arm.jpg-3fedc5d45d118ec452316cebf02f33df.ctex"
+path.s3tc="res://.godot/imported/gun_mg42_gun_mg42_arm.jpg-3fedc5d45d118ec452316cebf02f33df.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "3ac3b84c0caf6cb6e40fedf77e878d8c"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/game/models/gun_mg42_gun_mg42_arm.jpg"
-dest_files=["res://.godot/imported/gun_mg42_gun_mg42_arm.jpg-3fedc5d45d118ec452316cebf02f33df.ctex"]
+dest_files=["res://.godot/imported/gun_mg42_gun_mg42_arm.jpg-3fedc5d45d118ec452316cebf02f33df.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
