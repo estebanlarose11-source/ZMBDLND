@@ -41,13 +41,15 @@ public:
 	 */
 	AZZombie* SpawnExtra(FZZombieSpawn S, bool bHunt);
 	/** Une place pour un zombie de renfort : sur le navmesh, entre RMin et RMax m du joueur, hors de sa vue. */
-	bool PickSpawn(float RMin, float RMax, FVector& Out) const;
+	bool PickSpawn(float RMin, float RMax, FVector& Out, bool bBoss=false) const;
 	/** Zombies vivants (population et renforts). */
 	int32 AliveCount() const;
 	bool DisabledForTest() const { return bOff; }
 
+
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") int32 Kills = 0;
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") int32 Heads = 0;
+
 	/** Indices (dans population.json) des zombies tués : pour la sauvegarde (U9). */
 	UPROPERTY(BlueprintReadOnly, SaveGame, Category = "ZMB") TArray<int32> Dead;
 

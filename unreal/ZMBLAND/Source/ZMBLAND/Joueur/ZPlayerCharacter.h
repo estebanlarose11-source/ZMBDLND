@@ -102,7 +102,7 @@ public:
 	UPROPERTY(EditAnywhere, Category = "ZMB|Endurance") float StaminaBack = 7.f;  // s pour la refaire en marchant
 	UPROPERTY(EditAnywhere, Category = "ZMB|Endurance") float HoldMax = 4.f;      // souffle retenu à la lunette
 	UPROPERTY(EditAnywhere, Category = "ZMB|Lampe") float BatterySeconds = 360.f;
-	UPROPERTY(EditAnywhere, Category = "ZMB|Lampe") float TorchIntensity = 2500.f; // candelas
+	UPROPERTY(EditAnywhere, Category = "ZMB|Lampe") float TorchIntensity = 660.f; // candelas
 
 	UPROPERTY(EditAnywhere, Category = "ZMB|Vie") float HealthMax = 100.f;
 	UPROPERTY(Replicated, BlueprintReadOnly, SaveGame, Category = "ZMB") float Health = 100.f;
@@ -184,6 +184,7 @@ private:
 	void OnUseStop(const FInputActionValue& V);
 	void OnPadXStart(const FInputActionValue& V);
 	void OnPadXStop(const FInputActionValue& V);
+	friend class AZCaptures;
 	void TickUse(float Dt);
 	void UseBegin();
 	void UseEnd();

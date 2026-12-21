@@ -61,7 +61,7 @@ private:
 	FVector MarkAt;
 };
 
-/** Un corps couché (soldat, médecin, policier, ouvrier) : le modèle du zombie dans sa dernière pose, ou une forme grise. */
+/** Un corps couché (soldat, médecin, policier, ouvrier) : pose préparée au sol, avec repli sur la fin de la chute. */
 UCLASS()
 class ZMBLAND_API AZCorpse : public AActor
 {

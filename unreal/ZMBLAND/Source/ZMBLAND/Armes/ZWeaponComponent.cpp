@@ -10,6 +10,9 @@
 #include "Camera/CameraComponent.h"
 #include "Joueur/ZPlayerCharacter.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
+#include "Animation/AnimSequence.h"
 #include "Components/PointLightComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Engine/World.h"
@@ -135,19 +138,25 @@ void UZWeaponComponent::Init(UCameraComponent* InCamera)
 	{
 		return;
 	}
-	// arme en main : un repère provisoire tant que les bras et armes animés n'existent pas (ASSETS-UE5.md)
+	// La vue de l'arme inclut les bras, contrairement au modèle ramassable.
 	ViewModel = NewObject<UStaticMeshComponent>(GetOwner(), TEXT("ArmeEnMain"));
 	ViewModel->SetupAttachment(Camera);
 	ViewModel->RegisterComponent();
 	ViewModel->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	ViewModel->SetCastShadow(false);
-    ViewModel->SetOnlyOwnerSee(true);
+	ViewModel->SetOnlyOwnerSee(true);
 	ViewModel->SetRelativeLocation(FVector(34.f, 13.f, -14.f));
-	ViewModel->SetRelativeScale3D(FVector(0.26f, 0.045f, 0.09f));
-	if (UZAssetsSubsystem* A = UZAssetsSubsystem::Get(this))
-	{
-		ViewModel->SetStaticMesh(A->Mesh(TEXT("vue/arme_provisoire")));
-	}
+	ViewModel->SetCanEverAffectNavigation(false);
+
+	Hands = NewObject<USkeletalMeshComponent>(GetOwner(), TEXT("Manipulation"));
+	Hands->SetupAttachment(Camera);
+	Hands->SetCanEverAffectNavigation(false);
+	Hands->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Hands->SetCastShadow(false);
+	Hands->SetOnlyOwnerSee(true);
+	Hands->SetVisibility(false);
+	Hands->RegisterComponent();
+	Hands->AddTickPrerequisiteComponent(this);
 
 	MuzzleLight = NewObject<UPointLightComponent>(GetOwner(), TEXT("LueurDuCanon"));
 	MuzzleLight->SetupAttachment(Camera);
@@ -760,6 +769,7 @@ void UZWeaponComponent::Fire(const FZWeaponDef& W, FZGun& G)
 		}
 	}
 	SpreadBoost = FMath::Min(0.04f, SpreadBoost + W.Rec * 0.35f);
+	ShotElapsed = 0.f;
 	Kick = FMath::Min(1.f, Kick + (W.Pel > 1 ? 1.f : (W.bAuto ? 0.4f : 0.75f)));
 	FlashT = W.Feed=="melee" || W.Id=="arbalete" ? 0.f : 0.05f;
 }
@@ -805,7 +815,8 @@ void UZWeaponComponent::TickComponent(float Dt, ELevelTick TickType, FActorCompo
 	}
 
 	// visée
-	const bool bBusy = SwapT > 0.f || ReloadT > 0.f;
+	const AZPlayerCharacter* Carrier = Cast<AZPlayerCharacter>(GetOwner());
+	const bool bBusy = SwapT > 0.f || ReloadT > 0.f || (Carrier && Carrier->HoldProgress() >= 0.f);
 	AdsK = FMath::FInterpTo(AdsK, (bAimDown && !bBusy && !bNoAds) ? 1.f : 0.f, Dt, 14.f);
 	if (Camera && W)
 	{
@@ -905,15 +916,88 @@ void UZWeaponComponent::UpdateViewModel(float Dt)
 		return;
 	}
 	// hanche -> visée (au centre), recul en arrière, arme baissée pendant le rechargement et le changement d'arme
-	const float Low = (ReloadT > 0.f ? 0.6f : 0.f) + (SwapT > 0.f ? 1.f : 0.f);
-	const FVector Hip(34.f, 13.f, -14.f);
-	const FVector Aim(30.f, 0.f, -8.f);
-	// l'arme suit le pas (balancement donné par le joueur, moins fort en visée)
-	const float B = 1.f - AdsK * 0.8f;
-	FVector L = FMath::Lerp(Hip, Aim, AdsK) + FVector(-Kick * 4.f, BobX * 100.f * B, -Low * 12.f - BobY * 100.f * B);
-	ViewModel->SetRelativeLocation(L);
-	ViewModel->SetRelativeRotation(FRotator(-Kick * 6.f + Low * -25.f, 0.f, 0.f));
-	ViewModel->SetVisibility(Gun() != nullptr);
+	const auto* Player = Cast<AZPlayerCharacter>(GetOwner());
+	const float Holding = Player ? Player->HoldProgress() : -1.f;
+	const float Blend = 1.f - FMath::Exp(-13.f * Dt);
+	ReachAction = FMath::Lerp(ReachAction, Holding >= 0.f ? 1.f : 0.f, Blend);
+	SprintPose = FMath::Lerp(SprintPose, Player && Player->bSprinting ? 1.f : 0.f, Blend);
+	const float Swap = FMath::Square(FMath::Sin(UE_PI * FMath::Clamp(SwapT * 2.f, 0.f, 1.f)));
+	float Reload = ReloadT > 0.f ? FMath::Sin(UE_PI * FMath::Clamp(ReloadT / FMath::Max(.01f,ReloadDur),0.f,1.f)) : 0.f;
+	const float Sweep = ReachAction * FMath::Sin(2.f * UE_PI * FMath::Max(0.f,Holding));
+	const float Low = FMath::Max(Swap, ReachAction * .84f + SprintPose * .32f);
+	const FZGun* Held = Gun();
+	if (!Held)
+	{
+		ViewModel->SetVisibility(false);
+		Hands->SetVisibility(false);
+		Gesture = nullptr;
+		return;
+	}
+	if (DisplayedGun != Held->Id)
+	{
+		if (UZAssetsSubsystem* Assets = UZAssetsSubsystem::Get(this))
+		{
+			const FName Ground(*(TEXT("armes/") + Held->Id.ToString()));
+			const FName View(*(TEXT("vue/") + Held->Id.ToString()));
+			UStaticMesh* Body = Assets->Mesh(Ground);
+			UStaticMesh* Model = Assets->PathOf(View).IsEmpty() ? Body : Assets->Mesh(View);
+			ViewModel->SetStaticMesh(Model);
+			ViewLength = Body ? Body->GetBoundingBox().GetSize().X : 21.f;
+			DisplayedGun = Held->Id;
+			Gesture = nullptr;
+			ShotElapsed = 1.f;
+			const FString Key = TEXT("gestes/")+Held->Id.ToString();
+			const FName Rig(*Key);
+			USkeletalMesh* Armature = Assets->PathOf(Rig).IsEmpty() ? nullptr : Assets->Skeletal(Rig);
+			Hands->SetSkeletalMesh(Armature);
+			auto Clip = [&](const TCHAR* Name) -> UAnimSequence*
+			{
+				if (!Armature) return nullptr;
+				auto* Move = Cast<UAnimSequence>(Assets->Asset(FName(*(Key+Name)),UAnimSequence::StaticClass()));
+				return Move && Move->GetSkeleton()==Armature->GetSkeleton() ? Move : nullptr;
+			};
+			ReloadClip=Clip(TEXT("/recharger"));
+			ShotClip=Clip(TEXT("/tirer"));
+			UE_LOG(LogZMB, Log, TEXT("Arme en main : %s"), *GetNameSafe(Model));
+		}
+	}
+	// La position du chargeur suit le temps effectif de la manipulation, même
+	// quand une compétence modifie sa durée ou que la partie est interrompue.
+	const bool Mag = ReloadT>0.f && ReloadDur>0.f && RelKind=="mag" && ReloadClip;
+	const float ShotLength = ShotClip ? FMath::Clamp(ShotClip->GetPlayLength(), .10f, .32f) : 0.f;
+	const bool Shot = ReloadT<=0.f && SwapT<=0.f && ShotElapsed<ShotLength && AdsK<.68f;
+	UAnimSequence* Move = Mag ? ReloadClip.Get() : Shot ? ShotClip.Get() : nullptr;
+	if (Move)
+	{
+		if (Gesture != Move)
+		{
+			Hands->PlayAnimation(Move,false);
+			Hands->SetPlayRate(0.f);
+		}
+		const float Phase = Mag ? 1.f-ReloadT/ReloadDur : ShotElapsed/ShotLength;
+		Hands->SetPosition(FMath::Clamp(Phase,0.f,1.f)*Move->GetPlayLength(),false);
+		if (Mag) Reload *= .17f;
+	}
+	Gesture = Move;
+	ShotElapsed += Dt;
+	// Le pivot est au centre du canon. Garder les poignets dans le cadre, y compris au format large.
+	const bool ShortGun = ViewLength < 32.f;
+	const float Reach = FMath::Clamp(35.f + ViewLength * .39f, 42.f, 68.f);
+	const float Aspect = Camera ? Camera->AspectRatio : 1.7778f;
+	const float RelativeHeight = FMath::Tan(FMath::DegreesToRadians(HipFov*.5f)) / .7673f;
+	const float Framing = FMath::Clamp(RelativeHeight * 1.7778f / FMath::Max(1.f, Aspect), .60f, 1.12f);
+	const FVector Hip(Reach, (ShortGun ? 9.5f : 12.f)*Framing, (ShortGun ? -11.f : -13.f)*Framing);
+	const bool Pistol = Held->Id == "xd";
+	const FVector Aim(Reach+2.f, Pistol ? -.17f : 0.f, Pistol ? -9.64f : ShortGun ? -10.f : -13.f);
+	const float B = 1.f - AdsK * .96f;
+	Shoulder = FMath::Lerp(Shoulder, BobX * 100.f, Blend);
+	const FVector L = FMath::Lerp(Hip, Aim, AdsK) +
+		FVector(-Kick*3.f - Reload*6.f + Sweep*3.f, Shoulder*B + Low*7.f - Reload*6.f, -Low*13.f - BobY*100.f*B + Reload*2.f);
+	ViewModel->SetRelativeLocationAndRotation(L, FRotator(Kick*5.f - Low*23.f + Reload*12.f,
+		-2.5f*(1.f-AdsK) + (Pistol ? 4.65f*AdsK : 0.f) - SprintPose*15.f + Sweep*5.f, -Reload*32.f - Low*17.f + Shoulder*B + (Pistol ? 12.f*AdsK : 0.f)));
+	if (Move) Hands->SetRelativeTransform(ViewModel->GetRelativeTransform());
+	Hands->SetVisibility(Move != nullptr);
+	ViewModel->SetVisibility(!Move);
 }
 
 float UZWeaponComponent::Hunger() const
@@ -952,5 +1036,6 @@ void UZWeaponComponent::ClientShot_Implementation(FName WeaponId)
     if (GetOwner()->HasAuthority()) return;
     if (auto* Sound = UZAudioSubsystem::Get(this)) Sound->Shot(WeaponId);
     FlashT = 0.05f;
-    Kick = 0.75f;
+	ShotElapsed = 0.f;
+	Kick = 0.75f;
 }

@@ -23,6 +23,12 @@ private:
 	bool Allie = false;
 	bool Place = false;
 	bool Marche = false;
+	bool Histoire = false;
+	FName Role;
+	float Parole = 0.f;
+	UPROPERTY() TObjectPtr<class UAnimSequence> Parler;
+	UPROPERTY() TObjectPtr<class UAnimSequence> Actuelle;
+	void Animer(float Dt, const FVector& VersJoueur, bool Dialogue);
 	float Appel = 0.f;
 	float Aide = 0.f;
 	float Calcul = 0.f;

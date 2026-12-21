@@ -75,7 +75,8 @@ AZPlayerCharacter::AZPlayerCharacter()
 	// Lampe torche : faisceau chaud de 33°, portée 34 m, ombres.
 	Torch = CreateDefaultSubobject<USpotLightComponent>(TEXT("Torch"));
 	Torch->SetupAttachment(Camera);
-	Torch->SetRelativeLocation(FVector(10.f, 18.f, -14.f));
+	// Décaler le faisceau à gauche pour ne pas surexposer la culasse dans la vue FPS.
+	Torch->SetRelativeLocation(FVector(10.f, -19.f, 2.f));
 	Torch->SetIntensityUnits(ELightUnits::Candelas);
 	Torch->SetIntensity(TorchIntensity);
 	Torch->SetLightColor(FLinearColor(1.f, 0.88f, 0.72f));
@@ -854,6 +855,7 @@ void AZPlayerCharacter::Landed(const FHitResult& Hit)
 void AZPlayerCharacter::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	if (const auto* Local = Cast<AZPlayerController>(Controller); Local && Local->InFilm()) return;
     if (GetNetMode() != NM_Standalone)
     {
         SupportTick(Dt);
@@ -917,6 +919,11 @@ void AZPlayerCharacter::Tick(float Dt)
   GetCharacterMovement()->MaxWalkSpeed = 0.f;
   GetCharacterMovement()->StopMovementImmediately();
  }
+	if (HoldT >= 0.f)
+	{
+		bSprinting = false;
+		GetCharacterMovement()->MaxWalkSpeed = FMath::Min(115.f, GetCharacterMovement()->MaxWalkSpeed);
+	}
 	Weapons->bNoAds = bSprinting;
 	MoveInput = 0.f;
 	TickSteps(Dt);
@@ -1056,8 +1063,10 @@ void AZPlayerCharacter::TickSteps(float Dt)
 	const float Hs = GetVelocity().Size2D() / 100.f;
 	const float Was = Bob;
 	Bob += Dt * Hs * (bSprinting ? 1.55f : 1.9f);
-	Weapons->BobX = FMath::Cos(Bob) * 0.025f;
-	Weapons->BobY = bGround ? FMath::Abs(FMath::Sin(Bob)) * 0.045f : 0.f;
+	const float Stride = bGround ? FMath::Clamp(Hs / 4.2f, 0.f, 1.35f) : 0.f;
+	const float Ease = 1.f - FMath::Exp(-14.f * Dt);
+	Weapons->BobX = FMath::Lerp(Weapons->BobX, FMath::Cos(Bob) * .013f * Stride, Ease);
+	Weapons->BobY = FMath::Lerp(Weapons->BobY, (.5f - .5f * FMath::Cos(2.f*Bob)) * .019f * Stride, Ease);
 	if (bGround && Hs > 0.8f && FMath::FloorToInt(Was / UE_PI) != FMath::FloorToInt(Bob / UE_PI))
 	{
 		const float Ads = Weapons->AdsK;
@@ -1113,7 +1122,7 @@ void AZPlayerCharacter::TickTorch(float Dt)
 	const FVector E = Camera->GetComponentLocation();
 	FCollisionQueryParams Q(SCENE_QUERY_STAT(ZMBLampe), false, this);
 	const float Wd = GetWorld()->LineTraceSingleByChannel(H, E, E + Camera->GetForwardVector() * 600.f, ECC_Visibility, Q) ? H.Distance / 100.f : 6.f;
-	TorchNear = FMath::FInterpTo(TorchNear, FMath::Clamp(FMath::Pow(Wd / 4.f, 1.3f), 0.25f, 1.f), Dt, 8.f);
+	TorchNear = FMath::FInterpTo(TorchNear, FMath::Clamp(FMath::Square(Wd / 9.f), 0.006f, 1.f), Dt, 8.f);
 	Torch->SetIntensity(TorchIntensity * TorchK * TorchNear);
 	Torch->SetVisibility(TorchK > 0.01f);
 }

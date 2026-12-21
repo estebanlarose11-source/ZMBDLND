@@ -4,6 +4,9 @@
 #include "Audio/ZAudioSubsystem.h"
 #include "Zombies/ZPopulationSubsystem.h"
 #include "ZEntraide.h"
+#include "Donnees/ZAssetsSubsystem.h"
+#include "Progression/ZProgressionSubsystem.h"
+#include "ZMBLAND.h"
 #include "ZRelais.h"
 #include "Core/ZCoord.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -23,13 +26,17 @@ AZSecours::AZSecours()
 	AutoPossessAI = EAutoPossessAI::Disabled;
 	GetCharacterMovement()->bRunPhysicsWithNoController = true;
 	GetCharacterMovement()->bOrientRotationToMovement = true;
-	GetCharacterMovement()->MaxWalkSpeed = 325.f;
+	GetCharacterMovement()->MaxWalkSpeed = 245.f;
+	GetCharacterMovement()->MaxAcceleration = 450.f;
+	GetCharacterMovement()->BrakingDecelerationWalking = 540.f;
+	GetCharacterMovement()->RotationRate = FRotator(0.f, 240.f, 0.f);
+	bUseControllerRotationYaw = false;
 	GetCapsuleComponent()->InitCapsuleSize(32.f,88.f);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn,ECR_Ignore);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_GameTraceChannel1,ECR_Ignore);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility,ECR_Ignore);
 	GetMesh()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	GetMesh()->SetRelativeLocation(FVector(0,0,-88));
+	GetMesh()->SetRelativeLocationAndRotation(FVector(0,0,-88), FRotator(0,90,0));
 	Repere = CreateDefaultSubobject<UTextRenderComponent>(TEXT("RepereAide"));
 	Repere->SetupAttachment(GetRootComponent());
 	Repere->SetRelativeLocation(FVector(0,0,105));
@@ -42,29 +49,42 @@ void AZSecours::Creer(UWorld* Monde)
 {
 	UZMondeSubsystem* M = UZMondeSubsystem::Get(Monde);
 	if (!M) return;
-	for (int32 I=0; I<2; ++I)
+	UZAssetsSubsystem* Assets = UZAssetsSubsystem::Get(Monde);
+	if (!Assets) return;
+	const FName Roles[] = {"soins", "veille", "camille", "marc"};
+	const TCHAR* Noms[] = {TEXT("Secouriste"), TEXT("Éclaireur"), TEXT("Camille Moreau"), TEXT("Marc Delacroix")};
+	const FVector Sites[] = {ZCoord::Ground(51.6,110.92), ZCoord::Ground(42.99,44.53),
+		ZCoord::Ground(59.3,46.6), ZCoord::Ground(14.55,60.45)};
+	for (int32 I=0; I<UE_ARRAY_COUNT(Roles); ++I)
 	{
 		FActorSpawnParameters Sp;
 		Sp.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		const FVector Sol = I==0 ? ZCoord::Ground(51.6,110.92,0.) : ZCoord::Ground(42.99,44.53,0.);
+		const FVector Sol = Sites[I];
 		AZSecours* A = Monde->SpawnActor<AZSecours>(StaticClass(),Sol+FVector(0.,0.,92.),FRotator::ZeroRotator,Sp);
 		if (!A) continue;
 		A->Medical = I==0;
-		A->Cle = I==0 ? TEXT("soins_hopital") : TEXT("veille_ecole");
-		A->Allie = M->Secourus.Contains(A->Cle);
+		A->Histoire = I>=2;
+		A->Role = Roles[I];
+		A->Cle = A->Histoire ? Roles[I] : FName(I==0 ? TEXT("soins_hopital") : TEXT("veille_ecole"));
+		A->Allie = !A->Histoire && M->Secourus.Contains(A->Cle);
 		A->Aide = M->DelaisAllies.FindRef(A->Cle);
-		A->Repere->SetText(FText::FromString(I==0 ? TEXT("Secouriste") : TEXT("Éclaireur")));
-		const FString Base = I==0 ? TEXT("/Game/ZMB/Secours/Soins/") : TEXT("/Game/ZMB/Secours/Veille/");
-		if (USkeletalMesh* Sk = LoadObject<USkeletalMesh>(nullptr,*(Base+TEXT("SK_Allie.SK_Allie")),nullptr,LOAD_NoWarn))
+		A->Repere->SetText(FText::FromString(Noms[I]));
+		A->Repere->SetWorldSize(10.f);
+		USkeletalMesh* Sk = Assets->Skeletal(FName(*(TEXT("pnj/") + Roles[I].ToString())));
+		A->Repos = Assets->PersonClip(Roles[I], "repos");
+		A->Pas = Assets->PersonClip(Roles[I], "marche");
+		A->Parler = Assets->PersonClip(Roles[I], "parler");
+		if (Sk && A->Repos)
 		{
 			A->GetMesh()->SetSkeletalMesh(Sk);
-			A->Repos = LoadObject<UAnimSequence>(nullptr,*(Base+TEXT("A_Repos.A_Repos")),nullptr,LOAD_NoWarn);
-			A->Pas = LoadObject<UAnimSequence>(nullptr,*(Base+TEXT("A_Marche.A_Marche")),nullptr,LOAD_NoWarn);
-			if (A->Repos) A->GetMesh()->PlayAnimation(A->Repos,true);
+			A->Actuelle = A->Repos;
+			A->GetMesh()->PlayAnimation(A->Repos,true);
+			A->GetMesh()->SetPosition(.28f * I, false);
 		}
+		else UE_LOG(LogZMB, Warning, TEXT("Distribution absente pour %s"), Noms[I]);
 		A->GetCharacterMovement()->DisableMovement();
 		A->SetActorHiddenInGame(true);
-		M->Register(A);
+		if (!A->Histoire) M->Register(A);
 	}
 }
 
@@ -106,8 +126,27 @@ void AZSecours::Interact(AZPlayerCharacter* P)
 	{
 		M->Secourus.Add(Cle);
 		Allie = true;
+		Parole = 2.4f;
 		P->Say(Medical ? TEXT("Je te soigne si ça tourne mal.") : TEXT("Je couvre tes arrières."),FLinearColor::White);
 	}
+}
+
+void AZSecours::Animer(float Dt, const FVector& VersJoueur, bool Dialogue)
+{
+	const float Vitesse = GetVelocity().Size2D();
+	Marche = Vitesse > (Marche ? 9.f : 23.f);
+	if (!Marche && VersJoueur.SizeSquared() < 850.*850.)
+	{
+		FRotator Visee(0., VersJoueur.Rotation().Yaw, 0.);
+		SetActorRotation(FMath::RInterpTo(GetActorRotation(), Visee, Dt, 4.f));
+	}
+	UAnimSequence* Clip = Marche ? Pas.Get() : (Dialogue ? Parler.Get() : Repos.Get());
+	if (Clip && Clip != Actuelle)
+	{
+		Actuelle = Clip;
+		GetMesh()->PlayAnimation(Clip,true);
+	}
+	if (Clip) GetMesh()->SetPlayRate(Marche ? FMath::Clamp(Vitesse/145.f, .38f, 1.75f) : 1.f);
 }
 
 void AZSecours::Tick(float Dt)
@@ -117,6 +156,13 @@ void AZSecours::Tick(float Dt)
 	if (!P || !P->IsAlive()) return;
 	UZMondeSubsystem* MondeActif = UZMondeSubsystem::Get(this);
 	if (!MondeActif) return;
+	const auto* Pr = UZProgressionSubsystem::Get(this);
+	if (Histoire && (!Pr || !(Role=="camille" ? Pr->bCamille : Pr->bMarc)))
+	{
+		SetActorHiddenInGame(true);
+		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		return;
+	}
 	const FVector But = P->GetActorLocation();
 	const int32 Consigne = MondeActif->OrdresAllies.FindRef(Cle);
 	const bool Mobile = ZRelais::Mobile(Consigne);
@@ -131,7 +177,24 @@ void AZSecours::Tick(float Dt)
 		UNavigationSystemV1* Nav = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
 		const FVector Origine = Allie && !Mobile && Poste ? *Poste : Allie ? But - P->GetActorForwardVector()*150. + P->GetActorRightVector()*(Medical ? 80. : -80.) : GetActorLocation();
 		if (!Nav || !Nav->ProjectPointToNavigation(Origine,N,FVector(180.,180.,180.))) return;
+		// Choisir un sol libre, même si une caisse fait partie de la surface navigable.
+		if (Histoire)
+		{
+			FCollisionQueryParams Check(SCENE_QUERY_STAT(ZAbri),false,this);
+			for (int32 I=0;I<=24;++I)
+			{
+				const FVector Candidat = Origine + FVector(I==0 ? 0. : I<=12 ? 90. : 155.,0.,0.).RotateAngleAxis(30.*I,FVector::UpVector);
+				FNavLocation Test;
+				if (!Nav->ProjectPointToNavigation(Candidat,Test,FVector(40,40,130)) || FMath::Abs(Test.Location.Z)>17.) continue;
+				if (GetWorld()->OverlapBlockingTestByChannel(Test.Location+FVector(0,0,86),FQuat::Identity,
+					ECC_Pawn,FCollisionShape::MakeCapsule(39.f,85.f),Check)) continue;
+				N=Test;
+				break;
+			}
+		}
+		GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 		SetActorLocation(N.Location+FVector(0,0,90));
+		UE_LOG(LogZMB, Log, TEXT("Survivant %s : %s"), *Role.ToString(), *N.Location.ToString());
 		Etape = GetActorLocation();
 		GetCharacterMovement()->SetMovementMode(MOVE_Walking);
 		SetActorHiddenInGame(false);
@@ -141,19 +204,24 @@ void AZSecours::Tick(float Dt)
 	const double D = FVector::Dist(But,Ici);
 	Repere->SetVisibility(D < (Allie ? 450. : 850.) && Libre(P));
 	Repere->SetWorldRotation((But-Ici).Rotation());
+	Parole = FMath::Max(0.f, Parole-Dt);
+	const bool Dialogue = Histoire && Pr && Pr->Speaking() && FName(*Pr->LastWho()) == Role;
+	Animer(Dt, But-Ici, Dialogue || Parole > 0.f);
+	if (Histoire) return;
 	if (!Allie)
 	{
 		Appel -= Dt;
-		if (D<1800. && Appel<=0.f)
+		if (D<1500. && D>360. && Appel<=0.f && (!Pr || !Pr->Speaking()))
 		{
 			Appel = 18.f;
+			Parole = 2.2f;
 			if (UZAudioSubsystem* A = UZAudioSubsystem::Get(this)) A->PlayAt(TEXT("horror_cri"),Ici,-6.f);
 			P->Say(Medical ? TEXT("À l’aide ! Dans l’hôpital !") : TEXT("À l’école ! Ne me laissez pas !"),FLinearColor::White);
 		}
 		return;
 	}
 	// Regroupement après un changement de secteur, hors champ et derrière un obstacle.
-	GetCharacterMovement()->MaxWalkSpeed = Consigne == 2 ? 155.f : 325.f;
+	GetCharacterMovement()->MaxWalkSpeed = Consigne == 2 ? 135.f : 245.f;
 	HorsPortee = Mobile && D>2500. ? HorsPortee+Dt : 0.f;
 	if (HorsPortee>10.f && !Libre(P))
 	{
@@ -213,9 +281,4 @@ void AZSecours::Tick(float Dt)
 	MondeActif->DelaisAllies.FindOrAdd(Cle) = Aide;
 	const bool Avance = Mobile && D>165. && FVector::Dist2D(Ici,Etape)>30.;
 	if (Avance) AddMovementInput((Etape-Ici).GetSafeNormal2D(),1.f);
-	if (Avance!=Marche && Repos && Pas)
-	{
-		Marche = Avance;
-		GetMesh()->PlayAnimation(Marche ? Pas.Get() : Repos.Get(),true);
-	}
 }

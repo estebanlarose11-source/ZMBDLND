@@ -402,6 +402,19 @@ void AZCorpse::Setup(FName Type, const FVector& Where, float MapYaw)
 	SetActorLocation(Where);
 	SetActorRotation(FRotator(0.f, ZCoord::ObjectYaw(MapYaw), 0.f));
 	UZAssetsSubsystem* A = UZAssetsSubsystem::Get(this);
+	const FName Pose(*(TEXT("corps/")+Type.ToString()));
+	if (A && !A->PathOf(Pose).IsEmpty())
+	{
+		if (auto* SolMesh=Cast<UStaticMesh>(A->Asset(Pose,UStaticMesh::StaticClass())))
+		{
+			FHitResult Hit;
+			if (GetWorld()->LineTraceSingleByChannel(Hit,Where+FVector(0,0,35),Where-FVector(0,0,45),
+				ECC_Visibility, FCollisionQueryParams(SCENE_QUERY_STAT(ZPose),false,this)) && Hit.ImpactNormal.Z>.8)
+				SetActorLocation(Hit.ImpactPoint);
+			Shape->SetStaticMesh(SolMesh);
+			return;
+		}
+	}
 	USkeletalMesh* Sk = A ? A->Skeletal(FName(*(TEXT("zombies3d/") + Type.ToString()))) : nullptr;
 	UAnimSequenceBase* Death = (A && Sk) ? A->ZombieAnim(Type, TEXT("death"), Sk) : nullptr;
 	if (Sk)
@@ -409,7 +422,17 @@ void AZCorpse::Setup(FName Type, const FVector& Where, float MapYaw)
 		Body->SetSkeletalMesh(Sk);
 		if (Death)
 		{
-			// la dernière image de la chute : couché par terre
+			// Recaler les poses glTF sur le sol. La fin de la chute descend sous le pivot
+			// des pieds, d'une hauteur différente suivant le squelette.
+			static const TMap<FName,float> Hauteur = {{"ouvrier",22.f},{"civil",15.f},{"blouse",17.f},
+				{"employee",22.f},{"femme",12.f},{"soldat",9.f},{"policier",8.f},{"costume",18.f},
+				{"brute",17.f},{"colosse",15.f}};
+			FVector Pied = Where;
+			FHitResult Sol;
+			if (GetWorld()->LineTraceSingleByChannel(Sol, Where+FVector(0,0,35),Where-FVector(0,0,45),
+				ECC_Visibility, FCollisionQueryParams(SCENE_QUERY_STAT(ZCorps), false, this)) && Sol.ImpactNormal.Z>.8)
+				Pied.Z=Sol.ImpactPoint.Z;
+			SetActorLocation(Pied+FVector(0,0,Hauteur.FindRef(Type)));
 			Body->PlayAnimation(Death, false);
 			Body->SetPosition(FMath::Max(0.f, Death->GetPlayLength() - 0.02f), false);
 			Body->Stop();

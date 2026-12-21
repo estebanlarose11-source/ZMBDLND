@@ -1,5 +1,6 @@
 #include "Interface/ZMenuWidget.h"
 #include "Engine/World.h"
+#include "PipelineStateCache.h"
 #include "Core/ZPlayerController.h"
 #include "Progression/ZSaveSubsystem.h"
 #include "Progression/ZProgressionSubsystem.h"
@@ -24,7 +25,7 @@
 namespace
 {
 	const FVector2D Ref(1920.f, 1080.f);
-	const FLinearColor Gold(FColor(224, 176, 32));
+	const FLinearColor Gold(FColor(239, 185, 104));
 	const FLinearColor Cream(FColor(243, 234, 210));
 	const FLinearColor Sand(FColor(207, 197, 174));
 	const FLinearColor Dim(FColor(143, 134, 112));
@@ -503,6 +504,7 @@ void UZMenuWidget::Side(int32 Dir)
 
 void UZMenuWidget::Activate(int32 I)
 {
+	if (Screen == EZEcran::Titre && !bWarm) return;
 	if (!Items.IsValidIndex(I))
 	{
 		return;
@@ -564,6 +566,7 @@ void UZMenuWidget::Do(FName Act)
 	{
 		if (!Pa) return;
 		Pa->Diff = Act;
+		Pa->bStartChapter = true;
 		Pa->bTitle = false;
 		if (Pa->SpawnedDiff == Act)
 		{
@@ -589,7 +592,7 @@ void UZMenuWidget::Do(FName Act)
 	}
 	else if (Act == "restart")
 	{
-		if (Pa) Pa->bTitle = false;
+		if (Pa) { Pa->bTitle = false; Pa->bStartChapter = true; }
 		if (Save) Save->NewGame(PC);
 	}
 	else if (Act == "title")
@@ -732,6 +735,14 @@ void UZMenuWidget::NativeTick(const FGeometry& G, float Dt)
 {
 	Super::NativeTick(G, Dt);
 	OpenT += Dt;
+	if (Screen == EZEcran::Titre && !bWarm)
+	{
+		const uint32 Left = PipelineStateCache::NumActivePrecacheRequests();
+		WarmPeak = FMath::Max(WarmPeak, Left);
+		WarmLeft = Left;
+		ReadyTime = Left ? 0.f : ReadyTime + Dt;
+		bWarm = ReadyTime > .4f || OpenT > 150.f;
+	}
 	WaitT += Dt;
 	KeyMsgT = FMath::Max(0.f, KeyMsgT - Dt);
 }
@@ -917,7 +928,7 @@ int32 UZMenuWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allotte
 	const FCtx C{OutDrawElements, AllottedGeometry, (Size - Ref * S) * 0.5f, S, LayerId + 1};
 	{
 		const FLinearColor Fond = Screen == EZEcran::Titre
-			? FLinearColor(0.009f, 0.015f, 0.019f, 1.f)
+			? FLinearColor(0.004f, 0.012f, 0.015f, .83f)
 			: FLinearColor(0.f, 0.f, 0.f, Screen == EZEcran::Fin ? 0.82f : 0.78f);
 		const FSlateRoundedBoxBrush Veil(FLinearColor::White, 0.f);
 		FSlateDrawElement::MakeBox(OutDrawElements, C.Layer, AllottedGeometry.ToPaintGeometry(), &Veil, ESlateDrawEffect::None, Fond);
@@ -925,13 +936,24 @@ int32 UZMenuWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allotte
 	const APlayerController* PC = GetOwningPlayer();
 	const float Blink = 0.75f + 0.25f * FMath::Sin(OpenT * 5.f);
 
+	if (Screen == EZEcran::Titre && !bWarm)
+	{
+		const float Progress = 1.f - float(WarmLeft) / float(FMath::Max(1u,WarmPeak));
+		Txt(C, TEXT("LA BRÈCHE"), 0.f, 493.f, 74.f, Cream, 1, 1920.f, true);
+		Txt(C, TEXT("CHAPITRE  01     /     PRÉPARATION DU DÉCOR"), 0.f, 554.f, 20.f, Gold, 1, 1920.f, true);
+		Box(C, R(695.f,595.f,530.f,3.f), FLinearColor(.07f,.1f,.11f), FLinearColor::Transparent, 0.f, 0.f);
+		Box(C, R(695.f,595.f,FMath::Max(2.f,530.f*Progress),3.f), Gold, FLinearColor::Transparent, 0.f, 0.f);
+		Txt(C, TEXT("Le premier lancement peut prendre quelques minutes."), 0.f, 657.f, 19.f, Sand, 1, 1920.f);
+		return C.Layer + 2;
+	}
+
 	// --- les en-têtes de chaque écran
 	switch (Screen)
 	{
 	case EZEcran::Titre:
-		Txt(C, TEXT("ZMBLAND"), 0.f, 300.f, 190.f, Cream, 1, 1920.f, true);
-		Txt(C, TEXT("LA BRÈCHE  ·  COMPLEXE DE CONFINEMENT  ·  2026"), 0.f, 362.f, 22.f, FLinearColor(FColor(216, 201, 168)), 1, 1920.f);
-		Txt(C, TEXT("Souris : clic · clavier : flèches et Entrée, C continuer, 1 normal, 2 compliqué · manette : croix et A"), 0.f, 840.f, 19.f, Sand, 1, 1920.f);
+		Txt(C, TEXT("ZMBLAND"), 0.f, 287.f, 165.f, Cream, 1, 1920.f, true);
+		Txt(C, TEXT("CHAPITRE  01     /     LA BRÈCHE     ·     2026"), 0.f, 362.f, 22.f, FLinearColor(FColor(216, 201, 168)), 1, 1920.f);
+		Txt(C, TEXT("Flèches et Entrée pour choisir     /     C pour continuer     /     Croix et A à la manette"), 0.f, 840.f, 19.f, Sand, 1, 1920.f);
 		if (const UZPartieSubsystem* Pa = UZPartieSubsystem::Get(PC))
 		{
 			// la ligne d'aide suit les touches des Options

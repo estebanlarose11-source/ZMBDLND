@@ -97,6 +97,10 @@ private:
 	int32 Sel = 0;
 	int32 DragI = -1;
 	float OpenT = 0.f;
+	bool bWarm = false;
+	float ReadyTime = 0.f;
+	uint32 WarmLeft = 0;
+	uint32 WarmPeak = 0;
 	FZFin Fin;
 	TArray<TPair<FString, FString>> Rows;     // fin : le bilan
 	FString Summary;                          // titre : ce que contient la sauvegarde

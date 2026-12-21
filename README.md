@@ -4,7 +4,8 @@ FPS solo de survie et d'horreur réaliste, en français : un complexe scientifiq
 autour, une population de zombies fixe, la fouille, le troc, les blessures, et une campagne qui mène à l'extraction.
 PC, manette ou clavier + souris. Moteur : **Unreal Engine 5** (C++), branche **`ue5`**.
 
-- **Compiler et jouer** : `unreal/README.md`
+- [Jouer au chapitre 1 et créer l’exécutable Windows](unreal/ZMBLAND/CHAPITRE-1.md)
+- [Documentation générale du projet Unreal](unreal/README.md)
 - **Ce qui reste à faire** : `A-FAIRE.md`
 - **Architecture et correspondance des systèmes** : `unreal/MIGRATION.md`
 - **Modèles, textures, animations** : `unreal/ASSETS-UE5.md`, `unreal/ASSETS-LISTE.csv`, et ce qui manque :

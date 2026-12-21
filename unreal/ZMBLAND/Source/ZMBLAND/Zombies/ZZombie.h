@@ -154,6 +154,10 @@ private:
 	bool bEatChecked = false;
 	FVector EatAt = FVector::ZeroVector;   // pose « repas » : le corps sur lequel il est penché
 	float ZStep = 0.f;
+	float GaitPhase = 0.f;
+	float SmoothedSpeed = 0.f;
+	float StrideScale = 1.f;
+	float SideStep = 0.f;
 	float WakeT = -1.f;
 	float DeadT = -1.f;
 	float FallSign = 1.f;

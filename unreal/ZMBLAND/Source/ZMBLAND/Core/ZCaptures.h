@@ -52,4 +52,8 @@ private:
 	bool bQuit = false;
 	int32 OldGod = 0;
 	int32 Written = 0;
+	int32 EtapeFinale = 0;
+	int32 Checkpoint = 0;
+	float NextAction = 0.f;
+	void TestChapitre();
 };

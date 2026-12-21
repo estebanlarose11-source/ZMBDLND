@@ -11,7 +11,7 @@
 namespace
 {
 	constexpr double X0 = -201.0, Z0 = -89.0, X1 = 257.0, Z1 = 319.0;
-	constexpr int32 Ppm = 2;
+	constexpr int32 Ppm = 4;
 
 	const ZCarte::FLieu LieuxDef[] = {
 		{ TEXT("Maison Mercier"), FVector2D(-180.0, 43.0) },
@@ -57,7 +57,7 @@ UTexture2D* ZCarte::Texture(const UObject* WorldContext)
 	}
 	const int32 W = int32(X1 - X0) * Ppm, H = int32(Z1 - Z0) * Ppm;
 	TArray<FColor> Px;
-	Px.Init(FColor(16, 17, 19, 255), W * H);
+	Px.Init(FColor(13, 26, 30, 255), W * H);
 	auto Fill = [&](double Ax, double Az, double Bx, double Bz, const FColor& Col)
 	{
 		const int32 I0 = FMath::Clamp(FMath::FloorToInt((FMath::Min(Ax, Bx) - X0) * Ppm), 0, W);
@@ -86,13 +86,13 @@ UTexture2D* ZCarte::Texture(const UObject* WorldContext)
 	{
 		const int32 Vx0 = int32(V->GetNumberField(TEXT("x0"))), Vz0 = int32(V->GetNumberField(TEXT("z0")));
 		const int32 Nx = int32(V->GetNumberField(TEXT("nx"))), Nz = int32(V->GetNumberField(TEXT("nz")));
-		Fill(Vx0, Vz0, Vx0 + Nx, Vz0 + Nz, FColor(40, 42, 41, 255));
+		Fill(Vx0, Vz0, Vx0 + Nx, Vz0 + Nz, FColor(25, 45, 50, 255));
 		const TSharedPtr<FJsonObject>* Ax = nullptr;
 		if (Ru.IsValid() && Ru->TryGetObjectField(TEXT("axes"), Ax))
 		{
 			const TArray<TSharedPtr<FJsonValue>>* Xs = nullptr;
 			const TArray<TSharedPtr<FJsonValue>>* Zs = nullptr;
-			const FColor Road(58, 60, 61, 255);
+			const FColor Road(69, 92, 96, 255);
 			if ((*Ax)->TryGetArrayField(TEXT("x"), Xs))
 			{
 				for (const TSharedPtr<FJsonValue>& A : *Xs)
@@ -119,7 +119,7 @@ UTexture2D* ZCarte::Texture(const UObject* WorldContext)
 				{
 					const uint8 Hh = Hs[j * Nx + i];
 					if (Hh == 0) continue;
-					Fill(Vx0 + i, Vz0 + j, Vx0 + i + 1, Vz0 + j + 1, Hh >= 12 ? FColor(104, 96, 84, 255) : FColor(70, 72, 66, 255));
+					Fill(Vx0 + i, Vz0 + j, Vx0 + i + 1, Vz0 + j + 1, Hh >= 12 ? FColor(128, 138, 125, 255) : FColor(51, 74, 78, 255));
 				}
 			}
 		}
@@ -139,8 +139,8 @@ UTexture2D* ZCarte::Texture(const UObject* WorldContext)
 			if (Rv->AsObject()->TryGetArrayField(TEXT("r"), Rr) && Rr->Num() == 4)
 			{
 				const double A = (*Rr)[0]->AsNumber(), B = (*Rr)[1]->AsNumber(), C = (*Rr)[2]->AsNumber(), D = (*Rr)[3]->AsNumber();
-				Fill(A - 0.5, B - 0.5, C + 0.5, D + 0.5, FColor(30, 29, 27, 255));     // les murs
-				Fill(A, B, C, D, FColor(86, 80, 68, 255));
+				Fill(A - 0.5, B - 0.5, C + 0.5, D + 0.5, FColor(15, 30, 33, 255));     // les murs
+				Fill(A, B, C, D, FColor(67, 93, 92, 255));
 			}
 		}
 	}

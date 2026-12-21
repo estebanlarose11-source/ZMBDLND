@@ -1,4 +1,13 @@
 #include "Core/ZCaptures.h"
+#include "PipelineStateCache.h"
+#include "Sac/ZInventoryComponent.h"
+#include "Armes/ZWeaponComponent.h"
+#include "Monde/ZSecours.h"
+#include "Monde/ZMondeSubsystem.h"
+#include "Monde/ZSearchSpot.h"
+#include "Progression/ZProgressionSubsystem.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Engine/SkeletalMesh.h"
 #include "Core/ZCoord.h"
 #include "Core/ZPartieSubsystem.h"
 #include "Core/ZPlayerController.h"
@@ -122,6 +131,28 @@ void AZCaptures::Start(UWorld* W, bool bQuitAtEnd)
 		return;
 	}
 	C->bQuit = bQuitAtEnd;
+	if (bQuitAtEnd && W->GetNetMode()==NM_Standalone && FParse::Param(FCommandLine::Get(), TEXT("zmbchapitre")))
+	{
+		C->Shots.Reset();
+		for (const TCHAR* Name : {TEXT("prologue_radio"),TEXT("prologue_ville"),TEXT("prologue_porte"),
+			TEXT("prologue_badge"),TEXT("depart"),TEXT("visee"),TEXT("recharger"),TEXT("fouiller"),
+			TEXT("badge"),TEXT("camille"),TEXT("marc"),TEXT("soins"),TEXT("veille"),TEXT("galeries"),TEXT("casier")})
+			C->Shots.Add(Screen(Name,EKind::Fin));
+		C->Checkpoint = 1;
+		C->NextAction = W->GetTimeSeconds()+.65f;
+	}
+	if (bQuitAtEnd && W->GetNetMode()==NM_Standalone && FParse::Param(FCommandLine::Get(), TEXT("zmbfinale")))
+	{
+		C->Shots.Reset();
+		C->Shots.Add(World(TEXT("test_colosse"), 70., 0., 142., 60., 142.));
+		C->EtapeFinale = 1;
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("zmbsas")))
+	{
+		C->Shots.Reset();
+		C->Shots.Add(World(TEXT("test_sas"), 9.5, 0, 11.5, 9.5, 1));
+		C->Shots.Add(Screen(TEXT("test_zombie"), EKind::Zombie));
+	}
 	// rien ne blesse pendant le tour (zmb.dieu 1), remis comme avant à la fin
 	if (IConsoleVariable* God = IConsoleManager::Get().FindConsoleVariable(TEXT("zmb.dieu")))
 	{
@@ -130,7 +161,9 @@ void AZCaptures::Start(UWorld* W, bool bQuitAtEnd)
 	}
 	IFileManager::Get().MakeDirectory(*C->Dir(), true);
 	UE_LOG(LogZMB, Log, TEXT("Captures : %d images vers %s"), C->Shots.Num(), *C->Dir());
-	C->Begin(0);
+	// Attendre le premier rendu complet du paquet Windows avant de mesurer les scènes.
+	C->T0 = FPlatformTime::Seconds();
+	C->Cur = -2;
 }
 
 void AZCaptures::CheckCommandLine(UWorld* W)
@@ -147,7 +180,9 @@ void AZCaptures::CheckCommandLine(UWorld* W)
 	}
 	// quelques secondes : la carte, les zombies et la lumière se posent
 	FTimerHandle H;
-	W->GetTimerManager().SetTimer(H, FTimerDelegate::CreateWeakLambda(W, [W]() { AZCaptures::Start(W, true); }), 8.f, false);
+	const float Delay = (FParse::Param(FCommandLine::Get(), TEXT("zmbsas")) ||
+		FParse::Param(FCommandLine::Get(), TEXT("zmbchapitre"))) ? 1.f : 8.f;
+	W->GetTimerManager().SetTimer(H, FTimerDelegate::CreateWeakLambda(W, [W]() { AZCaptures::Start(W, true); }), Delay, false);
 }
 
 FString AZCaptures::Dir() const
@@ -245,8 +280,18 @@ void AZCaptures::Begin(int32 I)
 			return;
 		}
 		const FVector Zl = Best->GetActorLocation();
-		const FVector At = Zl + Best->GetActorForwardVector().GetSafeNormal2D() * 450.f + FVector(0, 0, 10.f);
-		Place(At, Zl + FVector(0, 0, 40.f), 0.f);
+		FVector At = Zl + Best->GetActorForwardVector().GetSafeNormal2D() * 360.f + FVector(0, 0, 10.f);
+		FCollisionQueryParams Q(SCENE_QUERY_STAT(ZTestZombie),false,P);
+		Q.AddIgnoredActor(Best);
+		for (int32 K=0;K<24;++K)
+		{
+			const FVector Delta=Best->GetActorForwardVector().GetSafeNormal2D().RotateAngleAxis(K*30.,FVector::UpVector);
+			const FVector Try=Zl+Delta*(K<12 ? 375. : 245.)+FVector(0,0,12);
+			if (!W->OverlapBlockingTestByChannel(Try,FQuat::Identity,ECC_Pawn,FCollisionShape::MakeCapsule(36,84),Q) &&
+				!W->LineTraceTestByChannel(Try,Zl,ECC_Visibility,Q) &&
+				W->LineTraceTestByChannel(Try,Try-FVector(0,0,160),ECC_Visibility,Q)) { At=Try; break; }
+		}
+		Place(At, Zl + FVector(0, 0, 40.f), -7.f);
 		break;
 	}
 	case EKind::Titre:
@@ -297,14 +342,114 @@ void AZCaptures::Shoot(int32 I)
 void AZCaptures::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	if (Cur == -2)
+	{
+		if (PipelineStateCache::NumActivePrecacheRequests() > 0 && FPlatformTime::Seconds()-T0 < 150.) return;
+		if (Checkpoint)
+		{
+			if (auto* Pa = UZPartieSubsystem::Get(this)) Pa->bStartChapter = true;
+			NextAction=GetWorld()->GetTimeSeconds()+.65f;
+		}
+		Begin(0);
+		if (EtapeFinale)
+		{
+			if (auto* Story = UZProgressionSubsystem::Get(this))
+			{
+				Story->bOrder = Story->bElise = Story->bExitOpen = true;
+				Story->Vaccine = 2;
+				Story->Final = 1;
+			}
+		}
+		return;
+	}
 	if (!Shots.IsValidIndex(Cur))
 	{
 		return;
 	}
 	// le temps réel (le jeu est arrêté derrière les écrans) ; plus long au premier endroit et en changeant de lieu
 	const double Since = FPlatformTime::Seconds() - T0;
+	if (Checkpoint) { TestChapitre(); return; }
+	if (EtapeFinale)
+	{
+		auto* Story = UZProgressionSubsystem::Get(this);
+		auto* P = Player(GetWorld());
+		if (Since > 150. || !Story || !P)
+		{
+			UE_LOG(LogZMB, Error, TEXT("Test Cendres interrompu étape %d"), EtapeFinale);
+			Finish();
+			return;
+		}
+		if (EtapeFinale <= 2)
+		{
+			for (TActorIterator<AZZombie> It(GetWorld()); It; ++It)
+			{
+				if (It->Spawn.Type != "colosse" || It->IsDead()) continue;
+				if (EtapeFinale == 1)
+				{
+					if (!bShot)
+					{
+						const FVector Center=It->GetActorLocation();
+						FCollisionQueryParams Q(SCENE_QUERY_STAT(ZTestColosse),false,P);
+						Q.AddIgnoredActor(*It);
+						for (int32 K=0;K<12;++K)
+						{
+							const FVector Try=Center+FVector(520,0,0).RotateAngleAxis(K*30.,FVector::UpVector);
+							if (GetWorld()->OverlapBlockingTestByChannel(Try,FQuat::Identity,ECC_Pawn,FCollisionShape::MakeCapsule(36,84),Q) ||
+								GetWorld()->LineTraceTestByChannel(Try,Center,ECC_Visibility,Q) ||
+								!GetWorld()->LineTraceTestByChannel(Try,Try-FVector(0,0,180),ECC_Visibility,Q)) continue;
+							P->SetActorLocation(Try,false,nullptr,ETeleportType::TeleportPhysics);
+							break;
+						}
+						bShot=true;
+						NextAction=GetWorld()->GetTimeSeconds()+.85f;
+					}
+					P->GetController()->SetControlRotation((It->GetActorLocation()-P->GetActorLocation()).Rotation());
+					if (GetWorld()->GetTimeSeconds()<NextAction) break;
+					UE_LOG(LogZMB, Log, TEXT("Test Cendres : %s %.0f PV"), *GetNameSafe(It->GetMesh()->GetSkeletalMeshAsset()), It->Hp);
+					Shoot(0);
+					UGameplayStatics::ApplyDamage(*It, It->MaxHp*.6f, P->GetController(), P, nullptr);
+					EtapeFinale = 2;
+				}
+				else if (Story->bPhaseTwo)
+				{
+					UE_LOG(LogZMB, Log, TEXT("Test Cendres : phase 2"));
+					UGameplayStatics::ApplyDamage(*It, It->MaxHp*2.f, P->GetController(), P, nullptr);
+					P->SetActorLocation(ZCoord::Ground(70.,142.,1.15),false,nullptr,ETeleportType::TeleportPhysics);
+					EtapeFinale = 3;
+				}
+				break;
+			}
+		}
+		if (Story->Final==2 && Story->Extraction==3 && EtapeFinale==3)
+		{
+			UE_LOG(LogZMB, Log, TEXT("Test Cendres : Colosse vaincu, hélicoptère posé"));
+			Story->CendresUse(P);
+			EtapeFinale=4;
+		}
+		else if (EtapeFinale==4 && Story->Extraction==4)
+		{
+			if (auto* PC = Cast<AZPlayerController>(P->GetController()); PC && PC->InFilm() && PC->Elapsed()>2.f)
+			{
+				Shoot(Shots.Add(Screen(TEXT("extraction"), EKind::Fin)));
+				EtapeFinale=5;
+			}
+		}
+		else if (EtapeFinale==5 && UZMenuWidget::IsOpen(GetWorld()->GetFirstPlayerController()))
+		{
+			UE_LOG(LogZMB, Log, TEXT("Test Cendres OK : embarquement et bilan"));
+			Shoot(Shots.Add(Screen(TEXT("bilan"), EKind::Fin)));
+			EtapeFinale=6;
+			T0=FPlatformTime::Seconds();
+		}
+		else if (EtapeFinale==6 && Since>.8)
+		{
+			Finish();
+		}
+		return;
+	}
 	const EKind K = Shots[Cur].Kind;
-	const double Wait = (K == EKind::Monde || K == EKind::Zombie) ? (Cur == 0 ? 6.0 : 3.5) : 1.2;
+	const double Wait = FParse::Param(FCommandLine::Get(), TEXT("zmbsas")) ? 1.0 :
+		((K == EKind::Monde || K == EKind::Zombie) ? (Cur == 0 ? 6.0 : 3.5) : 1.2);
 	if (!bShot && Since >= Wait)
 	{
 		Shoot(Cur);
@@ -339,4 +484,128 @@ void AZCaptures::Finish()
 		}), 1.5f, false);
 	}
 	SetLifeSpan(3.f);
+}
+
+// Parcours de contrôle hors sauvegarde. Les déplacements entre sites sont des téléportations de test.
+void AZCaptures::TestChapitre()
+{
+	const float Now = GetWorld()->GetTimeSeconds();
+	if (Now < NextAction) return;
+	auto* P = Player(GetWorld());
+	auto* Story = UZProgressionSubsystem::Get(this);
+	auto* PC = Cast<AZPlayerController>(GetWorld()->GetFirstPlayerController());
+	auto Stop = [this](const TCHAR* Why)
+	{
+		UE_LOG(LogZMB, Error, TEXT("Test chapitre interrompu %d : %s"), Checkpoint, Why);
+		Finish();
+	};
+	if (!Story || !P || !PC || !P->Weapons || !P->Weapons->Gun() || !P->Sac) return Stop(TEXT("initialisation"));
+	if (FPlatformTime::Seconds()-T0 > 120.) return Stop(TEXT("délai"));
+	auto Move = [&](FVector At, FVector Target)
+	{
+		P->SetActorLocation(At,false,nullptr,ETeleportType::TeleportPhysics);
+		P->GetCharacterMovement()->StopMovementImmediately();
+		PC->SetControlRotation((Target - (At+FVector(0,0,65))).Rotation());
+	};
+	auto Next = [&](float Wait) { ++Checkpoint; NextAction = Now+Wait; };
+	if (Checkpoint<=4)
+	{
+		const float Mark[] = {2.8f,6.8f,11.3f,14.6f};
+		if (!PC->IsPrologue()) return Stop(TEXT("prologue"));
+		if (PC->Elapsed() < Mark[Checkpoint-1]) return;
+		Shoot(Checkpoint-1);
+		Next(.1f);
+		return;
+	}
+	switch (Checkpoint)
+	{
+	case 5:
+		if (PC->InFilm()) return;
+		if (PC->GetViewTarget()!=P) return Stop(TEXT("caméra"));
+		Next(.7f); return;
+	case 6: Shoot(4); P->Weapons->SetAim(true); Next(.55f); return;
+	case 7:
+		if (P->Weapons->AdsK < .9f) return Stop(TEXT("visée"));
+		Shoot(5); Next(.35f); return;
+	case 8: P->Weapons->SetAim(false); P->Weapons->SetFire(true); Next(.16f); return;
+	case 9:
+		P->Weapons->SetFire(false);
+		if (P->Weapons->Gun()->Mag!=15) return Stop(TEXT("tir"));
+		P->Weapons->ReloadInput(true); P->Weapons->ReloadInput(false); Next(.55f); return;
+	case 10: Shoot(6); Next(3.f); return;
+	case 11:
+		if (P->Weapons->Gun()->Mag!=16) return Stop(TEXT("rechargement"));
+		Move(ZCoord::Ground(13.45,9.12,.93),ZCoord::Ground(13.5,8.,.3));
+		Next(.55f); return;
+	case 12:
+		if (!P->UsePrompt().Text.Contains(TEXT("technicien"))) return Stop(*P->UsePrompt().Text);
+		P->UseBegin(); Next(.42f); return;
+	case 13:
+		if (P->HoldProgress()<=0.f) return Stop(TEXT("maintien"));
+		P->UseEnd(); Next(.4f); return;
+	case 14:
+		if (P->Sac->HasTool("badge_service") || P->HoldProgress()>=0.f) return Stop(TEXT("annulation"));
+		P->UseBegin(); Next(.75f); return;
+	case 15: Shoot(7); Next(1.25f); return;
+	case 16:
+		if (!P->Sac->HasTool("badge_service")) return Stop(TEXT("badge"));
+		UE_LOG(LogZMB,Log,TEXT("Test sas OK : caméra, tir, recharge, annulation et badge"));
+		Shoot(8); Next(.4f); return;
+	case 17:
+		Move(ZCoord::Ground(9.,.75,.93),ZCoord::Ground(9.,-.5,1.3));
+		Next(.65f); return;
+	case 18:
+		if (!P->UsePrompt().bCan || !P->UsePrompt().Text.Contains(TEXT("badge"))) return Stop(TEXT("lecteur"));
+		P->UseBegin(); Next(1.95f); return;
+	case 19:
+		P->UseEnd();
+		if (!UZMondeSubsystem::Get(this)->ZoneOpen("galeries")) return Stop(TEXT("porte"));
+		Shoot(13); Next(.45f); return;
+	case 20:
+		Move(ZCoord::Ground(32.75,-24,.93),ZCoord::Ground(33.74,-24,1.1));
+		Next(.75f); return;
+	case 21:
+		if (!P->UsePrompt().Text.Contains(TEXT("casier"))) return Stop(*P->UsePrompt().Text);
+		P->UseBegin(); Next(.65f); return;
+	case 22:
+		if (P->HoldProgress()<=0.f) return Stop(TEXT("ouverture casier"));
+		Shoot(14); P->UseEnd();
+		UE_LOG(LogZMB,Log,TEXT("Test galeries OK : lecteur, porte et casier"));
+		Story->bCamille=Story->bMarc=true; Next(2.5f); return;
+	default:
+		const int32 Index = (Checkpoint-23)/2;
+		const FName Roles[] = {"camille","marc","soins_hopital","veille_ecole"};
+		if (Index>=UE_ARRAY_COUNT(Roles))
+		{
+			UE_LOG(LogZMB,Log,TEXT("Test chapitre OK : sas et quatre survivants"));
+			Finish(); return;
+		}
+		if (Checkpoint%2==0) { Shoot(9+Index); Next(.4f); return; }
+		for (TActorIterator<AZSecours> It(GetWorld()); It; ++It)
+		{
+			if (It->Identite()!=Roles[Index]) continue;
+			if (It->IsHidden() || !It->GetMesh()->GetSkeletalMeshAsset()) return Stop(*Roles[Index].ToString());
+			const FVector Center = It->GetActorLocation();
+			const USkeletalMeshComponent* Model = It->GetMesh();
+			FBox Bones(ForceInit);
+			for (int32 B=0;B<Model->GetNumBones();++B) Bones+=Model->GetBoneLocation(Model->GetBoneName(B));
+			UE_LOG(LogZMB, Log, TEXT("Test %s : squelette %s, rendu %s, écart %s"),*Roles[Index].ToString(),
+				*Bones.GetSize().ToString(), *Model->Bounds.BoxExtent.ToString(), *(Bones.GetCenter()-Center).ToString());
+			FVector Eye = Center+FVector(0,220,10);
+			for (int32 I=0; I<12; ++I)
+			{
+				const FVector Test = Center+FVector(235,0,10).RotateAngleAxis(30.*I,FVector::UpVector);
+				const FVector Head(0,0,60);
+				FCollisionQueryParams Check(SCENE_QUERY_STAT(ZQA),false,P);
+				if (!GetWorld()->OverlapBlockingTestByChannel(Test, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(35.f,83.f),Check) &&
+					!GetWorld()->LineTraceTestByChannel(Center+Head,Test+Head,ECC_Visibility,Check) &&
+					!GetWorld()->LineTraceTestByChannel(Center,Test,ECC_Visibility,Check) &&
+					GetWorld()->LineTraceTestByChannel(Test,Test-FVector(0,0,155),ECC_Visibility))
+				{ Eye=Test; break; }
+			}
+			Move(Eye,Center+FVector(0,0,28));
+			Next(1.65f); return;
+		}
+		return Stop(TEXT("personnage absent"));
+	}
 }

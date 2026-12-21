@@ -8,7 +8,9 @@
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Components/AudioComponent.h"
-#include "DrawDebugHelpers.h"
+#include "Monde/ZMondeOutils.h"
+#include "Components/SpotLightComponent.h"
+#include "Audio/ZAudioSubsystem.h"
 
 namespace ZCendres
 {
@@ -98,6 +100,57 @@ void UZProgressionSubsystem::Betrayal()
  Say("depot_ok",true); Say("pourquoi"); Say("ordre"); Say("operateur"); Say("ouvrez");
 }
 
+void UZProgressionSubsystem::BaliserPiste()
+{
+ const FVector Centre = ZCoord::Ground(ZCendres::Piste.X,ZCendres::Piste.Y,.06);
+ if (!PisteEclairee.IsValid())
+ {
+  AActor* Piste=GetWorld()->SpawnActor<AActor>();
+  if (!Piste) return;
+  auto* Root=NewObject<USceneComponent>(Piste);
+  Piste->SetRootComponent(Root);
+  Root->RegisterComponent();
+  Piste->SetActorLocation(Centre);
+  auto* Ambre=ZMonde::Solid(Piste,FLinearColor(.97,.28,.05),.6f,0.f,12.f);
+  auto* Vert=ZMonde::Solid(Piste,FLinearColor(.18,.93,.58),.6f,0.f,14.f);
+  for (int32 I=0;I<12;++I)
+  {
+   const FVector Bord=FVector(100.*ZCendres::Rayon,0,0).RotateAngleAxis(30.*I,FVector::UpVector);
+   auto* Feu=NewObject<UStaticMeshComponent>(Piste);
+   Feu->SetupAttachment(Root);
+   Feu->SetCanEverAffectNavigation(false);
+   Feu->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+   Feu->SetStaticMesh(ZMonde::Cylinder());
+   Feu->SetRelativeLocation(Bord);
+   Feu->SetRelativeScale3D(FVector(.18,.18,.12));
+   Feu->SetMaterial(0, I%3==0 ? Vert : Ambre);
+   Feu->SetCastShadow(false);
+   Feu->RegisterComponent();
+  }
+  auto* Spot=NewObject<USpotLightComponent>(Piste);
+  Spot->SetupAttachment(Root);
+  Spot->SetMobility(EComponentMobility::Movable);
+  Spot->SetCastShadows(false);
+  Spot->SetLightColor(FLinearColor(.77,.87,1.));
+  Spot->SetIntensityUnits(ELightUnits::Candelas);
+  Spot->SetAttenuationRadius(4800.f);
+  Spot->SetInnerConeAngle(9.f);
+  Spot->SetOuterConeAngle(23.f);
+  Spot->SetVisibility(false);
+  Spot->RegisterComponent();
+  Phare=Spot;
+  PisteEclairee=Piste;
+ }
+ if (auto* Spot=Phare.Get())
+ {
+  const float K=Extraction>=3 ? 1.f : FMath::SmoothStep(0.f,1.f,1.f-ExtractLeft/15.f);
+  const FVector Pos=Centre+FMath::Lerp(FVector(-1800.,1200.,3450.),FVector(0,0,920),double(K));
+  Spot->SetWorldLocationAndRotation(Pos,(Centre-Pos).Rotation());
+  Spot->SetIntensity(K*14500.f);
+  Spot->SetVisibility(K>0.f && Extraction<4);
+ }
+}
+
 void UZProgressionSubsystem::TickCendres(float Dt, AZPlayerCharacter* P)
 {
  if (!Final)
@@ -147,7 +200,7 @@ void UZProgressionSubsystem::TickCendres(float Dt, AZPlayerCharacter* P)
    if (SpawnDelay>0.f) return;
    SpawnDelay=1.f;
    FVector Where;
-   if (!Pop->PickSpawn(8.f,16.f,Where))
+   if (!Pop->PickSpawn(8.f,16.f,Where,true) && !Pop->PickSpawn(5.f,9.f,Where,true))
    {
     P->Say(TEXT("Colosse · rejoignez le terrain dégagé derrière les tentes"));
     BossAt=ZCendres::Piste;
@@ -156,7 +209,7 @@ void UZProgressionSubsystem::TickCendres(float Dt, AZPlayerCharacter* P)
    const FVector At=ZCoord::ToMap(Where);
    FZZombieSpawn S;
    S.X=At.X; S.Y=At.Y; S.Z=At.Z;
-   S.Type="brute"; S.Kind="run"; S.Speed=3.1f; S.Hp=2200.f; S.DmgK=1.6f;
+   S.Type="colosse"; S.Kind="run"; S.Speed=3.1f; S.Hp=2200.f; S.DmgK=1.6f;
    Boss=Pop->SpawnExtra(S,true);
    if (!Boss) return;
    Colosse=Boss;
@@ -194,6 +247,7 @@ void UZProgressionSubsystem::TickCendres(float Dt, AZPlayerCharacter* P)
   }
   return;
  }
+ BaliserPiste();
  if (Extraction==4)
  {
   if (!bWinShown && !Speaking() && Queue.Num()==0)
@@ -216,7 +270,6 @@ void UZProgressionSubsystem::TickCendres(float Dt, AZPlayerCharacter* P)
    { bInLZ=true; break; }
   }
  }
- DrawDebugCircle(GetWorld(),ZCoord::ToUE(70.,.25,142.),600.f,64,FColor::Green,false,-1.f,0,5.f,FVector::ForwardVector,FVector::RightVector,false);
  if (!bInLZ)
  {
   if (WasInside) Say("lz_dehors");
@@ -229,7 +282,11 @@ void UZProgressionSubsystem::TickCendres(float Dt, AZPlayerCharacter* P)
  if (Extraction==2)
  {
   ExtractLeft=FMath::Max(0.f,ExtractLeft-Dt);
-  if (ExtractLeft<=15.f && !bApproach) { bApproach=true; Say("annule"); Say("pilote"); }
+  if (ExtractLeft<=15.f && !bApproach)
+  {
+   bApproach=true; Say("annule"); Say("pilote");
+   if (auto* Son=UZAudioSubsystem::Get(this)) Son->Play("helico",-18.f);
+  }
   if (ExtractLeft<=0.f) { Extraction=3; Say("helico_pose"); }
  }
 }

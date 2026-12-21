@@ -71,7 +71,7 @@ public:
 	UPROPERTY(SaveGame) int32 Jerrican = 0;        // 0 à la station, 1 porté, 2 au groupe électrogène
 	UPROPERTY(SaveGame) int32 Final = 0;           // 0, 1 combat du Colosse, 2 Colosse tombé (lot U13)
 	UPROPERTY(SaveGame) int32 FinalLeft = 0;       // zombies de la dernière vague encore à venir
-	UPROPERTY(SaveGame) int32 Extraction = 0;      // 0, 1 en route, 2 dans la zone, 3 autocar présent, 4 à bord (lot U13)
+	UPROPERTY(SaveGame) int32 Extraction = 0;      // 0, 1 en route, 2 dans la zone, 3 hélicoptère posé, 4 à bord (lot U13)
 	UPROPERTY(SaveGame) int32 Heard = -1;          // étape dont le message a été écouté à une borne
 	UPROPERTY(SaveGame) FVector2D KeyAt = FVector2D::ZeroVector;   // clé de la réserve par terre (x, z)
 	TOptional<FVector2D> PharmacistAt;             // le pharmacien (zombie) tant qu'il marche
@@ -142,6 +142,9 @@ private:
 	void LoadLines();
  void TickCendres(float Dt, AZPlayerCharacter* P);
  TWeakObjectPtr<AZZombie> Colosse;
+ TWeakObjectPtr<AActor> PisteEclairee;
+ TWeakObjectPtr<class USpotLightComponent> Phare;
+ void BaliserPiste();
  float SpawnDelay = 0.f;
  float TrackDelay = 0.f;
  UPROPERTY(SaveGame) bool bBossStarted = false;

@@ -17,7 +17,7 @@ public class ZMBLAND : ModuleRules
 			"Json", "JsonUtilities",
 			"UMG", "Slate", "SlateCore",
 			"AIModule", "NavigationSystem", "GameplayTasks",
-			"Niagara", "PhysicsCore", "AssetRegistry"
+			"Niagara", "PhysicsCore", "AssetRegistry", "RHI"
 		});
 
 		// Outils de l'éditeur (UZEditorOutils : volume de navigation de la carte) : seulement dans l'éditeur.

@@ -32,6 +32,7 @@ public:
 
 	UStaticMesh* Mesh(FName Id);
 	USkeletalMesh* Skeletal(FName Id);
+	class UAnimSequence* PersonClip(FName Role, FName Action);
 	UMaterialInterface* Material(FName Id);
 	USoundBase* Sound(FName Id);
 	UNiagaraSystem* Vfx(FName Id);

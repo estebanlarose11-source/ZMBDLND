@@ -1,6 +1,7 @@
 #include "Zombies/ZZombie.h"
 #include "Net/UnrealNetwork.h"
 #include "ZSurvie.h"
+#include "Core/ZPlayerController.h"
 #include "Zombies/ZPopulationSubsystem.h"
 #include "Joueur/ZPlayerCharacter.h"
 #include "Audio/ZAudioSubsystem.h"
@@ -34,6 +35,30 @@ namespace
 
 	/** Yaw Unreal (degrés) d'une direction au sol. */
 	float YawOf(const FVector& V) { return FMath::RadiansToDegrees(FMath::Atan2(V.Y, V.X)); }
+
+	// Les squelettes glTF n'ont pas tous le même axe avant. Le côté droit
+	// du personnage doit être +Y local, quelle que soit la pose de marche.
+	float FacingOffset(const USkeletalMesh* Asset)
+	{
+		const FReferenceSkeleton& RefSkeleton = Asset->GetRefSkeleton();
+		const auto& Pose = RefSkeleton.GetRefBonePose();
+		auto FindArm = [&](const TCHAR* Side, FVector& Result)
+		{
+			for (int32 I=0; I<Pose.Num(); ++I)
+			{
+				if (!RefSkeleton.GetBoneName(I).ToString().Contains(Side)) continue;
+				Result = FVector::ZeroVector;
+				for (int32 J=I; J!=INDEX_NONE; J=RefSkeleton.GetParentIndex(J))
+					Result = Pose[J].TransformPosition(Result);
+				return true;
+			}
+			return false;
+		};
+		FVector Left, Right;
+		if (!FindArm(TEXT("LeftArm"), Left) || !FindArm(TEXT("RightArm"), Right)
+			|| FVector::Dist2D(Left, Right)<1.) return 0.f;
+		return FRotator::NormalizeAxis(90.f-YawOf(Right-Left));
+	}
 }
 
 AZZombie::AZZombie()
@@ -58,7 +83,7 @@ AZZombie::AZZombie()
 
 	UCharacterMovementComponent* Move = GetCharacterMovement();
 	Move->bOrientRotationToMovement = false;
-	Move->MaxAcceleration = 600.f;
+	Move->MaxAcceleration = 435.f;
 	Move->BrakingDecelerationWalking = 600.f;
 	Move->bUseRVOAvoidance = true;          // ils s'écartent les uns des autres
 	Move->AvoidanceConsiderationRadius = 150.f;
@@ -77,6 +102,9 @@ void AZZombie::BeginPlay()
 {
 	Super::BeginPlay();
 	const float K = Scale() * (GetNetMode() == NM_Standalone ? FMath::FRandRange(0.95f, 1.05f) : 1.f);
+	GaitPhase = FMath::FRandRange(0.f, 2.f * UE_PI);
+	StrideScale = K / Scale();
+	ZStep = GaitPhase / (2.f * UE_PI);
 	const float Half = Spawn.Height * 100.f * 0.5f * (K / Scale());
 	GetCapsuleComponent()->SetCapsuleSize(FMath::Max(18.f, Spawn.Radius * 100.f), FMath::Max(Half, 40.f));
 	GetCharacterMovement()->MaxWalkSpeed = Spawn.Speed * 100.f;
@@ -88,6 +116,9 @@ void AZZombie::BeginPlay()
 	{
 		bHasSkeleton = true;
 		GetMesh()->SetSkeletalMesh(Sk);
+		const float Offset = FacingOffset(Sk);
+		GetMesh()->SetRelativeRotation(FRotator(0.f,Offset,0.f));
+		UE_LOG(LogZMB,Verbose,TEXT("Orientation %s %.1f"),*Sk->GetName(),Offset);
 		// Réserver les impacts précis aux squelettes avec tête, tronc et membres.
 		USkeletalMeshComponent* Corps = GetMesh();
 		bool Tete = false, Tronc = false, Bras = false, Jambe = false;
@@ -229,6 +260,10 @@ void AZZombie::PlayAnim(FName Key, bool bLoop, float Rate)
 	{
 		CurAnim = Key;
 		GetMesh()->PlayAnimation(*A, bLoop);
+		if (bLoop && (Key == "walk" || Key == "run" || Key == "idle"))
+		{
+			GetMesh()->SetPosition((*A)->GetPlayLength() * (GaitPhase / (2.f * UE_PI)), false);
+		}
 	}
 	GetMesh()->SetPlayRate(Rate);
 }
@@ -274,7 +309,7 @@ void AZZombie::EndFall()
 void AZZombie::FaceYaw(float WantDeg, float Rate, float Dt)
 {
 	FRotator R = GetActorRotation();
-	R.Yaw += FMath::FindDeltaAngleDegrees(R.Yaw, WantDeg) * FMath::Min(1.f, Dt * Rate);
+	R.Yaw += FMath::FindDeltaAngleDegrees(R.Yaw, WantDeg) * (1.f - FMath::Exp(-Dt * Rate));
 	SetActorRotation(R);
 }
 
@@ -406,7 +441,10 @@ void AZZombie::Hear(const FVector& Where, float Wd, float Range, FName Kind)
 void AZZombie::MoveTo(const FVector& Target, float SpeedMs, float Dt)
 {
 	UCharacterMovementComponent* Move = GetCharacterMovement();
-	Move->MaxWalkSpeed = SpeedMs * 100.f;
+	// Le côté blessé ne pousse pas aussi fort. Le cycle suit la distance réellement parcourue.
+	const float Limp = bCrawl || SpeedMs > 1.85f ? 0.f : (bLame ? .24f : .115f);
+	const float Drive = 1.f + Limp * FMath::Sin(GaitPhase);
+	Move->MaxWalkSpeed = SpeedMs * 100.f * Drive;
 	if (SpeedMs <= 0.01f)
 	{
 		return;
@@ -443,13 +481,19 @@ void AZZombie::MoveTo(const FVector& Target, float SpeedMs, float Dt)
 	Dir.Z = 0.f;
 	if (Dir.SizeSquared() > 1.f)
 	{
-		AddMovementInput(Dir.GetSafeNormal(), 1.f);
+		const FVector Forward = Dir.GetSafeNormal();
+		const float Align = FVector::DotProduct(Forward, GetActorForwardVector());
+		Move->MaxWalkSpeed *= FMath::Clamp(.7f + .55f*Align, .3f, 1.f);
+		const FVector Side(-Forward.Y, Forward.X, 0.);
+		const float Sway = .5f*Limp*FMath::Cos(GaitPhase);
+		AddMovementInput((Forward + Side*(Sway + SideStep)).GetSafeNormal(), 1.f);
 	}
 }
 
 void AZZombie::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	if (const auto* Local = Cast<AZPlayerController>(GetWorld()->GetFirstPlayerController()); Local && Local->IsPrologue()) return;
     if (!HasAuthority())
     {
         if (IsDead())
@@ -462,6 +506,7 @@ void AZZombie::Tick(float Dt)
         else PlayAnim(GetVelocity().SizeSquared2D() > 100. ? FName("walk") : FName("idle"), true);
         return;
     }
+	SideStep = FMath::FInterpConstantTo(SideStep, 0.f, Dt, 3.f);
 	T += Dt;
 	HitCd -= Dt;
 	if (State == EZZombieState::Mort)
@@ -554,12 +599,15 @@ void AZZombie::Tick(float Dt)
 
 	// ses pas, tout près (on l'entend venir, surtout dans le dos)
 	const float Spd = GetVelocity().Size2D() / 100.f;
-	if (D < 10.f && Spd > 0.3f)
+	SmoothedSpeed = FMath::Lerp(SmoothedSpeed, Spd, 1.f-FMath::Exp(-Dt*12.f));
+	const float Stride = StrideScale * (Spd > 1.85f ? 1.95f : 1.13f);
+	GaitPhase = FMath::Fmod(GaitPhase + 2.f*UE_PI*Dt*Spd/Stride, 2.f*UE_PI);
+	if (D < 10.f && Spd > 0.3f && !bCrawl)
 	{
-		ZStep += Dt * Spd * 0.85f;
+		ZStep += 2.f * Dt * Spd / Stride;
 		if (ZStep >= 1.f)
 		{
-			ZStep -= 1.f;
+			ZStep = FMath::Fmod(ZStep, 1.f);
 			const bool bBehind = FVector::DotProduct(P->GetActorForwardVector(), -ToPlayer.GetSafeNormal2D()) < -0.2f;
 			if (UZAudioSubsystem* Au = UZAudioSubsystem::Get(this))
 			{
@@ -581,18 +629,24 @@ void AZZombie::Tick(float Dt)
 	}
 	else if (State != EZZombieState::Attaque)
 	{
-		const bool bRun = Spawn.Kind == "run" && State == EZZombieState::Chasse && Anims.Contains(TEXT("run"));
-		if (Spd < 0.15f && Spawn.Pose == "repas" && State == EZZombieState::Erre && Anims.Contains(TEXT("devorer")))
+		const bool bRun = State == EZZombieState::Chasse && SmoothedSpeed > (CurAnim == "run" ? 1.55f : 1.85f) && Anims.Contains(TEXT("run"));
+		const bool bStill = SmoothedSpeed < (CurAnim == "idle" ? .19f : .085f);
+		if (bStill && Spawn.Pose == "repas" && State == EZZombieState::Erre && Anims.Contains(TEXT("devorer")))
 		{
 			PlayAnim(TEXT("devorer"), true);
 		}
-		else if (Spd < 0.15f)
+		else if (bStill)
 		{
 			PlayAnim(TEXT("idle"), true);
 		}
 		else
 		{
-			PlayAnim(bRun ? FName("run") : FName("walk"), true, FMath::Clamp(Spd / (bRun ? 1.6f : 0.9f), 0.3f, 2.5f));
+			const FName Clip = bRun ? FName("run") : FName("walk");
+			if (const UAnimSequenceBase* Cycle = Anims.FindRef(Clip).Get())
+			{
+				const float Distance = StrideScale * (bRun ? 1.95f : 1.13f);
+				PlayAnim(Clip, true, FMath::Clamp(SmoothedSpeed * Cycle->GetPlayLength() / Distance, .32f, 2.15f));
+			}
 		}
 	}
 }
@@ -782,7 +836,7 @@ void AZZombie::TickChasse(float Dt, float D, const FVector& ToPlayer)
 		if (FVector::Dist2D(GetActorLocation(), LastPos) < 50.f && D > 2.f && Sp > 0.f)
 		{
 			RepathT = 0.f;
-			LaunchCharacter(FVector(FMath::FRandRange(-1.f, 1.f), FMath::FRandRange(-1.f, 1.f), 0.f).GetSafeNormal() * 150.f, true, false);
+			SideStep = FMath::RandBool() ? 1.7f : -1.7f;
 		}
 		StuckT = 0.f;
 		LastPos = GetActorLocation();
@@ -1013,34 +1067,13 @@ void AZZombie::Die(bool bHead, const FVector& Push, const FHitResult* Hit)
 	GetCharacterMovement()->DisableMovement();
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	USkeletalMeshComponent* M = GetMesh();
-	if (bHasSkeleton && M->GetPhysicsAsset())
-	{
-		// ragdoll : le corps part dans le sens du coup (plus fort pour une grosse arme)
-		M->SetCollisionProfileName(TEXT("Ragdoll"));
-		M->SetCollisionResponseToChannel(BalleChannel, ECR_Ignore);
-		M->SetSimulatePhysics(true);
-		M->WakeAllRigidBodies();
-		const FName Bone = (Hit && !Hit->BoneName.IsNone()) ? Hit->BoneName : NAME_None;
-		M->SetAllPhysicsLinearVelocity(Push * 100.f * 0.5f);      // tout le corps part un peu
-		M->AddImpulse(Push * 100.f, Bone, true);                  // l'endroit touché, plus fort (changement de vitesse)
-		if (bHead)
-		{
-			// tir à la tête : la tête n'est plus là (le sang et les morceaux : Niagara, lot U11)
-			for (int32 i = 0; i < M->GetNumBones(); ++i)
-			{
-				const FName B = M->GetBoneName(i);
-				if (B.ToString().EndsWith(TEXT("head"), ESearchCase::IgnoreCase))
-				{
-					M->HideBoneByName(B, EPhysBodyOp::PBO_None);
-					break;
-				}
-			}
-		}
-	}
-	else if (bHasSkeleton && Anims.Contains(TEXT("death")))
+	// Les contraintes automatiques des squelettes importés deviennent instables
+	// avec les grandes silhouettes. Jouer la chute sur le squelette de la victime.
+	M->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	if (bHasSkeleton && Anims.Contains(TEXT("death")))
 	{
 		CurAnim = NAME_None;
-		PlayAnim(TEXT("death"), false, 1.6f);
+		PlayAnim(TEXT("death"), false, Spawn.Type=="colosse" ? 1.f : 1.35f);
 	}
 	if (UZPopulationSubsystem* Pop = UZPopulationSubsystem::Get(this))
 	{

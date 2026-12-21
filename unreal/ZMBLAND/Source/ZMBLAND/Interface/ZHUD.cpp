@@ -1,5 +1,7 @@
 #include "Interface/ZHUD.h"
 #include "Core/ZPartieSubsystem.h"
+#include "Core/ZPlayerController.h"
+#include "Zombies/ZPopulationSubsystem.h"
 #include "Interface/ZCarte.h"
 #include "Engine/Texture2D.h"
 #include "Blessures/ZWoundsComponent.h"
@@ -33,12 +35,12 @@ namespace
 	}
 	// la palette de l'écran du sac
 	const FLinearColor Sand = Hx(TEXT("d8ccb0"));
-	const FLinearColor Pale = Hx(TEXT("c9c2b4"));
-	const FLinearColor Dim = Hx(TEXT("8a837a"));
-	const FLinearColor Gold = Hx(TEXT("e8c46a"));
-	const FLinearColor Light = Hx(TEXT("e8e2d6"));
-	const FLinearColor Fill(0.035f, 0.033f, 0.03f, 0.72f);
-	const FLinearColor Edge(0.33f, 0.32f, 0.3f, 0.85f);
+	const FLinearColor Pale = Hx(TEXT("c5dcd5"));
+	const FLinearColor Dim = Hx(TEXT("aabbb5"));
+	const FLinearColor Gold = Hx(TEXT("f2bd6d"));
+	const FLinearColor Light = Hx(TEXT("f0f3ea"));
+	const FLinearColor Fill = Hx(TEXT("0c191d"), .82f);
+	const FLinearColor Mint = Hx(TEXT("99ebce"));
 }
 
 void AZHUD::Say(const FString& Text, FLinearColor Color)
@@ -126,7 +128,9 @@ FVector2D AZHUD::Txt(const FString& Str, float X, float Y, float Size, const FLi
 	const FSlateFontInfo Font = FCoreStyle::GetDefaultFontStyle(bBold ? "Bold" : "Regular", FMath::Max(1, FMath::RoundToInt(Size * 0.75f * S)));
 	const FVector2D Sz = Measure(Str, Size, bBold);
 	const float Px = Align == 1 ? X - Sz.X * 0.5f : (Align == 2 ? X - Sz.X : X);
-	FCanvasTextItem It(FVector2D(Px, Y), FText::FromString(Str), Font, Col);
+	// UE 5.6 vérifie UFont avant de dessiner, même avec une police Slate composite.
+	FCanvasTextItem It(FVector2D(Px, Y), FText::FromString(Str), GEngine->GetLargeFont(), Col);
+	It.SlateFontInfo = Font;
 	It.EnableShadow(FLinearColor(0.f, 0.f, 0.f, 0.7f * Col.A), FVector2D(2.f * S, 2.f * S));
 	Canvas->DrawItem(It);
 	return Sz;
@@ -135,14 +139,9 @@ FVector2D AZHUD::Txt(const FString& Str, float X, float Y, float Size, const FLi
 void AZHUD::Panel(float X, float Y, float W, float H, const FLinearColor& Accent)
 {
 	DrawRect(Fill, X, Y, W, H);
-	const float B = FMath::Max(1.f, 1.5f * S);
-	DrawRect(Edge, X, Y, W, B);
-	DrawRect(Edge, X, Y + H - B, W, B);
-	DrawRect(Edge, X, Y + B, B, H - 2.f * B);
-	DrawRect(Edge, X + W - B, Y + B, B, H - 2.f * B);
 	if (Accent.A > 0.f)
 	{
-		DrawRect(Accent, X, Y, 4.f * S, H);
+		DrawRect(Accent, X, Y + 10.f*S, 4.f * S, H - 20.f*S);
 	}
 }
 
@@ -231,7 +230,8 @@ void AZHUD::DrawObjective(float W, float H)
 	}
 	const float Now = GetWorld()->GetTimeSeconds();
 	const float Fl = Now < ObjFlashUntil ? 0.5f + 0.5f * FMath::Sin(Now * 6.f) : 0.f;
-	const float Wd = FMath::Max(Measure(O, 24.f).X, Measure(Q, 16.f, true).X) + 44.f * S;
+	const float FontSize = 23.f * FMath::Min(1.f, (W - 410.f*S) / FMath::Max(1.f, float(Measure(O, 23.f).X)));
+	const float Wd = FMath::Max(Measure(O, FontSize).X, Measure(Q, 16.f, true).X) + 44.f * S;
 	const float X = 40.f * S, Y = 36.f * S;
 	Panel(X, Y, Wd, 74.f * S, FLinearColor(Gold.R, Gold.G, Gold.B, 0.55f + 0.45f * Fl));
 	if (Fl > 0.f)
@@ -239,7 +239,7 @@ void AZHUD::DrawObjective(float W, float H)
 		DrawRect(FLinearColor(Gold.R, Gold.G, Gold.B, 0.12f * Fl), X, Y, Wd, 74.f * S);
 	}
 	Txt(Q, X + 22.f * S, Y + 10.f * S, 16.f, Gold, 0, true);
-	Txt(O, X + 22.f * S, Y + 34.f * S, 24.f, Light);
+	Txt(O, X + 22.f * S, Y + 34.f * S, FontSize, Light);
 }
 
 void AZHUD::DrawZonePlan(float W, float H)
@@ -280,22 +280,12 @@ void AZHUD::DrawZonePlan(float W, float H)
 	Txt(Pr->Objective(), O.X, O.Y - 30.f * S, 18.f, Light);
 	DrawRect(FLinearColor(0.025f, 0.03f, 0.035f, 1.f), O.X, O.Y, Sz, Sz);
 	auto ToPx = [&](const FVector2D& Wm) { return O + FVector2D((Wm - R0) / Side) * Sz; };
-	// la carte vue de dessus (lot U10b, ZCarte), puis un quadrillage de 10 m
+	// la carte vue de dessus (lot U10b, ZCarte), nord en haut
 	if (UTexture2D* Tx = ZCarte::Texture(this))
 	{
 		const FVector2D Uv = ZCarte::ToUV(R0);
 		const FVector2D Wsz = ZCarte::World().GetSize();
 		DrawTexture(Tx, O.X, O.Y, Sz, Sz, Uv.X, Uv.Y, Side / Wsz.X, Side / Wsz.Y);
-	}
-	for (double G = FMath::CeilToDouble(R0.X / 10.0) * 10.0; G < R0.X + Side; G += 10.0)
-	{
-		const float Px = ToPx(FVector2D(G, R0.Y)).X;
-		DrawLine(Px, O.Y, Px, O.Y + Sz, FLinearColor(1.f, 1.f, 1.f, 0.06f), 1.f);
-	}
-	for (double G = FMath::CeilToDouble(R0.Y / 10.0) * 10.0; G < R0.Y + Side; G += 10.0)
-	{
-		const float Py = ToPx(FVector2D(R0.X, G)).Y;
-		DrawLine(O.X, Py, O.X + Sz, Py, FLinearColor(1.f, 1.f, 1.f, 0.06f), 1.f);
 	}
 	// la borne
 	const FVector2D Bq = ToPx(A);
@@ -339,7 +329,8 @@ void AZHUD::DrawMiniMap(float W, float H)
 	const float R = MiniR;
 	const float Sz = 230.f * S;
 	const FVector2D O(W - Sz - 40.f * S, 36.f * S);
-	Panel(O.X - 10.f * S, O.Y - 10.f * S, Sz + 20.f * S, Sz + 48.f * S);
+	Panel(O.X - 5.f * S, O.Y - 5.f * S, Sz + 10.f * S, Sz + 46.f * S);
+	DrawRect(Mint, O.X, O.Y - 5.f*S, 52.f*S, 3.f*S);
 	DrawRect(FLinearColor(0.063f, 0.067f, 0.075f, 1.f), O.X, O.Y, Sz, Sz);
 	const FVector2D R0 = Pm - FVector2D(R, R);
 	auto ToPx = [&](const FVector2D& Wm) { return O + FVector2D((Wm - R0) / (2.f * R)) * Sz; };
@@ -380,23 +371,13 @@ void AZHUD::DrawMiniMap(float W, float H)
 				DrawRect(FLinearColor::Black, E.X - D * .55f, E.Y - D * .55f, D * 1.1f, D * 1.1f);
 			});
 	}
-	// quadrillage de 10 m
-	for (double G = FMath::CeilToDouble(R0.X / 10.0) * 10.0; G < R0.X + 2.0 * R; G += 10.0)
-	{
-		const float Px = ToPx(FVector2D(G, R0.Y)).X;
-		DrawLine(Px, O.Y, Px, O.Y + Sz, FLinearColor(1.f, 1.f, 1.f, 0.05f), 1.f);
-	}
-	for (double G = FMath::CeilToDouble(R0.Y / 10.0) * 10.0; G < R0.Y + 2.0 * R; G += 10.0)
-	{
-		const float Py = ToPx(FVector2D(R0.X, G)).Y;
-		DrawLine(O.X, Py, O.X + Sz, Py, FLinearColor(1.f, 1.f, 1.f, 0.05f), 1.f);
-	}
-	// l'objectif : losange doré, ramené au bord quand il est plus loin
+	FString Distance;
 	if (const UZProgressionSubsystem* Pr = UZProgressionSubsystem::Get(this))
 	{
 		const TOptional<FVector2D> Tg = Pr->Target();
 		if (Tg.IsSet())
 		{
+			Distance = FString::Printf(TEXT("%d m"), FMath::RoundToInt(FVector2D::Distance(Pm, *Tg)));
 			FVector2D Q = ToPx(*Tg);
 			// Intersection du rayon joueur-objectif avec le cadre, sans changer le cap.
 			const FVector2D Center = O + FVector2D(Sz, Sz) * 0.5;
@@ -420,7 +401,7 @@ void AZHUD::DrawMiniMap(float W, float H)
 	for (float k = 0.f; k <= 1.f; k += 0.08f)
 	{
 		const FVector2D A = FMath::Lerp(T1, T0, k), B = FMath::Lerp(T2, T0, k);
-		DrawLine(A.X, A.Y, B.X, B.Y, Light, 1.6f * S);
+		DrawLine(A.X, A.Y, B.X, B.Y, Mint, 1.6f * S);
 	}
 	Txt(TEXT("N"), O.X + Sz - 8.f * S, O.Y + 4.f * S, 16.f, Sand, 2, true);
 	// sous la carte : où l'on est
@@ -444,7 +425,10 @@ void AZHUD::DrawMiniMap(float W, float H)
 			}
 		}
 	}
-	Txt(Where, O.X, O.Y + Sz + 8.f * S, 15.f, Pale, 0, true);
+	const float Room = Sz - Measure(Distance,16.f,true).X - 20.f*S;
+	const float Label = 15.f * FMath::Min(1.f, Room / FMath::Max(1.f, float(Measure(Where,15.f,true).X)));
+	Txt(Where, O.X + 5.f*S, O.Y + Sz + 10.f*S, Label, Mint, 0, true);
+	Txt(Distance, O.X + Sz - 5.f*S, O.Y + Sz + 9.f*S, 16.f, Gold, 2, true);
 }
 
 void AZHUD::DrawVitals(AZPlayerCharacter* P, float W, float H)
@@ -456,7 +440,7 @@ void AZHUD::DrawVitals(AZPlayerCharacter* P, float W, float H)
 	const bool bBleed = P->Wounds && P->Wounds->Bleed > 0;
 	// le panneau s'efface quand tout va bien (vie pleine, souffle plein, lampe chargée)
 	const bool bShow = HpK < 0.99f || P->Stamina < 0.99f || P->Battery < 0.6f || !P->bTorchOn || bBleed || P->HeldBreath > 0.f || P->HealLeft > 0.f;
-	VitalsA = FMath::FInterpConstantTo(VitalsA, bShow ? 1.f : 0.45f, Dt, 1.5f);
+	VitalsA = FMath::FInterpConstantTo(VitalsA, bShow ? 1.f : 0.78f, Dt, 1.5f);
 	const float A = VitalsA;
 
 	const float X = 40.f * S, Wd = 400.f * S, Hd = 156.f * S, Y = H - Hd - 36.f * S;
@@ -473,7 +457,7 @@ void AZHUD::DrawVitals(AZPlayerCharacter* P, float W, float H)
 	Panel(X, Y, Wd, Hd, FLinearColor(0.75f, 0.14f, 0.11f, A));
 	const float Ix = X + 22.f * S, Bw = Wd - 44.f * S;
 	// vie
-	const FLinearColor HpC = HpK > 0.35f ? Hx(TEXT("b8241c")) : Hx(TEXT("e0332a"), 0.75f + 0.25f * FMath::Sin(GetWorld()->GetTimeSeconds() * 6.f));
+	const FLinearColor HpC = HpK > 0.35f ? Mint : Hx(TEXT("e0332a"), 0.75f + 0.25f * FMath::Sin(GetWorld()->GetTimeSeconds() * 6.f));
 	Txt(TEXT("VIE"), Ix, Y + 12.f * S, 15.f, FLinearColor(Sand.R, Sand.G, Sand.B, A), 0, true);
 	Txt(FString::Printf(TEXT("%d / %d"), FMath::CeilToInt(P->Health), FMath::RoundToInt(P->HealthMax)), Ix + Bw, Y + 12.f * S, 15.f,
 		FLinearColor(Pale.R, Pale.G, Pale.B, A), 2);
@@ -514,7 +498,7 @@ void AZHUD::DrawWeapon(AZPlayerCharacter* P, float W, float H)
 	{
 		return;
 	}
-	const float Wd = 360.f * S, Hd = 156.f * S, X = W - Wd - 40.f * S, Y = H - Hd - 36.f * S;
+	const float Wd = 318.f * S, Hd = 150.f * S, X = W - Wd - 40.f * S, Y = H - Hd - 36.f * S;
 	Panel(X, Y, Wd, Hd, Sand);
 	const float Rx = X + Wd - 22.f * S;
 	Txt(D->Name.ToUpper(), X + 22.f * S, Y + 12.f * S, 17.f, Sand, 0, true);
@@ -566,8 +550,8 @@ void AZHUD::DrawPrompt(AZPlayerCharacter* P, float W, float H)
 	const float K = P->HoldProgress();
 	if (K >= 0.f)
 	{
-		const float Bw = 280.f * S;
-		Bar(W * 0.5f - Bw * 0.5f, Y + 50.f * S, Bw, 9.f * S, K, Gold);
+		const float Bw = Tot + 32.f*S;
+		Bar(W * 0.5f - Bw * 0.5f, Y + 38.f * S, Bw, 8.f * S, K, Mint);
 	}
 }
 
@@ -581,7 +565,28 @@ void AZHUD::DrawHUD()
 	}
 	const float W = Canvas->ClipX;
 	const float H = Canvas->ClipY;
-	S = H / 1080.f;
+	S = FMath::Min(H / 1080.f, W / 1600.f);
+
+	if (const auto* PC = Cast<AZPlayerController>(PlayerOwner); PC && PC->InFilm())
+	{
+		const float T = PC->Elapsed();
+		const float BarH = H*.095f;
+		DrawRect(FLinearColor::Black,0,0,W,BarH);
+		DrawRect(FLinearColor::Black,0,H-BarH,W,BarH);
+		const bool Opening = PC->IsPrologue();
+		const float Fade = Opening ? FMath::Max(1.f-T/.75f, (T-15.65f)/.75f) : 1.f-T/.5f;
+		if (Fade > 0.f) DrawRect(Hx(TEXT("030506"), FMath::Min(1.f,Fade)),0,0,W,H);
+		if (Opening && T >= 4.7f && T < 9.5f)
+		{
+			const float A = FMath::Clamp(FMath::Min(T-4.7f,9.5f-T)*2.f,0.f,1.f);
+			Txt(TEXT("CHAPITRE   01"), W*.075f,H*.43f,22.f,Hx(TEXT("ffcd83"),A),0,true);
+			Txt(TEXT("LA BRÈCHE"), W*.075f,H*.46f,70.f,Hx(TEXT("f0f3ea"),A),0,true);
+		}
+		if (Opening) Txt(P->bPad ? TEXT("A   /   Passer") : TEXT("ESPACE   /   Passer"),W-46.f*S,H-BarH*.66f,18.f,Pale,2,true);
+		else Txt(TEXT("EXTRACTION     /     OPÉRATION CENDRES"),W*.06f,BarH*.35f,19.f,Gold,0,true);
+		DrawSubtitle(W,H);
+		return;
+	}
 
 	// coup reçu : voile rouge qui s'efface en 0,6 s
 	const float Since = GetWorld()->GetTimeSeconds() - P->LastHurt;
@@ -599,6 +604,11 @@ void AZHUD::DrawHUD()
 
 	DrawVitals(P, W, H);
 	DrawWeapon(P, W, H);
+	if (const auto* Pop = UZPopulationSubsystem::Get(this); Pop && Pop->Kills > 0)
+	{
+		const FString Stats = FString::Printf(TEXT("%d ÉLIM.    /    %d TIRS À LA TÊTE"), Pop->Kills, Pop->Heads);
+		Txt(Stats, 62.f*S, 120.f*S, 16.f, Light, 0, true);
+	}
     if (GetNetMode()==NM_Client)
     {
         for (const FVector& Point : P->Duo.Markers)
@@ -611,9 +621,9 @@ void AZHUD::DrawHUD()
 
 
 	// point de visée (disparaît en visée)
-	if (P->Weapons && P->Weapons->AdsK < 0.8f)
+	if (P->Weapons && P->HoldProgress() < 0.f)
 	{
-		const float A = 1.f - P->Weapons->AdsK;
+		const float A = 1.f - .36f*P->Weapons->AdsK;
 		DrawRect(FLinearColor(0.f, 0.f, 0.f, 0.45f * A), W * 0.5f - 3.f * S, H * 0.5f - 3.f * S, 6.f * S, 6.f * S);
 		DrawRect(FLinearColor(1.f, 1.f, 1.f, 0.8f * A), W * 0.5f - 2.f * S, H * 0.5f - 2.f * S, 4.f * S, 4.f * S);
 	}

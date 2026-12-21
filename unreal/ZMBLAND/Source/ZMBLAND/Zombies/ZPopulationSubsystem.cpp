@@ -65,7 +65,9 @@ AZZombie* UZPopulationSubsystem::SpawnOne(FZZombieSpawn& S, int32 I)
 	if (ZTypes.IsValid())
 	{
 		const TSharedPtr<FJsonObject>* T = nullptr;
-		if (ZTypes->TryGetObjectField(S.Type.ToString(), T))
+		// Le Colosse utilise le gabarit de brute et son propre squelette.
+		const FString Gabarit = S.Type == "colosse" ? FString(TEXT("brute")) : S.Type.ToString();
+		if (ZTypes->TryGetObjectField(Gabarit, T))
 		{
 			double H = 1.8;
 			(*T)->TryGetNumberField(TEXT("h"), H);
@@ -79,7 +81,7 @@ AZZombie* UZPopulationSubsystem::SpawnOne(FZZombieSpawn& S, int32 I)
 	// rayon du corps (MODELS « r »)
 	static const TMap<FName, float> Radius = {{"femme", 0.23f}, {"employee", 0.23f}, {"blouse", 0.26f}, {"policier", 0.26f},
 		{"soldat", 0.26f}, {"ouvrier", 0.27f}, {"hazmat", 0.3f}, {"brute", 0.34f}};
-	const float* R = Radius.Find(S.Type);
+	const float* R = Radius.Find(S.Type == "colosse" ? FName("brute") : S.Type);
 	S.Radius = R ? *R : 0.25f;
 
 	const float Half = S.Height * 50.f;
@@ -186,7 +188,7 @@ AZZombie* UZPopulationSubsystem::SpawnExtra(FZZombieSpawn S, bool bHunt)
 	return Z;
 }
 
-bool UZPopulationSubsystem::PickSpawn(float RMin, float RMax, FVector& Out) const
+bool UZPopulationSubsystem::PickSpawn(float RMin, float RMax, FVector& Out, bool bBoss) const
 {
 	UWorld* W = GetWorld();
 	APawn* P = W && W->GetFirstPlayerController() ? W->GetFirstPlayerController()->GetPawn() : nullptr;
@@ -215,7 +217,8 @@ bool UZPopulationSubsystem::PickSpawn(float RMin, float RMax, FVector& Out) cons
 		}
 		FHitResult H;
 		const bool bHidden = W->LineTraceSingleByChannel(H, Eye, L.Location + FVector(0.f, 0.f, 120.f), ECC_Visibility, Q);
-		if (!bHidden && k < 18)
+		if (bBoss && bHidden) continue;
+		if (!bBoss && !bHidden && k < 18)
 		{
 			continue;               // en vue : on cherche encore un peu
 		}

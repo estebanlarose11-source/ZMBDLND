@@ -1,5 +1,6 @@
 #include "Monde/ZRefuge.h"
 #include "Progression/ZProgressionSubsystem.h"
+
 #include "ZEntraide.h"
 #include "Monde/ZMondeSubsystem.h"
 #include "Monde/ZMondeOutils.h"
@@ -56,10 +57,12 @@ void AZRefuge::SpawnAll(UWorld* W)
 
 	for (const FRefugeDef& D : Defs)
 	{
-		if (AZRefuge* R = W->SpawnActorDeferred<AZRefuge>(AZRefuge::StaticClass(), FTransform::Identity, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
+		const double Hauteur = FName(D.Kind) == "radio" ? 1.2 : 0.;
+		const FTransform Pose(FRotator(0., ZCoord::ObjectYaw(D.Yaw), 0.), ZCoord::Ground(D.X, D.Z, Hauteur));
+		if (AZRefuge* R = W->SpawnActorDeferred<AZRefuge>(AZRefuge::StaticClass(), Pose, nullptr, nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn))
 		{
 			R->Setup(D.Id, D.Name, D.Kind, D.X, D.Z, D.Yaw);
-			R->FinishSpawning(R->GetActorTransform());
+			R->FinishSpawning(Pose);
 		}
 	}
 }
@@ -71,22 +74,43 @@ void AZRefuge::Setup(FName InId, const FString& InName, FName InKind, double X, 
 	Kind = InKind;
 	At = FVector2D(X, Z);
 	MapYaw = Yaw;
-	SetActorLocation(ZCoord::Ground(X, Z, Kind == "radio" ? 1.2 : 0.0));
-	SetActorRotation(FRotator(0.f, ZCoord::ObjectYaw(Yaw), 0.f));
 }
 
 void AZRefuge::BeginPlay()
 {
 	Super::BeginPlay();
+	const FVector Localisation = ZCoord::ToMap(GetActorLocation());
+	UE_LOG(LogZMB,Log,TEXT("Refuge %s : origine %.2f %.2f"),*Id.ToString(),Localisation.X,Localisation.Z);
 	// le décor est là : on regarde si le lit tient avant de le poser (refuges.gd _free)
 	if (Kind == "lit")
 	{
+		// Le mobilier importé occupe parfois l'emplacement prévu sur le plan.
+		// Rester dans la même pièce, avec un sol et un accès dégagé.
+		const FVector Origine = GetActorLocation();
+		const FRotator Orientation = GetActorRotation();
+		FCollisionQueryParams TestSol(TEXT("RefugeSol"), false, this);
+		for (int32 I=0; I<50 && !Free(); ++I)
+		{
+			const int32 Pas = I/2;
+			const double Angle = (Pas%8)*UE_DOUBLE_PI/4.;
+			const double R = Pas==0 ? 0. : 55.*(1+(Pas-1)/8);
+			const FVector Lieu = Origine + FVector(R*FMath::Cos(Angle),R*FMath::Sin(Angle),0.);
+			const FVector Haut(0.,0.,100.);
+			FHitResult Sol;
+			if (GetWorld()->LineTraceTestByChannel(Origine+Haut,Lieu+Haut,ECC_Visibility,TestSol) ||
+				!GetWorld()->LineTraceSingleByChannel(Sol,Lieu+Haut,Lieu-Haut,ECC_Visibility,TestSol) ||
+				FMath::Abs(Sol.ImpactPoint.Z-Origine.Z)>12. || Sol.ImpactNormal.Z<.95) continue;
+			SetActorLocationAndRotation(Sol.ImpactPoint,Orientation+FRotator(0.,I%2 ? 0. : 90.,0.));
+		}
 		if (!Free())
 		{
 			UE_LOG(LogZMB, Warning, TEXT("Refuge %s : pas la place pour le lit de camp, refuge retiré"), *Id.ToString());
 			bShown = false;
 			return;
 		}
+		const FVector PositionLit = ZCoord::ToMap(GetActorLocation());
+		At = FVector2D(PositionLit.X,PositionLit.Z);
+		UE_LOG(LogZMB,Log,TEXT("Refuge %s : lit installé %.2f %.2f"),*Id.ToString(),At.X,At.Y);
 		BuildBed();
 	}
 	else if (Kind == "radio")
@@ -305,6 +329,7 @@ void AZRefuge::Interact(AZPlayerCharacter* P)
 		if (Niveau >= 2) P->Health = FMath::Max(P->Health,P->HealthMax*.75f);
 	}
 	P->Rested();
+
  if (Kind == "radio") if (auto* Story = UZProgressionSubsystem::Get(this)) Story->FreeElise();
 	UZSaveSubsystem* S = UZSaveSubsystem::Get(this);
 	const bool bOk = S && S->Write(P, Id, FString::Printf(TEXT("refuge %s"), *Id.ToString()));

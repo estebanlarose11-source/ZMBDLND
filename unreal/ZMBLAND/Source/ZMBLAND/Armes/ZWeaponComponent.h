@@ -111,6 +111,16 @@ private:
 
 	UPROPERTY(Transient) TObjectPtr<UCameraComponent> Camera;
 	UPROPERTY(Transient) TObjectPtr<UStaticMeshComponent> ViewModel;
+	FName DisplayedGun;
+	UPROPERTY(Transient) TObjectPtr<class USkeletalMeshComponent> Hands;
+	UPROPERTY(Transient) TObjectPtr<class UAnimSequence> ReloadClip;
+	UPROPERTY(Transient) TObjectPtr<class UAnimSequence> ShotClip;
+	UPROPERTY(Transient) TObjectPtr<class UAnimSequence> Gesture;
+	float ShotElapsed = 1.f;
+	float ViewLength = 21.f;
+	float ReachAction = 0.f;
+	float SprintPose = 0.f;
+	float Shoulder = 0.f;
 	UPROPERTY(Transient) TObjectPtr<UPointLightComponent> MuzzleLight;
 
 	bool bFireDown = false;

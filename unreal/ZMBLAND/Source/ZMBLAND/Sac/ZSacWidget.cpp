@@ -31,7 +31,7 @@
 
 namespace
 {
-	const FVector2D Ref(1920.f, 1080.f);
+	const FVector2D ReferenceSac(1920.f, 1080.f);
 	constexpr float Cell = 143.f;
 	constexpr float Gap = 9.f;
 	const FVector2D Grid0(427.f, 290.f);
@@ -148,8 +148,8 @@ void UZSacWidget::Snd(FName Name, float Db, float Pitch) const
 FVector2D UZSacWidget::ToRef(const FGeometry& G, const FVector2D& Screen) const
 {
 	const FVector2D Size = G.GetLocalSize();
-	const float S = FMath::Min(Size.X / Ref.X, Size.Y / Ref.Y);
-	const FVector2D O = (Size - Ref * S) * 0.5f;
+	const float S = FMath::Min(Size.X / ReferenceSac.X, Size.Y / ReferenceSac.Y);
+	const FVector2D O = (Size - ReferenceSac * S) * 0.5f;
 	return (G.AbsoluteToLocal(Screen) - O) / S;
 }
 
@@ -1075,13 +1075,13 @@ int32 UZSacWidget::NativePaint(const FPaintArgs& Args, const FGeometry& Allotted
 		return LayerId;
 	}
 	const FVector2D Size = AllottedGeometry.GetLocalSize();
-	const float S = FMath::Min(Size.X / Ref.X, Size.Y / Ref.Y);
+	const float S = FMath::Min(Size.X / ReferenceSac.X, Size.Y / ReferenceSac.Y);
 	// voile sombre par-dessus le flou
 	{
 		const FSlateRoundedBoxBrush Veil(FLinearColor(0.f, 0.f, 0.f, 0.45f), 0.f);
 		FSlateDrawElement::MakeBox(OutDrawElements, LayerId + 1, AllottedGeometry.ToPaintGeometry(), &Veil);
 	}
-	const FCtx C2{AllottedGeometry, OutDrawElements, LayerId + 2, (Size - Ref * S) * 0.5f, S};
+	const FCtx C2{AllottedGeometry, OutDrawElements, LayerId + 2, (Size - ReferenceSac * S) * 0.5f, S};
 	DrawBars(C2);
 	DrawBody(C2);
 	DrawTabs(C2);

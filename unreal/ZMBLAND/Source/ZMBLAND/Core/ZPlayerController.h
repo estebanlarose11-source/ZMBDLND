@@ -21,7 +21,20 @@ public:
 
 	/** Échap, P, Start : la pause (ou la fermer). */
 	void TogglePause();
+	virtual void PlayerTick(float DeltaSeconds) override;
+	bool InFilm() const { return ShotCamera != nullptr; }
+	bool IsPrologue() const { return InFilm() && !bEnding; }
+	float Elapsed() const { return FilmTime; }
+	void EndFilm();
 
 protected:
 	virtual void BeginPlay() override;
+private:
+	void StartFilm(bool bEpilogue);
+	void FrameFilm();
+	UPROPERTY(Transient) TObjectPtr<class ACameraActor> ShotCamera;
+	UPROPERTY(Transient) TObjectPtr<class ASkeletalMeshActor> Officer;
+	float FilmTime = 0.f;
+	bool bEnding = false;
+	bool bPlayedEnding = false;
 };

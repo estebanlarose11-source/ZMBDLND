@@ -5,6 +5,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Animation/AnimSequenceBase.h"
 #include "Animation/Skeleton.h"
+#include "Animation/AnimSequence.h"
 #include "Materials/MaterialInterface.h"
 #include "Sound/SoundBase.h"
 #include "NiagaraSystem.h"
@@ -128,6 +129,15 @@ UStaticMesh* UZAssetsSubsystem::Mesh(FName Id)
 USkeletalMesh* UZAssetsSubsystem::Skeletal(FName Id)
 {
 	return Cast<USkeletalMesh>(Load(Id, USkeletalMesh::StaticClass()));
+}
+
+UAnimSequence* UZAssetsSubsystem::PersonClip(FName Role, FName Action)
+{
+	const FString Key = TEXT("pnj/") + Role.ToString();
+	USkeletalMesh* Body = Skeletal(FName(*Key));
+	const FName Clip(*(Key + TEXT("/") + Action.ToString()));
+	UAnimSequence* Sequence = Cast<UAnimSequence>(Load(Clip, UAnimSequence::StaticClass()));
+	return Body && Sequence && Body->GetSkeleton() == Sequence->GetSkeleton() ? Sequence : nullptr;
 }
 
 UAnimSequenceBase* UZAssetsSubsystem::ZombieAnim(FName Type, FName Key, const USkeletalMesh* Mesh)

@@ -21,6 +21,10 @@ namespace
 		if (Type=="beton" || Type=="barrage") return ZMonde::Mat(TEXT("ville_beton"));
 		if (Type=="acier") return ZMonde::Mat(TEXT("complexe_metal"));
 		if (Type=="bois") return ZMonde::Mat(TEXT("maison_bois"));
+		if (Type=="brique") return ZMonde::Mat(TEXT("maison_brique"));
+		if (Type=="toit") return ZMonde::Mat(TEXT("maison_ardoise"));
+		if (Type=="enduit") return ZMonde::Mat(TEXT("maison_enduit_use"));
+		if (Type=="route") return ZMonde::Mat(TEXT("ville_sol"));
 		static const TMap<FName,FColor> Teintes={
 			{TEXT("verre"),FColor(48,65,68)}, {TEXT("toit"),FColor(64,68,65)},
 			{TEXT("terrain"),FColor(86,89,66)}, {TEXT("route"),FColor(63,63,59)},
@@ -67,23 +71,51 @@ void AZQuartiers::Construire(FIntPoint Cellule,bool Detail)
 		if (bool(E.Detail)!=Detail || (Detail && CaseQ(E.X,E.Z)!=Cellule)) continue;
 		const FName Type(E.Type);
 		const bool Pin=Type=="sapin";
-		if (Pin && !Arbre) continue;
+		if (Pin)
+		{
+			if (!Arbre) continue;
+			// Les deux matériaux glTF du sapin ne prennent pas en charge les instances.
+			auto* Sapin=NewObject<UStaticMeshComponent>(this);
+			Sapin->SetupAttachment(GetRootComponent());
+			Sapin->SetStaticMesh(Arbre);
+			Sapin->SetRelativeLocation(ZCoord::Ground(E.X,E.Z,E.Y));
+			Sapin->SetRelativeScale3D(FVector(E.H * 50./FMath::Max(1.,double(Arbre->GetBounds().BoxExtent.Z))));
+			Sapin->SetCollisionProfileName(E.Collision ? TEXT("BlockAll") : TEXT("NoCollision"));
+			Sapin->SetCanEverAffectNavigation(E.Collision!=0);
+			Sapin->SetCastShadow(E.Collision!=0);
+			Sapin->SetCullDistance(Detail ? 6500.f : 14500.f);
+			Sapin->RegisterComponent();
+			continue;
+		}
 		const FString Cle=FString::Printf(TEXT("%s%d"),E.Type,E.Collision);
 		auto*& Lot=Lots.FindOrAdd(Cle);
 		if (!Lot)
 		{
 			Lot=NewObject<UInstancedStaticMeshComponent>(this);
 			Lot->SetupAttachment(GetRootComponent());
-			Lot->SetStaticMesh(Pin ? Arbre : Cube);
-			if (!Pin) Lot->SetMaterial(0,SurfaceQ(this,Type));
+			Lot->SetStaticMesh(Cube);
+			Lot->SetMaterial(0,SurfaceQ(this,Type));
 			Lot->SetCollisionProfileName(E.Collision ? TEXT("BlockAll") : TEXT("NoCollision"));
 			Lot->SetCanEverAffectNavigation(E.Collision!=0);
 			Lot->SetCastShadow(E.Collision!=0);
-			if (Detail || Pin) Lot->SetCullDistances(Detail ? 4500 : 10500,Detail ? 6500 : 14500);
+			if (Detail) Lot->SetCullDistances(4500,6500);
 			Lot->RegisterComponent();
 		}
 		FVector Taille(E.L,E.P,E.H);
-		if (Pin) Taille=FVector(E.H * 50./FMath::Max(1.,double(Arbre->GetBounds().BoxExtent.Z)));
+		if (Type=="route")
+		{
+			// Éviter d'étirer un seul exemplaire de la texture sur plusieurs centaines de mètres.
+			const int32 Nx=FMath::Max(1,FMath::RoundToInt(E.L/6.));
+			const int32 Nz=FMath::Max(1,FMath::RoundToInt(E.P/6.));
+			Taille.X/=Nx;
+			Taille.Y/=Nz;
+			for (int32 I=0;I<Nx;++I) for (int32 J=0;J<Nz;++J)
+			{
+				const FVector Pos=ZCoord::Ground(E.X-E.L*.5+(I+.5)*Taille.X,E.Z-E.P*.5+(J+.5)*Taille.Y,E.Y);
+				Lot->AddInstance(FTransform(FRotator::ZeroRotator,Pos,Taille));
+			}
+			continue;
+		}
 		Lot->AddInstance(FTransform(FRotator::ZeroRotator,ZCoord::Ground(E.X,E.Z,E.Y),Taille));
 	}
 	if (!Detail) return;

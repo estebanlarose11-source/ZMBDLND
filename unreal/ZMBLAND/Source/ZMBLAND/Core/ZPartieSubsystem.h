@@ -105,6 +105,7 @@ public:
 	FName SpawnedDiff = TEXT("normal");
 	/** Montrer l'écran titre au prochain départ d'une carte (vrai au lancement du jeu). */
 	bool bTitle = true;
+	bool bStartChapter = false;
 
 	FZMode Mode(const UObject* WorldContext, FName Id = NAME_None);
 	TArray<FName> ModeIds() const { return {TEXT("normal"), TEXT("hard")}; }
