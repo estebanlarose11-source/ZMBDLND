@@ -1,5 +1,6 @@
 #include "Audio/ZAudioSubsystem.h"
 #include "ZMBLAND.h"
+#include "Progression/ZProgressionSubsystem.h"
 #include "Core/ZPartieSubsystem.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "AssetRegistry/IAssetRegistry.h"
@@ -203,7 +204,7 @@ UAudioComponent* UZAudioSubsystem::LoopAt(FName Name, const FVector& Where, floa
 
 void UZAudioSubsystem::PlayAt(FName Name, const FVector& Where, float Db, float Pitch)
 {
-    if (GetWorld() && GetWorld()->GetNetMode()==NM_ListenServer && Name!="door")
+    if (GetWorld() && GetWorld()->GetNetMode()==NM_ListenServer && Name!="door" && Name!="S_Porte_Coulissante")
     {
         for (auto It=GetWorld()->GetPlayerControllerIterator(); It; ++It)
             if (auto* PC=It->Get(); PC && !PC->IsLocalController())
@@ -255,10 +256,52 @@ void UZAudioSubsystem::Reload(FName Id, float Dur)
 	}
 }
 
+void UZAudioSubsystem::TickSas(float Dt)
+{
+	// Une ambiance par auditeur, sans retransmettre les gouttes au second joueur.
+	UWorld* World = GetWorld();
+	if (!World || !World->IsGameWorld() || World->GetNetMode() == NM_DedicatedServer) return;
+	const APawn* Listener = UGameplayStatics::GetPlayerPawn(this, 0);
+	const FVector Pos = Listener ? Listener->GetActorLocation() : FVector::ZeroVector;
+	const bool Inside = Listener && Pos.X >= 0. && Pos.X <= 1800. && Pos.Y >= -120.
+		&& Pos.Y <= 1400. && Pos.Z > -30. && Pos.Z < 425.;
+	if (!Inside && !Ventilation) return;
+	const float Ambient = UZPartieSubsystem::AmbK(this);
+	const auto* Story = UZProgressionSubsystem::Get(this);
+	const bool Talking = Story && Story->Speaking();
+	const float Gain = Inside ? Ambient * (Talking ? .5f : 1.f) : 0.f;
+	SasVolume = FMath::FInterpTo(SasVolume, Gain, Dt, Talking ? 6.f : 3.f);
+	if (!IsValid(Ventilation) && Inside && Clock >= NextVentAttempt && Gain > 0.f)
+	{
+		NextVentAttempt = Clock + 5.f;
+		Ventilation = LoopAt(TEXT("S_Ventilation"), FVector(620., 185., 368.), -36.f);
+	}
+	if (IsValid(Ventilation))
+	{
+		Ventilation->SetVolumeMultiplier(FMath::Max(.0001f, SasVolume * Lin(-10.f)));
+		if (SasVolume < .001f && Gain <= 0.f)
+		{
+			Ventilation->Stop();
+			Ventilation->DestroyComponent();
+			Ventilation = nullptr;
+		}
+	}
+	if (!Inside || Gain <= 0.f) return;
+	NextDrip -= Dt;
+	if (NextDrip <= 0.f && !Talking)
+	{
+		NextDrip = FMath::FRandRange(6.f, 17.f);
+		if (USoundBase* S = Pick(TEXT("S_Goutte")))
+			UGameplayStatics::PlaySoundAtLocation(this, S, FVector(1450., 52., 30.),
+				Gain * Lin(-9.f), 1.f, 0.f, Attenuation);
+	}
+}
+
 void UZAudioSubsystem::Tick(float Dt)
 {
 	Super::Tick(Dt);
 	Clock += Dt;
+	TickSas(Dt);
 	for (int32 i = Queue.Num() - 1; i >= 0; --i)
 	{
 		const FQueued Q = Queue[i];

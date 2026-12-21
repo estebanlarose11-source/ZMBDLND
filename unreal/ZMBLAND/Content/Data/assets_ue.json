@@ -36,8 +36,8 @@
 		"butin/badge": "/Game/ZMB/_Import/Modeles/butin_badge/butin__badge/StaticMeshes/butin__badge",
 		"butin/cles": "",
 		"butin/fusible": "/Game/ZMB/_Import/Modeles/butin_fusible/butin__fusible/StaticMeshes/butin__fusible",
-		"butin/piles": "",
-		"butin/trousse": ""
+		"butin/piles": "/Game/ZMB/Butin/SM_Piles",
+		"butin/trousse": "/Game/ZMB/Butin/SM_Trousse"
 	},
 	"camp": {
 		"camp/lit_camp": "/Game/ZMB/_Import/Modeles/camp_lit_camp/camp__lit_camp/StaticMeshes/camp__lit_camp"

@@ -21,9 +21,10 @@ La première consigne arrive par radio. Dans le sas, approcher du technicien et 
 ## Modifier ou reconstruire
 
 1. Sur un autre PC, récupérer la branche ue5 avec Git LFS et exécuter `git lfs pull`. Vérifier que la carte, les modèles et les sons sont présents dans Content\ZMB. Sur le PC de Kevin, ils sont déjà importés. Éviter de relancer l’import intégral qui peut épuiser les 8 Go de mémoire.
-2. Pour modifier le jeu, ouvrir **unreal\ZMBLAND\ZMBLAND.uproject** avec Unreal Engine 5.6.1. La carte est **/Game/ZMB/Cartes/L_LaBreche**. La logique C++ se trouve dans Source\ZMBLAND.
-3. Enregistrer et fermer Unreal ainsi que le jeu avant la compilation. Double-cliquer sur **unreal\ZMBLAND\CREER-EXE.bat**. Ce script utilise le compilateur C++ de Visual Studio, compile l’éditeur et la version Windows Shipping, prépare les ressources et assemble le dossier Windows. Il remplace la version précédente dans Documents\ZMBLAND-Chapitre1. Conserver une copie à part si nécessaire.
-4. Attendre le message de réussite et ouvrir le lanceur. Le dossier Windows entier est nécessaire pour jouer. Les sauvegardes du jeu installé sont dans %LOCALAPPDATA%\ZMBLAND\Saved\SaveGames.
+2. Après la récupération d’une nouvelle version de ue5 sur un PC déjà importé, lancer RECOMPILER.bat, puis dans Unreal **Outils → Exécuter un script Python → Content/Python/zmb_import_accueil.py**. Ce script léger ajoute les sons, le butin et le décor du sas sans refaire la carte. Résultat dans Saved\ZMB_ACCUEIL.txt.
+3. Pour modifier le jeu, ouvrir **unreal\ZMBLAND\ZMBLAND.uproject** avec Unreal Engine 5.6.1. La carte est **/Game/ZMB/Cartes/L_LaBreche**. La logique C++ se trouve dans Source\ZMBLAND.
+4. Enregistrer et fermer Unreal ainsi que le jeu avant la compilation. Double-cliquer sur **unreal\ZMBLAND\CREER-EXE.bat**. Ce script utilise le compilateur C++ de Visual Studio, compile l’éditeur et la version Windows Shipping, prépare les ressources et assemble le dossier Windows. Il remplace la version précédente dans Documents\ZMBLAND-Chapitre1. Conserver une copie à part si nécessaire.
+5. Attendre le message de réussite et ouvrir le lanceur. Le dossier Windows entier est nécessaire pour jouer. Les sauvegardes du jeu installé sont dans %LOCALAPPDATA%\ZMBLAND\Saved\SaveGames.
 
 ## Reprise du développement
 

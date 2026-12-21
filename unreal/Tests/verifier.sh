@@ -9,3 +9,4 @@ for t in unreal/Tests/test_*.cpp; do
     "$d/essai"
 done
 python3 unreal/Tests/verifier_reprise.py
+python3 unreal/Tests/verifier_import_leger.py

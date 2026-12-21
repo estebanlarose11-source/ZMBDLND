@@ -281,6 +281,12 @@ bool AZZombie::PlayOnce(FName Key, float Dur)
 	return true;
 }
 
+FName AZZombie::ClipMort() const
+{
+	// hazmat n'a pas d'animation de mort : il s'effondre avec « chute » au lieu de rester debout
+	return Anims.Contains(TEXT("death")) ? FName("death") : FName("chute");
+}
+
 void AZZombie::StartCrawl()
 {
 	// il s'effondre sur place (1,5 s), puis rampe : 0,3 m/s, ne court plus, ne titube plus
@@ -499,8 +505,8 @@ void AZZombie::Tick(float Dt)
         if (IsDead())
         {
             SetActorEnableCollision(false);
-            PlayAnim(TEXT("death"), false);
-            if (!Anims.Contains(TEXT("death"))) SetActorHiddenInGame(true);
+            PlayAnim(ClipMort(), false);
+            if (!Anims.Contains(ClipMort())) SetActorHiddenInGame(true);
         }
         else if (State == EZZombieState::Attaque) PlayAnim(TEXT("attack"), true);
         else PlayAnim(GetVelocity().SizeSquared2D() > 100. ? FName("walk") : FName("idle"), true);
@@ -1070,10 +1076,15 @@ void AZZombie::Die(bool bHead, const FVector& Push, const FHitResult* Hit)
 	// Les contraintes automatiques des squelettes importés deviennent instables
 	// avec les grandes silhouettes. Jouer la chute sur le squelette de la victime.
 	M->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	if (bHasSkeleton && Anims.Contains(TEXT("death")))
+	if (bHasSkeleton && bCrawl)
+	{
+		// Déjà au sol : il se fige là où il rampait. La chute de « death » part debout et le relèverait d'un coup.
+		if (FallT <= 0.f) GetMesh()->SetPlayRate(0.f);
+	}
+	else if (bHasSkeleton)
 	{
 		CurAnim = NAME_None;
-		PlayAnim(TEXT("death"), false, Spawn.Type=="colosse" ? 1.f : 1.35f);
+		PlayAnim(ClipMort(), false, Spawn.Type=="colosse" ? 1.f : 1.35f);
 	}
 	if (UZPopulationSubsystem* Pop = UZPopulationSubsystem::Get(this))
 	{

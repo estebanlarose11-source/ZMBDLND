@@ -7,6 +7,7 @@
 #include "Donnees/ZAssetsSubsystem.h"
 #include "Core/ZCoord.h"
 #include "Engine/Texture2D.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Math/RandomStream.h"
 
@@ -90,7 +91,15 @@ void AZGunPickup::Setup(FName InKey, FName GunId, bool bOnBody, bool bVisible, c
 	UStaticMesh* Sm = nullptr;
 	if (UZAssetsSubsystem* A = UZAssetsSubsystem::Get(this))
 	{
-		Sm = A->Mesh(FName(*(TEXT("armes/") + Gun.Id.ToString())));
+		const FName Id(*(TEXT("armes/") + Gun.Id.ToString()));
+		Sm = Cast<UStaticMesh>(A->Asset(Id, UStaticMesh::StaticClass()));
+		if (Sm && A->PathOf(Id).StartsWith(TEXT("/Game/ZMB/_Import/Ramassage/")))
+		{
+			// Les GLB au sol sont déjà couchés. Garder la direction de la cache.
+			SetActorRotation(FRotator(0.f, GetActorRotation().Yaw, 0.f));
+			const FBoxSphereBounds Bounds = Sm->GetBounds();
+			AddActorWorldOffset(FVector(0.f, 0.f, Bounds.BoxExtent.Z - Bounds.Origin.Z - (Given ? 3.f : 0.f)));
+		}
 	}
 	if (Sm)
 	{

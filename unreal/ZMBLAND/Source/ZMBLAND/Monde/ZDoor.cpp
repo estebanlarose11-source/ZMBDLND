@@ -214,12 +214,16 @@ void AZDoor::Open(bool bInstant)
 	{
 		if (UZAudioSubsystem* A = UZAudioSubsystem::Get(this))
 		{
-			A->PlayAt(TEXT("door"), GetActorLocation() + FVector(0.f, 0.f, 150.f), 2.f);
+			if (Id == "d1" && A->Has(TEXT("S_Porte_Coulissante")))
+				A->PlayAt(TEXT("S_Porte_Coulissante"), At(), -4.f);
+			else
+				A->PlayAt(TEXT("door"), GetActorLocation() + FVector(0.f, 0.f, 150.f), 2.f);
 		}
 	}
-	// le vantail ne bloque plus : ni le joueur, ni les zombies (le navmesh dynamique se refait)
-	SlabMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	// Retirer l'obstacle du navmesh une seule fois. La collision physique suit la tôle
+	// pendant la montée, pour empêcher de traverser une porte encore fermée.
 	SlabMesh->SetCanEverAffectNavigation(false);
+	if (bInstant) SlabMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	SetActorTickEnabled(true);
 	if (bInstant)
 	{
@@ -356,6 +360,7 @@ void AZDoor::Tick(float Dt)
 		Slab->SetRelativeLocation(FVector(0.f, 0.f, (H / 2.f + K * (H - 0.2f)) * 100.f));
 		if (Anim >= 1.f)
 		{
+			SlabMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			Slab->SetVisibility(false, true);     // rentré dans le linteau
 		}
 		else
@@ -484,7 +489,7 @@ void AZDoor::Interact(AZPlayerCharacter* P)
 	UZAudioSubsystem* A = UZAudioSubsystem::Get(this);
 	if (Acces == "badge" && A)
 	{
-		A->PlayAt(TEXT("tick"), At(), -4.f);
+		A->PlayAt(A->Has(TEXT("S_Badge_Accorde")) ? FName("S_Badge_Accorde") : FName("tick"), At(), -4.f);
 	}
 	else if (Acces == "code" && A)
 	{

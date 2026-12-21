@@ -40,6 +40,7 @@ private:
 
 	UPROPERTY() TObjectPtr<class UStaticMeshComponent> Mesh;
 	FVector FloorP = FVector::ZeroVector;
+	float BaseOffset = 0.f;
 	float Drop = 90.f;       // hauteur de chute (cm)
 	float T = 0.f;
 	float FullT = 0.f;       // « sac plein » déjà dit il y a peu

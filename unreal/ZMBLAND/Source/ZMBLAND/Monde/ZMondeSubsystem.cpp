@@ -394,10 +394,6 @@ void UZMondeSubsystem::ZombieKilled(const FVector& Where)
 	{
 		L->Setup(Kind, Floor, Where.Z + 20.f);
 		Drops.Add(L);
-		if (UZAudioSubsystem* Au = UZAudioSubsystem::Get(this))
-		{
-			Au->PlayAt(TEXT("clunk"), Floor + FVector(0.f, 0.f, 20.f), -14.f);
-		}
 	}
 }
 

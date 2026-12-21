@@ -114,6 +114,7 @@ private:
 	/** Jambes brisées : il s'effondre, puis rampe (si le modèle a les animations « chute » et « ramper »). */
 	void StartCrawl();
 	void EndFall();
+	FName ClipMort() const;
 	float Scale() const { return Spawn.Height / 1.8f; }
 	APawn* Player() const;
 

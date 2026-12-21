@@ -469,6 +469,20 @@ void UZProgressionSubsystem::Tick(float Dt)
 		}
 	}
 	CurT += Dt;
+	// Trois coups sur la conduite. Après le sas, leur origine se déplace au-dessus du joueur.
+	// Ne pas interrompre la radio, ne pas rejouer le signal après une reprise hors du complexe.
+	if (!Conduite.Termine && P->IsAlive())
+	{
+		const FVector Ici = ZCoord::ToMap(P->GetActorLocation());
+		const auto Signal = Conduite.Avancer(Ici.X, Ici.Y, Ici.Z, HasTool("badge_service"), RadioBusy(), C);
+		if (Signal != ZOuverture::ESignal::Silence)
+		{
+			const bool Sas = Signal == ZOuverture::ESignal::Sas;
+			const FVector Origine = Sas ? ZCoord::ToUE(10.2, 3.55, .55) : ZCoord::ToUE(8.1, 3.1, Ici.Z + 1.);
+			if (auto* Audio = UZAudioSubsystem::Get(this))
+				Audio->PlayAmbAt(TEXT("S_Conduite"), Origine, Sas ? -5.f : -3.f);
+		}
+	}
 	// quelques mots au fil de la partie
 	HurtCd = FMath::Max(0.f, HurtCd - Dt);
 	if (Final == 0 && !bElise && P->IsAlive() && P->Health < P->HealthMax * 0.33f && HurtCd <= 0.f)

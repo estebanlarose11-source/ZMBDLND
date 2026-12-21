@@ -1,4 +1,5 @@
 #include "Monde/ZLootDrop.h"
+#include "Monde/ZOuverture.h"
 #include "Monde/ZMondeSubsystem.h"
 #include "Monde/ZMondeOutils.h"
 #include "Joueur/ZPlayerCharacter.h"
@@ -60,9 +61,9 @@ void AZLootDrop::Setup(FName InKind, const FVector& Floor, float StartZ)
 	SetActorRotation(FRotator(0.f, FMath::FRandRange(0.f, 360.f), 0.f));
 	const FLootLook L = Look(Kind);
 	UZAssetsSubsystem* A = UZAssetsSubsystem::Get(this);
-	if (A && !A->PathOf(FName(L.Id)).IsEmpty())
+	if (UStaticMesh* Model = A ? Cast<UStaticMesh>(A->Asset(FName(L.Id), UStaticMesh::StaticClass())) : nullptr)
 	{
-		Mesh->SetStaticMesh(A->Mesh(FName(L.Id)));
+		Mesh->SetStaticMesh(Model);
 		Mesh->SetRelativeScale3D(FVector(L.Scale));
 	}
 	else
@@ -72,6 +73,9 @@ void AZLootDrop::Setup(FName InKind, const FVector& Floor, float StartZ)
 		Mesh->SetRelativeScale3D(L.Size / 100.f);
 		Mesh->SetMaterial(0, ZMonde::Solid(this, L.Col, 0.6f, Kind == "munitions" ? 0.5f : 0.f));
 	}
+	const FBoxSphereBounds Bounds = Mesh->Bounds;
+	BaseOffset = GetActorLocation().Z - Bounds.Origin.Z + Bounds.BoxExtent.Z;
+	AddActorWorldOffset(FVector(0.f, 0.f, BaseOffset));
 	if (UZMondeSubsystem* M = UZMondeSubsystem::Get(this))
 	{
 		M->Register(this);
@@ -90,16 +94,20 @@ void AZLootDrop::EndPlay(const EEndPlayReason::Type Reason)
 void AZLootDrop::Tick(float Dt)
 {
 	Super::Tick(Dt);
+	if (ZOuverture::Contact(T, Dt))
+	{
+		if (UZAudioSubsystem* Audio = UZAudioSubsystem::Get(this))
+			Audio->PlayAt(TEXT("clunk"), FloorP, Kind == "trousse" ? -21.f : -14.f);
+	}
 	T += Dt;
 	FullT -= Dt;
 	// elle tombe du corps (0,35 s), puis un petit rebond qui s'éteint
-	const float K = FMath::Min(T / 0.35f, 1.f);
-	float Z = (1.f - K) * (1.f - K) * Drop;
+	float Z = ZOuverture::Hauteur(T, Drop);
 	if (T > 0.35f)
 	{
 		Z += FMath::Abs(FMath::Sin((T - 0.35f) * 15.f)) * 4.f * (1.f - FMath::Min((T - 0.35f) / 0.6f, 1.f));
 	}
-	SetActorLocation(FloorP + FVector(0.f, 0.f, Z));
+	SetActorLocation(FloorP + FVector(0.f, 0.f, Z + BaseOffset));
 	// la fin approche : elle clignote, de plus en plus vite
 	if (T > Life - 6.f)
 	{
@@ -112,7 +120,7 @@ void AZLootDrop::Tick(float Dt)
 	}
 	// on la ramasse en marchant dessus
 	AZPlayerCharacter* P = Cast<AZPlayerCharacter>(UGameplayStatics::GetPlayerPawn(this, 0));
-	if (!P || !P->IsAlive() || T < 0.3f)
+	if (!P || !P->IsAlive() || T < ZOuverture::DureeChute || FullT > 0.f)
 	{
 		return;
 	}
@@ -126,6 +134,12 @@ void AZLootDrop::Tick(float Dt)
 
 bool AZLootDrop::Take(AZPlayerCharacter* P, bool bAsked)
 {
+	if (!P || !P->IsAlive() || IsActorBeingDestroyed()) return false;
+	// Un mur ou une porte fermée empêche aussi le ramassage automatique.
+	FCollisionQueryParams Query(SCENE_QUERY_STAT(ZMBRamassage), false, P);
+	Query.AddIgnoredActor(this);
+	if (GetWorld()->LineTraceTestByChannel(P->GetActorLocation(), FloorP + FVector(0., 0., 12.), ECC_Visibility, Query))
+		return false;
 	FString Msg;
 	if (P->GiveLoot(Kind, Msg))
 	{

@@ -507,7 +507,19 @@ def reste_blanc(mi, e):
         bc = mel.get_material_instance_texture_parameter_value(mi, "BC")
     except Exception:   # noqa: BLE001
         return False
-    return bc is None or bc.get_name() == "WhiteSquareTexture"
+    if bc is None or bc.get_name() == "WhiteSquareTexture":
+        return True
+    if not dispo:
+        return False
+    # Anciennes importations incomplètes : une couleur seule masque l'absence de relief.
+    for canal in ("N", "ORM"):
+        try:
+            tx = mel.get_material_instance_texture_parameter_value(mi, canal)
+        except Exception:
+            return True
+        if not tx or tx.get_name() in ("WhiteSquareTexture", "DefaultNormal"):
+            return True
+    return False
 
 
 def instance_matiere(cle, biblio, anonymes, reimporter):
@@ -764,6 +776,60 @@ def lumiere(d):
     return a
 
 
+ETIQUETTE_SAS = "zmb_sas_accueil_v1"
+LUMIERES_SAS = (
+    ("Confinement", 9., 3.14, .37, (1., .17, .08), .48, 2.3),
+    ("Ecran_accueil", 7.9, 1.53, 6.93, (.32, .72, 1.), .24, 1.65),
+    ("Secours_technicien", 13.45, 2.34, 8.15, (1., .73, .44), 1.25, 3.3),
+)
+
+
+def etiquettes(acteur):
+    return [str(t) for t in acteur.tags]
+
+
+def preparer_sas(biblio, anonymes, reimporter=False):
+    """Importe et habille le décor de l'accueil. None si un sas V1 posé à la main doit être conservé."""
+    if any(ETIQUETTE_SAS in etiquettes(a) and TAG not in etiquettes(a) for a in eas.get_all_level_actors()):
+        avert("Sas V1 posé manuellement, conservé. Pour le rendu PBR, retirer Sas_Accueil_V1 puis réimporter.")
+        return None
+    sas = importer(os.path.join(DOSSIER_CARTE, "SM_Sas_Accueil_PBR.glb"),
+                   DEST + "/Sas/AccueilPBR", reimporter, unreal.StaticMesh)
+    if not sas:
+        raise RuntimeError("Maillage du sas introuvable")
+    # Les noms des slots peuvent être préfixés par Interchange.
+    habiller(sas, biblio, anonymes, reimporter)
+    slots = sas.get_editor_property("static_materials")
+    actives = {slot.get_editor_property("material_interface").get_name() for slot in slots
+               if slot.get_editor_property("material_interface")}
+    attendues = {"MI_" + cle for cle in biblio if cle.startswith("sas01_")}
+    if not attendues.issubset(actives):
+        avert("Surfaces du sas à contrôler : " + ", ".join(sorted(attendues - actives)))
+    eal.save_loaded_asset(sas)
+    log("Sas accueil : %d/%d surfaces PBR" % (len(actives & attendues), len(attendues)))
+    return sas
+
+
+def poser_sas(sas):
+    accueil = poser_maillage(sas, IDENTITE, "Sas_Accueil_PBR", "Carte/Sas", (ETIQUETTE_SAS,))
+    accueil.set_actor_enable_collision(False)
+    accueil.static_mesh_component.set_collision_enabled(unreal.CollisionEnabled.NO_COLLISION)
+    return accueil
+
+
+def lumieres_sas(deja=()):
+    """Petites sources locales, sans ombres dynamiques. Le signal de porte reste rouge sur la signalétique de
+    confinement, indépendamment de la couleur du lecteur. `deja` : noms d'acteurs à ne pas poser deux fois."""
+    n = 0
+    for nom, x, y, z, teinte, energie, portee in LUMIERES_SAS:
+        if "Lumiere_" + nom in deja:
+            continue
+        lumiere(dict(nom=nom, groupe="Sas", type="omni", t=IDENTITE[:9] + [x, y, z],
+                     couleur=teinte, energie=energie, portee=portee, ombres=False))
+        n += 1
+    return n
+
+
 def lire_json(chemin):
     with open(chemin, encoding="utf-8") as f:
         return json.load(f)
@@ -879,7 +945,7 @@ def run(reimporter=False, lumieres=True, annexes=True):
     registre = lire_json(os.path.join(DATA, "assets_ue.json"))
     chemins = {}
     for g in registre.values():
-        chemins.update({k: v for k, v in g.items() if v})
+        chemins.update({k: v for k, v in g.items() if isinstance(v, str) and v})
 
     les = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     if eal.does_asset_exist(CARTE):
@@ -916,17 +982,23 @@ def run(reimporter=False, lumieres=True, annexes=True):
             regler_maillage(mesh)
             prepares.append((m, nom, mesh))
 
+        # Préparer le décor avant de toucher aux acteurs de la carte précédente.
+        sas = preparer_sas(biblio, anonymes, reimporter)
+
         # Laisser les anciens acteurs en place tant que la géométrie n'est pas prête.
         effacer()
+        if sas:
+            poser_sas(sas)
         for m, nom, mesh in prepares:
             dyn = m["groupe"].startswith("dyn-")
             poser_maillage(mesh, IDENTITE, "Morceau_" + nom, ("Carte/Dynamique/" if dyn else "Carte/Morceaux/") + m["groupe"],
                            ("zmb_dyn",) if dyn else ())
 
-        # les matières du souterrain (lot U8e) : la coque est dans morceaux/sous_*.glb (Outils/construire_souterrain.py) ;
-        # toutes les MI_coque_s_* sont faites, même celles qu'aucun morceau ne porte encore
+        # Ces matériaux sont aussi chargés depuis le C++ pour les portes et le mobilier dynamique.
+        # Les préparer même si le décor fixe ne porte aucun emplacement correspondant.
         for cle in biblio:
-            if cle.startswith("coque_s_"):
+            if cle.startswith("coque_s_") or cle in ("complexe_door", "complexe_dark", "complexe_metal",
+                                                     "ville_beton", "kit_inox", "maison_bois"):
                 instance_matiere(cle, biblio, anonymes, reimporter)
 
         nouveaux = {}
@@ -1003,6 +1075,7 @@ def run(reimporter=False, lumieres=True, annexes=True):
         if lumieres:
             for d in layout["lumieres"]:
                 lumiere(d)
+            lumieres_sas()
 
         tache.enter_progress_frame(1, "navigation")
         # le volume de navigation des zombies autour de toute la carte (lot U4, C++ : Python ne sait pas former un volume)

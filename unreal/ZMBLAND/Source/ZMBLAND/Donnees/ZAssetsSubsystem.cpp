@@ -73,7 +73,7 @@ void UZAssetsSubsystem::Reload()
 	{
 		// Les groupes (« armes », « zombies », « decor »…) ne servent qu'à ranger le fichier.
 		const TSharedPtr<FJsonObject>* G = nullptr;
-		if (!Group.Value.IsValid() || !Group.Value->TryGetObject(G))
+		if (Group.Key == TEXT("_axes_glb") || !Group.Value.IsValid() || !Group.Value->TryGetObject(G))
 		{
 			continue;
 		}

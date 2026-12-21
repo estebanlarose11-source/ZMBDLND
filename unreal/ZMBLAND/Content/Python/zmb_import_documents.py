@@ -27,7 +27,7 @@ def main(reimporter=False):
         if ext.lower() not in (".png", ".jpg", ".jpeg"):
             continue
         nom = "T_Doc_" + base
-        if not reimporter and eal.does_asset_exist("%s/%s" % (DEST, nom)):
+        if not reimporter and base not in ("d01", "d02") and eal.does_asset_exist("%s/%s" % (DEST, nom)):
             continue
         t = unreal.AssetImportTask()
         t.set_editor_property("filename", os.path.join(DOCS, f))
@@ -43,9 +43,11 @@ def main(reimporter=False):
         tx = eal.load_asset(p)
         if isinstance(tx, unreal.Texture2D):
             # du texte : net de près, sans compression qui bave, couleur (sRGB)
-            tx.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI)
-            tx.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_DEFAULT)
-            tx.set_editor_property("srgb", True)
+            # (seulement si le réglage change : sinon chaque passage recompresse et réenregistre toutes les images)
+            for cle, valeur in (("lod_group", unreal.TextureGroup.TEXTUREGROUP_UI),
+                                ("compression_settings", unreal.TextureCompressionSettings.TC_DEFAULT), ("srgb", True)):
+                if tx.get_editor_property(cle) != valeur:
+                    tx.set_editor_property(cle, valeur)
     eal.save_directory(DEST, only_if_is_dirty=True, recursive=True)
     unreal.log("ZMB documents : %d images importées cette fois -> %s" % (len(taches), DEST))
     return len(taches)

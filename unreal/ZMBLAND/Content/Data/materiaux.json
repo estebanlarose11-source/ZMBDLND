@@ -574,6 +574,7 @@
  },
  "kit_pierre": {
   "tex": "painted_concrete",
+  "tex_repli": "concrete_wall_006",
   "couleur": "#bdb9b0",
   "uv": 0.5,
   "note": "corniches et appuis en béton peint"
@@ -771,6 +772,7 @@
  },
  "batiments_tableau": {
   "tex": "Plastic006",
+  "tex_repli": "Plastic010",
   "couleur": "#2b4535",
   "rugosite": 0.95,
   "uv": 1.0,
@@ -879,6 +881,7 @@
  },
  "batiments_sable": {
   "tex": "hessian_230",
+  "tex_repli": "rough_linen",
   "couleur": "#a8946c",
   "rugosite": 1.0,
   "uv": 2.5,
@@ -896,5 +899,112 @@
   "rugosite": 0.35,
   "uv": 2.0,
   "note": "diffuseurs des tubes éteints"
+ },
+ "sas01_schiste": {
+  "tex": "Metal009",
+  "couleur": [
+   0.09,
+   0.17,
+   0.22
+  ],
+  "rugosite": 0.82,
+  "metal": 0.35,
+  "double_face": true
+ },
+ "sas01_peinture": {
+  "tex": "white_plaster_rough_01",
+  "couleur": [
+   1,
+   0.49,
+   0.038
+  ],
+  "rugosite": 0.86,
+  "metal": 0,
+  "double_face": true
+ },
+ "sas01_ivoire": {
+  "tex": "white_plaster_rough_01",
+  "couleur": [
+   1,
+   0.95,
+   0.77
+  ],
+  "rugosite": 0.81,
+  "metal": 0,
+  "double_face": true
+ },
+ "sas01_rouille": {
+  "tex": "rusty_metal_02",
+  "couleur": [
+   0.82,
+   0.59,
+   0.4
+  ],
+  "rugosite": 1,
+  "metal": 0.6,
+  "double_face": true
+ },
+ "sas01_beton": {
+  "tex": "Concrete034",
+  "couleur": [
+   0.8,
+   0.78,
+   0.7
+  ],
+  "rugosite": 1,
+  "metal": 0,
+  "double_face": true
+ },
+ "sas01_fer": {
+  "tex": "metal_plate",
+  "couleur": [
+   0.35,
+   0.42,
+   0.45
+  ],
+  "rugosite": 0.84,
+  "metal": 0.85,
+  "double_face": true
+ },
+ "sas01_papier": {
+  "tex": "white_plaster_rough_01",
+  "couleur": [
+   0.85,
+   0.76,
+   0.53
+  ],
+  "rugosite": 0.96,
+  "metal": 0,
+  "double_face": true
+ },
+ "sas01_sang": {
+  "tex": "Concrete034",
+  "couleur": [
+   0.33,
+   0.016,
+   0.012
+  ],
+  "rugosite": 0.67,
+  "metal": 0,
+  "double_face": true
+ },
+ "sas01_alerte": {
+  "tex": "white_plaster_rough_01",
+  "couleur": [
+   0.81,
+   0.06,
+   0.02
+  ],
+  "rugosite": 0.8,
+  "metal": 0,
+  "double_face": true,
+  "emission": [
+   [
+    0.72,
+    0.032,
+    0.006
+   ],
+   0.23
+  ]
  }
 }
