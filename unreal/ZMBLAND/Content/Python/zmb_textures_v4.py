@@ -171,6 +171,11 @@ def jeu_de_textures(surface, reimporter):
 
 
 def appliquer(reimporter=False):
+    if os.path.isfile(os.path.join(unreal.Paths.project_content_dir(), "Data", "apparence_ue.json")):
+        # les surfaces V4, avec leurs vraies teintes, sont déjà dans la table des matières
+        import zmb_apparence
+        import zmb_import_carte
+        return zmb_apparence.appliquer_tout(zmb_import_carte)
     if not os.path.exists(CORRESP):
         avert("pack absent : %s (récupérer la branche graphics-v3)" % CORRESP)
         return 0

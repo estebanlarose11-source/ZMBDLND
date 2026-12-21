@@ -21,6 +21,7 @@ existe déjà, sauf avec run(reimporter=True).
 import json
 import math
 import os
+import sys
 
 import unreal
 
@@ -368,11 +369,14 @@ def texture(rel, kind, reimporter):
         if kind == "n":
             if tx.get_editor_property("compression_settings") != unreal.TextureCompressionSettings.TC_NORMALMAP:
                 tx.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP)
-            if tx.get_editor_property("flip_green_channel") != True:
-                tx.set_editor_property("flip_green_channel", True)    # cartes de relief au format OpenGL (glTF)
+            opengl = not rel.startswith("sol/")                  # sol/ : relief DirectX ; le reste : OpenGL (glTF)
+            if tx.get_editor_property("flip_green_channel") != opengl:
+                tx.set_editor_property("flip_green_channel", opengl)
         else:
-            if tx.get_editor_property("compression_settings") != unreal.TextureCompressionSettings.TC_MASKS:
-                tx.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_MASKS)
+            voulu = unreal.TextureCompressionSettings.TC_BC7 if rel.endswith(("chaussee.png", "trottoir.png")) \
+                else unreal.TextureCompressionSettings.TC_MASKS              # carte du sol : 4 canaux
+            if tx.get_editor_property("compression_settings") != voulu:
+                tx.set_editor_property("compression_settings", voulu)
         eal.save_loaded_asset(tx)
     _tex_cache[rel] = tx
     return tx
@@ -525,6 +529,11 @@ def reste_blanc(mi, e):
 def instance_matiere(cle, biblio, anonymes, reimporter):
     if cle in _mi_cache:
         return _mi_cache[cle]
+    import zmb_apparence
+    mi = zmb_apparence.instance(cle, sys.modules[__name__])      # la table apparence_ue.json (couleurs linéaires, maîtres)
+    if mi:
+        _mi_cache[cle] = mi
+        return mi
     chemin = "/Game/ZMB/Materiaux/Instances/Carte/MI_" + nom_propre(cle)
     if eal.does_asset_exist(chemin) and not reimporter:
         mi = eal.load_asset(chemin)
@@ -748,6 +757,9 @@ def poser_maillage(mesh, t, label, dossier, tags=()):
     return a
 
 
+CANDELAS = 60.0         # une énergie Godot de 1
+
+
 def lumiere(d):
     t = d["t"]
     o = (t[9], t[10], t[11])
@@ -759,7 +771,7 @@ def lumiere(d):
     comp = a.get_component_by_class(unreal.SpotLightComponent if d["type"] == "spot" else unreal.PointLightComponent)
     comp.set_editor_property("mobility", unreal.ComponentMobility.MOVABLE)
     comp.set_editor_property("intensity_units", unreal.LightUnits.CANDELAS)
-    comp.set_editor_property("intensity", float(d["energie"]) * 60.0)
+    comp.set_editor_property("intensity", float(d["energie"]) * CANDELAS)
     comp.set_editor_property("light_color", unreal.Color(r=int(255 * min(1, d["couleur"][0])), g=int(255 * min(1, d["couleur"][1])),
                                                          b=int(255 * min(1, d["couleur"][2])), a=255))
     comp.set_editor_property("attenuation_radius", float(d.get("portee", 8.0)) * 100.0)
