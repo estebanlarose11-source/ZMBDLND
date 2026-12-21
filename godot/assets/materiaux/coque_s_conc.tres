@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface.gdshader" id="1_k82rk"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_wall_004_arm.jpg" id="2_5vr42"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_wall_004_diff.jpg" id="3_32xf5"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_wall_004_nor.jpg" id="4_skrmp"]
+
+[resource]
+resource_name = "coque_s_conc"
+render_priority = 0
+shader = ExtResource("1_k82rk")
+shader_parameter/tex_diff = ExtResource("3_32xf5")
+shader_parameter/tex_nor = ExtResource("4_skrmp")
+shader_parameter/tex_arm = ExtResource("2_5vr42")
+shader_parameter/tint = Color(0.5411765, 0.5294118, 0.49411765, 1)
+shader_parameter/uv_mul = 0.6666666666666666
+shader_parameter/normal_scale = null
+shader_parameter/rough_k = null
+shader_parameter/metal_k = 0.0
+shader_parameter/ao_light = null
+shader_parameter/anti_tile = 1.0
+shader_parameter/macro_k = 0.35
+shader_parameter/grime_k = 0.45
+shader_parameter/power = null
+shader_parameter/bake_k = null

@@ -1,0 +1,22 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/weathered_plank_siding_diff.jpg" id="1_ragfr"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/weathered_plank_siding_arm.jpg" id="2_kupp6"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/weathered_plank_siding_nor.jpg" id="3_tmrsj"]
+
+[resource]
+resource_name = "campagne_gable"
+cull_mode = 2
+albedo_color = Color(0.7254902, 0.69803923, 0.6509804, 1)
+albedo_texture = ExtResource("1_ragfr")
+roughness_texture = ExtResource("2_kupp6")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_tmrsj")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_kupp6")
+uv1_scale = Vector3(0.4, 0.4, 0.4)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5

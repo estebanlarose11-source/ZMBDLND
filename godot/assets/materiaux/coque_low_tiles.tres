@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface.gdshader" id="1_761rs"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Tiles133A_arm.jpg" id="2_1n402"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Tiles133A_diff.jpg" id="3_bh3fc"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Tiles133A_nor.jpg" id="4_jegkw"]
+
+[resource]
+resource_name = "coque_low_tiles"
+render_priority = 0
+shader = ExtResource("1_761rs")
+shader_parameter/tex_diff = ExtResource("3_bh3fc")
+shader_parameter/tex_nor = ExtResource("4_jegkw")
+shader_parameter/tex_arm = ExtResource("2_1n402")
+shader_parameter/tint = Color(0.93333334, 0.9529412, 0.9529412, 1)
+shader_parameter/uv_mul = 0.8333333333333334
+shader_parameter/normal_scale = null
+shader_parameter/rough_k = null
+shader_parameter/metal_k = 0.0
+shader_parameter/ao_light = null
+shader_parameter/anti_tile = 0.0
+shader_parameter/macro_k = 0.3
+shader_parameter/grime_k = 0.22
+shader_parameter/power = null
+shader_parameter/bake_k = null

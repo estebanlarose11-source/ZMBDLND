@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/white_plaster_rough_01_diff.jpg" id="1_gvu7v"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/white_plaster_rough_01_arm.jpg" id="2_yoqsn"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/white_plaster_rough_01_nor.jpg" id="3_k4ecv"]
+
+[resource]
+resource_name = "batiments_hosp_ext"
+albedo_color = Color(0.84705883, 0.85882354, 0.84313726, 1)
+albedo_texture = ExtResource("1_gvu7v")
+roughness_texture = ExtResource("2_yoqsn")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_k4ecv")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_yoqsn")
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5

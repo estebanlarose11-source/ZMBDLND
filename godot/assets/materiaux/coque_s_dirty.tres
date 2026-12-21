@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface.gdshader" id="1_ya7s4"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/dirty_concrete_arm.jpg" id="2_0hrh1"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/dirty_concrete_diff.jpg" id="3_tun43"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/dirty_concrete_nor.jpg" id="4_l4p0y"]
+
+[resource]
+resource_name = "coque_s_dirty"
+render_priority = 0
+shader = ExtResource("1_ya7s4")
+shader_parameter/tex_diff = ExtResource("3_tun43")
+shader_parameter/tex_nor = ExtResource("4_l4p0y")
+shader_parameter/tex_arm = ExtResource("2_0hrh1")
+shader_parameter/tint = Color(0.4862745, 0.47843137, 0.44705883, 1)
+shader_parameter/uv_mul = 0.8
+shader_parameter/normal_scale = null
+shader_parameter/rough_k = null
+shader_parameter/metal_k = 0.0
+shader_parameter/ao_light = null
+shader_parameter/anti_tile = 1.0
+shader_parameter/macro_k = 0.3
+shader_parameter/grime_k = 0.3
+shader_parameter/power = null
+shader_parameter/bake_k = null

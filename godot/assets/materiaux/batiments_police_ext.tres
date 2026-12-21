@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/yellow_plaster_diff.jpg" id="1_w04kp"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/yellow_plaster_arm.jpg" id="2_pvxbl"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/yellow_plaster_nor.jpg" id="3_588wj"]
+
+[resource]
+resource_name = "batiments_police_ext"
+albedo_color = Color(0.9019608, 0.8745098, 0.8117647, 1)
+albedo_texture = ExtResource("1_w04kp")
+roughness_texture = ExtResource("2_pvxbl")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_588wj")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_pvxbl")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5

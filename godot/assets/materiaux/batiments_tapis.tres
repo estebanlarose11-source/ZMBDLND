@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/fabric_leather_02_diff.jpg" id="1_7grp6"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/fabric_leather_02_arm.jpg" id="2_180dd"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/fabric_leather_02_nor.jpg" id="3_76si4"]
+
+[resource]
+resource_name = "batiments_tapis"
+albedo_color = Color(0.17254902, 0.30980393, 0.5411765, 1)
+albedo_texture = ExtResource("1_7grp6")
+roughness = 0.8
+roughness_texture = ExtResource("2_180dd")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_76si4")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_180dd")
+uv1_scale = Vector3(1.5, 1.5, 1.5)
+texture_filter = 5

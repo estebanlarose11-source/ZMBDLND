@@ -1,0 +1,24 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/green_metal_rust_diff.jpg" id="1_o4k45"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/green_metal_rust_arm.jpg" id="2_ewr76"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/green_metal_rust_nor.jpg" id="3_l0yps"]
+
+[resource]
+resource_name = "ville_machine"
+albedo_color = Color(0.6392157, 0.6901961, 0.6117647, 1)
+albedo_texture = ExtResource("1_o4k45")
+metallic = 1.0
+metallic_texture = ExtResource("2_ewr76")
+metallic_texture_channel = 2
+roughness_texture = ExtResource("2_ewr76")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_l0yps")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_ewr76")
+uv1_scale = Vector3(0.35, 0.35, 0.35)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5

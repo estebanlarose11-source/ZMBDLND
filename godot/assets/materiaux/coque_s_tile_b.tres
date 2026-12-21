@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface.gdshader" id="1_jqgek"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Tiles134D_arm.jpg" id="2_uwfr0"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Tiles134D_diff.jpg" id="3_verrl"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Tiles134D_nor.jpg" id="4_po07d"]
+
+[resource]
+resource_name = "coque_s_tile_b"
+render_priority = 0
+shader = ExtResource("1_jqgek")
+shader_parameter/tex_diff = ExtResource("3_verrl")
+shader_parameter/tex_nor = ExtResource("4_po07d")
+shader_parameter/tex_arm = ExtResource("2_uwfr0")
+shader_parameter/tint = Color(0.7058824, 0.6901961, 0.6509804, 1)
+shader_parameter/uv_mul = 1.0
+shader_parameter/normal_scale = null
+shader_parameter/rough_k = null
+shader_parameter/metal_k = 0.0
+shader_parameter/ao_light = null
+shader_parameter/anti_tile = 0.0
+shader_parameter/macro_k = 0.3
+shader_parameter/grime_k = 0.3
+shader_parameter/power = null
+shader_parameter/bake_k = null

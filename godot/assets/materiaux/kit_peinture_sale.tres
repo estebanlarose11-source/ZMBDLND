@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/PaintedPlaster017_diff.jpg" id="1_lsjal"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/PaintedPlaster017_arm.jpg" id="2_u025k"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/PaintedPlaster017_nor.jpg" id="3_ridkc"]
+
+[resource]
+resource_name = "kit_peinture_sale"
+albedo_color = Color(0.54509807, 0.52156866, 0.47843137, 1)
+albedo_texture = ExtResource("1_lsjal")
+roughness = 0.75
+roughness_texture = ExtResource("2_u025k")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_ridkc")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_u025k")
+uv1_scale = Vector3(2, 2, 2)
+texture_filter = 5

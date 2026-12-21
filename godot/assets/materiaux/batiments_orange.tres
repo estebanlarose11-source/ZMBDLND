@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Plastic010_diff.jpg" id="1_fud7u"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Plastic010_arm.jpg" id="2_c62pf"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Plastic010_nor.jpg" id="3_g2obd"]
+
+[resource]
+resource_name = "batiments_orange"
+albedo_color = Color(0.76862746, 0.3372549, 0.101960786, 1)
+albedo_texture = ExtResource("1_fud7u")
+roughness = 0.6
+roughness_texture = ExtResource("2_c62pf")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_g2obd")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_c62pf")
+texture_filter = 5

@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface.gdshader" id="1_yydsp"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/PaintedPlaster017_arm.jpg" id="2_cgd4q"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/PaintedPlaster017_diff.jpg" id="3_yht37"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/PaintedPlaster017_nor.jpg" id="4_01ntp"]
+
+[resource]
+resource_name = "coque_wall"
+render_priority = 0
+shader = ExtResource("1_yydsp")
+shader_parameter/tex_diff = ExtResource("3_yht37")
+shader_parameter/tex_nor = ExtResource("4_01ntp")
+shader_parameter/tex_arm = ExtResource("2_cgd4q")
+shader_parameter/tint = Color(0.8745098, 0.89411765, 0.90588236, 1)
+shader_parameter/uv_mul = 0.8
+shader_parameter/normal_scale = null
+shader_parameter/rough_k = null
+shader_parameter/metal_k = 0.0
+shader_parameter/ao_light = null
+shader_parameter/anti_tile = 1.0
+shader_parameter/macro_k = 0.22
+shader_parameter/grime_k = 0.2
+shader_parameter/power = null
+shader_parameter/bake_k = null

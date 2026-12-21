@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Plastic010_diff.jpg" id="1_owyix"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Plastic010_arm.jpg" id="2_kc857"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/Plastic010_nor.jpg" id="3_yq18b"]
+
+[resource]
+resource_name = "batiments_bleu"
+albedo_color = Color(0.12156863, 0.23137255, 0.47058824, 1)
+albedo_texture = ExtResource("1_owyix")
+roughness = 0.7
+roughness_texture = ExtResource("2_kc857")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_yq18b")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_kc857")
+texture_filter = 5

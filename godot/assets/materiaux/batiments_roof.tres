@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_floor_worn_001_diff.jpg" id="1_v23d4"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_floor_worn_001_arm.jpg" id="2_jy4yf"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_floor_worn_001_nor.jpg" id="3_osiu2"]
+
+[resource]
+resource_name = "batiments_roof"
+albedo_color = Color(0.42352942, 0.42352942, 0.40784314, 1)
+albedo_texture = ExtResource("1_v23d4")
+roughness_texture = ExtResource("2_jy4yf")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_osiu2")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_jy4yf")
+uv1_scale = Vector3(0.3, 0.3, 0.3)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5

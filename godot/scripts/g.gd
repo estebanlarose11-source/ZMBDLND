@@ -1,0 +1,280 @@
+extends Node
+## État partagé : les données du jeu (data/game.json, fabriqué par tools/prepare.mjs à partir du jeu web), la partie
+## en cours, les réglages du joueur et les événements (signaux) que les modules s'envoient.
+
+signal hit(z, head: bool, how: String)
+signal kill(z, head: bool, how: String)
+signal points(n: int)
+signal message(text: String, color: Color)
+signal spike(amount: float, reason: String)
+signal zone_enter(z: String)
+signal zone_opened(z: String)
+signal gun_taken(id: String)
+signal player_hurt(z)
+signal player_dead
+
+## Numéro de la version PC (+1 à chaque installateur mis en ligne dans telechargement/, avec version.json).
+const BUILD := 10
+const BUILD_DATE := "19 décembre 2026"
+const UPDATE_URL := "https://raw.githubusercontent.com/estebanlarose11-source/ZMBDLND/main/telechargement/version.json"
+
+var D: Dictionary                     # données brutes
+var WEAPONS: Dictionary
+var MODES: Dictionary
+var THREAT: Dictionary
+var POINTS: Dictionary
+
+# ------------------------------------------------------------------ la partie
+var mode := "title"                   # title | play | pause | dead | over | view
+var diff := "normal"
+var demo := false
+var time := 0.0
+var kills := 0
+var heads := 0
+var guns_got: Array = []
+var zone := ""
+var win := false
+var zombies: Array = []
+var shot_t := -99.0                   # dernier tir (la horde l'entend)
+## mode Démo / test : invincible, sans zombies, pièces repérées
+var cheat := {"god": false, "noz": false, "see": false}
+
+# ------------------------------------------------------------------ liens entre modules (posés par main.gd)
+var main: Node3D
+var level: Node3D
+var player: Node3D
+var weapons: Node3D
+var hud: CanvasLayer
+var fx: Node3D
+var director: Node
+var shop: Node
+var sac: Node3D                       # H4 : le sac de 6 × 4 cases (sac.gd)
+var bless: Node                       # H6 : blessures localisées (blessures.gd)
+var refuges: Node3D                   # H7 : les refuges, seuls endroits où l'on sauvegarde (refuges.gd)
+var troc: Node                        # H2 : le troc, plus de Z-Dollars (troc.gd)
+var acces: Node                       # H1 : badges, digicodes, pied-de-biche, pince (acces.gd)
+var quest: Node
+var caches: Node3D                    # H3 : armes au sol, caches de l'armée (caches.gd)
+var loot: Node3D                      # munitions et trousses lâchées par les zombies (loot.gd)
+var peur: Node                        # apparitions préparées pendant les accalmies (peur.gd)
+var speciaux: Node3D
+var extraction: Node3D                  # zombies spéciaux : hurleur, gonflé, rampant (speciaux.gd)
+var act2: Node3D
+var batiments: Node3D                 # bâtiments où l'on entre : pharmacie, commissariat… (batiments.gd, étape 14 bis)
+var souterrain: Node3D                # étape 14 bis e : égouts et métro (souterrain.gd)
+var quetes: Node3D                    # étape 14 bis f : quêtes 4 à 8, objets à trouver, machine du labo (quetes.gd)
+var campagne: Node3D                  # quêtes 3 à 5 : maison du docteur, vaccin, camp médical, le Colosse (campagne.gd)
+var craft: Node                       # pièces de craft et établi (craft.gd)
+var sauve: Node                       # sauvegarde de la partie (sauvegarde.gd)
+var bricole: Node                     # les 8 armes bricolées : modèles et effets (bricole.gd)
+var bruit: Node3D                     # étape 20 : objets à lancer, alarmes de voiture (bruit.gd)
+var recit: Node3D                     # étape 22 : scènes figées (recit.gd)
+var inter: Node3D                     # E1 : bornes d'interphone (message de l'étape et plan de zone, interphones.gd)
+var docs: Node3D                      # étape 22 : documents, dictaphones, écritures (documents.gd)
+var vivant: Node3D                    # étape 24 : corbeaux, papiers au vent, hélicoptère au loin, haut-parleur (vivant.gd)
+var fouille: Node3D                   # étape 21 : meubles et corps qu'on fouille (fouille.gd)
+var radio: Node
+var world_env: WorldEnvironment
+var camera: Camera3D
+var inp: Node
+
+# ------------------------------------------------------------------ réglages (user://reglages.cfg)
+var settings := {
+	"sens_mouse": 1.0, "sens_pad": 1.0, "invert": false, "vol": 0.85, "music": 0.6, "bright": 1.0,
+	"quality": 2, "fullscreen": true, "fov": 75.0, "mode": "normal",
+	"subs": 1.0,                                  # taille des sous-titres (étape 14)
+	"keys": {},                                   # touches changées par le joueur (action → touche physique)
+}
+## Touches du clavier qu'on peut changer (étape 14) : action → [nom affiché, touche physique par défaut]. Ce sont des
+## touches physiques : la place de la touche compte, pas la lettre (ZQSD en AZERTY = WASD en QWERTY).
+const KEYS := {
+	"avancer": ["Avancer", KEY_W], "reculer": ["Reculer", KEY_S], "gauche": ["Aller à gauche", KEY_A],
+	"droite": ["Aller à droite", KEY_D], "sauter": ["Sauter", KEY_SPACE], "courir": ["Courir", KEY_SHIFT],
+	"utiliser": ["Utiliser, acheter", KEY_E], "recharger": ["Recharger", KEY_R], "couteau": ["Couteau", KEY_V],
+	"soin": ["Trousse de soin", KEY_H], "lampe": ["Lampe torche", KEY_L],
+	"lancer": ["Lancer (bouteille, brique)", KEY_G], "secouer": ["Secouer la lampe", KEY_T],
+	"inventaire": ["Sac (inventaire)", KEY_TAB],
+}
+## Records par mode (user://records.cfg) : meilleur score, meilleur temps de victoire (0 = pas encore gagné).
+var records := {}
+var cheated := false                          # une triche a servi pendant la partie : pas de record
+
+func key_of(action: String) -> Key:
+	return int(settings.keys.get(action, KEYS[action][1])) as Key
+
+## Le nom de la touche tel qu'il est écrit dessus (selon la disposition du clavier : Z en AZERTY pour W).
+func key_name(action: String) -> String:
+	var k := key_of(action)
+	var lab := KEY_NONE
+	if DisplayServer.get_name() != "headless":   # le mode sans écran ne connaît pas la disposition du clavier
+		lab = DisplayServer.keyboard_get_label_from_physical(k)
+	var n := OS.get_keycode_string(lab if lab != KEY_NONE else k)
+	match n:
+		"Space": return "Espace"
+		"Shift": return "Maj"
+		"Ctrl": return "Ctrl"
+		"Alt": return "Alt"
+		"Tab": return "Tab"
+	return n.to_upper()
+
+## Score de la partie : zombies, têtes, et à la victoire un bonus (plus fort en Compliqué) et un bonus de rapidité.
+func score() -> int:
+	var s := kills * 10 + heads * 15
+	if win:
+		var hard := diff != "normal"
+		s += int(5000 * (1.6 if hard else 1.0)) + maxi(0, int((5400.0 - time) * 2.0))
+	return s
+
+func load_records() -> void:
+	var c := ConfigFile.new()
+	if c.load("user://records.cfg") == OK:
+		for k in c.get_sections():
+			records[k] = {"score": int(c.get_value(k, "score", 0)), "time": float(c.get_value(k, "time", 0.0))}
+
+## Fin de partie : met à jour le record du mode. Renvoie {score, new_score, new_time, ok} (ok = record possible).
+func end_records() -> Dictionary:
+	var sc := score()
+	var any_cheat := cheated
+	for k in cheat:
+		if cheat[k]: any_cheat = true
+	var out := {"score": sc, "new_score": false, "new_time": false, "ok": not demo and not any_cheat}
+	if not out.ok: return out
+	var r: Dictionary = records.get(diff, {"score": 0, "time": 0.0})
+	if sc > int(r.score): r.score = sc; out.new_score = true
+	if win and (float(r.time) <= 0.0 or time < float(r.time)): r.time = time; out.new_time = true
+	records[diff] = r
+	var c := ConfigFile.new()
+	for k in records:
+		c.set_value(k, "score", records[k].score); c.set_value(k, "time", records[k].time)
+	c.save("user://records.cfg")
+	return out
+const QUALITY_NAMES := ["BASSE", "MOYENNE", "HAUTE", "ULTRA"]
+const ITEMS_2026 := {"fusible": ["Le fusible haute tension", "fusible HT"], "lampe": ["La carte de commande", "carte"],
+	"bobine": ["La batterie de secours", "batterie"]}
+
+## Version installée : les textures du décor (2K et 4K) sont dans un second paquet, à côté du jeu (un fichier de plus de
+## 2 Go ne passe ni dans l'installateur ni sur GitHub). Chargé avant toute matière ; rien à faire depuis l'éditeur.
+func _init() -> void:
+	var p := OS.get_executable_path().get_base_dir().path_join("ZMBLAND_textures.pck")
+	if FileAccess.file_exists(p):
+		ProjectSettings.load_resource_pack(p, false)
+
+func _ready() -> void:
+	var f := FileAccess.open("res://data/game.json", FileAccess.READ)
+	D = JSON.parse_string(f.get_as_text())
+	# armes de 2026 (data/armes.json) à la place de celles de 1944
+	var a = JSON.parse_string(FileAccess.get_file_as_string("res://data/armes.json"))
+	D.WEAPONS = a.WEAPONS
+	D.START_WEAPON = a.START_WEAPON
+	# refonte H1 : plus de postes d'achat d'armes ni de distributeurs de sérums (data/game.json vient du jeu web)
+	D.STATIONS = []
+	D.SERUMS = []
+	D.OBSTACLES = D.OBSTACLES.filter(func(o): return o.kind != "serum" and o.kind != "box")   # H3 : plus de caisse mystère
+	D.OBSTACLES.append({"r": [38, -68, 40, -67], "h": 0.6, "kind": "cache"})   # à sa place, la cache de l'armée (caches.gd)
+	# les 3 pièces du secteur C en 2026 (le jeu web garde ses pièces de 1944) : nom, nom court du HUD
+	for it in D.ITEMS:
+		if ITEMS_2026.has(it.id):
+			it.name = ITEMS_2026[it.id][0]
+			it["short"] = ITEMS_2026[it.id][1]
+	WEAPONS = D.WEAPONS
+	MODES = D.MODES
+	THREAT = D.THREAT
+	POINTS = D.POINTS
+	load_settings()
+	load_records()
+
+func load_settings() -> void:
+	var c := ConfigFile.new()
+	if c.load("user://reglages.cfg") == OK:
+		for k in settings:
+			settings[k] = c.get_value("reglages", k, settings[k])
+
+func save_settings() -> void:
+	var c := ConfigFile.new()
+	for k in settings:
+		c.set_value("reglages", k, settings[k])
+	c.save("user://reglages.cfg")
+
+## Le Z-Dollar (demande du propriétaire du 15 décembre 2026, à la place des points) : un Z barré, écrit après le
+## montant comme en français (« 1 250 Ƶ »). Bebas Neue n'a pas ce signe : il vient d'Inter (repli de Paint.font).
+const ZD := "\u01b5"
+
+static func num(n: int) -> String:
+	var s := str(absi(n))
+	var out := ""
+	while s.length() > 3:
+		out = "\u202f" + s.substr(s.length() - 3) + out
+		s = s.substr(0, s.length() - 3)
+	return ("-" if n < 0 else "") + s + out
+
+static func money(n: int) -> String:
+	return num(n) + "\u202f" + ZD
+
+func md() -> Dictionary:
+	return MODES[diff]
+
+func t_on(k: String) -> bool:
+	return cheat.get(k, false)
+
+func say(text: String, color := Color("#e8e0c0")) -> void:
+	message.emit(text, color)
+
+# ------------------------------------------------------------------ petits outils
+static func damp(a: float, b: float, k: float, dt: float) -> float:
+	return lerpf(a, b, 1.0 - exp(-k * dt))
+
+static func rnd(a: float, b: float) -> float:
+	return randf_range(a, b)
+
+static func smooth(t: float) -> float:
+	t = clampf(t, 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
+
+static func ang_diff(a: float, b: float) -> float:
+	return wrapf(b - a, -PI, PI)
+
+static func fmt_time(s: float) -> String:
+	var m := int(s / 60.0)
+	return "%d:%02d" % [m, int(s) % 60]
+
+func arr3(a) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+# ------------------------------------------------------------------ étape 20 : le bruit compte
+## Un bruit en pos, entendu jusqu'à rng mètres de marche (les murs et les portes fermées l'arrêtent, les couloirs le
+## portent : Grid.sound_field). kind :
+##   « tir »    : coup de feu, explosion (la horde derrière le grillage et les endormis l'entendent aussi) ;
+##   « pas »    : les pas du joueur ;
+##   « leurre » : bouteille, brique, alarme de voiture (même ceux qui chassent sans voir le joueur vont voir) ;
+##   « cri »    : un zombie qui a vu le joueur, le hurleur (les voisins viennent voir).
+var noises: Array = []                # les derniers bruits (essai --only=bruit)
+var _nz := {}                         # dernier champ calculé par sorte : pas de recalcul à chaque balle d'une rafale
+var _nz_spike := -99.0
+func noise(pos: Vector3, rng: float, kind := "tir") -> void:
+	if rng <= 0.0: return
+	if kind == "tir": shot_t = time
+	var last = _nz.get(kind)
+	var f: Dictionary
+	if last != null and time - last.t < 0.5 and last.r >= rng and Vector2(last.p.x - pos.x, last.p.z - pos.z).length() < 1.5:
+		f = last.f
+	else:
+		f = Grid.sound_field(pos.x, pos.z, rng)
+		_nz[kind] = {"t": time, "p": pos, "r": rng, "f": f}
+	noises.append({"t": time, "p": pos, "r": rng, "k": kind})
+	if noises.size() > 24: noises.pop_front()
+	# un gros bruit fait un peu monter la menace (pas plus d'une fois toutes les 4 s)
+	if rng >= 25.0 and director and mode == "play" and time - _nz_spike > 4.0:
+		_nz_spike = time
+		director.bump(0.3 if kind == "tir" else 0.7)
+	var r10 := int(rng * 10.0)
+	for zb in zombies:
+		if zb.dead or zb.state == "rise": continue
+		var c: int = Grid.cell_at(zb.x, zb.z)
+		var d: int = f.get(c, -1)
+		if d < 0:
+			# collé contre un obstacle (sa case n'est pas du sol) : la case libre voisine
+			for o in [1, -1, Grid.NX, -Grid.NX]:
+				var dn: int = f.get(c + o, -1)
+				if dn >= 0 and (d < 0 or dn + 10 < d): d = dn + 10
+		if d < 0 or d > r10: continue
+		zb.hear(pos, d / 10.0, rng, kind, f)

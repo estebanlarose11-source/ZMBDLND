@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_debris_diff.jpg" id="1_7fjsc"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_debris_arm.jpg" id="2_t6g5h"]
+[ext_resource type="Texture2D" path="res://assets/ph/tex/concrete_debris_nor.jpg" id="3_q7i8u"]
+
+[resource]
+resource_name = "complexe_rubble"
+albedo_texture = ExtResource("1_7fjsc")
+roughness_texture = ExtResource("2_t6g5h")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_texture = ExtResource("3_q7i8u")
+ao_enabled = true
+ao_light_affect = 0.6
+ao_texture = ExtResource("2_t6g5h")
+texture_filter = 5
