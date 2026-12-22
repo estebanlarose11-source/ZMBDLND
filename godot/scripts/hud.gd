@@ -1846,9 +1846,16 @@ func _on_gun(id: String) -> void:
 # ------------------------------------------------------------------ chaque image
 func _boss_bar(dt: float) -> void:
 	var C = G.campagne
-	var on: bool = C != null and C.boss_alive()
+	var chef = G.esprits.chef if G.esprits else null
+	if chef != null and (not is_instance_valid(chef) or chef.dead): chef = null
+	var on: bool = (C != null and C.boss_alive()) or chef != null
 	boss_p.modulate.a = move_toward(boss_p.modulate.a, 1.0 if on else 0.0, dt * 3.0)
 	if not on: return
+	if chef != null:
+		var ke: float = clampf(chef.hp / chef.max_hp, 0.0, 1.0)
+		boss_shown = move_toward(boss_shown, ke, dt * 0.25) if boss_shown > ke else ke
+		boss_fill.size.x = 716.0 * ke; boss_lag.size.x = 716.0 * boss_shown; boss_fill.color = Color("#48c86a"); boss_name.text = "RAYMOND « LA FOUDRE »"
+		return
 	var k: float = clampf(C.boss.hp / C.boss.max_hp, 0.0, 1.0)
 	boss_shown = move_toward(boss_shown, k, dt * 0.25) if boss_shown > k else k
 	boss_fill.size.x = 716.0 * k
@@ -1865,10 +1872,11 @@ func tick(dt: float, prompt) -> void:
 	var me: bool = G.melee != null and G.melee.en_main
 	wname_l.text = String(G.melee.ARMES[G.melee.arme].nom if me else w.name).to_upper()
 	var scie: bool = me and G.melee.arme == "tronco"
-	mag_l.text = str(int(ceilf(G.melee.essence))) if scie else ("—" if me or w.get("melee", 0) else str(int(g.mag)))
+	var asp: bool = me and G.melee.arme == "aspire"
+	mag_l.text = str(int(ceilf(G.melee.essence))) if scie else str(int(ceilf(G.melee.sac))) if asp else ("—" if me or w.get("melee", 0) else str(int(g.mag)))
 	mag_l.label_settings.font_color = Color("#ff4030") if ((G.melee.essence < 20.0) if scie else (g.mag <= ceili(w.mag * 0.25) and not me and not w.get("melee", 0))) else (Color("#7fe8ff") if w.has("energy") else Color.WHITE)
 	res_l.text = ("/ " + str(G.weapons.cap(g)) + " ϟ") if w.has("energy") else ("" if w.get("melee", 0) else "/ " + str(G.weapons.spare(g)))
-	if me: res_l.text = "% ESSENCE" if scie else ""
+	if me: res_l.text = "% ESSENCE" if scie else ("/ %d DANS LE BOCAL" % int(G.melee.SAC) if asp else "")
 	cond_l.text = "" if me else G.weapons.status(g)
 	bless_l.text = G.bless.status()
 	if G.bless.bleed > 0: bless_l.modulate.a = 0.65 + 0.35 * sin(G.time * 5.0)

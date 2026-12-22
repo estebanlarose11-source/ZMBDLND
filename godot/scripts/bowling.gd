@@ -768,14 +768,15 @@ func fermer_passage() -> void:
 	if _biblio: _biblio.position.z = 76.7
 	if _verrou.is_empty():
 		_verrou = Grid.barrer(149.38, 75.9, 149.62, 77.5, HP)
-		Grid.invalidate_nav()
+		_verrou.pop_back()                              # un vrai mur : les morts n'essaient pas de passer
+		Grid._prev.clear(); Grid.invalidate_nav()
 
 func ouvrir_passage() -> void:
 	if ouvert: return
 	ouvert = true; cle = true
 	if not _verrou.is_empty():
 		Grid.debarrer(_verrou); _verrou = []
-		Grid.invalidate_nav()
+		Grid._prev.clear(); Grid.invalidate_nav()
 	Sfx.play3d("bow_biblio", Vector3(149.3, M + 1.0, 76.7), 0.0)
 
 func reset() -> void:
@@ -791,11 +792,12 @@ func restore(d: Dictionary) -> void:
 	if d.get("ouvert", false): ouvrir_passage()
 
 ## À deux : ce que l'autre PC a déjà fait (monotone : on ne revient jamais en arrière).
-func partage() -> Array: return [cle, ouvert]
+func partage() -> Array: return [cle, ouvert, G.esprits != null and G.esprits.fini]
 func rattraper(a: Array) -> void:
 	if a.size() < 2: return
 	if a[0] and not cle: pistes.prendre_cle(false)
 	if a[1] and not ouvert: ouvrir_passage()
+	if a.size() > 2 and a[2] and G.esprits: G.esprits.fini = true
 
 func recu(quoi: String, v) -> void:
 	match quoi:
@@ -803,6 +805,7 @@ func recu(quoi: String, v) -> void:
 		"doree": pistes.cle_sortie = true
 		"cle": if not cle: pistes.prendre_cle(false)
 		"passage": ouvrir_passage()
+		"boite": G.boites.recu(v)
 		_: if G.esprits: G.esprits.recu(quoi, v)
 
 func _dire(id: String) -> void:

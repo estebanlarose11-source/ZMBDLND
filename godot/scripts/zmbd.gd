@@ -366,7 +366,7 @@ func mesurer(zb) -> void:
 ## Un zombie danse au lieu de chasser (main.gd). Vrai : il a fait sa danse.
 func danser(zb, dt: float) -> bool:
 	var disque: bool = G.bowling != null and G.bowling.disque > 0.0 and Bowling.dans(zb.x, zb.z)      # le jukebox du Cosmos
-	if not (a("danse") or disque) or zb.dead or zb.state == "rise" or zb.doll != null: return false
+	if not (a("danse") or disque) or zb.dead or zb.state == "rise" or zb.doll != null or zb.anim == null: return false
 	zb.t += dt; zb.vx = 0.0; zb.vz = 0.0
 	var b: float = _t * TAU * 1.05 + zb.x * 0.7
 	zb.yaw += dt * (2.6 if sin(_t * 0.7 + zb.z) > 0.0 else -2.6)

@@ -317,19 +317,21 @@ func _collide(i: int) -> void:
 	if ground_fn.is_valid():
 		fl = ground_fn.call(p.x, p.z)
 	else:
+		var bs := Relief.h(p.x, p.z)
 		var h := _height(p.x, p.z)
 		if h < 0.3: fl = h
-		elif h < Grid.WALL and o.y - r >= h - 0.25: fl = h          # sur le meuble
+		elif h < Grid.WALL and o.y - r >= bs + h - 0.25: fl = h          # sur le meuble
 		elif _height(o.x, o.z) < h:
 			p.x = o.x; p.z = o.z                                   # dans un mur ou contre un meuble : il revient
 			var h2 := _height(p.x, p.z)
 			fl = h2 if h2 < 0.3 else 0.0
+		fl += bs
 		# les côtés : le point (avec son rayon) ne rentre pas dans une case plus haute que lui
 		for k in 4:
 			var dx := r if k == 0 else (-r if k == 1 else 0.0)
 			var dz := r if k == 2 else (-r if k == 3 else 0.0)
 			var hh := _height(p.x + dx, p.z + dz)
-			if hh < 0.3 or hh <= p.y - r * 0.7: continue
+			if hh < 0.3 or hh + bs <= p.y - r * 0.7: continue
 			if k == 0: p.x = floorf(p.x + r - Grid.OX) + Grid.OX - r - 0.001
 			elif k == 1: p.x = floorf(p.x - r - Grid.OX) + Grid.OX + 1.0 + r + 0.001
 			elif k == 2: p.z = floorf(p.z + r - Grid.OZ) + Grid.OZ - r - 0.001

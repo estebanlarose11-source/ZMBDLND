@@ -82,6 +82,7 @@ var vivant: Node3D                    # étape 24 : corbeaux, papiers au vent, h
 var mains: Node3D                     # les mains de Julien sans arme (mains.gd)
 var zmbd: CanvasLayer                 # le ZMBD MENU (zmbd.gd)
 var bowling: Node3D                   # le bowling de la rue des Tilleuls (bowling.gd)
+var boites: Node3D                    # les boîtes mystères (boites.gd)
 var esprits: Node3D                   # la planche du grenier et ce qui en sort (esprits.gd)
 var barricades: Node3D                # H12 : les portes barricadées (barricades.gd)
 var fouille: Node3D                   # étape 21 : meubles et corps qu'on fouille (fouille.gd)

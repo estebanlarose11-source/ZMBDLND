@@ -306,6 +306,62 @@
    "titre": "Message de l'état-major",
    "entete": "MESSAGE · ÉTAT-MAJOR DE ZONE · PRIORITÉ ABSOLUE\nÀ : Lt Roussel, camp médical de Bellevigne",
    "texte": "Si aucune contre-mesure n'est livrée au camp sous **72 heures**, la zone sera stérilisée.\n\nL'évacuation des personnels militaires se fera par hélicoptère, depuis le terrain vague au nord du camp. Aucun civil ne sera embarqué sans autorisation.\n\nFin du message."
+  },
+  {
+   "id": "d22",
+   "kind": "note",
+   "quete": 4,
+   "at": [
+    143.6,
+    63.2,
+    0.15,
+    "sur"
+   ],
+   "titre": "Mot de Gégé au patron",
+   "entete": "À l'attention de Monsieur Dufour",
+   "texte": "Patron,\n\nVous m'avez dit de cacher la clé du haut « là où personne ne regarde ». C'est fait.\n\nPiste 7. J'ai mis le panneau **EN PANNE** pour que les clients n'y touchent pas. La clé est dans la **quille dorée**. Faut la faire tomber, comme tout le monde.\n\nPour la serrure : derrière les livres, dans votre bureau, à l'étage. Mais ça, vous le savez.\n\nEt arrêtez de laisser monter le club du jeudi. Les bougies, sur du parquet, c'est moi qui nettoie.\n\n**Gégé**, entretien"
+  },
+  {
+   "id": "d23",
+   "kind": "carnet",
+   "quete": 4,
+   "at": [
+    147.6,
+    74.35,
+    2.9,
+    "sur"
+   ],
+   "titre": "Carnet de Gégé",
+   "entete": "CARNET D'ATELIER · NE PAS JETER",
+   "texte": "**Lundi.** L'aspirateur de la moquette est mort. Je récupère la cuve.\n\n**Mercredi.** Moteur de la machine à quilles + tuyau de la piscine. Ça tire tellement fort que ça m'a pris ma casquette. Puis le chat. Le chat va bien.\n\n**Jeudi.** J'ai mis des dents à l'embout. Pour les gros morceaux.\n\n**Samedi.** Un malade est entré par les cuisines. J'avais l'engin à la main. **Ça aspire les morts.** Entiers. Je l'ai appelé l'**ASPIRE Z**.\n\n**Dimanche.** Je l'ai mis au grenier, dans mon placard. Mais Raymond ne veut plus me laisser ouvrir. Il dit : quand il aura fini sa partie."
+  },
+  {
+   "id": "d24",
+   "kind": "lettre",
+   "quete": 4,
+   "at": [
+    161.35,
+    71.7,
+    0.7,
+    "sol"
+   ],
+   "titre": "Le cercle du jeudi soir",
+   "entete": "Séance du 12 juin, trentième anniversaire",
+   "texte": "Il est revenu. Comme chaque année.\n\n**Raymond « La Foudre » Pelletier.** Finale régionale, 12 juin 1987, ici même. Onze strikes d'affilée. À la douzième boule, son cœur a lâché, le bras encore en l'air. La boule a roulé toute seule. Il n'a jamais su combien de quilles étaient tombées.\n\nDepuis, il attend. Et les autres attendent avec lui.\n\nNous savons deux choses. **La lumière les rend solides** : une simple lampe de poche les fige et les blesse. Et celui qui battra Raymond aura ce qu'il garde.\n\nNe posez pas la main sur la planche si vous n'êtes pas prêts."
+  },
+  {
+   "id": "d25",
+   "kind": "rapport",
+   "quete": 4,
+   "at": [
+    161.0,
+    49.9,
+    1.5,
+    "sur"
+   ],
+   "titre": "Réquisition du bowling",
+   "entete": "OPÉRATION CENDRES · POINT DE TRI N° 4",
+   "texte": "Bâtiment réquisitionné : bowling « Le Cosmos ». Motif : grand volume, une seule entrée, bruit couvert par la musique.\n\n**Jour 2.** 112 personnes triées dans le hall. 9 mordus isolés salle d'arcade.\n**Jour 3.** 31 mordus. La salle d'arcade ne ferme plus.\n**Jour 4.** Ordre du Lt Roussel : on se replie. On laisse la musique, ça les occupe.\n\nLes familles demandent où sont les camions. **Il n'y a pas de camions.**"
   }
  ],
  "tags": [

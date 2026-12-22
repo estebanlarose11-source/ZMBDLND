@@ -68,7 +68,7 @@ func horror(px: float, pz: float) -> void:
 	var pos: Vector3
 	if far.size() > 0:
 		var s = far.pick_random()
-		pos = Vector3(s.x + 0.5, 1.5, s.z + 0.5)
+		pos = Relief.p(s.x + 0.5, 1.5, s.z + 0.5)
 	else:
 		var a := randf() * TAU
 		pos = Vector3(px + sin(a) * 28.0, 2.0, pz + cos(a) * 28.0)
@@ -152,7 +152,7 @@ func pick_spawn(px: float, pz: float, hidden_only := false) -> Variant:
 		var dz := z - pz
 		var dl := sqrt(dx * dx + dz * dz)
 		var in_front: bool = (dx * -sin(P.yaw) + dz * -cos(P.yaw)) / dl > 0.35
-		if not in_front or not Grid.line_of_sight(cam, Vector3(x, 1.0, z)): hidden.append(s)
+		if not in_front or not Grid.line_of_sight(cam, Relief.p(x, 1.0, z)): hidden.append(s)
 	if hidden.size() > 0: return hidden.pick_random()
 	if Quartiers.contient(px, pz): return G.act2.quartiers.point_cache()
 	if hidden_only: return null
@@ -171,7 +171,7 @@ func relocate(zb, force := false) -> bool:
 		var dx: float = x - P.x
 		var dz: float = z - P.z
 		var dl := maxf(sqrt(dx * dx + dz * dz), 1e-3)
-		return (dx * -sin(P.yaw) + dz * -cos(P.yaw)) / dl > 0.2 and Grid.line_of_sight(cam, Vector3(x, 1.2, z))
+		return (dx * -sin(P.yaw) + dz * -cos(P.yaw)) / dl > 0.2 and Grid.line_of_sight(cam, Relief.p(x, 1.2, z))
 	if not force and seen.call(zb.x, zb.z): return false
 	var to = null
 	var s = pick_spawn(P.x, P.z, true)
@@ -241,8 +241,12 @@ func tick(dt: float, px: float, pz: float) -> void:
 		first_done = true; cooldown = c.respawn * randf_range(0.7, 1.3) * (0.55 if pace == "assaut" else 1.0)
 
 ## Un mort annoncé par l'autre PC (reseau.gd) : le même, ici.
+## Un mort, ou un esprit du bowling.
+func _neuf(stats: Dictionary) -> Zombie:
+	return Esprit.new() if String(stats.get("special", "")) == "esprit" else Zombie.new()
+
 func poser_loin(x: float, z: float, stats: Dictionary) -> Zombie:
-	var zb := Zombie.new()
+	var zb := _neuf(stats)
 	G.main.zroot.add_child(zb)
 	zb.setup(x, z, stats)
 	G.zombies.append(zb)
@@ -250,7 +254,7 @@ func poser_loin(x: float, z: float, stats: Dictionary) -> Zombie:
 	return zb
 
 func spawn(x: float, z: float, stats: Dictionary) -> Zombie:
-	var zb := Zombie.new()
+	var zb := _neuf(stats)
 	G.main.zroot.add_child(zb)
 	zb.setup(x, z, stats)
 	G.zombies.append(zb)

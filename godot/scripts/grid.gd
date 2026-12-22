@@ -300,7 +300,7 @@ func collide(p: Vector2, r: float) -> Vector2:
 ## Distance parcourue par un rayon (balle) avant de toucher un mur, un obstacle, le sol ou le plafond (DDA).
 ## Le rayon s'arrête aussi sur les sols hauts et les plafonds du bowling (bowling.gd), que la grille ne connaît pas.
 func ray_t(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
-	return Bowling.rayon(o, d, _ray(o, d, mx, thru_fence))
+	return Bowling.rayon(o, d, _ray(o, d, Relief.rayon(o, d, mx), thru_fence))
 
 func _ray(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
 	var best := mx
@@ -334,8 +334,9 @@ func _ray(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
 				a1 = minf(minf(a1, maxf(bx0, bx1)), maxf(bz0, bz1))
 				if a0 >= a1: continue
 				var yy := o.y + d.y * a0
-				if yy < e[4]: best = minf(best, a0)
-				elif o.y + d.y * a1 < e[4]: best = minf(best, a0 + (yy - e[4]) / -d.y)
+				var eh: float = e[4] + Relief.h(o.x + d.x * a0, o.z + d.z * a0)
+				if yy < eh: best = minf(best, a0)
+				elif o.y + d.y * a1 < eh: best = minf(best, a0 + (yy - eh) / -d.y)
 		var h := solid[c]
 		if thru_fence and c < fence.size() and fence[c] == 1:
 			h = 0.0
@@ -357,6 +358,7 @@ func _ray(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
 		var y0 := o.y + d.y * t0
 		var y1 := o.y + d.y * t1
 		if h > 0.0:
+			h += Relief.h(o.x + d.x * t0, o.z + d.z * t0)
 			if y0 < h:
 				return minf(best, t0)
 			if y1 < h:

@@ -317,7 +317,7 @@ var ground_fn := Callable()           # la horde : hauteur du terrain hors de la
 func gy() -> float:
 	return ground_fn.call(x, z) if ground_fn.is_valid() else Rues.floor_y(x, z)
 ## L'étage où il sort de terre (0 dans la rue, plus haut dans le bowling).
-func etage() -> float: return Bowling.sol(x, z) if Bowling.dans(x, z) else 0.0
+func etage() -> float: return Relief.sol(x, z)
 const CORPSE_T := 25.0                # le corps reste ce temps-là, puis s'enfonce dans le sol
 
 func setup(px: float, pz: float, stats: Dictionary) -> void:
@@ -382,9 +382,9 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 			dormant = true; yaw = stats.get("yaw", yaw); arms_want = 0.0; reach = 0.0
 		return
 	position = Vector3(x, -H, z)
-	G.fx.rise_dust(Vector3(x, 0, z))
+	G.fx.rise_dust(Relief.p(x, 0, z))
 	if G.voix and Vector2(x - G.player.x, z - G.player.z).length() < 11.0: G.voix.dire("rise")
-	Sfx.play3d("vent", Vector3(x, 0.3, z), -2.0)
+	Sfx.play3d("vent", Relief.p(x, 0.3, z), -2.0)
 
 func _setup_model(info: Dictionary) -> void:
 	model = info.scene.instantiate()
@@ -446,6 +446,7 @@ func tick(dt: float, playing: bool) -> void:
 	t += dt; hit_cd -= dt
 	var P = G.player
 	if state == "dead":
+		if avale >= 0.0: _avale_tick(dt); return
 		if doll != null:
 			doll.tick(dt)
 			if t > CORPSE_T:
@@ -461,6 +462,7 @@ func tick(dt: float, playing: bool) -> void:
 	if loin:
 		_tick_loin(dt)
 		return
+	if tire_t > 0.0: _tire_tick(dt)
 	var dx: float = P.x - x
 	var dz: float = P.z - z
 	var d := maxf(sqrt(dx * dx + dz * dz), 1e-4)
@@ -588,7 +590,7 @@ func tick(dt: float, playing: bool) -> void:
 		if zstep >= 1.0:
 			zstep -= 1.0
 			var behind := (dx * -sin(P.yaw) + dz * -cos(P.yaw)) / d > 0.2      # il est derrière (le joueur regarde ailleurs)
-			Sfx.play3d("step", Vector3(x, 0.1, z), -21.0 + (5.0 if type == "brute" else 0.0) + (12.0 if boss else 0.0) + (4.0 if behind else 0.0) + (1.0 - d / 10.0) * 4.0)
+			Sfx.play3d("step", Relief.p(x, 0.1, z), -21.0 + (5.0 if type == "brute" else 0.0) + (12.0 if boss else 0.0) + (4.0 if behind else 0.0) + (1.0 - d / 10.0) * 4.0)
 	var want := atan2(dx, dz) if (state == "attack" or d < 2.2 or spd < 0.15 or stag_t > 0.0) else atan2(vx, vz)
 	yaw += wrapf(want - yaw, -PI, PI) * minf(1.0, dt * (9.0 if kind == "run" else 6.0))
 	animate(dt, spd, kind == "run")
@@ -737,22 +739,26 @@ func die(head: bool) -> void:
 	state = "dead"; dead = true; t = 0.0
 	dead_t = 0.0; atk_t = -1.0
 	death_var = "death2" if (anim and anim.lengths.has("death2") and randf() < 0.5) else "death"
-	Sfx.play3d("zdie", Vector3(x, 1.2, z), -3.0)
+	Sfx.play3d("zdie", Relief.p(x, 1.2, z), -3.0)
 	if boss:
 		_ring_off()
 		# le Colosse s'écroule : le sol tremble, beaucoup de sang
-		Sfx.play3d("thud", Vector3(x, 0.5, z), 8.0)
+		Sfx.play3d("thud", Relief.p(x, 0.5, z), 8.0)
 		G.player.shake = maxf(G.player.shake, 0.9)
 		G.player.rumble(1.0, 1.0, 0.8)
 		G.fx.blood_burst(Vector3(x, 2.5, z), 80, 2.4)
 		for k in 10:
 			G.fx.dust(Vector3(x + randf_range(-2, 2), 0.2, z + randf_range(-2, 2)), 8)
+	if arme == "aspire" and not boss:
+		if special == "hurleur" and voice: voice.stop()
+		avaler()
+		return
 	if head:
 		var p := head_pos()
 		if boss or G.melee == null or not G.melee.tete(self): skel.set_bone_pose_scale(bi.head, Vector3.ONE * 0.001)
 		G.fx.blood_burst(p, 40, 1.6)
-	G.fx.blood_pool(Vector3(x + randf_range(-0.4, 0.4), 0, z + randf_range(-0.4, 0.4)), randf_range(1.2, 2.2))
-	if special == "gonfle" and G.speciaux: G.speciaux.burst(Vector3(x, 0.0, z))
+	G.fx.blood_pool(Relief.p(x, 0, z) + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4)), randf_range(1.2, 2.2))
+	if special == "gonfle" and G.speciaux: G.speciaux.burst(Relief.p(x, 0.0, z))
 	if special == "hurleur" and voice: voice.stop()
 	if doll != null and doll.crawl:
 		# le rampant : sa poupée lâche tout, simplement
@@ -788,6 +794,40 @@ func _doll_limits() -> void:
 
 ## Coupé à l'arme de corps à corps (melee.gd) : os cachés, ce qui vient de le toucher.
 var coupes: Array = []
+## Avalé par l'Aspire Z (melee.gd) : il s'étire, rétrécit et file dans l'embout.
+var avale := -1.0
+var _av0 := Transform3D()
+func avaler() -> void:
+	avale = 0.0
+	_av0 = global_transform
+	if doll != null: doll.sleep()
+
+## Tiré par l'Aspire Z : il glisse malgré lui.
+var tire := Vector2.ZERO
+var tire_t := 0.0
+func tirer(v: Vector2) -> void: tire = v; tire_t = 0.14
+func _tire_tick(dt: float) -> void:
+	tire_t -= dt
+	x += tire.x * dt; z += tire.y * dt
+	if special != "esprit":
+		var c := Grid.collide(Vector2(x, z), 0.3); x = c.x; z = c.y
+	vx *= 0.8; vz *= 0.8; lost_t = 0.0; stuck_t = 0.0
+
+func _avale_tick(dt: float) -> void:
+	avale += dt / 0.42
+	var k := clampf(avale, 0.0, 1.0)
+	var but: Vector3 = G.melee.embout(self)
+	var o := _av0.origin.lerp(but, k * k * k)
+	var v := but - (_av0.origin + Vector3(0, H * 0.5, 0))
+	# étiré vers l'embout, de plus en plus fin
+	var dir := v.normalized() if v.length() > 0.05 else Vector3.FORWARD
+	var q := Quaternion().slerp(Quaternion(Vector3.UP, dir) if dir.dot(Vector3.UP) > -0.99 else Quaternion(Vector3.RIGHT, PI), smoothstep(0.0, 0.5, k))
+	var e := (1.0 - k * 0.96)
+	global_transform = Transform3D(Basis(q) * _av0.basis * Basis.from_scale(Vector3(e * e, (1.0 + 0.7 * sin(k * PI)) * e, e * e)), o)
+	if k < 0.9 and special != "esprit" and randf() < 0.8:
+		G.fx.GORE.emit(global_position + dir * randf_range(0.0, H * 0.6), dir * randf_range(3.0, 7.0) + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)), 0.25, randf_range(0.02, 0.06), 0.01, Color(0.34, 0.012, 0.008, 0.95), Color(0.14, 0.008, 0.006, 0.9), 0.0, 0.5)
+	if avale >= 1.0: remove()
+
 var arme := ""
 var part := ""
 var coup_dir := Vector3.ZERO
@@ -814,19 +854,19 @@ func flying(dt: float) -> void:
 		if not f.wall and sp > 4.0:
 			f.wall = true
 			G.fx.blood_burst(Vector3(x, f.y + 1.0, z), 24, 1.4)
-			Sfx.play3d("thud", Vector3(x, 1.0, z), 0.0)
+			Sfx.play3d("thud", Relief.p(x, 1.0, z), 0.0)
 		f.vx *= -0.2; f.vz *= -0.2
 	f.y += f.vy * dt; f.vy -= 22.0 * dt
 	if f.y <= 0.0:
 		f.y = 0.0
 		if f.vy < -4.0:
 			f.vy *= -0.25; f.vx *= 0.6; f.vz *= 0.6
-			G.fx.dust(Vector3(x, 0.15, z), 6)
+			G.fx.dust(Relief.p(x, 0.15, z), 6)
 		else:
 			f.vy = 0.0; f.vx *= exp(-6.0 * dt); f.vz *= exp(-6.0 * dt)
 			if sqrt(f.vx * f.vx + f.vz * f.vz) < 0.2:
 				fly = null
-				G.fx.blood_pool(Vector3(x, 0, z), randf_range(1.2, 2.0))
+				G.fx.blood_pool(Relief.p(x, 0, z), randf_range(1.2, 2.0))
 	else:
 		f.vx *= exp(-0.4 * dt); f.vz *= exp(-0.4 * dt)
 	position = Vector3(x, f.y, z)
@@ -998,7 +1038,7 @@ func _boss_tick(dt: float, d: float, dx: float, dz: float) -> void:
 		rage = true
 		speed *= 1.35
 		slam_cd = minf(slam_cd, 1.5)
-		Sfx.play3d("thud", Vector3(x, 1.0, z), 6.0)
+		Sfx.play3d("thud", Relief.p(x, 1.0, z), 6.0)
 		Sfx.play3d_on(voice, "zatk")
 		G.player.shake = maxf(G.player.shake, 0.5)
 		G.player.rumble(0.8, 0.7, 0.9)
@@ -1025,7 +1065,7 @@ func _boss_tick(dt: float, d: float, dx: float, dz: float) -> void:
 		state = "slam"; slam_t = 0.0; slam_a = 0.0; slam_done = false
 		atk_t = 0.0; atk_dur = atk_len * 1.3
 		Sfx.play3d_on(voice, "zatk")
-		Sfx.play3d("thud", Vector3(x, 0.3, z), -6.0)
+		Sfx.play3d("thud", Relief.p(x, 0.3, z), -6.0)
 		G.player.rumble(0.25, 0.15, SLAM_WIND)
 
 ## Cercle rouge au sol pendant l'annonce : le bord marque la portée, un anneau se resserre jusqu'au coup.
@@ -1061,7 +1101,7 @@ func _ring_off() -> void:
 	if ring: ring.visible = false
 
 func _slam(d: float, dx: float, dz: float) -> void:
-	var pos := Vector3(x, 0.1, z)
+	var pos := Relief.p(x, 0.1, z)
 	Sfx.play3d("thud", pos, 9.0)
 	Sfx.play3d("gate", pos, -8.0)
 	for k in 16:
@@ -1171,7 +1211,7 @@ func _special_tick(dt: float, d: float, playing: bool) -> bool:
 					# blessé assez fort : le cri s'étrangle
 					state = "chase"; atk_t = -1.0; cri_cd = 6.0
 					voice.stop()
-					Sfx.play3d("zdie", Vector3(x, 1.5, z), -8.0)
+					Sfx.play3d("zdie", Relief.p(x, 1.5, z), -8.0)
 					return true
 				if cri_t >= 2.2:
 					state = "chase"; atk_t = -1.0; cri_cd = randf_range(14.0, 18.0)
@@ -1184,7 +1224,7 @@ func _special_tick(dt: float, d: float, playing: bool) -> bool:
 				state = "cri"; cri_t = 0.0; cri_hp = hp
 				Sfx.play3d_on(voice, "hurleur_cri")
 				voice.volume_db = 6.0
-				G.noise(Vector3(x, 0.0, z), 35.0, "cri")      # étape 11 par le même G.noise : ceux qui errent viennent voir
+				G.noise(Relief.p(x, 0.0, z), 35.0, "cri")      # étape 11 par le même G.noise : ceux qui errent viennent voir
 				return true
 	return false
 
@@ -1203,7 +1243,7 @@ func _erre_setup(stats: Dictionary) -> void:
 		var by := yaw
 		for k in 24:
 			var a := k * TAU / 24.0
-			var r := Grid.ray_t(Vector3(x, 1.0, z), Vector3(sin(a), 0.0, cos(a)), 3.0)
+			var r := Grid.ray_t(Relief.p(x, 1.0, z), Vector3(sin(a), 0.0, cos(a)), 3.0)
 			if r > 0.05 and r < best: best = r; by = a
 		if best < 3.0:
 			yaw = by
@@ -1286,7 +1326,7 @@ func _sees(d: float, dx: float, dz: float) -> bool:
 	if d > far: return false
 	var c := (dx * sin(yaw) + dz * cos(yaw)) / d
 	if c < SEE_COS - (0.24 if alert_t > 0.0 else 0.0): return false
-	return Grid.line_of_sight(Vector3(x, 1.6 * scale_k, z), Vector3(P.x, P.y + 1.5, P.z))
+	return Grid.line_of_sight(Relief.p(x, 1.6 * scale_k, z), Vector3(P.x, P.y + 1.5, P.z))
 
 ## Il a vu le joueur : un grognement à lui (pas de texte), il chasse ; ses voisins l'entendent et viennent voir.
 func spot() -> void:
@@ -1300,7 +1340,7 @@ func spot() -> void:
 		return
 	Sfx.play3d_on(voice, "zrepere")
 	arms_want = 1.0 if randf() < 0.5 else 0.0
-	G.noise(Vector3(x, 0.0, z), 9.0, "cri")
+	G.noise(Relief.p(x, 0.0, z), 9.0, "cri")
 
 ## Il entend un bruit (G.noise) à wd mètres de marche.
 func hear(p: Vector3, wd: float, rng: float, sort: String, f: Dictionary) -> void:
@@ -1326,7 +1366,7 @@ func hear(p: Vector3, wd: float, rng: float, sort: String, f: Dictionary) -> voi
 		var dx: float = P.x - x
 		var dz: float = P.z - z
 		var dd := sqrt(dx * dx + dz * dz)
-		if dd < 3.0 or Grid.line_of_sight(Vector3(x, 1.6 * scale_k, z), Vector3(P.x, P.y + 1.5, P.z)): return
+		if dd < 3.0 or Grid.line_of_sight(Relief.p(x, 1.6 * scale_k, z), Vector3(P.x, P.y + 1.5, P.z)): return
 		state = "erre"; hunter = true; erre_home = Vector2(x, z)
 		_alert(p, f, randf_range(4.0, 6.0))
 

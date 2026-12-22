@@ -17,8 +17,9 @@ FILTRES = {
     'radio': 'highpass=f=300,lowpass=f=3450,acompressor=threshold=-24dB:ratio=5:attack=3:release=70,volume=3dB,alimiter=limit=0.9',
     'dicta': 'highpass=f=145,lowpass=f=5500,acompressor=threshold=-22dB:ratio=3.5',
     'megaphone': 'highpass=f=320,lowpass=f=3000,acompressor=threshold=-24dB:ratio=6,aecho=0.8:0.6:90|190:0.25|0.12',
+    'spectre': 'asetrate=48000*0.80,aresample=48000,atempo=1.12,highpass=f=60,tremolo=f=5.5:d=0.25,aecho=0.8:0.75:70|140|260|420:0.45|0.35|0.28|0.18,acompressor=threshold=-24dB:ratio=3',
 }
-VOLUME = {None: -17.5, 'radio': -18, 'dicta': -19, 'megaphone': -16}
+VOLUME = {None: -17.5, 'radio': -18, 'dicta': -19, 'megaphone': -16, 'spectre': -16}
 SONS = [('eau', 'O', 2), ('oin', 'O', 2), ('ain', 'aa', 2), ('ein', 'E', 2), ('ien', 'E', 2), ('ou', 'U', 2), ('oi', 'O', 2), ('on', 'O', 2), ('an', 'aa', 2),
     ('en', 'aa', 2), ('in', 'E', 2), ('un', 'E', 2), ('au', 'O', 2), ('eu', 'U', 2), ('ai', 'E', 2), ('ei', 'E', 2), ('ch', 'CH', 1.3), ('ph', 'FF', 1.1),
     ('qu', 'KK', 1), ('gn', 'nn', 1), ('a', 'aa', 2), ('à', 'aa', 2), ('â', 'aa', 2), ('é', 'E', 1.8), ('è', 'E', 2), ('ê', 'E', 2), ('e', 'E', .7), ('i', 'I', 1.8),

@@ -186,7 +186,7 @@ func _ensure_alarms() -> void:
 				o.light_energy = 0.0
 				o.shadow_enabled = false
 				var lp := Vector3(sx * hl, bb.position.y + bb.size.y * 0.42, sz * hw) if long_x else Vector3(sz * hw, bb.position.y + bb.size.y * 0.42, sx * hl)
-				o.position = Vector3(c.x, 0, c.z) + lp
+				o.position = Relief.p(c.x, 0, c.z) + lp
 				g.add_child(o)
 				lights.append(o)
 		var snd := AudioStreamPlayer3D.new()
@@ -197,7 +197,7 @@ func _ensure_alarms() -> void:
 		snd.unit_size = 10.0
 		snd.max_distance = 120.0
 		snd.volume_db = 2.0
-		snd.position = Vector3(c.x, 0.8, c.z)
+		snd.position = Relief.p(c.x, 0.8, c.z)
 		g.add_child(snd)
 		alarms.append({"g": g, "x": g.global_position.x, "z": g.global_position.z, "r": maxf(bb.size.x, bb.size.z) * 0.55,
 			"t": -1.0, "cd": 0.0, "lights": lights, "snd": snd, "beat": 0.0})
@@ -242,7 +242,7 @@ func _alarm_tick(dt: float) -> void:
 		a.beat -= dt
 		if a.beat <= 0.0:
 			a.beat = 3.0
-			if not a.get("recu", false): G.noise(Vector3(a.x, 0.5, a.z), ALARM_BRUIT, "leurre")
+			if not a.get("recu", false): G.noise(Relief.p(a.x, 0.5, a.z), ALARM_BRUIT, "leurre")
 		var on := fmod(a.t, 0.8) < 0.4
 		for o in a.lights: o.light_energy = 2.2 if on else 0.0
 		if a.t <= 0.0:

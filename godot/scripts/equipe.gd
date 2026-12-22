@@ -173,7 +173,7 @@ func changer_ordre() -> void:
 	var P = G.player
 	for n in gens:
 		var a: Allie = gens[n]
-		if a.etat == 2 and a.h: a.h.regarde = Vector3(P.x, 1.6, P.z)
+		if a.etat == 2 and a.h: a.h.regarde = Relief.p(P.x, 1.6, P.z)
 	for n in ["ines", "sami"]:
 		if gens[n].etat == 2 and ordre in [0, 1]:
 			G.radio.say(n + ("_suit" if ordre == 0 else "_reste"))
@@ -294,7 +294,7 @@ func _cible(a: Allie) -> Variant:
 		if zb.dead or not zb.active or zb.statue > 0.0 or zb.dormant: continue
 		if not zb.state in ["chase", "attack", "slam"]: continue
 		var d := Vector2(zb.x - a.x, zb.z - a.z).length()
-		if d < bd and Grid.line_of_sight(Vector3(a.x, 1.5, a.z), Vector3(zb.x, 1.2, zb.z)):
+		if d < bd and Grid.line_of_sight(Relief.p(a.x, 1.5, a.z), Relief.p(zb.x, 1.2, zb.z)):
 			bd = d; best = zb
 	return best
 
@@ -307,7 +307,7 @@ func _combat(a: Allie, _d: float) -> void:
 	if a.pousse <= 0.0 and dz < 1.7 and not zb.boss and not zb.loin:
 		a.pousse = 8.0 if a.nom == "sami" else 12.0
 		zb.stag_dir = Vector2(zb.x - a.x, zb.z - a.z).normalized(); zb.stag_dur = 1.0; zb.stag_t = 1.0; zb.state = "chase"
-		Sfx.play3d("zhit", Vector3(zb.x, 1.2, zb.z), -4.0)
+		Sfx.play3d("zhit", Relief.p(zb.x, 1.2, zb.z), -4.0)
 		if a.nom == "sami": G.radio.say("sami_pousse")
 		return
 	if a.recharge > 0.0 or a.tir > 0.0: return
@@ -362,7 +362,7 @@ func _rejoindre(a: Allie) -> bool:
 			var q := Vector2(P.x - sin(an) * r, P.z - cos(an) * r)
 			var c := Grid.cell_at(q.x, q.y)
 			if c < 0 or not Grid.walkable(c) or Grid.walk_dist(q.x, q.y) < 0.0 or Grid.walk_dist(q.x, q.y) > 26.0: continue
-			var vu: bool = Vector2(-sin(P.yaw), -cos(P.yaw)).dot((q - Vector2(P.x, P.z)).normalized()) > 0.35 and Grid.line_of_sight(Vector3(P.x, 1.6, P.z), Vector3(q.x, 1.2, q.y))
+			var vu: bool = Vector2(-sin(P.yaw), -cos(P.yaw)).dot((q - Vector2(P.x, P.z)).normalized()) > 0.35 and Grid.line_of_sight(Relief.p(P.x, 1.6, P.z), Relief.p(q.x, 1.2, q.y))
 			if vu: continue
 			_poser(a, q)
 			return true

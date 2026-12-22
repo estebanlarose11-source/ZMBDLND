@@ -1181,9 +1181,9 @@ func blast(w: Dictionary) -> void:
 		var d := sqrt(dx * dx + dz * dz)
 		if d > w.blast or d < 1e-3: continue
 		if (dx * fx + dz * fz) / d < (0.25 if d < 2.2 else w.cone): continue
-		if not Grid.line_of_sight(Vector3(o.x, 1.2, o.z), Vector3(zb.x, 1.2, zb.z)): continue
+		if not Grid.line_of_sight(Relief.p(o.x, 1.2, o.z), Relief.p(zb.x, 1.2, zb.z)): continue
 		var k: float = 1.0 - d / w.blast
-		damage_zombie(zb, 1e7, false, "wind", Vector3(zb.x, 1.2, zb.z))
+		damage_zombie(zb, 1e7, false, "wind", Relief.p(zb.x, 1.2, zb.z))
 		zb.fling(dx / d * (7 + 13 * k), 3 + 5 * k, dz / d * (7 + 13 * k))
 	G.fx.wind_blast(o + dir * 0.9, dir, P.yaw)
 	P.recoil += w.rec; P.vx -= fx * 3.0; P.vz -= fz * 3.0; P.shake = maxf(P.shake, 0.22)
@@ -1232,8 +1232,14 @@ func shoot_ray(o: Vector3, d: Vector3, w: Dictionary, acc: Dictionary) -> Dictio
 	return {"end": end, "zombie": in_z, "normal": nrm}
 
 ## Dégâts sur un zombie (balle, couteau, explosion). Les points et la menace écoutent les signaux.
+func _gicle(zb, pt: Vector3, head: bool) -> void:
+	if zb.special == "esprit": zb.ecto(pt, 8); Sfx.play3d("esprit_touche", pt, -4.0); return
+	G.fx.blood_burst(pt, 16 if head else 8, 1.0)
+	Sfx.play3d("flesh_head" if head else "flesh", pt, -2.0)
+
 func damage_zombie(zb, dmg: float, head: bool, how: String, pt: Vector3) -> void:
 	if zb.dead: return
+	if zb.special == "esprit": dmg *= zb.prise()
 	if G.za("tue"): dmg = maxf(dmg, 1e6)
 	zb.arme = how if G.melee and how in G.melee.MOTS else ""
 	if zb.arme == "": zb.part = ""; zb.coup_dir = Vector3.ZERO
@@ -1242,16 +1248,14 @@ func damage_zombie(zb, dmg: float, head: bool, how: String, pt: Vector3) -> void
 		var ld: Vector3 = pt - G.camera.global_position
 		if not how in VISE: ld = Vector3(zb.x - P.x, 0.0, zb.z - P.z)
 		ld = ld.normalized() if ld.length() > 1e-3 else Vector3.ZERO
-		G.fx.blood_burst(pt, 16 if head else 8, 1.0)
-		Sfx.play3d("flesh_head" if head else "flesh", pt, -2.0)
+		_gicle(zb, pt, head)
 		if dmg >= 8.0 and how in MARQUE: zb.wound(pt, ld, head)
 		zb.p_flinch = 1.0
 		G.reseau.degats(zb, dmg, head, how, pt, ld)
 		G.hit.emit(zb, head, how)
 		return
 	zb.hp -= dmg
-	G.fx.blood_burst(pt, 16 if head else 8, 1.0)
-	Sfx.play3d("flesh_head" if head else "flesh", pt, -2.0)
+	_gicle(zb, pt, head)
 	if zb.hp <= 0.0:
 		# le corps part dans le sens du coup (plus fort pour une grosse arme)
 		var pd: Vector3 = pt - G.camera.global_position
@@ -1273,7 +1277,7 @@ func splash(p: Vector3, w: Dictionary) -> void:
 	for zb in G.zombies:
 		if zb.dead: continue
 		var d := Vector3(zb.x - p.x, (0.9 - p.y) * 0.5, zb.z - p.z).length()
-		if d < w.splash: damage_zombie(zb, w.sdmg * (1.0 - d / w.splash * 0.5), false, "gun", Vector3(zb.x, 1.1, zb.z))
+		if d < w.splash: damage_zombie(zb, w.sdmg * (1.0 - d / w.splash * 0.5), false, "gun", Relief.p(zb.x, 1.1, zb.z))
 
 ## Visée : petit recalage de l'arme (repère de m.g, qui vaut celui de la caméra quand l'arme est au repos) pour que le
 ## cran de mire et le guidon soient pile sur l'axe de la caméra (le centre de l'écran), quelle que soit la pose de

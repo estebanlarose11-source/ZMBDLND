@@ -327,7 +327,7 @@ func _dot(zb, dmg: float, how: String) -> void:
 	zb.hp -= dmg
 	if zb.hp <= 0.0:
 		zb.hp = 0.5
-		G.weapons.damage_zombie(zb, 1.0, false, how, Vector3(zb.x, 1.0, zb.z))
+		G.weapons.damage_zombie(zb, 1.0, false, how, Relief.p(zb.x, 1.0, zb.z))
 
 # ------------------------------------------------------------------ tir (appelé par weapons.fire)
 func fire(w: Dictionary, g: Dictionary) -> void:
@@ -392,9 +392,9 @@ func _pulse(w: Dictionary, a: Dictionary) -> void:
 		var d := sqrt(dx * dx + dz * dz)
 		if d > w.blast or d < 1e-3: continue
 		if (dx * fx + dz * fz) / d < (0.25 if d < 2.2 else w.cone): continue
-		if not Grid.line_of_sight(Vector3(o.x, 1.2, o.z), Vector3(zb.x, 1.2, zb.z)): continue
+		if not Grid.line_of_sight(Relief.p(o.x, 1.2, o.z), Relief.p(zb.x, 1.2, zb.z)): continue
 		var k: float = 1.0 - d / w.blast
-		G.weapons.damage_zombie(zb, w.dmg * (0.35 + 0.65 * k) * (0.5 if zb.boss else 1.0), false, "pulse", Vector3(zb.x, 1.2, zb.z))
+		G.weapons.damage_zombie(zb, w.dmg * (0.35 + 0.65 * k) * (0.5 if zb.boss else 1.0), false, "pulse", Relief.p(zb.x, 1.2, zb.z))
 		if zb.dead:
 			zb.fling(dx / d * (6 + 10 * k), 2.5 + 4 * k, dz / d * (6 + 10 * k))
 		elif not zb.boss:
@@ -434,7 +434,7 @@ func _flame(w: Dictionary, a: Dictionary) -> void:
 		var dd := sqrt(dx * dx + dz * dz)
 		if dd > w.range + zb.body_r or dd < 1e-3: continue
 		if (dx * fx + dz * fz) / dd < (0.3 if dd < 1.6 else 0.82): continue
-		if not Grid.line_of_sight(Vector3(o.x, 1.2, o.z), Vector3(zb.x, 1.2, zb.z)): continue
+		if not Grid.line_of_sight(Relief.p(o.x, 1.2, o.z), Relief.p(zb.x, 1.2, zb.z)): continue
 		_dot(zb, w.dmg * (0.5 if zb.boss else 1.0), "fire")
 		burns[zb] = 3.0
 
@@ -559,14 +559,15 @@ func _saw(s: Dictionary, dt: float) -> bool:
 		Sfx.play3d("saw_hit", p, -6.0)
 		for k in 6: G.fx.spark(p, Vector3(randf_range(-3, 3), randf_range(0, 3), randf_range(-3, 3)), 0.3, 0.03, Color(1, 0.9, 0.6), Color(1, 0.5, 0.2), 6.0)
 		np = p + v * dt
-	if np.y < 0.15: np.y = 0.15; v.y = absf(v.y) * 0.6
+	var fy := Relief.sol(np.x, np.z)
+	if np.y < fy + 0.15: np.y = fy + 0.15; v.y = absf(v.y) * 0.6
 	v.y -= 1.0 * dt
 	s.v = v; s.p = np
 	s.m.global_position = np
 	s.m.rotation.y += dt * 40.0
 	for zb in G.zombies:
 		if zb.dead or not zb.active: continue
-		if Vector2(zb.x - np.x, zb.z - np.z).length() > zb.body_r + 0.2 or np.y > zb.H: continue
+		if Vector2(zb.x - np.x, zb.z - np.z).length() > zb.body_r + 0.2 or np.y - fy > zb.H: continue
 		if s.hit.get(zb, -9.0) > s.t - 0.35: continue
 		s.hit[zb] = s.t
 		G.weapons.damage_zombie(zb, s.w.dmg * (0.6 if zb.boss else 1.0), false, "saw", np)
@@ -586,10 +587,11 @@ func _glob(s: Dictionary, dt: float) -> bool:
 	if dl > 1e-4:
 		var t := Grid.ray_t(p, (np - p) / dl, dl)
 		if t < dl: np = p + (np - p) / dl * maxf(0.0, t - 0.05); hit = true
-	if np.y <= 0.05: np.y = 0.05; hit = true
+	var fy := Relief.sol(np.x, np.z)
+	if np.y <= fy + 0.05: np.y = fy + 0.05; hit = true
 	for zb in G.zombies:
 		if zb.dead or not zb.active: continue
-		if Vector2(zb.x - np.x, zb.z - np.z).length() < zb.body_r + 0.15 and np.y < zb.H * 1.1: hit = true
+		if Vector2(zb.x - np.x, zb.z - np.z).length() < zb.body_r + 0.15 and np.y - fy < zb.H * 1.1: hit = true
 	s.v = v; s.p = np
 	s.m.global_position = np
 	if hit:
@@ -603,11 +605,11 @@ func _splash_acid(p: Vector3, w: Dictionary) -> void:
 		if zb.dead: continue
 		var d := Vector2(zb.x - p.x, zb.z - p.z).length()
 		if d < 2.2 + zb.body_r * 0.5:
-			G.weapons.damage_zombie(zb, w.dmg * (1.0 - clampf(d / 2.2, 0, 1) * 0.5) * (0.5 if zb.boss else 1.0), false, "acid", Vector3(zb.x, 1.0, zb.z))
+			G.weapons.damage_zombie(zb, w.dmg * (1.0 - clampf(d / 2.2, 0, 1) * 0.5) * (0.5 if zb.boss else 1.0), false, "acid", Relief.p(zb.x, 1.0, zb.z))
 	for k in 14:
 		G.fx.spark(p, Vector3(randf_range(-3, 3), randf_range(1, 4), randf_range(-3, 3)), randf_range(0.3, 0.6), 0.05, Color(0.6, 1, 0.3, 1), Color(0.2, 0.7, 0.1, 0.6), 9.0)
 	# flaque au sol (sous le point d'impact)
-	var gp := Vector3(p.x, 0.02, p.z)
+	var gp := Relief.p(p.x, 0.02, p.z)
 	var m := MeshInstance3D.new()
 	var c := Bloc.cyl(1.8, 0.01, 24, 0.004, 1.8)
 	m.mesh = c; m.material_override = M.pool; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -649,8 +651,9 @@ func _bolt(s: Dictionary, dt: float) -> bool:
 		s.stuck = best; s.off = hp - Vector3(best.x, hp.y, best.z); s.p = hp; s.fuse = 1.1
 		s.m.global_position = hp
 		return false
-	if wt < dl or np.y <= 0.02:
-		s.p = p + dir * minf(wt, dl); s.p.y = maxf(s.p.y, 0.05); s.fuse = 1.1
+	var fy := Relief.sol(np.x, np.z)
+	if wt < dl or np.y <= fy + 0.02:
+		s.p = p + dir * minf(wt, dl); s.p.y = maxf(s.p.y, fy + 0.05); s.fuse = 1.1
 		s.m.global_position = s.p
 		Sfx.play3d("saw_hit", s.p, -8.0)
 		return false
@@ -668,13 +671,13 @@ func _explode(p: Vector3, w: Dictionary) -> void:
 		var d := sqrt(dx * dx + dz * dz)
 		if d > R + zb.body_r * 0.5: continue
 		var k := clampf(1.0 - d / R, 0.0, 1.0)
-		G.weapons.damage_zombie(zb, w.sdmg * (0.4 + 0.6 * k) * (0.6 if zb.boss else 1.0), false, "boom", Vector3(zb.x, 1.0, zb.z))
+		G.weapons.damage_zombie(zb, w.sdmg * (0.4 + 0.6 * k) * (0.6 if zb.boss else 1.0), false, "boom", Relief.p(zb.x, 1.0, zb.z))
 		if zb.dead and d > 1e-3: zb.fling(dx / d * (5 + 8 * k), 3 + 4 * k, dz / d * (5 + 8 * k))
 	for k in 40:
 		G.fx.spark(p, Vector3(randf_range(-7, 7), randf_range(1, 9), randf_range(-7, 7)), randf_range(0.3, 0.8), randf_range(0.05, 0.12), Color(1, 0.85, 0.4, 1), Color(1, 0.3, 0.05, 1), 9.0)
 	for k in 10:
 		G.fx.smoke(p + Vector3(randf_range(-0.6, 0.6), randf_range(0, 0.8), randf_range(-0.6, 0.6)), Vector3(randf_range(-1, 1), randf_range(1, 2.5), randf_range(-1, 1)), randf_range(1.5, 2.8), 0.5, 2.2, Color(0.2, 0.18, 0.16, 0.6))
-	G.fx.dust(Vector3(p.x, 0.1, p.z), 10)
+	G.fx.dust(Relief.p(p.x, 0.1, p.z), 10)
 	var L := OmniLight3D.new()
 	L.light_color = Color(1.0, 0.6, 0.25); L.light_energy = 14.0; L.omni_range = 9.0; L.shadow_enabled = false
 	G.main.add_child(L); L.global_position = p + Vector3(0, 0.6, 0)

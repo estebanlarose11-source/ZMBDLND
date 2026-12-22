@@ -67,10 +67,11 @@ class Pool:
 			v.y -= grav[i] * dt
 			v *= exp(-drag[i] * dt)
 			var p := pos[i] + v * dt
-			if p.y < 0.01 and floor_stop:
-				p.y = 0.01; v = Vector3.ZERO
-			elif p.y < 0.0:
-				p.y = 0.0; v.y = -v.y * 0.3; v.x *= 0.5; v.z *= 0.5
+			var fy := Relief.sol(p.x, p.z) if p.y < 9.0 else 0.0
+			if p.y < fy + 0.01 and floor_stop:
+				p.y = fy + 0.01; v = Vector3.ZERO
+			elif p.y < fy:
+				p.y = fy; v.y = -v.y * 0.3; v.x *= 0.5; v.z *= 0.5
 			pos[i] = p; vel[i] = v
 			rot[i] += rotv[i] * dt
 			var k := life[i] / dur[i]
@@ -504,7 +505,7 @@ func wall_splat(p: Vector3, d: Vector3) -> void:
 	_blood_decal(q, n, randf_range(0.5, 1.1))
 
 func blood_pool(p: Vector3, size: float) -> void:
-	_blood_decal(Vector3(p.x, Bowling.sol(p.x, p.z) if Bowling.dans(p.x, p.z) else 0.0, p.z), Vector3.UP, size)
+	_blood_decal(Vector3(p.x, Relief.sol(p.x, p.z), p.z), Vector3.UP, size)
 
 func _blood_decal(p: Vector3, n: Vector3, size: float) -> void:
 	var dc: Decal = bloods[blood_i]; blood_i = (blood_i + 1) % bloods.size()
@@ -601,8 +602,9 @@ func tick(dt: float) -> void:
 			c2.v.y -= 9.8 * dt
 			c2.p += c2.v * dt
 			c2.r += c2.w * dt
-			if c2.p.y < 0.005:
-				c2.p.y = 0.005
+			var fy := Relief.sol(c2.p.x, c2.p.z)
+			if c2.p.y < fy + 0.005:
+				c2.p.y = fy + 0.005
 				if c2.v.y < -0.6:
 					if c2.b < 2: Sfx.play3d("casing", c2.p, -16.0)
 					c2.v = Vector3(c2.v.x * 0.5, -c2.v.y * 0.35, c2.v.z * 0.5); c2.w *= 0.5; c2.b += 1

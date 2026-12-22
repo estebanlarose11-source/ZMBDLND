@@ -40,7 +40,7 @@ func build() -> void:
 			if c[1]: locks[sp.id] = _padlock(sp)
 
 	# le fusil du président, au-dessus de la cheminée du clubhouse
-	var f := _add("club_fusil", "spas12", Vector3(-175.5, Club.H + 1.62, Club.Z0 + 0.49), 0.0, true)
+	var f := _add("club_fusil", "spas12", Vector3(-175.5, Club.H + Relief.HAUT + 1.62, Club.Z0 + 0.49), 0.0, true)
 	f.node.rotation = Vector3(0, PI / 2, 0)
 
 ## H5 : l'arme telle qu'on la trouve. Sur un mort : chargeur entamé, un chargeur de rechange, déjà usée (elle a servi) ;

@@ -115,7 +115,7 @@ func build() -> void:
 	tous.append_array(Club.SPOTS)
 	tous.append_array(Bowling.SPOTS)
 	for e in tous:
-		var sp := {"id": e[0], "kind": e[1], "p": Vector3(e[2], e[3], e[4]), "yaw": float(e[5]), "done": false,
+		var sp := {"id": e[0], "kind": e[1], "p": Relief.p(e[2], e[3], e[4]), "yaw": float(e[5]), "done": false,
 			"node": null, "open": null, "open_alt": null, "open_k": 0.0, "mark": null}
 		var kd: Array = KINDS[e[1]]
 		var fw := Vector2(sin(sp.yaw), cos(sp.yaw))

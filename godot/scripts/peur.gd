@@ -68,7 +68,7 @@ func start(kind: String) -> String:
 
 func _begin() -> void:
 	var P = G.player
-	var me := Vector3(P.x, 1.6, P.z)
+	var me := Relief.p(P.x, 1.6, P.z)
 	match cur:
 		"silhouette":
 			G.level.blackout(me, 20.0, 2.6)
@@ -86,7 +86,7 @@ func _begin() -> void:
 		"porte":
 			var d = _door_near()
 			var c := _door_center(d)
-			Sfx.play3d("horror_coups", Vector3(c.x, 1.4, c.y), 8.0)
+			Sfx.play3d("horror_coups", Relief.p(c.x, 1.4, c.y), 8.0)
 			for k in 6: G.fx.dust(Vector3(c.x + randf_range(-0.8, 0.8), 2.4, c.y + randf_range(-0.8, 0.8)), 3)
 			P.rumble(0.3, 0.2, 0.5)
 		"coupure":
@@ -119,7 +119,7 @@ func _run() -> void:
 				Sfx.play("sting", -2.0)
 				P.shake = maxf(P.shake, 0.05)
 			if cur_t > 5.0 and cur_t - get_process_delta_time() <= 5.0:
-				G.level.blackout(Vector3(P.x, 1.6, P.z), 20.0, 1.3)
+				G.level.blackout(Relief.p(P.x, 1.6, P.z), 20.0, 1.3)
 				P.torch_cut = 1.2
 			if cur_t > 5.6 and ghost != null: _vanish()
 			if cur_t > 6.6: _end()
@@ -150,7 +150,7 @@ func _ghost_spot() -> Variant:
 		var p := Vector2(P.x, P.z) + f * dd
 		if not Grid.walkable(Grid.cell_at(p.x, p.y)): continue
 		if Grid.walk_dist(p.x, p.y) < 0.0: continue
-		if not Grid.line_of_sight(cam, Vector3(p.x, 1.2, p.y)): continue
+		if not Grid.line_of_sight(cam, Relief.p(p.x, 1.2, p.y)): continue
 		best = p; break
 	return best
 

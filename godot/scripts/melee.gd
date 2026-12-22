@@ -22,8 +22,9 @@ const ARMES := {
 	"poele": {"nom": "Poêle en fonte", "sorte": "masse", "dmg": 190.0, "portee": 2.0, "duree": 0.55, "cibles": 1, "coupe": 0.0, "styles": ["droite", "gauche"], "poids": 0, "son": "poele_gong", "voix": "poele"},
 	"pelle": {"nom": "Pelle", "sorte": "lame", "dmg": 300.0, "portee": 2.7, "duree": 0.8, "cibles": 2, "coupe": 0.55, "styles": ["droite", "haut"], "poids": 2, "g2": 0.32, "son": "ecrase"},
 	"tronco": {"nom": "Tronçonneuse", "sorte": "scie", "dmg": 46.0, "portee": 2.15, "duree": 0.1, "cibles": 3, "coupe": 1.0, "styles": ["droite"], "poids": 2, "g2": 0.2, "son": "tranche"},
+	"aspire": {"nom": "Aspire Z", "sorte": "aspire", "dmg": 60.0, "portee": 9.5, "duree": 0.1, "cibles": 5, "coupe": 0.0, "styles": ["droite"], "poids": 2, "g2": 0.36, "son": "ecrase"},
 }
-const ORDRE := ["couteau", "barre", "cle", "poele", "hachoir", "machette", "batte", "golf", "pelle", "hache", "katana", "tronco"]
+const ORDRE := ["couteau", "barre", "cle", "poele", "hachoir", "machette", "batte", "golf", "pelle", "hache", "katana", "tronco", "aspire"]
 ## Où elles sont : point de fouille (l'arme est posée à côté) → arme ; « coffre » : dedans, il faut l'ouvrir.
 const LIEUX := {
 	"tech_outils": "barre", "egout_outils1": "cle", "maison_armoire": "poele", "super_stock": "hachoir", "ecole_casier1": "batte",
@@ -32,7 +33,7 @@ const LIEUX := {
 ## Bidons d'essence pour la tronçonneuse.
 const BIDONS := ["station_trousse", "q6_01_0", "q6_11_0", "q6_16_0", "q6_31_0", "metro_caisse", "camp_medic"]
 const NEAR := 1.7
-const MOTS := ["lame", "masse", "golf", "scie", "knife", "smash"]          # « comment » : au corps à corps
+const MOTS := ["lame", "masse", "golf", "scie", "aspire", "knife", "smash"]          # « comment » : au corps à corps
 const OSN := {"tete": "Head", "bras_g": "LeftForeArm", "bras_d": "RightForeArm", "jambe_g": "LeftLeg", "jambe_d": "RightLeg", "buste": "Spine1"}
 
 ## Gestes (repère de la caméra) : [instant, place de la main droite, vers où pointe l'arme, vers où regarde le tranchant].
@@ -51,8 +52,15 @@ const GESTES := {
 const REPOS1 := [Vector3(0.21, -0.215, -0.47), Vector3(-0.24, 0.80, -0.55), Vector3(-0.1, -0.5, -0.86)]
 const REPOS2 := [Vector3(0.17, -0.25, -0.46), Vector3(-0.22, 0.80, -0.56), Vector3(-0.15, -0.46, -0.87)]
 const REPOSC := [Vector3(0.20, -0.22, -0.45), Vector3(-0.12, 0.5, -0.86), Vector3(0, -0.86, -0.5)]
+const REPOSA := [Vector3(0.22, -0.375, -0.33), Vector3(-0.17, 0.15, -0.97), Vector3(0.10, -1.0, -0.14)]
 const REPOST := [Vector3(0.16, -0.38, -0.44), Vector3(-0.42, 0.62, -0.66), Vector3(0.75, -0.3, -0.7)]
 
+var sac := 0.0                          # l'Aspire Z : combien de morts dans le bocal
+const SAC := 8.0
+var force_feu := false                  # essais
+var _asp: AudioStreamPlayer
+var _bip := 0.0
+var _tire_t := 0.0
 var P
 var possede: Array = ["couteau"]
 var arme := "couteau"
@@ -95,6 +103,7 @@ func build() -> void:
 	_sp = SphereMesh.new(); _sp.radius = 1.0; _sp.height = 2.0; _sp.radial_segments = 14; _sp.rings = 7
 	_cy = CylinderMesh.new(); _cy.top_radius = 1.0; _cy.bottom_radius = 1.0; _cy.height = 1.0; _cy.radial_segments = 10; _cy.rings = 1
 	_ral = _boucle("tronco_ralenti"); _fond = _boucle("tronco_fond"); _via = _boucle("tronco_coupe")
+	_asp = _boucle("aspire_fond")
 	for sp in G.fouille.spots:
 		var id := String(sp.id)
 		if LIEUX.has(id):
@@ -107,7 +116,7 @@ func build() -> void:
 		if id in BIDONS:
 			var b: Vector2 = G.caches._beside(sp.front, sp.yaw + PI)
 			_poser(id, "bidon", Vector3(b.x, Rues.floor_y(b.x, b.y), b.y), randf() * TAU, false)
-	var g := _poser("club_ratelier", "golf", Vector3(-186.2, Club.H + 1.02, -81.11), 0.0, false)      # au râtelier du clubhouse
+	var g := _poser("club_ratelier", "golf", Vector3(-186.2, Club.H + Relief.HAUT + 1.02, -81.11), 0.0, false)      # au râtelier du clubhouse
 	g.node.rotation = Vector3(PI, PI / 2 + 0.2, 0.0)
 	print("MELEE %d armes et bidons" % ramasses.size())
 
@@ -123,6 +132,7 @@ func _boucle(n: String) -> AudioStreamPlayer:
 
 ## Le modèle d'une arme (repère : main droite à l'origine).
 func modele(a: String) -> Node3D:
+	if a == "aspire": return Aspire.modele()
 	var p := "res://assets/melee/%s.glb" % a
 	if not _res.has(a): _res[a] = load(p) if ResourceLoader.exists(p) else null
 	if _res[a] == null: return null
@@ -153,6 +163,7 @@ func _poser(cle: String, a: String, p: Vector3, yaw: float, cache: bool) -> Dict
 func reset() -> void:
 	P = G.player
 	possede = ["couteau"]; arme = "couteau"; en_main = false; essence = 100.0; coup = null; pris = []; sang = 0.0
+	sac = 0.0; force_feu = false
 	moteur = 0; regime = 0.0; serie.clear(); journal.clear()
 	for e in ramasses: e.pris = false; e.cache = e.arme == "tronco"; e.node.visible = not e.cache
 	for b in bouts: b.n.queue_free()
@@ -213,11 +224,12 @@ func donner(a: String) -> void:
 	arme = a; en_main = true; coup = null; sang = 0.0
 	P.reload = 0.0
 	if a == "tronco": essence = maxf(essence, 100.0)
+	if a == "aspire": G.say("TIR : ASPIRER  ·  VISER : TOUT RECRACHER", Color("#8fdcff"))
 	G.say(String(ARMES[a].nom).to_upper(), Color("#ffd84a"))
 	G.hud.toast_melee(a)
-	if G.voix and not (a == "tronco" and G.cine and "tronco" in G.cine.vues and DisplayServer.get_name() != "headless"):
+	if G.voix and not (a in ["tronco", "aspire"] and G.cine and a in G.cine.vues and DisplayServer.get_name() != "headless"):
 		G.voix.cd.erase("scie_prise"); G.voix.repos = 0.0
-		G.voix.dire("scie_prise" if a == "tronco" else "arme_trouvee")
+		G.voix.dire({"tronco": "scie_prise", "aspire": "aspire_prise"}.get(a, "arme_trouvee"))
 
 # ------------------------------------------------------------------ changer d'arme
 ## Vrai si le changement d'arme est réglé ici (weapons.swap_to_idx ne fait rien d'autre).
@@ -243,7 +255,7 @@ func _au_premier() -> bool:
 func _prendre_en_main() -> void:
 	en_main = true; coup = null; P.reload = 0.0; P.swap = 0.0; P.ads = 0.0
 	Sfx.play("swap", -8.0)
-	if arme == "tronco": moteur = 0
+	if arme in ["tronco", "aspire"]: moteur = 0
 	G.hud.toast_melee(arme)
 
 func _ranger() -> void:
@@ -259,7 +271,7 @@ func frapper(lourd := false, rapide := false) -> void:
 		if coup.t > coup.dur * 0.55: _attente = true
 		return
 	var a := arme
-	if rapide and a == "tronco": a = "couteau"
+	if a in ["tronco", "aspire"]: a = "couteau"
 	var A: Dictionary = ARMES[a]
 	var st: Array = A.styles
 	var s: String = st[_suite % st.size()]
@@ -292,10 +304,12 @@ func tick(dt: float, I) -> bool:
 			coup = null
 			if _attente: _attente = false; frapper(false, not en_main)
 	P.knife = 0.0 if coup == null else maxf(0.02, coup.dur - coup.t)
+	if not en_main or arme != "aspire": _souffle(dt, 0.0)
 	if not en_main:
 		_moteur(dt, false)
 		return coup != null
 	if arme == "tronco": _scier(dt, I); return true
+	if arme == "aspire": _moteur(dt, false); _aspirer(dt, I); return true
 	_moteur(dt, false)
 	if P.swap <= 0.0:
 		if I.fire_p or (I.fire and coup == null): frapper(I.ads)
@@ -340,7 +354,7 @@ func _porter(c: Dictionary) -> void:
 		if zb.boss: dm = minf(dm, 240.0)
 		Sfx.play3d(A.son, pt, 2.0)
 		if A.son in ["golf_ping", "poele_gong"]: Sfx.play3d("ecrase", pt, 0.0)
-		_eclabousse(pt, zb.coup_dir, 1.4 if A.sorte != "masse" else 1.0)
+		if zb.special != "esprit": _eclabousse(pt, zb.coup_dir, 1.4 if A.sorte != "masse" else 1.0)
 		var avant: bool = zb.dead
 		if zb.part.begins_with("bras") and not zb.loin and zb.hp > dm and not zb.boss and randf() < float(A.coupe) * 0.45: couper(zb, zb.part, zb.coup_dir)
 		G.weapons.damage_zombie(zb, dm, tete, String(A.sorte), pt)
@@ -378,6 +392,7 @@ func _compte(a: String, tete: bool) -> void:
 	if ARMES[a].has("voix") and randf() < 0.5: ev = ARMES[a].voix
 	elif s == "golf": ev = "golf"
 	elif s == "scie": ev = "scie"
+	elif s == "aspire": ev = "aspire"
 	elif tete and s == "lame": ev = "decapite"
 	elif s == "lame" and randf() < 0.5: ev = "membre"
 	if not G.voix.dire(ev) and tete and G.equipe:
@@ -420,7 +435,7 @@ func _scier(dt: float, I) -> void:
 		return
 	_alerte -= dt
 	if _alerte <= 0.0:
-		_alerte = 1.2; G.noise(Vector3(P.x, 1.0, P.z), 30.0 if fond else 14.0, "tir")
+		_alerte = 1.2; G.noise(Relief.p(P.x, 1.0, P.z), 30.0 if fond else 14.0, "tir")
 	if regime < 0.55: return
 	P.rumble(0.25, 0.1 + _mord * 0.7, 0.06)
 	_tick_scie -= dt
@@ -442,7 +457,7 @@ func _scier(dt: float, I) -> void:
 		zb.coup_dir = (P.right * -0.5 + Vector3.UP * 0.7 - vers * 0.4).normalized()
 		_mord = 1.0; sang = 1.0
 		# la chaîne arrache : la giclée remonte vers celui qui tient la scie
-		for k in 7:
+		for k in (0 if zb.special == "esprit" else 7):
 			G.fx.GORE.emit(pt, vers * randf_range(0.5, 3.4) + P.right * randf_range(-1.8, 1.8) + Vector3.UP * randf_range(0.8, 4.2), randf_range(0.3, 0.7), randf_range(0.03, 0.085), 0.02,
 				Color(0.34, 0.012, 0.008, 0.95), Color(0.14, 0.008, 0.006, 0.9), 9.8, 0.5)
 		if randf() < 0.3: Sfx.play3d("tranche", pt, -8.0, randf_range(0.8, 1.2))
@@ -454,6 +469,109 @@ func _scier(dt: float, I) -> void:
 		G.weapons.damage_zombie(zb, A.dmg * (1.0 if not zb.boss else 0.6), tete, "scie", pt)
 		if zb.dead and not avant: _compte("tronco", tete)
 
+# ------------------------------------------------------------------ l'Aspire Z
+var _reg := 0.0                         # le moteur de l'aspirateur, 0 à 1
+func _souffle(dt: float, but: float) -> void:
+	_reg = move_toward(_reg, but, dt * (3.2 if but > _reg else 1.9))
+	if _asp.stream == null: return
+	if _reg > 0.02 and G.mode == "play":
+		if not _asp.playing: _asp.play()
+		_asp.pitch_scale = 0.45 + 0.6 * _reg + 0.05 * _mord; _asp.volume_db = -7.0 + linear_to_db(maxf(_reg, 0.01))
+	elif _asp.playing: _asp.stop()
+
+## Le bout de l'embout, là où on le voit.
+func _nez() -> Vector3:
+	var c: Transform3D = G.camera.global_transform
+	return c.origin - c.basis.z * 0.95 + c.basis.x * 0.07 - c.basis.y * 0.12
+
+## Vers quel embout file un mort avalé : le mien, ou celui de l'autre joueur.
+func embout(zb) -> Vector3:
+	if G.reseau and G.reseau.ami_la() and zb.loin == (zb.tueur == ""):
+		var A = G.reseau.ami
+		return Vector3(A.x - sin(A.yaw) * 0.8, A.y + 1.25, A.z - cos(A.yaw) * 0.8)
+	return _nez()
+
+func _aspirer(dt: float, I) -> void:
+	_mord = move_toward(_mord, 0.0, dt * 2.5)
+	if I.ads and sac > 0.4: recracher(); return
+	var feu: bool = (I.fire or force_feu) and P.swap <= 0.0 and not P.sprinting
+	if feu and sac >= SAC:
+		feu = false; _bip -= dt
+		if _bip <= 0.0:
+			_bip = 1.1; Sfx.play("aspire_plein", -4.0); G.say("BOCAL PLEIN  ·  VISER POUR TOUT RECRACHER", Color("#ff8a5a"))
+			if G.voix: G.voix.dire("aspire_plein")
+	if feu and _reg < 0.05: Sfx.play("aspire_demarre", -5.0)
+	_souffle(dt, 1.0 if feu else 0.0)
+	regime = _reg
+	if _reg < 0.45: return
+	P.rumble(0.15, 0.25 + _mord * 0.5, 0.06)
+	_alerte -= dt
+	if _alerte <= 0.0: _alerte = 1.2; G.noise(Relief.p(P.x, 1.0, P.z), 22.0, "tir")
+	var nez := _nez()
+	var f: Vector3 = -G.camera.global_transform.basis.z
+	for k in 2:                                          # l'air qui file vers l'embout
+		var q: Vector3 = nez + f * randf_range(1.2, 5.0) + Vector3(randf_range(-1, 1), randf_range(-0.7, 0.7), randf_range(-1, 1)) * 0.9
+		G.fx.spark(q, (nez - q) * 3.4, 0.27, 0.010, Color(0.85, 0.9, 0.95, 0.35), Color(0.9, 0.95, 1.0, 0.0), 0.0)
+	_tire_t -= dt
+	var envoie := _tire_t <= 0.0
+	if envoie: _tire_t = 0.09
+	var A: Dictionary = ARMES.aspire
+	for e in _devant(A.portee, 0.86):
+		var zb = e[1]; var d: float = e[2]
+		var vers := Vector2(P.x - zb.x, P.z - zb.z) / maxf(d, 0.01)
+		if zb.dormant: zb.wake(0.0)
+		elif zb.state == "erre": zb.spot()
+		if zb.boss or zb.special == "esprit" and zb.chef:              # trop gros : il y laisse des morceaux
+			_mord = maxf(_mord, 0.6)
+			if d < 6.0 and envoie: G.weapons.damage_zombie(zb, 9.0 if zb.boss else 14.0, false, "scie" if zb.boss else "aspire", Vector3(zb.x, zb.gy() + zb.H * 0.6, zb.z))
+			continue
+		var lourd: float = 0.5 if zb.type == "brute" or zb.special == "gonfle" else 1.0
+		var v: Vector2 = vers * (2.0 + 7.5 * (1.0 - d / (A.portee + 0.5))) * lourd * _reg
+		if zb.loin: if envoie: G.reseau.tirer(zb, v)
+		zb.tirer(v)
+		if d > 1.75: continue
+		zb.set_meta("happe", float(zb.get_meta("happe", 0.0)) + dt)
+		_mord = 1.0; zb.atk_t = -1.0
+		if zb.special != "esprit" and randf() < 0.5: G.fx.GORE.emit(Vector3(zb.x, zb.gy() + 1.2, zb.z), (nez - Vector3(zb.x, zb.gy() + 1.2, zb.z)) * 4.0, 0.25, 0.05, 0.01, Color(0.34, 0.012, 0.008, 0.95), Color(0.14, 0.008, 0.006, 0.9), 0.0, 0.5)
+		if float(zb.get_meta("happe")) < (0.9 if lourd < 1.0 else 0.12): continue
+		zb.set_meta("happe", -9.0)
+		_happe(1.6 if lourd < 1.0 else 1.0)
+		G.weapons.damage_zombie(zb, 1e6, false, "aspire", Vector3(zb.x, zb.gy() + 1.1, zb.z))
+		if zb.dead: _compte("aspire", false)
+	# les corps qui traînent y passent aussi
+	for zb in G.zombies:
+		if not zb.dead or zb.avale >= 0.0 or zb.special == "esprit" or zb.boss or zb.t < 0.6 or sac >= SAC: continue
+		var w := Vector2(zb.x - P.x, zb.z - P.z)
+		if w.length() < 2.6 and (w.x * P.fwd.x + w.y * P.fwd.z) / maxf(w.length(), 0.01) > 0.8 and absf(zb.position.y - P.y) < 1.5:
+			zb.tueur = ""; zb.loin = false; zb.avaler(); _happe(0.35)
+			break
+
+func _happe(k: float) -> void:
+	sac = minf(SAC, sac + k); sang = minf(1.0, sang + 0.2)
+	Sfx.play("aspire_avale", 0.0, randf_range(0.92, 1.1)); P.rumble(0.8, 0.8, 0.22)
+	if k >= 1.0 and randf() < 0.3: get_tree().create_timer(0.9).timeout.connect(func(): Sfx.play("aspire_rot", -3.0, randf_range(0.85, 1.1)))
+
+## Tout ressort d'un coup, dans l'ordre inverse.
+func recracher() -> void:
+	var k := clampf(sac / SAC, 0.12, 1.0)
+	var nez := _nez(); var f: Vector3 = -G.camera.global_transform.basis.z
+	sac = 0.0; _reg = 0.0
+	Sfx.play("aspire_crache", 0.0); P.rumble(1.0, 1.0, 0.35)
+	P.vx -= f.x * 4.0 * k; P.vz -= f.z * 4.0 * k
+	G.noise(Relief.p(P.x, 1.0, P.z), 40.0, "tir")
+	for i in int(40 + 90 * k):
+		var v: Vector3 = f * randf_range(5.0, 17.0) + Vector3(randf_range(-1, 1), randf_range(-0.6, 1.4), randf_range(-1, 1)) * 2.4
+		if i % 3: G.fx.GORE.emit(nez, v, randf_range(0.4, 0.9), randf_range(0.04, 0.12), 0.02, Color(0.34, 0.012, 0.008, 0.95), Color(0.14, 0.008, 0.006, 0.9), 9.8, 0.4)
+		else: G.fx.DEBRIS.emit(nez, v, randf_range(0.8, 1.5), randf_range(0.02, 0.06), 0.02, Color(0.75, 0.65, 0.52) if i % 2 else Color(0.5, 0.1, 0.07), Color(0.25, 0.03, 0.02), 9.8, 0.3)
+	var mur: float = Grid.ray_t(nez, f, 9.0)
+	for i in int(3 + 5 * k): G.fx.blood_pool(Relief.p(P.x, 0, P.z) + Vector3(f.x, 0, f.z).normalized() * randf_range(1.2, maxf(1.4, mur)) + Vector3(randf_range(-0.8, 0.8), 0, randf_range(-0.8, 0.8)), randf_range(0.6, 1.5))
+	var n := 0
+	for e in _devant(5.0 + 4.0 * k, 0.72):
+		var zb = e[1]
+		zb.coup_dir = (f + Vector3.UP * 0.4).normalized()
+		G.weapons.damage_zombie(zb, (900.0 if not zb.boss else 260.0) * k * (1.0 - float(e[2]) * 0.05) + 60.0, false, "masse", Vector3(zb.x, zb.gy() + 1.2, zb.z)); n += 1
+	if G.voix and n > 0: G.voix.dire("aspire_crache")
+
 # ------------------------------------------------------------------ couper
 func _bone(zb, part: String) -> int:
 	var k: String = zb.mkey + part
@@ -462,7 +580,7 @@ func _bone(zb, part: String) -> int:
 
 ## Détache un morceau : l'os disparaît, le morceau vole, le moignon gicle. Rend faux si ce n'est pas possible.
 func couper(zb, part: String, dir: Vector3, force := 1.0) -> bool:
-	if zb.skel == null: return false
+	if zb.skel == null or zb.special == "esprit": return false
 	var b := _bone(zb, part)
 	if b < 0 or zb.skel.get_bone_pose_scale(b).x < 0.5: return false
 	var T: Transform3D = zb.skel.global_transform * zb.skel.get_bone_global_pose(b)
@@ -668,7 +786,7 @@ func _tick_bouts(dt: float) -> void:
 func pose() -> Array:
 	var a: String = coup.arme if coup != null else arme
 	var A: Dictionary = ARMES[a]
-	var r: Array = REPOST if a == "tronco" else (REPOSC if a == "couteau" else (REPOS2 if A.has("g2") else REPOS1))
+	var r: Array = REPOSA if a == "aspire" else REPOST if a == "tronco" else (REPOSC if a == "couteau" else (REPOS2 if A.has("g2") else REPOS1))
 	var p: Vector3 = r[0]; var B := _base(r[1], r[2])
 	if coup != null:
 		var K: Array = GESTES[coup.style]
@@ -688,6 +806,9 @@ func pose() -> Array:
 	var marche: float = clampf(Vector2(P.vx, P.vz).length() / 6.0, 0.0, 1.0)
 	p += Vector3(sin(P.bob) * 0.012, -absf(cos(P.bob)) * 0.014, 0) * marche + Vector3(0, sin(G.time * 1.6) * 0.004, 0)
 	if P.sprinting: p += Vector3(0.02, -0.05, 0.02)
+	if a == "aspire":
+		var h := 0.0022 * _reg + 0.006 * _mord
+		p += Vector3(-0.02, 0.03, -0.05) * _reg + Vector3(randf_range(-h, h), randf_range(-h, h), randf_range(-h, h) + 0.02 * _mord * sin(G.time * 21.0))
 	if a == "tronco":
 		var s := G.time
 		if moteur == 1:                                  # il tire sur le lanceur

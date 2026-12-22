@@ -12,6 +12,7 @@ func _ready() -> void:
 	we.environment = e; add_child(we)
 	var c := Camera3D.new(); c.fov = 62.0; c.near = 0.03; add_child(c); c.current = true
 	var li := DirectionalLight3D.new(); li.rotation = Vector3(-0.9, 0.6, 0); li.light_energy = 1.6; add_child(li)
+	G.mode = "play"
 	var M = load("res://scripts/melee.gd").new(); G.melee = M
 	M.P = {"vx": 0.0, "vz": 0.0, "bob": 0.0, "sprinting": false, "winded": false}
 	add_child(M)

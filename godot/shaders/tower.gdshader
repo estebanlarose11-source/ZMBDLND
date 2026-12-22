@@ -12,6 +12,8 @@ uniform float broken = 0.07;                        // part des vitres brisées
 uniform float fire = 0.0;                           // 0 → 1 : un incendie a noirci quelques étages
 uniform float fire_y = 40.0;                        // hauteur de l'incendie (m)
 
+uniform float allume = 0.0;                         // part des fenêtres encore éclairées
+
 varying vec3 lpos;
 varying vec3 lnrm;
 
@@ -50,5 +52,6 @@ void fragment() {
 		ROUGHNESS = mix(0.85, mix(0.05, 0.22, hash(cell * 3.1)), inw * (1.0 - brk));
 		SPECULAR = mix(0.4, 0.75, inw * (1.0 - brk));
 		METALLIC = 0.0;
+		EMISSION = vec3(1.0, 0.62, 0.3) * 0.9 * inw * (1.0 - brk) * step(hash(cell * 2.3 + seed), allume) * mix(0.4, 1.0, hash(cell * 5.1)) * (0.4 + c.r);
 	}
 }

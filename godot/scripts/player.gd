@@ -211,7 +211,7 @@ func zombie_attack(zb) -> void:
 	hurt_t = G.time; shake = 0.35
 	hit_dir = atan2(zb.x - x, zb.z - z); hit_dir_t = 1.0
 	Sfx.play("hurt", -2.0)
-	Sfx.play3d("zhit", Vector3(zb.x, 1.4, zb.z), 0.0)
+	Sfx.play3d("zhit", Relief.p(zb.x, 1.4, zb.z), 0.0)
 	rumble(1.0, 0.6, 0.26)
 	var p := cam.global_position
 	G.fx.blood_burst(p + fwd * 0.6 + Vector3(0, -0.2, 0), 10, 1.2)
@@ -264,7 +264,7 @@ func aim_target(max_ang: float) -> Variant:
 		var d := v.length()
 		if d > 35.0: continue
 		var a := acos(clampf(v.dot(d0) / d, -1.0, 1.0))
-		if a < ba and Grid.line_of_sight(o, Vector3(zb.x, 1.15, zb.z)):
+		if a < ba and Grid.line_of_sight(o, Relief.p(zb.x, 1.15, zb.z)):
 			ba = a
 			best = {"z": zb, "yaw": atan2(-v.x, -v.z), "pitch": asin(v.y / d)}
 	return best
@@ -433,7 +433,7 @@ func _torch_tick(dt: float, I) -> void:
 		if dz2 < 4.5 and dz2 > 0.1 and vz2.dot(fwd) / dz2 > (0.86 if dz2 > 2.5 else 0.6): wd = minf(wd, maxf(1.3, dz2 * 0.9))
 	for h in Humain.tous:                       # un visage qu'on éclaire de près : pareil
 		if not h.is_visible_in_tree(): continue
-		var vh: Vector3 = h.global_position - Vector3(x, 0.0, z)
+		var vh: Vector3 = h.global_position - Relief.p(x, 0.0, z)
 		vh.y = 0.0
 		var dh := vh.length()
 		if dh < 4.5 and dh > 0.1 and vh.dot(fwd) / dh > (0.8 if dh > 2.5 else 0.55): wd = minf(wd, maxf(0.9, dh * 0.7))

@@ -60,6 +60,8 @@ var beacons: Array = []
 var turb_snd: AudioStreamPlayer3D
 var wind_snd: AudioStreamPlayer
 var nature: Node3D                # la vallée : terrain, forêts, montagnes (nature.gd)
+var feux: Feux                     # les feux de circulation
+var hauteurs: Hauteurs             # la ville haute, les immeubles, les grues, le château d'eau
 var quartiers: Quartiers           # les quartiers autour du bourg
 var horde: Node3D                 # des centaines de zombies derrière le cordon (horde.gd)
 var sun: DirectionalLight3D
@@ -211,6 +213,10 @@ func build() -> void:
 	quartiers.name = "Quartiers"
 	add_child(quartiers)
 	quartiers.build(L, int(G.settings.quality))
+	feux = Feux.new(); feux.name = "Feux"; add_child(feux); feux.build()
+	hauteurs = Hauteurs.new(); hauteurs.name = "Hauteurs"; add_child(hauteurs); hauteurs.build(quartiers, nature)
+	for n in [feux, hauteurs]:
+		for gi in n.find_children("*", "GeometryInstance3D", true, false): gi.layers = 1 | LAYER_OUT
 	quartiers.visible = false
 	if false:                              # l'ancienne foule derrière le cordon : de vrais zombies à la place (quartiers.gd)
 		horde = preload("res://scripts/horde.gd").new()
@@ -1643,6 +1649,7 @@ func tick(dt: float, t: float) -> void:
 		f.light.visible = near_out
 	# gyrophares : police rouge puis bleu en double éclat, ambulance et pompiers bleus ; feux rouges des tours (lents)
 	if near_out:
+		feux.tick(dt); hauteurs.tick(dt)
 		M.sky_red.emission_energy_multiplier = 14.0 if fposmod(t * 0.55, 1.0) < 0.5 else 1.0
 		var ph := fposmod(t * 1.7, 1.0)
 		var red := ph < 0.5 and fposmod(ph, 0.25) < 0.13

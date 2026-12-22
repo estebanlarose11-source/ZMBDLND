@@ -503,7 +503,7 @@ func _ouvrir() -> void:
 		Grid.debarrer(_verrou)
 		_verrou = []
 		Grid.invalidate_nav()
-	Sfx.play3d("clunk", Vector3(PORTE.x, 1.0, PORTE.y), -4.0)
+	Sfx.play3d("clunk", Relief.p(PORTE.x, 1.0, PORTE.y), -4.0)
 
 # ------------------------------------------------------------------ pendant la partie
 func reset() -> void:

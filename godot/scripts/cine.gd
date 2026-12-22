@@ -164,6 +164,19 @@ func _scene(id: String) -> Dictionary:
 				{"cam": [v(0.85, 0.95, 1.25), v(0.7, 1.0, 1.1)], "vise": [v(-0.1, 1.22, 0.15), v(-0.08, 1.28, 0.15)], "fov": 44, "dur": 1.9, "son": "tronco_demarre", "tient": true},
 				{"cam": [v(0.55, 0.8, 1.75), v(0.35, 0.9, 1.5)], "vise": [v(0, 1.4, 0), v(0, 1.45, 0)], "fov": 42, "ligne": "jn_026_1", "sur": "julien", "humeur": "sourire", "tient": true, "boucle": "tronco_ralenti"},
 				{"ligne": "jn_027_1", "sur": "julien", "pres": true, "humeur": "sourire", "queue": 0.7, "tient": true, "boucle": "tronco_fond"}]}
+		"ouija":                                          # le grenier du bowling : une seule main, une seule lettre à la fois
+			return {"at": Bowling.PLANCHE, "yaw": 0.0, "acteurs": {"julien": [0.0, 0.98, PI, "neutre"]}, "plans": [
+				{"cam": [v(1.75, 1.75, -1.75), v(1.35, 1.65, -1.5)], "vise": [v(0, 1.25, 0.5), v(0, 1.3, 0.5)], "fov": 44, "ligne": "bw_001_1", "sur": "julien", "humeur": "sourire", "queue": 0.4},
+				{"cam": [v(0.0, 1.62, 0.34), v(0.0, 1.50, 0.26)], "vise": [v(0, 0.75, 0.0), v(0, 0.75, -0.01)], "fov": 40, "dur": 5.0, "ecrit": "BOUH", "lum": 0.12},
+				{"ligne": "bw_002_1", "sur": "julien", "humeur": "neutre", "queue": 0.5},
+				{"cam": [v(-1.9, 1.0, -1.7), v(-1.6, 1.1, -1.5)], "vise": [v(0.2, 1.3, 0.6), v(0.1, 1.45, 0.6)], "fov": 50, "dur": 2.4, "son": "esprit_seance", "evt": "bleu"},
+				{"ligne": "bw_003_1", "sur": "julien", "pres": true, "humeur": "peur", "queue": 0.3}]}
+		"aspire":                                         # le placard de Gégé
+			return {"at": Bowling.PLACARD + Vector2(0.0, 1.9), "yaw": 0.0, "acteurs": {"julien": [0, 0.0, 0.0, "neutre"]}, "objet": "aspire", "plans": [
+				{"cam": [v(0.42, 1.25, 1.55), v(0.30, 1.35, 1.35)], "vise": [v(0, 1.45, 0), v(0, 1.5, 0)], "fov": 40, "ligne": "bw_010_1", "sur": "julien", "humeur": "sourire", "queue": 0.3},
+				{"cam": [v(0.95, 0.95, 1.2), v(0.75, 1.0, 1.05)], "vise": [v(-0.05, 1.2, 0.2), v(-0.05, 1.25, 0.2)], "fov": 44, "dur": 1.8, "son": "aspire_demarre", "tient": true},
+				{"cam": [v(0.6, 0.85, 1.75), v(0.4, 0.95, 1.5)], "vise": [v(0, 1.38, 0), v(0, 1.42, 0)], "fov": 42, "ligne": "bw_011_1", "sur": "julien", "humeur": "sourire", "tient": true, "boucle": "aspire_fond"},
+				{"ligne": "bw_012_1", "sur": "julien", "pres": true, "humeur": "sourire", "queue": 0.6, "tient": true}]}
 		"aveu":
 			return {"at": Vector2(39.2, 133.0), "yaw": 0.35, "acteurs": {"valcourt": [0, 0, 0.0, "inquiet"]}, "plans": [
 				{"cam": [v(1.5, 1.5, 3.1), v(1.1, 1.55, 2.3)], "vise": [v(0, 1.45, 0), v(0, 1.55, 0)], "fov": 42, "ligne": "aveu_1"},
@@ -340,6 +353,8 @@ func _suivant() -> void:
 	pdur = float(p.get("dur", 2.5))
 	if p.has("titre"): titre.text = p.titre
 	if p.has("son"): Sfx.play(p.son, -4.0)
+	if p.has("ecrit") and G.esprits: G.esprits.ecrire(p.ecrit)
+	if p.has("evt") and G.esprits: G.esprits.eteindre()
 	if objet:                                          # tenu à deux mains devant lui
 		var t: bool = p.get("tient", false)
 		objet.visible = t
@@ -428,6 +443,7 @@ func _cadrer(k: float) -> void:
 	var gl := 0.45 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 1.0      # exposition plus forte
 	cle.light_energy = (0.28 if dehors else 0.75) * gl
 	contre.light_energy = (0.3 if dehors else 0.7) * gl
+	if i_plan >= 0 and i_plan < plans.size() and plans[i_plan].has("lum"): cle.light_energy *= float(plans[i_plan].lum); contre.light_energy *= float(plans[i_plan].lum)
 	var at := cam.attributes as CameraAttributesPractical
 	if at: at.dof_blur_near_enabled = false
 

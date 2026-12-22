@@ -16,7 +16,9 @@ func aller(x: float, z: float, yaw := 0.0) -> void:
 	Grid.flow_now(x, z)
 
 func lancer() -> void:
-	await att(0.5)
+	G.main.start_game("normal", false)
+	G.quest.power_now(); G.main._open_doors(); G.act2.done_now(); G.act2.city_seen = true; G.cine.rapide = true
+	await att(2.0)
 	G.mode = "play"; G.cheat.noz = true; G.cheat.god = true; G.main.clear_zombies()
 	await run()
 
@@ -27,6 +29,14 @@ func run() -> void:
 	var va := func(x: float, z: float) -> bool: return Grid.walk_dist(x, z) >= 0.0
 	for e in [["piste 1", 137.3, 50.0], ["arcade", 158.0, 42.0], ["entrée", 160.0, 56.0], ["dehors", 170.0, 56.0], ["haut de l'escalier", 153.4, 71.0], ["mezzanine", 141.0, 70.0], ["bureau", 146.0, 76.5]]: dit("à pied : " + e[0], va.call(e[1], e[2]), "%.1f m" % Grid.walk_dist(e[1], e[2]))
 	dit("grenier fermé", not va.call(160.0, 67.5))
+	if va.call(160.0, 67.5):
+		var c := Vector2(160.5, 67.5); var ch := []
+		for k in 40:
+			var n = Grid.next_step(c.x, c.y)
+			if n == null: break
+			c = Vector2(n.x, n.y) if n is Vector2 else Vector2(n.x, n.z); ch.append(c)
+		print("CHEMIN ", ch)
+		if OS.has_environment("COURT"): get_tree().quit(); await att(5.0)
 	dit("hauteurs", is_equal_approx(Rues.floor_y(140.0, 70.0), 3.6) and is_equal_approx(Rues.floor_y(160.0, 70.0), 7.4) and Rues.floor_y(153.0, 66.0) > 1.7)
 	dit("la balle s'arrête sur la mezzanine", absf(Grid.ray_t(Vector3(142, 6.0, 68.6), Vector3.DOWN, 50.0) - 2.4) < 0.02)
 	dit("on voit le hall depuis la mezzanine", Grid.line_of_sight(Vector3(144.0, 5.2, 64.4), Vector3(144.0, 1.2, 50.0)))
@@ -72,5 +82,20 @@ func run() -> void:
 	Grid.flow_now(148.5, 76.6)
 	dit("on monte au grenier", va.call(160.0, 67.5), "%.1f m" % Grid.walk_dist(160.0, 67.5))
 	if G.esprits and G.esprits.has_method("essai"): await G.esprits.essai(self)
+	# les boîtes mystères
+	for i in G.boites.L.size():
+		var b: Dictionary = G.boites.L[i]
+		var f := Vector2(sin(b.yaw), cos(b.yaw)) * 1.0
+		aller(b.p.x + f.x, b.p.y + f.y, b.yaw)
+		var libre: bool = Grid.collide(Vector2(P.x, P.z), 0.28).distance_to(Vector2(P.x, P.z)) < 0.05
+		var q = G.boites.interact()
+		var titre: String = q.text.call() if q else "rien"
+		if i > 0: G.troc.biens["conserve"] = 3
+		q = G.boites.interact(); q.use.call(); b.id = ["m4a1", "nain", "spas12"][i]
+		var debut := Time.get_ticks_msec()
+		while b.etat == 1 and Time.get_ticks_msec() - debut < 15000: await att(0.1)
+		var q2 = G.boites.interact()
+		if q2: q2.use.call()
+		dit("boîte mystère : " + b.nom, libre and (b.id == "nain" and q2 == null or q2 != null and P.guns.any(func(g): return g.id == b.id)), "%s · libre %s · état %d · mode %s" % [titre.right(60), libre, b.etat, G.mode])
 	print("BOWLING FIN : %d ok, %d ratés" % [ok, rate])
 	get_tree().quit()

@@ -1590,10 +1590,129 @@ def make_menu():
     write('zmbd_ferme', verb(w, IR_SMALL, 0.15, dur=0.5), 0.75)
 
 
+def _corde(f, d, tau, amps=(1, .5, .25)):
+    n = N(d); t = tt(n)
+    return sum(a * np.sin(2 * np.pi * f * (i + 1) * t) for i, a in enumerate(amps)) * env(n, 0.004, tau)
+
+
+def make_bowling():
+    rng = np.random.default_rng(1987)
+    def bois(f, k=1.0):                                       # une quille : érable plastifié, claquement creux
+        n = N(0.35)
+        return modal(n, [f, f * 2.32, f * 3.9, f * 5.7], [0.045 * k, 0.028 * k, 0.016, 0.009], [1, .7, .45, .25], rng) + click(n, 2600, 0.003, rng) * 0.5 + lp(noise(n, rng), 900) * env(n, 0.0005, 0.012) * 0.8
+    def chute(nb, d, etale):
+        x = np.zeros(N(d)); place(x, lp(noise(N(0.3), rng), 260) * env(N(0.3), 0.001, 0.06) * 3.0, 0.0)
+        for i in range(nb): place(x, bois(rng.uniform(560, 900), rng.uniform(0.8, 1.6)) * rng.uniform(0.25, 1.0), rng.exponential(etale))
+        for i in range(nb): place(x, bois(rng.uniform(500, 800)) * rng.uniform(0.08, 0.3), rng.uniform(0.3, d - 0.5))
+        return verb(sat(x, 1.6), IR_BUNKER if 'IR_BUNKER' in globals() else IR_SMALL, 0.22, dur=d + 0.6)
+    for i in range(3): write(f'bow_strike_{i}', chute(26, 1.5, 0.10), 0.97)
+    for i in range(3): write(f'bow_quilles_{i}', chute(6 + 2 * i, 1.0, 0.14), 0.85)
+    n = N(0.5); write('bow_pose', verb(_sweep(n, 120, 48, 0.05) * env(n, 0.001, 0.11) * 1.6 + lp(noise(n, rng), 700) * env(n, 0.001, 0.03), IR_SMALL, 0.2, dur=0.7), 0.9)
+    n = N(0.3); write('bow_prend', lp(noise(n, rng), 1400) * env(n, 0.03, 0.05) + _sweep(n, 200, 90, 0.05) * env(n, 0.004, 0.06), 0.6)
+    n = N(3.4); t = tt(n); r = lp(noise(n, rng), 420) * (1 + 0.35 * np.sin(2 * np.pi * 7.3 * t)) + bp(noise(n, rng), 500, 1600) * 0.25 + np.sin(2 * np.pi * 62 * t) * 0.2 * (1 + 0.5 * smooth_noise(n, 9, rng))
+    write_ogg('bow_roule', loopify(sat(r, 1.5), 0.4)[0], 0.8)
+    n = N(1.4); x = sum(lp(noise(N(0.2), rng), 1100)[:0].sum() * 0 for _ in range(1)) + np.zeros(n); place(x, _sweep(N(0.4), 160, 60, 0.06) * env(N(0.4), 0.001, 0.09), 0); x += bp(noise(n, rng), 200, 900) * env(n, 0.05, 0.5) * 0.6
+    write('bow_rigole', verb(x, IR_SMALL, 0.25, dur=1.6), 0.8)
+    n = N(3.2); t = tt(n); x = np.sign(np.sin(2 * np.pi * 96 * t)) * 0.10 + lp(noise(n, rng), 1800) * 0.16 * (0.6 + 0.4 * np.sin(2 * np.pi * 11 * t))
+    x *= np.clip(t / 0.15, 0, 1) * np.clip((3.0 - t) / 0.3, 0, 1)
+    for a in (0.05, 1.1, 1.35, 2.3, 2.9): place(x, modal(N(0.4), [310, 720, 1430], [0.07, 0.04, 0.02], [1, .7, .4], rng) * 0.9, a)
+    for i in range(10): place(x, bois(rng.uniform(600, 850)) * 0.25, 1.9 + rng.uniform(0, 0.5))
+    write('bow_machine', verb(x, IR_SMALL, 0.25, dur=3.5), 0.75)
+    x = np.zeros(N(2.2))                                      # la fanfare de l'écran : quatre notes et un accord
+    for i, f in enumerate((523, 659, 784)): place(x, lp(np.tanh(_corde(f, 0.5, 0.12) * 2), 5000) * 0.6, i * 0.11)
+    for f in (1047, 1319, 1568, 2093): place(x, lp(np.tanh(_corde(f, 1.6, 0.5) * 1.6), 6000) * 0.4, 0.34)
+    write('bow_fete', verb(x, IR_SMALL, 0.2, dur=2.4), 0.8)
+    n = N(1.2); write('bow_cle', verb(modal(n, [2637, 3951, 5274, 7040], [0.35, .25, .16, .1], [1, .7, .5, .3], rng) + np.roll(modal(n, [3136, 4699, 6272], [0.3, .2, .1], [.7, .5, .3], rng), N(0.09)), IR_SMALL, 0.2, dur=1.4), 0.7)
+    n = N(0.6); x = _sweep(n, 150, 45, 0.05) * env(n, 0.001, 0.12) * 1.6 + _mouille(n, rng, 12)
+    for k in range(9): place(x, click(N(0.05), rng.uniform(800, 2600), 0.009, rng), rng.exponential(0.035))
+    write('bow_os', verb(sat(x, 2), IR_SMALL, 0.12, dur=0.8), 0.95)
+    n = N(3.0); t = tt(n); x = lp(noise(n, rng), 340) * 0.9 * np.clip(t / 0.2, 0, 1) * np.clip((2.6 - t) / 0.5, 0, 1) + bp(noise(n, rng), 700, 1500) * 0.12 * (0.5 + 0.5 * np.sin(2 * np.pi * 5 * t))
+    f = 210 + 30 * smooth_noise(n, 6, rng); x += np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.05 * np.clip(smooth_noise(n, 3, rng), 0, 1)
+    place(x, modal(N(0.5), [190, 420, 860], [0.12, .07, .04], [1, .6, .4], rng) * 1.2, 2.55)
+    write('bow_biblio', verb(x, IR_SMALL, 0.3, dur=3.4), 0.9)
+    # le disque du jukebox : un disco à nous, 118 à la minute, huit mesures (la mineur, fa, do, sol)
+    bt = 60 / 118; d = bt * 32; x = np.zeros((N(d + 1.0)))
+    ac = [(220.0, 'm'), (174.6, 'M'), (261.6, 'M'), (196.0, 'M')]
+    kick = _sweep(N(0.3), 170, 48, 0.035) * env(N(0.3), 0.001, 0.10) * 1.9; caisse = (hp(noise(N(0.25), rng), 1500) * env(N(0.25), 0.001, 0.06) + _sweep(N(0.25), 260, 180, 0.03) * env(N(0.25), 0.001, 0.05)) * 0.9
+    char = hp(noise(N(0.12), rng), 7500) * env(N(0.12), 0.001, 0.018) * 0.35; ouvert = hp(noise(N(0.3), rng), 7000) * env(N(0.3), 0.001, 0.09) * 0.42
+    mel = [(0, 12), (1.5, 15), (2, 17), (3, 19), (4, 17), (5.5, 15), (6, 12), (7, 10), (8, 12), (9.5, 15), (10, 19), (11, 22), (12, 24), (14, 22), (15, 19)]
+    for b in range(32):
+        place(x, kick, b * bt); place(x, char, b * bt); place(x, ouvert, (b + 0.5) * bt)
+        if b % 2: place(x, caisse, b * bt)
+        rt, q = ac[(b // 4) % 4]; base = rt / 4
+        for h, o in ((0, 1), (0.5, 2), (0.75, 1)): place(x, lp(np.tanh(_corde(base * o, 0.24, 0.10, (1, .6, .5, .3)) * 1.8), 1300) * 0.75, (b + h) * bt)
+        tr = [1, 1.189 if q == 'm' else 1.26, 1.498]
+        for h in (0.5,): place(x, sum(lp(np.tanh(_corde(rt * a, 0.22, 0.06, (1, .5, .5, .3)) * 1.4), 4200) for a in tr) * 0.20, (b + h) * bt)
+        if b % 4 == 0:
+            m = N(bt * 4); tm = tt(m); nap = sum(np.sin(2 * np.pi * rt * 2 * a * tm + 0.6 * np.sin(2 * np.pi * 5.2 * tm)) + 0.4 * np.sin(2 * np.pi * rt * 4 * a * tm) for a in tr) * np.clip(tm / 0.25, 0, 1) * np.clip((bt * 4 - tm) / 0.2, 0, 1)
+            place(x, nap * 0.075, b * bt)
+    for r0 in (0, 16):
+        for (b, no) in mel: place(x, lp(np.tanh(_corde(220 * 2 ** (no / 12), 0.42, 0.16, (1, .7, .5, .35, .2)) * 1.5), 5200) * 0.30, (b + r0) * bt)
+    t = np.arange(len(x)) / SR; x = np.interp(t + 0.0006 * np.sin(2 * np.pi * 0.55 * t), t, x)                    # le disque voile un peu
+    x += hp(noise(len(x), rng), 2500) * 0.006
+    y = np.concatenate([x[:N(d)], x[:N(d)]]); write_ogg('bow_disco', fade(sat(y, 1.3), 0.01, 1.2), 0.85)
+    # ------------------------------------------------------------ les esprits
+    def souffle_voix(d, f0, f1, r):
+        n = N(d); t = tt(n); f = np.interp(t, [0, d * .35, d], [f0, f1, f0 * .7]) * (1 + 0.03 * smooth_noise(n, 6, r)); ph = 2 * np.pi * np.cumsum(f) / SR
+        x = np.sin(ph) * 0.4 + np.sin(ph * 1.503) * 0.25 + np.sin(ph * 2.01) * 0.15
+        fc = np.clip(f * 2.2, 200, 6000); b = noise(n, r); lo = bp(b, 300, 900); hi = bp(b, 900, 2600); k = np.clip((fc - 400) / 1800, 0, 1)
+        return (x + (lo * (1 - k) + hi * k) * 1.3) * env(n, d * 0.3, d * 0.35)
+    IRG = ir_bunker(2.6, seed=31) if True else IR_SMALL
+    for i in range(3):
+        r = np.random.default_rng(300 + i)
+        write(f'esprit_rale_{i}', verb(souffle_voix(r.uniform(1.6, 2.3), r.uniform(190, 260), r.uniform(280, 360), r), IRG, 0.55, dur=3.4), 0.6)
+        write(f'esprit_cri_{i}', verb(sat(souffle_voix(0.9, 420, r.uniform(900, 1250), r) * 2, 2.0), IRG, 0.45, dur=2.0), 0.85)
+        n = N(1.6); z = souffle_voix(1.5, 700, 1100, r); m = min(len(z), n); y = np.zeros(n); y[:m] = z[:m]; y += _sweep(n, 900, 70, 0.5) * env(n, 0.01, 0.4) * 0.5
+        write(f'esprit_meurt_{i}', verb(y, IRG, 0.6, dur=3.0), 0.85)
+        n = N(0.5); write(f'esprit_touche_{i}', verb(modal(n, [r.uniform(900, 1200), 2150, 3300], [0.09, .06, .04], [.6, .5, .3], r) * 0.5 + bp(noise(n, r), 800, 4200) * env(n, 0.002, 0.06), IRG, 0.35, dur=1.0), 0.7)
+        n = N(1.8); w = np.flip(souffle_voix(1.7, 300, 520, r)); write(f'esprit_vient_{i}', verb(w, IRG, 0.5, dur=2.6), 0.75)
+    n = N(1.0); write('esprit_elan', verb(_sweep(n, 70, 320, 0.45) * np.clip(tt(n) / 0.7, 0, 1) + bp(noise(n, rng), 200, 1400) * np.clip(tt(n) / 0.8, 0, 1) ** 2 * 0.8, IRG, 0.35, dur=1.6), 0.8)
+    n = N(1.8); t = tt(n); write('esprit_boule', verb(lp(noise(n, rng), 380) * env(n, 0.05, 0.6) + np.sin(2 * np.pi * (110 - 25 * t) * t) * env(n, 0.03, 0.5) * 0.8, IRG, 0.3, dur=2.2), 0.8)
+    n = N(4.0); t = tt(n); x = sum(np.sin(2 * np.pi * f * t + p) * a for f, p, a in ((55, 0, 1), (82.6, 1, .6), (110.4, 2, .4), (58.3, 3, .6))) * env(n, 0.6, 1.6)
+    for a in (0.0, 0.42): place(x, _sweep(N(0.5), 90, 38, 0.06) * env(N(0.5), 0.002, 0.13) * 3, a)
+    write('esprit_seance', verb(x + np.flip(bp(noise(n, rng), 300, 1800) * env(n, 0.01, 0.5)) * 0.5, IRG, 0.5, dur=5.0), 0.95)
+    n = N(12.0); t = tt(n); x = sum(np.sin(2 * np.pi * f * t + 3 * np.sin(2 * np.pi * v * t)) * a * (0.6 + 0.4 * np.sin(2 * np.pi * v * 1.7 * t + f)) for f, v, a in ((49, .08, 1), (73.4, .11, .7), (98.6, .07, .4), (147.2, .13, .2), (311, .09, .06), (329.6, .1, .06)))
+    x += bp(noise(n, rng), 250, 900) * 0.35 * (0.5 + 0.5 * np.clip(smooth_noise(n, 0.6, rng), -1, 1)); write_ogg('esprit_fond', loopify(x, 2.0)[0], 0.8)
+    n = N(1.8); x = lp(noise(n, rng), 900) * 0.2 * env(n, 0.3, 0.6); f = 300 + 160 * tt(n); x += np.sign(np.sin(2 * np.pi * np.cumsum(f * (1 + 0.2 * smooth_noise(n, 14, rng))) / SR)) * 0.10 * env(n, 0.2, 0.5); place(x, modal(N(0.4), [240, 560, 1100], [0.1, .06, .03], [1, .6, .4], rng), 1.2)
+    write('esprit_porte', verb(x, IR_SMALL, 0.3, dur=2.2), 0.9)
+    for i in range(2): n = N(0.9); write(f'ouija_glisse_{i}', verb((bp(noise(n, rng), 700, 3200) * 0.5 + lp(noise(n, rng), 400) * 0.6) * np.sin(np.pi * np.clip(tt(n) / 0.75, 0, 1)) ** 2, IR_SMALL, 0.2, dur=1.0), 0.5)
+    # ------------------------------------------------------------ les boîtes mystères : une boîte à musique un peu fausse, à nous
+    def lame(f, d=1.6): n = N(d); return modal(n, [f, f * 2.76, f * 5.4], [.42, .16, .06], [1, .28, .12], rng)
+    x = np.zeros(N(5.4)); no = [0, 7, 12, 10, 3, 8, 15, 14, 2, 7, 14, 12, 3, 10, 15, 19, 18, 12, 15, 19, 24, 23, 24]; a = 0.12
+    for i, m in enumerate(no): place(x, lame(523.25 * 2 ** ((m + rng.uniform(-.07, .07)) / 12)) * (.5 + .1 * (i % 4 == 0)), a); a += .105 + .0045 * i
+    for i, f in enumerate((130.8, 155.6, 174.6, 196, 130.8)): place(x, lame(f, 1.2) * .5, .12 + i * .68)
+    n = N(.5); place(x, bp(noise(n, rng), 300, 1600) * env(n, .05, .1) * .5, 0); write('boite_musique', verb(x, IR_SMALL, .25, dur=5.6), .8)
+    n = N(1.4); x = np.zeros(n); [place(x, lame(f, 1.2) * .5, .05 * i) for i, f in enumerate((783.99, 1046.5, 1318.5, 1568))]; write('boite_donne', verb(x, IR_SMALL, .25, dur=1.7), .8)
+    n = N(.5); write('boite_ferme', verb(_sweep(n, 170, 60, .05) * env(n, .001, .09) * 1.6 + modal(n, [240, 610, 1340], [.06, .04, .02], [1, .6, .4], rng) + lp(noise(n, rng), 900) * env(n, .001, .03), IR_SMALL, .2, dur=.7), .9)
+    x = np.zeros(N(2.0)); a = .05                              # le nain ricane
+    for i in range(7): y = voice(.15, [(0, 420 - i * 22), (.15, 330 - i * 20)], [(0, 'eh'), (.15, 'ah')], growl=.3, breath=.5, rng=rng, fry=.2, jit=.05); place(x, y * env(len(y), .01, .05) * 3, a); a += .17 + .012 * i
+    write('boite_nain', verb(sat(x, 2), IR_SMALL, .2, dur=2.2), .8)
+    # ------------------------------------------------------------ l'Aspire Z
+    def turbine(n, hz, r):
+        t = tt(n); ph = 2 * np.pi * np.cumsum(hz) / SR
+        return np.sin(ph) * .35 + np.sin(ph * 2.0) * .22 + np.sin(ph * 6.0) * .16 + np.sin(ph * 12.02) * .10 + bp(noise(n, r), 600, 6500) * .55 * np.clip(hz / 330, 0, 1) + lp(noise(n, r), 300) * .4
+    n = N(4.0); t = tt(n); write_ogg('aspire_fond', loopify(sat(turbine(n, 330 + 3 * np.sin(2 * np.pi * 3 * t), rng), 1.6), 0.5)[0], 0.85)
+    n = N(1.3); t = tt(n); x = turbine(n, 330 * (1 - np.exp(-t / 0.4)) + 5, rng) * np.clip(t / 0.05, 0, 1) * np.clip((1.3 - t) / 0.35, 0, 1); place(x, click(N(0.05), 1900, .006, rng) * 1.5, 0.0); write('aspire_demarre', sat(x, 1.5), 0.8)
+    for i in range(4):                                         # avalé : étranglement, succion mouillée, puis le « ploc » au fond de la cuve
+        r = np.random.default_rng(700 + i); n = N(0.95); t = tt(n); f = np.interp(t, [0, .16, .34, .95], [330, 170, 620, 330]) * r.uniform(.92, 1.08)
+        x = turbine(n, f, r) * 0.6 * env(n, 0.01, 0.5) + _mouille(n, r, 26) * 1.2 + bp(noise(n, r), 250, 1300) * np.exp(-((t - .22) / .08) ** 2) * 1.6
+        x += _sweep(n, 180, 950, 0.12) * np.exp(-((t - .27) / .06) ** 2) * 1.1; place(x, _sweep(N(.4), 150, 46, .05) * env(N(.4), .001, .1) * 2.2, .40)
+        for k in range(6): place(x, click(N(.05), r.uniform(700, 2400), .008, r) * .8, r.uniform(.15, .5))
+        write(f'aspire_avale_{i}', verb(sat(x, 1.9), IR_SMALL, .1, dur=1.1), .95)
+    for i in range(3):                                         # il rote
+        r = np.random.default_rng(800 + i); d = r.uniform(.7, 1.2); x = voice(d, [(0, 82), (d * .4, 66), (d, 48)], [(0, 'oh'), (d * .5, 'aa'), (d, 'oo')], growl=1.0, breath=.25, rng=r, fry=1.0, jit=.12); n = len(x)
+        x *= env(n, .03, d * .6) * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * np.cumsum(26 + 8 * smooth_noise(n, 5, r)) / SR))); x = modal(n, [170, 410], [.02, .02], [.0, .0], r) + sat(x * 3, 2.4) + _mouille(n, r, 8) * .3
+        write(f'aspire_rot_{i}', verb(x, IR_SMALL, .3, dur=d + .4), .8)
+    n = N(1.6); t = tt(n); x = lp(noise(n, rng), 2600) * env(n, .001, .10) * 2.2 + _sweep(n, 220, 38, .07) * env(n, .001, .24) * 2.6 + _mouille(n, rng, 60) * 1.5 + bp(noise(n, rng), 300, 1800) * env(n, .02, .28)
+    for k in range(22): place(x, click(N(.05), rng.uniform(600, 2600), .008, rng) * .7, rng.uniform(.05, .9))
+    write('aspire_crache', verb(sat(x, 2.2), IR_SMALL, .2, dur=1.9), .98)
+    write('aspire_plein', np.concatenate([_bip([880], .09, .6), np.zeros(N(.05)), _bip([880], .09, .6), np.zeros(N(.05)), _bip([620], .2, .6)]), .6)
+
+
 if __name__ == '__main__':
     import sys
-    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction', 'bruit', 'fouille', 'souffle', 'vivant', 'gouttes', 'melee', 'menu']
+    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction', 'bruit', 'fouille', 'souffle', 'vivant', 'gouttes', 'melee', 'menu', 'bowling']
     for k in only:
         print('…', k, flush=True)
-        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction, 'bruit': make_bruit, 'fouille': make_fouille, 'souffle': make_souffle, 'vivant': make_vivant, 'gouttes': make_gouttes, 'melee': make_melee, 'menu': make_menu}[k]()
+        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction, 'bruit': make_bruit, 'fouille': make_fouille, 'souffle': make_souffle, 'vivant': make_vivant, 'gouttes': make_gouttes, 'melee': make_melee, 'menu': make_menu, 'bowling': make_bowling}[k]()
     print('ok', len(os.listdir(OUT)), 'fichiers')

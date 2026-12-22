@@ -38,6 +38,7 @@ void fragment() {
 	if (w.z > 0.01) { c += w.z * t2 * textureGrad(c2, p * ech.z, dx * ech.z, dy * ech.z).rgb; n += w.z * textureGrad(n2, p * ech.z, dx * ech.z, dy * ech.z).rgb; }
 	if (w.w > 0.01) { c += w.w * t3 * textureGrad(c3, p * ech.w, dx * ech.w, dy * ech.w).rgb; n += w.w * textureGrad(n3, p * ech.w, dx * ech.w, dy * ech.w).rgb; }
 	ALBEDO = c * COLOR.rgb * mix(0.82, 1.1, texture(bruit, p * 0.03).r);
+	EMISSION = ALBEDO * 0.10;                 // à l'ombre des maisons, l'herbe reste de l'herbe (elle était noire)
 	NORMAL_MAP = n;
 	ROUGHNESS = 0.93;
 	SPECULAR = 0.25;

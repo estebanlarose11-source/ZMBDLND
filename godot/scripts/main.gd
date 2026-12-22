@@ -287,6 +287,8 @@ func _build() -> void:
 	G.melee.name = "Melee"
 	add_child(G.melee)
 	G.melee.build()
+	G.boites = Boites.new(); G.boites.name = "Boites"; add_child(G.boites); G.boites.build()
+	G.esprits = Esprits.new(); G.esprits.name = "Esprits"; add_child(G.esprits); G.esprits.build()
 	await _ml("G.melee.build")
 	G.refuges = preload("res://scripts/refuges.gd").new()
 	G.refuges.name = "Refuges"
@@ -564,6 +566,8 @@ func start_game(diff: String, demo: bool) -> void:
 	G.caches.reset()
 	if G.club: G.club.reset()
 	if G.bowling: G.bowling.reset()
+	if G.esprits: G.esprits.reset()
+	if G.boites: G.boites.reset()
 	G.melee.reset()
 	G.weapons.reset_drops()
 	G.loot.reset()
@@ -820,6 +824,10 @@ func _interact() -> Variant:
 		if G.club: it = G.club.interact()
 	if it == null:
 		if G.bowling: it = G.bowling.interact()
+	if it == null:
+		if G.esprits: it = G.esprits.interact()
+	if it == null:
+		if G.boites: it = G.boites.interact()
 	if it == null:
 		it = G.caches.interact()             # H3 : armes au sol, caisses cadenassées (avant la fouille)
 	if it == null:
@@ -1101,6 +1109,8 @@ func _process(delta: float) -> void:
 			G.equipe.tick(dt)
 			if G.club: G.club.tick(dt)
 			if G.bowling: G.bowling.tick(dt)
+			if G.esprits: G.esprits.tick(dt)
+			if G.boites: G.boites.tick(dt)
 			G.cendres.tick(dt)
 			G.act2.quartiers.tick(dt)
 			G.voix.tick(dt)
@@ -3320,7 +3330,7 @@ func _tour() -> void:
 			for j in range(-16, 17):
 				for i in range(-18, 19):
 					var c := Vector2(A.x + i + 0.5, A.y + j + 0.5)
-					if hid == Vector2.INF and Grid.walkable(Grid.cell_at(c.x, c.y)) and not Grid.line_of_sight(Vector3(c.x, 1.6, c.y), Vector3(P.x, 1.5, P.z)) and Grid.walk_dist(c.x, c.y) > 4.0 and Grid.walk_dist(c.x, c.y) < 16.0:
+					if hid == Vector2.INF and Grid.walkable(Grid.cell_at(c.x, c.y)) and not Grid.line_of_sight(Relief.p(c.x, 1.6, c.y), Relief.p(P.x, 1.5, P.z)) and Grid.walk_dist(c.x, c.y) > 4.0 and Grid.walk_dist(c.x, c.y) < 16.0:
 						hid = c
 			if hid != Vector2.INF:
 				clear_zombies()
@@ -3345,7 +3355,7 @@ func _tour() -> void:
 					zp = Vector2(Grid.OX + c % Grid.NX + 0.5, Grid.OZ + c / Grid.NX + 0.5); break
 			var sp2 := cp + Vector2(6.0, 6.0)
 			for c in fa:
-				if fa[c] > 70 and fa[c] < 95 and Grid.walkable(c) and Grid.line_of_sight(Vector3(Grid.OX + c % Grid.NX + 0.5, 1.6, Grid.OZ + c / Grid.NX + 0.5), Vector3(cp.x, 0.8, cp.y)):
+				if fa[c] > 70 and fa[c] < 95 and Grid.walkable(c) and Grid.line_of_sight(Vector3(Grid.OX + c % Grid.NX + 0.5, 1.6, Grid.OZ + c / Grid.NX + 0.5), Relief.p(cp.x, 0.8, cp.y)):
 					sp2 = Vector2(Grid.OX + c % Grid.NX + 0.5, Grid.OZ + c / Grid.NX + 0.5); break
 			stand.call(sp2.x, sp2.y, cp.x, cp.y)
 			var za: Zombie = put.call(zp.x, zp.y, atan2(zp.x - cp.x, zp.y - cp.y)) if zp != Vector2.INF else null
@@ -3375,9 +3385,9 @@ func _tour() -> void:
 		for j in range(-8, 9):
 			for i in range(-4, 12):
 				var c := Vector2(A.x + i + 0.5, A.y + j + 0.5)
-				if not Grid.walkable(Grid.cell_at(c.x, c.y)) or not Grid.line_of_sight(Vector3(A.x, 1.6, A.y), Vector3(c.x, 1.2, c.y)): continue
+				if not Grid.walkable(Grid.cell_at(c.x, c.y)) or not Grid.line_of_sight(Relief.p(A.x, 1.6, A.y), Relief.p(c.x, 1.2, c.y)): continue
 				for k in 8:
-					var r := Grid.ray_t(Vector3(c.x, 1.0, c.y), Vector3(sin(k * TAU / 8.0), 0, cos(k * TAU / 8.0)), 1.5)
+					var r := Grid.ray_t(Relief.p(c.x, 1.0, c.y), Vector3(sin(k * TAU / 8.0), 0, cos(k * TAU / 8.0)), 1.5)
 					if r < 1.4 and r > 0.3 and absf(c.distance_to(A) - 7.0) < mbest:
 						mbest = absf(c.distance_to(A) - 7.0); mp = c
 		var zm: Zombie = put.call(mp.x, mp.y, 0.0, "mur")
@@ -3390,7 +3400,7 @@ func _tour() -> void:
 		var bsk: Skeleton3D = zp.body.find_children("*", "Skeleton3D", true, false)[0]
 		var bh := bsk.global_transform * bsk.get_bone_global_pose(Zombie._bone(bsk, "Hips")).origin
 		print("BRUIT penché : bassin du corps à %.2f m devant ses pieds, %.2f m de côté" % [(bh - zp.global_position).dot(fw), (bh - zp.global_position).dot(Vector3(fw.z, 0, -fw.x))])
-		print("BRUIT mur : en (%.1f, %.1f), case libre %s, mur à %.2f m devant lui (posé en %.1f, %.1f)" % [zm.x, zm.z, Grid.walkable(Grid.cell_at(zm.x, zm.z)), Grid.ray_t(Vector3(zm.x, 1.0, zm.z), Vector3(sin(zm.yaw), 0, cos(zm.yaw)), 5.0), mp.x, mp.y])
+		print("BRUIT mur : en (%.1f, %.1f), case libre %s, mur à %.2f m devant lui (posé en %.1f, %.1f)" % [zm.x, zm.z, Grid.walkable(Grid.cell_at(zm.x, zm.z)), Grid.ray_t(Relief.p(zm.x, 1.0, zm.z), Vector3(sin(zm.yaw), 0, cos(zm.yaw)), 5.0), mp.x, mp.y])
 		if not only.contains("sansvue"):
 			await _snap("poses", 20)
 		clear_zombies()

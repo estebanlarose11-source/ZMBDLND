@@ -433,7 +433,7 @@ func _envoyer_moi() -> void:
 	var f := (1 if terre else 0) | (2 if occ else 0) | (4 if P.torch_on and P.torch_k > 0.2 and not terre else 0) | (8 if P.ads > 0.4 else 0)
 	var Me = G.melee
 	var cac: bool = Me.en_main or Me.coup != null
-	if cac and (Me.coup != null and not Me.coup.fait or Me.arme == "tronco" and Me.regime > 0.5): f |= 16
+	if cac and (Me.coup != null and not Me.coup.fait or Me.arme in ["tronco", "aspire"] and Me.regime > 0.5): f |= 16
 	_moi.rpc_id(id_ami, PackedFloat32Array([P.x, P.y, P.z, P.yaw, P.pitch, Vector2(P.vx, P.vz).length(), P.hp / P.hp_max, f]), ("+" + (Me.arme if Me.coup == null else Me.coup.arme)) if cac else P.gun().id, G.zone)
 	if hote and not G.equipe.sauves().is_empty():
 		var a := {}
@@ -500,12 +500,13 @@ var _moteur3: AudioStreamPlayer3D
 func _frappe_ami(dt: float, a: String, dir: Vector3) -> void:
 	var o := Vector3(ami.x, ami.y + 1.42, ami.z)
 	var av := Vector3(dir.x, 0.0, dir.z).normalized()
-	if a == "tronco":
+	if a in ["tronco", "aspire"]:
 		if _moteur3 == null or not is_instance_valid(_moteur3):
 			_moteur3 = AudioStreamPlayer3D.new()
 			_moteur3.bus = "SFX"; _moteur3.unit_size = 6.0; _moteur3.max_distance = 60.0; _moteur3.position.y = 1.2
 			_corps.add_child(_moteur3)
-		var s: String = "tronco_fond" if ami.coup else "tronco_ralenti"
+		var s: String = ("tronco_fond" if ami.coup else "tronco_ralenti") if a == "tronco" else ("aspire_fond" if ami.coup else "")
+		if s == "": _moteur3.stop()
 		if Sfx.groups.has(s) and (_moteur3.stream != Sfx.groups[s][0] or not _moteur3.playing):
 			_moteur3.stream = Sfx.groups[s][0]; _moteur3.play()
 		_h.vise = o + (av + Vector3(0, -0.35, 0)) * 8.0
@@ -756,7 +757,7 @@ func degats_doux(zb, dmg: float, how: String) -> void:
 func _envoyer_doux() -> void:
 	for n in _doux:
 		var zb = _doux[n][2]
-		if is_instance_valid(zb) and not zb.dead: _degats.rpc_id(id_ami, n, _doux[n][0], false, _doux[n][1], Vector3(zb.x, 1.0, zb.z), Vector3.ZERO)
+		if is_instance_valid(zb) and not zb.dead: _degats.rpc_id(id_ami, n, _doux[n][0], false, _doux[n][1], Relief.p(zb.x, 1.0, zb.z), Vector3.ZERO)
 	_doux.clear()
 
 ## Je touche un mort mené par l'autre PC (weapons.damage_zombie, bricole, equipe) : c'est lui qui compte les dégâts.
@@ -775,8 +776,7 @@ func _degats(n: int, dmg: float, head: bool, how: String, pt: Vector3, dir: Vect
 		if not zb.boss: zb.stun = maxf(zb.stun, 0.8)
 		elif zb.stun_imm <= 0.0: zb.stun = maxf(zb.stun, 0.9 if zb.rage else 1.4); zb.stun_imm = 3.5
 	if dmg >= 5.0:
-		G.fx.blood_burst(pt, 16 if head else 8, 1.0)
-		Sfx.play3d("flesh_head" if head else "flesh", pt, -4.0)
+		G.weapons._gicle(zb, pt, head)
 	if zb.hp <= 0.0:
 		zb.push_v = dir * clampf(dmg / 28.0, 1.4, 5.5); zb.push_pt = pt
 		zb.tueur = how
@@ -798,7 +798,7 @@ func _tombe(n: int, x: float, z: float, head: bool, pv: Vector3, pp: Vector3, tu
 	if Vector2(zb.x - x, zb.z - z).length() > 1.0: zb.x = x; zb.z = z; zb.position = Vector3(x, zb.gy(), z)
 	zb.hp = 0.0
 	zb.push_v = pv; zb.push_pt = pp
-	zb.arme = arme; zb.part = part; zb.coup_dir = cd
+	zb.arme = arme; zb.part = part; zb.coup_dir = cd; zb.tueur = tueur
 	zb.loin = true
 	zb.rising = false
 	zb.die(head)
@@ -808,6 +808,15 @@ func _tombe(n: int, x: float, z: float, head: bool, pv: Vector3, pp: Vector3, tu
 		if head: G.heads += 1
 		G.player.rumble(0.3, 0.3, 0.08)
 		G.kill.emit(zb, head, tueur)
+
+## L'Aspire Z tire à lui un mort que l'autre PC mène.
+func tirer(zb, v: Vector2) -> void:
+	if ami_la() and zb.nid != 0: _tirer.rpc_id(id_ami, zb.nid, v)
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _tirer(n: int, v: Vector2) -> void:
+	var zb = _par_nid.get(n)
+	if zb != null and is_instance_valid(zb) and not zb.dead: zb.tirer(v)
 
 ## Un bras coupé sur un zombie encore debout : l'autre le voit aussi.
 func membre(zb, part: String, dir: Vector3) -> void:

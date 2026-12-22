@@ -206,6 +206,11 @@ func _tient_arme(e: float) -> void:
 	var ku := 1.0 / maxf(_sk.global_transform.basis.get_scale().x, 1e-4)
 	_arme.transform = Transform3D((v.basis.orthonormalized() * B).scaled(Vector3.ONE * ku), v * p)
 	var u := B.y; var av := -B.z; var A: Dictionary = M.ARMES[a]
+	if a == "aspire":
+		Aspire.plein(_arme, M.sac / M.SAC)
+		_pose_main("R", 1.0, p, (u + B.z * 0.1).normalized(), -B.x, 1.25)
+		_pose_main("L", -1.0, p + B * Vector3(-0.030, 0.335, 0.075), (B * Vector3(0.12, 0.42, 0.90)).normalized(), B.x, 1.45)
+		return
 	if a == "tronco":
 		_pose_main("R", 1.0, p + B * Vector3(0, 0, 0.0), (u - av * 0.25).normalized(), -B.x if B.x.x > 0 else B.x, 1.15)
 		_pose_main("L", -1.0, p + B * Vector3(-0.015, 0.335, 0.165), (B * Vector3(0.45, 0.9, 0.0)).normalized(), av, 1.45)
@@ -253,6 +258,11 @@ func _bras(c: String, s: float, but_cam: Vector3, av_cam: Vector3, paume_cam: Ve
 	var av := (v.basis * av_cam).normalized(); var paume := (v.basis * paume_cam).normalized()
 	var a := _pos(c + "UpperArm"); var b := _pos(c + "Forearm"); var h := _pos(c + "Hand")
 	var l1 := a.distance_to(b); var l2 := b.distance_to(h)
+	var manque := a.distance_to(but) - (l1 + l2) * 0.97
+	if manque > 0.0:                               # trop loin : l'épaule avance (hors de l'image), la main arrive au but
+		var g := _sk.get_bone_global_pose(_os[c + "UpperArm"])
+		_sk.set_bone_global_pose(_os[c + "UpperArm"], Transform3D(g.basis, g.origin + (but - a).normalized() * minf(manque, (l1 + l2) * 0.35)))
+		a = _pos(c + "UpperArm"); b = _pos(c + "Forearm"); h = _pos(c + "Hand")
 	var d := clampf(a.distance_to(but), 0.12, (l1 + l2) * 0.985)
 	var dir := (but - a).normalized()
 	var x := (d * d + l1 * l1 - l2 * l2) / (2.0 * d)

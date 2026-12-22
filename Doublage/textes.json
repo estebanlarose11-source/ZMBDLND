@@ -4492,5 +4492,341 @@
   "txt": "Je peux soigner beaucoup de choses. Ça, non.",
   "filtre": null,
   "fichier": "repliques/jn_072_1.ogg"
+ },
+ {
+  "id": "bw_001_1",
+  "role": "Julien",
+  "txt": "Une planche pour parler aux morts. Alors que les morts, ils sont en bas, et ils font la queue.",
+  "filtre": null,
+  "fichier": "repliques/bw_001_1.ogg",
+  "ton": "rire"
+ },
+ {
+  "id": "bw_002_1",
+  "role": "Julien",
+  "txt": "Bouh ? Sérieusement ? Mille ans dans l’au-delà, et tout ce qu’ils trouvent à dire, c’est « bouh » ?",
+  "filtre": null,
+  "fichier": "repliques/bw_002_1.ogg"
+ },
+ {
+  "id": "bw_003_1",
+  "role": "Julien",
+  "txt": "D’accord. J’enlève ma main. Regardez, j’enlève ma main, hein. On est bons ?",
+  "filtre": null,
+  "fichier": "repliques/bw_003_1.ogg"
+ },
+ {
+  "id": "bw_010_1",
+  "role": "Julien",
+  "txt": "Gégé. Mais Gégé, qu’est-ce que t’as fabriqué dans ton placard, mon vieux ?",
+  "filtre": null,
+  "fichier": "repliques/bw_010_1.ogg",
+  "ton": "rire"
+ },
+ {
+  "id": "bw_011_1",
+  "role": "Julien",
+  "txt": "Un aspirateur. À zombies. Ha ha ! Avec des dents !",
+  "filtre": null,
+  "fichier": "repliques/bw_011_1.ogg",
+  "ton": "rire"
+ },
+ {
+  "id": "bw_012_1",
+  "role": "Julien",
+  "txt": "L’Aspire Z. Ce soir, mesdames et messieurs, c’est ménage de printemps !",
+  "filtre": null,
+  "fichier": "repliques/bw_012_1.ogg",
+  "ton": "rire"
+ },
+ {
+  "id": "bw_020_1",
+  "role": "Julien",
+  "txt": "Le Cosmos… J’ai fêté mes dix ans, ici. La moquette, déjà, c’était l’horreur.",
+  "filtre": null,
+  "fichier": "repliques/bw_020_1.ogg"
+ },
+ {
+  "id": "bw_021_1",
+  "role": "Julien",
+  "txt": "De là-haut, on voit tout le monde. Dans le temps, ça servait à surveiller les tricheurs.",
+  "filtre": null,
+  "fichier": "repliques/bw_021_1.ogg"
+ },
+ {
+  "id": "bw_022_1",
+  "role": "Julien",
+  "txt": "Des bougies, un cercle, une planche. Non mais ils faisaient quoi, au club du troisième âge ?",
+  "filtre": null,
+  "fichier": "repliques/bw_022_1.ogg"
+ },
+ {
+  "id": "bw_023_1",
+  "role": "Julien",
+  "txt": "Ha ha ! Oh, ils dansent ! Regardez-moi ces déhanchés, c’est mieux que moi à mon mariage !",
+  "filtre": null,
+  "fichier": "repliques/bw_023_1.ogg",
+  "ton": "rire"
+ },
+ {
+  "id": "bw_024_1",
+  "role": "Julien",
+  "txt": "Une porte derrière les livres. Le patron avait des petits secrets, on dirait.",
+  "filtre": null,
+  "fichier": "repliques/bw_024_1.ogg"
+ },
+ {
+  "id": "bw_025_1",
+  "role": "Julien",
+  "txt": "Fermé à clé. Qui met une serrure derrière un dictionnaire ?",
+  "filtre": null,
+  "fichier": "repliques/bw_025_1.ogg"
+ },
+ {
+  "id": "bw_026_1",
+  "role": "Julien",
+  "txt": "Six kilos. Ça fera l’affaire. Pour les quilles, ou pour les dents.",
+  "filtre": null,
+  "fichier": "repliques/bw_026_1.ogg"
+ },
+ {
+  "id": "bw_027_1",
+  "role": "Julien",
+  "txt": "Une clé dans une quille. Ha ha ! Évidemment. Pourquoi faire simple ?",
+  "filtre": null,
+  "fichier": "repliques/bw_027_1.ogg",
+  "ton": "rire"
+ },
+ {
+  "id": "bw_028_1",
+  "role": "Julien",
+  "txt": "Et boum ! Dans les tibias ! Il l’avait pas vue venir, celle-là !",
+  "filtre": null,
+  "fichier": "repliques/bw_028_1.ogg",
+  "ton": "rage"
+ },
+ {
+  "id": "bw_029_1",
+  "role": "Julien",
+  "txt": "Ha ha ha ! Quille humaine ! Ça compte double, non ?",
+  "filtre": null,
+  "fichier": "repliques/bw_029_1.ogg",
+  "ton": "rire"
+ },
+ {
+  "id": "bw_030_1",
+  "role": "Julien",
+  "txt": "Strike ! Oui ! Dans ta gueule ! Est-ce que quelqu’un a vu ça ? Personne. Toujours personne.",
+  "filtre": null,
+  "fichier": "repliques/bw_030_1.ogg",
+  "ton": "rage"
+ },
+ {
+  "id": "bw_031_1",
+  "role": "Julien",
+  "txt": "Strike ! Ha ha ! La fin du monde, et moi, je suis au sommet de mon art !",
+  "filtre": null,
+  "fichier": "repliques/bw_031_1.ogg",
+  "ton": "rire"
+ },
+ {
+  "id": "bw_032_1",
+  "role": "Julien",
+  "txt": "Spare. Honorable. Mon père aurait dit « peut mieux faire ».",
+  "filtre": null,
+  "fichier": "repliques/bw_032_1.ogg"
+ },
+ {
+  "id": "bw_033_1",
+  "role": "Julien",
+  "txt": "Rigole. C’est la piste. Elle penche. Si, si, elle penche.",
+  "filtre": null,
+  "fichier": "repliques/bw_033_1.ogg"
+ },
+ {
+  "id": "bw_034_1",
+  "role": "Julien",
+  "txt": "Oui, bon, au pistolet, c’est de la triche. Y a un arbitre ? Non ? Alors chut.",
+  "filtre": null,
+  "fichier": "repliques/bw_034_1.ogg",
+  "ton": "rire"
+ },
+ {
+  "id": "bw_040_1",
+  "role": "Julien",
+  "txt": "Oh putain, c’est vrai ! C’est vrai, c’est vrai, c’est vrai ! La lampe, la lampe !",
+  "filtre": null,
+  "fichier": "repliques/bw_040_1.ogg",
+  "ton": "rage"
+ },
+ {
+  "id": "bw_041_1",
+  "role": "Julien",
+  "txt": "Encore ? Mais vous êtes combien, là-dedans ? C’est un grenier, pas un hall de gare !",
+  "filtre": null,
+  "fichier": "repliques/bw_041_1.ogg",
+  "ton": "rage"
+ },
+ {
+  "id": "bw_042_1",
+  "role": "Julien",
+  "txt": "Je tire sur des courants d’air. Voilà où j’en suis.",
+  "filtre": null,
+  "fichier": "repliques/bw_042_1.ogg"
+ },
+ {
+  "id": "bw_043_1",
+  "role": "Roussel",
+  "txt": "Qui… a touché… à ma boule ?",
+  "filtre": "spectre",
+  "fichier": "repliques/bw_043_1.ogg"
+ },
+ {
+  "id": "bw_044_1",
+  "role": "Roussel",
+  "txt": "Onze strikes ! Onze ! Il m’en manquait… un seul !",
+  "filtre": "spectre",
+  "fichier": "repliques/bw_044_1.ogg"
+ },
+ {
+  "id": "bw_045_1",
+  "role": "Roussel",
+  "txt": "Raymond la Foudre… ne quitte jamais… la piste !",
+  "filtre": "spectre",
+  "fichier": "repliques/bw_045_1.ogg"
+ },
+ {
+  "id": "bw_050_1",
+  "role": "Julien",
+  "txt": "Et hop ! Dans le bocal ! Ha ha ha !",
+  "filtre": null,
+  "fichier": "repliques/bw_050_1.ogg",
+  "ton": "rire"
+ },
+ {
+  "id": "bw_051_1",
+  "role": "Julien",
+  "txt": "Allez, viens voir papa ! Tout entier ! Les chaussures aussi !",
+  "filtre": null,
+  "fichier": "repliques/bw_051_1.ogg",
+  "ton": "rage"
+ },
+ {
+  "id": "bw_052_1",
+  "role": "Julien",
+  "txt": "Il a fait « schloup » ! Ha ha ! Vous avez entendu le « schloup » ?",
+  "filtre": null,
+  "fichier": "repliques/bw_052_1.ogg",
+  "ton": "rire"
+ },
+ {
+  "id": "bw_053_1",
+  "role": "Julien",
+  "txt": "Sans sac. Sans perte d’aspiration. Merci, Gégé.",
+  "filtre": null,
+  "fichier": "repliques/bw_053_1.ogg"
+ },
+ {
+  "id": "bw_054_1",
+  "role": "Julien",
+  "txt": "C’est plein. Je vais pas chercher à savoir de quoi.",
+  "filtre": null,
+  "fichier": "repliques/bw_054_1.ogg"
+ },
+ {
+  "id": "bw_055_1",
+  "role": "Julien",
+  "txt": "Bocal plein ! Attention là-devant, ça va gicler !",
+  "filtre": null,
+  "fichier": "repliques/bw_055_1.ogg",
+  "ton": "rage"
+ },
+ {
+  "id": "bw_056_1",
+  "role": "Julien",
+  "txt": "Oh la vache ! Service rendu ! Ha ha ha !",
+  "filtre": null,
+  "fichier": "repliques/bw_056_1.ogg",
+  "ton": "rire"
+ },
+ {
+  "id": "bw_057_1",
+  "role": "Julien",
+  "txt": "Tenez, je vous rends vos copains !",
+  "filtre": null,
+  "fichier": "repliques/bw_057_1.ogg",
+  "ton": "rage"
+ },
+ {
+  "id": "bw_058_1",
+  "role": "Julien",
+  "txt": "L’Aspire Z. Ha ha ! Le ménage va être vite fait.",
+  "filtre": null,
+  "fichier": "repliques/bw_058_1.ogg",
+  "ton": "rire"
+ },
+ {
+  "id": "bw_046_1",
+  "role": "Roussel",
+  "txt": "Douze. Ça fait… douze. Merci, petit. Dis à Gégé… qu’il peut éteindre.",
+  "filtre": "spectre",
+  "fichier": "repliques/bw_046_1.ogg"
+ },
+ {
+  "id": "bw_046_2",
+  "role": "Julien",
+  "txt": "Bon voyage, champion. Et belle partie.",
+  "filtre": null,
+  "fichier": "repliques/bw_046_2.ogg"
+ },
+ {
+  "id": "bw_060_1",
+  "role": "Marc",
+  "txt": "Le Cosmos ? J’ai refait toutes leurs canalisations, mon gars. Gégé, l’homme d’entretien, il bricolait un aspirateur. Pour les rats, qu’il disait.",
+  "filtre": null,
+  "fichier": "repliques/bw_060_1.ogg"
+ },
+ {
+  "id": "bw_060_2",
+  "role": "Julien",
+  "txt": "Marc… c’était pas pour les rats.",
+  "filtre": null,
+  "fichier": "repliques/bw_060_2.ogg"
+ },
+ {
+  "id": "bw_061_1",
+  "role": "Sami",
+  "txt": "Frère, au bowling, y a un grenier. Mon cousin y est monté. Il est redescendu, il parlait plus que de quilles.",
+  "filtre": null,
+  "fichier": "repliques/bw_061_1.ogg"
+ },
+ {
+  "id": "bw_061_2",
+  "role": "Julien",
+  "txt": "Ha ha ! Ton cousin, il parlait déjà pas de grand-chose.",
+  "filtre": null,
+  "fichier": "repliques/bw_061_2.ogg",
+  "ton": "rire"
+ },
+ {
+  "id": "bw_062_1",
+  "role": "Hubert",
+  "txt": "Le bowling, monsieur, est au golf ce que le ketchup est à la gastronomie.",
+  "filtre": null,
+  "fichier": "repliques/bw_062_1.ogg"
+ },
+ {
+  "id": "bw_062_2",
+  "role": "Julien",
+  "txt": "Et Raymond la Foudre, vous l’avez connu ?",
+  "filtre": null,
+  "fichier": "repliques/bw_062_2.ogg"
+ },
+ {
+  "id": "bw_062_3",
+  "role": "Hubert",
+  "txt": "Onze strikes, en quatre-vingt-sept. À la douzième boule, son cœur a lâché. La boule, elle, continuait de rouler.",
+  "filtre": null,
+  "fichier": "repliques/bw_062_3.ogg"
  }
 ]

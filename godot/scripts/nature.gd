@@ -121,6 +121,9 @@ func height(x: float, z: float) -> float:
 				if cote < 0.0: h = maxf(h, minf(hc, -cote * 1.5))
 			else:
 				h = maxf(h, lerpf(h, hc, 1.0 - _smooth(0.0, 90.0, cote)) * _smooth(0.0, 40.0, d + maxf(0.0, -cote) * 2.0))
+	if x < COLLINE.x and z < 17.0:             # la colline du mini-golf (relief.gd) : la forêt autour monte avec elle
+		var rl := Relief.h(x, z) * (1.0 - _smooth(330.0, 480.0, -x)) * (1.0 - _smooth(200.0, 330.0, -z))
+		h += rl - (0.7 if d <= 0.0 and rl > 0.02 else 0.0)
 	return h
 
 func _axis(segs: Array) -> PackedFloat32Array:
@@ -176,6 +179,7 @@ func density(x: float, z: float, h: float) -> float:
 		return 0.0                                   # limite des arbres en haut des montagnes
 	var f := _smooth(-0.5, 0.12, forest_n.get_noise_2d(x, z))
 	f *= 1.0 - _smooth(820.0, 980.0, h)
+	if d < 190.0: f *= Hauteurs.foret(x, z)       # pas d'arbres sur la ville haute ni devant (hauteurs.gd)
 	return f
 
 ## E4 : la carte des forêts ne dépend que des réglages fixes (graines, qualité) : calculée une fois (0,3 s), gardée

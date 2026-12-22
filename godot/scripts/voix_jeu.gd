@@ -15,9 +15,12 @@ const REGLES := {
 	"body": [0.5, 90.0], "alone": [1.0, 170.0], "elise": [1.0, 260.0], "sewer": [1.0, 400.0], "boss": [1.0, 90.0],
 	# au corps à corps (melee.gd) : c'est là qu'il se lâche
 	"melee": [0.4, 13.0], "decapite": [0.75, 11.0], "golf": [0.85, 9.0], "membre": [0.55, 14.0], "poele": [0.8, 11.0], "batte": [0.7, 24.0],
+	"bow_entre": [1.0, 9999.0], "bow_grenier": [1.0, 9999.0], "bow_mezz": [1.0, 9999.0], "bow_disco": [1.0, 60.0], "bow_passage": [1.0, 5.0], "bow_serrure": [1.0, 20.0], "bow_boule": [0.7, 90.0], "bow_cle": [1.0, 5.0],
+	"bow_zombie": [1.0, 12.0], "bow_strike": [1.0, 8.0], "bow_spare": [0.8, 25.0], "bow_rigole": [0.8, 30.0], "bow_triche": [1.0, 60.0], "esprit_debut": [1.0, 20.0], "esprit_encore": [1.0, 20.0],
+	"boite": [0.8, 25.0], "boite_nain": [1.0, 10.0], "aspire": [0.7, 12.0], "aspire_prise": [1.0, 5.0], "aspire_plein": [0.9, 25.0], "aspire_crache": [0.9, 12.0],
 	"scie": [0.6, 13.0], "scie_prise": [1.0, 5.0], "scie_vide": [1.0, 30.0], "arme_trouvee": [1.0, 12.0], "serie": [0.9, 22.0], "rate": [1.0, 60.0],
 }
-const CORPS := ["melee", "decapite", "golf", "membre", "poele", "batte", "scie", "scie_prise", "scie_vide", "arme_trouvee", "serie"]
+const CORPS := ["melee", "decapite", "golf", "membre", "poele", "batte", "scie", "scie_prise", "scie_vide", "arme_trouvee", "serie", "bow_cle", "bow_zombie", "bow_strike", "bow_passage", "esprit_debut", "esprit_encore", "aspire", "aspire_prise", "aspire_plein", "aspire_crache"]
 const FORTS := ["bite", "hurt", "empty", "boss", "horde", "dark"]
 const SOUFFLE := 6.5                  # silence entre deux réactions ordinaires
 

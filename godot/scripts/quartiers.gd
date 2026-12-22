@@ -24,7 +24,9 @@ static func data() -> Dictionary:
 	if _d.is_empty():
 		var j = JSON.parse_string(FileAccess.get_file_as_string("res://data/quartiers.json"))
 		_d = j if j is Dictionary else {}
-		if not _d.is_empty(): _place_club()
+		if not _d.is_empty():
+			_place_club()
+			_monter()
 		var t: Texture2D = load("res://assets/quartiers_sol.png")
 		if t:
 			var im := t.get_image()
@@ -38,6 +40,22 @@ static func _place_club() -> void:
 	_d.arbres = _d.arbres.filter(func(a): return not Club.dans(a[0], a[1], 2.2))
 	_d.rects = _d.rects.filter(func(r): return not Club.dans((r[0] + r[2]) * 0.5, (r[1] + r[3]) * 0.5, 2.2) or r[2] - r[0] > 3.0)
 	for m in _d.multiples: m[1] = m[1].filter(func(t): return not Club.dans(t[9], t[11], 0.4) and not Bowling.dans(t[9], t[11], 0.5) and not (t[9] > 163.0 and t[9] < 167.7 and t[11] > 53.0 and t[11] < 59.0))      # le bowling et son allée
+
+## Ce qui est posé dans le bois monte avec la colline (relief.gd) ; une voiture prend la pente de la route.
+static func _monter() -> void:
+	for p in _d.poses: _monte(p[1], true)
+	for m in _d.multiples:
+		for t in m[1]: _monte(t, true)
+
+static func _monte(t: Array, penche: bool) -> void:
+	var y := Relief.h(t[9], t[11])
+	if y <= 0.0: return
+	t[10] += y
+	var b := Relief.pente(t[9], t[11])
+	if penche and b != Basis():
+		for k in [0, 3, 6]:
+			var v: Vector3 = b * Vector3(t[k], t[k + 1], t[k + 2])
+			t[k] = v.x; t[k + 1] = v.y; t[k + 2] = v.z
 
 static func contient(x: float, z: float) -> bool:
 	return ZONE.has_point(Vector2(x, z)) and not BOURG.has_point(Vector2(x, z))
@@ -56,13 +74,14 @@ static func sorte(x: float, z: float) -> int:
 	return _sol[j * _sw + i]
 
 static func floor_y(x: float, z: float) -> float:
-	if z < Club.ZT and Club.dans(x, z): return Club.H
+	var r := Relief.h(x, z)
+	if z < Club.ZT and Club.dans(x, z): return Club.H + r
 	if Bowling.dans(x, z): return Bowling.sol(x, z)
 	var a := SOL[sorte(x - 0.12, z - 0.12)] as float
 	var b := SOL[sorte(x + 0.12, z - 0.12)] as float
 	var c := SOL[sorte(x - 0.12, z + 0.12)] as float
 	var d := SOL[sorte(x + 0.12, z + 0.12)] as float
-	return (a + b + c + d) * 0.25
+	return (a + b + c + d) * 0.25 + r
 
 ## Le nom du quartier (ou du lieu tout proche) ; "" dans le bourg.
 static func nom(x: float, z: float) -> String:
@@ -97,6 +116,9 @@ static func stamp() -> void:
 	for s in CLOTURES: Grid.add_mince(s[0], s[1] - 0.1, s[2], s[1] + 0.1, 2.2, 1)
 	Club.stamp()
 	Bowling.stamp()
+	Boites.stamp()
+	Hauteurs.stamp()
+	Feux.stamp()
 	Grid.finir_minces()
 
 ## x0, z, x1 : la clôture qui prolonge le barrage fermé (z = 116,5) à l'ouest et à l'est
@@ -197,6 +219,7 @@ func build(level: Node3D, quality: int) -> void:
 	_raccords()
 	G.club = Club.new()
 	G.club.name = "Club"
+	G.club.position.y = Relief.HAUT
 	add_child(G.club)
 	G.club.build()
 	G.bowling = Bowling.new()
@@ -334,7 +357,7 @@ func _pins(D: Dictionary) -> void:
 	for a in D.arbres:
 		var id: String = ["sapin", "sapin", "sapin2", "pin"][rng.randi() % 4]
 		var h: float = a[2] * 1.25
-		var t := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(h, h, h) * Vector3(rng.randf_range(0.9, 1.1), 1.0, rng.randf_range(0.9, 1.1))), Vector3(a[0], -0.1, a[1]))
+		var t := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(h, h, h) * Vector3(rng.randf_range(0.9, 1.1), 1.0, rng.randf_range(0.9, 1.1))), Vector3(a[0], -0.1 + Relief.h(a[0], a[1]), a[1]))
 		var k := "%s|%d|%d" % [id, floori(a[0] / 96.0), floori(a[1] / 96.0)]
 		if not par.has(k): par[k] = []
 		par[k].append(t)
@@ -434,7 +457,7 @@ func _foyers_tick() -> void:
 		var d: float = me.distance_to(f.p)
 		if not G.reseau.peupler(f.p): continue
 		if d > 70.0 or d < 24.0 or vivants() > [6, 9, 13, 18][clampi(int(G.settings.quality), 0, 3)]: continue
-		if d < 45.0 and Grid.line_of_sight(G.camera.global_position, Vector3(f.p.x, 1.4, f.p.y)): continue
+		if d < 45.0 and Grid.line_of_sight(G.camera.global_position, Relief.p(f.p.x, 1.4, f.p.y)): continue
 		var rng := RandomNumberGenerator.new(); rng.seed = f.graine
 		var Dr = G.director
 		for k in f.n - f.tues:
@@ -463,7 +486,7 @@ func point_cache() -> Variant:
 		var q := Vector2(P.x + sin(a) * r, P.z + cos(a) * r)
 		var wd := Grid.walk_dist(q.x, q.y)
 		if wd < 20.0 or wd > 50.0: continue
-		if Grid.line_of_sight(cam, Vector3(q.x, 1.4, q.y)) or Grid.line_of_sight(cam, Vector3(q.x, 0.4, q.y)): continue
+		if Grid.line_of_sight(cam, Relief.p(q.x, 1.4, q.y)) or Grid.line_of_sight(cam, Relief.p(q.x, 0.4, q.y)): continue
 		return {"x": floori(q.x), "z": floori(q.y), "zone": "ville", "debout": true}
 	return null
 
@@ -473,7 +496,7 @@ func _golf_reset() -> void:
 	_pose_balle()
 
 func balle() -> Vector3:
-	return Vector3(GOLF.x + _golf.x, 0.0875, -67.0 + 14.0 * _golf.piste + _golf.y)
+	return Vector3(GOLF.x + _golf.x, 0.0875 + Relief.HAUT, -67.0 + 14.0 * _golf.piste + _golf.y)
 
 func _pose_balle() -> void:
 	if _balle: _balle.position = balle()
