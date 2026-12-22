@@ -33,6 +33,7 @@ static func _map() -> Image:
 ## Hauteur du sol de la ville en (x, z) : H sur les trottoirs et les parcelles, 0 sur la chaussée, dans les bâtiments et
 ## hors de la ville. Fondu sur un demi-pixel de la carte (12 cm) : on monte sur la bordure sans à-coup.
 static func floor_y(x: float, z: float) -> float:
+	if Quartiers.contient(x, z): return Quartiers.floor_y(x, z)
 	if x <= BOX.position.x or z <= BOX.position.y or x >= BOX.end.x or z >= BOX.end.y:
 		return 0.0
 	var im := _map()
@@ -76,8 +77,10 @@ func build(level: Node3D, quality: int) -> void:
 	road_mat.set_shader_parameter("noise_tex", L.NOISE)
 	road_mat.set_shader_parameter("detail", detail)
 	var n := 4
-	var cw := BOX.size.x / n
-	var ch := BOX.size.y / n
+	# seulement le bourg : au-delà, le sol des quartiers
+	var bg := BOX.intersection(Quartiers.BOURG)
+	var cw := bg.size.x / n
+	var ch := bg.size.y / n
 	for i in n:
 		for j in n:
 			var pm := PlaneMesh.new()
@@ -88,7 +91,7 @@ func build(level: Node3D, quality: int) -> void:
 			mi.name = "Chaussee_%d_%d" % [i, j]
 			mi.mesh = pm
 			mi.material_override = road_mat
-			mi.position = Vector3(BOX.position.x + (i + 0.5) * cw, 0.0, BOX.position.y + (j + 0.5) * ch)
+			mi.position = Vector3(bg.position.x + (i + 0.5) * cw, 0.0, bg.position.y + (j + 0.5) * ch)
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(mi)
 	# trottoirs, parcelles, bordures
@@ -134,6 +137,7 @@ func _manholes() -> void:
 				spots.append(Vector2(x, zz + rng.randf_range(-2.6, 2.6)))
 			x += rng.randf_range(30.0, 40.0)
 	for s in spots:
+		if Quartiers.contient(s.x, s.y): continue
 		var g := ps.instantiate() as Node3D
 		g.position = Vector3(s.x, -0.05, s.y)
 		g.rotation.y = rng.randf() * TAU
@@ -157,6 +161,7 @@ func _papers(quality: int) -> void:
 		# surtout dans la partie où l'on va (act2.PLAY), un peu au-delà
 		var x := rng.randf_range(-45.0, 100.0) if rng.randf() < 0.85 else rng.randf_range(BOX.position.x, BOX.end.x)
 		var z := rng.randf_range(BOX.position.y + 1.0, 160.0) if rng.randf() < 0.85 else rng.randf_range(BOX.position.y, BOX.end.y)
+		if Quartiers.contient(x, z): continue
 		var px := im.get_pixel(clampi(int((x - BOX.position.x) * RES), 0, _w - 1), clampi(int((z - BOX.position.y) * RES), 0, _h - 1))
 		var dk := maxf(px.b, px.a) * 25.5          # distance à la bordure (d'un côté ou de l'autre)
 		if px.b == 0.0 and px.a == 0.0: continue    # dans un bâtiment

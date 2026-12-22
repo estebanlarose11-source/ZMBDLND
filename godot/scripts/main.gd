@@ -93,6 +93,18 @@ func _ready() -> void:
 		add_child(eh)
 		eh.jouer()
 		return
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--photos="):
+			var ep: Node = load("res://tools/photos.gd").new()
+			add_child(ep)
+			set_process(false)
+			ep.lancer()
+			return
+	if "--quartiers" in OS.get_cmdline_user_args():
+		var eq: Node = load("res://tools/essai_quartiers.gd").new()
+		add_child(eq)
+		eq.lancer()
+		return
 	if "--tris" in OS.get_cmdline_user_args():
 		_tris()
 		get_tree().quit()
@@ -122,6 +134,7 @@ func _build() -> void:
 	Campagne.stamp()
 	Batiments.stamp()
 	Souterrain.stamp()
+	Quartiers.stamp()
 	var we := WorldEnvironment.new()
 	env = make_env()
 	we.environment = env
@@ -231,6 +244,10 @@ func _build() -> void:
 	G.bricole = preload("res://scripts/bricole.gd").new()
 	G.bricole.name = "Bricole"
 	add_child(G.bricole)
+	G.barricades = preload("res://scripts/barricades.gd").new()
+	G.barricades.name = "Barricades"
+	add_child(G.barricades)
+	G.barricades.build()
 	G.fouille = preload("res://scripts/fouille.gd").new()
 	G.fouille.name = "Fouille"
 	add_child(G.fouille)
@@ -531,6 +548,8 @@ func start_game(diff: String, demo: bool) -> void:
 	G.cine.reset()
 	G.equipe.reset()
 	G.cendres.reset()
+	G.act2.quartiers.reset()
+	G.barricades.reset()
 	G.voix.reset()
 	hud.map_dirty = true
 	G.weapons.vm_model(G.D.START_WEAPON)
@@ -562,7 +581,7 @@ func open_bench() -> void:
 func open_troc(m: String) -> void:
 	if G.mode != "play":
 		return
-	G.troc.marchand = m
+	G.troc.marchand = m                          # « coffre » : le coffre partagé des refuges (refuges.gd)
 	G.mode = "troc"
 	hud.show_screen("troc")
 	_capture(false)
@@ -746,6 +765,8 @@ func _interact() -> Variant:
 	if it == null:
 		it = G.batiments.interact()
 	if it == null:
+		it = G.act2.quartiers.interact()     # le mini-golf
+	if it == null:
 		it = G.souterrain.interact()
 	if it == null:
 		it = G.extraction.interact()
@@ -763,6 +784,8 @@ func _interact() -> Variant:
 		it = G.docs.interact()
 	if it == null:
 		it = G.inter.interact()
+	if it == null:
+		it = G.barricades.interact()
 	if it == null:
 		it = G.fouille.interact()            # en dernier : un objet de quête posé sur un meuble passe avant
 	return it
@@ -1004,6 +1027,7 @@ func _process(delta: float) -> void:
 		if G.mode == "play" or G.mode == "dead":
 			G.equipe.tick(dt)
 			G.cendres.tick(dt)
+			G.act2.quartiers.tick(dt)
 			G.voix.tick(dt)
 		G.fx.tick(dt)
 		if G.mode != "cine":                 # une cinématique vient de commencer : elle a la caméra

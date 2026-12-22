@@ -60,6 +60,7 @@ var beacons: Array = []
 var turb_snd: AudioStreamPlayer3D
 var wind_snd: AudioStreamPlayer
 var nature: Node3D                # la vallée : terrain, forêts, montagnes (nature.gd)
+var quartiers: Quartiers           # les quartiers autour du bourg
 var horde: Node3D                 # des centaines de zombies derrière le cordon (horde.gd)
 var sun: DirectionalLight3D
 var sky_in: Sky
@@ -99,7 +100,7 @@ static func extend_data(D: Dictionary) -> void:
 		D.SPAWNS.append({"zone": "technique", "x": s[0], "z": s[1]})
 	for s in MANHOLES:   # le trou rond et le couvercle poussé sont dessinés ici (pas de grille carrée)
 		D.SPAWNS.append({"zone": "ville", "x": s[0], "z": s[1], "nogrille": true})
-	D.BOUNDS = {"x0": -76, "z0": D.BOUNDS.z0, "x1": 132, "z1": 192}
+	D.BOUNDS = {"x0": -198, "z0": minf(D.BOUNDS.z0, -86), "x1": 254, "z1": 316}     # avec les quartiers (quartiers.gd)
 
 
 # ------------------------------------------------------------------ 2. la ville dans la grille (après Grid.build)
@@ -146,6 +147,7 @@ static func stamp_city() -> void:
 					Grid.mat[c] = Grid.M_METAL       # R3 : barrages (véhicules, barrières)
 
 static func _fence_cell(x: int, z: int) -> void:
+	if Quartiers.breche(x + 0.5, z + 0.5): return
 	var c := Grid.cell_at(x + 0.5, z + 0.5)
 	if c >= 0 and Grid.zone_of[c] == "ville":
 		if Grid.fence.size() != Grid.solid.size():
@@ -205,7 +207,12 @@ func build() -> void:
 	for gi in mob.find_children("*", "GeometryInstance3D", true, false):
 		gi.layers = 1 | LAYER_OUT
 	_weather()
-	if not OS.get_cmdline_user_args().has("--nohorde"):
+	quartiers = Quartiers.new()
+	quartiers.name = "Quartiers"
+	add_child(quartiers)
+	quartiers.build(L, int(G.settings.quality))
+	quartiers.visible = false
+	if false:                              # l'ancienne foule derrière le cordon : de vrais zombies à la place (quartiers.gd)
 		horde = preload("res://scripts/horde.gd").new()
 		horde.name = "Horde"
 		add_child(horde)
@@ -455,13 +462,13 @@ func _outside_wall() -> void:
 	var H := 9.0
 	# par morceaux de 24 m au plus : les lumières proches (lampes du portail, feux) éclairent bien leur morceau
 	# (en PC léger, chaque objet ne prend que ses 8 lumières les plus proches de son centre)
-	for seg in [[-210.0, PORTAL[0] - 0.0], [PORTAL[2] + 0.0, 270.0]]:
+	for seg in [[-76.6, PORTAL[0] - 0.0], [PORTAL[2] + 0.0, 132.6]]:
 		_wall_run(seg[0], seg[1], H, 1.0, H * 0.5, 16.5, o)
 	_mi(_box(PORTAL[2] - PORTAL[0], H - 5.0, 1.0), M.concrete, Vector3((PORTAL[0] + PORTAL[2]) * 0.5, 5.0 + (H - 5.0) * 0.5, 16.5), Vector3.ZERO, o)
 	# chaperon et contreforts
-	_wall_run(-210.0, 270.0, 0.5, 1.6, H + 0.25, 16.7, o)
-	var x := -200.0
-	while x < 262.0:
+	_wall_run(-76.6, 132.6, 0.5, 1.6, H + 0.25, 16.7, o)
+	var x := -68.0
+	while x < 131.0:
 		if absf(x - 28.0) > 6.0:
 			_mi(_box(1.2, H, 0.7), M.concrete, Vector3(x, H * 0.5, 17.3), Vector3.ZERO, o)
 			_solid_cell(int(x) - 1, 17, H)
@@ -556,13 +563,13 @@ func _skyline() -> void:
 		m.set_shader_parameter("fire", 1.0 if t[7] > 0.0 else 0.0)
 		m.set_shader_parameter("fire_y", t[7])
 		var g := Node3D.new()
-		g.position = Vector3(t[0], 0.0, t[1])
+		g.position = Vector3(t[0], 0.0, t[1] + 62.0)          # derrière le secteur militaire
 		g.rotation.y = t[6]
 		add_child(g)
 		var b := _mi(_box(t[2], t[4], t[3]), m, Vector3(0, t[4] * 0.5, 0), Vector3.ZERO, g)
 		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if t[7] > 0.0:
-			_smoke_column(Vector3(t[0], t[7] + 2.0, t[1]), 1.0, t[2] * 0.5)
+			_smoke_column(Vector3(t[0], t[7] + 2.0, t[1] + 62.0), 1.0, t[2] * 0.5)
 		b.layers = 1 | LAYER_OUT
 		# couronnement : édicule technique, antenne, feux rouges aux coins
 		var cap := _mi(_box(t[2] * 0.5, 4.0, t[3] * 0.45), L.MAT.dark, Vector3(0, t[4] + 2.0, 0), Vector3.ZERO, g)
@@ -610,7 +617,7 @@ func _split(mesh: Mesh, s: int, rel: Transform3D, n: int) -> Array:
 			continue
 		# R2 c, d : tout ce qui reste de l'ancien modèle dans la boîte (maisons, murets, clôtures) est refait
 		# (maisons.gd, jardins.gd)
-		if Rues.BOX.has_point(Vector2(OXC + S * c.x, OZC + S * c.z)):
+		if Rues.BOX.has_point(Vector2(OXC + S * c.x, OZC + S * c.z)) or Quartiers.contient(OXC + S * c.x, OZC + S * c.z):
 			continue
 		var ci := clampi(int((c.x - lo.x) / span * n), 0, n - 1)
 		var cj := clampi(int((c.z - lo.y) / span * n), 0, n - 1)
@@ -796,9 +803,8 @@ func _props() -> void:
 	_fence()
 	_barrage()
 	_blocked_streets()
-	for b in [[PLAY[0] - 2.5, 24.0, PI / 2], [PLAY[0] - 2.5, 84.0, PI / 2], [PLAY[0] - 2.5, 144.0, PI / 2],
-			[PLAY[2] + 2.5, 24.0, PI / 2], [PLAY[2] + 2.5, 84.0, PI / 2], [PLAY[2] + 2.5, 144.0, PI / 2],
-			[-32.0, PLAY[3] + 2.5, 0.0], [28.0, PLAY[3] + 2.5, 0.0], [88.0, PLAY[3] + 2.5, 0.0]]:
+	# les cinq autres rues sont ouvertes : on va dans les quartiers par là
+	for b in [[PLAY[0] - 2.5, 144.0, PI / 2], [PLAY[2] + 2.5, 144.0, PI / 2], [-32.0, PLAY[3] + 2.5, 0.0], [88.0, PLAY[3] + 2.5, 0.0]]:
 		_roadblock(b[0], b[1], b[2])
 	# gravats, briques, papiers sur la chaussée
 	for k in 26:
@@ -934,6 +940,7 @@ func _fence() -> void:
 			var p1 := a.lerp(b, float(k + 1) / n)
 			var mid := (p0 + p1) * 0.5
 			var c := Grid.cell_at(mid.x, mid.y)
+			if Quartiers.breche(mid.x, mid.y): continue        # passage ouvert
 			if c >= 0 and Grid.solid[c] >= 3.0:
 				continue          # une maison : pas de grillage au travers
 			xf.append(Transform3D(Basis(), Vector3(p0.x, 1.3, p0.y)))
@@ -1700,6 +1707,7 @@ func _ambience(dt: float, P, zone: String) -> void:
 		e.fog_enabled = out or gl or q == 0
 		sun.visible = out
 		nature.visible = out
+		quartiers.visible = out
 		if horde:
 			if out and not horde.visible: horde.shield_lights(get_tree().root)
 			horde.visible = out

@@ -120,3 +120,81 @@ J['sites'] = [list(s) for s in plan.sites]; J['zones'] = [list(z) for z in plan.
 J['noms'] = [list(n) for n in plan.noms]; J['lieux'] = [list(l) for l in plan.lieux]
 print('manquants', manque); print({k: len(v) for k, v in J.items() if hasattr(v, '__len__')})
 json.dump(J, open(GD + '/data/quartiers.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+
+# --- la carte du sol (2 cases par mètre) : hauteur sous les pieds et dessin de la mini-carte
+import construire_quartiers as cq  # noqa: E402
+M = cq.carte_des_sols(); Image.fromarray(M).save(GD + '/assets/quartiers_sol.png')
+
+# --- le sol du bourg s'arrête où commencent les quartiers : sol.glb recoupé au rectangle du bourg, avec ses tangentes
+BOURG = (-76.0, 17.0, 132.0, 192.0)
+def couper(V, U, I):
+    """Triangles recoupés au rectangle (Sutherland-Hodgman), sommets regroupés."""
+    P, T, I2, vu = [], [], [], {}
+    def s(p):
+        k = tuple(np.round(p, 4))
+        if k not in vu: vu[k] = len(P); P.append(p[:3]); T.append(p[3:])
+        return vu[k]
+    for t in I.reshape(-1, 3):
+        q = [np.r_[V[i], U[i]] for i in t]
+        for ax, b, sg in ((0, BOURG[0], 1), (0, BOURG[2], -1), (2, BOURG[1], 1), (2, BOURG[3], -1)):
+            r = []
+            for a, c in zip(q, q[1:] + q[:1]):
+                da, dc = sg * (a[ax] - b), sg * (c[ax] - b)
+                if da >= 0: r.append(a)
+                if (da >= 0) != (dc >= 0): r.append(a + (c - a) * da / (da - dc))
+            q = r
+            if not q: break
+        for k in range(1, len(q) - 1):
+            a, b, c = s(q[0]), s(q[k]), s(q[k + 1])
+            if len({a, b, c}) == 3: I2 += [a, b, c]
+    return np.array(P, np.float32), np.array(T, np.float32), np.array(I2, np.uint32)
+f = GD + '/assets/rues/sol.glb'; j, b = None, open(f, 'rb').read()
+n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); bn = b[28 + n:]
+if not j['asset'].get('extras', {}).get('recoupe'):
+    def va(i):
+        a = j['accessors'][i]; v = j['bufferViews'][a['bufferView']]; d = {5126: np.float32, 5125: np.uint32, 5123: np.uint16}[a['componentType']]
+        c = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}[a['type']]
+        return np.frombuffer(bn, d, a['count'] * c, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, c)
+    blob, acc, vues, meshes = b'', [], [], []
+    def pose(a, typ, cible):
+        global blob
+        vues.append({'buffer': 0, 'byteOffset': len(blob), 'byteLength': a.nbytes, 'target': cible}); blob += a.tobytes() + b'\0' * (-a.nbytes % 4)
+        d = {'bufferView': len(vues) - 1, 'componentType': 5125 if typ == 'SCALAR' else 5126, 'count': len(a), 'type': typ}
+        if typ == 'VEC3': d['min'], d['max'] = a.min(0).tolist(), a.max(0).tolist()
+        acc.append(d); return len(acc) - 1
+    for m in j['meshes']:
+        p = m['primitives'][0]; V, U, I = couper(va(p['attributes']['POSITION']).astype(float), va(p['attributes']['TEXCOORD_0']).astype(float), va(p['indices']).ravel())
+        N = np.zeros_like(V); Tg = np.zeros_like(V); t = I.reshape(-1, 3)
+        e1, e2 = V[t[:, 1]] - V[t[:, 0]], V[t[:, 2]] - V[t[:, 0]]; u1, u2 = U[t[:, 1]] - U[t[:, 0]], U[t[:, 2]] - U[t[:, 0]]
+        fn = np.cross(e1, e2); r = u1[:, 0] * u2[:, 1] - u2[:, 0] * u1[:, 1]; r = np.where(abs(r) < 1e-9, 1, r)
+        ft = (e1 * u2[:, 1:] - e2 * u1[:, 1:]) / r[:, None]
+        for k in range(3): np.add.at(N, t[:, k], fn); np.add.at(Tg, t[:, k], ft)
+        N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+        if m['name'] == 'trottoirs': N[:] = (0, 1, 0); Tg[:] = (1, 0, 0)
+        Tg -= N * (N * Tg).sum(1, keepdims=True); l = np.linalg.norm(Tg, axis=1, keepdims=True); Tg = np.where(l < 1e-6, [1, 0, 0], Tg / np.maximum(l, 1e-6))
+        T4 = np.c_[Tg, np.ones(len(Tg))].astype(np.float32)
+        meshes.append({'name': m['name'], 'primitives': [{'attributes': {'POSITION': pose(V, 'VEC3', 34962), 'NORMAL': pose(N, 'VEC3', 34962),
+            'TANGENT': pose(T4, 'VEC4', 34962), 'TEXCOORD_0': pose(U, 'VEC2', 34962)}, 'indices': pose(I, 'SCALAR', 34963), 'mode': 4, 'material': 0}]})
+        print('sol', m['name'], len(V), 'sommets')
+    j['asset'].setdefault('extras', {})['recoupe'] = 1
+    for k in ('images', 'textures', 'samplers'): j.pop(k, None)
+    j['materials'] = [{'name': 'sol'}]                      # les matières sont posées par rues.gd
+    j.update(meshes=meshes, accessors=acc, bufferViews=vues, buffers=[{'byteLength': len(blob)}])
+    t = json.dumps(j, separators=(',', ':')).encode(); t += b' ' * (-len(t) % 4)
+    open(f, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(t) + len(blob)) + struct.pack('<I4s', len(t), b'JSON') + t + struct.pack('<I4s', len(blob), b'BIN\0') + blob)
+
+# --- le fond de la mini-carte (3 points par mètre) : rues, trottoirs, pelouses, et les bâtiments des quartiers
+K = 3; Z0X, Z0Z, W, HH = -197, -85, 450, 400
+COUL = {0: (58, 60, 64), 1: (44, 52, 44), 2: (34, 44, 36), 3: (122, 124, 126), 4: (82, 84, 86), 5: (68, 68, 66), 6: (74, 66, 56)}
+c = np.zeros((HH * K, W * K, 4), np.uint8); lut = np.array([COUL[k] for k in range(7)], np.uint8)
+zz, xx = np.mgrid[0:HH * K, 0:W * K]; mx, mz = (xx + .5) / K + Z0X, (zz + .5) / K + Z0Z
+c[..., :3] = lut[M[((mz - Z0Z) * 2).astype(int), ((mx - Z0X) * 2).astype(int)]]; c[..., 3] = 245
+b = (mx >= BOURG[0]) & (mx < BOURG[2]) & (mz < BOURG[3]); c[b] = 0
+S4 = np.array(Image.open(GD + '/assets/rues/sol.png').convert('RGBA')); b &= mz >= 17
+p = S4[((mz[b] - 17) * 4).astype(int).clip(0, 819), ((mx[b] + 110) * 4).astype(int).clip(0, 1119)]
+t = np.where(p[:, 3] > 0, 3, np.where(p[:, 2] == 0, 5, np.where(p[:, 2] < 28, 4, np.where(p[:, 0] > 60, 1, 5))))
+q = np.zeros((len(p), 4), np.uint8); q[:, :3] = lut[t]; q[:, 3] = 245; c[b] = q
+for r in J['rects']:
+    x0, z0, x1, z1 = [int(round(v)) for v in ((r[0] - Z0X) * K, (r[1] - Z0Z) * K, (r[2] - Z0X) * K, (r[3] - Z0Z) * K)]
+    haut = r[4] >= 1.7; c[max(z0, 0):max(z1, z0 + 1), max(x0, 0):max(x1, x0 + 1)] = (196, 188, 168, 255) if haut and max(r[2] - r[0], r[3] - r[1]) > 1 else (104, 100, 92, 255)
+Image.fromarray(c).save(GD + '/assets/quartiers_carte.png')

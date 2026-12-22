@@ -4280,11 +4280,11 @@
   "qualite_min": 0,
   "source": "fait pour le jeu (tools/rues.py, d'après le plan de « Low Poly City v2 »)",
   "taille": [
-   280.0,
+   208.0,
    0.142,
-   205.0
+   175.0
   ],
-  "triangles": 5814
+  "triangles": 4124
  },
  "souterrain/banc": {
   "adresse": "https://sketchfab.com/models/af3ba1ecfaa242f3b5eadaa2d5b34932",
@@ -5168,6 +5168,367 @@
   ],
   "titre": "Old Man Police Zombie",
   "triangles": 29999
+ },
+ "zombies3d/r_blouse": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_blouse.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.004,
+   0.017,
+   0.012
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 8328
+ },
+ "zombies3d/r_blouse_b": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_blouse_b.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.004,
+   0.018,
+   0.013
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 7581
+ },
+ "zombies3d/r_blouse_c": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_blouse_c.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.003,
+   0.018,
+   0.013
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 8240
+ },
+ "zombies3d/r_civil": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_civil.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.004,
+   0.018,
+   0.013
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 6722
+ },
+ "zombies3d/r_civil_b": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_civil_b.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.003,
+   0.018,
+   0.013
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 7064
+ },
+ "zombies3d/r_civil_c": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_civil_c.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.003,
+   0.018,
+   0.013
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 6434
+ },
+ "zombies3d/r_costume": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_costume.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.003,
+   0.018,
+   0.013
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 7810
+ },
+ "zombies3d/r_costume_b": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_costume_b.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.003,
+   0.018,
+   0.013
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 6950
+ },
+ "zombies3d/r_employee": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_employee.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.003,
+   0.017,
+   0.012
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 8640
+ },
+ "zombies3d/r_employee_b": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_employee_b.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.003,
+   0.017,
+   0.012
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 8438
+ },
+ "zombies3d/r_femme": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_femme.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.003,
+   0.017,
+   0.012
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 8288
+ },
+ "zombies3d/r_femme_b": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_femme_b.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.003,
+   0.018,
+   0.012
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 8516
+ },
+ "zombies3d/r_femme_c": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_femme_c.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.004,
+   0.017,
+   0.012
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 8276
+ },
+ "zombies3d/r_ouvrier": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_ouvrier.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.004,
+   0.018,
+   0.013
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 9376
+ },
+ "zombies3d/r_ouvrier_b": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_ouvrier_b.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.003,
+   0.018,
+   0.013
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 7108
+ },
+ "zombies3d/r_policier": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_policier.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.003,
+   0.019,
+   0.014
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 7694
+ },
+ "zombies3d/r_policier_b": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_policier_b.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.004,
+   0.018,
+   0.014
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 10881
+ },
+ "zombies3d/r_soldat_b": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_soldat_b.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.005,
+   0.018,
+   0.014
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 14907
+ },
+ "zombies3d/r_soldat_c": {
+  "adresse": "https://github.com/microsoft/Microsoft-Rocketbox",
+  "animations": 7,
+  "auteur": "Microsoft",
+  "collision": "aucune",
+  "fichier": "res://assets/zombies3d/r_soldat_c.glb",
+  "licence": "MIT",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Microsoft Rocketbox",
+  "squelette": true,
+  "taille": [
+   0.005,
+   0.019,
+   0.014
+  ],
+  "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+  "triangles": 15517
  },
  "zombies3d/soldat": {
   "adresse": "https://sketchfab.com/models/176e930e63d144cc8f615b8dd3a8c74f",

@@ -21,7 +21,8 @@ static func yards() -> Array:
 		return _yards
 	for h in plan():
 		var y := _yard_of(h)
-		if not y.is_empty():
+		var hc := Vector2((h.b[0][0] + h.b[0][2]) * 0.5, (h.b[0][1] + h.b[0][3]) * 0.5)
+		if not y.is_empty() and Quartiers.BOURG.grow(-9.0).has_point(hc):
 			_yards.append(y)
 	# deux jardins voisins sur la même limite : on coupe au milieu, un seul retour entre les deux
 	_yards.sort_custom(func(a, b): return [a.horiz, snappedf(a.line, 0.1), a.lo] < [b.horiz, snappedf(b.line, 0.1), b.lo])

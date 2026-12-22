@@ -31,7 +31,8 @@ def vide():
 
 def image(chemin, taille, gris=False, inverse=None):
     im = bpy.data.images.load(chemin)
-    if max(im.size) > taille: im.scale(min(im.size[0], taille), min(im.size[1], taille))
+    t = min(max(im.size), taille)                        # toujours carrée (casques et outils ont de petites images longues)
+    if tuple(im.size) != (t, t): im.scale(t, t)
     a = np.empty(im.size[0] * im.size[1] * 4, np.float32); im.pixels.foreach_get(a)
     return a.reshape(im.size[1], im.size[0], 4)
 
@@ -75,7 +76,7 @@ def perso(ident, avatar, opt):
     for k in list(kb)[1:]:
         if k.name in FORMES: k.name = FORMES[k.name]; k.value = 0.0
         else: me.shape_key_remove(k)
-    tx = {os.path.basename(f).split('.')[0].split('_', 1)[1].replace('_acu', ''): f for f in glob.glob(d + '/Textures/*.tga')}
+    tx = {os.path.basename(f).split('.')[0].split('_', 1)[1].replace('_acu', '').replace('_color_blue', '_color'): f for f in glob.glob(d + '/Textures/*.tga')}
     print(ident, sorted(tx), [m.name for m in me.data.materials])
     taille = opt.get('taille', 2048)
     for i, sl in enumerate(me.material_slots):

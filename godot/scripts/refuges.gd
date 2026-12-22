@@ -12,15 +12,32 @@ const LIST := [
 	["maison", "Lit de camp · maison de Valcourt", "lit", 70.0, 67.4, PI / 2],
 	["hopital", "Lit de la salle de soins", "lit_kit", 69.4, 99.0, 0.0],
 	["camp", "Radio du camp médical", "radio", 24.0, 142.5, 0.2],
+	# dans les quartiers : on y trouve un coin libre (_coin)
+	["mercier", "Lit de camp · maison Mercier", "coin", -180.0, 43.0, 0.0],
+	["gare", "Lit de camp · la gare", "coin", 185.0, 145.0, 0.0],
+	["poste", "Lit de camp · poste militaire", "coin", 45.0, 246.0, 0.0],
 ]
+## Ce qu'on a fait pour les autres aménage les refuges : 1 = une lampe et un chargeur, 2 = un poste de soins.
+const AIDE := [[1, 15], [3, 45]]       # survivants sauvés, ou meubles fouillés
+const COFFRE_MAX := 24
 
 var spots: Array = []                  # {id, name, kind, p (Vector3), yaw}
 var last := ""                         # dernier refuge où l'on a dormi
 var _fade_t := 0.0
+var coffre: Array = []                 # le coffre partagé : [[objet, nombre]…], le même dans tous les refuges
+var niveau := 0
+var _plus: Array = []                  # ce qu'on a ajouté
 
 func build() -> void:
 	for e in LIST:
 		var p := Vector3(e[3], 0.0, e[4])
+		if e[2] == "coin":
+			var q = _coin(e[3], e[4])
+			if q == null: continue
+			p = q
+			_bed(p, 0.0)
+			spots.append({"id": e[0], "name": e[1], "kind": "lit", "p": p, "yaw": 0.0})
+			continue
 		match String(e[2]):
 			"lit":
 				if not _free(p, e[5]): continue
@@ -28,6 +45,90 @@ func build() -> void:
 			"radio":
 				_radio(p + Vector3(0, 1.2, 0), e[5])
 		spots.append({"id": e[0], "name": e[1], "kind": e[2], "p": p, "yaw": e[5]})
+
+## Un coin libre pour un lit dans un bâtiment des quartiers, loin de l'axe des portes.
+func _coin(cx: float, cz: float) -> Variant:
+	for dx in [5.0, -5.0, 4.0, -4.0, 3.0, -3.0]:
+		for dz in [-2.5, 2.5, -1.5, 1.5, 0.0]:
+			var p := Vector3(cx + dx, 0.0, cz + dz)
+			if _free(p, 0.0) and not _gene(p): return p
+	return null
+
+## Le lit boucherait-il l'accès à un meuble à fouiller ?
+func _gene(p: Vector3) -> bool:
+	for s in Quartiers.data().get("spots", []):
+		if absf(s.avant_x - p.x) < 1.5 and absf(s.avant_z - p.z) < 2.1: return true
+	return false
+
+func _niveau() -> int:
+	var s: int = G.equipe.sauves().size() if G.equipe else 0
+	var f: int = G.fouille.done.size() if G.fouille else 0
+	var n := 0
+	for a in AIDE:
+		if s >= a[0] or f >= a[1]: n += 1
+	return n
+
+func equiper() -> void:
+	for n in _plus: n.queue_free()
+	_plus.clear()
+	niveau = _niveau()
+	if niveau < 1: return
+	for r in spots:
+		var base: float = 1.2 if r.kind == "radio" else 0.0
+		var cote := Vector3(cos(r.yaw), 0, -sin(r.yaw)) * (0.62 if r.kind != "radio" else 0.5)
+		var g := Node3D.new()
+		g.position = r.p + cote + Vector3(0, base, 0)
+		add_child(g); _plus.append(g)
+		var caisse := MeshInstance3D.new()             # la caisse qui sert de table
+		if base == 0.0:
+			caisse.mesh = Bloc.box(Vector3(0.42, 0.45, 0.42), 0.012)
+			caisse.material_override = Mat.of("maison_planches")
+			caisse.position.y = 0.225
+			g.add_child(caisse)
+		var y := 0.45 if base == 0.0 else 0.0
+		var bat := MeshInstance3D.new()                # la batterie et sa lampe
+		bat.mesh = Bloc.box(Vector3(0.2, 0.14, 0.14), 0.01)
+		bat.material_override = Mat.detail(Color(0.05, 0.3, 0.2), 0.2, 0.5, 20.0)
+		bat.position = Vector3(-0.08, y + 0.07, 0.0)
+		g.add_child(bat)
+		var lu := OmniLight3D.new()
+		lu.position = Vector3(-0.08, y + 0.35, 0.0)
+		lu.light_color = Color(0.85, 1.0, 0.88); lu.light_energy = 0.7; lu.omni_range = 3.5
+		lu.distance_fade_enabled = true; lu.distance_fade_begin = 22.0; lu.distance_fade_length = 6.0
+		g.add_child(lu)
+		if niveau >= 2:
+			var tr := MeshInstance3D.new()             # la trousse du poste de soins
+			tr.mesh = Bloc.box(Vector3(0.16, 0.1, 0.24), 0.012)
+			tr.material_override = Mat.detail(Color(0.75, 0.74, 0.7), 0.0, 0.5, 20.0)
+			tr.position = Vector3(0.11, y + 0.05, 0.0)
+			g.add_child(tr)
+
+# ------------------------------------------------------------------ le coffre partagé
+func coffre_cases() -> int: return coffre.size()
+
+func deposer(id: String) -> bool:
+	if coffre.size() >= COFFRE_MAX: return false
+	var n: int = G.sac.take_out(id)
+	if n <= 0: return false
+	coffre.append([id, n])
+	Sfx.play("pickup", -8.0)
+	return true
+
+func reprendre(i: int) -> bool:
+	if i < 0 or i >= coffre.size(): return false
+	var e: Array = coffre[i]
+	var id := String(e[0])
+	if id.begins_with("mun_"):
+		var k: int = G.weapons.add_loose(id.substr(4), int(e[1]))
+		if k <= 0: return false
+		if k < int(e[1]): e[1] = int(e[1]) - k
+		else: coffre.remove_at(i)
+	else:
+		if not G.sac.room(id): return false
+		G.sac.put_in(id)
+		coffre.remove_at(i)
+	Sfx.play("pickup", -8.0)
+	return true
 
 ## Le lit tient-il là (1 × 2 m de sol libre) ?
 func _free(p: Vector3, yaw: float) -> bool:
@@ -110,7 +211,9 @@ func interact() -> Variant:
 			return {"text": func(): return G.shop.NO + "Refuge[/color] · " + r.name + " · pas de sauvegarde en démo", "use": func(): Sfx.play("deny", -6.0)}
 		if danger():
 			return {"text": func(): return G.shop.NO + "Trop dangereux[/color] · des zombies rôdent", "use": func(): Sfx.play("deny", -6.0)}
-		return {"text": func(): return k + "  " + verb + " [color=#a8a090]· " + r.name + "[/color]", "use": rest.bind(r)}
+		if G.player.pitch < -0.75:          # regarder à ses pieds : le coffre sous le lit
+			return {"text": func(): return k + "  Ouvrir le coffre [color=#a8a090]· %d/%d · le même dans tous les refuges[/color]" % [coffre.size(), COFFRE_MAX], "use": func(): G.main.open_troc("coffre")}
+		return {"text": func(): return k + "  " + verb + " [color=#a8a090]· " + r.name + " · regarder en bas : le coffre[/color]", "use": rest.bind(r)}
 	return null
 
 func rest(r: Dictionary) -> bool:
@@ -118,6 +221,9 @@ func rest(r: Dictionary) -> bool:
 	last = r.id
 	var P = G.player
 	P.stamina = 1.0; P.winded = false
+	equiper()
+	if niveau >= 1: P.battery = 100.0
+	if niveau >= 2: P.hp = maxf(P.hp, P.hp_max * 0.75)
 	var ok: bool = G.sauve.write("refuge " + String(r.id))
 	_fade_t = 1.6
 	if G.hud and G.hud.has_method("flash_black"): G.hud.flash_black(1.6)
@@ -132,3 +238,5 @@ func at(id: String) -> Variant:
 
 func reset() -> void:
 	last = ""
+	coffre.clear()
+	equiper()

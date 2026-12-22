@@ -154,6 +154,7 @@ func pick_spawn(px: float, pz: float, hidden_only := false) -> Variant:
 		var in_front: bool = (dx * -sin(P.yaw) + dz * -cos(P.yaw)) / dl > 0.35
 		if not in_front or not Grid.line_of_sight(cam, Vector3(x, 1.0, z)): hidden.append(s)
 	if hidden.size() > 0: return hidden.pick_random()
+	if Quartiers.contient(px, pz): return G.act2.quartiers.point_cache()
 	if hidden_only: return null
 	if ok.size() > 0: return ok.pick_random()
 	return null
@@ -230,7 +231,9 @@ func tick(dt: float, px: float, pz: float) -> void:
 		cooldown = 1.0; return
 	var st := zombie_stats(c, m)
 	if G.speciaux: G.speciaux.roll(st, level)
-	spawn(s.x + 0.5 + randf_range(-0.15, 0.15), s.z + 0.5 + randf_range(-0.15, 0.15), st)
+	if s.get("debout", false): st.erre = true
+	var ne := spawn(s.x + 0.5 + randf_range(-0.15, 0.15), s.z + 0.5 + randf_range(-0.15, 0.15), st)
+	if s.get("debout", false): ne.hunter = true; ne.spot()
 	if not first_done and alive_count() < T.firstWave: cooldown = 0.8
 	else:
 		first_done = true; cooldown = c.respawn * randf_range(0.7, 1.3) * (0.55 if pace == "assaut" else 1.0)

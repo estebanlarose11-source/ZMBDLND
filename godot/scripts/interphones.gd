@@ -272,12 +272,12 @@ class ZonePlan extends Control:
 		draw_rect(Rect2(o, Vector2(S, S)), Color(0.025, 0.03, 0.035))
 		var tex: Texture2D = G.hud.map_tex
 		if tex != null:
-			var src := Rect2(rg.position - Vector2(Grid.OX, Grid.OZ), rg.size)
+			var src := Rect2(rg.position - Quartiers.ZONE.position, rg.size)
 			# la partie de la région hors de la grille reste sombre
-			var clip := src.intersection(Rect2(Vector2.ZERO, Vector2(Grid.NX, Grid.NZ)))
+			var clip := src.intersection(Rect2(Vector2.ZERO, Quartiers.ZONE.size))
 			if clip.size.x > 0 and clip.size.y > 0:
 				var k := S / rg.size.x
-				draw_texture_rect_region(tex, Rect2(o + (clip.position - src.position) * k, clip.size * k), clip)
+				draw_texture_rect_region(tex, Rect2(o + (clip.position - src.position) * k, clip.size * k), Rect2(clip.position * G.hud.MAP_K, clip.size * G.hud.MAP_K))
 		var to_px := func(w: Vector2) -> Vector2:
 			return o + (w - rg.position) / rg.size * S
 		# la borne

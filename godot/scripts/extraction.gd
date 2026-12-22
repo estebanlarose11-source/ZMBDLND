@@ -541,7 +541,8 @@ func outro(dt: float) -> void:
 	t += dt
 	for i in range(G.zombies.size() - 1, -1, -1):
 		var zb = G.zombies[i]
-		if zb.gone:                          # tombé pendant la scène : on l'oublie (sinon le jeu plantait)
+		if not is_instance_valid(zb): G.zombies.remove_at(i)
+		elif zb.gone:                          # tombé pendant la scène : on l'oublie (sinon le jeu plantait)
 			zb.queue_free()
 			G.zombies.remove_at(i)
 		else: zb.tick(dt, false)

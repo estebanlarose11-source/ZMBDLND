@@ -2,7 +2,7 @@
 """Réglages d'importation des images pour la 3D (après un premier `godot --headless --import`) :
 compression carte graphique (VRAM) et mipmaps pour toutes les textures, mode « normal map » pour les reliefs.
 Godot ne le devine que dans l'éditeur ; ici on le fixe une fois pour toutes. Renvoie le nombre de fichiers changés."""
-import pathlib, re, sys
+import os, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 changed = 0
@@ -30,7 +30,10 @@ for imp in ROOT.glob('assets/**/*.import'):
         'compress/high_quality': 'false',
         'compress/normal_map': '1' if re.search(r'(_nor|-n)\b|_nor_|_normal|_n\.(jpg|png)', src) else '0',
     }
-    want['process/size_limit'] = '0'   # pleine taille partout (installateur ≈ 620 Mo, mis en ligne sur GitHub)
+    # Le PC du propriétaire a 4 Go de mémoire vidéo : 2048 points au plus, et 1024 pour les cartes de rugosité (on ne
+    # voit pas la différence, et le jeu ne saccade plus en changeant de lieu).
+    want['process/size_limit'] = '1024' if re.search(r'(_arm|_orm|_rough|_ao|_metal)\b', os.path.splitext(src)[0]) else '2048'
+    if 'tex4k' in str(imp): want['process/size_limit'] = '0'          # seulement en ULTRA (level.gd)
     if re.search(r'loin_col|herbe_col|TreeAtlas_baseColor|BranchMat_diffuse|fern_02|shrub_0\d|grass_medium|moss_01', src):
         # aiguilles des sapins (transparence découpée) : les petites versions gardent autant d'aiguilles (sinon les
         # arbres maigrissent et deviennent transparents au loin)

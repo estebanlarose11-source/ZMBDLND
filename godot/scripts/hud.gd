@@ -1241,8 +1241,57 @@ func _build_troc() -> void:
 	_gap(v, 20)
 	_btn(_center(v), "Fermer", func(): G.main.close_troc())
 
+## Le coffre partagé des refuges : à gauche ce qu'on a sur soi, à droite ce qui attend dans le coffre.
+func _paint_coffre() -> void:
+	troc_who.text = "LE COFFRE DES REFUGES"
+	troc_say.text = "Le même coffre t'attend dans chaque refuge. Choisis un objet pour le déposer ou le reprendre."
+	var R = G.refuges
+	var sac: Array = G.sac.contents()
+	troc_have.text = "SUR TOI : %d OBJETS · DANS LE COFFRE : %d SUR %d" % [sac.size(), R.coffre.size(), R.COFFRE_MAX]
+	for c in troc_grid.get_children(): c.queue_free()
+	var first: Button = null
+	for cote in 2:
+		var p := PanelContainer.new()
+		var sb := _box(Color(0, 0, 0, 0.62), Color(1, 1, 1, 0.14), 2, 10)
+		sb.content_margin_left = 16; sb.content_margin_right = 16; sb.content_margin_top = 12; sb.content_margin_bottom = 12
+		p.add_theme_stylebox_override("panel", sb)
+		p.custom_minimum_size = Vector2(480, 420)
+		troc_grid.add_child(p)
+		var cv := VBoxContainer.new()
+		cv.add_theme_constant_override("separation", 4)
+		p.add_child(cv)
+		_label(cv, ["DÉPOSER", "REPRENDRE"][cote], _ls("bebas", 28, Color("#ffd84a"), 2))
+		var sc := ScrollContainer.new()
+		sc.custom_minimum_size = Vector2(448, 350); sc.follow_focus = true
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		cv.add_child(sc)
+		var li := VBoxContainer.new()
+		li.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sc.add_child(li)
+		if cote == 0:
+			var vus := {}
+			for id in sac: vus[id] = int(vus.get(id, 0)) + 1
+			for id in vus:
+				var b := _btn(li, "%s  × %d" % [G.sac.info(id)[2], vus[id]], func():
+					if G.refuges.deposer(id): _paint_coffre()
+					else: Sfx.play("deny", -8.0), true)
+				if first == null: first = b
+		else:
+			for i in R.coffre.size():
+				var e: Array = R.coffre[i]
+				var b := _btn(li, "%s%s" % [G.sac.info(e[0])[2], ("  (%d)" % int(e[1])) if int(e[1]) > 1 else ""], func():
+					if G.refuges.reprendre(i): _paint_coffre()
+					else: Sfx.play("deny", -8.0), true)
+				if first == null: first = b
+	if first: first.grab_focus.call_deferred()
+	else: _grab(screens.troc, "Fermer")
+
 func paint_troc() -> void:
 	var T = G.troc
+	troc_grid.columns = 2 if T.marchand == "coffre" else 3
+	if T.marchand == "coffre":
+		_paint_coffre()
+		return
 	var M: Dictionary = T.D.MARCHANDS.get(T.marchand, {})
 	if M.is_empty(): return
 	troc_who.text = String(M.nom)
@@ -1490,6 +1539,11 @@ func _on_zone(z: String) -> void:
 	zone_l.text = G.D.ZONES[z].name
 	zone_t = 0.0
 
+## Le nom d'un quartier ou d'un lieu, comme une zone.
+func lieu(n: String) -> void:
+	zone_l.text = n.to_upper()
+	zone_t = 0.0
+
 func _on_gun(id: String) -> void:
 	_on_message(String(G.WEAPONS[id].name).to_upper(), Color("#e8e0c0"))
 
@@ -1676,41 +1730,58 @@ func new_objective() -> void:
 
 ## La grille vue de dessus (1 pixel = 1 case) : sol des zones ouvertes, sol encore fermé (plus sombre), obstacles,
 ## portes fermées (orange), maisons de la ville. Refaite quand une porte s'ouvre.
+## Le fond (rues, trottoirs, pelouses, bâtiments des quartiers) est dessiné d'avance par tools/quartiers.py à 3 points
+## par mètre ; par-dessus, ce qui change : les pièces ouvertes, les portes, les maisons. Plus de quadrillage.
+const MAP_K := 3
+var map_fond: Image
+
 func refresh_map() -> void:
 	map_dirty = false
-	if map_img == null:
-		map_img = Image.create(Grid.NX, Grid.NZ, false, Image.FORMAT_RGBA8)
-	var open_floor := Color(0.6, 0.62, 0.64, 0.95)
-	var shut_floor := Color(0.3, 0.31, 0.33, 0.55)
-	var city_floor := Color(0.5, 0.53, 0.5, 0.95)
-	var house := Color(0.2, 0.21, 0.23, 0.98)
-	var obst := Color(0.36, 0.37, 0.39, 0.95)
+	var Z := Quartiers.ZONE
+	if map_fond == null:
+		var t: Texture2D = load("res://assets/quartiers_carte.png")
+		map_fond = t.get_image() if t else Image.create(int(Z.size.x) * MAP_K, int(Z.size.y) * MAP_K, false, Image.FORMAT_RGBA8)
+		if map_fond.is_compressed(): map_fond.decompress()
+		if map_fond.has_mipmaps(): map_fond.clear_mipmaps()
+		map_fond.convert(Image.FORMAT_RGBA8)
+	map_img = map_fond.duplicate()
+	var open_floor := Color(0.5, 0.51, 0.52, 0.97)
+	var shut_floor := Color(0.24, 0.25, 0.27, 0.75)
+	var house := Color(0.77, 0.74, 0.66, 1.0)
+	var obst := Color(0.36, 0.36, 0.36, 0.97)
 	var door := Color(0.95, 0.55, 0.12, 1.0)
 	var none := Color(0, 0, 0, 0)
+	var ouvert := {}
 	for j in Grid.NZ:
-		for i in Grid.NX:
-			var c := j * Grid.NX + i
-			var z: String = Grid.zone_of[c]
-			var h: float = Grid.solid[c]
+		var z0 := Grid.OZ + j
+		if z0 < -85 or z0 >= 192: continue
+		var run := -1
+		var rc := none
+		for x in range(-76, 133):
 			var col := none
-			if Grid.door_of[c] != null and h >= Grid.WALL:
-				col = door
-			elif z == "":
-				col = none
-			elif z == "ville":
-				col = house if h >= 1.2 else (obst if h >= 0.3 else city_floor)
-			elif h >= Grid.WALL:
-				col = none
-			elif h >= 0.3:
-				col = obst
-			else:
-				col = open_floor if G.shop.zone_open(z) else shut_floor
-			map_img.set_pixel(i, j, col)
+			if x < 132:
+				var c := Grid.idx(x - Grid.OX, j)
+				var z: String = Grid.zone_of[c]
+				var h: float = Grid.solid[c]
+				if Grid.door_of[c] != null and h >= Grid.WALL: col = door
+				elif z == "": pass
+				elif z == "ville":
+					if h >= 1.2: col = house
+					elif h >= 0.5 and not Grid.post.has(c): col = obst
+				elif h >= Grid.WALL: pass
+				elif h >= 0.3: col = obst
+				else:
+					if not ouvert.has(z): ouvert[z] = G.shop.zone_open(z)
+					col = open_floor if ouvert[z] else shut_floor
+			if col != rc:
+				if rc.a > 0.0:
+					map_img.fill_rect(Rect2i((run - int(Z.position.x)) * MAP_K, (z0 - int(Z.position.y)) * MAP_K, (x - run) * MAP_K, MAP_K), rc)
+				run = x; rc = col
 	if map_tex == null:
 		map_tex = ImageTexture.create_from_image(map_img)
 		map_mat.set_shader_parameter("map", map_tex)
-		map_mat.set_shader_parameter("origin", Vector2(Grid.OX, Grid.OZ))
-		map_mat.set_shader_parameter("size", Vector2(Grid.NX, Grid.NZ))
+		map_mat.set_shader_parameter("origin", Z.position)
+		map_mat.set_shader_parameter("size", Z.size)
 	else:
 		map_tex.update(map_img)
 

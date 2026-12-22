@@ -20,7 +20,7 @@ func _p(mesh: Mesh, mat: Material, pos: Vector3, rot := Vector3.ZERO, scl := Vec
 	add_child(n)
 	return n
 
-func _b(x: float, y: float, z: float) -> Mesh: return Bloc.box(x, y, z, minf(0.02, minf(x, minf(y, z)) * 0.3))
+func _b(x: float, y: float, z: float) -> Mesh: return Bloc.box(Vector3(x, y, z), minf(0.02, minf(x, minf(y, z)) * 0.3))
 func _c(r: float, h: float) -> Mesh:
 	var c := CylinderMesh.new(); c.top_radius = r; c.bottom_radius = r; c.height = h; c.radial_segments = 12
 	return c

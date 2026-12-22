@@ -118,7 +118,7 @@ print('hauteur', W[:, 2].max(), 'avant', W[tete > .5][:, 1].min(), W[:, 1].mean(
 B = {b.name: np.array((arm.matrix_world @ b.head_local)[:]) for b in arm.data.bones}
 haut = W[:, 2].max(); visage = W[tete > .6]; nez = visage[visage[:, 1].argmin()]
 bouche = np.array([B['Head'][0], nez[1] + .012, nez[2] - .045])
-tx = {os.path.basename(f).split('.')[0].split('_', 1)[1].replace('_acu', ''): f for f in glob.glob(d + '/Textures/*.tga')}
+tx = {os.path.basename(f).split('.')[0].split('_', 1)[1].replace('_acu', '').replace('_color_blue', '_color'): f for f in glob.glob(d + '/Textures/*.tga')}
 teint = np.array(OPT.get('teint', [.92, .90, .80]), np.float32)
 for i, sl in enumerate(me.material_slots):
     n = sl.material.name.split('_', 1)[1].split('.')[0]

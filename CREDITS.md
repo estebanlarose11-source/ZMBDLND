@@ -1,5 +1,16 @@
 # Crédits
 
+## Personnages et infectés (licence MIT)
+
+- **Microsoft Rocketbox Avatar Library**, © Microsoft, https://github.com/microsoft/Microsoft-Rocketbox
+  → Julien, Élise, Camille, Marc, Inès, Sami, Valcourt, Roussel, la pilote et les soldats (`godot/assets/humains`), leurs
+  mouvements et leurs visages ; les infectés réalistes (`godot/assets/zombies3d/r_*.glb`), repeints par `godot/tools/infectes.py`.
+
+## Voix (licence Apache 2.0)
+
+- **Qwen3-TTS**, Alibaba Qwen, https://github.com/QwenLM/Qwen3-TTS → les voix des personnages, entièrement synthétiques
+  (aucune voix d'une personne réelle).
+
 ## Zombies en modèle 3D (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
 - **Zombie Soldier** par Peter_D (https://sketchfab.com/better_peter), Sketchfab,

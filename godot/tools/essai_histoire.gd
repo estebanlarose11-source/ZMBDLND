@@ -85,7 +85,7 @@ func jouer() -> void:
 	await utiliser("Sami", Vector2(43.0, 45.9), "Sami")
 	dit("quatre survivants", G.equipe.sauves().size() == 4)
 	# ils suivent : on marche 40 m, ils doivent être là
-	aller(28.0, 40.0)
+	aller(28.0, 32.0)
 	G.player.yaw = PI
 	for s in 10:
 		G.player.z += 1.5
@@ -94,13 +94,15 @@ func jouer() -> void:
 	dit("ils suivent", G.equipe.proches(12.0).size() == 4, str(G.equipe.gens.values().map(func(a): return snappedf(Vector2(a.x - G.player.x, a.z - G.player.z).length(), 0.1))))
 	# un mort arrive : ils tirent
 	G.cheat.noz = false
-	var zb = G.director.spawn(G.player.x, G.player.z + 9.0, {"kind": "walk", "speed": 0.5, "hp": 150.0, "level": 1.0, "type": ""})
+	var zb = G.director.spawn(G.player.x, G.player.z - 9.0,          # dans la rue qu'on vient de remonter (devant : des épaves)
+		 {"kind": "walk", "speed": 0.5, "hp": 150.0, "level": 1.0, "type": ""})
 	zb.t = 9.0; zb.state = "chase"
 	var g := 0
 	while is_instance_valid(zb) and not zb.dead and g < 40:
 		g += 1; await pas(15)
 	if is_instance_valid(zb) and not zb.dead:
 		print("  mort : ", zb.state, " pv ", zb.hp, " à ", Vector2(zb.x - G.player.x, zb.z - G.player.z).length(), " actif ", zb.active, " statue ", zb.statue, " dormant ", zb.dormant)
+		print("  ordre ", G.equipe.ordre, " vus ", G.equipe.gens.values().map(func(a): return Grid.line_of_sight(Vector3(a.x, 1.5, a.z), Vector3(zb.x, 1.2, zb.z))))
 		for a in G.equipe.gens.values(): print("  ", a.nom, " corps ", a.h != null, " cible ", a.cible != null, " balles ", a.balles, " recharge ", a.recharge, " tir ", a.tir, " vise ", a.h._vise_k if a.h else -1, " lacet ", a.yaw, " pos ", a.position)
 	dit("ils abattent un mort", not is_instance_valid(zb) or zb.dead, "%.1f s" % (g * 0.5))
 	G.cheat.noz = true; M.clear_zombies()
@@ -171,7 +173,8 @@ func jouer() -> void:
 	g = 0
 	while G.mode == "fin" and g < 400:
 		g += 1; await pas(15)
-		if g == 160: G.extraction.skip()                    # le générique défile : on le passe
+		await finir()
+		if g % 25 == 24: G.extraction.skip()                # décollage, cabine, épilogue, générique : on passe
 	dit("fin du chapitre", G.mode == "over" and G.win, G.mode)
 	print("HISTOIRE BILAN %d ok, %d ratés %s" % [ok, rates.size(), rates])
 	get_tree().quit()

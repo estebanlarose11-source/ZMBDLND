@@ -473,8 +473,11 @@ static func _basis_y(n: Vector3) -> Basis:
 	return Basis(x, y, zz)
 
 func muzzle_smoke(p: Vector3, dir: Vector3, big: bool) -> void:
-	for i in (4 if big else 2):
-		smoke(p + dir * 0.1, dir * randf_range(0.6, 1.6) + Vector3(randf_range(-0.2, 0.2), randf_range(0.1, 0.4), randf_range(-0.2, 0.2)), randf_range(0.7, 1.3), 0.06, randf_range(0.35, 0.6), Color(0.7, 0.68, 0.65, 0.35))
+	# La fumée part vite vers l'avant et sur le côté, très légère : on voit toujours ce qu'on vise (demande du
+	# propriétaire : jamais de voile devant l'écran quand on tire).
+	var cote := dir.cross(Vector3.UP).normalized()
+	for i in (2 if big else 1):
+		smoke(p + dir * 0.25, dir * randf_range(2.5, 4.5) + cote * randf_range(0.4, 0.9) + Vector3(0, randf_range(0.25, 0.5), 0), randf_range(0.25, 0.45), 0.03, randf_range(0.12, 0.2), Color(0.7, 0.68, 0.65, 0.12))
 	for i in (8 if big else 3):
 		spark(p, dir * randf_range(4, 12) + Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)), randf_range(0.04, 0.1), 0.02, Color(1, 0.85, 0.5, 1), Color(1, 0.4, 0.1, 1), 0.0)
 

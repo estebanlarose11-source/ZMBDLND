@@ -44,7 +44,8 @@ static func plan() -> Array:
 	if _plan.is_empty():
 		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/rues.json"))
 		if d != null and d.has("plan"):
-			_plan = d.plan
+			# celles qui seraient sur la rue du Secteur militaire (z = 205) sont retirées
+			_plan = d.plan.filter(func(h): return h.b.all(func(b): return b[3] < 199.0))
 	return _plan
 
 static func covers(x: float, z: float, m: float) -> bool:

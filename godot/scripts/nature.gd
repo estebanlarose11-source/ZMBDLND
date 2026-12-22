@@ -13,7 +13,10 @@ extends Node3D
 
 const LAYER_OUT := 1024
 ## la ville et le quartier des tours : sol plat (le sol du modèle et le grand sol de act2)
-const TOWN := Rect2(-170.0, 17.0, 400.0, 373.0)
+const TOWN := Rect2(-205.0, 17.0, 466.0, 373.0)
+## les quartiers au nord du mur, de chaque côté de la colline du complexe : plats aussi
+const PLATS := [Rect2(-205.0, -93.0, 129.0, 112.0), Rect2(132.0, -93.0, 129.0, 112.0)]
+const COLLINE := Vector2(-76.0, 132.0)       # la colline du complexe, entre les deux
 ## la partie de la ville où l'on va (act2.PLAY) : les arbres proches de là sont de vrais modèles
 const PLAY := Rect2(-38.0, -60.0, 132.0, 211.0)
 ## étendue du terrain (x0, z0, largeur, profondeur)
@@ -24,7 +27,7 @@ const MID := Vector2(30.0, 150.0)
 const SUN_XZ := Vector2(0.406, 0.914)
 ## le trou du grand portail dans le mur du complexe (x de début et de fin, act2.PORTAL)
 const PORTAL_X := Vector2(20.0, 36.0)
-const NEAR := 230.0             # au-delà (depuis la zone de jeu) : arbres en image
+const NEAR := 110.0             # au-delà (depuis la zone de jeu) : arbres en image
 const TREE_MAX := 1500.0        # au-delà (depuis le centre) : plus d'arbres un par un, la couleur du terrain suffit
 ## arbres : [modèle, hauteur min, hauteur max, part]
 const NEAR_KINDS := [["sapin", 15.0, 27.0, 0.38], ["sapin2", 13.0, 23.0, 0.24], ["pin", 12.0, 21.0, 0.2],
@@ -84,7 +87,12 @@ static func _smooth(a: float, b: float, x: float) -> float:
 static func d_town(x: float, z: float) -> float:
 	var dx := maxf(maxf(TOWN.position.x - x, x - TOWN.end.x), 0.0)
 	var dz := maxf(maxf(TOWN.position.y - z, z - TOWN.end.y), 0.0)
-	return sqrt(dx * dx + dz * dz)
+	var d := sqrt(dx * dx + dz * dz)
+	for p in PLATS:
+		var ex := maxf(maxf(p.position.x - x, x - p.end.x), 0.0)
+		var ez := maxf(maxf(p.position.y - z, z - p.end.y), 0.0)
+		d = minf(d, sqrt(ex * ex + ez * ez))
+	return d
 
 ## la colline au-dessus du complexe (même formule que l'ancienne colline de act2 jusqu'à z = −60, puis plus douce)
 static func hill_c(x: float, z: float) -> float:
@@ -105,9 +113,14 @@ func height(x: float, z: float) -> float:
 	h += (pow(r, 1.5) * 420.0 * _smooth(650.0, 1700.0, m) + 140.0 * _smooth(450.0, 1800.0, m)) * (1.0 - 0.78 * gap)
 	if z < 17.0:
 		# derrière le mur : la colline du complexe (elle s'efface après les bouts du mur)
-		var fx := 1.0 - _smooth(0.0, 70.0, maxf(-210.0 - x, x - 270.0))
-		if fx > 0.0 and z < 16.5:
-			h = maxf(h, lerpf(h, hill_c(x, z), fx))
+		# sur les côtés, elle descend en talus raide jusqu'au mur des quartiers
+		var cote := maxf(COLLINE.x - x, x - COLLINE.y)
+		if z < 16.5:
+			var hc := hill_c(x, z)
+			if z > -93.0:
+				if cote < 0.0: h = maxf(h, minf(hc, -cote * 1.5))
+			else:
+				h = maxf(h, lerpf(h, hc, 1.0 - _smooth(0.0, 90.0, cote)) * _smooth(0.0, 40.0, d + maxf(0.0, -cote) * 2.0))
 	return h
 
 func _axis(segs: Array) -> PackedFloat32Array:
@@ -122,9 +135,9 @@ func _axis(segs: Array) -> PackedFloat32Array:
 
 func _grid() -> void:
 	var k := 1.0 if q >= 2 else 1.6          # moins de détail en qualité basse
-	xs = _axis([[MAP.position.x, -700.0, 40.0 * k], [-700.0, -280.0, 16.0 * k], [-280.0, 340.0, 8.0 * k], [340.0, 760.0, 16.0 * k], [760.0, MAP.end.x, 40.0 * k]])
+	xs = _axis([[MAP.position.x, -700.0, 40.0 * k], [-700.0, -280.0, 16.0 * k], [-280.0, -205.0, 8.0 * k], [-205.0, -76.0, 16.0 * k], [-76.0, 132.0, 8.0 * k], [132.0, 261.0, 16.0 * k], [261.0, 340.0, 8.0 * k], [340.0, 760.0, 16.0 * k], [760.0, MAP.end.x, 40.0 * k]])
 	# deux lignes juste derrière et devant le mur (z = 16 et 17) : la colline monte derrière, la rue reste plate devant
-	zs = _axis([[MAP.position.y, -700.0, 40.0 * k], [-700.0, -90.0, 16.0 * k], [-90.0, 16.0, 4.0 * k], [16.0, 17.0, 1.0], [17.0, 420.0, 8.0 * k], [420.0, 900.0, 16.0 * k], [900.0, MAP.end.y, 40.0 * k]])
+	zs = _axis([[MAP.position.y, -700.0, 40.0 * k], [-700.0, -93.0, 16.0 * k], [-93.0, 16.0, 4.0 * k], [16.0, 17.0, 1.0], [17.0, 420.0, 8.0 * k], [420.0, 900.0, 16.0 * k], [900.0, MAP.end.y, 40.0 * k]])
 	H.resize(xs.size() * zs.size())
 	for j in zs.size():
 		for i in xs.size():
@@ -155,7 +168,7 @@ func slope_at(x: float, z: float) -> float:
 # ------------------------------------------------------------------ forêts : où poussent les arbres
 func density(x: float, z: float, h: float) -> float:
 	var d := d_town(x, z)
-	if z >= 16.0 and d < 22.0:
+	if d < (22.0 if z >= 16.0 else 5.0):
 		return 0.0                                   # pas dans la ville
 	if z < 16.0 and z > 6.0:
 		return 0.0                                   # pas collés au mur du complexe
@@ -169,7 +182,7 @@ func density(x: float, z: float, h: float) -> float:
 ## dans user://cache pour les lancements suivants de la même version.
 func _forest_map() -> void:
 	var n := 256
-	var cache := "user://cache/foret_%d_%s.bin" % [G.BUILD, "fin" if q >= 2 else "gros"]
+	var cache := "user://cache/foret2_%d_%s.bin" % [G.BUILD, "fin" if q >= 2 else "gros"]
 	var img: Image = null
 	if FileAccess.file_exists(cache) and not OS.has_environment("ZB_SANS_CACHE") and not "--check" in OS.get_cmdline_user_args():
 		var raw := FileAccess.get_file_as_bytes(cache)
@@ -331,6 +344,12 @@ func _d_play(x: float, z: float) -> float:
 	var dz := maxf(maxf(PLAY.position.y - z, z - PLAY.end.y), 0.0)
 	return sqrt(dx * dx + dz * dz)
 
+## distance au bord de tout ce qu'on parcourt (les quartiers compris)
+func _d_zone(x: float, z: float) -> float:
+	var dx := maxf(maxf(Quartiers.ZONE.position.x - x, x - Quartiers.ZONE.end.x), 0.0)
+	var dz := maxf(maxf(Quartiers.ZONE.position.y - z, z - Quartiers.ZONE.end.y), 0.0)
+	return sqrt(dx * dx + dz * dz)
+
 func _trees() -> void:
 	var near := {}           # "nom|tuile" → Array de Transform3D
 	var far := {}            # "tuile" → Array de [Transform3D, type, variation]
@@ -352,7 +371,7 @@ func _trees() -> void:
 			if dens <= 0.0 or rng.randf() > dens * 0.85:
 				continue
 			var sl := slope_at(px, pz)
-			var dp := _d_play(px, pz)
+			var dp := _d_zone(px, pz)
 			if sl > (1.0 if dp < NEAR else 1.4):
 				continue
 			var b := Basis(Vector3.UP, rng.randf() * TAU)
@@ -428,8 +447,8 @@ func _rocks() -> void:
 	var want := 260 if q >= 1 else 120
 	while n < want and tries < 20000:
 		tries += 1
-		var px := rng.randf_range(PLAY.position.x - NEAR, PLAY.end.x + NEAR)
-		var pz := rng.randf_range(PLAY.position.y - NEAR * 0.8, PLAY.end.y + NEAR)
+		var px := rng.randf_range(Quartiers.ZONE.position.x - NEAR, Quartiers.ZONE.end.x + NEAR)
+		var pz := rng.randf_range(Quartiers.ZONE.position.y - NEAR * 0.8, Quartiers.ZONE.end.y + NEAR)
 		var d := d_town(px, pz)
 		if (pz >= 16.0 and d < 18.0) or (pz < 16.0 and pz > 4.0):
 			continue
@@ -502,7 +521,7 @@ func _cover() -> void:
 			var px := x + rng.randf() * step
 			var pz := z + rng.randf() * step
 			x += step
-			if _d_play(px, pz) > COVER:
+			if _d_play(px, pz) > COVER or Quartiers.contient(px, pz):
 				continue
 			if preload("res://scripts/campagne.gd").covers(px, pz) or preload("res://scripts/batiments.gd").covers(px, pz):
 				continue                                   # pas d'herbe dans la maison du docteur ni sous le camp

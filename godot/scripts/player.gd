@@ -526,7 +526,7 @@ func update_camera(dt: float) -> void:
 	# l'œil est sur les mires et la cible
 	var ca := cam.attributes as CameraAttributesPractical
 	if ca:
-		ca.dof_blur_near_enabled = ads > 0.05 and not W.get("zoom", 0)
+		ca.dof_blur_near_enabled = false          # l'arme et la vue restent nettes en visant (demande du propriétaire)
 		ca.dof_blur_amount = 0.045 * ads
 	# alarme : lueur rouge sur l'arme
 	vm_rim.light_energy = 0.55 * minf(1.0, G.director.alarm_t / 2.0)

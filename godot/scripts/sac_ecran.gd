@@ -380,8 +380,8 @@ func _paint_map() -> void:
 	if hud.map_tex == null or hud.map_dirty: hud.refresh_map()
 	var P = G.player
 	map_mat.set_shader_parameter("map", hud.map_tex)
-	map_mat.set_shader_parameter("origin", Vector2(Grid.OX, Grid.OZ))
-	map_mat.set_shader_parameter("size", Vector2(Grid.NX, Grid.NZ))
+	map_mat.set_shader_parameter("origin", Quartiers.ZONE.position)
+	map_mat.set_shader_parameter("size", Quartiers.ZONE.size)
 	map_mat.set_shader_parameter("radius_m", 95.0 if G.zone == "ville" else 60.0)
 	map_mat.set_shader_parameter("player", Vector2(P.x, P.z))
 	map_mat.set_shader_parameter("yaw", P.yaw)

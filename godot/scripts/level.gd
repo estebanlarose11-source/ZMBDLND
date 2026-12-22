@@ -105,7 +105,7 @@ func set_quality(q: int) -> void:
 func make_materials() -> void:
 	SURF = load("res://shaders/surface.gdshader")
 	NOISE = noise_tex()
-	tex_hi = int(G.settings.get("quality", 2)) >= 2
+	tex_hi = int(G.settings.get("quality", 2)) >= 3          # 4K en ULTRA seulement (1 Go de mémoire vidéo)
 	for n in Mat.names("coque_"):
 		var k: String = n.trim_prefix("coque_")
 		SHELL[k] = Mat.info(n)

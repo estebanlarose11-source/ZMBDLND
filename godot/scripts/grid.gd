@@ -13,6 +13,13 @@ var ceil := PackedFloat32Array()      # hauteur du plafond (0 = pas une pièce)
 var zone_of: Array = []               # nom de la zone de chaque case
 var door_of: Array = []               # porte qui occupe la case
 var mat := PackedByteArray()          # R3 : matière de ce qui bloque (impacts et sons des balles) : M_BETON, M_METAL, M_BOIS
+## Les quartiers (quartiers.gd) : murs de 20 cm, meubles, clôtures. Leurs rectangles exacts sont rangés par case ; la
+## case elle-même reste du sol. On s'y cogne et on tire dessus au centimètre près ; les zombies évitent les cases dont
+## le centre est pris (nav_no).
+var minces := {}                      # case → [[x0, z0, x1, z1, h, matière], …]
+var _mc := PackedByteArray()          # 1 = la case a au moins un rectangle
+var nav_no := PackedByteArray()       # 1 = pas de passage au centre de la case
+const LARGE := 0.25                   # rayon d'un corps pour le passage
 const M_BETON := 0
 const M_METAL := 1
 const M_BOIS := 2
@@ -47,6 +54,10 @@ func build() -> void:
 	door_of.resize(NX * NZ); door_of.fill(null)
 	mat.resize(NX * NZ); mat.fill(M_BETON)
 	dist.resize(NX * NZ); dist.fill(-1)
+	minces.clear()
+	_mc.resize(NX * NZ); _mc.fill(0)
+	nav_no.resize(NX * NZ); nav_no.fill(0)
+	_prev.clear(); _mask_ok = false
 	_queue.resize(NX * NZ * 8)
 	for room in G.D.ROOMS:
 		for e in cells(room.r):
@@ -82,7 +93,73 @@ func close_door_cells(d: Dictionary) -> void:
 		solid[e[0]] = WALL
 
 func walkable(c: int) -> bool:
-	return c >= 0 and solid[c] < 0.3
+	return c >= 0 and solid[c] < 0.3 and nav_no[c] == 0
+
+## Un obstacle exact (m) ; les bas (moins de 30 cm) s'enjambent. À finir par finir_minces().
+func add_mince(x0: float, z0: float, x1: float, z1: float, h: float, m := 0) -> void:
+	if h < 0.3: return
+	var e := [x0, z0, x1, z1, h, m]
+	for j in range(floori(z0 - LARGE), floori(z1 + LARGE) + 1):
+		for i in range(floori(x0 - LARGE), floori(x1 + LARGE) + 1):
+			var c := cell_at(i + 0.5, j + 0.5)
+			if c < 0: continue
+			if not minces.has(c): minces[c] = []
+			minces[c].append(e)
+			_mc[c] = 1
+
+## Une barricade : elle arrête les corps et (en partie) les balles, mais les morts croient pouvoir passer (ils cognent).
+func barrer(x0: float, z0: float, x1: float, z1: float, h: float, m := 0) -> Array:
+	var e := [x0, z0, x1, z1, h, m, true]
+	for j in range(floori(z0 - LARGE), floori(z1 + LARGE) + 1):
+		for i in range(floori(x0 - LARGE), floori(x1 + LARGE) + 1):
+			var c := cell_at(i + 0.5, j + 0.5)
+			if c < 0: continue
+			if not minces.has(c): minces[c] = []
+			minces[c].append(e)
+			_mc[c] = 1
+	return e
+
+func debarrer(e: Array) -> void:
+	for j in range(floori(e[1] - LARGE), floori(e[3] + LARGE) + 1):
+		for i in range(floori(e[0] - LARGE), floori(e[2] + LARGE) + 1):
+			var c := cell_at(i + 0.5, j + 0.5)
+			if c < 0 or not minces.has(c): continue
+			for k in range(minces[c].size() - 1, -1, -1):
+				if is_same(minces[c][k], e): minces[c].remove_at(k)
+
+func finir_minces() -> void:
+	for c in minces:
+		var x: float = OX + (c % NX) + 0.5
+		var z: float = OZ + (c / NX) + 0.5
+		for e in minces[c]:
+			if x > e[0] - LARGE and x < e[2] + LARGE and z > e[1] - LARGE and z < e[3] + LARGE:
+				nav_no[c] = 1
+				break
+	_prev.clear(); _mask_ok = false
+
+## Le trajet droit a → b touche-t-il un obstacle exact des cases c et n (corps de rayon r) ?
+func _coupe(c: int, ax: float, az: float, bx: float, bz: float, r := LARGE) -> bool:
+	if c < 0 or _mc[c] == 0: return false
+	var dx := bx - ax
+	var dz := bz - az
+	for e in minces[c]:
+		if e.size() > 6: continue            # une barricade
+		var t0 := 0.0
+		var t1 := 1.0
+		if absf(dx) < 1e-6:
+			if ax <= e[0] - r or ax >= e[2] + r: continue
+		else:
+			var a: float = (e[0] - r - ax) / dx
+			var b: float = (e[2] + r - ax) / dx
+			t0 = maxf(t0, minf(a, b)); t1 = minf(t1, maxf(a, b))
+		if absf(dz) < 1e-6:
+			if az <= e[1] - r or az >= e[3] + r: continue
+		else:
+			var a: float = (e[1] - r - az) / dz
+			var b: float = (e[3] + r - az) / dz
+			t0 = maxf(t0, minf(a, b)); t1 = minf(t1, maxf(a, b))
+		if t0 < t1: return true
+	return false
 
 func is_wall(c: int) -> bool:
 	return c < 0 or solid[c] >= WALL
@@ -109,6 +186,28 @@ func collide(p: Vector2, r: float) -> Vector2:
 	for j in range(j0, j1 + 1):
 		for i in range(i0, i1 + 1):
 			var c := idx(i, j)
+			if c >= 0 and _mc[c]:
+				for e in minces[c]:
+					var ex := clampf(p.x, e[0], e[2])
+					var ez := clampf(p.y, e[1], e[3])
+					var fx := p.x - ex
+					var fz := p.y - ez
+					var f2 := fx * fx + fz * fz
+					if f2 >= r * r: continue
+					if f2 > 1e-10:
+						var fd := sqrt(f2)
+						p.x = ex + fx / fd * r
+						p.y = ez + fz / fd * r
+					else:                             # dedans : on sort par le côté le plus proche
+						var gl: float = p.x - e[0]
+						var gr: float = e[2] - p.x
+						var gt: float = p.y - e[1]
+						var gb: float = e[3] - p.y
+						var gm := minf(minf(gl, gr), minf(gt, gb))
+						if gm == gl: p.x = e[0] - r
+						elif gm == gr: p.x = e[2] + r
+						elif gm == gt: p.y = e[1] - r
+						else: p.y = e[3] + r
 			if c >= 0 and solid[c] < 0.3:
 				continue
 			if c >= 0 and post.has(c):
@@ -170,6 +269,20 @@ func ray_t(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
 		var t1 := minf(minf(tx, tz), best)
 		if c < 0:
 			return minf(best, t0)
+		if _mc[c]:
+			for e in minces[c]:
+				var a0 := 0.0
+				var a1 := best
+				var bx0: float = (e[0] - o.x) / (d.x if absf(d.x) > 1e-9 else 1e-9)
+				var bx1: float = (e[2] - o.x) / (d.x if absf(d.x) > 1e-9 else 1e-9)
+				var bz0: float = (e[1] - o.z) / (d.z if absf(d.z) > 1e-9 else 1e-9)
+				var bz1: float = (e[3] - o.z) / (d.z if absf(d.z) > 1e-9 else 1e-9)
+				a0 = maxf(maxf(0.0, minf(bx0, bx1)), minf(bz0, bz1))
+				a1 = minf(minf(a1, maxf(bx0, bx1)), maxf(bz0, bz1))
+				if a0 >= a1: continue
+				var yy := o.y + d.y * a0
+				if yy < e[4]: best = minf(best, a0)
+				elif o.y + d.y * a1 < e[4]: best = minf(best, a0 + (yy - e[4]) / -d.y)
 		var h := solid[c]
 		if thru_fence and c < fence.size() and fence[c] == 1:
 			h = 0.0
@@ -207,8 +320,12 @@ func walk_clear(ax: float, az: float, bx: float, bz: float, r := 0.24) -> bool:
 		var f := float(k) / float(n)
 		var x := ax + dx * f
 		var z := az + dz * f
-		if not walkable(cell_at(x, z)) or not walkable(cell_at(x + px, z + pz)) or not walkable(cell_at(x - px, z - pz)):
-			return false
+		for c in [cell_at(x, z), cell_at(x + px, z + pz), cell_at(x - px, z - pz)]:
+			if c < 0 or solid[c] >= 0.3: return false
+			if _mc[c]:
+				for e in minces[c]:
+					if e.size() > 6: continue
+					if x > e[0] - r and x < e[2] + r and z > e[1] - r and z < e[3] + r: return false
 	return true
 
 func line_of_sight(a: Vector3, b: Vector3) -> bool:
@@ -228,6 +345,7 @@ var _mask := PackedByteArray()         # pas permis depuis chaque case (8 bits, 
 var _off := PackedInt32Array()
 var _w := PackedInt32Array()
 var _mask_ok := false
+var _prev := PackedFloat32Array()      # les cases au dernier calcul des passages : on ne refait que les rangées changées
 var _building := false
 var _qh := 0
 var _qt := 0
@@ -238,24 +356,55 @@ func invalidate_nav() -> void:
 	_building = false
 
 func _build_mask() -> void:
-	_mask.resize(NX * NZ)
-	_off.resize(8); _w.resize(8)
-	for k in 8:
-		_off[k] = N8[k][1] * NX + N8[k][0]
-		_w[k] = N8[k][2]
-	for j in NZ:
-		for i in NX:
-			var c := j * NX + i
-			var m := 0
-			if solid[c] < 0.3:
-				for k in 8:
-					var di: int = N8[k][0]
-					var dj: int = N8[k][1]
-					if not walkable(idx(i + di, j + dj)): continue
-					if di != 0 and dj != 0 and (not walkable(idx(i + di, j)) or not walkable(idx(i, j + dj))): continue
-					m |= 1 << k
-			_mask[c] = m
 	_mask_ok = true
+	var tout := _prev.size() != NX * NZ
+	if tout:
+		_mask.resize(NX * NZ)
+		_off.resize(8); _w.resize(8)
+		for k in 8:
+			_off[k] = N8[k][1] * NX + N8[k][0]
+			_w[k] = N8[k][2]
+	var rows := {}
+	for j in NZ:
+		if tout or solid.slice(j * NX, (j + 1) * NX) != _prev.slice(j * NX, (j + 1) * NX):
+			for dj in [-1, 0, 1]:
+				if j + dj >= 0 and j + dj < NZ: rows[j + dj] = true
+	for j in rows: _mask_row(j)
+	_prev = solid.duplicate()
+
+func _mask_row(j: int) -> void:
+	for i in NX:
+		var c := j * NX + i
+		var m := 0
+		if solid[c] < 0.3 and nav_no[c] == 0:
+			var x := OX + i + 0.5
+			var z := OZ + j + 0.5
+			for k in 8:
+				var di: int = N8[k][0]
+				var dj: int = N8[k][1]
+				var n := idx(i + di, j + dj)
+				if not walkable(n): continue
+				if di != 0 and dj != 0:
+					var a := idx(i + di, j)
+					var b := idx(i, j + dj)
+					if solid[a] >= 0.3 or solid[b] >= 0.3: continue
+					if _mc[a] and _coupe(a, x, z, x + di, z + dj) or _mc[b] and _coupe(b, x, z, x + di, z + dj): continue
+				if _mc[c] and _coupe(c, x, z, x + di, z + dj) or _mc[n] and _coupe(n, x, z, x + di, z + dj): continue
+				m |= 1 << k
+		_mask[c] = m
+
+## Les cases où l'on peut aller depuis un point dont la case n'a pas de passage (contre un mur, un poteau).
+func _sorties(x: float, z: float) -> Array:
+	var c := cell_at(x, z)
+	var out := []
+	if c < 0: return out
+	for r in [1, 2]:
+		for dj in range(-r, r + 1):
+			for di in range(-r, r + 1):
+				var n := idx(c % NX + di, c / NX + dj)
+				if n >= 0 and n != c and walkable(n) and walk_clear(x, z, OX + (n % NX) + 0.5, OZ + (n / NX) + 0.5, 0.15): out.append(n)
+		if not out.is_empty(): break
+	return out
 
 func update_flow(px: float, pz: float, budget := BUDGET) -> void:
 	var start := cell_at(px, pz)
@@ -272,6 +421,10 @@ func update_flow(px: float, pz: float, budget := BUDGET) -> void:
 		_work[start] = 0
 		_qh = 0; _qt = 0
 		_queue[_qt] = start; _qt += 1
+		if _mask[start] == 0:
+			for n in _sorties(px, pz):
+				_work[n] = 10
+				_queue[_qt] = n; _qt += 1
 		_building = true
 	var ql := _queue.size()
 	var n_done := 0
@@ -307,19 +460,18 @@ func next_step(x: float, z: float) -> Variant:
 	var c := cell_at(x, z)
 	if c < 0:
 		return null
-	var i := c % NX
-	var j := c / NX
 	var best := 1000000000 if dist[c] < 0 else dist[c]
 	var bi := -1
-	for e in N8:
-		var di: int = e[0]
-		var dj: int = e[1]
-		var n := idx(i + di, j + dj)
-		if n < 0 or dist[n] < 0:
-			continue
-		if di != 0 and dj != 0 and (not walkable(idx(i + di, j)) or not walkable(idx(i, j + dj))):
-			continue
-		if dist[n] < best:
+	if not _mask_ok: _build_mask()
+	var m := _mask[c]
+	if m == 0:
+		for n in _sorties(x, z):
+			if dist[n] >= 0 and dist[n] < best:
+				best = dist[n]; bi = n
+	for k in 8:
+		if m & (1 << k) == 0: continue
+		var n := c + _off[k]
+		if dist[n] >= 0 and dist[n] < best:
 			best = dist[n]; bi = n
 	if bi < 0:
 		return null
@@ -340,6 +492,11 @@ func set_mat(x0: float, z0: float, x1: float, z1: float, m: int) -> void:
 ## R3 : matière touchée par une balle au point p (normale n) : la case derrière le point. Sol : béton (bois dans
 ## la maison Valcourt) ; portes blindées : métal.
 func mat_at(p: Vector3, n: Vector3) -> int:
+	for q in [cell_at(p.x, p.z), cell_at(p.x - n.x * 0.05, p.z - n.z * 0.05)]:
+		if q >= 0 and _mc[q]:
+			for e in minces[q]:
+				if p.x > e[0] - 0.06 and p.x < e[2] + 0.06 and p.z > e[1] - 0.06 and p.z < e[3] + 0.06 and p.y < e[4] + 0.06 and p.y > 0.05:
+					return int(e[5])
 	if n.y > 0.5:
 		var cf := cell_at(p.x, p.z)
 		if cf >= 0 and solid[cf] > 0.0 and absf(p.y - solid[cf]) < 0.05 and solid[cf] < WALL: return mat[cf]
@@ -401,19 +558,14 @@ func field_step(f: Dictionary, x: float, z: float) -> Variant:
 	var c := cell_at(x, z)
 	if c < 0 or not f.has(c):
 		return null
-	var i := c % NX
-	var j := c / NX
 	var best: int = f[c]
 	var bi := -1
-	for e in N8:
-		var di: int = e[0]
-		var dj: int = e[1]
-		var n := idx(i + di, j + dj)
-		if n < 0 or not f.has(n):
-			continue
-		if di != 0 and dj != 0 and (not walkable(idx(i + di, j)) or not walkable(idx(i, j + dj))):
-			continue
-		if f[n] < best:
+	if not _mask_ok: _build_mask()
+	var m := _mask[c]
+	for k in 8:
+		if m & (1 << k) == 0: continue
+		var n := c + _off[k]
+		if f.has(n) and f[n] < best:
 			best = f[n]; bi = n
 	if bi < 0:
 		return null

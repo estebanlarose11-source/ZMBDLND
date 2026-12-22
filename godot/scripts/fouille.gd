@@ -109,11 +109,20 @@ func build() -> void:
 	_mats.chrome = Mat.detail(Color(0.75, 0.75, 0.74), 1.0, 0.25, 30.0)
 	_mats.carton = Mat.detail(Color(0.62, 0.48, 0.30), 0.0, 0.9, 18.0)
 	_mats.bande = Mat.detail(Color(0.92, 0.9, 0.86), 0.0, 0.8, 30.0)
-	for e in SPOTS:
+	var tous := SPOTS.duplicate()
+	for s in Quartiers.data().get("spots", []):      # les quartiers : 180 meubles déjà posés dans le décor
+		tous.append([s.id, s.sorte, s.x, s.h, s.z, s.yaw, s])
+	for e in tous:
 		var sp := {"id": e[0], "kind": e[1], "p": Vector3(e[2], e[3], e[4]), "yaw": float(e[5]), "done": false,
 			"node": null, "open": null, "open_alt": null, "open_k": 0.0, "mark": null}
 		var kd: Array = KINDS[e[1]]
 		var fw := Vector2(sin(sp.yaw), cos(sp.yaw))
+		if e.size() > 6:
+			sp.nom = e[6].nom; sp.cadenas = e[6].get("cadenas", false)
+			sp.front = Vector2(e[6].avant_x, e[6].avant_z)
+			sp.mark = _marker(sp.p + Vector3(fw.x * 0.3, 0.06, fw.y * 0.3))
+			spots.append(sp)
+			continue
 		if kd[2] == "":
 			sp.node = _make(sp)
 			var fd := 0.75                       # on se tient devant, dans la case libre d'à côté (pas dans celle du meuble)
@@ -324,6 +333,10 @@ func interact() -> Variant:
 	if sp == null: return null
 	var kd: Array = KINDS[sp.kind]
 	var k := ("Maintenir X" if G.inp.dev == "pad" else "Maintenir " + G.key_name("utiliser"))
+	if sp.get("cadenas", false) and not G.acces.has("pince"):
+		return {"text": func(): return "[color=#ff8070]Cadenas[/color] · %s · il faut une pince coupante" % sp.nom, "use": func(): Sfx.play("tick", -8.0)}
+	if sp.get("cadenas", false): kd = [String(sp.nom) + " (couper le cadenas)", 2.4, ""]
+	elif sp.has("nom"): kd = [sp.nom, kd[1], ""]
 	return {"text": func(): return "[b]%s[/b]  Fouiller %s" % [k, kd[0]], "use": search.bind(sp), "hold": float(kd[1]),
 		"id": sp.id, "start": _start.bind(sp)}
 
@@ -345,6 +358,7 @@ func search(sp: Dictionary) -> void:
 		return
 	if G.caches: G.caches.on_search(String(sp.id))   # H3 : l'arme de la cache apparaît dessus
 	var got := roll(sp.kind)
+	if sp.get("cadenas", false): got = ["zd", "zd", "zd", "munitions", "trousse"]     # un coffre : ça valait la peine
 	last_got = got
 	var paper = G.docs.from_spot(String(sp.id)) if G.docs else null
 	if paper != null:                            # étape 22 : un document rangé là

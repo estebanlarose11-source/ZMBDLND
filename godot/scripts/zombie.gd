@@ -299,6 +299,7 @@ var atk_len := ATK
 var doll: Poupee = null
 var push_v := Vector3.ZERO
 var push_pt := Vector3.ZERO
+var barri_t := 99.0                   # coup en cours contre une barricade
 var ground_fn := Callable()           # la horde : hauteur du terrain hors de la grille
 
 ## Hauteur du sol sous le zombie : le terrain pour la horde, les trottoirs de la ville (Rues) sinon.
@@ -506,6 +507,20 @@ func tick(dt: float, playing: bool) -> void:
 	var rch := (0.85 * BOSS_K * 0.8) if boss else (0.85 if type == "brute" else 0.72)
 	if playing and d < rch:
 		x = P.x - dx / d * rch; z = P.z - dz / d * rch
+	# une porte barricadée : il cogne dessus jusqu'à ce qu'elle cède
+	if playing and state == "chase" and not flinch > 0.0 and stag_t <= 0.0 and G.barricades:
+		var ba = G.barricades.devant(self)
+		if ba != null and (dz * (ba.c.y - z) > 0.0):
+			stuck_t = 0.0; last_d = d; lost_t = 0.0
+			barri_t += dt
+			if atk_t < 0.0:
+				atk_t = 0.0; atk_dur = atk_len; barri_t = 0.0
+				atk_var = "attack2" if (anim and anim.lengths.has("attack2") and randf() < 0.5) else "attack"
+				Sfx.play3d_on(voice, "zatk")
+			elif barri_t >= atk_at and barri_t < 50.0:
+				barri_t = 99.0
+				G.barricades.coup(ba, self)
+			yaw += wrapf((0.0 if ba.c.y > z else PI) - yaw, -PI, PI) * minf(1.0, dt * 8.0)
 	# bloqué ? (progrès < 0,5 m en 2,5 s) → petit pas de côté
 	stuck_t += dt
 	if stuck_t > 2.5:

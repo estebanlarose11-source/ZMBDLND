@@ -310,7 +310,10 @@ def main():
             "collision": col,
             "qualite_min": q,
         }
-        if key in AUTEURS:
+        if key.startswith("zombies3d/r_"):
+            e.update({"source": "Microsoft Rocketbox", "licence": "MIT", "titre": "Rocketbox Avatars (transformé en infecté, tools/infectes.py)",
+                      "auteur": "Microsoft", "adresse": "https://github.com/microsoft/Microsoft-Rocketbox"})
+        elif key in AUTEURS:
             t, a, u = AUTEURS[key]
             e.update({"titre": t, "auteur": a, "adresse": u})
         elif d == "ph":

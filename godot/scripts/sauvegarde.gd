@@ -62,7 +62,7 @@ func write(why := "") -> bool:
 		"act2": {"valves": G.act2.valves.map(func(v): return v.open), "turbine": G.act2.turbine, "city": G.act2.city_seen},
 		"camp": {"vaccine": G.campagne.vaccine, "house": G.campagne.house_in, "final": G.campagne.final},
 		"quetes": G.quetes.state(),
-		"equipe": G.equipe.state(), "cendres": G.cendres.state(),
+		"equipe": G.equipe.state(), "cendres": G.cendres.state(), "quartiers": G.act2.quartiers.state(), "barricades": G.barricades.state(), "coffre": G.refuges.coffre.duplicate(),
 		"craft": {"made": G.craft.made.duplicate(), "parts": {}},
 		"director": {"level": G.director.level, "base": G.director.base}}
 	for one in G.D.ITEMS:
@@ -176,6 +176,10 @@ func load_game() -> bool:
 	Grid.flow_now(P.x, P.z)
 	G.main.clear_zombies()
 	G.cendres.restore(d.get("cendres"))
+	G.act2.quartiers.restore(d.get("quartiers"))
+	G.barricades.restore(d.get("barricades"))
+	G.refuges.coffre = (d.get("coffre", []) as Array).duplicate(true)
+	G.refuges.equiper()
 	G.equipe.restore(d.get("equipe"))
 	G.radio.skip()
 	G.hud.map_dirty = true
