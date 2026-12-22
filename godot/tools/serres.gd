@@ -57,7 +57,8 @@ func lancer() -> void:
 			if faits.has(k) or e.size() > 6: continue
 			faits[k] = true
 			var L := maxf(e[2] - e[0], e[3] - e[1])
-			if L <= 6.0:                                    # un meuble, une voiture : à sa vraie taille
+			var cloison: bool = minf(e[2] - e[0], e[3] - e[1]) < 0.3 and Bowling.dans((e[0] + e[2]) * 0.5, (e[1] + e[3]) * 0.5, 0.5)      # bâties au centimètre, à cheval sur deux étages
+			if L <= 6.0 and not cloison:                                    # un meuble, une voiture : à sa vraie taille
 				var long: bool = e[2] - e[0] > e[3] - e[1]      # par tranches de 60 cm : une voiture de biais n'est pas un rectangle
 				var nt := maxi(1, roundi(L / 0.6)) if minf(e[2] - e[0], e[3] - e[1]) > 0.9 else 1
 				var bandes := []
@@ -73,7 +74,9 @@ func lancer() -> void:
 						else: w[1] = q[1]; w[3] = q[3]
 					gagne = maxf(gagne, maxf(maxf(w[0] - q[0], q[2] - w[2]), maxf(w[1] - q[1], q[3] - w[3])))
 					bandes.append(w.map(func(v): return snappedf(v, 0.01)))
-				if gagne > 0.12 and not bandes.is_empty(): rects[k] = bandes
+				# un plein bâti exprès (derrière l'escalier du bowling) : on n'en voit que la face, il reste entier
+				var plein: bool = Bowling.dans(e[0], e[1], 0.5) and bandes.any(func(w): return minf(w[2] - w[0], w[3] - w[1]) < 0.15)
+				if gagne > 0.12 and not bandes.is_empty() and not plein: rects[k] = bandes
 			var n := maxi(1, ceili(L / 2.0))              # par morceaux de 2 m
 			for i in n:
 				var q := [e[0], e[1], e[2], e[3]]
@@ -152,7 +155,9 @@ func _ranger(M) -> void:
 			for i in gi.multimesh.instance_count: tr.append(gi.global_transform * gi.multimesh.get_instance_transform(i))
 		for t in tr:
 			var bb: AABB = t * mesh.get_aabb()
-			if bb.end.y < 0.3 or bb.position.y > 1.55: continue
+			var c := bb.get_center()                     # la colline et les étages du bowling : on regarde aussi en hauteur
+			var haut := 9.2 if bb.position.x < Relief.XE and bb.position.z < 16.5 or Bowling.dans(c.x, c.z, 1.0) else 1.55
+			if bb.end.y < 0.3 or bb.position.y > haut: continue
 			if not _tm.has(mesh): _tm[mesh] = mesh.generate_triangle_mesh()
 			if _tm[mesh] == null: continue
 			_id += 1
@@ -179,7 +184,8 @@ func _touche(a: Vector3, b: Vector3, l: Array) -> float:
 func _occupe(x0: float, z0: float, x1: float, z1: float, pas: float, marge := 0.0, haut := 9.0) -> Variant:
 	var l := []
 	var deja := {}
-	var zone := AABB(Vector3(x0 - marge, 0.2, z0 - marge), Vector3(x1 - x0 + 2 * marge, 1.45, z1 - z0 + 2 * marge))
+	var y0: float = Rues.floor_y((x0 + x1) * 0.5, (z0 + z1) * 0.5)
+	var zone := AABB(Vector3(x0 - marge, y0 + 0.2, z0 - marge), Vector3(x1 - x0 + 2 * marge, 1.45, z1 - z0 + 2 * marge))
 	for j in range(floori((z0 - marge) / T), floori((z1 + marge) / T) + 1):
 		for i in range(floori((x0 - marge) / T), floori((x1 + marge) / T) + 1):
 			for e in par.get(Vector2i(i, j), []):
@@ -189,7 +195,6 @@ func _occupe(x0: float, z0: float, x1: float, z1: float, pas: float, marge := 0.
 	var r := [1e9, 1e9, -1e9, -1e9]
 	var nz := maxi(2, ceili((z1 - z0) / pas))
 	var nx := maxi(2, ceili((x1 - x0) / pas))
-	var y0: float = Rues.floor_y((x0 + x1) * 0.5, (z0 + z1) * 0.5)
 	for h in HAUT:
 		if h > haut + 0.15: break
 		var y: float = y0 + h
