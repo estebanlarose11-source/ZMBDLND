@@ -103,7 +103,7 @@ func _objet(r: Node3D) -> void:
 
 func tick(dt: float) -> void:
 	if _sk == null: return
-	if G.mode in ["cine", "fin", "title"]: visible = false; k = 0.0; return      # rien devant la caméra des scènes
+	if G.mode in ["cine", "fin", "title"] or G.za("vue3"): visible = false; k = 0.0; return      # rien devant la caméra des scènes
 	var P = G.player
 	var on := force != ""
 	var voulu := force

@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', '..', 'CREDITS.md')
 OUT = os.path.join(HERE, '..', 'data', 'generique.txt')
 
-out = ['= ZMBLAND · LA BRÈCHE', '', '# Un jeu fait pour son propriétaire, en 2026', 'Conception et demandes\tle propriétaire',
+out = ['= THE LAST BREATH · LA BRÈCHE', '', '# Un jeu fait pour son propriétaire, en 2026', 'Conception et demandes\tle propriétaire',
        'Programmation, sons, voix, niveaux\tClaude', '']
 def flush(item):
     if not item: return

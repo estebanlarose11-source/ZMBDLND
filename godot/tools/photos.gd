@@ -81,8 +81,17 @@ func lancer() -> void:
 			if g == "torche": P.torch_on = true
 			if g == "noir": P.torch_on = false
 			if g.begins_with("ami"): _ami(i, g)
+			if g.begins_with("zmbd-"):                 # zmbd-joueur-3 : le menu ouvert sur cette page ; zmbd-a.vue3 : un interrupteur ; zmbd-n.tete.3 : une valeur
+				var ar := g.split("-")
+				if ar[1] == "a.vue3" and G.zmbd._h: G.zmbd._h.ap.advance(1.0 / 15.0)
+				if ar[1].begins_with("a."):
+					if i == 0: G.zmbd.on = {ar[1].substr(2): true}; G.zmbd._appliquer()
+				elif ar[1].begins_with("n."):
+					if i == 0: G.zmbd.val[ar[1].get_slice(".", 1)] = float(ar[1].get_slice(".", 2)); G.zmbd._appliquer()
+				else: G.zmbd.ouvert = true; G.zmbd._k = 1.0; G.zmbd.pile = [["accueil", 0], [ar[1], int(ar[2]) if ar.size() > 2 else 0]]; G.zmbd._bar = float(ar[2]) if ar.size() > 2 else 0.0
 		await _photo(nom)
 		G.inp.ads = false; G.inp.fire = false; G.mains.force = ""; G.melee.en_main = false
+		if g.begins_with("zmbd-"): G.zmbd.reset(); G.mode = "play"
 		if g.begins_with("ami"): G.reseau.hote = false; G.reseau.id_ami = 0; G.reseau._ranger_corps(); G.reseau.set_process(true)
 	print("PHOTOS FIN")
 	get_tree().quit()

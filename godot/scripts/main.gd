@@ -1,5 +1,5 @@
 extends Node3D
-## ZMBLAND · LA BRÈCHE — version PC (Godot). Relie les modules : construction, écran titre, boucle de jeu, pause,
+## THE LAST BREATH · chapitre 1, LA BRÈCHE — version PC (Godot). Relie les modules : construction, écran titre, boucle de jeu, pause,
 ## fin de partie, réglages (qualité graphique), mode démo. Même déroulé que src/main.js.
 ##
 ## Captures d'essai : godot --path . -- --tour=chemin/prefixe [--only=titre,sas,...]   (images, puis quitte)
@@ -94,6 +94,12 @@ func _ready() -> void:
 		set_process(false)
 		em.lancer()
 		return
+	for es in ["zmbd", "bowling"]:
+		if "--" + es in OS.get_cmdline_user_args():
+			var ez: Node = load("res://tools/essai_%s.gd" % es).new()
+			add_child(ez)
+			ez.lancer()
+			return
 	if "--club" in OS.get_cmdline_user_args():
 		var ec: Node = load("res://tools/essai_club.gd").new()
 		add_child(ec)
@@ -273,6 +279,10 @@ func _build() -> void:
 	add_child(G.caches)
 	G.caches.build()
 	await _ml("G.caches.build")
+	G.zmbd = preload("res://scripts/zmbd.gd").new()
+	G.zmbd.name = "Zmbd"
+	add_child(G.zmbd)
+	G.kill.connect(func(zb, _h, _how): G.zmbd.envoler(zb))
 	G.melee = preload("res://scripts/melee.gd").new()
 	G.melee.name = "Melee"
 	add_child(G.melee)
@@ -578,6 +588,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.act2.quartiers.reset()
 	G.barricades.reset()
 	G.voix.reset()
+	G.zmbd.reset()
 	hud.map_dirty = true
 	G.weapons.vm_model(G.D.START_WEAPON)
 	G.mode = "play"
@@ -984,6 +995,7 @@ func _process(delta: float) -> void:
 		I.mz = 1.0
 	if film != null:
 		film.drive(I, raw)
+	G.zmbd.commandes(I, raw)
 	var f3 := Input.is_physical_key_pressed(KEY_F3)
 	if f3 and not _f3:
 		hud.show_fps = not hud.show_fps
@@ -1051,8 +1063,10 @@ func _process(delta: float) -> void:
 				_capture(false)
 		separate()
 		var playing: bool = G.mode == "play" and not G.reseau.terre
+		var kz: float = G.zn("zombies")
 		for zb in G.zombies:
-			zb.tick(dt, playing)
+			if G.zmbd.danser(zb, dt) or (kz <= 0.0 and not zb.dead and not zb.loin): continue
+			zb.tick(dt if zb.dead or zb.loin else dt * kz, playing)
 		for i in range(G.zombies.size() - 1, -1, -1):
 			if G.zombies[i].gone:
 				G.zombies[i].queue_free()

@@ -975,6 +975,7 @@ func _animate_model(dt: float, v: float, run: bool) -> void:
 			return
 	anim.step(anim_acc)
 	anim_acc = 0.0
+	if not headless and absf(skel.get_bone_pose_scale(bi.head).x - G.zn("tete")) > 0.01: skel.set_bone_pose_scale(bi.head, Vector3.ONE * G.zn("tete"))
 	for b in coupes: skel.set_bone_pose_scale(b, Vector3.ONE * 0.001)
 	if bend > 0.01 and dead_t < 0.0: _bend_spine(bend)
 
@@ -1108,7 +1109,7 @@ func ray_hit(o: Vector3, d: Vector3) -> Variant:
 	if not headless:
 		var h := head_pos()
 		var hv := o - h
-		var rr := (0.24 if type == "brute" else 0.19) * (scale_k if boss else 1.0)
+		var rr := (0.24 if type == "brute" else 0.19) * (scale_k if boss else G.zn("taille")) * maxf(0.8, G.zn("tete"))
 		var b2 := hv.dot(d)
 		var c2 := hv.dot(hv) - rr * rr
 		var disc2 := b2 * b2 - c2
@@ -1275,7 +1276,7 @@ func _bend_spine(a: float) -> void:
 ## Voit-il le joueur ? Devant lui (±60°, ±75° quand il cherche), jusqu'à 13 m (lampe allumée : 22 m), rien entre eux.
 func _sees(d: float, dx: float, dz: float) -> bool:
 	var P = G.player
-	if G.mode != "play": return false
+	if G.mode != "play" or G.za("fantome"): return false
 	if d < 1.4: return true                          # tout contre lui : il le sent
 	var lamp: bool = P.torch_on and P.torch_k > 0.3
 	var far := SEE_FAR * (1.7 if lamp else 1.0) * (1.25 if alert_t > 0.0 else 1.0)

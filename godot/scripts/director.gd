@@ -246,6 +246,7 @@ func poser_loin(x: float, z: float, stats: Dictionary) -> Zombie:
 	G.main.zroot.add_child(zb)
 	zb.setup(x, z, stats)
 	G.zombies.append(zb)
+	G.zmbd.mesurer(zb)
 	return zb
 
 func spawn(x: float, z: float, stats: Dictionary) -> Zombie:
@@ -253,6 +254,8 @@ func spawn(x: float, z: float, stats: Dictionary) -> Zombie:
 	G.main.zroot.add_child(zb)
 	zb.setup(x, z, stats)
 	G.zombies.append(zb)
+	G.zmbd.mesurer(zb)
+	if G.za("fantome"): G.zmbd._perdu(zb)
 	if G.reseau: G.reseau.apparu(zb, stats)
 	return zb
 

@@ -48,7 +48,7 @@ func on_hit(zb, force := {}) -> void:
 
 ## Une chute (vitesse verticale à l'atterrissage, m/s).
 func on_fall(vy: float) -> void:
-	if vy < -11.0 and not G.t_on("god"): _hurt_leg()
+	if vy < -11.0 and not G.t_on("god") and not G.zmbd.amorti(): _hurt_leg()
 
 func _hurt_leg() -> void:
 	if leg == 1: return

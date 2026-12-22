@@ -1,9 +1,12 @@
-; ZMBLAND · La Brèche — version PC (Godot 4.8)
+; The Last Breath (chapitre 1 : La Brèche) — version PC (Godot 4.8)
 config_version=5
 
 [application]
 
-config/name="ZMBLAND · La Brèche"
+config/name="The Last Breath"
+; les parties restent dans le dossier de l'ancien nom du jeu : rien n'est perdu en changeant de version
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/ZMBLAND · La Brèche"
 config/description="FPS de survie : un complexe de confinement, des zombies, une menace qui monte sans arrêt."
 config/version="0.1.0"
 run/main_scene="res://main.tscn"

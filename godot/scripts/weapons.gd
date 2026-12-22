@@ -985,9 +985,9 @@ func tick(dt: float, I, fwd: Vector3) -> void:
 		_auto_reload -= dt
 		if _auto_reload < 0.0 and G.mode == "play": start_reload()
 	var busy: bool = P.swap > 0.0 or P.reload > 0.0 or P.knife > 0.0
-	var interval: float = 60.0 / (w.rpm * P.rof_k)
+	var interval: float = 60.0 / (w.rpm * P.rof_k * G.zn("cadence"))
 	var now := G.time
-	var want: bool = I.fire if w.auto else I.fire_p
+	var want: bool = I.fire if w.auto or G.za("auto") else I.fire_p
 	if busy or not want:
 		if P.next_shot < now: P.next_shot = now
 		return
@@ -1024,6 +1024,7 @@ func aim_basis() -> Dictionary:
 ## de l'écran ; en rafale elle s'ouvre un peu (bien moins qu'à la hanche). En l'air : 2 fois plus large.
 func spread_now(w: Dictionary, since := 9.0) -> float:
 	var moving: bool = sqrt(P.vx * P.vx + P.vz * P.vz) > 1.0
+	if G.za("laser") and int(w.get("pel", 1)) == 1: return 0.0
 	if P.ads > 0.9 and P.on_ground and int(w.get("pel", 1)) == 1:
 		if since > FIRST_SHOT: return 0.0
 		return float(w.ads) * (1.1 if moving else 0.7) + P.spread_boost * 0.4
@@ -1119,13 +1120,14 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 		else:
 			if randf() < (0.25 if pel > 1 else 0.6): G.fx.tracer(mz, e)
 			if not res.zombie and res.end < 150.0: G.fx.impact(e, d, res.normal, Grid.mat_at(e, res.normal))
+		if G.za("boum") and res.end < 150.0 and i % 3 == 0: G.bricole._explode(e - d * 0.1, {"splash": 3.2, "sdmg": 420.0})
 		if not res.zombie and res.end < 150.0: G.bruit.impact(e, 1.5 if w.get("splash", 0) else 0.0)   # étape 20 : alarmes de voiture
 	for zb in acc:
 		var e2: Dictionary = acc[zb]
 		if zb is Zombie: damage_zombie(zb, e2.dmg, e2.head, "gun", e2.pt)
 		else: G.act2.horde.damage(zb, e2.dmg, e2.head, e2.pt, base)
 	# recul : la visée monte et revient toute seule ; le petit écart sur le côté revient aussi (plus de dérive)
-	var rk: float = w.rec * (1.0 - P.ads * 0.45)
+	var rk: float = w.rec * (1.0 - P.ads * 0.45) * (0.0 if G.za("laser") else 1.0)
 	P.recoil += rk; P.recoil_h += randf_range(-1, 1) * rk * 0.3 * (1.0 - P.ads * 0.5)
 	P.spread_boost = minf(0.04, P.spread_boost + rk * 0.35)
 	kick = minf(1.0, kick + (1.0 if w.get("pel", 0) else (0.4 if w.auto else 0.75))); kick_r = randf_range(-1, 1)
@@ -1230,6 +1232,7 @@ func shoot_ray(o: Vector3, d: Vector3, w: Dictionary, acc: Dictionary) -> Dictio
 ## Dégâts sur un zombie (balle, couteau, explosion). Les points et la menace écoutent les signaux.
 func damage_zombie(zb, dmg: float, head: bool, how: String, pt: Vector3) -> void:
 	if zb.dead: return
+	if G.za("tue"): dmg = maxf(dmg, 1e6)
 	zb.arme = how if G.melee and how in G.melee.MOTS else ""
 	if zb.arme == "": zb.part = ""; zb.coup_dir = Vector3.ZERO
 	if zb.loin:
@@ -1375,7 +1378,7 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 	if G.mode == "dead": pos.y -= 0.6
 	vm_root.position = Vector3(G.damp(vm_root.position.x, pos.x, 25, dt), G.damp(vm_root.position.y, pos.y, 25, dt), G.damp(vm_root.position.z, pos.z, 25, dt))
 	vm_root.rotation = Vector3(rx, ry, rz)
-	vm_root.visible = G.mains.k < 0.97
+	vm_root.visible = G.mains.k < 0.97 and not G.za("vue3")
 	flash_t -= dt
 	var on := flash_t > 0.0
 	var blast: bool = w.get("blast", 0) == 1

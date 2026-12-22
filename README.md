@@ -1,4 +1,6 @@
-# ZMBLAND · La Brèche
+# The Last Breath · chapitre 1, La Brèche
+
+(Le jeu s'appelait ZMBLAND jusqu'à la version 13.)
 
 FPS solo de survie et d'horreur réaliste, en français : un complexe scientifique et militaire en brèche, la ville
 autour, une population de zombies fixe, la fouille, le troc, les blessures, et une campagne qui mène à l'extraction.

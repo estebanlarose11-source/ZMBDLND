@@ -144,7 +144,7 @@ func _prepare_hote(port: int) -> void:
 	if not d.has("erreur") and OS.get_environment("ZMB_SANS_UPNP") == "":
 		var up := UPNP.new()
 		if up.discover(2000, 2, "InternetGatewayDevice") == UPNP.UPNP_RESULT_SUCCESS and up.get_gateway() and up.get_gateway().is_valid_gateway():
-			if up.add_port_mapping(port, port, "ZMBLAND", "UDP", 0) == UPNP.UPNP_RESULT_SUCCESS:
+			if up.add_port_mapping(port, port, "The Last Breath", "UDP", 0) == UPNP.UPNP_RESULT_SUCCESS:
 				d["upnp"] = up
 				# une box derrière une autre box (ou un opérateur qui partage les adresses) : ouvrir la première ne suffit pas
 				d["ouverte"] = up.query_external_address() == d.ip

@@ -1566,10 +1566,34 @@ def make_melee():
     write('tronco_demarre', x, 0.95)
 
 
+def _bip(freqs, d, forme=0.3, ec=0.05):
+    """Petit son de menu : notes carrées adoucies, comme sur les vieilles consoles."""
+    n = N(ec * len(freqs) + d); x = np.zeros(n)
+    for i, f in enumerate(freqs):
+        m = N(d); t = tt(m)
+        y = (np.tanh(np.sin(2 * np.pi * f * t) * 3) * forme + np.sin(2 * np.pi * f * t) * (1 - forme) + np.sin(4 * np.pi * f * t) * 0.2) * env(m, 0.002, d * 0.35)
+        place(x, y, i * ec)
+    return lp(x, 7000)
+
+
+def make_menu():
+    rng = np.random.default_rng(77)
+    write('zmbd_ligne', _bip([1180], 0.05), 0.5)
+    write('zmbd_choix', _bip([780, 1170], 0.08), 0.6)
+    write('zmbd_oui', _bip([660, 990, 1320], 0.12, 0.4), 0.7)
+    write('zmbd_non', _bip([520, 350], 0.14, 0.5, 0.07), 0.7)
+    write('zmbd_retour', _bip([620, 470], 0.08), 0.6)
+    n = N(0.7); w = bp(noise(n, rng), 300, 5000) * env(n, 0.09, 0.14) * 0.5 + _sweep(n, 60, 420, 0.18) * env(n, 0.05, 0.16)
+    place(w, _bip([440, 660, 880, 1320], 0.2, 0.4, 0.045) * 0.6, 0.06)
+    write('zmbd_ouvre', verb(w, IR_SMALL, 0.2, dur=0.8), 0.85)
+    n = N(0.45); w = bp(noise(n, rng), 300, 4000) * env(n, 0.03, 0.1) * 0.5 + _sweep(n, 480, 60, 0.12) * env(n, 0.01, 0.14)
+    write('zmbd_ferme', verb(w, IR_SMALL, 0.15, dur=0.5), 0.75)
+
+
 if __name__ == '__main__':
     import sys
-    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction', 'bruit', 'fouille', 'souffle', 'vivant', 'gouttes', 'melee']
+    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction', 'bruit', 'fouille', 'souffle', 'vivant', 'gouttes', 'melee', 'menu']
     for k in only:
         print('…', k, flush=True)
-        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction, 'bruit': make_bruit, 'fouille': make_fouille, 'souffle': make_souffle, 'vivant': make_vivant, 'gouttes': make_gouttes, 'melee': make_melee}[k]()
+        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction, 'bruit': make_bruit, 'fouille': make_fouille, 'souffle': make_souffle, 'vivant': make_vivant, 'gouttes': make_gouttes, 'melee': make_melee, 'menu': make_menu}[k]()
     print('ok', len(os.listdir(OUT)), 'fichiers')

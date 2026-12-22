@@ -80,6 +80,9 @@ var inter: Node3D                     # E1 : bornes d'interphone (message de l'�
 var docs: Node3D                      # étape 22 : documents, dictaphones, écritures (documents.gd)
 var vivant: Node3D                    # étape 24 : corbeaux, papiers au vent, hélicoptère au loin, haut-parleur (vivant.gd)
 var mains: Node3D                     # les mains de Julien sans arme (mains.gd)
+var zmbd: CanvasLayer                 # le ZMBD MENU (zmbd.gd)
+var bowling: Node3D                   # le bowling de la rue des Tilleuls (bowling.gd)
+var esprits: Node3D                   # la planche du grenier et ce qui en sort (esprits.gd)
 var barricades: Node3D                # H12 : les portes barricadées (barricades.gd)
 var fouille: Node3D                   # étape 21 : meubles et corps qu'on fouille (fouille.gd)
 var radio: Node
@@ -103,7 +106,7 @@ const KEYS := {
 	"utiliser": ["Utiliser, acheter", KEY_E], "recharger": ["Recharger", KEY_R], "couteau": ["Couteau", KEY_V],
 	"soin": ["Trousse de soin", KEY_H], "lampe": ["Lampe torche", KEY_L],
 	"lancer": ["Lancer (bouteille, brique)", KEY_G], "secouer": ["Secouer la lampe", KEY_T],
-	"inventaire": ["Sac (inventaire)", KEY_TAB], "ordre": ["Ordre aux compagnons", KEY_N],
+	"inventaire": ["Sac (inventaire)", KEY_TAB], "ordre": ["Ordre aux compagnons", KEY_N], "menu": ["ZMBD menu", KEY_F1],
 }
 ## Records par mode (user://records.cfg) : meilleur score, meilleur temps de victoire (0 = pas encore gagné).
 var records := {}
@@ -165,7 +168,7 @@ const ITEMS_2026 := {"fusible": ["Le fusible haute tension", "fusible HT"], "lam
 ## Les textures du décor sont dans un second paquet, à côté du jeu (l'installateur refuse un fichier de plus de 2 Go).
 ## Chargé avant toute matière ; rien à faire depuis l'éditeur.
 func _init() -> void:
-	var p := OS.get_executable_path().get_base_dir().path_join("ZMBLAND_textures.pck")
+	var p := OS.get_executable_path().get_base_dir().path_join("TheLastBreath_textures.pck")
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--textures="): p = a.substr(11)
 	if FileAccess.file_exists(p):
@@ -227,6 +230,10 @@ func md() -> Dictionary:
 
 func t_on(k: String) -> bool:
 	return cheat.get(k, false)
+
+## Le ZMBD MENU : un interrupteur, un nombre (1 = normal).
+func za(k: String) -> bool: return zmbd != null and zmbd.a(k)
+func zn(k: String) -> float: return zmbd.n(k) if zmbd != null else 1.0
 
 func say(text: String, color := Color("#e8e0c0")) -> void:
 	message.emit(text, color)

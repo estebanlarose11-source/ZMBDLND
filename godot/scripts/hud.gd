@@ -679,7 +679,9 @@ func _build_title() -> void:
 	_label(v, "CHAPITRE 1", _ls("inter_s", 19, Color("#d8b46a"), 1))
 	var lg := _ls("bebas", 168, Color("#ece6d8"), 3)
 	lg.shadow_size = 12
-	_label(v, "ZMBLAND", lg)
+	lg.line_spacing = 0
+	var tt := _label(v, "THE LAST BREATH", lg)
+	tt.material = _souffle()
 	_label(v, "La Brèche", _ls("inter", 34, Color("#b9b2a2"), 1))
 	_gap(v, 58)
 	for m in MENU:
@@ -1642,6 +1644,26 @@ func show_over() -> void:
 	show_screen("over")
 
 
+## Le titre s'en va en buée : le bas des lettres se défait et repart, comme une respiration.
+func _souffle() -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+varying vec2 p;
+float h(vec2 v){ return fract(sin(dot(v, vec2(127.1, 311.7))) * 43758.5453); }
+float n(vec2 v){ vec2 i = floor(v), f = fract(v); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+float b(vec2 v){ return n(v) * .5 + n(v * 2.1 + 3.) * .3 + n(v * 4.3 + 9.) * .2; }
+void vertex(){ p = VERTEX; }
+void fragment(){
+	float r = .5 + .5 * sin(TIME * 1.15);
+	float m = b(p * vec2(.012, .02) + vec2(-TIME * .10, TIME * .05));
+	float bas = smoothstep(.0, 1., m + .22 * r);
+	COLOR.a *= mix(1., smoothstep(.34, .62, bas), .72);
+	COLOR.rgb *= .9 + .16 * n(p * .35);
+}"""
+	var m := ShaderMaterial.new(); m.shader = sh
+	return m
+
 func _build_load() -> void:
 	var s := Control.new()
 	_full(s)
@@ -1654,7 +1676,7 @@ func _build_load() -> void:
 	_full(v)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	s.add_child(v)
-	_label(v, "ZMBLAND", _ls("bebas", 96, Color("#a10b0b"), 0), HORIZONTAL_ALIGNMENT_CENTER)
+	_label(v, "THE LAST BREATH", _ls("bebas", 96, Color("#a10b0b"), 0), HORIZONTAL_ALIGNMENT_CENTER).material = _souffle()
 	load_l = _label(v, "CHARGEMENT", _ls("inter_s", 16, Color("#7a6a5a"), 0), HORIZONTAL_ALIGNMENT_CENTER)
 	# E4 : la vraie barre de progression (main.gd : _ml, une étape après l'autre)
 	var bw := CenterContainer.new()

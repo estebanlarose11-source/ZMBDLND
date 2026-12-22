@@ -191,6 +191,16 @@ func reset(diff: String) -> void:
 	stamina = 1.0; winded = false; puff = 0.0; held_b = 0.0; hold_cool = 0.0; shake_boost = 0.0; calm_left = 0
 	dead_t = 0.0; hit_dir = 0.0; hit_dir_t = 0.0
 
+## Vol libre (ZMBD menu) : on va là où l'on regarde, à travers tout.
+func _voler(dt: float, I) -> void:
+	var v: float = 9.0 * G.zn("vitesse") * (2.6 if sprinting or I.sprint_k else 1.0)
+	var haut: bool = Input.is_physical_key_pressed(G.key_of("sauter")) or (I._pad >= 0 and Input.is_joy_button_pressed(I._pad, JOY_BUTTON_A) and not G.zmbd.ouvert)
+	var d: Vector3 = (fwd * cos(pitch) + Vector3.UP * sin(pitch)) * I.mz + right * I.mx + Vector3.UP * (0.8 if haut else 0.0)
+	vx = G.damp(vx, d.x * v, 9.0, dt); vz = G.damp(vz, d.z * v, 9.0, dt)
+	x = clampf(x, Grid.OX + 2.0, Grid.OX + Grid.NX - 2.0); z = clampf(z, Grid.OZ + 2.0, Grid.OZ + Grid.NZ - 2.0)
+	y = clampf(y + d.y * v * dt, Rues.floor_y(x, z), 90.0)
+	on_ground = false
+
 func gun() -> Dictionary:
 	return guns[cur]
 
@@ -279,26 +289,30 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 	sprinting = sprint_on
 	_stamina_tick(dt, sprint_on, I)
 	# déplacement
-	var spd: float = (6.4 if sprint_on else 4.2 * (1.0 - ads * 0.42)) * spd_k * G.bless.speed_k()
+	var spd: float = (6.4 if sprint_on else 4.2 * (1.0 - ads * 0.42)) * spd_k * G.bless.speed_k() * G.zn("vitesse")
 	var tx: float = (right.x * I.mx + fwd.x * I.mz) * spd
 	var tz: float = (right.z * I.mx + fwd.z * I.mz) * spd
 	var acc := 14.0 if on_ground else 3.0
 	vx = G.damp(vx, tx, acc, dt); vz = G.damp(vz, tz, acc, dt)
+	if G.za("vol"): _voler(dt, I)
 	x += vx * dt; z += vz * dt
 	for zb in G.zombies:
+		if G.za("vol"): break
 		if not zb.active: continue
 		var dx: float = x - zb.x
 		var dz: float = z - zb.z
 		var d := sqrt(dx * dx + dz * dz)
 		if d < 0.62 and d > 1e-4:
 			x = zb.x + dx / d * 0.62; z = zb.z + dz / d * 0.62
-	var c := Grid.collide(Vector2(x, z), 0.36)
+	var c := Grid.collide(Vector2(x, z), 0.36) if not G.za("vol") else Vector2(x, z)
 	x = c.x; z = c.y
 	# saut
 	if I.jump_p and on_ground:
-		vy = 5.4; on_ground = false
+		vy = 5.4 * G.zn("saut"); on_ground = false
 		Sfx.play("jump", -14.0)
-	vy -= 17.0 * dt; y += vy * dt
+	vy -= 17.0 * G.zn("gravite") * dt
+	if G.za("vol"): vy = 0.0
+	y += vy * dt
 	# le sol de la ville : trottoirs 12 cm au-dessus de la chaussée (Rues.floor_y) ; on monte sur la bordure d'un pas
 	var fy := Rues.floor_y(x, z)
 	if on_ground and y > fy and y - fy < 0.2:
@@ -537,6 +551,7 @@ func update_camera(dt: float) -> void:
 		cam.rotation = Vector3(pitch + k * 0.6, yaw, k * 0.9)
 	else:
 		cam.rotation = Vector3(pitch + recoil + br_p + sw.y, yaw + recoil_h + br_y + sw.x, roll)
+	if G.zmbd: G.zmbd.reculer(cam)
 	var W: Dictionary = G.weapons.update_viewmodel(dt, bob_x, bob_y)
 	var fov := HIP_FOV - ads * (55.0 if W.get("zoom", 0) else 16.0)
 	cam.fov = fov * G.settings.fov / HIP_FOV
