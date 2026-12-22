@@ -75,6 +75,7 @@ Section "Jeu" SecJeu
   File "${SRC}\TheLastBreath-hd1.bin"
   File "${SRC}\TheLastBreath-hd2.bin"
   File "jeu.ico"
+  File "/oname=reglages-exemple.json" "..\data\reglages.json"      ; copié sous le nom reglages.json, il change les réglages du jeu (g.gd)
   Delete "$INSTDIR\TheLastBreath_textures.pck"      ; jusqu'à la version 15
   WriteUninstaller "$INSTDIR\Desinstaller.exe"
   ; raccourcis : bureau + menu Démarrer (version normale et version légère)
@@ -102,6 +103,7 @@ Section "Uninstall"
   Delete "$INSTDIR\TheLastBreath-hd1.bin"
   Delete "$INSTDIR\TheLastBreath-hd2.bin"
   Delete "$INSTDIR\jeu.ico"
+  Delete "$INSTDIR\reglages-exemple.json"
   Delete "$INSTDIR\Desinstaller.exe"
   RMDir "$INSTDIR"
   Delete "$DESKTOP\The Last Breath.lnk"
