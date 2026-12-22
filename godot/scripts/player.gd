@@ -419,7 +419,7 @@ func _torch_tick(dt: float, I) -> void:
 		if dz2 < 4.5 and dz2 > 0.1 and vz2.dot(fwd) / dz2 > (0.86 if dz2 > 2.5 else 0.6): wd = minf(wd, maxf(1.3, dz2 * 0.9))
 	for h in Humain.tous:                       # un visage qu'on éclaire de près : pareil
 		if not h.is_visible_in_tree(): continue
-		var vh: Vector3 = h.global_position - global_position
+		var vh: Vector3 = h.global_position - Vector3(x, 0.0, z)
 		vh.y = 0.0
 		var dh := vh.length()
 		if dh < 4.5 and dh > 0.1 and vh.dot(fwd) / dh > (0.8 if dh > 2.5 else 0.55): wd = minf(wd, maxf(0.9, dh * 0.7))

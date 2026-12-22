@@ -32,6 +32,7 @@ var geste := ""
 var vise = null                      # Vector3 : il pointe son arme vers ce point (les deux bras)
 var _vise_k := 0.0
 var arme: Node3D
+var epaule := false                  # un fusil : crosse à l'épaule, l'autre main sous le canon
 var lame = null                      # Vector3 : où pointe l'arme de corps à corps (sinon : la visée)
 var _w := {}                         # poids actuels des formes
 var _clin := 2.0
@@ -190,6 +191,8 @@ func _corriger() -> void:
 	_tourner_tete()
 	if _vise_k > 0.01: _viser()
 	if arme != null: _tenir_arme()
+	# lire la pose après l'avoir changée fait croire au moteur qu'elle est déjà dessinée (bras baissés, arme dans le vide)
+	if arme != null or _vise_k > 0.01 or _tete.length() >= 0.004: skel.notification(Skeleton3D.NOTIFICATION_UPDATE_SKELETON)
 
 ## L'arme suit la main : canon vers la cible quand il vise, sinon dans le prolongement de l'avant-bras.
 func _tenir_arme() -> void:
@@ -209,6 +212,7 @@ func armer(gun_id: String) -> void:
 	add_child(arme)
 	var m: Dictionary = G.weapons.gun_instance(gun_id, false)
 	arme.add_child(m.g)
+	epaule = not gun_id in ["xd", "deagle", "scorpion", "kdw"]
 	# la poignée au creux de la main : arrière bas de l'arme (repère de l'arme posée : canon vers -Z, centrée)
 	var pg: Vector3 = m.a.rh if m.has("a") and m.a.has("rh") else Vector3(0.0, -0.035, absf(m.muzzle.z) * 0.62)
 	m.g.position = -pg
@@ -225,6 +229,7 @@ func armer_melee(id: String) -> void:
 	arme.top_level = true
 	add_child(arme)
 	arme.add_child(n)
+	epaule = false
 	n.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3.ZERO) * n.transform
 	for g in n.find_children("*", "GeometryInstance3D", true, false): (g as GeometryInstance3D).layers = 4
 
@@ -240,6 +245,7 @@ func _viser() -> void:
 		var ep := skel.find_bone(c[0] + " UpperArm"); var co := skel.find_bone(c[0] + " Forearm"); var ma := skel.find_bone(c[0] + " Hand")
 		if ep < 0 or co < 0 or ma < 0: continue
 		var tgt: Vector3 = main + rt * 0.035 * float(c[1])
+		if epaule: tgt = o + _but * (0.27 if c[1] > 0.0 else 0.54) + rt * (0.13 if c[1] > 0.0 else 0.06) - Vector3(0, 0.08, 0)
 		var a := _bp(ep); var b := _bp(co); var h := _bp(ma)
 		var l1 := a.distance_to(b); var l2 := b.distance_to(h)
 		var v := tgt - a
