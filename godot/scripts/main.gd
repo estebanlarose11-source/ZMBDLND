@@ -257,6 +257,11 @@ func _build() -> void:
 	add_child(G.caches)
 	G.caches.build()
 	await _ml("G.caches.build")
+	G.melee = preload("res://scripts/melee.gd").new()
+	G.melee.name = "Melee"
+	add_child(G.melee)
+	G.melee.build()
+	await _ml("G.melee.build")
 	G.refuges = preload("res://scripts/refuges.gd").new()
 	G.refuges.name = "Refuges"
 	add_child(G.refuges)
@@ -531,6 +536,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.director.reset()
 	G.quest.reset()
 	G.caches.reset()
+	G.melee.reset()
 	G.weapons.reset_drops()
 	G.loot.reset()
 	G.bruit.reset()
@@ -778,6 +784,8 @@ func _interact() -> Variant:
 		it = G.souterrain.interact()
 	if it == null:
 		it = G.extraction.interact()
+	if it == null:
+		it = G.melee.interact()              # armes de corps à corps posées
 	if it == null:
 		it = G.caches.interact()             # H3 : armes au sol, caisses cadenassées (avant la fouille)
 	if it == null:

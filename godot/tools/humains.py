@@ -113,6 +113,7 @@ def retouche(a, base, opt):
         c = np.where(l < .22, np.array([.95, .88, .66]), np.where(l < .36, np.array([.86, 1.0, .60]), np.array([.98, .92, .66])))
         a[..., :3] = a[..., :3] * (1 - k) + np.clip(l * c * .82, 0, 1) * k
     a = a[::-1].copy()                                          # coordonnées de haut en bas pour les insignes
+    if opt.get('golfeur'): golfeur(a, base)
     for x0, y0, x1, y1, dx, dy in opt.get('effacer_' + base, []):  # insigne : recouvert par le tissu pris à (dx, dy)
         h, w = a.shape[:2]; X0, X1, Y0, Y1 = int(x0*w), int(x1*w), int(y0*h), int(y1*h); DX, DY = int(dx*w), int(dy*h)
         yy, xx = np.mgrid[Y0:Y1, X0:X1]
@@ -120,6 +121,31 @@ def retouche(a, base, opt):
         a[Y0:Y1, X0:X1, :3] = a[Y0:Y1, X0:X1, :3] * (1 - m) + a[Y0+DY:Y1+DY, X0+DX:X1+DX, :3] * m
     a = a[::-1].copy()
     return a
+
+def golfeur(a, base):
+    """Hubert : cheveux et sourcils gris, pull bordeaux à losanges verts et crème, pantalon clair."""
+    h, w = a.shape[:2]; yy, xx = np.mgrid[0:h, 0:w] / np.array([h, w], np.float32)[:, None, None]
+    l = a[..., :3] @ np.array([.3, .59, .11], np.float32)
+    if base == 'head':
+        poil = np.clip((0.40 - l) * 7, 0, 1) * (yy < .47) * ((xx < .36) | (xx > .64))
+        ear = ((xx > .215) & (xx < .275) & (yy > .322) & (yy < .43)) | ((xx > .725) & (xx < .785) & (yy > .322) & (yy < .43))
+        poil[ear] = 0
+        sourcil = np.clip((0.46 - l) * 8, 0, 1) * (yy > .235) * (yy < .272) * (xx > .37) * (xx < .63)
+        k = np.maximum(poil, sourcil * .45)[..., None]
+        g = np.clip(l * 1.75 + .17, 0, .86)[..., None] * np.array([1.0, .985, .95], np.float32)
+        a[..., :3] = a[..., :3] * (1 - k) + g * k
+        return
+    sat = a[..., :3].max(2) - a[..., :3].min(2)
+    jean = ((yy < .43) | ((yy < .47) & (sat > .045))) & ((xx < .315) | (xx > .69))
+    pull = ~jean & (yy < .84) & (sat < .13) & ~((yy > .70) & ((xx < .29) | (xx > .69)) & (sat > .05))
+    bas = l[jean][..., None]
+    a[..., :3][jean] = np.clip((.34 + bas * 1.35) * np.array([1.0, .90, .70], np.float32), 0, .92)
+    L = l[pull][..., None]
+    noir = np.clip((.16 - L) * 14, 0, 1); blanc = np.clip((L - .58) * 8, 0, 1)
+    c = np.clip(L * np.array([1.05, .24, .27], np.float32) * 1.15, 0, 1)
+    c = c * (1 - noir) + (L * 1.4 + .02) * np.array([.55, 1.0, .62], np.float32) * noir
+    c = c * (1 - blanc) + L * np.array([1.0, .93, .74], np.float32) * blanc
+    a[..., :3][pull] = c
 
 def exporter(f, morph=False, anim=False):
     bpy.ops.export_scene.gltf(filepath=f, export_format='GLB', export_image_format='AUTO', export_yup=True, export_apply=False,

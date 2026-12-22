@@ -747,7 +747,7 @@ func die(head: bool) -> void:
 			G.fx.dust(Vector3(x + randf_range(-2, 2), 0.2, z + randf_range(-2, 2)), 8)
 	if head:
 		var p := head_pos()
-		skel.set_bone_pose_scale(bi.head, Vector3.ONE * 0.001)
+		if boss or G.melee == null or not G.melee.tete(self): skel.set_bone_pose_scale(bi.head, Vector3.ONE * 0.001)
 		G.fx.blood_burst(p, 40, 1.6)
 	G.fx.blood_pool(Vector3(x + randf_range(-0.4, 0.4), 0, z + randf_range(-0.4, 0.4)), randf_range(1.2, 2.2))
 	if special == "gonfle" and G.speciaux: G.speciaux.burst(Vector3(x, 0.0, z))
@@ -758,12 +758,16 @@ func die(head: bool) -> void:
 		doll.impulse(push_v * 0.4)
 		_doll_limits()
 	elif ap != null:
+		for b in coupes: skel.set_bone_pose_scale(b, Vector3.ONE)          # la poupée se mesure sur un corps entier
 		doll = Poupee.make(self, skel, push_v, push_pt, ground_fn if ground_fn.is_valid() else Rues.floor_y)
+		for b in coupes: skel.set_bone_pose_scale(b, Vector3.ONE * 0.001)
 		if doll != null:
 			_doll_limits()
 			for m in model.find_children("*", "MeshInstance3D", true, false):
 				var u: float = _chain(model, m).basis.get_scale().x * SHARED[mkey].k
 				m.custom_aabb = AABB(Vector3(-2.5, -1.0, -2.5) / u, Vector3(5.0, H + 2.0, 5.0) / u)
+
+	if arme != "" and G.melee: G.melee.membres(self, head)
 
 ## Pas trop de corps à la fois : au-delà, les plus anciens s'endorment (plus de calcul) ou s'enfoncent plus tôt.
 func _doll_limits() -> void:
@@ -779,6 +783,12 @@ func _doll_limits() -> void:
 		awake[i].doll.sleep()
 	for i in maxi(0, bodies.size() - (max_bodies - 1)):
 		bodies[i].t = CORPSE_T
+
+## Coupé à l'arme de corps à corps (melee.gd) : os cachés, ce qui vient de le toucher.
+var coupes: Array = []
+var arme := ""
+var part := ""
+var coup_dir := Vector3.ZERO
 
 var headless: bool:
 	get: return skel.get_bone_pose_scale(bi.head).x < 0.5
@@ -965,6 +975,7 @@ func _animate_model(dt: float, v: float, run: bool) -> void:
 			return
 	anim.step(anim_acc)
 	anim_acc = 0.0
+	for b in coupes: skel.set_bone_pose_scale(b, Vector3.ONE * 0.001)
 	if bend > 0.01 and dead_t < 0.0: _bend_spine(bend)
 
 func animate(dt: float, v: float, run: bool) -> void:

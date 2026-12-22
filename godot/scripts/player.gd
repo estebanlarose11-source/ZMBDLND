@@ -332,7 +332,7 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 			Sfx.play("heart", -6.0)
 	hit_dir_t = maxf(0.0, hit_dir_t - dt)
 	# viser (petit coup de pouce vers la cible à la manette)
-	var can_ads: bool = I.ads and not W.get("noads", 0) and not sprint_on and reload <= 0.0 and swap <= 0.0 and knife <= 0.0
+	var can_ads: bool = I.ads and not W.get("noads", 0) and not sprint_on and reload <= 0.0 and swap <= 0.0 and knife <= 0.0 and not G.melee.en_main
 	ads = G.damp(ads, 1.0 if can_ads else 0.0, 14.0, dt)
 	if I.ads and not ads_was:
 		Sfx.play("ads", -18.0)
@@ -354,6 +354,7 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 	# H5 : appui court = recharger, tenu = garnir les chargeurs (manette : X quand il n'y a rien à faire)
 	G.weapons.reload_input(I.reload_p or pad_r, I.reload_h or (I.dev == "pad" and I.use_h and it == null), dt)
 	if I.swap_p: G.weapons.swap_to_idx(I.swap_to)
+	elif I.melee_p: G.melee.changer(2)
 	if I.knife_p: G.weapons.knife_start()
 	G.weapons.tick(dt, I, fwd)
 	# le recul revient tout seul

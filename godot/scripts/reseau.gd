@@ -317,7 +317,7 @@ func _envoyer_monde() -> void:
 		p.hp = P.hp_max; p.meds = maxi(1, int(p.meds)); p.battery = 100.0; p.jets = ["bouteille"]
 		for g in p.guns: g.wear = minf(float(g.wear), 0.3); g.jam = false
 		d.player = p
-		for k in ["fouille", "caches", "troc", "sac", "blessures", "chargeurs"]: d.erase(k)
+		for k in ["fouille", "caches", "melee", "troc", "sac", "blessures", "chargeurs"]: d.erase(k)
 	else:
 		for k in perso_ami: d[k] = perso_ami[k]
 	Grid.flow_now(P.x, P.z)
@@ -359,7 +359,7 @@ func _pret() -> void:
 func _mes_affaires() -> Dictionary:
 	var d: Dictionary = G.sauve.etat("duo")
 	var o := {}
-	for k in ["player", "chargeurs", "fouille", "caches", "troc", "sac", "blessures", "craft"]: o[k] = d[k]
+	for k in ["player", "chargeurs", "fouille", "caches", "melee", "troc", "sac", "blessures", "craft"]: o[k] = d[k]
 	return o
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -724,22 +724,25 @@ func _degats(n: int, dmg: float, head: bool, how: String, pt: Vector3, dir: Vect
 	if zb.hp <= 0.0:
 		zb.push_v = dir * clampf(dmg / 28.0, 1.4, 5.5); zb.push_pt = pt
 		zb.tueur = how
+		zb.arme = how if how in G.melee.MOTS else ""; zb.coup_dir = (dir + Vector3.UP * (1.4 if how == "golf" else 0.4)).normalized()
+		zb.part = "tete" if head else ("buste" if how == "scie" else ("jambe_" if pt.y - zb.gy() < zb.H * 0.47 else "bras_") + ["g", "d"].pick_random())
 		zb.die(head)
 		G.kills += 1
-	else: zb.hit(pt, dmg, head, dir, dmg >= 8.0 and how in ["gun", "bolt", "knife", "smash"])
+	else: zb.hit(pt, dmg, head, dir, dmg >= 8.0 and how in G.weapons.MARQUE)
 
 ## Un mort vient de tomber ici (zombie.die) : `tueur` = comment l'autre joueur l'a tué, vide si c'est moi.
 func tombe(zb, head: bool) -> void:
 	if not ami_la() or zb.loin or zb.prive or zb.nid == 0: return
-	_tombe.rpc_id(id_ami, zb.nid, zb.x, zb.z, head, zb.push_v, zb.push_pt, zb.tueur)
+	_tombe.rpc_id(id_ami, zb.nid, zb.x, zb.z, head, zb.push_v, zb.push_pt, zb.tueur, zb.arme, zb.part, zb.coup_dir)
 
 @rpc("any_peer", "call_remote", "reliable")
-func _tombe(n: int, x: float, z: float, head: bool, pv: Vector3, pp: Vector3, tueur: String) -> void:
+func _tombe(n: int, x: float, z: float, head: bool, pv: Vector3, pp: Vector3, tueur: String, arme: String, part: String, cd: Vector3) -> void:
 	var zb = _par_nid.get(n)
 	if zb == null or not is_instance_valid(zb) or zb.dead: return
 	if Vector2(zb.x - x, zb.z - z).length() > 1.0: zb.x = x; zb.z = z; zb.position = Vector3(x, zb.gy(), z)
 	zb.hp = 0.0
 	zb.push_v = pv; zb.push_pt = pp
+	zb.arme = arme; zb.part = part; zb.coup_dir = cd
 	zb.loin = true
 	zb.rising = false
 	zb.die(head)
@@ -749,6 +752,17 @@ func _tombe(n: int, x: float, z: float, head: bool, pv: Vector3, pp: Vector3, tu
 		if head: G.heads += 1
 		G.player.rumble(0.3, 0.3, 0.08)
 		G.kill.emit(zb, head, tueur)
+
+## Un bras coupé sur un zombie encore debout : l'autre le voit aussi.
+func membre(zb, part: String, dir: Vector3) -> void:
+	if _echo or not ami_la() or zb.prive or zb.nid == 0: return
+	_membre.rpc_id(id_ami, zb.nid, part, dir)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _membre(n: int, part: String, dir: Vector3) -> void:
+	var zb = _par_nid.get(n)
+	if zb != null and is_instance_valid(zb) and not zb.dead and not zb.coupes.has(G.melee._bone(zb, part)): _echo = true; G.melee.couper(zb, part, dir); _echo = false
+var _echo := false
 
 # ------------------------------------------------------------------ l'histoire partagée
 func _ou_on_en_est() -> Dictionary:

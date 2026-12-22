@@ -356,6 +356,7 @@ func search(sp: Dictionary) -> void:
 		last_got = [item]
 		G.acces.give(item)
 		return
+	if G.melee: G.melee.on_search(String(sp.id))
 	if G.caches: G.caches.on_search(String(sp.id))   # H3 : l'arme de la cache apparaît dessus
 	var got := roll(sp.kind)
 	if sp.get("cadenas", false): got = ["zd", "zd", "zd", "munitions", "trousse"]     # un coffre : ça valait la peine

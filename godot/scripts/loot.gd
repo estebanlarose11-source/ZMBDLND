@@ -68,7 +68,7 @@ func _on_kill(zb, _head: bool, how: String) -> void:
 	if since >= PITY or randf() < chance():
 		since = 0
 		drop("ammo", zb.x, zb.z, y)
-	elif how == "knife" and randf() < 0.25:
+	elif how in G.melee.MOTS and randf() < 0.25:
 		# au couteau, on fouille de près : un peu plus de chances
 		since = 0
 		drop("ammo", zb.x, zb.z, y)

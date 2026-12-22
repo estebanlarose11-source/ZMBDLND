@@ -69,10 +69,19 @@ func lancer() -> void:
 			if g == "vise" or g == "tir": G.inp.ads = true
 			if g == "tir" and i > 20: G.inp.fire = true; G.inp.fire_p = i % 3 == 0
 			G.mains.force = g if g in ["fouille", "planche", "soin"] else ""
+			if g.begins_with("arme-"):                 # arme-batte : en main ; arme-golf-0.46 : le coup est parti, on fige après n images
+				var ar := g.split("-")
+				if i == 0: G.melee.possede = G.melee.ORDRE.duplicate(); G.melee.arme = ar[1]; G.melee.en_main = true; G.melee.moteur = 2
+				G.mains.k = 1.0; G.mains.geste = "melee"
+				if ar.size() > 2:
+					if ar[1] == "tronco": G.inp.fire = i > 6
+					elif i == 8: G.melee.frapper(ar.size() > 3)
+				if i == 25 and ar.size() > 2:
+					for q in int(ar[2]): M._process(1.0 / 30.0); P.yaw = deg_to_rad(float(p[2])); P.pitch = deg_to_rad(float(p[3]))
 			if g == "torche": P.torch_on = true
 			if g.begins_with("ami"): _ami(i, g)
 		await _photo(nom)
-		G.inp.ads = false; G.inp.fire = false; G.mains.force = ""
+		G.inp.ads = false; G.inp.fire = false; G.mains.force = ""; G.melee.en_main = false
 		if g.begins_with("ami"): G.reseau.hote = false; G.reseau.id_ami = 0; G.reseau._ranger_corps(); G.reseau.set_process(true)
 	print("PHOTOS FIN")
 	get_tree().quit()

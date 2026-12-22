@@ -21,6 +21,7 @@ var reload_h := false             # H5 : R tenu (garnir les chargeurs)
 var swap_p := false
 var swap_to := -1
 var knife_p := false
+var melee_p := false                  # croix droite : arme de corps à corps, puis la suivante
 var heal_p := false               # H ou croix bas : trousse de soin
 var torch_p := false              # L ou croix haut : lampe torche
 var throw_p := false              # G ou LB : lancer une bouteille, une brique (étape 20)
@@ -174,6 +175,7 @@ func poll() -> void:
 	elif k3: swap_to = 2
 	_wheel = 0
 	knife_p = kv or pb or prb or prs
+	melee_p = pdr
 	heal_p = kh or pdd
 	torch_p = kl or pdu
 	ordre_p = _ke(G.key_of("ordre"))

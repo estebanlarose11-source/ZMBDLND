@@ -63,7 +63,7 @@ func etat(why := "") -> Dictionary:
 		"chargeurs": G.weapons.drops_state(),
 		"fouille": G.fouille.done.duplicate(),
 		"acces": G.acces.state(),
-		"caches": G.caches.state(),
+		"caches": G.caches.state(), "melee": G.melee.state(),
 		"troc": G.troc.state(),
 		"sac": G.sac.state(),
 		"blessures": G.bless.state(),
@@ -165,6 +165,7 @@ func charger(d: Dictionary) -> void:
 	G.bless.restore(d.get("blessures"))
 	if G.refuges: G.refuges.last = String(d.get("refuge", ""))
 	G.sac.restore(d.get("sac"))
+	G.melee.restore(d.get("melee"))
 	G.caches.restore(d.get("caches"))          # après la fouille : les caisses déjà fouillées montrent leur arme
 	G.docs.restore(Array(d.get("documents", [])))
 	P.guns = []

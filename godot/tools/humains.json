@@ -103,6 +103,12 @@
    {
     "treillis": 1
    }
+  ],
+  "hubert": [
+   "Adults/Male_Adult_13",
+   {
+    "golfeur": 1
+   }
   ]
  },
  "anims": {

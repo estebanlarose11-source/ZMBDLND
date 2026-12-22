@@ -1478,10 +1478,88 @@ def make_vivant():
         write(f'sirene_loin_{i}', _loin(x, rng, 1600, ((0.33, 0.4), (0.71, 0.25), (1.2, 0.12))), 0.6)
 
 
+# ------------------------------------------------------------------ armes de corps à corps et tronçonneuse (melee.gd)
+def _elan(d, f0, f1, rng, grave=0.0):
+    """L'air fendu : un souffle dont la hauteur monte puis retombe au passage de l'arme."""
+    n = N(d); t = tt(n) / d; x = np.zeros(n); w = noise(n, rng); pas = 480
+    for i in range(0, n, pas):
+        c = f0 + (f1 - f0) * np.sin(np.pi * min(1, (i / n) * 1.15)) ** 2
+        a = max(0, i - 2000); seg = bp(w[a:i + pas], c * 0.7, c * 1.5)
+        x[i:i + pas] = seg[-min(pas, n - i):] if i + pas <= n else seg[-(n - i):]
+    x *= np.sin(np.pi * np.clip(t * 1.1, 0, 1)) ** 2.2
+    if grave: x += lp(noise(n, rng), 260) * np.sin(np.pi * t) ** 3 * grave
+    return x
+
+
+def _mouille(n, rng, k=14, f=(180, 900)):
+    """Bruits de chair : petites bulles et succions rapprochées."""
+    x = np.zeros(n)
+    for _ in range(k):
+        m = N(rng.uniform(0.02, 0.07))
+        place(x, _sweep(m, rng.uniform(*f), rng.uniform(90, 260), 0.012) * env(m, 0.002, 0.016) * rng.uniform(0.2, 0.7), rng.uniform(0.0, n / SR * 0.6))
+    return x
+
+
+def make_melee():
+    rng = np.random.default_rng(2612)
+    for i in range(4):
+        write(f'elan_leger_{i}', _elan(rng.uniform(0.22, 0.28), 700, 3400, rng), 0.5)
+        write(f'elan_lourd_{i}', _elan(rng.uniform(0.34, 0.42), 320, 1500, rng, 0.8), 0.6)
+    for i in range(4):                                        # la lame entre : sifflement bref, chair, os
+        n = N(0.55); x = hp(noise(n, rng), 2600) * env(n, 0.001, 0.035) * 0.8
+        x += bp(noise(n, rng), 300, 1500) * env(n, 0.003, 0.07) * 1.3 + _mouille(n, rng)
+        x += _sweep(n, 170, 60, 0.05) * env(n, 0.001, 0.07) * 1.1
+        for k in range(3): place(x, click(N(0.05), rng.uniform(900, 2400), 0.006, rng) * 0.6, rng.uniform(0.0, 0.05))
+        write(f'tranche_{i}', verb(sat(x, 1.8), IR_SMALL, 0.12, dur=0.7), 0.95)
+    for i in range(4):                                        # l'arme lourde : coup sourd, crâne qui craque
+        n = N(0.7); x = _sweep(n, 150, 42, 0.05) * env(n, 0.001, 0.13) * 1.8 + lp(noise(n, rng), 500) * env(n, 0.001, 0.05) * 1.4
+        for k in range(rng.integers(6, 11)):
+            place(x, click(N(0.06), rng.uniform(700, 2600), rng.uniform(0.004, 0.012), rng) * rng.uniform(0.4, 1.1), rng.exponential(0.03))
+        x += _mouille(n, rng, 10)
+        write(f'ecrase_{i}', verb(sat(x, 2.0), IR_SMALL, 0.14, dur=0.8), 0.95)
+    for i in range(3):                                        # un membre se détache : os qui casse net, succion, giclée
+        n = N(1.0); x = click(n, 1300, 0.014, rng) * 1.4 + click(n, 620, 0.03, rng) * 0.9
+        for k in range(7): place(x, click(N(0.05), rng.uniform(800, 3000), 0.007, rng) * 0.7, rng.uniform(0.01, 0.13))
+        x += bp(noise(n, rng), 260, 1200) * np.clip(tt(n) / 0.05, 0, 1) * env(n, 0.05, 0.12) * 1.1 + _mouille(n, rng, 22)
+        x += bp(noise(n, rng), 900, 3800) * env(n, 0.09, 0.3) * 0.28
+        write(f'arrache_{i}', verb(sat(x, 1.7), IR_SMALL, 0.15, dur=1.0), 0.95)
+    for i in range(2):                                        # le morceau tombe et roule
+        n = N(0.4); x = _sweep(n, 120, 55, 0.04) * env(n, 0.001, 0.06) + _mouille(n, rng, 6) * 0.8 + lp(noise(n, rng), 700) * env(n, 0.001, 0.03)
+        write(f'morceau_{i}', x, 0.8)
+    n = N(1.3)                                                # le club : « ping » de titane ; la poêle : le gong
+    write('golf_ping', verb(modal(n, [3150, 4720, 6900, 9300], [0.32, 0.2, 0.1, 0.06], [1, 0.6, 0.35, 0.2], rng) + click(n, 2400, 0.004, rng) * 0.8, IR_SMALL, 0.12, dur=1.2), 0.8)
+    n = N(1.8)
+    write('poele_gong', verb(modal(n, [388, 655, 1012, 1490, 2230], [0.75, 0.55, 0.4, 0.22, 0.1], [1, 0.8, 0.6, 0.45, 0.3], rng) + click(n, 900, 0.01, rng), IR_SMALL, 0.15, dur=1.7), 0.85)
+    for i in range(2):                                        # métal contre mur
+        n = N(0.7); f = rng.uniform(0.9, 1.15)
+        write(f'metal_mur_{i}', verb(modal(n, [820 * f, 1930 * f, 3360 * f, 5200 * f], [0.12, 0.09, 0.05, 0.03], [1, 0.8, 0.5, 0.3], rng) + lp(noise(n, rng), 1500) * env(n, 0.001, 0.02) * 0.8, IR_SMALL, 0.2, dur=0.8), 0.8)
+    # la tronçonneuse : un deux-temps, chaque explosion compte. d (s), tours (Hz, tableau), charge
+    def moteur(d, hz, charge, seed):
+        r = np.random.default_rng(seed); n = N(d); x = np.zeros(n); p = 0.0; prev = 0.0
+        while p < d:
+            f = float(hz(p)); m = N(0.03)
+            c = np.sin(2 * np.pi * r.uniform(105, 125) * tt(m)) * env(m, 0.001, 0.009) * 1.3 + bp(noise(m, r), 300, 2600) * env(m, 0.0008, 0.005) * (1.0 + charge)
+            place(x, c * r.uniform(0.75, 1.1), p); p += 1.0 / f * r.uniform(0.965, 1.035)
+        t = tt(n); F = np.array([hz(a) for a in t[::480]]); F = np.interp(t, t[::480], F); ph = 2 * np.pi * np.cumsum(F) / SR
+        x += (np.sign(np.sin(ph)) * 0.25 + np.sin(ph * 2.0) * 0.3 + np.sin(ph * 3.01) * 0.18) * (0.5 + charge * 0.6)
+        x += bp(noise(n, r), 2500, 8000) * (0.04 + 0.16 * charge) * (0.6 + 0.4 * np.sign(np.sin(ph * 5)))          # la chaîne
+        return peaking(sat(x, 2.2 + charge), 1500, 1.2, 5)
+    write_ogg('tronco_ralenti', loopify(moteur(4.0, lambda t: 31 + 1.5 * np.sin(t * 9), 0.0, 1), 0.5)[0])
+    write_ogg('tronco_fond', loopify(moteur(4.0, lambda t: 128 + 4 * np.sin(t * 23) + 3 * np.sin(t * 7), 0.9, 2), 0.5)[0])
+    write_ogg('tronco_coupe', loopify(moteur(3.0, lambda t: 88 + 14 * np.sin(t * 31) + 8 * np.sin(t * 13), 1.0, 3) + bp(noise(N(3.0), rng), 300, 1600) * (0.5 + 0.5 * np.clip(smooth_noise(N(3.0), 18, rng), 0, 1)) * 0.9, 0.4)[0])
+    d = 2.3; n = N(d); x = np.zeros(n)                        # deux coups de lanceur, puis elle prend
+    for a in (0.0, 0.62):
+        m = N(0.34); f = np.linspace(500, 1500, m)
+        place(x, bp(noise(m, rng), 500, 3500) * np.sin(np.pi * tt(m) / 0.34) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * np.cumsum(f / 14) / SR))) * 0.8, a)
+        place(x, moteur(0.2, lambda t: 24, 0.0, 9) * 0.35, a + 0.24)
+    y = moteur(1.05, lambda t: 30 + 105 * np.exp(-((t - 0.35) / 0.22) ** 2), 0.5, 5); place(x, y / np.abs(y).max() * np.abs(x).max() * 1.5, 1.22)
+    write('tronco_demarre', x, 0.95)
+
+
 if __name__ == '__main__':
     import sys
-    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction', 'bruit', 'fouille', 'souffle', 'vivant']
+    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction', 'bruit', 'fouille', 'souffle', 'vivant', 'melee']
     for k in only:
         print('…', k, flush=True)
-        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction, 'bruit': make_bruit, 'fouille': make_fouille, 'souffle': make_souffle, 'vivant': make_vivant}[k]()
+        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction, 'bruit': make_bruit, 'fouille': make_fouille, 'souffle': make_souffle, 'vivant': make_vivant, 'melee': make_melee}[k]()
     print('ok', len(os.listdir(OUT)), 'fichiers')

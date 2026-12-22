@@ -1757,6 +1757,10 @@ func lieu(n: String) -> void:
 	zone_l.text = n.to_upper()
 	zone_t = 0.0
 
+## Une arme de corps à corps prise en main : son nom et la touche pour changer.
+func toast_melee(a: String) -> void:
+	_on_message("%s · %s : ARME SUIVANTE" % [String(G.melee.ARMES[a].nom).to_upper(), "CROIX DROITE" if G.inp.dev == "pad" else "3"], Color("#e8e0c0"))
+
 func _on_gun(id: String) -> void:
 	_on_message(String(G.WEAPONS[id].name).to_upper(), Color("#e8e0c0"))
 
@@ -1780,11 +1784,14 @@ func tick(dt: float, prompt) -> void:
 	var w: Dictionary = G.WEAPONS[g.id]
 	var nt: int = G.troc.total() if G.troc else 0
 	pts_l.text = ("%d OBJET%s DE TROC" % [nt, "S" if nt > 1 else ""]) if nt > 0 else ""
-	wname_l.text = String(w.name).to_upper()
-	mag_l.text = "—" if w.get("melee", 0) else str(int(g.mag))
-	mag_l.label_settings.font_color = Color("#ff4030") if (g.mag <= ceili(w.mag * 0.25) and not w.get("melee", 0)) else (Color("#7fe8ff") if w.has("energy") else Color.WHITE)
+	var me: bool = G.melee != null and G.melee.en_main
+	wname_l.text = String(G.melee.ARMES[G.melee.arme].nom if me else w.name).to_upper()
+	var scie: bool = me and G.melee.arme == "tronco"
+	mag_l.text = str(int(ceilf(G.melee.essence))) if scie else ("—" if me or w.get("melee", 0) else str(int(g.mag)))
+	mag_l.label_settings.font_color = Color("#ff4030") if ((G.melee.essence < 20.0) if scie else (g.mag <= ceili(w.mag * 0.25) and not me and not w.get("melee", 0))) else (Color("#7fe8ff") if w.has("energy") else Color.WHITE)
 	res_l.text = ("/ " + str(G.weapons.cap(g)) + " ϟ") if w.has("energy") else ("" if w.get("melee", 0) else "/ " + str(G.weapons.spare(g)))
-	cond_l.text = G.weapons.status(g)
+	if me: res_l.text = "% ESSENCE" if scie else ""
+	cond_l.text = "" if me else G.weapons.status(g)
 	bless_l.text = G.bless.status()
 	if G.bless.bleed > 0: bless_l.modulate.a = 0.65 + 0.35 * sin(G.time * 5.0)
 	else: bless_l.modulate.a = 1.0

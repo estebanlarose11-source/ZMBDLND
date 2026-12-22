@@ -13,6 +13,9 @@ var _os := {}
 var _repos: Array[Transform3D] = []
 var _marteau: Node3D
 var _bande: MeshInstance3D
+var _arme: Node3D                       # l'arme de corps à corps tenue (melee.gd)
+var _arme_id := ""
+var _sang: StandardMaterial3D
 
 func _ready() -> void:
 	if not ResourceLoader.exists("res://assets/humains/bras.glb"): return
@@ -102,18 +105,26 @@ func tick(dt: float) -> void:
 	if _sk == null: return
 	var P = G.player
 	var on := force != ""
-	if on: geste = force
+	var voulu := force
+	if on: pass
 	elif G.mode == "play" and P.hold_k > 0.0:
-		on = true; geste = "planche" if String(P.hold_id).begins_with("barri") else "fouille"
+		on = true; voulu = "planche" if String(P.hold_id).begins_with("barri") else "fouille"
 	elif G.mode == "play" and P.heal_left > 0.0 and not G.inp.fire and not G.inp.ads:
-		on = true; geste = "soin"
-	k = move_toward(k, 1.0 if on else 0.0, dt * (4.2 if on else 5.0))
+		on = true; voulu = "soin"
+	var vite := 1.0
+	if G.melee and G.melee.montree():
+		if not on: on = true; voulu = "melee"; vite = 3.2 if not G.melee.en_main else 1.6
+	if on and voulu != geste and k > 0.0: on = false; vite = 2.0          # on range d'abord ce qu'on tient
+	elif on: geste = voulu
+	k = move_toward(k, 1.0 if on else 0.0, dt * (4.2 if on else 5.0) * vite)
 	visible = k > 0.0
 	if not visible: _t = 0.0; return
 	_t += dt
 	var e := G.smooth(k)
 	for i in _sk.get_bone_count(): _sk.set_bone_pose(i, _repos[i])
-	for c in ["L", "R"]:
+	if _arme: _arme.visible = geste == "melee"
+	if geste == "melee": _tient_arme(e)
+	else: for c in ["L", "R"]:
 		var s := 1.0 if c == "R" else -1.0
 		var p := _t * 1.0 + (0.0 if c == "R" else 2.1)
 		var but: Vector3; var av := Vector3(-0.25 * s, -0.35, -1.0); var paume := Vector3(-0.35 * s, -1.0, 0.1); var pli := 0.35
@@ -139,6 +150,58 @@ func tick(dt: float) -> void:
 
 	if _marteau: _marteau.visible = geste == "planche"
 	_bande.visible = geste == "soin"
+
+## L'arme de corps à corps, à sa place dans la vue, et les mains dessus.
+func _tient_arme(e: float) -> void:
+	var M = G.melee
+	var a: String = M.coup.arme if M.coup != null else M.arme
+	if a != _arme_id:
+		if _arme: _arme.queue_free()
+		_arme_id = a
+		_arme = Node3D.new(); _sk.add_child(_arme)
+		var m: Node3D = M.modele(a)
+		if m: _arme.add_child(m)
+		_objet(_arme)
+		if _sang == null:
+			_sang = StandardMaterial3D.new()
+			_sang.albedo_color = Color(0.22, 0.008, 0.006, 0.0); _sang.roughness = 0.2; _sang.metallic_specular = 0.8
+			_sang.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			_sang.albedo_texture = _taches(); _sang.uv1_triplanar = true; _sang.uv1_scale = Vector3.ONE * 3.4
+			_sang.use_fov_override = true; _sang.fov_override = FOV; _sang.use_z_clip_scale = true; _sang.z_clip_scale = 0.15
+		for g in _arme.find_children("*", "MeshInstance3D", true, false): g.material_overlay = _sang
+	_sang.albedo_color.a = M.sang * 0.95
+	var r: Array = M.pose()
+	var B: Basis = r[1]
+	var p: Vector3 = Vector3(0.3, -0.75, -0.25).lerp(r[0], e)
+	var v := (global_transform.affine_inverse() * _sk.global_transform).affine_inverse()
+	var ku := 1.0 / maxf(_sk.global_transform.basis.get_scale().x, 1e-4)
+	_arme.transform = Transform3D((v.basis.orthonormalized() * B).scaled(Vector3.ONE * ku), v * p)
+	var u := B.y; var av := -B.z; var A: Dictionary = M.ARMES[a]
+	if a == "tronco":
+		_pose_main("R", 1.0, p + B * Vector3(0, 0, 0.0), (u - av * 0.25).normalized(), -B.x if B.x.x > 0 else B.x, 1.15)
+		_pose_main("L", -1.0, p + B * Vector3(-0.015, 0.335, 0.165), (B * Vector3(0.45, 0.9, 0.0)).normalized(), av, 1.45)
+		return
+	_pose_main("R", 1.0, p, av, u.cross(av), 1.5)
+	if A.has("g2"):                                # la main gauche glisse vers l'autre quand on arme le coup
+		var g2: float = A.g2
+		if u.z > -0.3: g2 = lerpf(g2, 0.10 * signf(g2), clampf((u.z + 0.3) / 0.4, 0.0, 1.0))
+		if g2 > 0.0 and p.z + u.z * g2 < -0.60: g2 = maxf(0.09, (-0.60 - p.z) / u.z)          # à portée de bras
+		_pose_main("L", -1.0, p + u * g2, av, -u.cross(av), 1.5)
+	else: _bras("L", -1.0, Vector3(-0.30, -0.62, -0.22), Vector3(-0.1, -0.2, -1).normalized(), Vector3(0.3, -1, 0).normalized(), 0.6)
+
+## La main fermée autour d'un manche qui passe en « p ».
+func _pose_main(c: String, s: float, p: Vector3, av: Vector3, paume: Vector3, pli: float) -> void:
+	_bras(c, s, p - av * 0.078 - paume * 0.032, av, paume, pli)
+
+static func _taches() -> ImageTexture:
+	var n := FastNoiseLite.new(); n.seed = 7; n.frequency = 0.05; n.fractal_octaves = 5; n.fractal_gain = 0.62
+	var im := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	for y in 128:
+		for x in 128:
+			var a := clampf((n.get_noise_2d(x, y) - 0.02) * 4.0, 0.0, 1.0)
+			im.set_pixel(x, y, Color(1, 1, 1, a))
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
 
 ## Le creux de la main : entre le poignet et le milieu des doigts, côté paume.
 func _tenir(o: Node3D, c: String, axe: Vector3, av: Vector3, paume: Vector3) -> void:

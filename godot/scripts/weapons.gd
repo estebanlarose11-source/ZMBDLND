@@ -66,7 +66,6 @@ var W: Dictionary
 var vm_root: Node3D                 # suit la caméra
 var models := {}
 var cur_m = null
-var knife_m: Dictionary
 var kick := 0.0
 var sprint_k := 0.0                 # R3 : pose de course (0 → 1, en douceur)
 var kick_r := 0.0
@@ -76,6 +75,8 @@ var last_yaw := INF
 var last_pitch := INF
 var muzzle_light: OmniLight3D
 var last_fire := -9.0               # heure du dernier tir (1re balle pile au centre en visée)
+const MARQUE := ["gun", "bolt", "knife", "smash", "lame", "masse", "golf", "scie"]      # ce qui laisse une plaie
+const VISE := ["gun", "bolt", "knife", "lame", "masse", "golf", "scie"]                 # ce qui part de l'œil
 const FIRST_SHOT := 0.28            # temps sans tirer pour que la balle suivante reparte pile au centre
 var flash_mat: StandardMaterial3D
 var arms := {}
@@ -111,9 +112,6 @@ func _ready() -> void:
 	muzzle_light.shadow_enabled = false
 	muzzle_light.light_volumetric_fog_energy = 2.0
 	G.main.add_child(muzzle_light)
-	knife_m = gun_instance("knife", true)
-	knife_m.g.visible = false
-	G.camera.add_child(knife_m.g)
 	# (plus de chargement des armes en tâche de fond : en rendu Vulkan, il se bloquait avec le chargement des zombies
 	#  et le jeu restait figé au démarrage ; les armes se chargent une par image pendant l'écran titre, _process)
 
@@ -925,6 +923,7 @@ func drops_restore(s) -> void:
 		if W.has(String(e.id)): drop_mag(String(e.id), int(e.n), Vector3(e.p[0], e.p[1], e.p[2]))
 
 func swap_to_idx(to: int) -> void:
+	if G.melee.changer(to): return
 	if P.guns.size() < 2 or P.swap > 0.0 or P.knife > 0.0: return
 	if to < 0: to = (P.cur + 1) % P.guns.size()
 	if to == P.cur or to >= P.guns.size(): return
@@ -966,10 +965,8 @@ func take_gun(id: String, g = null) -> void:
 	G.gun_taken.emit(id)
 
 func knife_start() -> void:
-	if P.knife > 0.0 or P.swap > 0.0: return
-	P.knife = 0.5; P.knife_hit = false; P.reload = 0.0
-	Sfx.play("knife", -4.0)
-	G.noise(Vector3(P.x, P.y, P.z), 1.5, "pas")          # étape 20 : le couteau, presque rien
+	if P.swap > 0.0: return
+	G.melee.frapper(false, true)                         # l'arme de corps à corps du moment (melee.gd)
 
 var _auto_reload := -1.0
 func tick(dt: float, I, fwd: Vector3) -> void:
@@ -983,10 +980,7 @@ func tick(dt: float, I, fwd: Vector3) -> void:
 		P.reload -= dt
 		if P.reload <= 0.0: _end_reload(g, w)
 	_garnish(dt, g)
-	if P.knife > 0.0:
-		P.knife -= dt
-		if not P.knife_hit and P.knife < 0.3:
-			P.knife_hit = true; knife_strike(fwd)
+	if G.melee.tick(dt, I): return
 	if _auto_reload >= 0.0:
 		_auto_reload -= dt
 		if _auto_reload < 0.0 and G.mode == "play": start_reload()
@@ -1236,14 +1230,16 @@ func shoot_ray(o: Vector3, d: Vector3, w: Dictionary, acc: Dictionary) -> Dictio
 ## Dégâts sur un zombie (balle, couteau, explosion). Les points et la menace écoutent les signaux.
 func damage_zombie(zb, dmg: float, head: bool, how: String, pt: Vector3) -> void:
 	if zb.dead: return
+	zb.arme = how if G.melee and how in G.melee.MOTS else ""
+	if zb.arme == "": zb.part = ""; zb.coup_dir = Vector3.ZERO
 	if zb.loin:
 		# mené par l'autre PC : il compte les dégâts, on montre le coup tout de suite
 		var ld: Vector3 = pt - G.camera.global_position
-		if not how in ["gun", "bolt", "knife"]: ld = Vector3(zb.x - P.x, 0.0, zb.z - P.z)
+		if not how in VISE: ld = Vector3(zb.x - P.x, 0.0, zb.z - P.z)
 		ld = ld.normalized() if ld.length() > 1e-3 else Vector3.ZERO
 		G.fx.blood_burst(pt, 16 if head else 8, 1.0)
 		Sfx.play3d("flesh_head" if head else "flesh", pt, -2.0)
-		if dmg >= 8.0 and how in ["gun", "bolt", "knife", "smash"]: zb.wound(pt, ld, head)
+		if dmg >= 8.0 and how in MARQUE: zb.wound(pt, ld, head)
 		zb.p_flinch = 1.0
 		G.reseau.degats(zb, dmg, head, how, pt, ld)
 		G.hit.emit(zb, head, how)
@@ -1257,15 +1253,15 @@ func damage_zombie(zb, dmg: float, head: bool, how: String, pt: Vector3) -> void
 		pd.y = maxf(pd.y, -0.2)
 		zb.push_v = pd.normalized() * clampf(dmg / 28.0, 1.4, 5.5) if pd.length() > 1e-3 else Vector3.ZERO
 		zb.push_pt = pt
-		if not head and dmg >= 8.0 and how in ["gun", "bolt", "knife", "smash"]: zb.wound(pt, pd.normalized(), false)
+		if not head and dmg >= 8.0 and how in MARQUE: zb.wound(pt, pd.normalized(), false)
 		zb.die(head); G.kills += 1
 		if head: G.heads += 1
 		P.rumble(0.3, 0.3, 0.08)
 		G.kill.emit(zb, head, how)
 	else:
 		var hd: Vector3 = pt - G.camera.global_position
-		if how != "gun" and how != "bolt" and how != "knife": hd = Vector3(zb.x - P.x, 0.0, zb.z - P.z)
-		var mark: bool = dmg >= 8.0 and how in ["gun", "bolt", "knife", "smash"]
+		if not how in VISE: hd = Vector3(zb.x - P.x, 0.0, zb.z - P.z)
+		var mark: bool = dmg >= 8.0 and how in MARQUE
 		zb.hit(pt, dmg, head, hd.normalized() if hd.length() > 1e-3 else Vector3.ZERO, mark); G.hit.emit(zb, head, how)
 
 func splash(p: Vector3, w: Dictionary) -> void:
@@ -1273,24 +1269,6 @@ func splash(p: Vector3, w: Dictionary) -> void:
 		if zb.dead: continue
 		var d := Vector3(zb.x - p.x, (0.9 - p.y) * 0.5, zb.z - p.z).length()
 		if d < w.splash: damage_zombie(zb, w.sdmg * (1.0 - d / w.splash * 0.5), false, "gun", Vector3(zb.x, 1.1, zb.z))
-
-func knife_strike(fwd: Vector3) -> void:
-	var best = null
-	var bd := 2.6
-	for zb in G.zombies:
-		if not zb.active: continue
-		var dx: float = zb.x - P.x
-		var dz: float = zb.z - P.z
-		var d := sqrt(dx * dx + dz * dz)
-		if d < bd and (dx * fwd.x + dz * fwd.z) / d > 0.55: bd = d; best = zb
-	if best == null: return
-	if bd > 1.4:
-		var k := (bd - 1.1) / bd
-		P.x += (best.x - P.x) * k; P.z += (best.z - P.z) * k
-		var c := Grid.collide(Vector2(P.x, P.z), 0.36); P.x = c.x; P.z = c.y
-	P.rumble(0.7, 0.3, 0.12)
-	Sfx.play3d("stab", Vector3(best.x, 1.3, best.z), 0.0)
-	damage_zombie(best, 150, false, "knife", Vector3(best.x, 1.2, best.z))
 
 ## Visée : petit recalage de l'arme (repère de m.g, qui vaut celui de la caméra quand l'arme est au repos) pour que le
 ## cran de mire et le guidon soient pile sur l'axe de la caméra (le centre de l'écran), quelle que soit la pose de
@@ -1385,7 +1363,6 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 	if P.swap > 0.0 and not (pk and P.swap_to < 0 and m.clips.has("draw")):
 		var s2: float = sin((P.swap / 0.5) * PI)
 		pos.y -= s2 * 0.3; rx -= s2 * 0.6
-	if P.knife > 0.0: pos.y -= 0.25
 	G.mains.tick(dt)
 	if G.mains.k > 0.0:                         # il a besoin de ses mains : l'arme descend
 		var mk := G.smooth(minf(1.0, G.mains.k * 1.4))
@@ -1398,13 +1375,7 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 	if G.mode == "dead": pos.y -= 0.6
 	vm_root.position = Vector3(G.damp(vm_root.position.x, pos.x, 25, dt), G.damp(vm_root.position.y, pos.y, 25, dt), G.damp(vm_root.position.z, pos.z, 25, dt))
 	vm_root.rotation = Vector3(rx, ry, rz)
-	var kg: Node3D = knife_m.g
-	kg.visible = P.knife > 0.0
-	if P.knife > 0.0:
-		var k2: float = 1.0 - P.knife / 0.5
-		var s3 := sin(k2 * PI)
-		kg.position = Vector3(0.14 - s3 * 0.12, -0.14 + s3 * 0.05, -0.28 - s3 * 0.22)
-		kg.rotation = Vector3(-0.3 + s3 * 0.3, 0.4 - s3 * 0.6, -0.5 + s3 * 0.8)
+	vm_root.visible = G.mains.k < 0.97
 	flash_t -= dt
 	var on := flash_t > 0.0
 	var blast: bool = w.get("blast", 0) == 1
