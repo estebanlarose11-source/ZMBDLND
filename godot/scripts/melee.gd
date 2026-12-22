@@ -84,6 +84,7 @@ var _ral: AudioStreamPlayer
 var _fond: AudioStreamPlayer
 var _via: AudioStreamPlayer
 var serie: Array = []                   # heures des derniers morts au corps à corps
+var dernier := ""                      # essais : le membre visé par le dernier coup
 var journal := {}                       # essais : ce qui a été coupé
 
 func build() -> void:
@@ -106,6 +107,8 @@ func build() -> void:
 		if id in BIDONS:
 			var b: Vector2 = G.caches._beside(sp.front, sp.yaw + PI)
 			_poser(id, "bidon", Vector3(b.x, Rues.floor_y(b.x, b.y), b.y), randf() * TAU, false)
+	var g := _poser("club_ratelier", "golf", Vector3(-186.2, Club.H + 1.02, -81.11), 0.0, false)      # au râtelier du clubhouse
+	g.node.rotation = Vector3(PI, PI / 2 + 0.2, 0.0)
 	print("MELEE %d armes et bidons" % ramasses.size())
 
 func _dessus(sp: Dictionary) -> float:
@@ -588,6 +591,7 @@ func membres(zb, head: bool) -> void:
 	if zb.boss or zb.special == "gonfle": return
 	var d: Vector3 = zb.coup_dir if zb.coup_dir.length() > 0.1 else Vector3.UP
 	var part: String = zb.part
+	dernier = part
 	match zb.arme:
 		"scie":
 			if part == "" or part == "tete": part = "" if head else "buste"

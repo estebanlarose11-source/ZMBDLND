@@ -21,6 +21,7 @@ var mus: AudioStreamPlayer
 var tens_k := 0.0
 var music_on := ""
 var duck := 0.0          # 0 → 1 quand la radio parle : musique, ambiance et bruits baissent un peu
+var parle := 0.0                       # une voix se fait entendre : le reste baisse
 
 
 func _ready() -> void:
@@ -59,7 +60,7 @@ func _buses() -> void:
 	var lim := AudioEffectHardLimiter.new()
 	lim.ceiling_db = -0.5
 	AudioServer.add_bus_effect(0, lim)
-	for b in [["SFX", -2.0], ["Armes", 0.0], ["Voix", -1.0], ["Amb", -6.0], ["Musique", -8.0], ["UI", -6.0], ["Radio", 1.0], ["Dialogue", 1.5]]:
+	for b in [["SFX", -2.0], ["Armes", 0.0], ["Voix", -1.0], ["Amb", -6.0], ["Musique", -8.0], ["UI", -6.0], ["Radio", 1.0], ["Dialogue", 3.0]]:
 		var i := AudioServer.bus_count
 		AudioServer.add_bus(i)
 		AudioServer.set_bus_name(i, b[0])
@@ -73,6 +74,10 @@ func _buses() -> void:
 	c.release_ms = 120.0
 	c.gain = 2.0
 	AudioServer.add_bus_effect(AudioServer.get_bus_index("Armes"), c)
+	# les voix : toujours au même niveau, devant le reste
+	var v := AudioEffectCompressor.new()
+	v.threshold = -20.0; v.ratio = 3.5; v.attack_us = 1500.0; v.release_ms = 160.0; v.gain = 4.0
+	AudioServer.add_bus_effect(AudioServer.get_bus_index("Dialogue"), v)
 	# ce qui est loin dans les couloirs garde un peu d'écho de béton
 	var r := AudioEffectReverb.new()
 	r.room_size = 0.55
@@ -263,18 +268,23 @@ func _process(dt: float) -> void:
 		queue = keep
 	# ambiance : fond du bunker + battement de la menace
 	var playing: bool = G.mode == "play" or G.mode == "pause" or G.mode == "dead" or G.mode == "etabli"
-	var amb_t := (-12.0 - duck * 5.0) if playing else -80.0
+	var amb_t := (-12.0 - maxf(duck, parle) * 5.0) if playing else -80.0
 	var t_t := -80.0
 	if playing:
 		t_t = lerp(-34.0, -6.0, clamp(tens_k, 0.0, 1.0))
-	var mus_t := (-4.0 - duck * 10.0) if music_on != "" else -80.0
+	var mus_t := (-4.0 - maxf(duck, parle) * 10.0) if music_on != "" else -80.0
 	amb.volume_db = move_toward(amb.volume_db, amb_t, dt * 30.0)
 	tens.volume_db = move_toward(tens.volume_db, t_t, dt * 12.0)
 	mus.volume_db = move_toward(mus.volume_db, mus_t, dt * 25.0)
 	_run(amb)
 	_run(tens)
 	_run(mus)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), -12.0 if G.mode == "pause" else -2.0 - duck * 3.0)
+	# quand Julien ou un survivant parle, les armes, les morts et les bruits passent derrière sa voix
+	var on: bool = G.voix != null and G.voix.cours != null and G.mode == "play"
+	parle = move_toward(parle, 1.0 if on else 0.0, dt * (9.0 if on else 2.5))
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), -12.0 if G.mode == "pause" else -2.0 - maxf(duck * 3.0, parle * 5.0))
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Armes"), -parle * 6.0)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("Voix"), -1.0 - parle * 6.0)
 
 
 func _run(a: AudioStreamPlayer) -> void:

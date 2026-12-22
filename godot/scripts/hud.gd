@@ -1980,6 +1980,7 @@ func refresh_map() -> void:
 		if map_fond.is_compressed(): map_fond.decompress()
 		if map_fond.has_mipmaps(): map_fond.clear_mipmaps()
 		map_fond.convert(Image.FORMAT_RGBA8)
+		Club.dessine(map_fond, MAP_K)
 	map_img = map_fond.duplicate()
 	var open_floor := Color(0.5, 0.51, 0.52, 0.97)
 	var shut_floor := Color(0.24, 0.25, 0.27, 0.75)

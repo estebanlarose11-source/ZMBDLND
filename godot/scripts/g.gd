@@ -54,6 +54,7 @@ var refuges: Node3D                   # H7 : les refuges, seuls endroits où l'o
 var troc: Node                        # H2 : le troc, plus de Z-Dollars (troc.gd)
 var acces: Node                       # H1 : badges, digicodes, pied-de-biche, pince (acces.gd)
 var quest: Node
+var club
 var melee: Node3D                     # armes de corps à corps, démembrement (melee.gd)
 var caches: Node3D                    # H3 : armes au sol, caches de l'armée (caches.gd)
 var loot: Node3D                      # munitions et trousses lâchées par les zombies (loot.gd)

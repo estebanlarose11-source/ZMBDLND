@@ -24,6 +24,7 @@ static func data() -> Dictionary:
 	if _d.is_empty():
 		var j = JSON.parse_string(FileAccess.get_file_as_string("res://data/quartiers.json"))
 		_d = j if j is Dictionary else {}
+		if not _d.is_empty(): _place_club()
 		var t: Texture2D = load("res://assets/quartiers_sol.png")
 		if t:
 			var im := t.get_image()
@@ -31,6 +32,12 @@ static func data() -> Dictionary:
 			im.convert(Image.FORMAT_L8)
 			_sol = im.get_data(); _sw = im.get_width(); _sh = im.get_height()
 	return _d
+
+## Le clubhouse (club.gd) prend la place d'un pin et de quelques touffes, au nord du mini-golf.
+static func _place_club() -> void:
+	_d.arbres = _d.arbres.filter(func(a): return not Club.dans(a[0], a[1], 2.2))
+	_d.rects = _d.rects.filter(func(r): return not Club.dans((r[0] + r[2]) * 0.5, (r[1] + r[3]) * 0.5, 2.2) or r[2] - r[0] > 3.0)
+	for m in _d.multiples: m[1] = m[1].filter(func(t): return not Club.dans(t[9], t[11], 0.4))
 
 static func contient(x: float, z: float) -> bool:
 	return ZONE.has_point(Vector2(x, z)) and not BOURG.has_point(Vector2(x, z))
@@ -49,6 +56,7 @@ static func sorte(x: float, z: float) -> int:
 	return _sol[j * _sw + i]
 
 static func floor_y(x: float, z: float) -> float:
+	if z < Club.ZT and Club.dans(x, z): return Club.H
 	var a := SOL[sorte(x - 0.12, z - 0.12)] as float
 	var b := SOL[sorte(x + 0.12, z - 0.12)] as float
 	var c := SOL[sorte(x - 0.12, z + 0.12)] as float
@@ -58,6 +66,7 @@ static func floor_y(x: float, z: float) -> float:
 ## Le nom du quartier (ou du lieu tout proche) ; "" dans le bourg.
 static func nom(x: float, z: float) -> String:
 	if not contient(x, z): return ""
+	if Club.dans(x, z, 1.5): return "Clubhouse"
 	for l in data().get("lieux", []):
 		if Vector2(x - l[1], z - l[2]).length() < 16.0: return l[0]
 	for q in data().get("zones", []):
@@ -84,6 +93,7 @@ static func stamp() -> void:
 				Grid.add_mince(b[0], b[1], b[2], b[3], 5.0)
 	# le barrage de l'avenue tient aussi hors du cordon : clôture de l'armée du grillage jusqu'au mur des quartiers
 	for s in CLOTURES: Grid.add_mince(s[0], s[1] - 0.1, s[2], s[1] + 0.1, 2.2, 1)
+	Club.stamp()
 	Grid.finir_minces()
 
 ## x0, z, x1 : la clôture qui prolonge le barrage fermé (z = 116,5) à l'ouest et à l'est
@@ -182,6 +192,10 @@ func build(level: Node3D, quality: int) -> void:
 	_herbes(D, quality)
 	_pins(D)
 	_raccords()
+	G.club = Club.new()
+	G.club.name = "Club"
+	add_child(G.club)
+	G.club.build()
 	for l in D.lumieres:
 		var o := OmniLight3D.new()
 		o.position = Vector3(l[0][0], l[0][1], l[0][2])
@@ -377,6 +391,9 @@ func _plan_foyers(quality: int) -> void:
 				foyers.append({"p": p, "n": rng.randi_range(maxi(1, n - 1), n), "tues": 0, "list": [], "graine": rng.randi()})
 				break
 
+	foyers.append({"p": Club.CENTRE + Vector2(0.6, 1.2), "n": n + 1, "tues": 0, "list": [], "graine": 77, "r": 2.6})      # le conseil du club
+	foyers.append({"p": Vector2(-189.0, -78.0), "n": 1, "tues": 0, "list": [], "graine": 78, "r": 1.0})
+
 ## Deux groupes en marche dans les rues : on peut les laisser passer, ou les suivre.
 const RONDES := [
 	[Vector2(-185, 85), Vector2(-111, 85), Vector2(-111, 25), Vector2(-185, 25), Vector2(-111, 25), Vector2(-111, 85)],
@@ -412,7 +429,7 @@ func _foyers_tick() -> void:
 		var rng := RandomNumberGenerator.new(); rng.seed = f.graine
 		var Dr = G.director
 		for k in f.n - f.tues:
-			var q: Vector2 = f.p + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, 7.0)
+			var q: Vector2 = f.p + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, f.get("r", 7.0))
 			if not Grid.walkable(Grid.cell_at(q.x, q.y)): q = f.p
 			var st: Dictionary = Dr.zombie_stats(Dr.curves(maxf(Dr.level, 3.0), G.md()), G.md())
 			st.erre = true

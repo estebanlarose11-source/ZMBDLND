@@ -9,9 +9,9 @@ signal finie(id: String)
 
 const RADIOS := ["ROUSSEL", "VALCOURT", "PILOTE", "OPÉRATEUR", "ROUSSEL · CANAL INTERNE"]
 const QUI := {"JULIEN": "julien", "ÉLISE": "elise", "CAMILLE": "camille", "MARC": "marc", "ROUSSEL": "roussel",
-	"VALCOURT": "valcourt", "PILOTE": "pilote", "INÈS": "ines", "SAMI": "sami", "ROUSSEL · CANAL INTERNE": "roussel"}
+	"VALCOURT": "valcourt", "PILOTE": "pilote", "INÈS": "ines", "HUBERT": "hubert", "SAMI": "sami", "ROUSSEL · CANAL INTERNE": "roussel"}
 const COUL := {"JULIEN": Color("#e8e0c8"), "ÉLISE": Color("#9fd8e8"), "CAMILLE": Color("#e8b8a0"), "MARC": Color("#b8d8a0"),
-	"VALCOURT": Color("#8fc8f0"), "PILOTE": Color("#d0c0f0")}
+	"VALCOURT": Color("#8fc8f0"), "PILOTE": Color("#d0c0f0"), "HUBERT": Color("#e0c070")}
 
 var actif := false
 var scene_id := ""
@@ -140,6 +140,19 @@ func _scene(id: String) -> Dictionary:
 		"ines", "sami":
 			return {"face": id, "acteurs": {"julien": [0, -0.75, 0.0, "neutre"], id: [0, 0.75, PI, "inquiet"]}, "plans": [
 				{"large": true, "dur": 1.2}, {"ligne": id + "_ok", "humeur": "sourire"}]}
+		"hubert":
+			return {"face": "hubert", "acteurs": {"julien": [0, -0.8, 0.0, "neutre"], "hubert": [0, 0.8, PI, "dur"]}, "plans": [
+				{"ligne": "jn_056_1", "sur": "hubert", "humeur": "dur"},
+				{"ligne": "jn_056_2", "sur": "julien"},
+				{"large": true, "ligne": "jn_056_3"},
+				{"ligne": "jn_056_4", "sur": "hubert", "humeur": "neutre", "pres": true},
+				{"ligne": "jn_056_5", "sur": "julien", "humeur": "inquiet"},
+				{"ligne": "jn_056_6", "sur": "hubert", "humeur": "triste", "queue": 0.6},
+				{"ligne": "jn_056_7", "sur": "julien", "humeur": "sourire"},
+				{"ligne": "jn_057_1", "sur": "hubert", "humeur": "sourire"},
+				{"ligne": "jn_057_2", "sur": "hubert", "pres": true},
+				{"ligne": "jn_057_3", "sur": "julien", "humeur": "inquiet"},
+				{"ligne": "jn_057_4", "sur": "hubert", "humeur": "sourire", "queue": 0.5}]}
 		"aveu":
 			return {"at": Vector2(39.2, 133.0), "yaw": 0.35, "acteurs": {"valcourt": [0, 0, 0.0, "inquiet"]}, "plans": [
 				{"cam": [v(1.5, 1.5, 3.1), v(1.1, 1.55, 2.3)], "vise": [v(0, 1.45, 0), v(0, 1.55, 0)], "fov": 42, "ligne": "aveu_1"},
@@ -172,10 +185,10 @@ func _scene(id: String) -> Dictionary:
 func _final() -> Dictionary:
 	var A := {"julien": [0.02, -1.42, 0.0, "neutre", "assis", 0.0], "elise": [-0.62, -1.42, 0.0, "inquiet", "assis", 0.0],
 		"pilote": [-0.55, 2.12, 0.0, "neutre", "assis", 0.02]}
-	var places := [[-0.62, 0.98], [0.02, 0.98], [0.66, 0.98], [0.66, -1.42]]
+	var places := [[-0.62, 0.98], [0.02, 0.98], [0.66, 0.98], [0.66, -1.42], [0.55, 2.12]]      # le cinquième monte devant, à côté de la pilote
 	var i := 0
 	for n in G.equipe.sauves():
-		if i < places.size(): A[n] = [places[i][0], places[i][1], 0.0 if places[i][1] < 0.0 else PI, "triste" if n == "camille" else "neutre", "assis", 0.0]
+		if i < places.size(): A[n] = [places[i][0], places[i][1], 0.0 if places[i][1] < 0.0 or places[i][1] > 2.0 else PI, "triste" if n == "camille" else "neutre", "assis", 0.0]
 		i += 1
 	var P := [
 		{"cam": [v(1.12, 1.5, 0.35), v(0.95, 1.45, 0.2)], "vise": [v(-0.2, 1.0, -1.3), v(-0.3, 1.02, -1.35)], "fov": 62, "dur": 3.4},
@@ -315,6 +328,7 @@ func _suivant() -> void:
 	var nom := ""
 	if p.has("ligne"):
 		var L = G.radio.lines.get(p.ligne)
+		if L == null and G.voix: L = G.voix.ligne(p.ligne)
 		if L == null: pdur = 0.1
 		else:
 			pdur = float(L.dur) + 0.35 + float(p.get("queue", 0.0))

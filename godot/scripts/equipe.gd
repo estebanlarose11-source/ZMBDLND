@@ -9,8 +9,10 @@ extends Node3D
 
 const LIEUX := {
 	"camille": Vector2(59.3, 46.0), "marc": Vector2(13.4, 62.4), "ines": Vector2(51.6, 109.4), "sami": Vector2(43.0, 45.9),
+	"hubert": Club.HUBERT,
 }
-const ARMES := {"camille": "xd", "marc": "xd", "ines": "xd", "sami": "xd"}
+const ARMES := {"camille": "xd", "marc": "xd", "ines": "xd", "sami": "xd", "hubert": "xd"}
+const BAVARDS := ["camille", "marc", "hubert"]      # ceux qui commentent le combat
 const ORDRES := ["suivre", "attendre", "discret", "défendre"]
 const PORTEE := 13.0
 const DEGATS := 55.0
@@ -145,6 +147,21 @@ func poser_elise() -> void:
 	var p := libre(Vector2(r.p.x, r.p.z), 1.0, 3.5)
 	elise_corps.position = Vector3(p.x, Rues.floor_y(p.x, p.y), p.y)
 	elise_corps.rotation.y = atan2(G.player.x - p.x, G.player.z - p.y)
+
+## À côté d'un survivant, au calme : on lui parle.
+func interact() -> Variant:
+	if G.voix == null or G.voix.occupe() or G.voix.radio_parle() or G.voix._nb > 0: return null
+	var P = G.player
+	var vue := Vector2(-sin(P.yaw), -cos(P.yaw))
+	for n in gens:
+		var a: Allie = gens[n]
+		if a.etat != 2 or not a.visible: continue
+		var v := Vector2(a.x - P.x, a.z - P.z)
+		if v.length() > 2.2 or v.normalized().dot(vue) < 0.8: continue
+		var k: String = G.shop.key()
+		var nom: String = {"ines": "Inès"}.get(n, String(n).capitalize())
+		return {"text": func(): return k + "  Parler à " + nom, "use": func(): G.voix.parler_avec(n)}
+	return null
 
 func changer_ordre() -> void:
 	if sauves().is_empty():
@@ -311,14 +328,14 @@ func _combat(a: Allie, _d: float) -> void:
 	if randf() < clampf(0.92 - dz * 0.03, 0.5, 0.9):
 		var tete := randf() < 0.12
 		toucher(zb, DEGATS * (2.4 if tete else 1.0), tete)
-	if a.nom in ["camille", "marc"]:
+	if a.nom in BAVARDS:
 		var no: String = a.nom.capitalize()
 		if zb.dead: G.voix.compagnon(no, "kill")
 		elif dj < 3.0 and absf(wrapf(atan2(P.x - zb.x, P.z - zb.z) - P.yaw, -PI, PI)) > 1.7: G.voix.compagnon(no, "danger")
 		elif randf() < 0.25: G.voix.compagnon(no, "tir")
 	if a.balles <= 0:
 		a.recharge = 3.2
-		if a.nom in ["camille", "marc"]: G.voix.compagnon(a.nom.capitalize(), "vide")
+		if a.nom in BAVARDS: G.voix.compagnon(a.nom.capitalize(), "vide")
 
 ## Balle d'un compagnon : mêmes effets que celles de Julien, sans compter pour lui ni faire parler Julien.
 func toucher(zb, dmg: float, head: bool) -> void:

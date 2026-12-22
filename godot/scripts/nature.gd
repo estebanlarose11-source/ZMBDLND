@@ -453,6 +453,8 @@ func _rocks() -> void:
 		var d := d_town(px, pz)
 		if (pz >= 16.0 and d < 18.0) or (pz < 16.0 and pz > 4.0):
 			continue
+		if Quartiers.ZONE.grow(2.0).has_point(Vector2(px, pz)) and not Quartiers.BOURG.has_point(Vector2(px, pz)):
+			continue                                       # pas de rocher au milieu des maisons
 		var h := h_at(px, pz)
 		var sl := slope_at(px, pz)
 		var kind := "rocher" if rng.randf() < 0.45 else ("rocher2" if rng.randf() < 0.75 else "tronc")

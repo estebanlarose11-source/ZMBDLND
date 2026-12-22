@@ -6,7 +6,7 @@ extends Node3D
 ##  - il cligne des yeux, regarde le joueur (tête et regard), change d'expression (`humeur`).
 
 const PERSOS := {
-	"julien": "h", "marc": "h", "valcourt": "h", "roussel": "h", "sami": "h", "soldat": "h",
+	"julien": "h", "marc": "h", "valcourt": "h", "roussel": "h", "sami": "h", "hubert": "h", "soldat": "h",
 	"elise": "f", "camille": "f", "pilote": "f", "ines": "f",
 }
 const HUMEURS := {

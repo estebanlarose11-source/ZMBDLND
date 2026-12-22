@@ -88,6 +88,17 @@ func _ready() -> void:
 			set_process(false)
 			ep.lancer()
 			return
+	if "--serres" in OS.get_cmdline_user_args():
+		var em: Node = load("res://tools/serres.gd").new()
+		add_child(em)
+		set_process(false)
+		em.lancer()
+		return
+	if "--club" in OS.get_cmdline_user_args():
+		var ec: Node = load("res://tools/essai_club.gd").new()
+		add_child(ec)
+		ec.lancer()
+		return
 	if "--quartiers" in OS.get_cmdline_user_args():
 		var eq: Node = load("res://tools/essai_quartiers.gd").new()
 		add_child(eq)
@@ -536,6 +547,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.director.reset()
 	G.quest.reset()
 	G.caches.reset()
+	if G.club: G.club.reset()
 	G.melee.reset()
 	G.weapons.reset_drops()
 	G.loot.reset()
@@ -787,6 +799,8 @@ func _interact() -> Variant:
 	if it == null:
 		it = G.melee.interact()              # armes de corps à corps posées
 	if it == null:
+		if G.club: it = G.club.interact()
+	if it == null:
 		it = G.caches.interact()             # H3 : armes au sol, caisses cadenassées (avant la fouille)
 	if it == null:
 		it = G.sac.interact()                # H4 : ce qu'on a jeté par terre
@@ -802,6 +816,8 @@ func _interact() -> Variant:
 		it = G.inter.interact()
 	if it == null:
 		it = G.barricades.interact()
+	if it == null:
+		it = G.equipe.interact()             # parler à un survivant
 	if it == null:
 		it = G.fouille.interact()            # en dernier : un objet de quête posé sur un meuble passe avant
 	return it
@@ -1060,6 +1076,7 @@ func _process(delta: float) -> void:
 		G.extraction.tick(dt)
 		if G.mode == "play" or G.mode == "dead":
 			G.equipe.tick(dt)
+			if G.club: G.club.tick(dt)
 			G.cendres.tick(dt)
 			G.act2.quartiers.tick(dt)
 			G.voix.tick(dt)

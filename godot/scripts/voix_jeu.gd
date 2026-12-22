@@ -8,14 +8,18 @@ extends Node
 
 ## événement → [chance, pause propre (s)] ; les événements forts passent toujours.
 const REGLES := {
-	"kill": [0.13, 34.0], "close": [0.3, 26.0], "head": [0.12, 34.0], "rise": [0.5, 45.0], "rush": [0.45, 40.0],
+	"kill": [0.22, 22.0], "close": [0.4, 18.0], "head": [0.2, 24.0], "rise": [0.5, 45.0], "rush": [0.45, 40.0],
 	"horde": [1.0, 80.0], "quiet": [1.0, 90.0], "end": [0.8, 70.0], "low": [1.0, 70.0], "empty": [0.75, 18.0],
 	"reload": [0.16, 45.0], "hurt": [0.6, 11.0], "bite": [1.0, 20.0], "heal": [0.7, 30.0], "tired": [0.8, 60.0],
 	"dark": [1.0, 40.0], "loot": [0.3, 50.0], "find": [0.25, 50.0], "bag": [0.8, 45.0], "door": [0.55, 30.0],
 	"body": [0.5, 90.0], "alone": [1.0, 170.0], "elise": [1.0, 260.0], "sewer": [1.0, 400.0], "boss": [1.0, 90.0],
+	# au corps à corps (melee.gd) : c'est là qu'il se lâche
+	"melee": [0.4, 13.0], "decapite": [0.75, 11.0], "golf": [0.85, 9.0], "membre": [0.55, 14.0], "poele": [0.8, 11.0], "batte": [0.7, 24.0],
+	"scie": [0.6, 13.0], "scie_prise": [1.0, 5.0], "scie_vide": [1.0, 30.0], "arme_trouvee": [1.0, 12.0], "serie": [0.9, 22.0], "rate": [1.0, 60.0],
 }
+const CORPS := ["melee", "decapite", "golf", "membre", "poele", "batte", "scie", "scie_prise", "scie_vide", "arme_trouvee", "serie"]
 const FORTS := ["bite", "hurt", "empty", "boss", "horde", "dark"]
-const SOUFFLE := 9.0                  # silence entre deux réactions ordinaires
+const SOUFFLE := 6.5                  # silence entre deux réactions ordinaires
 
 var par_event := {}                   # événement → [entrée…]
 var sons := {}                        # ligne → AudioStream (chargé à la demande)
@@ -76,7 +80,7 @@ func dire(ev: String) -> bool:
 	if radio_parle() or occupe() or (G.cine and G.cine.actif): return false
 	var r: Array = REGLES.get(ev, [1.0, 30.0])
 	if cd.get(ev, 0.0) > 0.0: return false
-	if repos > 0.0 and not ev in FORTS: return false
+	if repos > (3.5 if ev in CORPS else 0.0) and not ev in FORTS: return false
 	if randf() > float(r[0]):
 		cd[ev] = 2.5
 		return false
@@ -127,6 +131,14 @@ func _son(id: String) -> AudioStream:
 		sons[id] = load(p) if ResourceLoader.exists(p) else null
 	return sons[id]
 
+## Une réplique par son numéro, au format de la radio (pour les cinématiques) ; null si elle n'existe pas.
+func ligne(id: String) -> Variant:
+	for ev in par_event:
+		for e in par_event[ev]:
+			for x in e.lines:
+				if x.audio == id: return {"txt": x.txt, "dur": float(x.seconds), "who": String(x.who).to_upper(), "s": _son(id)}
+	return null
+
 func _suivant() -> void:
 	if file.is_empty(): cours = null; return
 	var x: Dictionary = file.pop_front()
@@ -150,8 +162,9 @@ func sous_titre() -> String:
 func parleur() -> String:
 	return String(cours.who).to_upper() if cours != null else ""
 
-func _on_kill(z, head: bool, _how) -> void:
+func _on_kill(z, head: bool, how) -> void:
 	_eliminations += 1
+	if String(how) in G.melee.MOTS: return      # melee.gd choisit la réplique (tête, bras, club…)
 	var P = G.player
 	var d := Vector2(z.x - P.x, z.z - P.z).length()
 	if d < 1.9: dire("close")
@@ -230,10 +243,28 @@ func tick(dt: float) -> void:
 ## Une conversation avec un compagnon proche, selon la situation.
 func _parler() -> void:
 	if G.equipe == null: return
-	var l: Array = G.equipe.proches().filter(func(n): return n in ["camille", "marc"])
-	if l.is_empty(): return
-	var nom: String = String(l.pick_random()).capitalize()
+	var l: Array = G.equipe.proches()
+	if not l.is_empty(): _parler_a(String(l.pick_random()).capitalize())
+
+## Une phrase échangée avec lui : celles qu'on n'a pas encore entendues d'abord. Vrai s'il a quelque chose à dire.
+func _parler_a(nom: String) -> bool:
 	var cond := "egouts" if G.zone == "egouts" else ("arme" if randf() < 0.25 else "libre")
 	var e = _choisir(par_event.parler, "Julien", cond, nom)
 	if e == null: e = _choisir(par_event.parler, "Julien", "libre", nom)
-	if e != null: _lancer(e)
+	if e == null or randf() < 0.4:
+		var f = _choisir(par_event.parler, nom, "")
+		if f != null and not f.id in recents: e = f
+	if e == null: return false
+	_lancer(e)
+	return true
+
+## Le joueur va lui parler (touche « utiliser », à côté de lui).
+func parler_avec(nom: String) -> void:
+	if radio_parle() or occupe(): return
+	nom = nom.capitalize()
+	if not _parler_a(nom):                       # tout a été dit : on reprend depuis le début
+		for e in par_event.parler:
+			for x in e.lines:
+				if x.who == nom: recents.erase(e.id)
+		_parler_a(nom)
+	parler_t = maxf(parler_t, 60.0)

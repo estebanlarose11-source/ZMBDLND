@@ -112,6 +112,7 @@ func build() -> void:
 	var tous := SPOTS.duplicate()
 	for s in Quartiers.data().get("spots", []):      # les quartiers : 180 meubles déjà posés dans le décor
 		tous.append([s.id, s.sorte, s.x, s.h, s.z, s.yaw, s])
+	tous.append_array(Club.SPOTS)
 	for e in tous:
 		var sp := {"id": e[0], "kind": e[1], "p": Vector3(e[2], e[3], e[4]), "yaw": float(e[5]), "done": false,
 			"node": null, "open": null, "open_alt": null, "open_k": 0.0, "mark": null}

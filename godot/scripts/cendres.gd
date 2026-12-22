@@ -80,7 +80,7 @@ func sauver_marc() -> void:
 func sauver_autre(n: String) -> void:
 	G.cine.jouer(n, func():
 		G.equipe.sauver(n, Vector2(G.player.x, G.player.z))
-		G.say("%s T'ACCOMPAGNE" % ("INÈS" if n == "ines" else "SAMI"), Color("#cfe0c0")))
+		G.say("%s T'ACCOMPAGNE" % {"ines": "INÈS", "sami": "SAMI", "hubert": "HUBERT"}[n], Color("#cfe0c0")))
 
 func photographier() -> void:
 	preuve = true

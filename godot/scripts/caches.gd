@@ -39,6 +39,10 @@ func build() -> void:
 			_add(String(sp.id), c[0], Vector3(sp.p.x, top + 0.03, sp.p.z), sp.yaw + PI / 2, false)
 			if c[1]: locks[sp.id] = _padlock(sp)
 
+	# le fusil du président, au-dessus de la cheminée du clubhouse
+	var f := _add("club_fusil", "spas12", Vector3(-175.5, Club.H + 1.62, Club.Z0 + 0.49), 0.0, true)
+	f.node.rotation = Vector3(0, PI / 2, 0)
+
 ## H5 : l'arme telle qu'on la trouve. Sur un mort : chargeur entamé, un chargeur de rechange, déjà usée (elle a servi) ;
 ## dans une caisse : graissée, deux chargeurs pleins. Tirage fixe par cache (les mêmes à chaque partie).
 func _fresh(e: Dictionary) -> void:
@@ -171,7 +175,7 @@ func reset() -> void:
 			e.node.queue_free(); guns.remove_at(i); continue
 		e.taken = false
 		_fresh(e)
-		e.shown = BODIES.has(e.key)
+		e.shown = BODIES.has(e.key) or e.key == "club_fusil"
 		e.node.visible = e.shown
 
 func state() -> Dictionary:

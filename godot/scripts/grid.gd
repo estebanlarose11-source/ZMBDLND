@@ -18,6 +18,12 @@ var mat := PackedByteArray()          # R3 : matière de ce qui bloque (impacts 
 ## le centre est pris (nav_no).
 var minces := {}                      # case → [[x0, z0, x1, z1, h, matière], …]
 var _mc := PackedByteArray()          # 1 = la case a au moins un rectangle
+## Les obstacles à leur vraie taille (data/serres.json, fait par tools/serres.gd à partir de ce qu'on voit) : une case
+## pleine d'un mètre n'arrête plus que là où il y a vraiment quelque chose. Case → [hauteur, x0, z0, x1, z1] ; la hauteur
+## doit être restée la même (une porte ouverte, une barricade changent la case). [hauteur] seul : rien, on passe.
+var serres := {}
+var _sc := PackedByteArray()
+var _bandes := {}                      # rectangle → les tranches vraiment occupées
 var nav_no := PackedByteArray()       # 1 = pas de passage au centre de la case
 const LARGE := 0.25                   # rayon d'un corps pour le passage
 const M_BETON := 0
@@ -58,6 +64,7 @@ func build() -> void:
 	_mc.resize(NX * NZ); _mc.fill(0)
 	nav_no.resize(NX * NZ); nav_no.fill(0)
 	_prev.clear(); _mask_ok = false
+	_lire_serres()
 	_queue.resize(NX * NZ * 8)
 	for room in G.D.ROOMS:
 		for e in cells(room.r):
@@ -92,12 +99,50 @@ func close_door_cells(d: Dictionary) -> void:
 	for e in cells(d.r):
 		solid[e[0]] = WALL
 
+func _lire_serres() -> void:
+	serres.clear(); _bandes.clear()
+	_sc.resize(NX * NZ); _sc.fill(0)
+	if "--serres" in OS.get_cmdline_user_args() or not FileAccess.file_exists("res://data/serres.json"): return
+	var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/serres.json"))
+	if not d is Dictionary: return
+	_bandes = d.get("rects", {})
+	for k in d.get("cases", {}):
+		var x := float(k.get_slice(",", 0))
+		var z := float(k.get_slice(",", 1))
+		var c := cell_at(x + 0.5, z + 0.5)
+		if c < 0: continue
+		var e: Array = d.cases[k]
+		serres[c] = PackedFloat32Array([e[0], x + e[1], z + e[2], x + e[3], z + e[4]]) if e.size() > 4 else PackedFloat32Array([e[0]])
+		_sc[c] = 1
+
+## La vraie forme de cette case pleine ; vide : la case entière.
+func _forme(c: int) -> PackedFloat32Array:
+	if _sc[c]:
+		var e: PackedFloat32Array = serres[c]
+		if absf(e[0] - solid[c]) < 0.03: return e
+	return PackedFloat32Array()
+
+## Un corps de rayon r tient-il là, dans cette case (pleine ou non) ?
+func _tient(c: int, x: float, z: float, r: float) -> bool:
+	if solid[c] < 0.3: return true
+	var e := _forme(c)
+	if e.is_empty(): return false
+	return e.size() < 5 or x < e[1] - r or x > e[3] + r or z < e[2] - r or z > e[4] + r
+
 func walkable(c: int) -> bool:
 	return c >= 0 and solid[c] < 0.3 and nav_no[c] == 0
 
 ## Un obstacle exact (m) ; les bas (moins de 30 cm) s'enjambent. À finir par finir_minces().
 func add_mince(x0: float, z0: float, x1: float, z1: float, h: float, m := 0) -> void:
 	if h < 0.3: return
+	if not _bandes.is_empty():
+		var k := "%.3f,%.3f,%.3f,%.3f" % [x0, z0, x1, z1]
+		if _bandes.has(k):
+			for b in _bandes[k]: _mince(b[0], b[1], b[2], b[3], h, m)
+			return
+	_mince(x0, z0, x1, z1, h, m)
+
+func _mince(x0: float, z0: float, x1: float, z1: float, h: float, m: int) -> void:
 	var e := [x0, z0, x1, z1, h, m]
 	for j in range(floori(z0 - LARGE), floori(z1 + LARGE) + 1):
 		for i in range(floori(x0 - LARGE), floori(x1 + LARGE) + 1):
@@ -226,6 +271,10 @@ func collide(p: Vector2, r: float) -> Vector2:
 			var x1 := x0 + 1.0
 			var z0 := float(OZ + j)
 			var z1 := z0 + 1.0
+			if c >= 0 and _sc[c]:
+				var fo := _forme(c)
+				if fo.size() == 1: continue
+				if fo.size() > 4: x0 = fo[1]; z0 = fo[2]; x1 = fo[3]; z1 = fo[4]
 			var nx := clampf(p.x, x0, x1)
 			var nz := clampf(p.y, z0, z1)
 			var dx := p.x - nx
@@ -286,6 +335,19 @@ func ray_t(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
 		var h := solid[c]
 		if thru_fence and c < fence.size() and fence[c] == 1:
 			h = 0.0
+		if h > 0.0 and _sc[c]:
+			var fo := _forme(c)
+			if not fo.is_empty():
+				h = 0.0
+				if fo.size() > 4:
+					var ix := d.x if absf(d.x) > 1e-9 else 1e-9
+					var iz := d.z if absf(d.z) > 1e-9 else 1e-9
+					var a0 := maxf(maxf(t0, minf((fo[1] - o.x) / ix, (fo[3] - o.x) / ix)), minf((fo[2] - o.z) / iz, (fo[4] - o.z) / iz))
+					var a1 := minf(minf(best, maxf((fo[1] - o.x) / ix, (fo[3] - o.x) / ix)), maxf((fo[2] - o.z) / iz, (fo[4] - o.z) / iz))
+					if a0 < a1:
+						var ya := o.y + d.y * a0
+						if ya < fo[0]: best = minf(best, a0)
+						elif o.y + d.y * a1 < fo[0]: best = minf(best, a0 + (ya - fo[0]) / -d.y)
 		if h >= WALL:
 			return minf(best, t0)
 		var y0 := o.y + d.y * t0
@@ -321,7 +383,7 @@ func walk_clear(ax: float, az: float, bx: float, bz: float, r := 0.24) -> bool:
 		var x := ax + dx * f
 		var z := az + dz * f
 		for c in [cell_at(x, z), cell_at(x + px, z + pz), cell_at(x - px, z - pz)]:
-			if c < 0 or solid[c] >= 0.3: return false
+			if c < 0 or not _tient(c, x, z, r): return false
 			if _mc[c]:
 				for e in minces[c]:
 					if e.size() > 6: continue
