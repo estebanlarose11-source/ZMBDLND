@@ -1516,8 +1516,8 @@ func build_sas() -> void:
 	# R2 f : le jour du dehors passe par les jours de la porte condamnée (de chaque côté du battant, et dessous)
 	var day := Color(0.8, 0.85, 0.95)
 	for sx in [x0 + 6.08, x0 + 11.92]:
-		Rayons.beam(self, Vector3(sx, 1.45, z1 + 0.4), Vector3(0.12 if sx < x0 + 9 else -0.12, -0.3, -1.0), 0.13, 2.7, 5.5, day, 0.55)
-	Rayons.beam(self, Vector3(x0 + 9.0, 0.04, z1 + 0.4), Vector3(0, 0.02, -1.0), 5.4, 0.05, 2.6, day, 0.4)
+		Rayons.beam(self, Vector3(sx, 1.45, z1 + 0.4), Vector3(0.12 if sx < x0 + 9 else -0.12, -0.3, -1.0), 0.13, 2.7, 5.5, day, 0.16)
+	Rayons.beam(self, Vector3(x0 + 9.0, 0.04, z1 + 0.4), Vector3(0, 0.02, -1.0), 5.4, 0.05, 2.6, day, 0.14)
 	# masse et pied-de-biche abandonnés au pied des barrières
 	var sl := prop("sledgehammer_01")
 	add_at(sl, Vector3(x0 + 7.6, 0.105, z1 - 1.25), 0.0)

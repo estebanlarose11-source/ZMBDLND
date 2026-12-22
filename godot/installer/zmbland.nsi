@@ -48,7 +48,7 @@ Section "Jeu" SecJeu
   File "${SRC}\ZMBLAND.exe"
   File "${SRC}\ZMBLAND.pck"
   File "zmbland.ico"
-  Delete "$INSTDIR\ZMBLAND_textures.pck"           ; reste d'une ancienne version
+  File "${SRC}\ZMBLAND_textures.pck"
   WriteUninstaller "$INSTDIR\Desinstaller.exe"
   ; raccourcis : bureau + menu Démarrer (version normale et version légère)
   CreateShortcut "$DESKTOP\ZMBLAND.lnk" "$INSTDIR\ZMBLAND.exe" "" "$INSTDIR\zmbland.ico"

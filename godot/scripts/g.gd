@@ -158,6 +158,15 @@ const QUALITY_NAMES := ["BASSE", "MOYENNE", "HAUTE", "ULTRA"]
 const ITEMS_2026 := {"fusible": ["Le fusible haute tension", "fusible HT"], "lampe": ["La carte de commande", "carte"],
 	"bobine": ["La batterie de secours", "batterie"]}
 
+## Les textures du décor sont dans un second paquet, à côté du jeu (l'installateur refuse un fichier de plus de 2 Go).
+## Chargé avant toute matière ; rien à faire depuis l'éditeur.
+func _init() -> void:
+	var p := OS.get_executable_path().get_base_dir().path_join("ZMBLAND_textures.pck")
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--textures="): p = a.substr(11)
+	if FileAccess.file_exists(p):
+		ProjectSettings.load_resource_pack(p, false)
+
 func _ready() -> void:
 	var f := FileAccess.open("res://data/game.json", FileAccess.READ)
 	D = JSON.parse_string(f.get_as_text())
