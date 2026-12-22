@@ -406,5 +406,239 @@
   "Origicube",
   "bd01deecf45d4b429e97c0cb23116f06",
   "CC BY 4.0"
+ ],
+ "bourg/laval": [
+  "Laval House 1 [France]",
+  "Lost Gecko",
+  "7cc11da859b94699b2151d68b7700e09",
+  "CC BY 4.0"
+ ],
+ "bourg/troyes3": [
+  "Troyes House 3 [France]",
+  "Lost Gecko",
+  "0bbe8284b4db4c60970dd4ebb01ea6f2",
+  "CC BY 4.0"
+ ],
+ "bourg/bourges1": [
+  "Bourges House 1 [France]",
+  "Lost Gecko",
+  "37204672266b4ca896e7e5d2807c3efb",
+  "CC BY 4.0"
+ ],
+ "bourg/bourges2": [
+  "Bourges House 2 [France]",
+  "Lost Gecko",
+  "cc90d39b7473406aa876b1f9e542334f",
+  "CC BY 4.0"
+ ],
+ "bourg/dijon1": [
+  "Dijon House 1 [France]",
+  "Lost Gecko",
+  "4b83e5dfcef540a8b5595f925a5d66d4",
+  "CC BY 4.0"
+ ],
+ "bourg/moncontour": [
+  "Moncontour House 1 [France]",
+  "Lost Gecko",
+  "0589263b712f4d7d86161213bc38ac62",
+  "CC BY 4.0"
+ ],
+ "bourg/fumay": [
+  "Fumay House 1 [France]",
+  "Lost Gecko",
+  "b75d4fbbee614c4898ee5214b9fd04aa",
+  "CC BY 4.0"
+ ],
+ "bourg/nivelles7": [
+  "Nivelles House 7 [Belgium]",
+  "Lost Gecko",
+  "359a6fbba4264b46a584f4bcfbf059b1",
+  "CC BY 4.0"
+ ],
+ "bourg/lemans_angle": [
+  "Le Mans Corner House 1 b [France]",
+  "Lost Gecko",
+  "356a9ae406084ea1b6ef6c5a75cd4b2c",
+  "CC BY 4.0"
+ ],
+ "bourg/lemans2": [
+  "Le Mans House 2 [France]",
+  "Lost Gecko",
+  "e4243d45b981443f9042a2a48e2f7040",
+  "CC BY 4.0"
+ ],
+ "bourg/tramain": [
+  "Tramain House 1 [France]",
+  "Lost Gecko",
+  "ba987b3d4a1e4b96822048f5cc32c4ec",
+  "CC BY 4.0"
+ ],
+ "bourg/nivelles2": [
+  "Nivelles House 2 [Belgium]",
+  "Lost Gecko",
+  "65523e6f1e3c46d9930aa727a457cf0f",
+  "CC BY 4.0"
+ ],
+ "bourg/nivelles4": [
+  "Nivelles House 4 [Belgium]",
+  "Lost Gecko",
+  "6b4c99fce4c94fc99ba6cfb3b4502e1b",
+  "CC BY 4.0"
+ ],
+ "bourg/nivelles5": [
+  "Nivelles House 5 [Belgium]",
+  "Lost Gecko",
+  "8d8c5341da4f4487a71897a3762c0aa8",
+  "CC BY 4.0"
+ ],
+ "bourg/nivelles10b": [
+  "Nivelles House 10b [Belgium]",
+  "Lost Gecko",
+  "e837c48da1a24890a2b43123857e1fe6",
+  "CC BY 4.0"
+ ],
+ "bourg/romeree": [
+  "Romerée House 1 [Belgium]",
+  "Lost Gecko",
+  "8f1046c40c9d41b38e18094079a46f72",
+  "CC BY 4.0"
+ ],
+ "bourg/troyes1": [
+  "Troyes House 1 [France]",
+  "Lost Gecko",
+  "772b15c392ed48b480562b72a660fadd",
+  "CC BY 4.0"
+ ],
+ "bourg/nivelles9": [
+  "Nivelles House 9 [Belgium]",
+  "Lost Gecko",
+  "9a6bbcb6da704592b368e29b87cac11d",
+  "CC BY 4.0"
+ ],
+ "bourg/romedenne": [
+  "Romedenne House 1 [Belgium]",
+  "Lost Gecko",
+  "f4d633ef44ce42f7b3703d4b464f85a5",
+  "CC BY 4.0"
+ ],
+ "bourg/nivelles1": [
+  "Nivelles House 1 [Belgium]",
+  "Lost Gecko",
+  "592cc5891ef34ab98abdeaa8b9b1fba8",
+  "CC BY 4.0"
+ ],
+ "bourg/troyes2": [
+  "Troyes House 2 [France]",
+  "Lost Gecko",
+  "33fdc227c3f445aeb4e04ceda2c44eb6",
+  "CC BY 4.0"
+ ],
+ "bourg/chatelaudren": [
+  "Châtelaudren Filler Shop 1 [France]",
+  "Lost Gecko",
+  "c53cf33d0e1d4e889cf30de1781e5cca",
+  "CC BY 4.0"
+ ],
+ "rue/benne": [
+  "Dumpster",
+  "txnomod",
+  "337b3a4424b745699cda776545070e04",
+  "CC BY 4.0"
+ ],
+ "rue/benne_bleue": [
+  "Dumpster Russian Blue",
+  "randombug",
+  "203455b8624149b1a8621935ac746757",
+  "CC BY 4.0"
+ ],
+ "rue/poubelle_fer": [
+  "Trash Can 02",
+  "katykate",
+  "a4ca1a1764e841cc9ce9259e699aebd9",
+  "CC BY 4.0"
+ ],
+ "rue/briques": [
+  "Red Brick Pile Rubble Debris",
+  "3DWALKABOUT",
+  "a61ea99ff8da40c8998741afb8a57a84",
+  "CC BY 4.0"
+ ],
+ "rue/gravats": [
+  "Photoscan Low-poly Construction Sand Pile",
+  "Martin Topolski",
+  "7a7533e1ecab4b1d96da55cc3ad9ad98",
+  "CC BY 4.0"
+ ],
+ "rue/debris": [
+  "Pile_garbage",
+  "Exact",
+  "0ebf97e900fc4a43874c9aa867545a6f",
+  "CC BY 4.0"
+ ],
+ "rue/cartons": [
+  "Old Paper & Cardboard Boxes",
+  "TooManyDemons",
+  "72a4804f8a4d4de18e59abb60b81c54f",
+  "CC BY 4.0"
+ ],
+ "rue/palette": [
+  "Wood Pallet",
+  "cooper",
+  "ac59c8b27da84f34b91f47187d819601",
+  "CC BY 4.0"
+ ],
+ "rue/palette_usee": [
+  "Weathered Pallet V3 of 3 | GameReady",
+  "Mark Peters",
+  "4f405660e38c48d0b43aa9ef474e1038",
+  "CC BY 4.0"
+ ],
+ "rue/kiosque": [
+  "Kiosk",
+  "Sosiska555",
+  "43ed53eaf78c4e518b2f34010d4cd5b0",
+  "CC BY 4.0"
+ ],
+ "rue/fontaine": [
+  "Medieval Fountain Empty (Free)",
+  "wolfgar74",
+  "952a9c257db641229902c36abb97e8bc",
+  "CC BY 4.0"
+ ],
+ "rue/monument": [
+  "Statue. Monument in Alba (Italy)",
+  "ale.proglio",
+  "b9923e6f00dc41f3aac9dff1cd95bf8c",
+  "CC BY 4.0"
+ ],
+ "rue/urne": [
+  "Garden Urn",
+  "Lyskilde",
+  "c0c7f5fa24704a23b0f3cbdd689b8176",
+  "CC BY 4.0"
+ ],
+ "rue/valises": [
+  "Suitcases",
+  "Olli_one",
+  "998cccab49ed496586994d9f4774daa0",
+  "CC BY 4.0"
+ ],
+ "rue/valise": [
+  "Suitcase",
+  "Moon_Studio",
+  "16a80a9f0375413e9f752e493ff24341",
+  "CC BY 4.0"
+ ],
+ "rue/valise_cuir": [
+  "Suitcase",
+  "sergeilihandristov",
+  "73505b69be8f4be09194deafdd96c684",
+  "CC BY 4.0"
+ ],
+ "rue/cageots": [
+  "Low-Poly Fruit Box Assets",
+  "Bowen154",
+  "9c66e47273b14057a1c6a646336cffda",
+  "CC BY 4.0"
  ]
 }

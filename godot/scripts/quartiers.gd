@@ -197,6 +197,9 @@ func _mat(n: String) -> Material:
 		m.emission = Color(e[0], e[1], e[2]) if e is Array else m.albedo_color
 		m.emission_energy_multiplier = 1.0
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if n in ["maison_brique", "maison_enduit", "maison_enduit_jaune", "maison_enduit_use", "maison_bardage", "maison_planches", "maison_soubassement", "maison_tuiles", "maison_ardoise", "ville_beton"] or n.begins_with("quartier_tole"):
+		_mats[n] = Bourg.facade(m, 0.8 if n.begins_with("quartier_tole") else 1.0, 2.2 if n == "maison_soubassement" else 1.0)
+		return _mats[n]
 	_mats[n] = m
 	return m
 

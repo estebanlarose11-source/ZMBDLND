@@ -12,7 +12,7 @@ func lancer() -> void:
 		if a.begins_with("--vues="): vues = a.substr(7)
 	M.start_game("normal", false)
 	G.quest.power_now(); M._open_doors(); G.act2.done_now()
-	G.cheat.god = true; G.cheat.noz = true
+	G.cheat.god = true; G.cheat.noz = true; G.act2.city_seen = true
 	if G.flux == null and not Flux.index.is_empty():          # jeu exporté : les grandes textures arrivent pendant qu'on joue
 		G.flux = Flux.new(); G.main.add_child(G.flux)
 	vite = "--vite" in OS.get_cmdline_user_args()            # sans ombres et peu d'images avant la photo : bien plus rapide sans carte graphique

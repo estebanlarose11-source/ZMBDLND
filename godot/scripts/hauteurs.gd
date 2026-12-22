@@ -308,7 +308,9 @@ func _banderoles() -> void:
 func build(quartiers: Quartiers, nature) -> void:
 	Q = quartiers; N = nature
 	_noir = _m(Color(0.05, 0.05, 0.055), 0.4, 0.6); _verre = _m(Color(0.04, 0.05, 0.06), 0.0, 0.12); _allume = _m(Color(1.0, 0.68, 0.34), 0.0, 0.5, 2.2); _pierre = Q._mat("maison_soubassement")
-	_pierre = _pierre.duplicate(); _pierre.albedo_color = Color(0.62, 0.58, 0.5)
+	_pierre = _pierre.duplicate()
+	if _pierre is ShaderMaterial: _pierre.set_shader_parameter("teinte", Color(0.62, 0.58, 0.5))
+	else: _pierre.albedo_color = Color(0.62, 0.58, 0.5)
 	_ville_haute(); _eglise(); _grandes(); _barres(); _banderoles()
 
 func tick(dt: float) -> void:

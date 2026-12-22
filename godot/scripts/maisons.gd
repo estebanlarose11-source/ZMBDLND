@@ -35,6 +35,7 @@ var _pipe := []                     # descentes (morceau de 1 m)
 var _door_mats := {}
 var glass_mat: ShaderMaterial
 var count := 0
+var _noeud: Node3D
 var _others := []                   # les autres parties de la maison (pas de fenêtre qui donne dedans)
 var reveal_d := DEPTH               # profondeur des embrasures (maison Valcourt : toute l'épaisseur du mur ; 0 : aucune)
 
@@ -59,7 +60,7 @@ static func covers(x: float, z: float, m: float) -> bool:
 	return false
 
 func _mat(n: String) -> Material:
-	return Mat.of(n)
+	return Bourg.facade(Mat.of(n)) if n in ["maison_brique", "maison_enduit", "maison_enduit_jaune", "maison_enduit_use", "maison_bardage", "maison_planches", "maison_soubassement", "maison_tuiles", "maison_ardoise"] else Mat.of(n)
 
 func _surf(m: Material) -> SurfaceTool:
 	if not _st.has(m):
@@ -194,6 +195,7 @@ func build(level: Node3D, quality: int) -> void:
 		node.name = "Quartier_%d_%d" % [key.x, key.y]
 		add_child(node)
 		var occ := []
+		_noeud = node
 		for h in groups[key]:
 			_house(h)
 			count += 1
@@ -244,6 +246,8 @@ func _house(h: Dictionary) -> void:
 		var et: int = int(h.et) if i == 0 else 1
 		var top := FL + et * ETAGE + 0.15
 		var garage: bool = i > 0 and (b[2] - b[0]) * (b[3] - b[1]) < 48.0
+		# une vraie maison photographiée (bourg.gd) ; les annexes étroites et les garages restent bâtis ici
+		if minf(b[2] - b[0], b[3] - b[1]) > 5.0 and Bourg.pret() and Bourg.maison(_noeud, b, rue, int(h.graine) + i * 31, G0): continue
 		# les 4 faces : [a, b, normale, côté (0 n, 1 e, 2 s, 3 o)]
 		var faces := [[Vector2(b[2], b[1]), Vector2(b[0], b[1]), Vector3(0, 0, -1), 0],
 			[Vector2(b[2], b[3]), Vector2(b[2], b[1]), Vector3(1, 0, 0), 1],

@@ -272,15 +272,15 @@ func _prods(parent: Node3D) -> void:
 func build() -> void:
 	L = G.level
 	# dedans, la lumière du ciel entre partout en « PC léger » : matières assombries (comme la maison de Valcourt)
-	M.pharma_ext = Mat.of("batiments_pharma_ext")
+	M.pharma_ext = Bourg.facade(Mat.of("batiments_pharma_ext"), 0.75, 1.55)
 	M.pharma_in = Mat.of("batiments_pharma_in")
 	M.pharma_floor = Mat.of("batiments_pharma_floor")
-	M.police_ext = Mat.of("batiments_police_ext")
+	M.police_ext = Bourg.facade(Mat.of("batiments_police_ext"), 0.75, 1.55)
 	M.police_in = Mat.of("batiments_police_in")
 	M.police_floor = Mat.of("batiments_police_floor")
 	M.ceiling = Mat.of("batiments_ceiling")
-	M.roof = Mat.of("batiments_roof")
-	M.base = Mat.of("batiments_base")
+	M.roof = Bourg.facade(Mat.of("batiments_roof"))
+	M.base = Bourg.facade(Mat.of("batiments_base"), 0.7, 2.6)
 	M.shutter = Mat.of("batiments_shutter")
 	M.door = Mat.of("batiments_door")
 	M.plank = Mat.of("batiments_plank")
@@ -295,11 +295,11 @@ func build() -> void:
 	M.blue = Mat.of("batiments_bleu")
 	M.wood = Mat.of("batiments_wood")
 	M.concrete = Mat.of("batiments_concrete")
-	M.super_ext = Mat.of("batiments_super_ext")
+	M.super_ext = Bourg.facade(Mat.of("batiments_super_ext"), 0.75, 1.55)
 	M.super_in = Mat.of("batiments_super_in")
 	M.super_floor = Mat.of("batiments_super_floor")
-	M.kiosk_ext = Mat.of("batiments_kiosk_ext")
-	M.ecole_ext = Mat.of("batiments_ecole_ext")
+	M.kiosk_ext = Bourg.facade(Mat.of("batiments_kiosk_ext"), 0.75, 1.55)
+	M.ecole_ext = Bourg.facade(Mat.of("batiments_ecole_ext"), 0.75, 1.55)
 	M.ecole_in = Mat.of("batiments_ecole_in")
 	M.ecole_floor = Mat.of("batiments_ecole_floor")
 	M.gym_floor = Mat.of("batiments_gym_floor")
@@ -308,7 +308,7 @@ func build() -> void:
 	M.fridge = Mat.of("batiments_frigo")
 	M.mat_blue = Mat.of("batiments_tapis")
 	M.orange = Mat.of("batiments_orange")
-	M.hosp_ext = Mat.of("batiments_hosp_ext")
+	M.hosp_ext = Bourg.facade(Mat.of("batiments_hosp_ext"), 0.75, 1.55)
 	M.hosp_in = Mat.of("batiments_hosp_in")
 	M.hosp_floor = Mat.of("batiments_hosp_floor")
 	M.bloc_wall = Mat.of("batiments_bloc_wall")
@@ -341,7 +341,8 @@ func build() -> void:
 	# OpenGL (« PC léger ») : les grandes façades plates se couvrent de rayures d'ombre du soleil ; elles n'en reçoivent pas
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		for k in ["pharma_ext", "police_ext", "hosp_ext", "base", "shutter", "green", "police_sign", "roof", "plank", "plywood", "red", "hblue", "sand", "super_ext", "kiosk_ext", "ecole_ext"]:
-			M[k].disable_receive_shadows = true
+			if M[k] is ShaderMaterial: M[k].shader = load("res://shaders/facade_sans_ombre.gdshader")
+			else: M[k].disable_receive_shadows = true
 	for id in BUILDINGS:
 		var g := Node3D.new(); g.name = id.capitalize(); add_child(g)
 		var gi := Node3D.new(); gi.name = "Murs"; g.add_child(gi)
@@ -468,6 +469,7 @@ func _wall(go: Node3D, gi: Node3D, wl: Array, mat: Material, inm: Material, H: f
 			_inner(gi, axis, lo, hi, inner, float(h[0]), float(h[1]), 0.0, y0, inm)
 			_inner(gi, axis, lo, hi, inner, float(h[0]), float(h[1]), y1, H, inm)
 		_opening(g, gi, axis, lo, hi, mid, outer, osign, float(h[0]), float(h[1]), str(h[2]), str(h[3]) if h.size() > 3 else "", mat, H, top, ext)
+	if ext: _relief_mur(g, axis, outer, osign, s_lo, s_hi, holes, H, top, upper)
 	# fenêtres de l'étage (le bâtiment n'a qu'un niveau où l'on entre) : vraies fenêtres posées en façade (R2 c) —
 	# encadrement de béton en saillie, appui, dormant et meneau, vitre sombre (rideaux, éclats, lumière du courant),
 	# parfois un volet roulant à moitié baissé ou des planches clouées
@@ -484,6 +486,72 @@ func _wall(go: Node3D, gi: Node3D, wl: Array, mat: Material, inm: Material, H: f
 				_upper_window(g, kb2, _at(axis, outer, k, y), t, n_out, 1.25, 1.5, rng)
 				k += 3.0
 			y += 3.4
+
+## Le relief d'une façade (version 18) : chaînes d'angle, piliers entre les travées, bandeau à l'étage, descentes d'eau de
+## pluie, climatiseurs et leurs tuyaux. Rien ne dépasse assez pour gêner la marche (12 cm, et rien devant les ouvertures).
+func _relief_mur(g: Node3D, axis: String, outer: float, osign: float, s_lo: float, s_hi: float, holes: Array, H: float, top: float, upper: bool) -> void:
+	var n := _nrm(axis, osign)
+	var rng := RandomNumberGenerator.new(); rng.seed = hash(str(axis) + str(outer) + str(s_lo) + "relief")
+	var bloc := func(s: float, w: float, y0: float, y1: float, e: float, m: Material) -> void:
+		var a := minf(outer, outer + osign * e); var b := maxf(outer, outer + osign * e)
+		_piece(axis, a, b, s - w * 0.5, s + w * 0.5, y0, y1, m, g)
+	var libre := func(s: float, w: float) -> bool:
+		for h in holes:
+			if s + w * 0.5 > float(h[0]) - 0.22 and s - w * 0.5 < float(h[1]) + 0.22: return false
+		return true
+	# chaînes d'angle : des pierres alternées, larges et étroites
+	for c in [[s_lo, 1.0], [s_hi, -1.0]]:
+		var y := 0.45; var k := 0
+		while y < top - 0.35:
+			var w: float = 0.62 if k % 2 == 0 else 0.4
+			var h := minf(0.42, top - 0.32 - y)
+			if libre.call(c[0] + c[1] * w * 0.5, w): bloc.call(c[0] + c[1] * w * 0.5, w, y + 0.012, y + h - 0.012, 0.045, M.base)
+			y += 0.42; k += 1
+	# piliers entre les fenêtres, une travée sur deux
+	var s := s_lo + 3.2; var i := 0
+	var tuyaux := []
+	while s < s_hi - 1.4:
+		var bas: bool = libre.call(s, 0.42)
+		if i % 2 == 0: bloc.call(s, 0.42, 0.45 if bas else H + 0.02, top - 0.3, 0.09, M.base)
+		elif bas and top > 3.6: tuyaux.append(s)
+		s += 3.0; i += 1
+	# bandeau à la hauteur du plancher de l'étage
+	if upper: _piece(axis, minf(outer, outer + osign * 0.12), maxf(outer, outer + osign * 0.12), s_lo, s_hi, H + 0.08, H + 0.3, M.base, g)
+	# une descente d'eau par façade, avec ses colliers
+	if tuyaux.size() > 0:
+		var q: float = tuyaux[rng.randi() % tuyaux.size()]
+		var cyl := CylinderMesh.new(); cyl.top_radius = 0.045; cyl.bottom_radius = 0.045; cyl.height = top - 0.3; cyl.radial_segments = 10; cyl.rings = 1
+		var haut := (top - 0.3) * 0.5
+		_mi(cyl, M.steel, _at(axis, outer + osign * 0.16, q, haut), Vector3.ZERO, g)
+		for y in [0.5, 1.9, 3.3, 5.0, 7.0, 9.0]:
+			if y < top - 0.6: bloc.call(q, 0.13, y, y + 0.035, 0.21, M.steel)
+	# climatiseurs sur la façade, au-dessus de la portée de la main
+	var essais := 0; var poses := 0
+	while essais < 8 and poses < (2 if s_hi - s_lo > 16.0 else 1):
+		essais += 1
+		var u := rng.randf_range(s_lo + 1.0, s_hi - 1.0)
+		var y := 2.75 if top < 6.0 else H + 0.36
+		if y < H and not libre.call(u, 1.2): continue
+		if absf(fposmod(u - s_lo - 0.2, 3.0) - 0.0) < 0.75: continue           # pas sur un pilier
+		_clim(g, _at(axis, outer, u, y), n)
+		poses += 1
+
+## Un climatiseur vissé au mur (Poly Haven), sur ses deux équerres.
+func _clim(g: Node3D, p: Vector3, n: Vector3) -> void:
+	var root := Cat.inst("ph/exterior_aircon_unit")
+	if root == null: return
+	var ch := root.find_child("exterior_aircon_unit_rusted*", true, false) as MeshInstance3D
+	if ch == null: ch = root.find_children("*", "MeshInstance3D", true, false)[0]
+	var bb := ch.get_aabb()
+	var ba := Basis(Vector3.UP, atan2(n.x, n.z))
+	var mi := MeshInstance3D.new(); mi.name = "Climatiseur"; mi.mesh = ch.mesh; mi.visibility_range_end = 70.0
+	mi.transform = Transform3D(ba, p + n * (bb.size.z * 0.5 + 0.06) - ba * Vector3(bb.get_center().x, bb.position.y, bb.get_center().z))
+	g.add_child(mi)
+	root.free()
+	var t := Vector3(n.z, 0, -n.x)
+	for k: float in [-1.0, 1.0]:
+		var c := p + t * k * bb.size.x * 0.32 + n * (bb.size.z * 0.5 + 0.03)
+		_mi(_box(0.03 if absf(n.z) > 0.5 else bb.size.z + 0.06, 0.03, bb.size.z + 0.06 if absf(n.z) > 0.5 else 0.03), M.steel, c + Vector3(0, -0.015, 0), Vector3.ZERO, g)
 
 ## Une fenêtre d'étage posée sur une façade pleine : c = centre sur la face du mur, t = le long du mur, n = dehors.
 func _upper_window(g: Node3D, kb: Kit.Batch, c: Vector3, t: Vector3, n: Vector3, w: float, h: float, rng: RandomNumberGenerator) -> void:

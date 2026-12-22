@@ -48,5 +48,9 @@
 		"_aide": "coups : balles pour faire tomber une vitre. bruit : à combien de mètres on l'entend.",
 		"coups": 1,
 		"bruit": 16.0
+	},
+	"ville": {
+		"_aide": "encombre : quantité de bennes, gravats, cartons, valises… dans les rues (0 = aucun, 1 = le plus possible). À deux joueurs, la même valeur chez les deux.",
+		"encombre": 1.0
 	}
 }

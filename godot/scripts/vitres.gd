@@ -5,7 +5,7 @@ extends Node3D
 ## progression ne change pas. À deux, la liste des vitres cassées fait partie de l'histoire partagée (reseau.gd).
 ## data/vitres.json : la place de chaque vitre [x0, y0, z0, x1, y1, z1], relevée par `-- --vitres` (tools/releve_vitres.gd).
 
-const MAX := 256                       # vitres cassées dessinées en même temps (les plus proches)
+const MAX := 128                       # vitres cassées dessinées en même temps (les plus proches)
 var L: Array = []
 var cassees := {}                      # numéro → true
 var _cases := {}                       # Vector2i (4 m) → numéros
@@ -24,7 +24,7 @@ static func verre(col: Color, rug: float, metal := 0.0, sale: Texture2D = null, 
 	return m
 
 static func est_verre(m: Material) -> bool:
-	return m is ShaderMaterial and m.shader and m.shader.resource_path in ["res://shaders/verre.gdshader", "res://shaders/vitre.gdshader"]
+	return m is ShaderMaterial and m.shader and m.shader.resource_path in ["res://shaders/verre.gdshader", "res://shaders/vitre.gdshader", "res://shaders/vitre_photo.gdshader"]
 
 func _ready() -> void:
 	if FileAccess.file_exists("res://data/vitres.json"): L = JSON.parse_string(FileAccess.get_file_as_string("res://data/vitres.json"))
@@ -108,7 +108,7 @@ func _rayon(b: Array, o: Vector3, d: Vector3, e: float) -> float:
 
 ## Une balle va de a vers b (elle s'arrête sur le mur ; la vitre est souvent un peu en retrait) : ce qu'elle casse.
 func balle(a: Vector3, b: Vector3, dir: Vector3) -> bool:
-	var h = touche(a, b + dir * 0.35)
+	var h = touche(a, b + dir * 0.7)
 	if h == null: return false
 	_coups[h[0]] = _coups.get(h[0], 0) + 1
 	if _coups[h[0]] < int(G.reg("vitres", "coups")):
@@ -168,12 +168,18 @@ func perce(p: Vector3, d: Vector3) -> bool:
 
 func _process(dt: float) -> void:
 	_trie_t -= dt
-	if _trie_t <= 0.0 and cassees.size() > MAX: _trie_t = 2.0; _envoyer()
+	if _trie_t > 0.0 or cassees.is_empty(): return
+	_trie_t = 0.5
+	if Vector2(G.player.x, G.player.z).distance_squared_to(_ou) > 36.0: _envoyer()
 
+## Les vitres cassées autour du joueur (LOIN m, MAX au plus) vont à la carte graphique : au-delà, on ne voit plus le trou.
+const LOIN := 85.0
+var _ou := Vector2(INF, INF)
 func _envoyer() -> void:
-	var l := cassees.keys()
+	var me := Vector2(G.player.x, G.player.z)
+	_ou = me
+	var l := cassees.keys().filter(func(a): return Vector2(L[a][0], L[a][2]).distance_squared_to(me) < LOIN * LOIN)
 	if l.size() > MAX:
-		var me := Vector2(G.player.x, G.player.z)
 		l.sort_custom(func(a, b): return Vector2(L[a][0], L[a][2]).distance_squared_to(me) < Vector2(L[b][0], L[b][2]).distance_squared_to(me))
 		l.resize(MAX)
 	for k in l.size():

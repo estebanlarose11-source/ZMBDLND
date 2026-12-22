@@ -37,6 +37,7 @@ func lancer() -> void:
 	get_tree().quit()
 
 func _photo(p: String) -> void:
+	print("PHOTO ", p)
 	for k in 4: await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(p)

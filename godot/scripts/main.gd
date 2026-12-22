@@ -322,6 +322,16 @@ func _build() -> void:
 	add_child(G.recit)
 	G.recit.build()
 	await _ml("G.recit.build")
+	var enc := Encombre.new()                                 # la rue après la fuite : bennes, gravats, valises, kiosque…
+	enc.name = "Encombre"
+	G.act2.add_child(enc)
+	var eviter := []
+	for sp in G.fouille.spots: eviter.append(sp.front); eviter.append(Vector2(sp.p.x, sp.p.z))
+	for q in [G.docs, G.caches, G.inter, G.quest, G.refuges, G.acces, G.recit, G.craft, G.quetes, G.boites, G.bricole, G.barricades]:
+		for ch in q.get_children(): if ch is Node3D and ch.position != Vector3.ZERO: eviter.append(Vector2(ch.position.x, ch.position.z))
+	enc.build(eviter)
+	Grid.invalidate_nav()
+	await _ml("encombre")
 	G.vivant = preload("res://scripts/vivant.gd").new()
 	G.vivant.name = "Vivant"
 	add_child(G.vivant)

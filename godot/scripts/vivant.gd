@@ -258,14 +258,15 @@ func _ridge_spots(h: Dictionary, n: int) -> Array:
 	var c := Vector3((x0 + x1) * 0.5, yr, (z0 + z1) * 0.5)
 	var e := Vector3(1, 0, 0) if along_x else Vector3(0, 0, 1)
 	var out: Array = []
-	var cut := _chimney_y(c, e, rl, yr)
+	var cut := _chimney_y(c, e, rl, yr) if not Bourg.pret() else {}
 	var tries := 0
 	while out.size() < n and tries < 40:
 		tries += 1
 		var u := rng.randf_range(-0.75, 0.75) * maxf(rl, 0.8)
 		var p := c + e * u
 		if cut.has(int(round(u * 2.0))) or cut.has(int(round(u * 2.0)) - 1) or cut.has(int(round(u * 2.0)) + 1): continue
-		var ok := true
+		if Bourg.pret(): p.y = Bourg.toit(p.x, p.z)
+		var ok := p.y > 3.0
 		for s in out:
 			if s.distance_to(p) < 0.5: ok = false
 		if ok: out.append(p)

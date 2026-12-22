@@ -444,6 +444,380 @@
   "titre": "Display Case Asset",
   "triangles": 592
  },
+ "bourg/bourges1": {
+  "adresse": "https://sketchfab.com/models/37204672266b4ca896e7e5d2807c3efb",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/bourges1.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   11.308,
+   15.48,
+   23.483
+  ],
+  "titre": "Bourges House 1 [France]",
+  "triangles": 569
+ },
+ "bourg/bourges2": {
+  "adresse": "https://sketchfab.com/models/cc90d39b7473406aa876b1f9e542334f",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/bourges2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   7.402,
+   12.7,
+   15.351
+  ],
+  "titre": "Bourges House 2 [France]",
+  "triangles": 279
+ },
+ "bourg/chatelaudren": {
+  "adresse": "https://sketchfab.com/models/c53cf33d0e1d4e889cf30de1781e5cca",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/chatelaudren.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   7.222,
+   12.9,
+   13.747
+  ],
+  "titre": "Châtelaudren Filler Shop 1 [France]",
+  "triangles": 528
+ },
+ "bourg/dijon1": {
+  "adresse": "https://sketchfab.com/models/4b83e5dfcef540a8b5595f925a5d66d4",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/dijon1.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   7.992,
+   13.5,
+   12.188
+  ],
+  "titre": "Dijon House 1 [France]",
+  "triangles": 529
+ },
+ "bourg/fumay": {
+  "adresse": "https://sketchfab.com/models/b75d4fbbee614c4898ee5214b9fd04aa",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/fumay.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   6.347,
+   10.48,
+   8.3
+  ],
+  "titre": "Fumay House 1 [France]",
+  "triangles": 382
+ },
+ "bourg/laval": {
+  "adresse": "https://sketchfab.com/models/7cc11da859b94699b2151d68b7700e09",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/laval.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   8.0,
+   14.7,
+   11.063
+  ],
+  "titre": "Laval House 1 [France]",
+  "triangles": 611
+ },
+ "bourg/lemans2": {
+  "adresse": "https://sketchfab.com/models/e4243d45b981443f9042a2a48e2f7040",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/lemans2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   16.146,
+   16.15,
+   15.486
+  ],
+  "titre": "Le Mans House 2 [France]",
+  "triangles": 1332
+ },
+ "bourg/lemans_angle": {
+  "adresse": "https://sketchfab.com/models/356a9ae406084ea1b6ef6c5a75cd4b2c",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/lemans_angle.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   15.486,
+   11.07,
+   7.458
+  ],
+  "titre": "Le Mans Corner House 1 b [France]",
+  "triangles": 1334
+ },
+ "bourg/moncontour": {
+  "adresse": "https://sketchfab.com/models/0589263b712f4d7d86161213bc38ac62",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/moncontour.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   7.028,
+   12.4,
+   12.406
+  ],
+  "titre": "Moncontour House 1 [France]",
+  "triangles": 968
+ },
+ "bourg/nivelles1": {
+  "adresse": "https://sketchfab.com/models/592cc5891ef34ab98abdeaa8b9b1fba8",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/nivelles1.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   9.996,
+   12.15,
+   8.464
+  ],
+  "titre": "Nivelles House 1 [Belgium]",
+  "triangles": 590
+ },
+ "bourg/nivelles10b": {
+  "adresse": "https://sketchfab.com/models/e837c48da1a24890a2b43123857e1fe6",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/nivelles10b.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   6.213,
+   12.9,
+   13.622
+  ],
+  "titre": "Nivelles House 10b [Belgium]",
+  "triangles": 1185
+ },
+ "bourg/nivelles2": {
+  "adresse": "https://sketchfab.com/models/65523e6f1e3c46d9930aa727a457cf0f",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/nivelles2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   12.09,
+   11.8,
+   16.428
+  ],
+  "titre": "Nivelles House 2 [Belgium]",
+  "triangles": 691
+ },
+ "bourg/nivelles4": {
+  "adresse": "https://sketchfab.com/models/6b4c99fce4c94fc99ba6cfb3b4502e1b",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/nivelles4.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   8.112,
+   11.75,
+   14.783
+  ],
+  "titre": "Nivelles House 4 [Belgium]",
+  "triangles": 720
+ },
+ "bourg/nivelles5": {
+  "adresse": "https://sketchfab.com/models/8d8c5341da4f4487a71897a3762c0aa8",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/nivelles5.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   8.027,
+   11.8,
+   9.325
+  ],
+  "titre": "Nivelles House 5 [Belgium]",
+  "triangles": 644
+ },
+ "bourg/nivelles7": {
+  "adresse": "https://sketchfab.com/models/359a6fbba4264b46a584f4bcfbf059b1",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/nivelles7.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   16.045,
+   10.29,
+   12.603
+  ],
+  "titre": "Nivelles House 7 [Belgium]",
+  "triangles": 703
+ },
+ "bourg/nivelles9": {
+  "adresse": "https://sketchfab.com/models/9a6bbcb6da704592b368e29b87cac11d",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/nivelles9.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   9.935,
+   11.8,
+   12.265
+  ],
+  "titre": "Nivelles House 9 [Belgium]",
+  "triangles": 3458
+ },
+ "bourg/romedenne": {
+  "adresse": "https://sketchfab.com/models/f4d633ef44ce42f7b3703d4b464f85a5",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/romedenne.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   7.358,
+   10.3,
+   12.25
+  ],
+  "titre": "Romedenne House 1 [Belgium]",
+  "triangles": 460
+ },
+ "bourg/romeree": {
+  "adresse": "https://sketchfab.com/models/8f1046c40c9d41b38e18094079a46f72",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/romeree.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   11.804,
+   10.7,
+   8.777
+  ],
+  "titre": "Romerée House 1 [Belgium]",
+  "triangles": 374
+ },
+ "bourg/tramain": {
+  "adresse": "https://sketchfab.com/models/ba987b3d4a1e4b96822048f5cc32c4ec",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/tramain.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   16.555,
+   10.7,
+   12.531
+  ],
+  "titre": "Tramain House 1 [France]",
+  "triangles": 711
+ },
+ "bourg/troyes1": {
+  "adresse": "https://sketchfab.com/models/772b15c392ed48b480562b72a660fadd",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/troyes1.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   8.383,
+   13.6,
+   13.023
+  ],
+  "titre": "Troyes House 1 [France]",
+  "triangles": 803
+ },
+ "bourg/troyes2": {
+  "adresse": "https://sketchfab.com/models/33fdc227c3f445aeb4e04ceda2c44eb6",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/troyes2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   4.831,
+   11.36,
+   16.952
+  ],
+  "titre": "Troyes House 2 [France]",
+  "triangles": 520
+ },
+ "bourg/troyes3": {
+  "adresse": "https://sketchfab.com/models/0bbe8284b4db4c60970dd4ebb01ea6f2",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/bourg/troyes3.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   8.064,
+   10.47,
+   7.368
+  ],
+  "titre": "Troyes House 3 [France]",
+  "triangles": 792
+ },
  "bowling/biblio": {
   "adresse": "https://sketchfab.com/models/032b4d1dac2f4f1aabb32aed4d362d4b",
   "auteur": "dashkilya",
@@ -5206,6 +5580,40 @@
   "titre": "Modern Bus Stop Shelter",
   "triangles": 4840
  },
+ "rue/benne": {
+  "adresse": "https://sketchfab.com/models/337b3a4424b745699cda776545070e04",
+  "auteur": "txnomod",
+  "collision": "boite",
+  "fichier": "res://assets/rue/benne.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.295,
+   1.373,
+   1.9
+  ],
+  "titre": "Dumpster",
+  "triangles": 540
+ },
+ "rue/benne_bleue": {
+  "adresse": "https://sketchfab.com/models/203455b8624149b1a8621935ac746757",
+  "auteur": "randombug",
+  "collision": "boite",
+  "fichier": "res://assets/rue/benne_bleue.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.5,
+   1.328,
+   1.498
+  ],
+  "titre": "Dumpster Russian Blue",
+  "triangles": 44
+ },
  "rue/boite_lettres": {
   "adresse": "https://sketchfab.com/models/d0ca6444213e4c6cbfd754a26d83be32",
   "auteur": "chabychab",
@@ -5223,6 +5631,57 @@
   "titre": "Box letter (France)",
   "triangles": 39402
  },
+ "rue/briques": {
+  "adresse": "https://sketchfab.com/models/a61ea99ff8da40c8998741afb8a57a84",
+  "auteur": "3DWALKABOUT",
+  "collision": "boite",
+  "fichier": "res://assets/rue/briques.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.2,
+   0.742,
+   2.064
+  ],
+  "titre": "Red Brick Pile Rubble Debris",
+  "triangles": 4500
+ },
+ "rue/cageots": {
+  "adresse": "https://sketchfab.com/models/9c66e47273b14057a1c6a646336cffda",
+  "auteur": "Bowen154",
+  "collision": "boite",
+  "fichier": "res://assets/rue/cageots.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.4,
+   0.272,
+   0.537
+  ],
+  "titre": "Low-Poly Fruit Box Assets",
+  "triangles": 1996
+ },
+ "rue/cartons": {
+  "adresse": "https://sketchfab.com/models/72a4804f8a4d4de18e59abb60b81c54f",
+  "auteur": "TooManyDemons",
+  "collision": "boite",
+  "fichier": "res://assets/rue/cartons.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.482,
+   0.719,
+   1.7
+  ],
+  "titre": "Old Paper & Cardboard Boxes",
+  "triangles": 3329
+ },
  "rue/cloture": {
   "adresse": "https://sketchfab.com/models/39c5f9ac62a64259aa3478040339fa2a",
   "auteur": "plaggy",
@@ -5239,6 +5698,23 @@
   ],
   "titre": "CC0 - Woode Fence",
   "triangles": 444
+ },
+ "rue/debris": {
+  "adresse": "https://sketchfab.com/models/0ebf97e900fc4a43874c9aa867545a6f",
+  "auteur": "Exact",
+  "collision": "boite",
+  "fichier": "res://assets/rue/debris.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.623,
+   0.53,
+   2.2
+  ],
+  "titre": "Pile_garbage",
+  "triangles": 1421
  },
  "rue/feu_mat": {
   "adresse": "https://sketchfab.com/models/19a176596eb94d5e832cd12083a1cd4c",
@@ -5273,6 +5749,40 @@
   ],
   "titre": "Traffic Light",
   "triangles": 1872
+ },
+ "rue/fontaine": {
+  "adresse": "https://sketchfab.com/models/952a9c257db641229902c36abb97e8bc",
+  "auteur": "wolfgar74",
+  "collision": "boite",
+  "fichier": "res://assets/rue/fontaine.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   3.378,
+   3.4,
+   3.378
+  ],
+  "titre": "Medieval Fountain Empty (Free)",
+  "triangles": 4540
+ },
+ "rue/gravats": {
+  "adresse": "https://sketchfab.com/models/7a7533e1ecab4b1d96da55cc3ad9ad98",
+  "auteur": "Martin Topolski",
+  "collision": "boite",
+  "fichier": "res://assets/rue/gravats.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.994,
+   0.654,
+   3.0
+  ],
+  "titre": "Photoscan Low-poly Construction Sand Pile",
+  "triangles": 2506
  },
  "rue/haie": {
   "adresse": "https://sketchfab.com/models/ce2fce219f634f328abc6280b2409613",
@@ -5325,6 +5835,74 @@
   "titre": "Eltis intercom - processed scan",
   "triangles": 269
  },
+ "rue/kiosque": {
+  "adresse": "https://sketchfab.com/models/43ed53eaf78c4e518b2f34010d4cd5b0",
+  "auteur": "Sosiska555",
+  "collision": "boite",
+  "fichier": "res://assets/rue/kiosque.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   3.6,
+   2.383,
+   2.375
+  ],
+  "titre": "Kiosk",
+  "triangles": 5513
+ },
+ "rue/monument": {
+  "adresse": "https://sketchfab.com/models/b9923e6f00dc41f3aac9dff1cd95bf8c",
+  "auteur": "ale.proglio",
+  "collision": "boite",
+  "fichier": "res://assets/rue/monument.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.702,
+   5.2,
+   2.749
+  ],
+  "titre": "Statue. Monument in Alba (Italy)",
+  "triangles": 3057
+ },
+ "rue/palette": {
+  "adresse": "https://sketchfab.com/models/ac59c8b27da84f34b91f47187d819601",
+  "auteur": "cooper",
+  "collision": "boite",
+  "fichier": "res://assets/rue/palette.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.084,
+   0.106,
+   1.2
+  ],
+  "titre": "Wood Pallet",
+  "triangles": 180
+ },
+ "rue/palette_usee": {
+  "adresse": "https://sketchfab.com/models/4f405660e38c48d0b43aa9ef474e1038",
+  "auteur": "Mark Peters",
+  "collision": "boite",
+  "fichier": "res://assets/rue/palette_usee.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.157,
+   0.191,
+   1.2
+  ],
+  "titre": "Weathered Pallet V3 of 3 | GameReady",
+  "triangles": 220
+ },
  "rue/panneau_sens": {
   "adresse": "https://sketchfab.com/models/e8a1cfe8e0254e4e8b9edaf96c23e259",
   "auteur": "Nicolai Kilstrup",
@@ -5341,6 +5919,23 @@
   ],
   "titre": "Worn street signs",
   "triangles": 1124
+ },
+ "rue/poubelle_fer": {
+  "adresse": "https://sketchfab.com/models/a4ca1a1764e841cc9ce9259e699aebd9",
+  "auteur": "katykate",
+  "collision": "boite",
+  "fichier": "res://assets/rue/poubelle_fer.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.813,
+   0.75,
+   0.673
+  ],
+  "titre": "Trash Can 02",
+  "triangles": 696
  },
  "rue/poubelle_roulettes": {
   "adresse": "https://sketchfab.com/models/27ae2319ba184d2588ba015f08058cbc",
@@ -5392,6 +5987,74 @@
   ],
   "titre": "Weathered Sandbag - 2048px²",
   "triangles": 2998
+ },
+ "rue/urne": {
+  "adresse": "https://sketchfab.com/models/c0c7f5fa24704a23b0f3cbdd689b8176",
+  "auteur": "Lyskilde",
+  "collision": "boite",
+  "fichier": "res://assets/rue/urne.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.834,
+   1.5,
+   0.883
+  ],
+  "titre": "Garden Urn",
+  "triangles": 4706
+ },
+ "rue/valise": {
+  "adresse": "https://sketchfab.com/models/16a80a9f0375413e9f752e493ff24341",
+  "auteur": "Moon_Studio",
+  "collision": "boite",
+  "fichier": "res://assets/rue/valise.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.272,
+   0.68,
+   0.413
+  ],
+  "titre": "Suitcase",
+  "triangles": 3999
+ },
+ "rue/valise_cuir": {
+  "adresse": "https://sketchfab.com/models/73505b69be8f4be09194deafdd96c684",
+  "auteur": "sergeilihandristov",
+  "collision": "boite",
+  "fichier": "res://assets/rue/valise_cuir.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.62,
+   0.146,
+   0.357
+  ],
+  "titre": "Suitcase",
+  "triangles": 1076
+ },
+ "rue/valises": {
+  "adresse": "https://sketchfab.com/models/998cccab49ed496586994d9f4774daa0",
+  "auteur": "Olli_one",
+  "collision": "boite",
+  "fichier": "res://assets/rue/valises.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.75,
+   0.655,
+   0.591
+  ],
+  "titre": "Suitcases",
+  "triangles": 2626
  },
  "rue/velo": {
   "adresse": "https://sketchfab.com/models/5b55b189c3ec4cc3baf427ca937afa84",

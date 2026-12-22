@@ -48,6 +48,7 @@ DOSSIERS = {
     "recit":      (SKF, CC_BY, "aucune", 0),
     "vivant":     (SKF, CC_BY, "aucune", 0),
     # les vrais modèles à la place des objets fabriqués par le code (tools/sketchfab/objets.mjs ; auteurs : objets.json)
+    "bourg":      (SKF, CC_BY, "aucune", 0),
     "haut":       (SKF, CC_BY, "aucune", 0),
     "objet":      (SKF, CC_BY, "aucune", 0),
     "golf":       (SKF, CC_BY, "aucune", 0),
