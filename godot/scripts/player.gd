@@ -410,7 +410,7 @@ func _torch_tick(dt: float, I) -> void:
 	# R3 : contre un mur proche, la tache ne « brûle » plus (l'œil s'habitue : moins fort à moins de 3 m)
 	var fwd := -cam.global_transform.basis.z
 	var wd := Grid.ray_t(cam.global_position, fwd, 6.0)
-	torch_near = G.damp(torch_near, clampf(pow(wd / 4.0, 1.3), 0.25, 1.0), 8.0, dt)
+	torch_near = G.damp(torch_near, clampf(pow(wd / 4.0, 1.6), 0.09, 1.0), 8.0, dt)
 	torch.light_energy = torch_e0 * torch_k * torch_near
 	torch.visible = torch_k > 0.01
 	torch_fill.visible = torch_on

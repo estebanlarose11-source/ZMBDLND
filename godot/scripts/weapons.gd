@@ -86,6 +86,9 @@ func _ready() -> void:
 	P = G.player
 	vm_root = Node3D.new()
 	G.camera.add_child(vm_root)
+	G.mains = preload("res://scripts/mains.gd").new()
+	G.mains.name = "Mains"
+	G.camera.add_child.call_deferred(G.mains)
 	var ar: Node3D = Cat.inst("web/arms")
 	for mi in ar.find_children("*", "MeshInstance3D", true, false):
 		arms[String(mi.name)] = mi
@@ -1368,6 +1371,10 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 		var s2: float = sin((P.swap / 0.5) * PI)
 		pos.y -= s2 * 0.3; rx -= s2 * 0.6
 	if P.knife > 0.0: pos.y -= 0.25
+	G.mains.tick(dt)
+	if G.mains.k > 0.0:                         # il a besoin de ses mains : l'arme descend
+		var mk := G.smooth(minf(1.0, G.mains.k * 1.4))
+		pos.y -= 0.42 * mk; rx -= 0.5 * mk; rz += 0.2 * mk
 	if w.get("melee", 0) and G.bricole.swing_t > 0.0:
 		# masse : on lève, on frappe en diagonale, on revient
 		var k4: float = 1.0 - G.bricole.swing_t / 0.55

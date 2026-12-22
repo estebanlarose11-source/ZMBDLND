@@ -2,145 +2,145 @@
  {
   "id": "intro",
   "txt": "Ici le lieutenant Roussel, vous m'entendez ? Le complexe est en confinement et la sortie s'est effondrée derrière vous. La porte des galeries de service s'ouvre au badge. Un technicien est mort dans le sas : il avait le sien sur lui. Fouillez-le.",
-  "dur": 15.88,
+  "dur": 13.57,
   "who": "ROUSSEL"
  },
  {
   "id": "r_galeries",
   "txt": "La porte des galeries s'ouvre au badge. Le technicien, dans le sas : fouillez-le.",
-  "dur": 6.32,
+  "dur": 5.37,
   "who": "ROUSSEL"
  },
  {
   "id": "labo",
   "txt": "Les galeries sont ouvertes. Le laboratoire 1 est au bout. Sa porte a un digicode, et le code change chaque semaine : le personnel le notait quelque part, dans un casier ou sur un bureau.",
-  "dur": 11.76,
+  "dur": 11.06,
   "who": "ROUSSEL"
  },
  {
   "id": "r_labo",
   "txt": "Le digicode du laboratoire 1, au bout des galeries. Cherchez le code dans les casiers.",
-  "dur": 5.61,
+  "dur": 5.79,
   "who": "ROUSSEL"
  },
  {
   "id": "couloirs",
   "txt": "Vous êtes dans le laboratoire. Pour lever le confinement, il faut purger le réacteur du secteur technique, et pour ça, il faut du courant. Au nord, il y a quatre couloirs, portes bloquées sans courant : il vous faut un pied-de-biche. Il y en avait dans les caisses des galeries, à l'ouest. Un seul couloir mène à la salle du plan.",
-  "dur": 19.53,
+  "dur": 18.34,
   "who": "ROUSSEL"
  },
  {
   "id": "r_couloirs",
   "txt": "Les quatre couloirs sont au nord du labo. Forcez les portes au pied-de-biche : un seul mène à la salle du plan.",
-  "dur": 6.83,
+  "dur": 6.52,
   "who": "ROUSSEL"
  },
  {
   "id": "pieces",
   "txt": "C'est la salle du plan. Le secteur n'a plus de courant : il manque trois pièces dans l'armoire électrique. Un fusible haute tension, une carte de commande et une batterie de secours. Elles sont quelque part dans le complexe. Fouillez partout, même les culs-de-sac.",
-  "dur": 15.91,
+  "dur": 14.51,
   "who": "ROUSSEL"
  },
  {
   "id": "r_pieces3",
   "txt": "Il vous manque les trois pièces : le fusible haute tension, la carte de commande et la batterie de secours. Fouillez tout le complexe.",
-  "dur": 7.66,
+  "dur": 7.72,
   "who": "ROUSSEL"
  },
  {
   "id": "r_pieces2",
   "txt": "Encore deux pièces à trouver. Regardez dans les couloirs et au fond des culs-de-sac.",
-  "dur": 5.23,
+  "dur": 5.08,
   "who": "ROUSSEL"
  },
  {
   "id": "r_pieces1",
   "txt": "Plus qu'une pièce ! Elle est quelque part dans le complexe.",
-  "dur": 3.96,
+  "dur": 3.3,
   "who": "ROUSSEL"
  },
  {
   "id": "piece",
   "txt": "Bien joué. Gardez-la, elle se branche sur le mur du plan.",
-  "dur": 4.54,
+  "dur": 3.61,
   "who": "ROUSSEL"
  },
  {
   "id": "craft_1",
   "txt": "Ce bric-à-brac peut servir. Il y a un établi dans la salle forte, à côté de la caisse. Avec les bonnes pièces, vous pourrez y bricoler des armes.",
-  "dur": 9.31,
+  "dur": 7.94,
   "who": "ROUSSEL"
  },
  {
   "id": "craft_baton",
   "txt": "Ces pièces viennent de mon laboratoire. Montez-les ensemble à l'établi : le Bâton Électrique. Même le Colosse ne tiendra pas debout.",
-  "dur": 9.07,
+  "dur": 6.46,
   "who": "VALCOURT"
  },
  {
   "id": "poser",
   "txt": "Vous avez les trois pièces. Retournez à la salle du plan et branchez-les sur le mur.",
-  "dur": 5.62,
+  "dur": 4.56,
   "who": "ROUSSEL"
  },
  {
   "id": "r_poser",
   "txt": "Les pièces se branchent sur le grand mur de la salle du plan.",
-  "dur": 3.74,
+  "dur": 3.0,
   "who": "ROUSSEL"
  },
  {
   "id": "courant",
   "txt": "Le courant est revenu ! Et un pan de mur vient de descendre dans la salle du plan. Allez voir.",
-  "dur": 6.01,
+  "dur": 6.05,
   "who": "ROUSSEL"
  },
  {
   "id": "r_secret",
   "txt": "Le passage s'est ouvert dans le mur de la salle du plan. Passez-le.",
-  "dur": 4.49,
+  "dur": 3.97,
   "who": "ROUSSEL"
  },
  {
   "id": "forte",
   "txt": "La salle forte. Il y a un établi : avec les pièces que vous trouverez, vous pourrez bricoler vos propres armes. Le chef technicien est mort ici. Son badge ouvre la porte du secteur technique, dans le sas.",
-  "dur": 13.06,
+  "dur": 12.86,
   "who": "ROUSSEL"
  },
  {
   "id": "r_technique",
   "txt": "Le badge du chef technicien ouvre la porte du secteur technique, dans le sas.",
-  "dur": 4.95,
+  "dur": 4.04,
   "who": "ROUSSEL"
  },
  {
   "id": "vannes",
   "txt": "La salle des machines. Le réacteur est en surpression : tant qu'il n'est pas purgé, le grand portail reste verrouillé. Ouvrez les trois vannes de purge rouges, autour de la salle.",
-  "dur": 11.1,
+  "dur": 10.72,
   "who": "ROUSSEL"
  },
  {
   "id": "r_vannes",
   "txt": "Il reste des vannes de purge à ouvrir dans la salle des machines.",
-  "dur": 3.96,
+  "dur": 2.92,
   "who": "ROUSSEL"
  },
  {
   "id": "tenir",
   "txt": "La purge commence ! Tenez 60 secondes. Avec ce bruit, ils vont tous venir !",
-  "dur": 6.37,
+  "dur": 5.8,
   "who": "ROUSSEL"
  },
  {
   "id": "portail",
   "txt": "La purge est terminée, le confinement est levé ! Le grand portail s'ouvre. Sortez dans la ville.",
-  "dur": 6.53,
+  "dur": 5.77,
   "who": "ROUSSEL"
  },
  {
   "id": "r_portail",
   "txt": "Le grand portail de la salle des machines est ouvert. Sortez dans la ville.",
-  "dur": 4.61,
+  "dur": 4.09,
   "who": "ROUSSEL"
  },
  {
@@ -152,19 +152,19 @@
  {
   "id": "r_maison",
   "txt": "Ma maison est marquée sur votre carte. La porte d'entrée donne sur la rue.",
-  "dur": 5.6,
+  "dur": 4.16,
   "who": "VALCOURT"
  },
  {
   "id": "maison",
   "txt": "Vous y êtes. La glacière est sur la table du bureau, au fond. Faites attention : je ne sais pas ce qui est entré depuis mon départ.",
-  "dur": 8.81,
+  "dur": 7.86,
   "who": "VALCOURT"
  },
  {
   "id": "r_glaciere",
   "txt": "La glacière médicale est dans le bureau du fond, sur la table.",
-  "dur": 4.26,
+  "dur": 3.3,
   "who": "VALCOURT"
  },
  {
@@ -176,25 +176,25 @@
  {
   "id": "r_pharmacien",
   "txt": "Le pharmacien porte une blouse blanche. Il a la clé de la réserve sur lui : abattez-le.",
-  "dur": 5.99,
+  "dur": 5.28,
   "who": "ROUSSEL"
  },
  {
   "id": "cle_tombee",
   "txt": "Il a lâché quelque chose en tombant. C'est la clé de la réserve, ramassez-la !",
-  "dur": 5.12,
+  "dur": 4.76,
   "who": "ROUSSEL"
  },
  {
   "id": "cle",
   "txt": "C'est la bonne clé. La réserve est derrière le comptoir de la pharmacie. Le stabilisant est dans une mallette blanche à bande bleue.",
-  "dur": 8.42,
+  "dur": 6.6,
   "who": "VALCOURT"
  },
  {
   "id": "r_reserve",
   "txt": "La réserve est derrière le comptoir. Cherchez la mallette blanche à bande bleue.",
-  "dur": 5.63,
+  "dur": 3.87,
   "who": "VALCOURT"
  },
  {
@@ -206,7 +206,7 @@
  {
   "id": "r_hopital",
   "txt": "Le quai de livraison est à l'arrière de l'hôpital, côté barrage. Le labo de recherche est à l'autre bout du bâtiment.",
-  "dur": 7.43,
+  "dur": 6.72,
   "who": "ROUSSEL"
  },
  {
@@ -218,73 +218,73 @@
  {
   "id": "r_machine",
   "txt": "La machine de synthèse est contre le mur du labo, avec l'écran. Mettez-y la dose et le stabilisant.",
-  "dur": 6.25,
+  "dur": 6.44,
   "who": "VALCOURT"
  },
  {
   "id": "tenir_machine",
   "txt": "Ils entendent la machine, ils arrivent de partout ! Tenez le labo jusqu'à la fin de la synthèse !",
-  "dur": 5.91,
+  "dur": 5.18,
   "who": "ROUSSEL"
  },
  {
   "id": "machine_finie",
   "txt": "La synthèse est terminée ! Prenez le flacon dans la machine. Cette fois, c'est le vrai vaccin.",
-  "dur": 6.68,
+  "dur": 5.58,
   "who": "VALCOURT"
  },
  {
   "id": "r_machine_finie",
   "txt": "Le vaccin fini est dans la machine, derrière la vitre. Prenez-le.",
-  "dur": 4.84,
+  "dur": 3.78,
   "who": "VALCOURT"
  },
  {
   "id": "commissariat",
   "txt": "Bien joué. Le problème, c'est le barrage : mes hommes tirent sur tout ce qui approche, je ne peux pas vous faire passer. Il reste les égouts. La police a scellé les plaques. Le plan des égouts et la clé sont au commissariat.",
-  "dur": 13.92,
+  "dur": 12.17,
   "who": "ROUSSEL"
  },
  {
   "id": "r_commissariat",
   "txt": "Le plan des égouts et la clé de la plaque sont sur un bureau du commissariat.",
-  "dur": 4.7,
+  "dur": 3.62,
   "who": "ROUSSEL"
  },
  {
   "id": "egouts",
   "txt": "Vous avez le plan. La plaque est dans la rue, juste devant le commissariat. Descendez, et suivez le collecteur jusqu'à la station de métro.",
-  "dur": 9.31,
+  "dur": 8.37,
   "who": "ROUSSEL"
  },
  {
   "id": "r_egouts",
   "txt": "La plaque d'égout est dans la rue, devant le commissariat.",
-  "dur": 4.1,
+  "dur": 3.09,
   "who": "ROUSSEL"
  },
  {
   "id": "sous",
   "txt": "Vous êtes dans les égouts. Suivez le grand collecteur. Plus loin, un mur s'est effondré sur la station de métro. Gardez votre lampe allumée.",
-  "dur": 9.11,
+  "dur": 8.39,
   "who": "ROUSSEL"
  },
  {
   "id": "r_sous",
   "txt": "Suivez le collecteur jusqu'au mur effondré : la station de métro est derrière.",
-  "dur": 4.9,
+  "dur": 4.34,
   "who": "ROUSSEL"
  },
  {
   "id": "metro",
   "txt": "La station Bellevigne. Traversez le quai, passez par la rame s'il le faut. Un seul escalier est ouvert : il ressort derrière le barrage, à côté du camp.",
-  "dur": 10.01,
+  "dur": 10.17,
   "who": "ROUSSEL"
  },
  {
   "id": "r_metro",
   "txt": "Un seul escalier de la station est ouvert, au bout du quai. Il ressort derrière le barrage.",
-  "dur": 6.0,
+  "dur": 5.29,
   "who": "ROUSSEL"
  },
  {
@@ -296,49 +296,49 @@
  {
   "id": "jerrican",
   "txt": "Du carburant ! Le groupe électrogène du camp est à sec. Apportez ce jerrican au camp, et on rallume les projecteurs.",
-  "dur": 7.86,
+  "dur": 6.96,
   "who": "ROUSSEL"
  },
  {
   "id": "projecteurs",
   "txt": "Les projecteurs sont allumés. Si quelque chose sort des égouts, au moins, on le verra venir.",
-  "dur": 6.63,
+  "dur": 5.91,
   "who": "ROUSSEL"
  },
  {
   "id": "camp",
   "txt": "L’infirmerie communique avec le poste radio du camp. Je vais essayer de déverrouiller sa porte.",
-  "dur": 6.49,
+  "dur": 4.09,
   "who": "JULIEN"
  },
  {
   "id": "r_depot",
   "txt": "Le dépôt donne sur la piste. Je vais écouter leur canal interne. Fais gaffe, Julien.",
-  "dur": 5.8,
+  "dur": 4.98,
   "who": "ÉLISE"
  },
  {
   "id": "depot_ok",
   "txt": "Une dernière chose, Mercier. Vous êtes bien seul ?",
-  "dur": 3.67,
+  "dur": 2.98,
   "who": "ROUSSEL"
  },
  {
   "id": "colosse",
   "txt": "Le Colosse ! Roussel vient de le lâcher sur la piste ! Écarte-toi !",
-  "dur": 4.74,
+  "dur": 3.87,
   "who": "ÉLISE"
  },
  {
   "id": "r_colosse",
   "txt": "Utilise les obstacles, Julien ! Vise la tête !",
-  "dur": 3.42,
+  "dur": 2.78,
   "who": "ÉLISE"
  },
  {
   "id": "victoire",
   "txt": "Il est tombé ! Je retransmets l’ordre de Roussel au pilote. Rejoins le terrain après les tentes.",
-  "dur": 6.55,
+  "dur": 4.94,
   "who": "ÉLISE"
  },
  {
@@ -374,49 +374,49 @@
  {
   "id": "a_bord",
   "txt": "Cinq sur cinq.",
-  "dur": 2.1,
+  "dur": 0.85,
   "who": "JULIEN"
  },
  {
   "id": "blesse",
   "txt": "Vous êtes touché ! Reculez et mettez-vous à l'abri.",
-  "dur": 3.96,
+  "dur": 3.38,
   "who": "ROUSSEL"
  },
  {
   "id": "menace",
   "txt": "Ils sont de plus en plus nombreux. Tenez bon, ne restez pas dans un coin !",
-  "dur": 4.85,
+  "dur": 4.42,
   "who": "ROUSSEL"
  },
  {
   "id": "photo",
   "txt": "Sur son bureau… c’est nous deux, avec les gobelets. Attends, j’ai encore son message.",
-  "dur": 5.86,
+  "dur": 5.66,
   "who": "JULIEN"
  },
  {
   "id": "dimanche",
   "txt": "Coucou ! Dimanche, ramène la photo des gobelets chez maman. Elle soutient encore que ça marchait pas.",
-  "dur": 6.86,
+  "dur": 5.62,
   "who": "ÉLISE · RÉPONDEUR"
  },
  {
   "id": "ficelle",
   "txt": "Ça marchait très bien. C’est toi qui lâchais la ficelle.",
-  "dur": 4.05,
+  "dur": 2.44,
   "who": "JULIEN"
  },
  {
   "id": "seul",
   "txt": "Mercier ? Vous êtes toujours seul ?",
-  "dur": 2.74,
+  "dur": 2.42,
   "who": "ROUSSEL"
  },
  {
   "id": "mensonge",
   "txt": "Ouais. Toujours. Je coupe le micro.",
-  "dur": 2.74,
+  "dur": 2.69,
   "who": "JULIEN"
  },
  {
@@ -446,61 +446,61 @@
  {
   "id": "onde",
   "txt": "Julien ? Si tu m’entends, la mallette, surtout tu…",
-  "dur": 3.67,
+  "dur": 3.54,
   "who": "ÉLISE"
  },
  {
   "id": "interdit",
   "txt": "Élise ?! Répète ! T’es où ?",
-  "dur": 2.24,
+  "dur": 2.25,
   "who": "JULIEN"
  },
  {
   "id": "gaffe",
   "txt": "Elle n’est plus à l’hôpital, Mercier. Continuez la procédure.",
-  "dur": 4.36,
+  "dur": 3.71,
   "who": "ROUSSEL"
  },
  {
   "id": "doute",
   "txt": "Comment vous savez que je cherche ma sœur ? Je vous ai jamais parlé d’elle.",
-  "dur": 5.24,
+  "dur": 4.12,
   "who": "JULIEN"
  },
  {
   "id": "registre",
   "txt": "Opération Cendres. Élimination des témoins… Signé Roussel. Élise Mercier, transférée à l’infirmerie du camp.",
-  "dur": 7.3,
+  "dur": 8.13,
   "who": "JULIEN"
  },
  {
   "id": "preuve",
   "txt": "Je garde une copie. Essaie un peu de nier ça, maintenant.",
-  "dur": 4.11,
+  "dur": 3.19,
   "who": "JULIEN"
  },
  {
   "id": "retrouve",
   "txt": "Julien ? La porte vient de s’ouvrir ! T’as fait tout ce chemin tout seul ?",
-  "dur": 5.17,
+  "dur": 3.95,
   "who": "ÉLISE"
  },
  {
   "id": "debut",
   "txt": "Au début, ouais.",
-  "dur": 2.1,
+  "dur": 1.12,
   "who": "JULIEN"
  },
  {
   "id": "ensemble",
   "txt": "Plus maintenant.",
-  "dur": 2.1,
+  "dur": 0.54,
   "who": "JULIEN"
  },
  {
   "id": "poste",
   "txt": "Je prends la radio de secours. Le dépôt de la mallette ouvre l’accès à la piste. Je te couvre sur leur fréquence.",
-  "dur": 7.61,
+  "dur": 5.56,
   "who": "ÉLISE"
  },
  {
@@ -518,13 +518,13 @@
  {
   "id": "pourquoi",
   "txt": "Pourquoi vous me demandez toujours ça ?",
-  "dur": 2.99,
+  "dur": 1.28,
   "who": "JULIEN"
  },
  {
   "id": "ordre",
   "txt": "Vaccin récupéré. Un témoin sur la piste. Ouvrez la grille six.",
-  "dur": 4.42,
+  "dur": 4.61,
   "who": "ROUSSEL · CANAL INTERNE"
  },
  {
@@ -536,7 +536,7 @@
  {
   "id": "ouvrez",
   "txt": "Je sais. Ouvrez.",
-  "dur": 2.1,
+  "dur": 1.81,
   "who": "ROUSSEL"
  },
  {
@@ -548,7 +548,7 @@
  {
   "id": "qui",
   "txt": "Qui vient d’ouvrir cette porte ?",
-  "dur": 2.55,
+  "dur": 1.37,
   "who": "ROUSSEL"
  },
  {
@@ -566,7 +566,7 @@
  {
   "id": "liste",
   "txt": "Relisez votre liste, lieutenant.",
-  "dur": 2.55,
+  "dur": 1.41,
   "who": "ÉLISE"
  },
  {
@@ -578,7 +578,7 @@
  {
   "id": "phase",
   "txt": "Il accélère ! Reste pas devant lui !",
-  "dur": 2.8,
+  "dur": 2.2,
   "who": "ÉLISE"
  },
  {
@@ -590,7 +590,7 @@
  {
   "id": "annule",
   "txt": "Appareil sanitaire, annulez l’approche. Je confirme, aucun survivant.",
-  "dur": 4.86,
+  "dur": 5.06,
   "who": "ROUSSEL"
  },
  {
@@ -602,73 +602,73 @@
  {
   "id": "compter",
   "txt": "Vous vouliez savoir si j’étais seul, Roussel ? Je vous laisse compter.",
-  "dur": 4.92,
+  "dur": 3.38,
   "who": "JULIEN"
  },
  {
   "id": "oublie",
   "txt": "Vous en avez oublié une, Roussel.",
-  "dur": 2.61,
+  "dur": 1.64,
   "who": "JULIEN"
  },
  {
   "id": "mercier",
   "txt": "Radio Mercier, tu me reçois ?",
-  "dur": 2.36,
+  "dur": 1.46,
   "who": "ÉLISE"
  },
  {
   "id": "pro_1",
   "txt": "Trois jours que le complexe ne répond plus.",
-  "dur": 2.87,
+  "dur": 1.62,
   "who": "JULIEN"
  },
  {
   "id": "pro_2",
   "txt": "Mercier, le monte-charge arrive en bas. Dernière vérification. Vous êtes bien seul ?",
-  "dur": 5.6,
+  "dur": 5.83,
   "who": "ROUSSEL"
  },
  {
   "id": "pro_3",
   "txt": "Oui. Seul.",
-  "dur": 0.67,
+  "dur": 1.4,
   "who": "JULIEN"
  },
  {
   "id": "pro_4",
   "txt": "Bien. Que ça reste comme ça.",
-  "dur": 1.87,
+  "dur": 2.29,
   "who": "ROUSSEL"
  },
  {
   "id": "pro_5",
   "txt": "Ma sœur travaille là-dessous. Ça, je le lui ai pas dit.",
-  "dur": 3.67,
+  "dur": 3.13,
   "who": "JULIEN"
  },
  {
   "id": "pro_6",
   "txt": "Merde ! Le plafond !",
-  "dur": 1.33,
+  "dur": 1.57,
   "who": "JULIEN"
  },
  {
   "id": "pro_7",
   "txt": "Tiens bon, Élise. J'arrive.",
-  "dur": 1.8,
+  "dur": 1.39,
   "who": "JULIEN"
  },
  {
   "id": "vil_1",
   "txt": "Bellevigne… La semaine dernière, y avait des gamins dans cette rue.",
-  "dur": 4.47,
+  "dur": 3.56,
   "who": "JULIEN"
  },
  {
   "id": "vil_2",
   "txt": "Pas un bruit. J'aime pas ça.",
-  "dur": 1.87,
+  "dur": 1.75,
   "who": "JULIEN"
  },
  {
@@ -680,7 +680,7 @@
  {
   "id": "cam_2",
   "txt": "Doucement. Je suis tout seul, et je mords pas.",
-  "dur": 3.07,
+  "dur": 3.14,
   "who": "JULIEN"
  },
  {
@@ -692,13 +692,13 @@
  {
   "id": "cam_4",
   "txt": "Venez avec moi. On va trouver un moyen de sortir d'ici.",
-  "dur": 3.67,
+  "dur": 2.99,
   "who": "JULIEN"
  },
  {
   "id": "marc_1",
   "txt": "Vous êtes blessé ?",
-  "dur": 1.2,
+  "dur": 0.69,
   "who": "JULIEN"
  },
  {
@@ -716,55 +716,55 @@
  {
   "id": "aveu_1",
   "txt": "Monsieur Mercier… Coupez l'autre canal. Votre sœur a essayé de me prévenir.",
-  "dur": 5.0,
+  "dur": 4.99,
   "who": "VALCOURT"
  },
  {
   "id": "aveu_2",
   "txt": "Prévenir de quoi ?",
-  "dur": 1.2,
+  "dur": 0.86,
   "who": "JULIEN"
  },
  {
   "id": "aveu_3",
   "txt": "Roussel ne laissera repartir personne. Pardonnez-moi. J'aurais dû parler bien avant.",
-  "dur": 5.6,
+  "dur": 4.82,
   "who": "VALCOURT"
  },
  {
   "id": "eli_1",
   "txt": "Hé. Je suis là. C'est fini.",
-  "dur": 1.8,
+  "dur": 1.9,
   "who": "JULIEN"
  },
  {
   "id": "eli_2",
   "txt": "J'ai lu leurs dossiers. Ils cherchent pas des survivants, Julien. Ils cherchent des témoins.",
-  "dur": 6.13,
+  "dur": 4.61,
   "who": "ÉLISE"
  },
  {
   "id": "eli_3",
   "txt": "Alors on va leur en donner, des témoins.",
-  "dur": 2.67,
+  "dur": 1.68,
   "who": "JULIEN"
  },
  {
   "id": "col_1",
   "txt": "Oh non… C'est quoi, ce truc ?",
-  "dur": 1.93,
+  "dur": 2.01,
   "who": "JULIEN"
  },
  {
   "id": "fin_1",
   "txt": "On rentre.",
-  "dur": 0.67,
+  "dur": 0.54,
   "who": "JULIEN"
  },
  {
   "id": "fin_2",
   "txt": "Commandante… vous saignez ?",
-  "dur": 1.8,
+  "dur": 1.27,
   "who": "ÉLISE"
  },
  {
@@ -776,7 +776,7 @@
  {
   "id": "fin_4",
   "txt": "Ici Roussel. Ils ont décollé. Prévenez l'aéroport.",
-  "dur": 3.33,
+  "dur": 4.08,
   "who": "ROUSSEL"
  },
  {
@@ -842,25 +842,25 @@
  {
   "id": "barri_1",
   "txt": "Ça tiendra ce que ça tiendra.",
-  "dur": 1.93,
+  "dur": 1.28,
   "who": "JULIEN"
  },
  {
   "id": "golf_1",
   "txt": "Un mini-golf. Au milieu de tout ça. Allez… juste un trou.",
-  "dur": 3.8,
+  "dur": 4.54,
   "who": "JULIEN"
  },
  {
   "id": "golf_2",
   "txt": "Et voilà, dedans ! Élise va jamais me croire.",
-  "dur": 3.0,
+  "dur": 2.06,
   "who": "JULIEN"
  },
  {
   "id": "bijou_1",
   "txt": "Une bijouterie. La semaine dernière, ça valait une fortune. Aujourd'hui, je préfère une boîte de raviolis.",
-  "dur": 7.07,
+  "dur": 5.7,
   "who": "JULIEN"
  }
 ]

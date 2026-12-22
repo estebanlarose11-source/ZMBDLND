@@ -76,6 +76,7 @@ var recit: Node3D                     # étape 22 : scènes figées (recit.gd)
 var inter: Node3D                     # E1 : bornes d'interphone (message de l'étape et plan de zone, interphones.gd)
 var docs: Node3D                      # étape 22 : documents, dictaphones, écritures (documents.gd)
 var vivant: Node3D                    # étape 24 : corbeaux, papiers au vent, hélicoptère au loin, haut-parleur (vivant.gd)
+var mains: Node3D                     # les mains de Julien sans arme (mains.gd)
 var barricades: Node3D                # H12 : les portes barricadées (barricades.gd)
 var fouille: Node3D                   # étape 21 : meubles et corps qu'on fouille (fouille.gd)
 var radio: Node

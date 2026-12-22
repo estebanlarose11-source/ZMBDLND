@@ -299,6 +299,8 @@ var atk_len := ATK
 var doll: Poupee = null
 var push_v := Vector3.ZERO
 var push_pt := Vector3.ZERO
+var ronde := {}                       # patrouille : {pts, i, t} partagé par le groupe (quartiers.gd)
+var rang := Vector2.ZERO              # sa place dans le groupe
 var barri_t := 99.0                   # coup en cours contre une barricade
 var ground_fn := Callable()           # la horde : hauteur du terrain hors de la grille
 
@@ -1257,6 +1259,20 @@ func _erre_tick(dt: float, d: float, dx: float, dz: float, playing: bool) -> voi
 				hunter = false; state = "chase"; stuck_t = 0.0; last_d = 1e9
 				return
 			erre_home = Vector2(x, z); erre_to = erre_home; erre_wait = randf_range(2.0, 5.0)
+	elif not ronde.is_empty():
+		# la patrouille : le groupe marche d'un carrefour à l'autre ; un obstacle, on le contourne
+		var but: Vector2 = ronde.pts[ronde.i] + rang
+		var ici := Vector2(x, z)
+		if ici.distance_to(but) < 1.8:
+			if G.time > ronde.t: ronde.i = (int(ronde.i) + 1) % ronde.pts.size(); ronde.t = G.time + 6.0
+		var av := (but - ici).normalized()
+		var pas := minf(3.0, ici.distance_to(but))
+		for a in [0.0, 0.5, -0.5, 1.0, -1.0, 1.6, -1.6, 2.3, -2.3]:
+			var v := av.rotated(a) * pas
+			if Grid.walk_clear(x, z, x + v.x, z + v.y, 0.35):
+				av = v.normalized(); break
+		tx = x + av.x; tz = z + av.y; sp = walk * 0.85
+		erre_home = ici; erre_to = ici
 	elif erre_pose == "":
 		if Vector2(x, z).distance_to(erre_to) > 0.45 and erre_go < 7.0:
 			erre_go += dt

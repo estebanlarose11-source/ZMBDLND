@@ -879,6 +879,8 @@ func _chrono_end() -> void:
 	hud.load_progress(1.0, "")
 
 func _ml(what: String) -> void:
+	if "--memoire" in OS.get_cmdline_user_args():
+		print("MEM étape %s : statique %d · vidéo %d Mo" % [what, Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576])
 	var now := Time.get_ticks_msec()
 	var dt := now - _chrono_t
 	_chrono.append([what, dt])

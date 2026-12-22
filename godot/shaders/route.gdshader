@@ -21,7 +21,7 @@ uniform sampler2D conc_c : source_color, filter_linear_mipmap_anisotropic, repea
 uniform sampler2D conc_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D leaf_c : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D leaf_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform float wet = 0.3;                       // il a plu dans la journée : flaques, bitume un peu plus sombre
+uniform float wet = 0.0;                       // bitume sec : les flaques claires avaient l'air de neige
 uniform float detail = 1.0;
 uniform vec4 hole = vec4(0.0);
 

@@ -179,6 +179,7 @@ func build(level: Node3D, quality: int) -> void:
 	_balle.material_override = bm
 	add_child(_balle)
 	_plan_foyers(quality)
+	_plan_rondes(quality)
 	reset()
 
 func _lot(mesh: Mesh, tr: Array, fin: float, ombre := true) -> void:
@@ -223,10 +224,49 @@ func _objets(D: Dictionary) -> void:
 			for t in par[k]: tr.append(t * pc[1])
 			_lot(pc[0], tr, clampf(float(pc[2]) * 38.0, 38.0, 170.0), pc[2] > 0.5)
 
+## Les touffes d'herbe : le même brin et le même shader que dans le bourg (vent, touffes sèches).
+func _touffes(D: Dictionary, quality: int) -> void:
+	if quality <= 0: return
+	var far := 60.0
+	var gm: ArrayMesh = G.act2.nature._grass_mesh()
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://shaders/herbe.gdshader")
+	mat.set_shader_parameter("atlas", load("res://assets/nature/herbe_col.webp"))
+	mat.set_shader_parameter("fade_far", far)
+	gm.surface_set_material(0, mat)
+	var rng := RandomNumberGenerator.new(); rng.seed = 41
+	var par := {}
+	for m in D.multiples:
+		if not String(m[0]).begins_with("herbe"): continue
+		for a in m[1]:
+			var t := _tr(a)
+			t.basis = t.basis * rng.randf_range(0.55, 0.9)
+			var k := Vector2i(floori(t.origin.x / 24.0), floori(t.origin.z / 24.0))
+			if not par.has(k): par[k] = []
+			par[k].append(t)
+	for k in par:
+		var c := Vector3((k.x + 0.5) * 24.0, 0.0, (k.y + 0.5) * 24.0)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_custom_data = true
+		mm.mesh = gm
+		mm.instance_count = par[k].size()
+		for i in par[k].size():
+			var t: Transform3D = par[k][i]
+			t.origin -= c
+			mm.set_instance_transform(i, t)
+			mm.set_instance_custom_data(i, Color((rng.randi() % 4) / 4.0, rng.randf_range(0.1, 0.7), 0.0, 0.0))
+		var n := MultiMeshInstance3D.new()
+		n.multimesh = mm; n.position = c
+		n.visibility_range_end = far + 18.0
+		n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(n)
+
 func _herbes(D: Dictionary, quality: int) -> void:
+	_touffes(D, quality)
 	for m in D.multiples:
 		var herbe: bool = String(m[0]).begins_with("herbe")
-		if herbe and quality <= 0: continue
+		if herbe: continue
 		var ps: PackedScene = load("res://assets/quartiers/%s.glb" % m[0])
 		if ps == null: continue
 		var r := ps.instantiate() as Node3D
@@ -316,6 +356,15 @@ func _plan_foyers(quality: int) -> void:
 				foyers.append({"p": p, "n": rng.randi_range(maxi(1, n - 1), n), "tues": 0, "list": [], "graine": rng.randi()})
 				break
 
+## Deux groupes en marche dans les rues : on peut les laisser passer, ou les suivre.
+const RONDES := [
+	[Vector2(-185, 85), Vector2(-111, 85), Vector2(-111, 25), Vector2(-185, 25), Vector2(-111, 25), Vector2(-111, 85)],
+	[Vector2(142, 25), Vector2(171, 25), Vector2(171, 85), Vector2(243, 85), Vector2(171, 85), Vector2(171, 25)],
+]
+func _plan_rondes(quality: int) -> void:
+	for r in RONDES:
+		foyers.append({"p": r[0], "n": [2, 3, 4, 5][clampi(quality, 0, 3)], "tues": 0, "list": [], "graine": 7 + int(r[0].x), "pts": r})
+
 func vivants() -> int:
 	var k := 0
 	for f in foyers: k += f.list.size()
@@ -332,6 +381,9 @@ func _foyers_tick() -> void:
 			elif zb.state == "erre" and Vector2(zb.x, zb.z).distance_to(me) > 95.0:
 				G.zombies.erase(zb); zb.gone = true; zb.queue_free(); f.list.remove_at(i)
 		if not f.list.is_empty() or f.tues >= f.n: continue
+		if f.has("pts"):                 # une patrouille : elle arrive par le carrefour qu'on ne voit pas encore
+			for q in f.pts:
+				if me.distance_to(q) > 34.0 and me.distance_to(q) < 75.0: f.p = q
 		var d: float = me.distance_to(f.p)
 		if d > 70.0 or d < 24.0 or vivants() > [6, 9, 13, 18][clampi(int(G.settings.quality), 0, 3)]: continue
 		if d < 45.0 and Grid.line_of_sight(G.camera.global_position, Vector3(f.p.x, 1.4, f.p.y)): continue
@@ -344,7 +396,13 @@ func _foyers_tick() -> void:
 			st.erre = true
 			st.yaw = rng.randf() * TAU
 			st.pose = ["", "", "", "mur", "corps"][rng.randi() % 5]
-			f.list.append(Dr.spawn(q.x, q.y, st))
+			if f.has("pts"): st.pose = ""
+			var zb = Dr.spawn(q.x, q.y, st)
+			if f.has("pts") and zb:
+				if k == 0: f.ronde = {"pts": f.pts, "i": (f.pts.find(f.p) + 1) % f.pts.size(), "t": 0.0}
+				zb.ronde = f.ronde
+				zb.rang = Vector2([0.0, 1.3, -1.3, 0.8, -0.9][k % 5], [0.0, 1.1, 0.9, -1.4, -1.6][k % 5])
+			f.list.append(zb)
 		return                            # un groupe à la fois : pas d'à-coup
 
 ## Un point caché, à 22–45 m de marche, pour ceux qui poursuivent (director.gd) : ici, pas de bouches d'égout.

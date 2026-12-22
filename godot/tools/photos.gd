@@ -34,9 +34,10 @@ func lancer() -> void:
 			P.yaw = deg_to_rad(float(p[2])); P.pitch = deg_to_rad(float(p[3]))
 			if g == "vise" or g == "tir": G.inp.ads = true
 			if g == "tir" and i > 20: G.inp.fire = true; G.inp.fire_p = i % 3 == 0
+			G.mains.force = g if g in ["fouille", "planche", "soin"] else ""
 			if g == "torche": P.torch_on = true
 		await _photo(nom)
-		G.inp.ads = false; G.inp.fire = false
+		G.inp.ads = false; G.inp.fire = false; G.mains.force = ""
 	print("PHOTOS FIN")
 	get_tree().quit()
 

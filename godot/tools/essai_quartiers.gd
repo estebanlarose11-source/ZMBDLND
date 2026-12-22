@@ -110,6 +110,27 @@ func lancer() -> void:
 	dit("des morts dans les Résidences", Q.vivants() > 0, "%d (%d zombies)" % [Q.vivants(), G.zombies.size()])
 	var pc = Q.point_cache()
 	dit("point caché pour les poursuivants", pc != null, str(pc))
+	# la patrouille marche
+	M.clear_zombies()
+	for f in Q.foyers: f.list = []; f.tues = 0 if f.has("pts") else f.n
+	aller(-150.0, 50.0)
+	var ro: Dictionary = {}
+	for i in 20:
+		await pas(10)
+		for f in Q.foyers:
+			if f.has("pts") and not f.list.is_empty(): ro = f
+		if not ro.is_empty(): break
+	dit("une patrouille est là", not ro.is_empty(), "%d" % (ro.list.size() if not ro.is_empty() else 0))
+	if not ro.is_empty():
+		var p0 := Vector2(ro.list[0].x, ro.list[0].z); var chemin := 0.0; var der := p0
+		G.player.x = -150.0; G.player.z = 43.0
+		for i in 60:
+			await pas(15)
+			if ro.list.is_empty(): break
+			var q := Vector2(ro.list[0].x, ro.list[0].z)
+			chemin += q.distance_to(der); der = q
+		dit("elle fait sa ronde", chemin > 12.0, "%.0f m en 30 s, au point %s" % [chemin, ro.get("ronde", {}).get("i")])
+	Q.reset()
 	# un zombie traverse une porte jusqu'à Julien
 	M.clear_zombies(); G.cheat.noz = true
 	var st := {"kind": "walk", "speed": 1.4, "hp": 100.0, "level": 1.0, "type": "civil", "erre": true}

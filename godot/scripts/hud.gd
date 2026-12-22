@@ -58,6 +58,9 @@ var pts_l: Label
 var pops: Control
 var pop_list: Array = []
 var wname_l: Label
+var thr_box: Control
+var _thr_t := 0.0
+var _thr_txt := ""
 var mag_l: Label
 var res_l: Label
 var cond_l: Label                # H5 : chargeurs, cartouches en vrac, arme enrayée, garnir
@@ -407,17 +410,19 @@ func _build_hud() -> void:
 	thr.add_child(sub)
 	clock_l = _label(sub, "00:00", _ls("inter_b", 17, Color("#e8e2d0")))
 	kills_l = _label(sub, "0 éliminés", _ls("inter", 17, Color("#c9c2b0")))
+	sub.visible = false                 # le temps et les éliminés : dans l'écran de fin seulement, ce n'est pas une borne d'arcade
+	thr_box = thr
 	# biens à troquer (H2 : à la place des Z-Dollars, en bas à droite) et arme
 	pts_l = _label(hud, "", _ls("inter_k", 17, SAND, 2), HORIZONTAL_ALIGNMENT_RIGHT)
-	_at(pts_l, 1, 1, -460, -178, 420, 30, Control.GROW_DIRECTION_BEGIN)
+	_at(pts_l, 1, 1, -460, -246, 420, 30, Control.GROW_DIRECTION_BEGIN)
 	pops = Control.new()
-	_at(pops, 1, 1, -44, -200, 0, 0)
+	_at(pops, 1, 1, -44, -270, 0, 0)
 	pops.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(pops)
 	wname_l = _label(hud, "", _ls("inter_b", 17, SAND, 1), HORIZONTAL_ALIGNMENT_RIGHT)
-	_at(wname_l, 1, 1, -560, -128, 520, 24, Control.GROW_DIRECTION_BEGIN)
+	_at(wname_l, 1, 1, -560, -150, 520, 24, Control.GROW_DIRECTION_BEGIN)
 	var am := HBoxContainer.new()
-	_at(am, 1, 1, -560, -104, 520, 80, Control.GROW_DIRECTION_BEGIN)
+	_at(am, 1, 1, -560, -130, 520, 80, Control.GROW_DIRECTION_BEGIN)
 	am.alignment = BoxContainer.ALIGNMENT_END
 	am.add_theme_constant_override("separation", 10)
 	am.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -448,10 +453,10 @@ func _build_hud() -> void:
 		tk.position = Vector2(65.0 * q - 1.0, 0)
 		tk.size = Vector2(2, 8)
 		hp_back.add_child(tk)
-	med_l = _label(hud, "", _ls("inter_k", 16, Color("#7ee08a"), 2), HORIZONTAL_ALIGNMENT_LEFT)
-	_at(med_l, 0.5, 1, 142, -105, 360, 24)
-	bat_l = _label(hud, "", _ls("inter_k", 16, Color("#8ad0ff"), 2), HORIZONTAL_ALIGNMENT_LEFT)
-	_at(bat_l, 0.5, 1, 142, -83, 360, 24)
+	med_l = _label(hud, "", _ls("inter_b", 16, Color("#cfd8c4"), 2), HORIZONTAL_ALIGNMENT_RIGHT)
+	_at(med_l, 1, 1, -700, -216, 660, 24, Control.GROW_DIRECTION_BEGIN)
+	bat_l = _label(hud, "", _ls("inter_b", 16, Color("#b9c6cf"), 2), HORIZONTAL_ALIGNMENT_RIGHT)
+	_at(bat_l, 1, 1, -700, -190, 660, 24, Control.GROW_DIRECTION_BEGIN)
 	# texte d'action (porte, achat…)
 	prompt_p = PanelContainer.new()
 	var ps := _box(Color(0, 0, 0, 0.58), Color(1, 1, 1, 0.07), 1, 8)
@@ -1600,12 +1605,12 @@ func tick(dt: float, prompt) -> void:
 		if nb > 0: jt.append(("BOUTEILLE" if nb < 2 else "BOUTEILLES") + " \u00d7%d" % nb)
 		if nr > 0: jt.append(("BRIQUE" if nr < 2 else "BRIQUES") + " \u00d7%d" % nr)
 		med_l.text += "   ·   " + "  ".join(jt) + " (%s)" % ("LB" if G.inp.dev == "pad" else G.key_name("lancer"))
-	med_l.label_settings.font_color = Color("#7ee08a") if P.meds > 0 else Color(0.6, 0.6, 0.6, 0.7)
+	med_l.label_settings.font_color = Color("#cfd8c4") if P.meds > 0 else Color(0.6, 0.6, 0.6, 0.7)
 	med_l.modulate.a = move_toward(med_l.modulate.a, 1.0 if (P.hp < P.hp_max - 1.0 or P.heal_left > 0.0 or P.meds > 0) else 0.35, dt * 2.5)
 	# lampe : bleu, orange sous 25 %, rouge vide ; éteinte = gris
 	var bk := "CROIX HAUT" if G.inp.dev == "pad" else G.key_name("lampe")
 	bat_l.text = ("LAMPE %d %%" % ceili(P.battery)) + ("" if P.torch_on else "   ·   ÉTEINTE (%s)" % bk) + (("   ·   PILES VIDES" if P.battery <= 0.0 else "   ·   PILES FAIBLES") + "   ·   %s : SECOUER" % ("CROIX GAUCHE" if G.inp.dev == "pad" else G.key_name("secouer")) if P.battery <= 25.0 and P.torch_on else "")
-	bat_l.label_settings.font_color = Color(0.6, 0.6, 0.6, 0.8) if not P.torch_on else (Color("#8ad0ff") if P.battery > 25.0 else (Color("#ffb040") if P.battery > 0.0 else Color("#ff5a40")))
+	bat_l.label_settings.font_color = Color(0.6, 0.6, 0.6, 0.8) if not P.torch_on else (Color("#b9c6cf") if P.battery > 25.0 else (Color("#ffb040") if P.battery > 0.0 else Color("#ff5a40")))
 	bat_l.modulate.a = move_toward(bat_l.modulate.a, 1.0 if (P.battery < 60.0 or not P.torch_on) else 0.45, dt * 2.5)
 	# voile
 	var hurt := clampf((1.0 - hpk) / 0.75, 0.0, 1.0) * (1.4 if G.mode == "dead" else 1.0)
@@ -1631,6 +1636,10 @@ func tick(dt: float, prompt) -> void:
 	thr_fill.size.x = lerpf(thr_fill.size.x, 328.0 * clampf(lv / 10.0, 0.02, 1.0), minf(1.0, dt * 4.0))
 	var al = G.director.alarm_t > 0.0
 	thr_bar.modulate = Color(1.6, 0.7, 0.6) if al and fmod(G.time, 0.6) < 0.3 else Color.WHITE
+	# la menace ne s'affiche que quand elle change, ou pendant une alarme
+	_thr_t = 6.0 if thr_l.text != _thr_txt or al else maxf(0.0, _thr_t - dt)
+	_thr_txt = thr_l.text
+	thr_box.modulate.a = move_toward(thr_box.modulate.a, 1.0 if _thr_t > 0.0 else 0.0, dt * 1.5)
 	clock_l.text = G.fmt_time(G.time)
 	kills_l.text = "%d éliminés" % G.kills
 	# texte d'action
