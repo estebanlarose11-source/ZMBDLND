@@ -2,6 +2,7 @@
 ; tools/morceaux.sh coupe build/ZMBLAND-installation.exe : le premier morceau est dans ce programme, les autres
 ; (ZMBLAND-2.bin, ZMBLAND-3.bin…) se mettent à côté. Il vérifie qu'ils sont là, les recolle et lance l'installation.
 Unicode true
+Target amd64-unicode
 !include "LogicLib.nsh"
 !include "FileFunc.nsh"
 !include "${LISTE}"

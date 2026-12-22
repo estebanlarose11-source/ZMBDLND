@@ -1,6 +1,7 @@
 ; Installateur Windows de ZMBLAND · La Brèche
 ; Fabriqué par godot/tools/windows.sh : makensis installer/zmbland.nsi  →  build/ZMBLAND-installation.exe
 Unicode true
+Target amd64-unicode
 !include "MUI2.nsh"
 
 !define NAME "ZMBLAND"
