@@ -100,8 +100,28 @@ var _nom_t := 0.0
 var foyers: Array = []                 # groupes de morts : {p, n, on, tues, list}
 var ferme := true                      # la vitrine du coffre du bijoutier
 
+const SOLS := ["quartier_herbe", "quartier_sousbois", "quartier_terre", "quartier_asphalte"]
+## Un seul matériau pour les quatre sols : il les fond l'un dans l'autre (shaders/sol_quartier.gdshader).
+func _mat_sols() -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/sol_quartier.gdshader")
+	m.set_shader_parameter("carte", load("res://assets/quartiers_fondu.png"))
+	m.set_shader_parameter("zone", Vector4(ZONE.position.x, ZONE.position.y, ZONE.size.x, ZONE.size.y))
+	m.set_shader_parameter("bruit", L.NOISE)
+	m.set_shader_parameter("ech", Vector4(1.0 / 2.0, 1.0 / 3.0, 1.0 / 2.5, 1.0 / 3.0))
+	for i in 4:
+		var d: Dictionary = data().matieres[SOLS[i]]
+		m.set_shader_parameter("c%d" % i, load(d.bc))
+		m.set_shader_parameter("n%d" % i, load(d.n))
+		m.set_shader_parameter("t%d" % i, Vector3(d.teinte[0], d.teinte[1], d.teinte[2]))
+	return m
+
 func _mat(n: String) -> Material:
 	if _mats.has(n): return _mats[n]
+	if n in SOLS:
+		var sm := _mat_sols()
+		for k in SOLS: _mats[k] = sm
+		return sm
 	var m := StandardMaterial3D.new()
 	var d: Dictionary = data().matieres.get(n, {})
 	if d.is_empty():
@@ -182,7 +202,7 @@ func build(level: Node3D, quality: int) -> void:
 	_plan_rondes(quality)
 	reset()
 
-func _lot(mesh: Mesh, tr: Array, fin: float, ombre := true) -> void:
+func _lot(mesh: Mesh, tr: Array, fin: float, ombre := true, detail := 1.0) -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh
@@ -190,6 +210,7 @@ func _lot(mesh: Mesh, tr: Array, fin: float, ombre := true) -> void:
 	for i in tr.size(): mm.set_instance_transform(i, tr[i])
 	var n := MultiMeshInstance3D.new()
 	n.multimesh = mm
+	n.lod_bias = detail
 	n.visibility_range_end = fin
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ombre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(n)
@@ -300,7 +321,7 @@ func _pins(D: Dictionary) -> void:
 		var mr: Array = nat._tree_mesh(k.split("|")[0])
 		var tr := []
 		for t in par[k]: tr.append(t * mr[1])
-		_lot(mr[0], tr, 320.0)
+		_lot(mr[0], tr, 320.0, true, 16.0)      # la simplification automatique leur enlevait les branches : cimes flottantes
 
 ## Où le bourg touche les quartiers : une bordure de béton au bord des trottoirs, des dalles sous les maisons isolées,
 ## la clôture qui prolonge le barrage.

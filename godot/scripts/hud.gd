@@ -89,12 +89,15 @@ var load_bar: ProgressBar
 var mode_cards := {}
 var sel_mode := "normal"
 var cont_desc: Label                 # écran titre : ce que contient la sauvegarde
-var rec_l := {}                       # écran titre : record de chaque mode (étape 14)
-var kb_box: Control                   # écran titre : tableau des touches du clavier (refait si on les change)
 var key_btns := {}                    # pause : un bouton par touche à changer
 var key_wait := ""                    # action dont on attend la nouvelle touche
 var key_ms := 0                       # quand la touche a été prise (l'Échap ne doit pas fermer la pause en même temps)
 var over_rec: Label
+var pause_l: Label
+var cheat_rows: Array = []            # les triches : en visite libre seulement
+var pause_obj: Control               # pause : la liste des objectifs (cachée quand on vient de l'écran titre)
+var pause_row: Control
+var pause_ret: Control
 var save_b: Button                   # pause : Sauvegarder
 var set_rows := {}
 var over_title: Label
@@ -242,6 +245,7 @@ func _ready() -> void:
 	add_child(root)
 	_build_hud()
 	_build_title()
+	_build_credits()
 	_build_pause()
 	_build_over()
 	black = ColorRect.new()
@@ -495,8 +499,8 @@ func _build_hud() -> void:
 	hold_back.add_child(hold_fill)
 	hold_back.visible = false
 	# message en grand, bannière de zone, conseil
-	msg_l = _label(hud, "", _ls("bebas", 84, CREAM, 4), HORIZONTAL_ALIGNMENT_CENTER)
-	_at(msg_l, 0, 0.2, 0, -50, 0, 100)
+	msg_l = _label(hud, "", _ls("bebas", 40, CREAM, 2), HORIZONTAL_ALIGNMENT_CENTER)
+	_at(msg_l, 0, 0.17, 0, -50, 0, 100)
 	msg_l.anchor_right = 1.0
 	msg_l.modulate.a = 0.0
 	zone_fv = FontVariation.new()
@@ -548,19 +552,13 @@ func _logo(parent: Control, text: String, size: int) -> void:
 	var ls := LabelSettings.new()
 	ls.font = _font("bebas")
 	ls.font_size = size
-	ls.font_color = RED
-	ls.shadow_color = Color("#160000")
-	ls.shadow_offset = Vector2(7, 7)
-	ls.outline_size = 0
-	var glow := _ls("bebas", size, Color(1.0, 0.16, 0.0, 0.32), 0)
-	glow.outline_size = int(size * 0.12)
-	glow.outline_color = Color(1.0, 0.12, 0.0, 0.12)
-	var g := _label(c, text, glow, HORIZONTAL_ALIGNMENT_CENTER)
-	_full(g)
+	ls.font_color = Color("#ece6d8")
+	ls.shadow_color = Color(0, 0, 0, 0.7)
+	ls.shadow_offset = Vector2(0, 3)
+	ls.shadow_size = 14
 	var l := _label(c, text, ls, HORIZONTAL_ALIGNMENT_CENTER)
 	_full(l)
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	g.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 
 func _gap(parent: Control, h: float) -> void:
@@ -583,15 +581,13 @@ func _btn(parent: Control, text: String, cb: Callable, green := false) -> Button
 	b.focus_mode = Control.FOCUS_ALL
 	b.add_theme_font_override("font", _font("inter_k"))
 	b.add_theme_font_size_override("font_size", 19 if not green else 16)
-	var base := Color("#4c8a2c") if green else Color("#a8160f")
-	var bgc := Color(0.08, 0.24, 0.04, 0.6) if green else Color(0.31, 0.02, 0.02, 0.6)
-	var n := _box(bgc, base, 2, 6)
+	var n := _box(Color(0.05, 0.055, 0.06, 0.72), Color(1, 1, 1, 0.16), 1, 3)
 	n.content_margin_left = 26 if not green else 14; n.content_margin_right = n.content_margin_left
 	n.content_margin_top = 12 if not green else 8; n.content_margin_bottom = n.content_margin_top
 	var h: StyleBoxFlat = n.duplicate()
-	h.bg_color = base
+	h.bg_color = Color(0.2, 0.19, 0.17, 0.85)
 	var f: StyleBoxFlat = h.duplicate()
-	f.border_color = Color("#ffd84a")
+	f.border_color = Color("#d8b46a")
 	b.add_theme_stylebox_override("normal", n)
 	b.add_theme_stylebox_override("hover", h)
 	b.add_theme_stylebox_override("pressed", h)
@@ -613,68 +609,104 @@ func _hover() -> void:
 	Sfx.play("ui_move", -10.0)
 
 
+## Écran titre : le nom du jeu et une colonne de choix à gauche, le lieu qui vit derrière. Rien d'autre.
+const MENU := [["cont", "Continuer"], ["normal", "Nouvelle partie"], ["hard", "Nouvelle partie, difficile"], ["demo", "Visite libre"],
+	["options", "Options et touches"], ["credits", "Crédits"], ["quit", "Quitter"]]
+const MENU_TXT := {"normal": "Le chapitre 1, de l'arrivée au complexe à l'Opération Cendres. On sauvegarde aux refuges.",
+	"hard": "Moins de munitions pour se tromper : les infectés sont plus nombreux, plus rapides et frappent plus fort.",
+	"demo": "Se promener sans danger : invincible, sans infectés. L'histoire n'est pas jouée.",
+	"options": "Image, son, sensibilité, sous-titres et touches du clavier.", "credits": "Les auteurs des modèles, des sons et des décors.",
+	"quit": "Revenir à Windows."}
+
 func _build_title() -> void:
-	var v := _screen("title", 0.55)
-	_logo(v, "ZMBLAND", 190)
-	_gap(v, 4)
-	_label(v, "LA BRÈCHE  ·  COMPLEXE DE CONFINEMENT  ·  2026", _ls("inter_s", 20, Color("#d8c9a8")), HORIZONTAL_ALIGNMENT_CENTER)
-	_gap(v, 40)
-	var row := _center(v)
-	row.add_theme_constant_override("separation", 22)
-	for k in ["cont", "normal", "hard", "demo"]:
-		var nm: String = "MODE DÉMO" if k == "demo" else ("CONTINUER" if k == "cont" else G.MODES[k].name)
-		var desc: String = "Pour visiter : invincible, sans zombies, pièces repérées. Tout se change dans la pause." if k == "demo" else ("" if k == "cont" else G.MODES[k].desc)
-		var keyt: String = {"cont": "C", "normal": "1", "hard": "2", "demo": "3"}[k]
-		var col := GREEN if k == "demo" else (Color("#ff5a40") if k == "hard" else (OBJ_GOLD if k == "cont" else Color("#f0e8d0")))
+	var v := _screen("title", 0.34)
+	# une ombre qui part de la gauche : le texte se lit, le décor reste visible à droite
+	var gr := Gradient.new()
+	gr.colors = PackedColorArray([Color(0, 0, 0, 0.82), Color(0, 0, 0, 0.0)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = gr; gt.width = 256; gt.height = 4
+	var om := TextureRect.new()
+	om.texture = gt
+	om.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	om.set_anchors_preset(Control.PRESET_FULL_RECT)
+	om.anchor_right = 0.62
+	om.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screens.title.add_child(om)
+	screens.title.move_child(om, v.get_index())
+	v.offset_left = 130; v.offset_right = -130; v.offset_top = 40; v.offset_bottom = -70
+	_label(v, "CHAPITRE 1", _ls("inter_s", 19, Color("#d8b46a"), 1))
+	var lg := _ls("bebas", 168, Color("#ece6d8"), 3)
+	lg.shadow_size = 12
+	_label(v, "ZMBLAND", lg)
+	_label(v, "La Brèche", _ls("inter", 34, Color("#b9b2a2"), 1))
+	_gap(v, 58)
+	for m in MENU:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(340, 236)
+		b.text = m[1]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.focus_mode = Control.FOCUS_ALL
-		var bc := Color(0.55, 1.0, 0.36, 0.4) if k == "demo" else Color(1, 1, 1, 0.15)
-		var n := _box(Color(0.04, 0.047, 0.055, 0.78), bc, 2, 9)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		b.custom_minimum_size = Vector2(470, 54)
+		b.add_theme_font_override("font", _font("inter_s"))
+		b.add_theme_font_size_override("font_size", 25)
+		var n := StyleBoxFlat.new()
+		n.bg_color = Color(1, 1, 1, 0.0)
+		n.content_margin_left = 20
 		var h: StyleBoxFlat = n.duplicate()
-		h.border_color = OBJ_GOLD
-		h.bg_color = Color(0.07, 0.07, 0.06, 0.88)
-		b.add_theme_stylebox_override("normal", n)
-		b.add_theme_stylebox_override("hover", h)
-		b.add_theme_stylebox_override("focus", h)
-		b.add_theme_stylebox_override("pressed", h)
-		b.add_theme_stylebox_override("hover_pressed", h)
-		row.add_child(b)
-		var inner := VBoxContainer.new()
-		_full(inner)
-		inner.offset_left = 22; inner.offset_right = -22; inner.offset_top = 18; inner.offset_bottom = -16
-		inner.add_theme_constant_override("separation", 8)
-		inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(inner)
-		_label(inner, nm, _ls("bebas", 46, col, 2))
-		var d := _label(inner, desc, _ls("inter", 16, Color("#c9c2b0"), 1))
-		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if k == "cont": cont_desc = d
-		d.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		if k == "normal" or k == "hard":
-			rec_l[k] = _label(inner, "", _ls("inter_b", 14, OBJ_GOLD, 1))
-		_label(inner, "Touche " + keyt, _ls("inter_b", 14, Color("#8f8670"), 1))
-		b.pressed.connect(_pick_mode.bind(k))
-		b.focus_entered.connect(_focus_mode.bind(k))
-		b.mouse_entered.connect(_hover)
-		mode_cards[k] = b
-	_gap(v, 34)
-	var pr := _label(v, "Clique sur un mode · manette : ◀ ▶ puis A · clavier : 1, 2, 3 · C pour continuer", _ls("inter_s", 22, Color.WHITE, 2), HORIZONTAL_ALIGNMENT_CENTER)
-	pr.name = "press"
-	_gap(v, 30)
-	var ctl := _center(v)
-	ctl.add_theme_constant_override("separation", 70)
-	_ctl_table(ctl, "MANETTE", [["Stick gauche", "Bouger · clic = sprint"], ["Stick droit", "Viser"], ["LT / RT", "Viser / tirer"], ["A", "Sauter"], ["X", "Recharger · acheter · ouvrir"], ["Y", "Changer d'arme"], ["B / RB", "Couteau"], ["LB", "Lancer (bouteille, brique)"], ["Croix bas / haut / gauche", "Trousse / lampe / secouer"], ["Start", "Pause"]])
-	kb_box = VBoxContainer.new()
-	ctl.add_child(kb_box)
-	_kb_table()
-	_gap(v, 18)
-	_label(v, "VERSION DÉMO · PC · N° %d du %s" % [G.BUILD, G.BUILD_DATE], _ls("inter_s", 13, Color(0.85, 0.8, 0.7, 0.45), 0), HORIZONTAL_ALIGNMENT_CENTER)
-	# licence CC BY des modèles 3D : nommer leurs auteurs
-	_label(v, "Zombies : Peter_D, LxNazarov, LokitoBlu, UndeadWorld, Luka25876, PJ8080!, Saqib Ali, ancestralthz · le Colosse : Atahan3D · ville : Riyan · épaves : kryik1023 · barrages et débris : PieterSnauwaert, BlackMike, meerschaumdigital, 3dwalkabout, sousinho · forêts : K1TT3N, Dari (Sketchfab, CC BY 4.0)", _ls("inter_s", 11, Color(0.85, 0.8, 0.7, 0.3), 0), HORIZONTAL_ALIGNMENT_CENTER)
-	_label(v, "Armes en main : Cransh, 1Matzh, barcodegames (armes : raimeiyonke, creationwasteland, Naches, eNse7en, rwroclav, haoliu95, ELIZION, AlexFinsher, nik_vega · bras : DJMaesen, Blue-Spirit, NoneCG, teenjust500) · véhicules : Comrade1280, Renafox · labo : Spellkaze, Tytan, thethieme, VeeRuby, Naked Singularity, DenisKorablyov, louis-muir (Sketchfab, CC BY 4.0)", _ls("inter_s", 11, Color(0.85, 0.8, 0.7, 0.3), 0), HORIZONTAL_ALIGNMENT_CENTER)
-	_label(v, "Voix de la radio : « pierre », UPMC (Piper, CC BY-SA 4.0) · décors : Poly Haven, ambientCG (CC0) · détails : CREDITS.md", _ls("inter_s", 11, Color(0.85, 0.8, 0.7, 0.3), 0), HORIZONTAL_ALIGNMENT_CENTER)
+		h.bg_color = Color(1, 1, 1, 0.08)
+		h.border_color = Color("#d8b46a")
+		h.border_width_left = 3
+		for st in ["normal", "disabled"]: b.add_theme_stylebox_override(st, n)
+		for st in ["hover", "focus", "pressed", "hover_pressed"]: b.add_theme_stylebox_override(st, h)
+		b.add_theme_color_override("font_color", Color("#a9a497"))
+		for st in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+			b.add_theme_color_override(st, Color("#f4efe2"))
+		b.pressed.connect(_pick_mode.bind(m[0]))
+		b.focus_entered.connect(_focus_mode.bind(m[0]))
+		b.mouse_entered.connect(b.grab_focus)
+		v.add_child(b)
+		mode_cards[m[0]] = b
+	_gap(v, 26)
+	cont_desc = _label(v, "", _ls("inter", 19, Color("#b9b2a2"), 1))
+	cont_desc.custom_minimum_size = Vector2(620, 58)
+	cont_desc.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	cont_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_check_update(v)
+	var ver := _label(screens.title, "Version %d · %s" % [G.BUILD, G.BUILD_DATE], _ls("inter", 14, Color(0.85, 0.82, 0.75, 0.5), 0), HORIZONTAL_ALIGNMENT_RIGHT)
+	ver.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	ver.offset_left = -500; ver.offset_right = -40; ver.offset_top = -50; ver.offset_bottom = -24
+
+
+## Les crédits complets (data/generique.txt), depuis l'écran titre.
+var cred_sc: ScrollContainer
+func _build_credits() -> void:
+	var v := _screen("credits", 0.95)
+	_gap(v, 40)
+	cred_sc = ScrollContainer.new()
+	cred_sc.custom_minimum_size = Vector2(1100, 840)
+	cred_sc.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	cred_sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(cred_sc)
+	var l := VBoxContainer.new()
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.add_theme_constant_override("separation", 5)
+	cred_sc.add_child(l)
+	var f := FileAccess.open("res://data/generique.txt", FileAccess.READ)
+	if f != null:
+		for line in f.get_as_text().split("\n"):
+			var t := line; var st := _ls("inter", 18, Color("#c9c3b4"), 0)
+			if line.begins_with("= "): t = line.substr(2); st = _ls("bebas", 52, Color("#ece6d8"), 0)
+			elif line.begins_with("# "): t = line.substr(2); st = _ls("inter_s", 22, Color("#d8b46a"), 0)
+			elif line.contains("\t"): t = line.replace("\t", "  ·  ")
+			var lb := _label(l, t, st)
+			lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_gap(v, 24)
+	_btn(_center(v), "Retour", _retour_titre)
+
+## Options et crédits ouverts depuis l'écran titre : le retour (bouton, Échap, B) y ramène.
+func _retour_titre() -> void:
+	show_screen("title")
 
 # ------------------------------------------------------------------ nouvelle version en ligne ?
 var _upd_req: HTTPRequest
@@ -725,16 +757,6 @@ func _update_answer(result: int, code: int, _h: PackedStringArray, body: PackedB
 	_upd_box.visible = true
 
 
-## Le tableau des touches du clavier, avec les touches choisies dans les options.
-func _kb_table() -> void:
-	if kb_box == null: return
-	for c in kb_box.get_children(): c.queue_free()
-	var K := func(a: String) -> String: return G.key_name(a)
-	var mv: String = "%s %s %s %s / flèches" % [K.call("avancer"), K.call("gauche"), K.call("reculer"), K.call("droite")]
-	_ctl_table(kb_box, "CLAVIER · SOURIS", [[mv, "Bouger"], ["Souris", "Viser · clic gauche tirer · droit viser"], [K.call("courir"), "Sprint"],
-		[K.call("sauter"), "Sauter"], ["%s / %s" % [K.call("recharger"), K.call("utiliser")], "Recharger / acheter · ouvrir"], ["1 2 / molette", "Changer d'arme"],
-		[K.call("couteau"), "Couteau"], [K.call("lancer"), "Lancer (bouteille, brique)"], ["%s / %s / %s" % [K.call("soin"), K.call("lampe"), K.call("secouer")], "Trousse / lampe / secouer"], ["Échap", "Pause"]])
-
 static func _thousands(n: int) -> String:
 	var t := str(n)
 	var out := ""
@@ -743,27 +765,19 @@ static func _thousands(n: int) -> String:
 		t = t.substr(0, t.length() - 3)
 	return t + out
 
-func _ctl_table(parent: Control, title: String, rows: Array) -> void:
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 4)
-	parent.add_child(v)
-	_label(v, title, _ls("inter_k", 14, Color.WHITE, 1))
-	var g := GridContainer.new()
-	g.columns = 2
-	g.add_theme_constant_override("h_separation", 18)
-	g.add_theme_constant_override("v_separation", 3)
-	v.add_child(g)
-	for r in rows:
-		_label(g, r[0], _ls("inter_b", 15, Color("#e6e1d6"), 1))
-		_label(g, r[1], _ls("inter", 15, SAND, 1))
-
-
 func _pick_mode(k: String) -> void:
 	Sfx.play("ui_ok", -4.0)
 	if k == "cont":
 		if not G.sauve.load_game(): show_screen("title")
 	elif k == "demo":
 		G.main.start_game("normal", true)
+	elif k == "options":
+		show_screen("pause")
+	elif k == "credits":
+		show_screen("credits")
+		cred_sc.scroll_vertical = 0
+	elif k == "quit":
+		_quit()
 	else:
 		sel_mode = k
 		G.main.start_game(k, false)
@@ -771,29 +785,31 @@ func _pick_mode(k: String) -> void:
 
 func _focus_mode(k: String) -> void:
 	sel_mode = k
+	cont_desc.text = ("Reprendre au dernier refuge.\n" + G.sauve.summary()) if k == "cont" else str(MENU_TXT.get(k, ""))
 	_hover()
 
 
 # ------------------------------------------------------------------ pause
 func _build_pause() -> void:
-	var v0 := _screen("pause", 0.72)
-	_logo(v0, "PAUSE", 96)
+	var v0 := _screen("pause", 1.25)
+	pause_l = _label(v0, "Pause", _ls("bebas", 84, Color("#ece6d8"), 2), HORIZONTAL_ALIGNMENT_CENTER)
 	_gap(v0, 10)
 	# à gauche : la liste des objectifs ; à droite : réglages et boutons
 	var cols := _center(v0)
 	cols.add_theme_constant_override("separation", 46)
 	cols.alignment = BoxContainer.ALIGNMENT_CENTER
 	var op := PanelContainer.new()
-	var ob := _box(Color(0, 0, 0, 0.5), Color(0.95, 0.75, 0.3, 0.3), 1, 10)
+	var ob := _box(Color(0, 0, 0, 0.45), Color(1, 1, 1, 0.1), 1, 3)
 	ob.content_margin_left = 22; ob.content_margin_right = 22; ob.content_margin_top = 16; ob.content_margin_bottom = 16
 	op.add_theme_stylebox_override("panel", ob)
 	op.custom_minimum_size = Vector2(560, 0)
 	op.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	cols.add_child(op)
+	pause_obj = op
 	var ov := VBoxContainer.new()
 	ov.add_theme_constant_override("separation", 6)
 	op.add_child(ov)
-	_label(ov, "OBJECTIFS", _ls("bebas", 40, Color("#f0b040"), 2))
+	_label(ov, "Objectifs", _ls("bebas", 40, Color("#ece6d8"), 1))
 	obj_list = VBoxContainer.new()
 	obj_list.add_theme_constant_override("separation", 5)
 	ov.add_child(obj_list)
@@ -854,11 +870,13 @@ func _build_pause() -> void:
 	_center(v).add_child(cg)
 	_check(cg, "invert", "Inverser l'axe vertical", G.settings)
 	_check(cg, "fullscreen", "Plein écran", G.settings)
-	for c in [["god", "Invincible"], ["noz", "Sans zombies (balade)"], ["see", "Repérer les 3 pièces"]]:
+	var nc := cg.get_child_count()
+	for c in [["god", "Invincible"], ["noz", "Sans infectés"], ["see", "Repérer les 3 pièces"]]:
 		_check(cg, c[0], c[1], G.cheat, true)
+	for i in range(nc, cg.get_child_count()): cheat_rows.append(cg.get_child(i))
 	# les touches du clavier (étape 14) : clic sur une touche, puis appuyer sur la nouvelle (Échap : annuler)
 	_gap(v, 12)
-	_label(v, "TOUCHES DU CLAVIER · clique puis appuie sur la nouvelle touche", _ls("inter_k", 15, SAND, 1), HORIZONTAL_ALIGNMENT_CENTER)
+	_label(v, "Touches du clavier : clique, puis appuie sur la nouvelle", _ls("inter_k", 15, SAND, 1), HORIZONTAL_ALIGNMENT_CENTER)
 	var kg := GridContainer.new()
 	kg.columns = 6
 	kg.add_theme_constant_override("h_separation", 12)
@@ -883,7 +901,10 @@ func _build_pause() -> void:
 	kg.add_child(kd_b)
 	_paint_keys()
 	_gap(v, 18)
+	pause_ret = _center(v)
+	_btn(pause_ret, "Retour", _retour_titre)
 	var b := _center(v)
+	pause_row = b
 	b.add_theme_constant_override("separation", 14)
 	_btn(b, "Reprendre", _resume)
 	docs_b = _btn(b, "Documents", _open_docs)
@@ -990,7 +1011,7 @@ func _cb_icon(on: bool) -> ImageTexture:
 			img.set_pixel(i, k, edge); img.set_pixel(i, n - 1 - k, edge)
 			img.set_pixel(k, i, edge); img.set_pixel(n - 1 - k, i, edge)
 	if on:
-		img.fill_rect(Rect2i(6, 6, n - 12, n - 12), GREEN)
+		img.fill_rect(Rect2i(6, 6, n - 12, n - 12), Color("#d8b46a"))
 	_cb_tex[on] = ImageTexture.create_from_image(img)
 	return _cb_tex[on]
 
@@ -1014,12 +1035,12 @@ func _quality_list(g: GridContainer) -> OptionButton:
 	o.custom_minimum_size = Vector2(300, 0)
 	o.add_theme_font_override("font", _font("inter_k"))
 	o.add_theme_font_size_override("font_size", 16)
-	var n := _box(Color(0.08, 0.24, 0.04, 0.6), Color("#4c8a2c"), 2, 6)
+	var n := _box(Color(0.05, 0.055, 0.06, 0.8), Color(1, 1, 1, 0.16), 1, 3)
 	n.content_margin_left = 14; n.content_margin_right = 14; n.content_margin_top = 8; n.content_margin_bottom = 8
 	var h: StyleBoxFlat = n.duplicate()
-	h.bg_color = Color("#4c8a2c")
+	h.bg_color = Color(0.2, 0.19, 0.17, 0.9)
 	var f: StyleBoxFlat = h.duplicate()
-	f.border_color = Color("#ffd84a")
+	f.border_color = Color("#d8b46a")
 	for st in ["normal", "pressed"]: o.add_theme_stylebox_override(st, n)
 	for st in ["hover", "hover_pressed"]: o.add_theme_stylebox_override(st, h)
 	o.add_theme_stylebox_override("focus", f)
@@ -1028,8 +1049,8 @@ func _quality_list(g: GridContainer) -> OptionButton:
 	var pm := o.get_popup()
 	pm.add_theme_font_override("font", _font("inter_k"))
 	pm.add_theme_font_size_override("font_size", 18)
-	pm.add_theme_stylebox_override("panel", _box(Color(0.05, 0.07, 0.04, 0.97), Color("#4c8a2c"), 2, 6))
-	pm.add_theme_stylebox_override("hover", _box(Color("#4c8a2c"), Color("#ffd84a"), 1, 3))
+	pm.add_theme_stylebox_override("panel", _box(Color(0.05, 0.055, 0.06, 0.98), Color(1, 1, 1, 0.16), 1, 3))
+	pm.add_theme_stylebox_override("hover", _box(Color(0.24, 0.22, 0.18), Color("#d8b46a"), 1, 2))
 	pm.add_theme_color_override("font_color", Color("#dddddd"))
 	pm.add_theme_color_override("font_hover_color", Color.WHITE)
 	pm.add_theme_constant_override("v_separation", 12)
@@ -1064,7 +1085,7 @@ func paint_settings() -> void:
 	q_btn.select(int(G.settings.quality))
 	demo_row.visible = G.demo
 
-## La liste de toutes les étapes de l'histoire : faites (vert), en cours (doré), à venir (gris).
+## Les étapes de l'histoire déjà faites (vert) et celle en cours (doré).
 func paint_objectives(list: VBoxContainer = null) -> void:
 	var ol: VBoxContainer = list if list != null else obj_list
 	for c in ol.get_children():
@@ -1072,6 +1093,7 @@ func paint_objectives(list: VBoxContainer = null) -> void:
 	var act := 0
 	for i in G.radio.steps.size():
 		var st: Dictionary = G.radio.steps[i]
+		if G.radio.step_state(i) == 0: continue            # la suite de l'histoire ne se dévoile pas d'avance
 		if st.act != act:
 			act = st.act
 			if act > 1: _gap(ol, 6)
@@ -1432,18 +1454,18 @@ func show_screen(nm: String) -> void:
 		save_b.disabled = true                 # H7 : on ne sauvegarde qu'aux refuges (lits, radio du camp)
 		paint_settings()
 		paint_objectives()
-		_grab(screens.pause, "Reprendre")
+		var opt: bool = G.mode == "title"
+		pause_l.text = "Options" if opt else "Pause"
+		pause_obj.visible = not opt
+		pause_row.visible = not opt
+		pause_ret.visible = opt
+		for c in cheat_rows: c.visible = G.demo and not opt
+		_grab(screens.pause, "Retour" if opt else "Reprendre")
 	elif nm == "title":
 		var has: bool = G.sauve != null and G.sauve.exists()
 		mode_cards.cont.visible = has
-		if has:
-			cont_desc.text = "Reprendre au dernier refuge.\n" + G.sauve.summary()
+		if has and sel_mode in ["normal", "demo"]: sel_mode = "cont"
 		if sel_mode == "cont" and not has: sel_mode = "normal"
-		for k in rec_l:
-			var r: Dictionary = G.records.get(k, {})
-			var sc := int(r.get("score", 0)); var tm := float(r.get("time", 0.0))
-			rec_l[k].text = ("Record : %s points" % _thousands(sc) + (" · victoire en %s" % G.fmt_time(tm) if tm > 0.0 else "")) if sc > 0 else "Pas encore de record"
-		_kb_table()
 		mode_cards[sel_mode].grab_focus.call_deferred()
 	elif nm == "over":
 		_grab(screens.over, "Rejouer")
@@ -1520,7 +1542,7 @@ static func num(n: int) -> String:
 # ------------------------------------------------------------------ événements
 func _on_message(text: String, col: Color) -> void:
 	msg_l.text = text
-	msg_l.label_settings.font_color = col
+	msg_l.label_settings.font_color = col.lerp(Color("#e9e4d8"), 0.45)
 	msg_t = 0.0
 
 func _on_hit(_z, h, _how) -> void:
@@ -1703,9 +1725,8 @@ func tick(dt: float, prompt) -> void:
 	msg_t += dt
 	var mk := msg_t / 2.6
 	msg_l.modulate.a = 0.0 if mk >= 1.0 else (mk / 0.1 if mk < 0.1 else (1.0 if mk < 0.75 else 1.0 - (mk - 0.75) / 0.25))
-	var sc := 1.0 + maxf(0.0, 0.1 - mk) * 4.0
 	msg_l.pivot_offset = msg_l.size / 2.0
-	msg_l.scale = Vector2(sc, sc)
+
 	zone_t += dt
 	var zk := zone_t / 4.0
 	zone_l.modulate.a = 0.0 if zk >= 1.0 else (zk / 0.12 if zk < 0.12 else (1.0 if zk < 0.8 else 1.0 - (zk - 0.8) / 0.2))

@@ -17,8 +17,10 @@ out = ['= ZMBLAND · LA BRÈCHE', '', '# Un jeu fait pour son propriétaire, en 
 def flush(item):
     if not item: return
     names = re.findall(r'\*\*(.+?)\*\*', item)
-    m = re.search(r'\bpar ([^,(→]+)', item)
+    m = re.search(r'\bpar ([^,(→]+)', item.split('→')[0])
     who = m.group(1).strip() if m else ''
+    if not who and names:                       # « **Nom**, auteur, adresse » (licences MIT et Apache)
+        who = item.split('**')[2].strip(', ').split(', http')[0].strip()
     if names:
         out.append(' et '.join(names) + '\t' + who)
     elif item.startswith('Voix'):

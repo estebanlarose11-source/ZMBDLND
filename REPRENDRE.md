@@ -1,17 +1,13 @@
 # Reprendre le travail (pour Claude, dans une nouvelle conversation)
 
-1. Lire **`A-FAIRE.md`** (les lots, dans l'ordre ; [~] = écrit, en attente d'essai chez le propriétaire), puis
-   `unreal/MIGRATION.md` (architecture) et `unreal/README.md` (étapes d'essai du propriétaire).
-2. Travailler sur la branche **`ue5`**, pousser avec `git push -q origin ue5` après chaque étape qui marche.
-3. Le jeu est **100 % Unreal Engine 5**. Claude ne peut pas lancer Unreal : écrire le C++ et les scripts Python,
-   relire soigneusement (compilation impossible ici), pousser ; le propriétaire compile sur son PC et renvoie les
-   erreurs, le journal et des captures.
-4. Pour un système pas encore porté, la référence est dans `unreal/A-PORTER/scripts/` (l'ancien code) ; le supprimer
-   une fois le lot fait. Pour une donnée ou un fichier de l'ancienne version qui manquerait :
-   `historique/godot-fichiers.csv`, puis `git show 3dad0f1:<chemin>`.
-5. Données : `unreal/ZMBLAND/Content/Data/*.json` (mètres, repère carte : passer par `ZCoord`) ; registre des
-   modèles `assets_ue.json` (`python3 unreal/Outils/registre_assets.py` le complète et refait `ASSETS-LISTE.csv`).
-6. Assets fournis par le propriétaire et ChatGPT : les ranger selon `unreal/ASSETS-UE5.md`, les créditer dans
-   `CREDITS.md` (CC0 / CC BY seulement), tenir `unreal/MANQUANTS.md` à jour.
-
-Règles du propriétaire : voir le haut de `A-FAIRE.md`.
+1. Lire `A-FAIRE.md` (règles du propriétaire et suivi) et `HISTOIRE.md`. Le jeu est dans **`godot/`** (Godot 4.8, GDScript).
+2. `godot/assets/ph` n'est pas dans le dépôt : `cd godot && python3 tools/fetch.py`, puis `godot --headless --import`,
+   `python3 tools/imports.py`, encore `--import`, et `python3 tools/catalogue.py`.
+3. Essais sans écran (à passer avant chaque envoi, aucun raté, aucune SCRIPT ERROR) :
+   `godot --headless --path godot -- --check`, `-- --histoire` (le chapitre joué du début à la fin), `-- --quartiers`.
+4. Vraies images du jeu : `tools/photos.gd` (`--photos=<préfixe> "--vues=nom:x,z,cap,site,morts,geste;…"`). Sans carte
+   graphique, utiliser `--rendering-method gl_compatibility` (Forward+ dépasse 13 Go de mémoire en rendu logiciel).
+5. Version Windows : `sh tools/windows.sh` (modèles d'export 4.8 et makensis). **Toujours relancer `--check` sur le .pck
+   exporté** (`--main-pack`) : le dossier `tools/` n'y est pas, un `preload` vers lui empêche le jeu de démarrer.
+6. Personnages : `tools/humains.py`, `tools/infectes.py` (Microsoft Rocketbox, MIT). Quartiers : `tools/quartiers.py`.
+   Voix : `Doublage/textes.py` → `Doublage/produire.py` → `tools/voix.py`.

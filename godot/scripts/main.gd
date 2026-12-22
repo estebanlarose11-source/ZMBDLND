@@ -23,6 +23,7 @@ var zroot: Node3D
 var hud
 var interact_cb: Callable
 var attract_a := 0.0
+var _au_titre := false                # on vient de l'écran titre : rendre l'arme et la lumière du dedans
 var tour := ""
 var fixed_dt := 0.0
 var ready_done := false
@@ -73,19 +74,6 @@ func _ready() -> void:
 			G.quest.power_now()
 			_open_doors()
 			AuditMurs.run(self, a.substr(7) if a.length() > 7 else "")
-			get_tree().quit()
-			return
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--population-ue5"):       # migration Unreal, lot U4 : population fixe (tools/population_ue5.gd)
-			preload("res://tools/population_ue5.gd").run(a.substr(17) if a.begins_with("--population-ue5=") else "")
-			get_tree().quit()
-			return
-		if a.begins_with("--jeu-ue5"):              # migration Unreal, lot U7 : objets de jeu (tools/jeu_ue5.gd)
-			preload("res://tools/jeu_ue5.gd").run(a.substr(10) if a.begins_with("--jeu-ue5=") else "")
-			get_tree().quit()
-			return
-		if a.begins_with("--export-ue5"):           # migration Unreal (branche ue5), lot U1 : tools/export_ue5.gd
-			preload("res://tools/export_ue5.gd").run(self, a.substr(13) if a.begins_with("--export-ue5=") else "", a.begins_with("--export-ue5="))
 			get_tree().quit()
 			return
 	if "--histoire" in OS.get_cmdline_user_args():
@@ -382,7 +370,7 @@ func make_env() -> Environment:
 	e.ssr_fade_out = 2.0
 	e.ssr_depth_tolerance = 0.25
 	e.volumetric_fog_enabled = true
-	e.volumetric_fog_density = 0.026      # survival-horror : plus épais (0,017 avant)
+	e.volumetric_fog_density = 0.013      # une brume légère (0,026 : un voile blanc devant tout)
 	e.volumetric_fog_albedo = Color(0.8, 0.82, 0.86)
 	e.volumetric_fog_anisotropy = 0.45
 	e.volumetric_fog_length = 40.0
@@ -440,10 +428,12 @@ func apply_settings() -> void:
 	## « PC léger » (OpenGL) : ni éclairage indirect ni brouillard en volume, on compense pour que les murs ne soient pas noirs
 	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	# BASSE et « PC léger » un peu plus lumineux (demande du propriétaire : sans éclairage indirect, c'était sombre)
-	env.ambient_light_energy = 0.26 if gl else (0.035 if q >= 2 else (0.06 if q == 1 else 0.08))
+	env.ambient_light_energy = 0.26 if gl else (0.06 if q >= 2 else (0.1 if q == 1 else 0.12))
 	env.tonemap_exposure = BASE_EXPOSURE * float(G.settings.bright) * (1.42 if gl else (1.1 if q == 0 else 1.0))
 	G.level.shadow_lights = [0, 4, 8, 14][q]
+	G.level.led_k = 5.2 if gl else 1.8
 	G.level.set_quality(q)
+	G.level._apply_lamps(true)
 	G.level._pool_t = 0.0
 	if hud: hud.apply_subs()
 	G.player.torch.light_volumetric_fog_energy = 0.55 if q >= 1 else 0.0
@@ -829,11 +819,17 @@ func separate() -> void:
 
 
 # ------------------------------------------------------------------ écran titre : la caméra flotte dans le sas
+## Derrière l'écran titre : la rue du bourg, déserte, la caméra avance très lentement.
 func attract(dt: float) -> void:
-	attract_a += dt * 0.08
-	cam.position = Vector3(9.0 + sin(attract_a) * 4.0, 2.1 + sin(attract_a * 1.3) * 0.2, 12.5)
-	cam.rotation = Vector3(-0.08, sin(attract_a * 0.7) * 0.5, 0)
-	cam.fov = 70.0
+	attract_a += dt * 0.05
+	G.act2._ambience(dt if attract_a > 0.02 else 99.0, G.player, "ville")
+	_au_titre = true
+	G.weapons.vm_root.visible = false
+	G.player.torch.visible = false
+	# le carrefour de l'accident, vu d'un premier étage (à droite : la place du texte est à gauche)
+	var o := Vector3(27.0 + sin(attract_a) * 0.8, 7.4 + sin(attract_a * 0.7) * 0.5, 29.0 + sin(attract_a * 0.6) * 1.6)
+	cam.global_transform = Transform3D(Basis.looking_at(Vector3(35.5, 4.2, 66.0) - o, Vector3.UP), o)
+	cam.fov = 56.0
 
 
 # ------------------------------------------------------------------ boucle
@@ -915,6 +911,10 @@ func _process(delta: float) -> void:
 				Engine.get_frames_drawn()])
 	if not ready_done:
 		return
+	if _au_titre and G.mode != "title":
+		_au_titre = false
+		if G.mode != "cine": G.weapons.vm_root.visible = true
+		G.act2._ambience(99.0, G.player, Grid.zone_at(G.player.x, G.player.z))
 	var raw := fixed_dt if fixed_dt > 0.0 else minf(0.05, delta)
 	_clock += fixed_dt if fixed_dt > 0.0 else delta
 	var now := _clock
@@ -936,16 +936,9 @@ func _process(delta: float) -> void:
 	_f3 = f3
 	match G.mode:
 		"title":
-			if I.one:
-				start_game("normal", false)
-				G.cendres.commencer()
-			elif I.two:
-				start_game("hard", false)
-				G.cendres.commencer()
-			elif I.three:
-				start_game("normal", true)
-			elif I.cont and G.sauve.exists():
-				G.sauve.load_game()
+			# options et crédits ouverts depuis le titre : Échap ou B y ramène (le reste se fait avec les boutons)
+			if hud.cur_screen != "title" and (I.pause_p or I.b_p) and not hud.key_busy():
+				hud.show_screen("title")
 		"over":
 			if I.b_p:
 				to_title()

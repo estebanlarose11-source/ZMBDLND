@@ -124,6 +124,13 @@ json.dump(J, open(GD + '/data/quartiers.json', 'w'), ensure_ascii=False, separat
 # --- la carte du sol (2 cases par mètre) : hauteur sous les pieds et dessin de la mini-carte
 import construire_quartiers as cq  # noqa: E402
 M = cq.carte_des_sols(); Image.fromarray(M).save(GD + '/assets/quartiers_sol.png')
+# la même, floutée, pour fondre les sols entre eux (shaders/sol_quartier.gdshader) : R herbe, V sous-bois, B terre, reste bitume ;
+# sous les maisons et les trottoirs, le sol le plus proche (l'herbe reste de l'herbe jusqu'à la bordure)
+from scipy import ndimage as nd  # noqa: E402
+K = np.select([M == 1, M == 2, M == 6, (M == 3) | (M == 5)], [1, 2, 3, 4], 0)
+K = K[tuple(nd.distance_transform_edt(K == 0, return_distances=False, return_indices=True))]
+W = np.stack([nd.gaussian_filter((K == k).astype(float), 1.3) for k in (1, 2, 3, 4)], -1); W /= W.sum(-1, keepdims=True)
+Image.fromarray((W[..., :3] * 255).round().astype(np.uint8)).save(GD + '/assets/quartiers_fondu.png')
 
 # --- le sol du bourg s'arrête où commencent les quartiers : sol.glb recoupé au rectangle du bourg, avec ses tangentes
 BOURG = (-76.0, 17.0, 132.0, 192.0)

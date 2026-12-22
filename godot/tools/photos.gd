@@ -16,6 +16,20 @@ func lancer() -> void:
 		var nom := v.get_slice(":", 0)
 		var p := v.get_slice(":", 1).split(",")
 		M.clear_zombies()
+		if nom == "env":                         # change un réglage de l'environnement pour comparer : env:glow_enabled,0
+			M.env.set(p[0], float(p[1])); print("env ", p[0], " = ", M.env.get(p[0]))
+			continue
+		if nom == "led":                         # force des réglettes du complexe : led:2.0
+			G.level.led_k = float(p[0]); G.level._apply_lamps(true)
+			continue
+		if nom.begins_with("ecran/"):           # écran d'interface : ecran/title, ecran/options, ecran/credits, ecran/pause…
+			var e := nom.substr(6)
+			if e in ["title", "options", "credits"]: M.to_title()
+			G.hud.show_screen("pause" if e == "options" else e)
+			for i in 20: M._process(1.0 / 30.0)
+			await _photo("ecran_" + e)
+			G.hud.show_screen("")
+			continue
 		if nom.begins_with("cine/"):
 			await _cine(nom.substr(5), p)
 			continue
@@ -42,7 +56,7 @@ func lancer() -> void:
 	get_tree().quit()
 
 func _photo(nom: String) -> void:
-	for i in 3: await get_tree().process_frame
+	for i in 8: await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var im := get_viewport().get_texture().get_image()
 	im.save_png(pre + nom + ".png")

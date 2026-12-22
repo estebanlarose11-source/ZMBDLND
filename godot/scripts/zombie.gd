@@ -23,7 +23,7 @@ const MODELS := {
 		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 2.0, "r": 0.26},
 	"brute": {"id": "zombies3d/brute", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 1.08,
 		"run": "zombie_02_Run", "run_v": 1.9, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.6,
-		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 1.7, "r": 0.34, "tint": Color(0.74, 0.74, 0.72)},
+		"death": "zombie_02_Death", "death_from": 0.35, "death_speed": 1.7, "r": 0.34, "tint": Color(1.9, 1.75, 1.62), "mat": 0.78},
 	# costume, ouvrier, policier, employee : 2e série (décembre 2026), même chemin que civil (CREDITS.md)
 	"costume": {"id": "zombies3d/costume", "idle": "zombie_02_Idle", "walk": "zombie_02_Walk", "walk_v": 0.9,
 		"run": "zombie_02_Run", "run_v": 1.6, "attack": "zombie_02_Attack", "atk_from": 0.15, "atk_speed": 1.85,
@@ -140,6 +140,8 @@ static func _model_info(id: String) -> Dictionary:
 			var mat := m.mesh.surface_get_material(i) as BaseMaterial3D
 			if mat:
 				mat.albedo_color = M.get("tint", Color(0.8, 0.8, 0.8))   # la brute : peau de cadavre (tools/blender/zombies/peau.py)
+				if M.has("mat"):                    # peau mate : la sienne luisait comme du plastique noir
+					mat.roughness_texture = null; mat.roughness = M.mat
 				mat.emission_enabled = false        # le policier : sa texture servait aussi de lumière
 				if M.has("reel") and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 					mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR      # cheveux découpés

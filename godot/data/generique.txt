@@ -5,6 +5,12 @@ Conception et demandes	le propriétaire
 Programmation, sons, voix, niveaux	Claude
 
 
+# Personnages et infectés
+Microsoft Rocketbox Avatar Library	© Microsoft
+
+# Voix
+Qwen3-TTS	Alibaba Qwen
+
 # Zombies en modèle 3D
 Zombie Soldier	Peter_D
 Zombie Hazmat	LxNazarov
@@ -42,6 +48,9 @@ Desert Eagle | First Person Animations	1Matzh
 Scorpion | First Person Animations (2026 Remake)	1Matzh
 Minigun M-134 | First Person Animations	1Matzh
 
+# Animations de zombie de la version Unreal
+« Undead businessman | Zombie businessman » par UndeadWorld, Sketchfab, https://sketchfab.com/3d-models/undead-businessman-zombie-businessman-66c454fa8eb84ee099197f2ffdc6b5cd — adaptation de son squelette et de sa pose par la direction artistique	textures et modèles libres (CC0)
+
 # Établi et armes bricolées
 Old Work Bench	Oliver Triplett
 Silent Nail Gun	kutejnikov
@@ -65,12 +74,35 @@ Warning Signs | Virus Laboratory et Laboratory Cabinet Storage	Naked Singularity
 Gas Mask "Hamster"	DenisKorablyov
 Modern Fire Extinguisher	louis-muir
 
+# Le souterrain : la rame de métro
+Subway Car (R62A)	subink
+
+# La liste « En attente de Sketchfab »
+Pièces de l'établi et Scrap Metal et Close End Coil Spring ( 2.5cm ) et Skeleton AR / M4 Pistol Grip et Circular saw blade et Electric Motor et Cable Spool et Capacitor et 2L Gas Cylinder et Car Battery et SciFi Cylinder Canisters et Water Pump et Gas Cylinder_10MB et Lighter (Game Model) et Garden Hose - Curled et Recurve Bow et Pipe Bomb et Weathered Wrench (Game Model) et Copper wire et 18650 Battery - Rechargeable Li-Ion Cells et Metal Pipe et 20190_L 350UH TOROIDAL et Sci-Fi Power Cell Prop	Rurre
+La rue et Old bicycle et Old Bicycle et Box letter (France) et Modern Bus Stop Shelter et [CC0] Garbage Bin - Ready to Unity HDRP et Old Loudspeakers on the Pole et Weathered Sandbag - 2048px²	stanislau.see
+Les jardins et Old Swings et Old Playground Slide et Weeds and grass	crow
+L'hôpital et Hospital Bed et Hospital Bed et Army Stretcher et Crutch and IV Drip et smartinius body bag 3D asset	Ansh_Singla
+Le supermarché et Cash Register et GAME READY POS-TERMINAL ASSET et General Supermarket - Furniture et Display Case for Groceries et Tin can	bretzel44
+L'école et School Backpack et Blackboard	MadeByYeshe
+Bureaux et vestiaires et Filing Cabinet - 6MB et Office storage filing cabinet et Locker Room - 1MB et Metal School Lockers et Wall mount first aid kit	Mehdi Shahsavan
+Le camp médical et Camping bed (comfort not guaranteed)	Freyorr Res Bina
+Butin et caisse mystère et First Aid Kit Box first aid et Electronic Fuse et A lanyard holding an ID badge et Weapons Crate et Keys et AA Battery	meipal
+Le décor qui raconte et Voice Recorder et Old Door et Dirty Crumpled Pieces of Paper - 6 Piece Set et Paper Stack	Zack_Taylor
+La ville vivante et Animated Crow et Leftover tree leaves	emptypen2477
+Le métro et Subway Turnstile et train ticket vending machine et Plastic Bench et Tunnel ventilation system	Gunnar Correa
+Gestes des armes et FPS animations FN 502 Tactical et FPS Arms saiga animations remake et Animated FPS hands (rifle animation pack)	Cransh
+
 # Voix de la radio
 Voix « pierre » (fr_FR-upmc-medium), synthèse Piper	Université Pierre-et-Marie-Curie
+Voix « pierre » (fr_FR-upmc-medium), synthèse Piper	Université Pierre-et-Marie-Curie
+Le haut-parleur de l'armée de l'étape 24 (`unreal/Import/Sources/vivant/hautparleur.ogg`, fabriqué par un outil maison (voir `historique/`))	textures et modèles libres (CC0)
+Les 4 dictaphones de l'étape 22 (`unreal/Import/Sources/dicta/`, fabriqués par un outil maison (voir `historique/`))	textures et modèles libres (CC0)
 
 # Décors, textures et éclairage
 Poly Haven	textures et modèles libres (CC0)
+Icônes du sac et du HUD (`unreal/Import/Icones`, 29 dessins vectoriels et leurs rendus PNG)	textures et modèles libres (CC0)
 ambientCG	textures et modèles libres (CC0)
+Ambiances du souterrain (eau, tunnel, gouttes)	textures et modèles libres (CC0)
 
 
 # Merci d'avoir joué

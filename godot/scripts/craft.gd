@@ -446,7 +446,7 @@ func tick(dt: float, time: float) -> void:
 		var near := d2 < 45.0 * 45.0
 		st.m.visible = near
 		if not near: continue
-		st.beam.visible = d2 > 2.5 * 2.5          # de près, le rayon couvrirait l'écran
+		st.beam.visible = G.t_on("see")          # le trait vert : seulement avec l'aide de la visite libre
 		st.m.rotation.y += dt * 0.5
 		st.light.light_energy = 0.35 + 0.25 * sin(time * 3.0 + st.sp * 6.0)
 

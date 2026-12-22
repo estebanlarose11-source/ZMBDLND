@@ -596,7 +596,7 @@ func build_lamps() -> void:
 		L.light_size = 0.12
 		L.shadow_bias = 0.04
 		L.shadow_normal_bias = 1.5
-		L.light_volumetric_fog_energy = 1.4
+		L.light_volumetric_fog_energy = 0.7
 		L.light_specular = 0.6
 		L.distance_fade_enabled = true
 		L.distance_fade_begin = 34.0
@@ -613,6 +613,9 @@ func lamp_rgb(l: Dictionary) -> Color:
 	var b: float = l.I * p
 	return Color(l.off_col.r * a + l.col.r * b, l.off_col.g * a + l.col.g * b, l.off_col.b * a + l.col.b * b)
 
+## Force des réglettes. En OpenGL, 8 lumières au plus par objet : elles doivent être fortes ; en Vulkan elles s'ajoutent
+## toutes, et 5,2 donnait des murs blancs où l'on ne voyait plus rien.
+var led_k := 5.2
 func _apply_lamp(l: Dictionary) -> void:
 	var c: Color = lamp_rgb(l) * l.on
 	var I := maxf(c.r, maxf(c.g, c.b))
@@ -623,7 +626,7 @@ func _apply_lamp(l: Dictionary) -> void:
 		return
 	L.visible = true
 	L.light_color = Color(c.r / I, c.g / I, c.b / I)
-	L.light_energy = I * (5.2 if not l.red and not (l.pw and power < 0.5) else 1.8) * light_range_k * l.rk * (1.25 if l.modern else 1.0)
+	L.light_energy = I * (led_k if not l.red and not (l.pw and power < 0.5) else 1.8) * light_range_k * l.rk * (1.25 if l.modern else 1.0)
 	L.omni_range = (9.0 if l.dim else 11.5) * l.rk * (1.12 if l.modern else 1.0)
 	var em := Color(c.r / I, c.g / I, c.b / I)
 	if l.buzz:
