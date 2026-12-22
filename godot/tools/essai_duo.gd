@@ -75,16 +75,49 @@ func jouer(role: String) -> void:
 	Engine.max_fps = 60
 	G.settings.pseudo = "Karim" if role == "hote" else "Nadia"
 	G.reseau.etat = ""
-	if role == "hote": await _hote()
+	G.cine.rapide = "--cine" in OS.get_cmdline_user_args()      # avec les cinématiques (en accéléré)
+	if "--coupure" in OS.get_cmdline_user_args(): await _coupure()
+	elif role == "hote": await _hote()
 	else: await _invite()
 	print("DUO-%s BILAN %d bons, %d ratés %s" % [qui, ok, rates.size(), rates])
 	get_tree().quit()
+
+## Un des deux jeux disparaît d'un coup (plantage, câble) : l'autre continue ; puis il revient ; puis c'est l'hôte qui disparaît.
+func _coupure() -> void:
+	var R = G.reseau
+	var retour := "--retour" in OS.get_cmdline_user_args()
+	if qui == "hote":
+		dit("héberge", R.heberger())
+		G.main.start_game("normal", false); G.cheat.noz = true; G.cheat.god = true
+		poste("ouvert")
+		if not await attend("l'invité arrive", func(): return R.ami_la(), 60.0): return
+		G.shop.open_door(G.D.DOORS.filter(func(d): return not d.open and not d.get("locked", false) and not d.get("secret", false) and not d.get("portal", false))[0])
+		await attend("invité disparu : vu", func(): return not R.ami_la(), 40.0)
+		dit("la partie continue", G.mode == "play" and R.hote)
+		await attend("il est revenu", func(): return R.ami_la(), 60.0)
+		await lit("revenu")
+		print("DUO-hote BILAN %d bons, %d ratés %s · puis coupé" % [ok, rates.size(), rates])
+		OS.kill(OS.get_process_id())
+	else:
+		G.main.to_title()
+		await lit("ouvert", 90.0)
+		R.rejoindre("127.0.0.1")
+		if not await attend("retour dans la partie" if retour else "entré", func(): return R.ami_la() and G.mode == "play", 40.0): return
+		await sec(1.0)
+		if not retour:
+			print("DUO-invite coupé"); OS.kill(OS.get_process_id())
+			return
+		dit("porte ouverte avant la coupure", G.D.DOORS.any(func(d): return d.open))
+		poste("revenu")
+		await attend("hôte disparu : écran « jouer à deux »", func(): return not R.actif() and G.hud.cur_screen == "duo", 40.0, func(): return [G.mode, G.hud.cur_screen])
+		print("DUO-invite message : ", R.etat)
 
 func _hote() -> void:
 	var R = G.reseau; var P = G.player
 	G.sauve.erase()
 	dit("héberge", R.heberger())
 	G.main.start_game("normal", false)
+	if G.cine.rapide: G.cendres.commencer()
 	G.cheat.noz = true
 	poste("ouvert")
 	if not await attend("l'invité arrive", func(): return R.ami_la(), 60.0): return
@@ -218,6 +251,7 @@ func _invite() -> void:
 	dit("nom et version", not R.jeux.is_empty() and R.jeux[0].nom == "Karim" and R.jeux[0].build == G.BUILD, str(R.jeux))
 	R.rejoindre("127.0.0.1")
 	if not await attend("entré dans la partie", func(): return R.ami_la() and G.mode == "play", 30.0): return
+	if G.cine.rapide: dit("prologue vu ici aussi", "prologue" in G.cine.vues)
 	G.cheat.noz = true; G.cheat.god = true
 	await sec(0.6)
 	dit("à côté de l'hôte", R._dist_ami(Vector2(P.x, P.z)) < 8.0, str(R._dist_ami(Vector2(P.x, P.z))))

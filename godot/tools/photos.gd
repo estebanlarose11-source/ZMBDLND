@@ -44,7 +44,7 @@ func lancer() -> void:
 			continue
 		if nom.begins_with("ecran/"):           # écran d'interface : ecran/title, ecran/options, ecran/credits, ecran/pause…
 			var e := nom.substr(6)
-			if e in ["title", "options", "credits"]: M.to_title()
+			if e in ["title", "options", "credits", "duo"]: M.to_title()
 			G.hud.show_screen("pause" if e == "options" else e)
 			for i in 20: M._process(1.0 / 30.0)
 			await _photo("ecran_" + e)
@@ -70,10 +70,26 @@ func lancer() -> void:
 			if g == "tir" and i > 20: G.inp.fire = true; G.inp.fire_p = i % 3 == 0
 			G.mains.force = g if g in ["fouille", "planche", "soin"] else ""
 			if g == "torche": P.torch_on = true
+			if g.begins_with("ami"): _ami(i, g)
 		await _photo(nom)
 		G.inp.ads = false; G.inp.fire = false; G.mains.force = ""
+		if g.begins_with("ami"): G.reseau.hote = false; G.reseau.id_ami = 0; G.reseau._ranger_corps(); G.reseau.set_process(true)
 	print("PHOTOS FIN")
 	get_tree().quit()
+
+## Le coéquipier (reseau.gd) sans réseau : « ami » de dos qui vise, « amiface », « amimarche », « amiterre » à terre.
+func _ami(i: int, g: String) -> void:
+	var R = G.reseau; var P = G.player
+	R.set_process(false)
+	R.hote = true; R.id_ami = 1; R.ami.pret = true; R.ami.nom = "Équipier"; R.ami.vie = 0.7; R.ami.arme = "ak74"
+	var q := Vector2(P.x, P.z) + Vector2(-sin(P.yaw), -cos(P.yaw)) * 3.4 + Vector2(cos(P.yaw), -sin(P.yaw)) * -0.7
+	R.ami.cible = Vector3(q.x, Rues.floor_y(q.x, q.y), q.y)
+	if i == 0: R.ami.x = q.x; R.ami.y = R.ami.cible.y; R.ami.z = q.y
+	R.ami.yaw = P.yaw + (PI + 0.35 if g in ["amiface", "amiterre"] else 0.25)
+	R.ami.v = 1.4 if g == "amimarche" else 0.0
+	R.ami.terre = g == "amiterre"
+	R._tick_corps(1.0 / 30.0)
+	if R._h: R._h.ap.advance(1.0 / 15.0)      # les images dessinées sont trop peu nombreuses pour l'animation
 
 func _photo(nom: String) -> void:
 	for i in 8: await get_tree().process_frame
