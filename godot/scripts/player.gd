@@ -95,8 +95,8 @@ func _ready() -> void:
 	torch.light_color = Color(1.0, 0.88, 0.72)       # R3 : ampoule plus chaude
 	torch.light_energy = 7.5          # survival-horror : la lampe compte (6,5 avant)
 	torch.spot_range = 34.0
-	torch.spot_angle = 33.0
-	torch.spot_angle_attenuation = 0.6         # R3 : bord du faisceau fondu (exposant < 1)
+	torch.spot_angle = 40.0                    # plus large que la tache : son bord n'est jamais visible
+	torch.spot_angle_attenuation = 0.75
 	torch.spot_attenuation = 1.2
 	torch.shadow_enabled = true
 	torch.shadow_bias = 0.03
@@ -145,9 +145,10 @@ func _torch_cookie() -> ImageTexture:
 			var dy := (j - n / 2.0) / (n / 2.0)
 			var r := sqrt(dx * dx + dy * dy)
 			# R3 : centre chaud, halo qui s'éteint doucement jusqu'au bord (plus de disque blanc à bord net sur les murs)
-			var v := 0.38 * exp(-r * r * 6.0) + 0.62 * exp(-r * r * 2.6)
-			v += 0.05 * exp(-pow((r - 0.55) * 8.0, 2.0))
-			v *= 1.0 - smoothstep(0.55, 1.0, r)
+			# 22 décembre 2026 : le tour est flou, la lumière se perd dans le noir sans qu'on voie où elle s'arrête
+			var v := 0.4 * exp(-r * r * 9.0) + 0.6 * exp(-r * r * 3.6)
+			var f := 1.0 - smoothstep(0.18, 0.98, r)
+			v *= f * f
 			v *= 1.0 + (sin(atan2(dy, dx) * 7.0 + r * 20.0) * 0.025)
 			# le bord du faisceau tire sur le jaune (réflecteur), le centre est plus blanc
 			img.set_pixel(i, j, Color(v, v * lerpf(0.97, 0.88, r), v * lerpf(0.92, 0.72, r)))
@@ -410,6 +411,11 @@ func _torch_tick(dt: float, I) -> void:
 	# R3 : contre un mur proche, la tache ne « brûle » plus (l'œil s'habitue : moins fort à moins de 3 m)
 	var fwd := -cam.global_transform.basis.z
 	var wd := Grid.ray_t(cam.global_position, fwd, 6.0)
+	# un mort tout près au milieu du faisceau : pareil, il ne devient pas tout blanc
+	for zb in G.zombies:
+		var vz2 := Vector3(zb.x - x, 0.0, zb.z - z)
+		var dz2 := vz2.length()
+		if dz2 < 4.5 and dz2 > 0.1 and vz2.dot(fwd) / dz2 > 0.86: wd = minf(wd, maxf(1.3, dz2 * 0.9))
 	torch_near = G.damp(torch_near, clampf(pow(wd / 4.0, 1.6), 0.09, 1.0), 8.0, dt)
 	torch.light_energy = torch_e0 * torch_k * torch_near
 	torch.visible = torch_k > 0.01
@@ -513,7 +519,12 @@ func update_camera(dt: float) -> void:
 	var sw := Vector2.ZERO
 	var br_p := 0.0
 	var br_y := 0.0
-	if G.mode == "dead":
+	if G.reseau and G.reseau.terre:
+		# à deux, à terre : assis contre le sol, on regarde autour de soi
+		var kt := G.smooth(dead_t / 0.9)
+		cam.position.y = lerpf(y + 1.62, y + 0.55, kt)
+		cam.rotation = Vector3(pitch, yaw, kt * 0.16)
+	elif G.mode == "dead":
 		var k := G.smooth(dead_t / 1.5)
 		cam.position.y = lerpf(y + 1.62, y + 0.35, k)
 		cam.rotation = Vector3(pitch + k * 0.6, yaw, k * 0.9)

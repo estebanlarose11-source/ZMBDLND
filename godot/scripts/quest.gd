@@ -338,10 +338,15 @@ func pick_item(id: String) -> void:
 	if found() < 3 and G.radio: G.radio.event("piece")
 
 func place_items() -> void:
-	for one in carried():
-		it[one.id].st = "posee"
-		var s: Dictionary = sockets[G.D.ITEMS.find(one)]
-		s.m.visible = true; s.glow.visible = true
+	for one in carried(): poser_une(one.id)
+	posees()
+
+func poser_une(id: String) -> void:
+	it[id].st = "posee"
+	for i in G.D.ITEMS.size():
+		if G.D.ITEMS[i].id == id: sockets[i].m.visible = true; sockets[i].glow.visible = true
+
+func posees() -> void:
 	Sfx.play3d("clunk", Vector3(G.D.PLAN_WALL.x, 1.3, G.D.PLAN_WALL.z), 0.0)
 	P.rumble(0.4, 0.3, 0.12)
 	if placed() == 3: power_on(false)

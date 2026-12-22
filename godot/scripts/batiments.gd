@@ -1953,7 +1953,7 @@ func _horde_tick(dt: float) -> void:
 	var me := Vector2(P.x, P.z)
 	for id in GROUPS:
 		if _grp.has(id) and _grp[id].on: continue
-		if G.mode == "play" and not G.t_on("noz") and Grid.zone_at(P.x, P.z) == "ville" and me.distance_to(_gcenter(id)) > GROUPS[id].far:
+		if G.mode == "play" and not G.t_on("noz") and Grid.zone_at(P.x, P.z) == "ville" and me.distance_to(_gcenter(id)) > GROUPS[id].far and G.reseau.peupler(_gcenter(id)):
 			spawn_horde(id)
 	var pending := false
 	for id in _grp:

@@ -41,8 +41,20 @@ func _v3(v: Vector3) -> Array: return [snappedf(v.x, 0.01), snappedf(v.y, 0.01),
 # ------------------------------------------------------------------ écrire
 func write(why := "") -> bool:
 	if G.demo or G.mode == "title" or G.mode == "dead" or G.win: return false
+	if not G.player.alive: return false
+	if G.reseau and G.reseau.invite:          # à deux, la partie est chez l'hôte : c'est lui qui l'écrit
+		return G.reseau.demander_sauvegarde() if why.begins_with("refuge") else false
+	var d := etat(why)
+	if G.reseau and not G.reseau.perso_ami.is_empty(): d.ami = G.reseau.perso_ami
+	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	if f == null: return false
+	f.store_string(JSON.stringify(d, "\t"))
+	f.close()
+	return true
+
+## Toute la partie en cours (sauvegarde ; aussi envoyée au joueur qui rejoint, reseau.gd).
+func etat(why := "") -> Dictionary:
 	var P = G.player
-	if not P.alive: return false
 	var d := {"v": VERSION, "why": why, "date": Time.get_datetime_string_from_system(), "diff": G.diff,
 		"time": G.time, "kills": G.kills, "heads": G.heads, "act": G.radio.steps[G.radio._current()].act,
 		"player": {"x": P.x, "z": P.z, "yaw": P.yaw, "hp": P.hp, "meds": P.meds, "jets": P.jets.duplicate(), "battery": P.battery, "torch": P.torch_on, "perks": P.perks.duplicate(),
@@ -71,16 +83,18 @@ func write(why := "") -> bool:
 	for pid in G.craft.PARTS:
 		var cs: Dictionary = G.craft.it[pid]
 		d.craft.parts[pid] = {"st": cs.st, "at": _v3(cs.at)}
-	var f := FileAccess.open(PATH, FileAccess.WRITE)
-	if f == null: return false
-	f.store_string(JSON.stringify(d, "\t"))
-	f.close()
-	return true
+	return d
 
 # ------------------------------------------------------------------ relire
 func load_game() -> bool:
 	var d = _read()
 	if d == null: return false
+	charger(d)
+	if G.reseau: G.reseau.perso_ami = d.get("ami", {})
+	G.say("PARTIE REPRISE", Color("#8cff5c"))
+	return true
+
+func charger(d: Dictionary) -> void:
 	G.main.start_game(String(d.get("diff", "normal")), false)
 	var P = G.player
 	# pièces du plan et courant
@@ -183,5 +197,3 @@ func load_game() -> bool:
 	G.equipe.restore(d.get("equipe"))
 	G.radio.skip()
 	G.hud.map_dirty = true
-	G.say("PARTIE REPRISE", Color("#8cff5c"))
-	return true

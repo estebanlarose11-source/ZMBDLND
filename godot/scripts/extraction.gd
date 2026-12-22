@@ -104,6 +104,11 @@ func begin() -> void:
 	G.say("FUSÉE VERTE · ZONE D'ATTERRISSAGE", Color("#8cff5c"))
 
 
+func tenir() -> void:
+	st = 2
+	_heli_build()
+	G.say("TENEZ LA ZONE", Color("#8cff5c"))
+
 func lz_at() -> Variant:
 	return LZ if st >= 1 and st <= 2 else null
 
@@ -135,10 +140,7 @@ func tick(dt: float) -> void:
 	_flare(dt)
 	if st == 1:
 		_waves(dt, 0.0)
-		if in_zone():
-			st = 2
-			_heli_build()
-			G.say("TENEZ LA ZONE", Color("#8cff5c"))
+		if in_zone(): tenir()
 	elif st == 2:
 		var inside := in_zone()
 		if inside:
@@ -468,13 +470,15 @@ func interact() -> Variant:
 	var d := _door()
 	if Vector2(G.player.x - d.x, G.player.z - d.z).length() > 3.2: return null
 	var k = G.shop.key()
+	if G.reseau.ami_la() and (G.reseau.ami.terre or not G.reseau.pres_ami(d.x, d.z, 9.0)):
+		return {"text": func(): return "Hélicoptère · pas sans %s" % G.reseau.ami.nom + (" : va le relever" if G.reseau.ami.terre else ""), "use": func(): Sfx.play("deny", -6.0)}
 	return {"text": func(): return k + "  Monter dans l'hélicoptère", "use": board}
 
 func board() -> void:
 	if st != 3: return
 	st = 4
 	G.win = true
-	if G.sauve: G.sauve.erase()
+	if G.sauve and not G.reseau.invite: G.sauve.erase()
 	G.mode = "fin"
 	fin_t = 0.0; fin_part = 0; part_t = 0.0
 	phase = "depart"

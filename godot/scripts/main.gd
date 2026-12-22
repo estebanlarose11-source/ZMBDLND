@@ -93,6 +93,12 @@ func _ready() -> void:
 		add_child(eq)
 		eq.lancer()
 		return
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--duo="):
+			var ed: Node = load("res://tools/essai_duo.gd").new()
+			add_child(ed)
+			ed.jouer(a.substr(6))
+			return
 	if "--tris" in OS.get_cmdline_user_args():
 		_tris()
 		get_tree().quit()
@@ -284,6 +290,9 @@ func _build() -> void:
 	G.cendres = preload("res://scripts/cendres.gd").new()
 	G.cendres.name = "Cendres"
 	add_child(G.cendres)
+	G.reseau = preload("res://scripts/reseau.gd").new()       # jouer à deux en réseau local
+	G.reseau.name = "Reseau"
+	add_child(G.reseau)
 	await _ml("histoire")
 	# optimisation : les petits objets du décor ne sont plus dessinés quand ils ne font plus que quelques pixels
 	# (ZB_SANS_OPTIM=1 : sans occlusion ni distances, pour comparer les images avant / après)
@@ -444,6 +453,9 @@ func apply_settings() -> void:
 	# OpenGL (« PC léger ») : sans ce décalage, les grands murs plats des bâtiments de la ville se couvrent de rayures
 	G.player.torch.shadow_bias = 0.35 if gl else 0.03
 	G.player.torch.shadow_normal_bias = 2.2 if gl else 1.0
+	# OpenGL ne sait pas projeter le cache flou de la lampe : c'est le cône lui-même qui s'éteint en douceur
+	G.player.torch.spot_angle = 46.0 if gl else 40.0
+	G.player.torch.spot_angle_attenuation = 0.3 if gl else 0.75
 	G.weapons.muzzle_light.shadow_enabled = q >= 2 and not gl
 	# R3 : flou de profondeur en visée (HAUTE et ULTRA, pas en OpenGL)
 	if q >= 2 and not gl:
@@ -551,6 +563,7 @@ func start_game(diff: String, demo: bool) -> void:
 	Sfx.stop_all()
 	Sfx.play("sting", -6.0)
 	_capture(true)
+	if G.reseau: G.reseau.nouvelle_partie()
 	G.say("MODE DÉMO" if demo else G.MODES[diff].name, GREEN if demo else (Color("#ff5a40") if diff == "hard" else Color("#e8e0c0")))
 
 func pause() -> void:
@@ -615,6 +628,7 @@ func resume() -> void:
 	_capture(true)
 
 func to_title() -> void:
+	G.reseau.quitter()
 	G.mode = "title"
 	clear_zombies()
 	G.fx.clear()
@@ -743,7 +757,9 @@ func clear_zombies() -> void:
 	G.zombies.clear()
 
 func _interact() -> Variant:
-	var it = G.shop.near_interact()
+	var it = G.reseau.interact()             # relever son coéquipier : avant tout le reste
+	if it == null:
+		it = G.shop.near_interact()
 	if it == null:
 		it = G.cendres.interact()            # les survivants, le registre, Élise : avant le reste
 	if it == null:
@@ -836,6 +852,8 @@ func attract(dt: float) -> void:
 
 # ------------------------------------------------------------------ boucle
 var _memlog_t := 0.0
+var _mains: Node                      # les vraies commandes
+var _sans_mains: Node                 # des commandes vides (à deux, menu ouvert)
 ## essais de mémoire (ZMB_MEMLOG=1) : où part la mémoire pendant la construction
 ## E4 : le chronométrage du chargement. Chaque jalon : le temps de l'étape (journal « CHARGEMENT »), la barre de
 ## l'écran de chargement (poids = durées du chargement précédent, user://chargement.json), puis une image dessinée.
@@ -920,6 +938,10 @@ func _process(delta: float) -> void:
 	var raw := fixed_dt if fixed_dt > 0.0 else minf(0.05, delta)
 	_clock += fixed_dt if fixed_dt > 0.0 else delta
 	var now := _clock
+	if _mains == null:
+		_mains = G.inp
+		_sans_mains = _mains.get_script().new()
+		_sans_mains.dev = _mains.dev
 	var I = G.inp
 	I.poll()
 	if force_fire:
@@ -969,20 +991,27 @@ func _process(delta: float) -> void:
 		"fin":
 			if I.pause_p or I.b_p or I.a_p:
 				G.extraction.skip()
+	# à deux, rien ne s'arrête : pendant qu'on est dans un menu, le monde continue (sans les commandes)
+	var fond := ""
+	if G.mode in ["pause", "sac", "etabli", "troc", "lire"] and G.reseau.ami_la():
+		fond = G.mode
+		G.mode = "play"
+		_sans_mains.dev = _mains.dev
+		G.inp = _sans_mains; I = _sans_mains
 	var dt := raw * 0.4 if G.mode == "dead" else raw
 	var prompt = null
 	if G.mode == "play" or G.mode == "dead":
 		var P = G.player
 		if G.mode == "play":
 			G.time += dt
-			prompt = P.tick(dt, I, interact_cb)
+			prompt = G.reseau.tick_terre(dt, I) if G.reseau.terre else P.tick(dt, I, interact_cb)
 			var z := Grid.zone_at(P.x, P.z)
 			if z != "" and z != G.zone:
 				G.zone = z
 				G.zone_enter.emit(z)
 			Grid.update_flow(P.x, P.z)
 			G.director.tick(dt, P.x, P.z)
-			if not P.alive:
+			if G.mode == "play" and not P.alive and not G.reseau.terre and not G.reseau.tomber():
 				_on_dead()
 		else:
 			P.dead_t += minf(delta, 0.25) if fixed_dt == 0.0 else raw
@@ -991,7 +1020,7 @@ func _process(delta: float) -> void:
 				hud.show_over()
 				_capture(false)
 		separate()
-		var playing: bool = G.mode == "play"
+		var playing: bool = G.mode == "play" and not G.reseau.terre
 		for zb in G.zombies:
 			zb.tick(dt, playing)
 		for i in range(G.zombies.size() - 1, -1, -1):
@@ -1029,7 +1058,7 @@ func _process(delta: float) -> void:
 		G.fx.tick(dt)
 		if G.mode != "cine":                 # une cinématique vient de commencer : elle a la caméra
 			P.update_camera(dt)
-			hud.tick(raw, prompt)
+			if fond == "": hud.tick(raw, prompt)
 	elif G.mode == "cine":
 		G.cine.tick(raw)
 		G.fx.tick(raw)
@@ -1040,6 +1069,14 @@ func _process(delta: float) -> void:
 		attract(raw)
 	elif G.mode == "pause" or G.mode == "over" or G.mode == "etabli":
 		hud.tick(0.0, null)
+	if fond != "":
+		G.inp = _mains
+		if G.mode == "play" and not G.reseau.terre:
+			G.mode = fond
+			if fond == "pause" or fond == "etabli": hud.tick(0.0, null)
+		else:                                        # tombé, ou une scène commence : le menu se ferme
+			hud.show_screen("over" if G.mode == "over" else "")
+			if G.mode != "over": _capture(true)
 	G.level.update_lights(raw, cam.global_position, now)
 
 

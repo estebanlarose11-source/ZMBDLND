@@ -365,7 +365,7 @@ func tick(dt: float, _now: float) -> void:
 				glows.key.position = key_at + Vector3(0, 0.25, 0); glows.key.visible = true
 				G.say("LE PHARMACIEN A LÂCHÉ UNE CLÉ", Color("#ffd84a"))
 				G.radio.event("cle_tombee")
-		elif z == "ville" and not G.t_on("noz"):
+		elif z == "ville" and not G.t_on("noz") and (not G.reseau.invite or G.reseau.ami.zone != "ville"):
 			_spawn_pharmacist()
 	# la machine de synthèse
 	if machine == 1:
@@ -375,7 +375,7 @@ func tick(dt: float, _now: float) -> void:
 		led.visible = fmod(_t, 0.6) < 0.35
 		if fmod(_t, 9.0) < dt: G.shot_t = G.time
 		wave_t -= dt
-		if wave_left > 0 and wave_t <= 0.0 and G.director.alive_count() < 14 and not G.t_on("noz"):
+		if wave_left > 0 and wave_t <= 0.0 and G.reseau.meneur(Vector2(MACHINE.x, MACHINE.z)) and G.director.alive_count() < 14 and not G.t_on("noz"):
 			wave_t = randf_range(3.0, 6.0)
 			var s = G.director.pick_spawn(P.x, P.z)
 			if s:
@@ -421,7 +421,7 @@ func _spawn_pharmacist() -> void:
 		if Vector2(s[0] - P.x, s[1] - P.z).length() < 14.0: continue
 		var m := G.md()
 		var st: Dictionary = G.director.zombie_stats(G.director.curves(G.director.level, m), m)
-		st.type = "blouse"; st.kind = "walk"; st.speed = 1.15; st.hp = float(st.hp) * 3.0
+		st.type = "blouse"; st.kind = "walk"; st.speed = 1.15; st.hp = float(st.hp) * 3.0; st.pharmacien = true
 		pharmacist = G.director.spawn(s[0], s[1], st)
 		return
 

@@ -399,13 +399,14 @@ func _foyers_tick() -> void:
 			var zb = f.list[i]
 			if not is_instance_valid(zb) or zb.gone: f.list.remove_at(i); f.tues += 1
 			elif zb.dead: continue
-			elif zb.state == "erre" and Vector2(zb.x, zb.z).distance_to(me) > 95.0:
+			elif zb.state == "erre" and Vector2(zb.x, zb.z).distance_to(me) > 95.0 and not G.reseau.pres_ami(zb.x, zb.z, 95.0):
 				G.zombies.erase(zb); zb.gone = true; zb.queue_free(); f.list.remove_at(i)
-		if not f.list.is_empty() or f.tues >= f.n: continue
+		if not f.list.is_empty() or f.tues >= f.n or f.get("autre", false): continue
 		if f.has("pts"):                 # une patrouille : elle arrive par le carrefour qu'on ne voit pas encore
 			for q in f.pts:
 				if me.distance_to(q) > 34.0 and me.distance_to(q) < 75.0: f.p = q
 		var d: float = me.distance_to(f.p)
+		if not G.reseau.peupler(f.p): continue
 		if d > 70.0 or d < 24.0 or vivants() > [6, 9, 13, 18][clampi(int(G.settings.quality), 0, 3)]: continue
 		if d < 45.0 and Grid.line_of_sight(G.camera.global_position, Vector3(f.p.x, 1.4, f.p.y)): continue
 		var rng := RandomNumberGenerator.new(); rng.seed = f.graine

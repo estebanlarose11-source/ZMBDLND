@@ -784,7 +784,7 @@ func _props() -> void:
 	# les gyrophares tournent encore. Carrosseries ternies et poussiéreuses (_soak) : abandonnées depuis des semaines.
 	_gyro(_wet(put("police", 5.0, 25.4, 40.0, 0.5, Vector3(0, 0, 0.03))), "police", true)
 	_gyro(_wet(put("ambulance", 6.4, 31.0, 61.0, -0.35)), "ambulance", true)
-	_soak(put("carcasses", 9.0, 27.0, 86.0, 0.8), 0.55)   # tôles brûlées : sombres
+	_soak(put("carcasses", 4.4, 27.0, 86.0, 0.8), 0.55)   # tôles brûlées : sombres
 	alarm_cars.append(_wet(put("coupe", 4.3, -29.8, 50.0, 0.12)))
 	_wet(put("suv", 4.7, 86.5, 60.0, PI - 0.2))
 	_gyro(_wet(put("pompiers", 7.4, 53.5, 86.0, PI / 2 + 0.35)), "pompiers", true)
@@ -1034,16 +1034,19 @@ func _barrage() -> void:
 		var tx := (sx + 1.2) * (1.0 if rng.randf() < 0.5 else -1.0) if mid and BARRAGE_OPEN else rng.randf_range(-3.0, 3.0)
 		put("treteau", 1.7, x + tx, z - 1.6, rng.randf_range(-0.3, 0.3))
 		if b[1] != "":
-			var w := put(b[1], 5.0, x - 6.0, BARRAGE_Z + 4.5, PI / 2 + rng.randf_range(-0.3, 0.3))
+			var w := put(b[1], 5.0 if b[1] == "police" else 4.4, x - 6.0, BARRAGE_Z + 4.5, PI / 2 + rng.randf_range(-0.3, 0.3))
 			if b[1] == "police": _gyro(_wet(w), "police", false)
 			else: _soak(w, 0.55)
 
 ## Étape 14 bis : les rues bloquées qui obligent à faire un détour (BLOCKED : la grille est déjà pleine dessous).
 func _blocked_streets() -> void:
 	# l'avenue nord : un carambolage qui brûle encore (carcasses, voiture de police brûlée, gravats)
-	_soak(put("carcasses", 9.0, 26.5, 55.4, 0.08), 0.55)
+	# (« carcasses » : deux épaves côte à côte, 4,4 m de long comme de vraies voitures)
+	_soak(put("carcasses", 4.4, 24.4, 55.2, 0.12), 0.55)
+	_soak(put("carcasses", 4.4, 29.9, 55.9, 1.35), 0.55)
+	_soak(put("familiale", 4.5, 33.4, 53.4, 0.5), 0.8)
 	_soak(put("police_brulee", 5.0, 19.6, 55.6, PI / 2 - 0.35), 0.6)
-	_soak(put("carcasses", 6.5, 35.2, 55.3, -0.25), 0.55)
+	_soak(put("carcasses", 4.4, 35.9, 56.6, -0.25), 0.55)
 	for g in [[22.8, 54.2, 2.6], [31.8, 56.6, 2.4], [37.8, 54.6, 1.8], [17.8, 54.3, 1.6]]:
 		put("gravats", g[2], g[0], g[1], rng.randf() * TAU)
 	# la rue est : un bus de ligne couché sur le flanc, en travers, et une voiture encastrée dessous
@@ -1070,7 +1073,7 @@ func _roadblock(x: float, z: float, ry: float) -> void:
 	put("treteau", 1.7, x + sin(ry) * 1.6 + side.x * rng.randf_range(-2.0, 2.0), z + cos(ry) * 1.6 + side.z * rng.randf_range(-2.0, 2.0), ry + rng.randf_range(-0.3, 0.3))
 	if rng.randf() < 0.5:
 		var v: String = ["police", "police_brulee", "carcasses"][rng.randi() % 3]
-		var w := put(v, 5.0, x - sin(ry) * 6.0, z - cos(ry) * 6.0, ry + PI / 2 + rng.randf_range(-0.4, 0.4))
+		var w := put(v, 4.4 if v == "carcasses" else 5.0, x - sin(ry) * 6.0, z - cos(ry) * 6.0, ry + PI / 2 + rng.randf_range(-0.4, 0.4))
 		if v == "police":
 			_gyro(_wet(w), v, false)        # rampe qui clignote, sans vraie lumière (PC léger)
 

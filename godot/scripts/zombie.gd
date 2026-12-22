@@ -303,6 +303,13 @@ var push_v := Vector3.ZERO
 var push_pt := Vector3.ZERO
 var ronde := {}                       # patrouille : {pts, i, t} partagé par le groupe (quartiers.gd)
 var rang := Vector2.ZERO              # sa place dans le groupe
+# à deux (reseau.gd) : mené par l'autre PC, on le montre seulement
+var nid := 0                          # son numéro, le même sur les deux PC
+var loin := false
+var prive := false                    # une apparition pour un seul joueur
+var net := Vector3.ZERO               # où l'autre PC le voit : x, cap, z
+var net_t := 0.0                      # pas cédé avant ce moment (s)
+var tueur := ""
 var barri_t := 99.0                   # coup en cours contre une barricade
 var ground_fn := Callable()           # la horde : hauteur du terrain hors de la grille
 
@@ -337,6 +344,7 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	groan_t = randf_range(0.5, 4.0)
 	mkey = "colosse" if boss else type
 	if not boss and not reels(type).is_empty(): mkey = reels(type).pick_random()
+	if String(stats.get("mkey", "")) != "": mkey = stats.mkey        # le même que chez l'autre joueur
 	if not SHARED.has(mkey): SHARED[mkey] = _model_info(mkey)      # le Colosse : chargé à sa première sortie
 	var info: Dictionary = SHARED[mkey]
 	scale_k = BOSS_K if boss else randf_range(0.95, 1.05)
@@ -447,6 +455,9 @@ func tick(dt: float, playing: bool) -> void:
 		animate(dt, 0.0, false)
 		if t > 4.0 and fly == null: position.y -= dt * 0.4
 		if t > 5.5: remove()
+		return
+	if loin:
+		_tick_loin(dt)
 		return
 	var dx: float = P.x - x
 	var dz: float = P.z - z
@@ -597,7 +608,92 @@ func _dormant_tick(dt: float, d: float) -> bool:
 	if d < 45.0: animate(dt, 0.0, false)      # loin : figé, pas d'animation à calculer
 	return true
 
+## Mené par l'autre PC : il glisse vers la dernière place reçue, avec ses gestes ; le coup au sol du Colosse compte ici aussi.
+func _tick_loin(dt: float) -> void:
+	if body_fix > 0 and body != null: _body_tick()
+	if bend > 0.0 and state != "erre": bend = maxf(0.0, bend - dt * 1.5)
+	var ici := Vector2(x, z)
+	var but := Vector2(net.x, net.z)
+	var saut := ici.distance_to(but) > 5.0
+	var p := but if saut else ici.lerp(but, 1.0 - exp(-9.0 * dt))
+	if dt > 0.0:
+		var v := Vector2.ZERO if saut else (p - ici) / dt
+		vx = G.damp(vx, v.x, 10.0, dt); vz = G.damp(vz, v.y, 10.0, dt)
+	x = p.x; z = p.y
+	yaw = lerp_angle(yaw, net.y, minf(1.0, dt * 10.0))
+	flinch -= dt
+	stag_t = maxf(0.0, stag_t - dt)
+	if state == "rise":
+		position = Vector3(x, -H * (1.0 - G.smooth(t / 1.2)), z)
+		arms = 1.0; rising = true
+		animate(dt, 0.6, false)
+		if t >= 1.35: state = "chase"; rising = false; arms = 0.0
+		return
+	position = Vector3(x, gy(), z)
+	if special == "rampant" and crawl_wait: _ramper()
+	var d := Vector2(G.player.x - x, G.player.z - z).length()
+	if state == "slam":
+		slam_t += dt
+		slam_a += dt * (0.3 if slam_t < SLAM_WIND else 1.0)
+		atk_t = slam_a; atk_dur = atk_len * 1.3
+		if not slam_done:
+			_ring_tick(clampf(slam_t / SLAM_WIND, 0.0, 1.0))
+			if slam_a >= atk_at * 1.15:
+				slam_done = true
+				_ring_off()
+				_slam(maxf(d, 0.01), G.player.x - x, G.player.z - z)
+	elif ring: _ring_off()
+	if atk_t >= 0.0 and state != "slam":
+		atk_t += dt * (0.5 if state == "cri" else 1.0)
+		if atk_t >= atk_dur: atk_t = -1.0
+	if dormant:
+		if d < 45.0: animate(dt, 0.0, false)
+		return
+	groan_t -= dt
+	if groan_t <= 0.0:
+		groan_t = randf_range(2.5, 6.5)
+		if state == "chase": Sfx.play3d_on(voice, "zrun" if kind == "run" else "groan")
+	if d < 60.0: animate(dt, Vector2(vx, vz).length(), kind == "run")
+
+## Des nouvelles de l'autre PC (15 fois par seconde).
+func recu(nx: float, nz: float, nyaw: float, s: String, k: String, nhp: float, dort: bool) -> void:
+	net = Vector3(nx, nyaw, nz)
+	kind = k; hp = nhp
+	if dormant and not dort:
+		dormant = false
+		if G.batiments: G.batiments.horde_wake(x, z)
+	if s == state or state == "rise" and s != "rise" and t < 1.35 or s == "dead": return
+	var avant := state
+	state = s
+	match s:
+		"attack":
+			atk_t = 0.0; atk_dur = atk_len
+			atk_var = "attack2" if (anim and anim.lengths.has("attack2") and randf() < 0.5) else "attack"
+			Sfx.play3d_on(voice, "zatk")
+		"slam":
+			slam_t = 0.0; slam_a = 0.0; slam_done = false
+			atk_t = 0.0; atk_dur = atk_len * 1.3
+			Sfx.play3d_on(voice, "zatk")
+		"cri":
+			cri_t = 0.0; atk_t = 0.0; atk_dur = 2.0
+			Sfx.play3d_on(voice, "hurleur_cri")
+			voice.volume_db = 6.0
+		"chase":
+			if avant == "erre": Sfx.play3d_on(voice, "zrepere"); erre_pose = ""
+
+## Le rampant se couche (squelette posé).
+func _ramper() -> void:
+	crawl_wait = false
+	anim.step(0.0)
+	doll = Poupee.make(self, skel, Vector3.ZERO, Vector3.ZERO, ground_fn if ground_fn.is_valid() else Rues.floor_y)
+	if doll == null:
+		special = ""
+	else:
+		anim.set_active(false)
+		doll.start_crawl()
+
 func wake(delay: float) -> void:
+	if loin: return
 	if dormant and wake_t < 0.0: wake_t = delay
 
 func hit(pt: Vector3, dmg := 0.0, head := false, dir := Vector3.ZERO, mark := false) -> void:
@@ -635,6 +731,7 @@ func hit(pt: Vector3, dmg := 0.0, head := false, dir := Vector3.ZERO, mark := fa
 	p_flinch = 1.0
 
 func die(head: bool) -> void:
+	if G.reseau: G.reseau.tombe(self, head)
 	state = "dead"; dead = true; t = 0.0
 	dead_t = 0.0; atk_t = -1.0
 	death_var = "death2" if (anim and anim.lengths.has("death2") and randf() < 0.5) else "death"
@@ -1041,15 +1138,7 @@ func _special_setup() -> void:
 func _special_tick(dt: float, d: float, playing: bool) -> bool:
 	match special:
 		"rampant":
-			if crawl_wait:
-				crawl_wait = false
-				anim.step(0.0)
-				doll = Poupee.make(self, skel, Vector3.ZERO, Vector3.ZERO, ground_fn if ground_fn.is_valid() else Rues.floor_y)
-				if doll == null:
-					special = ""
-				else:
-					anim.set_active(false)
-					doll.start_crawl()
+			if crawl_wait: _ramper()
 		"gonfle":
 			# au contact, il éclate tout seul
 			if playing and d < 1.7 and stun <= 0.0:
@@ -1201,7 +1290,7 @@ func spot() -> void:
 
 ## Il entend un bruit (G.noise) à wd mètres de marche.
 func hear(p: Vector3, wd: float, rng: float, sort: String, f: Dictionary) -> void:
-	if boss or special != "" or dead: return
+	if boss or special != "" or dead or loin: return
 	if dormant:
 		# endormi : un coup de feu ou des pas le réveillent (il chasse) ; une bouteille, un cri : il va voir
 		if sort == "leurre" or sort == "cri":

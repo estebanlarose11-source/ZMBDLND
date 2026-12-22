@@ -37,7 +37,7 @@ func _mur(p: Dictionary) -> void:
 func poser(p: Dictionary) -> void:
 	if p.n >= 3 or p.reste <= 0: return
 	_planche(p)
-	p.n += 1; p.reste -= 1; p.pv = COUPS
+	p.n += 1; p.reste -= 1; p.pv = COUPS; p.ver = p.get("ver", 0) + 1
 	_mur(p)
 	Sfx.play3d("clunk", Vector3(p.c.x, 1.2, p.c.y), -2.0)
 	G.noise(Vector3(p.c.x, 1.0, p.c.y), 9.0, "pas")
@@ -45,18 +45,27 @@ func poser(p: Dictionary) -> void:
 
 func retirer(p: Dictionary) -> void:
 	if p.n <= 0: return
-	p.n -= 1; p.reste += 1; p.pv = COUPS
+	p.n -= 1; p.reste += 1; p.pv = COUPS; p.ver = p.get("ver", 0) + 1
 	p.bois.pop_back().queue_free()
 	_mur(p)
 	Sfx.play3d("clunk", Vector3(p.c.x, 1.2, p.c.y), -6.0, 0.8)
 
 func _casse(p: Dictionary) -> void:
-	p.n -= 1; p.pv = COUPS
+	p.n -= 1; p.pv = COUPS; p.ver = p.get("ver", 0) + 1
 	p.bois.pop_back().queue_free()
 	_mur(p)
 	var at := Vector3(p.c.x, 1.3, p.c.y)
 	Sfx.play3d("casier", at, 2.0, 0.7)
 	for i in 3: G.fx.impact(at + Vector3(randf_range(-1.0, 1.0), randf_range(-0.4, 0.4), 0), Vector3(0, 0, 1), Vector3(0, 0, -1), 2)
+
+## À deux : l'autre joueur (ou un mort chez lui) a changé cette porte.
+func recu(p: Dictionary, n: int, reste: int, ver: int) -> void:
+	var plus: bool = n > p.n
+	if n != p.n: Sfx.play3d("clunk" if plus else "casier", Vector3(p.c.x, 1.2, p.c.y), -2.0)
+	while p.n < mini(n, 3): _planche(p); p.n += 1
+	while p.n > maxi(n, 0): p.n -= 1; p.bois.pop_back().queue_free()
+	p.reste = reste; p.pv = COUPS; p.ver = ver
+	_mur(p)
 
 ## La porte barricadée contre laquelle ce zombie pousse (null sinon).
 func devant(zb) -> Variant:
@@ -90,7 +99,7 @@ func reset() -> void:
 		while p.n > 0:
 			p.n -= 1
 			p.bois.pop_back().queue_free()
-		p.reste = 3; p.pv = COUPS
+		p.reste = 3; p.pv = COUPS; p.ver = 0
 		_mur(p)
 
 func state() -> Dictionary:

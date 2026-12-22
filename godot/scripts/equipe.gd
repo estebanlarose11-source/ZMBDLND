@@ -176,13 +176,16 @@ func _tick_soin(dt: float) -> void:
 
 func tick(dt: float) -> void:
 	var P = G.player
-	if G.inp.ordre_p: changer_ordre()
+	if G.inp.ordre_p:
+		if G.reseau.invite and G.reseau.ami_la(): G.reseau.changer_ordre()
+		else: changer_ordre()
 	var bouge := Vector2(P.vx, P.vz).length()
 	var i := 0
 	for n in gens:
 		var a: Allie = gens[n]
 		if a.etat != 2: continue
-		_un(a, i, dt, bouge)
+		if G.reseau.invite: G.reseau.compagnon(a, dt)      # l'hôte les mène
+		else: _un(a, i, dt, bouge)
 		i += 1
 	_tick_soin(dt)
 	if elise_corps:
@@ -284,7 +287,7 @@ func _combat(a: Allie, _d: float) -> void:
 	var dz := Vector2(zb.x - a.x, zb.z - a.z).length()
 	var dj := Vector2(zb.x - P.x, zb.z - P.z).length()
 	# il est sur Julien (ou sur lui) : on le repousse
-	if a.pousse <= 0.0 and dz < 1.7 and not zb.boss:
+	if a.pousse <= 0.0 and dz < 1.7 and not zb.boss and not zb.loin:
 		a.pousse = 8.0 if a.nom == "sami" else 12.0
 		zb.stag_dir = Vector2(zb.x - a.x, zb.z - a.z).normalized(); zb.stag_dur = 1.0; zb.stag_t = 1.0; zb.state = "chase"
 		Sfx.play3d("zhit", Vector3(zb.x, 1.2, zb.z), -4.0)
@@ -321,7 +324,11 @@ func _combat(a: Allie, _d: float) -> void:
 func toucher(zb, dmg: float, head: bool) -> void:
 	var pt: Vector3 = zb.head_pos() if head else Vector3(zb.x, zb.gy() + 1.2, zb.z)
 	var dir := (pt - G.camera.global_position).normalized()
-	zb.hp -= dmg * (zb.max_hp / 150.0 if not zb.boss else 1.0) * 0.8
+	var vrai: float = dmg * (zb.max_hp / 150.0 if not zb.boss else 1.0) * 0.8
+	if zb.loin:
+		G.reseau.degats(zb, vrai, head, "allie", pt, dir)
+		return
+	zb.hp -= vrai
 	G.fx.blood_burst(pt, 8, 1.0)
 	Sfx.play3d("flesh", pt, -5.0)
 	if zb.hp <= 0.0:

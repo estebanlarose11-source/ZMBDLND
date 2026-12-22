@@ -157,7 +157,7 @@ func tick(dt: float) -> void:
 				P.env_hurt(7.0 * dt, c.p, c.hurt <= 0.0)
 				if c.hurt <= 0.0: c.hurt = 0.8
 			for zb in G.zombies:
-				if zb.dead or not zb.active: continue
+				if zb.dead or not zb.active or zb.loin: continue      # à deux : le nuage est sur les deux PC, chacun compte les siens
 				if Vector2(zb.x - c.p.x, zb.z - c.p.z).length() < CLOUD_R:
 					G.bricole._dot(zb, 30.0 * dt, "acid")
 		if c.t > CLOUD_T:

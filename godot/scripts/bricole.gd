@@ -321,6 +321,9 @@ func _feedback(w: Dictionary, id: String, mz: Vector3, col: Color, light: float,
 ## Dégâts qui durent : pas de G.hit (pas de Ƶ par coup), mais le zombie meurt pour de vrai (élimination comptée).
 func _dot(zb, dmg: float, how: String) -> void:
 	if zb.dead: return
+	if zb.loin:
+		G.reseau.degats_doux(zb, dmg, how)
+		return
 	zb.hp -= dmg
 	if zb.hp <= 0.0:
 		zb.hp = 0.5

@@ -1092,6 +1092,7 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 				Sfx.play("zap_charge", -12.0, 0.6)
 				G.say("LE BÂTON GRÉSILLE · RIEN NE PART", Color("#7fe8ff"))
 				return
+		if G.reseau: G.reseau.tir(g.id, muzzle_world(), null)
 		G.noise(Vector3(P.x, P.y, P.z), float(w.get("bruit", 20)), "tir" if w.get("bruit", 20) >= 12 else "pas")    # étape 20
 		P.sprint = false
 		G.bricole.fire(w, g)
@@ -1099,6 +1100,7 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 	g.mag -= 1; P.sprint = false
 	G.noise(Vector3(P.x, P.y, P.z), float(w.get("bruit", 35)), "tir")       # étape 20 : portée du bruit (data/armes.json)
 	if w.get("blast", 0):
+		if G.reseau: G.reseau.tir(g.id, muzzle_world(), null)
 		blast(w); return
 	var cam: Camera3D = G.camera
 	var spread: float = spread_now(w, G.time - last_fire)
@@ -1117,6 +1119,7 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 		var d := (base + rgt * cos(a) * r + up * sin(a) * r).normalized()
 		var res := shoot_ray(o, d, w, acc)
 		var e = o + d * res.end
+		if i == 0 and G.reseau: G.reseau.tir(g.id, mz, e)
 		if w.get("splash", 0):
 			G.fx.zap(mz, e); splash(e, w)
 		else:
@@ -1233,6 +1236,18 @@ func shoot_ray(o: Vector3, d: Vector3, w: Dictionary, acc: Dictionary) -> Dictio
 ## Dégâts sur un zombie (balle, couteau, explosion). Les points et la menace écoutent les signaux.
 func damage_zombie(zb, dmg: float, head: bool, how: String, pt: Vector3) -> void:
 	if zb.dead: return
+	if zb.loin:
+		# mené par l'autre PC : il compte les dégâts, on montre le coup tout de suite
+		var ld: Vector3 = pt - G.camera.global_position
+		if not how in ["gun", "bolt", "knife"]: ld = Vector3(zb.x - P.x, 0.0, zb.z - P.z)
+		ld = ld.normalized() if ld.length() > 1e-3 else Vector3.ZERO
+		G.fx.blood_burst(pt, 16 if head else 8, 1.0)
+		Sfx.play3d("flesh_head" if head else "flesh", pt, -2.0)
+		if dmg >= 8.0 and how in ["gun", "bolt", "knife", "smash"]: zb.wound(pt, ld, head)
+		zb.p_flinch = 1.0
+		G.reseau.degats(zb, dmg, head, how, pt, ld)
+		G.hit.emit(zb, head, how)
+		return
 	zb.hp -= dmg
 	G.fx.blood_burst(pt, 16 if head else 8, 1.0)
 	Sfx.play3d("flesh_head" if head else "flesh", pt, -2.0)

@@ -77,6 +77,7 @@ func _begin() -> void:
 			var s = _behind_spot()
 			var st: Dictionary = G.director.zombie_stats(G.director.curves(maxf(G.director.level, 3.0), G.md()), G.md())
 			st.kind = "run"
+			st.prive = false
 			var zb = G.director.spawn(s.x, s.y, st)
 			Sfx.play3d("zrun", Vector3(s.x, 1.5, s.y), 6.0)
 			Sfx.play3d("horror_cri", Vector3(s.x, 1.6, s.y), -2.0)
@@ -101,7 +102,7 @@ func _run() -> void:
 			if ghost == null and cur_t > 0.8:
 				var s = _ghost_spot()
 				if s == null: _end(); return
-				ghost = G.director.spawn(s.x, s.y, {"kind": "walk", "speed": 1.0, "hp": 300.0, "level": 0.0})
+				ghost = G.director.spawn(s.x, s.y, {"kind": "walk", "speed": 1.0, "hp": 300.0, "level": 0.0, "prive": true})
 				ghost.statue = 99.0
 				ghost.yaw = atan2(P.x - s.x, P.z - s.y)
 				if ghost_l == null:

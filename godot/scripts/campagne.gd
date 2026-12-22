@@ -25,6 +25,7 @@ var final := 0                         # 0 pas commencé, 1 combat du Colosse, 2
 var final_left := 0                    # zombies de la dernière vague encore à venir
 var final_t := 0.0
 var boss = null                        # le Colosse (Zombie)
+var boss_sorti := false                # il est sorti (son corps s'efface au bout d'un moment : « boss » ne suffit pas)
 var boss_t := -1.0                     # temps avant qu'il sorte
 var win_t := -1.0
 var L: Node3D
@@ -286,7 +287,7 @@ func reset() -> void:
 	house_in = false
 	final = 0
 	final_left = 0
-	boss = null
+	boss = null; boss_sorti = false
 	boss_t = -1.0
 	win_t = -1.0
 	if cooler_lid:
@@ -406,7 +407,7 @@ func tick(dt: float, t: float) -> void:
 	for sh in shadows:
 		var u: float = 0.5 + 0.5 * sin(t * sh.sp + sh.ph)
 		sh.mi.position.x = lerpf(sh.x0, sh.x1, u)
-	if final != 1: return
+	if final != 1 or G.reseau.invite: return        # à deux, l'hôte mène la dernière bataille
 	# le Colosse sort au bout de quelques secondes, la dernière vague arrive par les égouts
 	if boss_t > 0.0:
 		boss_t -= dt
@@ -423,7 +424,7 @@ func tick(dt: float, t: float) -> void:
 	elif G.t_on("noz"):
 		final_left = 0
 	# victoire : le Colosse est mort et il n'en reste plus un seul
-	if boss != null and not boss_alive() and boss_t <= 0.0 and final_left == 0 and G.director.alive_count() == 0:
+	if boss_sorti and not boss_alive() and boss_t <= 0.0 and final_left == 0 and G.director.alive_count() == 0:
 		# étape 13 : pas encore fini, il faut rejoindre la zone d'atterrissage et tenir jusqu'à l'hélicoptère
 		final = 2
 		G.say("LE COLOSSE EST TOMBÉ", Color("#8cff5c"))
@@ -434,6 +435,7 @@ func _spawn_boss(px: float, pz: float) -> void:
 	if s == null: s = _spawn_far(px, pz, 6.0, 90.0)
 	# en dernier recours : il remonte par la bouche de métro (derrière le barrage, comme le camp)
 	var at := Vector2(s.x + 0.5, s.z + 0.5) if s else Vector2(38.5, 121.5)
+	boss_sorti = true
 	boss = G.director.spawn(at.x, at.y, {"kind": "walk", "speed": 1.25, "hp": 30000.0, "level": G.director.level, "type": "brute", "boss": true})
 	G.director.spike(3.0, "colosse")
 	G.player.rumble(0.6, 0.5, 0.6)

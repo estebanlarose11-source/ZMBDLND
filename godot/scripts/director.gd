@@ -196,6 +196,7 @@ func relocate(zb, force := false) -> bool:
 	return true
 
 func alive_count() -> int:
+	if G.reseau and G.reseau.ami_la(): return G.reseau.compte()
 	var n := 0
 	for zb in G.zombies:
 		if not zb.dead and not zb.calm: n += 1           # la horde endormie et ceux qui errent ne comptent pas : ils attendent
@@ -214,6 +215,7 @@ func tick(dt: float, px: float, pz: float) -> void:
 		if pace_t >= pace_len: _pace_next()
 	level = minf(base, cap) * (0.6 if calm_t > 0.0 else 1.0) * pace_k() + spike_v + (1.6 if pace == "assaut" and not final else 0.0)
 	var c := curves(level, m)
+	if G.reseau: c.max_active = int(c.max_active * G.reseau.plafond_k())
 	max_active = c.max_active; respawn_delay = c.respawn
 	alarm_t = maxf(0.0, alarm_t - dt)
 	Sfx.tension(level / 10.0)
@@ -238,11 +240,20 @@ func tick(dt: float, px: float, pz: float) -> void:
 	else:
 		first_done = true; cooldown = c.respawn * randf_range(0.7, 1.3) * (0.55 if pace == "assaut" else 1.0)
 
+## Un mort annoncé par l'autre PC (reseau.gd) : le même, ici.
+func poser_loin(x: float, z: float, stats: Dictionary) -> Zombie:
+	var zb := Zombie.new()
+	G.main.zroot.add_child(zb)
+	zb.setup(x, z, stats)
+	G.zombies.append(zb)
+	return zb
+
 func spawn(x: float, z: float, stats: Dictionary) -> Zombie:
 	var zb := Zombie.new()
 	G.main.zroot.add_child(zb)
 	zb.setup(x, z, stats)
 	G.zombies.append(zb)
+	if G.reseau: G.reseau.apparu(zb, stats)
 	return zb
 
 func label_of(lv: float) -> Array:

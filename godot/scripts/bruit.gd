@@ -75,11 +75,18 @@ func throw() -> void:
 	var dir := -b.z
 	var p := cam.global_position + dir * 0.35 + b.x * 0.18 - b.y * 0.08
 	var v := (dir + Vector3(0, 0.22, 0)).normalized() * JET_V + Vector3(P.vx, 0.0, P.vz) * 0.6
+	if G.reseau: G.reseau.jet(kind, p, v)
 	var n := _model(kind)
 	n.position = p
 	flying.append({"n": n, "kind": kind, "p": p, "v": v, "t": 0.0, "spin": Vector3(randf_range(6, 12), randf_range(-3, 3), randf_range(-2, 2))})
 	Sfx.play("lancer", -10.0)
 	P.rumble(0.15, 0.1, 0.08)
+
+## À deux : l'autre joueur a lancé quelque chose. On le voit voler et casser ; les dégâts et le bruit viennent de chez lui.
+func lancer_loin(kind: String, p: Vector3, v: Vector3) -> void:
+	var n := _model(kind)
+	n.position = p
+	flying.append({"n": n, "kind": kind, "p": p, "v": v, "t": 0.0, "loin": true, "spin": Vector3(9, 1, 0)})
 
 func give(kind: String) -> bool:
 	var P = G.player
@@ -136,7 +143,7 @@ func _wall_normal(p: Vector3, d: Vector3) -> Vector3:
 func _land(f: Dictionary, p: Vector3, n: Vector3, zb) -> void:
 	var kind: String = f.kind
 	last_land = p
-	if zb != null:
+	if zb != null and not f.get("loin", false):
 		G.weapons.damage_zombie(zb, 30.0 if kind == "brique" else 15.0, false, "jet", p)
 	if kind == "bouteille":
 		f.n.queue_free()
@@ -155,6 +162,7 @@ func _land(f: Dictionary, p: Vector3, n: Vector3, zb) -> void:
 		f.n.position = Vector3(p.x, fy + 0.033, p.z) + Vector3(n.x, 0, n.z) * 0.12
 		f.n.rotation = Vector3(0, randf() * TAU, 0)
 		lying.append({"n": f.n, "t": 0.0})
+	if f.get("loin", false): return
 	G.noise(p, JET_BRUIT, "leurre")
 	# une alarme de voiture touchée par une brique se déclenche aussi
 	impact(p)
@@ -211,9 +219,12 @@ func impact(p: Vector3, r := 0.0) -> void:
 		if p.y < 2.2 and Vector2(p.x - a.x, p.z - a.z).length() < a.r + r:
 			trigger(a)
 
-func trigger(a: Dictionary) -> void:
+func trigger(a: Dictionary, recu := false) -> void:
 	a.t = ALARM_T; a.beat = 0.0
 	a.snd.play()
+	a.recu = recu                          # à deux : un seul PC appelle les morts
+	if recu: return
+	if G.reseau: G.reseau.alarme(alarms.find(a))
 	if G.director and G.mode == "play": G.director.bump(0.6)
 
 func _alarm_off(a: Dictionary) -> void:
@@ -231,7 +242,7 @@ func _alarm_tick(dt: float) -> void:
 		a.beat -= dt
 		if a.beat <= 0.0:
 			a.beat = 3.0
-			G.noise(Vector3(a.x, 0.5, a.z), ALARM_BRUIT, "leurre")
+			if not a.get("recu", false): G.noise(Vector3(a.x, 0.5, a.z), ALARM_BRUIT, "leurre")
 		var on := fmod(a.t, 0.8) < 0.4
 		for o in a.lights: o.light_energy = 2.2 if on else 0.0
 		if a.t <= 0.0:

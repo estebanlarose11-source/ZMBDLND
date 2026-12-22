@@ -37,7 +37,10 @@ var map_tex: ImageTexture
 var map_dirty := true
 var sub_p: PanelContainer
 var sub_l: Label
-const MAP_PX := 210
+## Mini-carte : rectangle en bas à gauche, vue un peu couchée (mêmes nombres dans shaders/minimap.gdshader).
+const MAP_PX := Vector2(330, 200)
+const MAP_CY := 0.64
+const MAP_TILT := 0.24
 var zone_l: Label
 var zone_fv: FontVariation
 var zone_t := 0.0
@@ -67,6 +70,11 @@ var cond_l: Label                # H5 : chargeurs, cartouches en vrac, arme enra
 var bless_l: Label               # H6 : plaies, jambe, infection (au-dessus de la vie)
 var hp_back: Panel
 var hp_fill: ColorRect
+var hp_lag: ColorRect             # la vie qu'on vient de perdre
+var ami_box: VBoxContainer        # à deux : le nom et la vie du coéquipier
+var ami_l: Label
+var ami_back: Panel
+var ami_fill: ColorRect
 var med_l: Label                     # trousses de soin portées (TROUSSES ×2)
 var bat_l: Label                     # piles de la lampe (LAMPE 64 %)
 var med_hint_t := 0.0
@@ -151,37 +159,44 @@ class Cross extends Control:
 class MapOver extends Control:
 	var obj = null              # position (pixels) du repère, ou null
 	var obj_out := false        # repère hors de la carte : flèche sur le bord
+	var amis: Array = []        # à deux : [position, hors carte, cap à l'écran, à terre]
 	var north := Vector2.ZERO
+	var me := Vector2.ZERO
 	var t := 0.0
 	var font: Font
+
+	func _fleche(p: Vector2, d: Vector2, col: Color, k := 1.0) -> void:
+		var q := Vector2(-d.y, d.x)
+		var pts := PackedVector2Array([p + d * 11.0 * k, p - d * 8.0 * k + q * 7.5 * k, p - d * 4.0 * k, p - d * 8.0 * k - q * 7.5 * k])
+		var om := PackedVector2Array()
+		for v in pts: om.append(v + (v - p) * 0.28 + Vector2(0, 1))
+		draw_colored_polygon(om, Color(0, 0, 0, 0.55))
+		draw_colored_polygon(pts, col)
+
+	func _bord(p: Vector2, col: Color) -> void:
+		var d := (p - me).normalized()
+		var q := Vector2(-d.y, d.x)
+		draw_circle(p, 10.0, Color(0, 0, 0, 0.6))
+		draw_colored_polygon(PackedVector2Array([p + d * 8.0, p - d * 4.0 + q * 6.0, p - d * 4.0 - q * 6.0]), col)
+
 	func _draw() -> void:
-		var c := size / 2.0
-		var R := size.x / 2.0
 		if obj != null:
 			var p: Vector2 = obj
 			var k := 0.5 + 0.5 * sin(t * 5.0)
 			var gold := Color("#ffc23a")
-			if obj_out:
-				var d: Vector2 = (p - c).normalized()
-				var tip := c + d * (R - 4.0)
-				var side := Vector2(-d.y, d.x)
-				var pts := PackedVector2Array([tip, tip - d * 15.0 + side * 9.0, tip - d * 15.0 - side * 9.0])
-				draw_colored_polygon(pts, Color(0, 0, 0, 0.6))
-				draw_colored_polygon(PackedVector2Array([tip - d * 1.5, tip - d * 13.5 + side * 7.0, tip - d * 13.5 - side * 7.0]), gold)
+			if obj_out: _bord(p, gold)
 			else:
-				draw_circle(p, 9.0 + k * 5.0, Color(1.0, 0.76, 0.23, 0.25 * (1.0 - k)))
-				var dm := PackedVector2Array([p + Vector2(0, -8), p + Vector2(8, 0), p + Vector2(0, 8), p + Vector2(-8, 0)])
-				draw_colored_polygon(dm, Color(0, 0, 0, 0.7))
-				draw_colored_polygon(PackedVector2Array([p + Vector2(0, -6), p + Vector2(6, 0), p + Vector2(0, 6), p + Vector2(-6, 0)]), gold)
-		# le joueur : une flèche blanche au centre, toujours vers le haut
-		var a := PackedVector2Array([c + Vector2(0, -10), c + Vector2(7, 7), c + Vector2(0, 3), c + Vector2(-7, 7)])
-		draw_colored_polygon(PackedVector2Array([a[0] + Vector2(1, 1), a[1] + Vector2(1, 1), a[2] + Vector2(1, 1), a[3] + Vector2(1, 1)]), Color(0, 0, 0, 0.6))
-		draw_colored_polygon(a, Color.WHITE)
-		# le nord, sur le bord
+				draw_arc(p, 9.0 + k * 6.0, 0, TAU, 28, Color(gold, 0.7 * (1.0 - k)), 2.0, true)
+				draw_circle(p, 7.0, Color(0, 0, 0, 0.6))
+				draw_circle(p, 5.0, gold)
+		for a in amis:
+			var col := Color("#ff5a40") if a[3] else Color("#58c8ff")
+			if a[1]: _bord(a[0], col)
+			else: _fleche(a[0], a[2], col, 0.85)
+		_fleche(me, Vector2.UP, Color.WHITE)
 		if font:
-			var n := c + north * (R - 13.0)
-			draw_circle(n, 10.0, Color(0, 0, 0, 0.65))
-			draw_string(font, n + Vector2(-5.5, 6.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#e8e0c8"))
+			draw_circle(north, 10.0, Color(0.04, 0.05, 0.06, 0.8))
+			draw_string(font, north + Vector2(-5.0, 5.0), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#f2efe6"))
 
 
 # ------------------------------------------------------------------ outils
@@ -246,6 +261,7 @@ func _ready() -> void:
 	_build_hud()
 	_build_title()
 	_build_credits()
+	_build_duo()
 	_build_pause()
 	_build_over()
 	black = ColorRect.new()
@@ -265,6 +281,31 @@ func _ready() -> void:
 	G.gun_taken.connect(_on_gun)
 	G.zone_opened.connect(func(_z): map_dirty = true)
 	show_fps = "--fps" in OS.get_cmdline_user_args()
+
+
+## Une barre de vie : fond sombre aux bords ronds, 4 quarts (la vie ne remonte seule que jusqu'au haut du sien).
+func _vie(parent: Node, w: float, h: float) -> Panel:
+	var p := Panel.new()
+	p.custom_minimum_size = Vector2(w, h)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	p.add_theme_stylebox_override("panel", _box(Color(0.02, 0.025, 0.03, 0.72), Color(1, 1, 1, 0.22), 1, 4))
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(p)
+	for k in ["lag", "fill"]:
+		var f := ColorRect.new()
+		f.position = Vector2(2, 2)
+		f.size = Vector2(w - 4.0, h - 4.0)
+		f.color = Color("#e9e6de") if k == "fill" else Color("#d8361c")
+		f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		p.add_child(f)
+		p.set_meta(k, f)
+	for q in [1, 2, 3]:
+		var tk := ColorRect.new()
+		tk.color = Color(0.02, 0.025, 0.03, 0.9)
+		tk.position = Vector2(w * 0.25 * q - 1.0, 1)
+		tk.size = Vector2(2, h - 2.0)
+		p.add_child(tk)
+	return p
 
 
 func _build_hud() -> void:
@@ -293,24 +334,43 @@ func _build_hud() -> void:
 	_at(cross, 0.5, 0.5, 0, 0)
 	cross.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(cross)
-	# mini-carte ronde (en haut à gauche) et objectif juste dessous
+	# mini-carte : un rectangle en bas à gauche
 	map_rect = ColorRect.new()
-	_at(map_rect, 0, 0, 30, 22, MAP_PX, MAP_PX)
+	_at(map_rect, 0, 1, 34, -34 - MAP_PX.y, MAP_PX.x, MAP_PX.y)
 	map_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	map_mat = ShaderMaterial.new()
 	map_mat.shader = load("res://shaders/minimap.gdshader")
+	map_mat.set_shader_parameter("px", MAP_PX)
+	map_mat.set_shader_parameter("cy", MAP_CY)
+	map_mat.set_shader_parameter("tilt", MAP_TILT)
 	map_rect.material = map_mat
 	hud.add_child(map_rect)
 	map_over = MapOver.new()
-	_at(map_over, 0, 0, 30, 22, MAP_PX, MAP_PX)
+	map_over.clip_contents = true
+	_at(map_over, 0, 1, 34, -34 - MAP_PX.y, MAP_PX.x, MAP_PX.y)
 	map_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(map_over)
+	# en haut à gauche : la vie, celle du coéquipier (à deux), puis l'objectif
 	var ob := VBoxContainer.new()
-	_at(ob, 0, 0, 34, 30 + MAP_PX, 560, 90)
-	ob.add_theme_constant_override("separation", 2)
+	_at(ob, 0, 0, 34, 30, 560, 90)
+	ob.add_theme_constant_override("separation", 3)
 	ob.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(ob)
-	obj_h = _label(ob, "OBJECTIF", _ls("inter_k", 17, Color("#f0a020"), 2))
+	hp_back = _vie(ob, 320.0, 14.0)
+	hp_fill = hp_back.get_meta("fill")
+	hp_lag = hp_back.get_meta("lag")
+	bless_l = _label(ob, "", _ls("inter_k", 14, Color("#ff7a5a"), 2))
+	ami_box = VBoxContainer.new()
+	ami_box.add_theme_constant_override("separation", 2)
+	ami_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ob.add_child(ami_box)
+	ami_l = _label(ami_box, "", _ls("inter_s", 14, Color("#58c8ff"), 2))
+	ami_back = _vie(ami_box, 200.0, 7.0)
+	ami_fill = ami_back.get_meta("fill")
+	ami_fill.color = Color("#58c8ff")
+	ami_box.visible = false
+	var sp := Control.new(); sp.custom_minimum_size = Vector2(0, 8); ob.add_child(sp)
+	obj_h = _label(ob, "OBJECTIF", _ls("inter_k", 15, Color("#f0a020"), 2))
 	obj_l = _label(ob, "", _ls("inter_s", 20, Color("#f1ead6"), 2))
 	obj_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	obj_l.custom_minimum_size = Vector2(540, 0)
@@ -394,9 +454,9 @@ func _build_hud() -> void:
 	craft_box.add_theme_constant_override("separation", 2)
 	craft_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	inv.add_child(craft_box)
-	# menace (en bas à gauche)
+	# menace (au-dessus de la mini-carte)
 	var thr := VBoxContainer.new()
-	_at(thr, 0, 1, 36, -112, 340, 90)
+	_at(thr, 0, 1, 36, -34 - MAP_PX.y - 46, 340, 40)      # juste au-dessus de la carte
 	thr.add_theme_constant_override("separation", 7)
 	thr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud.add_child(thr)
@@ -436,27 +496,8 @@ func _build_hud() -> void:
 	res_l.size_flags_vertical = Control.SIZE_SHRINK_END
 	res_l.custom_minimum_size = Vector2(0, 62)
 	res_l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	bless_l = _label(hud, "", _ls("inter_k", 14, Color("#ff7a5a"), 2), HORIZONTAL_ALIGNMENT_CENTER)
-	_at(bless_l, 0.5, 1, -300, -124, 600, 20)
 	cond_l = _label(hud, "", _ls("inter_k", 15, SAND, 2), HORIZONTAL_ALIGNMENT_RIGHT)
 	_at(cond_l, 1, 1, -560, -34, 520, 20, Control.GROW_DIRECTION_BEGIN)
-	# vie
-	hp_back = Panel.new()
-	_at(hp_back, 0.5, 1, -130, -98, 260, 8)
-	hp_back.add_theme_stylebox_override("panel", _box(Color(0, 0, 0, 0.5), Color(0, 0, 0, 0), 0, 4))
-	hp_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(hp_back)
-	hp_fill = ColorRect.new()
-	hp_fill.color = Color("#e2401f")
-	hp_fill.size = Vector2(260, 8)
-	hp_back.add_child(hp_fill)
-	# les 4 quarts : la vie ne remonte seule que jusqu'au haut du sien (player.gd, regen_cap)
-	for q in [1, 2, 3]:
-		var tk := ColorRect.new()
-		tk.color = Color(0, 0, 0, 0.75)
-		tk.position = Vector2(65.0 * q - 1.0, 0)
-		tk.size = Vector2(2, 8)
-		hp_back.add_child(tk)
 	med_l = _label(hud, "", _ls("inter_b", 16, Color("#cfd8c4"), 2), HORIZONTAL_ALIGNMENT_RIGHT)
 	_at(med_l, 1, 1, -700, -216, 660, 24, Control.GROW_DIRECTION_BEGIN)
 	bat_l = _label(hud, "", _ls("inter_b", 16, Color("#b9c6cf"), 2), HORIZONTAL_ALIGNMENT_RIGHT)
@@ -610,10 +651,11 @@ func _hover() -> void:
 
 
 ## Écran titre : le nom du jeu et une colonne de choix à gauche, le lieu qui vit derrière. Rien d'autre.
-const MENU := [["cont", "Continuer"], ["normal", "Nouvelle partie"], ["hard", "Nouvelle partie, difficile"], ["demo", "Visite libre"],
+const MENU := [["cont", "Continuer"], ["normal", "Nouvelle partie"], ["hard", "Nouvelle partie, difficile"], ["duo", "Jouer à deux"], ["demo", "Visite libre"],
 	["options", "Options et touches"], ["credits", "Crédits"], ["quit", "Quitter"]]
 const MENU_TXT := {"normal": "Le chapitre 1, de l'arrivée au complexe à l'Opération Cendres. On sauvegarde aux refuges.",
 	"hard": "Moins de munitions pour se tromper : les infectés sont plus nombreux, plus rapides et frappent plus fort.",
+	"duo": "Deux PC sur le même réseau : l'un héberge, l'autre rejoint. Toute l'histoire à deux.",
 	"demo": "Se promener sans danger : invincible, sans infectés. L'histoire n'est pas jouée.",
 	"options": "Image, son, sensibilité, sous-titres et touches du clavier.", "credits": "Les auteurs des modèles, des sons et des décors.",
 	"quit": "Revenir à Windows."}
@@ -773,6 +815,8 @@ func _pick_mode(k: String) -> void:
 		G.main.start_game("normal", true)
 	elif k == "options":
 		show_screen("pause")
+	elif k == "duo":
+		show_screen("duo")
 	elif k == "credits":
 		show_screen("credits")
 		cred_sc.scroll_vertical = 0
@@ -782,6 +826,133 @@ func _pick_mode(k: String) -> void:
 		sel_mode = k
 		G.main.start_game(k, false)
 		G.cendres.commencer()
+
+# ------------------------------------------------------------------ jouer à deux (reseau.gd)
+var duo_liste: VBoxContainer
+var duo_etat: Label
+var duo_ip: LineEdit
+var duo_nom: LineEdit
+var duo_cont: Button
+var duo_vus := ""
+
+func _duo_champ(parent: Control, texte: String, vide: String, maxi_c: int) -> LineEdit:
+	var e := LineEdit.new()
+	e.text = texte; e.placeholder_text = vide; e.max_length = maxi_c
+	e.custom_minimum_size = Vector2(300, 46)
+	e.add_theme_font_override("font", _font("inter_s"))
+	e.add_theme_font_size_override("font_size", 19)
+	var n := _box(Color(0, 0, 0, 0.55), Color(1, 1, 1, 0.16), 1, 3)
+	n.content_margin_left = 14; n.content_margin_right = 14
+	var f: StyleBoxFlat = n.duplicate(); f.border_color = Color("#d8b46a")
+	e.add_theme_stylebox_override("normal", n)
+	e.add_theme_stylebox_override("focus", f)
+	parent.add_child(e)
+	return e
+
+func _duo_carte(parent: Control, titre: String, aide: String) -> VBoxContainer:
+	var p := PanelContainer.new()
+	var b := _box(Color(0, 0, 0, 0.5), Color(1, 1, 1, 0.1), 1, 4)
+	for m in ["left", "right", "top", "bottom"]: b.set("content_margin_" + m, 26)
+	p.add_theme_stylebox_override("panel", b)
+	p.custom_minimum_size = Vector2(560, 430)
+	parent.add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	p.add_child(v)
+	_label(v, titre, _ls("bebas", 46, Color("#ece6d8"), 0))
+	var l := _label(v, aide, _ls("inter", 17, Color("#b9b2a2"), 0))
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(500, 50)
+	return v
+
+## Depuis la pause d'une partie seul : l'autre peut nous rejoindre.
+var pause_rec: Button
+var pause_duo: Button
+func _duo_ouvrir() -> void:
+	if G.reseau.hote or G.reseau.heberger(): _peindre_pause_duo()
+	else: pause_duo.text = "Impossible"
+
+func _peindre_pause_duo() -> void:
+	var R = G.reseau
+	pause_rec.visible = not R.invite
+	pause_duo.visible = not R.invite and not G.demo
+	pause_duo.disabled = R.hote
+	pause_duo.text = "Ouvrir à un ami" if not R.hote else ("Avec " + R.ami.nom if R.ami_la() else "Ouverte · " + _duo_adresse().to_lower())
+
+func _build_duo() -> void:
+	var v := _screen("duo", 1.25)
+	_label(v, "Jouer à deux", _ls("bebas", 84, Color("#ece6d8"), 2), HORIZONTAL_ALIGNMENT_CENTER)
+	_gap(v, 14)
+	var cols := _center(v)
+	cols.add_theme_constant_override("separation", 30)
+	var h := _duo_carte(cols, "Héberger", "La partie est sur ce PC et s'y sauvegarde. L'autre joueur peut arriver quand il veut.")
+	duo_cont = _btn(h, "Héberger : continuer la partie", _duo_heberge.bind("cont"))
+	_btn(h, "Héberger : nouvelle partie", _duo_heberge.bind("normal"))
+	_btn(h, "Héberger : nouvelle partie, difficile", _duo_heberge.bind("hard"))
+	_gap(h, 6)
+	_label(h, "Ton nom (facultatif)", _ls("inter", 15, Color("#a89e88"), 0))
+	duo_nom = _duo_champ(h, String(G.settings.pseudo), "Équipier", 14)
+	duo_nom.text_changed.connect(func(t: String): G.settings.pseudo = t; G.save_settings())
+	var r := _duo_carte(cols, "Rejoindre", "Les parties ouvertes sur ton réseau s'affichent ici toutes seules.")
+	duo_liste = VBoxContainer.new()
+	duo_liste.add_theme_constant_override("separation", 8)
+	duo_liste.custom_minimum_size = Vector2(500, 130)
+	r.add_child(duo_liste)
+	_label(r, "Rien ne s'affiche ? Tape l'adresse montrée sur l'autre PC", _ls("inter", 15, Color("#a89e88"), 0))
+	var li := HBoxContainer.new()
+	li.add_theme_constant_override("separation", 10)
+	r.add_child(li)
+	duo_ip = _duo_champ(li, String(G.settings.duo_ip), "192.168.1.12", 15)
+	duo_ip.text_submitted.connect(func(_t): _duo_rejoint(duo_ip.text))
+	_btn(li, "Rejoindre", func(): _duo_rejoint(duo_ip.text))
+	_gap(v, 16)
+	duo_etat = _label(v, "", _ls("inter_s", 21, Color("#58c8ff"), 1), HORIZONTAL_ALIGNMENT_CENTER)
+	duo_etat.custom_minimum_size = Vector2(0, 32)
+	_gap(v, 12)
+	_btn(_center(v), "Retour", func(): G.reseau.quitter(); show_screen("title"))
+	var tm := Timer.new()
+	tm.wait_time = 0.3; tm.autostart = true
+	tm.timeout.connect(_paint_duo)
+	add_child(tm)
+
+func _duo_heberge(k: String) -> void:
+	if not G.reseau.heberger():
+		_paint_duo()
+		return
+	_pick_mode(k)
+	G.say("PARTIE OUVERTE · " + _duo_adresse(), Color("#58c8ff"))
+
+func _duo_adresse() -> String:
+	var a: Array = G.reseau.adresses()
+	return "ADRESSE " + String(a[0]) if not a.is_empty() else "PAS DE RÉSEAU"
+
+func _duo_rejoint(ip: String) -> void:
+	if G.reseau.rejoindre(ip):
+		G.settings.duo_ip = ip.strip_edges()
+		G.save_settings()
+	_paint_duo()
+
+func _paint_duo() -> void:
+	if cur_screen != "duo" or G.reseau == null: return
+	G.reseau.chercher()
+	duo_cont.visible = G.sauve.exists()
+	duo_etat.text = G.reseau.etat
+	var vus := ""
+	for j in G.reseau.jeux: vus += "%s|%s|%s|%s;" % [j.ip, j.nom, j.quoi, j.plein]
+	if vus == duo_vus and duo_liste.get_child_count() > 0: return
+	duo_vus = vus
+	var garde := get_viewport().gui_get_focus_owner()
+	var sur: bool = garde != null and duo_liste.is_ancestor_of(garde)
+	for c in duo_liste.get_children(): duo_liste.remove_child(c); c.queue_free()
+	if G.reseau.jeux.is_empty():
+		_label(duo_liste, "Recherche en cours…", _ls("inter_s", 18, Color("#8f897b"), 0))
+	for j in G.reseau.jeux:
+		var t: String = "Partie de %s · %s" % [j.nom, j.quoi]
+		if j.build != G.BUILD: t += " · autre version du jeu"
+		elif j.plein: t += " · complète"
+		var b := _btn(duo_liste, t, _duo_rejoint.bind(j.ip), true)
+		b.disabled = j.plein or j.build != G.BUILD
+		if sur or duo_liste.get_child_count() == 1 and garde == null: b.grab_focus.call_deferred(); sur = false
 
 func _focus_mode(k: String) -> void:
 	sel_mode = k
@@ -909,7 +1080,8 @@ func _build_pause() -> void:
 	_btn(b, "Reprendre", _resume)
 	docs_b = _btn(b, "Documents", _open_docs)
 	save_b = _btn(b, "Sauvegarder", _save_now)
-	_btn(b, "Recommencer", _restart)
+	pause_rec = _btn(b, "Recommencer", _restart)
+	pause_duo = _btn(b, "Ouvrir à un ami", _duo_ouvrir)
 	_btn(b, "Menu", _to_title)
 	_btn(b, "Quitter le jeu", _quit)
 
@@ -1172,6 +1344,8 @@ func _quit() -> void:
 
 
 # ------------------------------------------------------------------ fin de partie
+var over_rej: Button
+var over_duo: Label
 func _build_over() -> void:
 	var v := _screen("over", 0.78)
 	over_title = _label(v, "TU ES MORT", _ls("bebas", 120, Color("#b10d0a"), 6), HORIZONTAL_ALIGNMENT_CENTER)
@@ -1185,8 +1359,9 @@ func _build_over() -> void:
 	var b := _center(v)
 	b.add_theme_constant_override("separation", 14)
 	over_ref = _btn(b, "Dernier refuge", func(): G.sauve.load_game())
-	_btn(b, "Rejouer", _restart)
+	over_rej = _btn(b, "Rejouer", _restart)
 	_btn(b, "Changer de mode", _to_title)
+	over_duo = _label(v, "", _ls("inter_s", 20, Color("#58c8ff"), 1), HORIZONTAL_ALIGNMENT_CENTER)
 
 
 # ------------------------------------------------------------------ l'établi (craft.gd) : une carte par arme
@@ -1375,8 +1550,10 @@ func paint_sac() -> void:
 
 
 func show_over() -> void:
-	over_ref.visible = not G.win and not G.demo and G.sauve != null and G.sauve.exists()
-	over_title.text = "ZONE LIBÉRÉE · VICTOIRE" if G.win else "TU ES MORT"
+	over_ref.visible = not G.win and not G.demo and G.sauve != null and G.sauve.exists() and not G.reseau.invite
+	over_rej.visible = not G.reseau.invite
+	over_duo.text = "L'hôte relance la partie quand il veut : tu repartiras avec lui." if G.reseau.invite else ("%s repart avec toi." % G.reseau.ami.nom if G.reseau.ami_la() else "")
+	over_title.text = "ZONE LIBÉRÉE · VICTOIRE" if G.win else ("VOUS ÊTES TOMBÉS" if G.reseau.ami_la() else "TU ES MORT")
 	over_title.label_settings.font_color = Color("#7fd36a") if G.win else Color("#b10d0a")
 	for c in over_grid.get_children():
 		c.queue_free()
@@ -1444,6 +1621,10 @@ func load_progress(f: float, what: String) -> void:
 
 
 func show_screen(nm: String) -> void:
+	if cur_screen == "duo" and nm != "duo" and G.reseau:
+		G.reseau.arreter_recherche()
+		if nm == "title" and G.reseau.invite: G.reseau.quitter()
+		G.reseau.etat = ""
 	cur_screen = nm
 	for k in screens:
 		screens[k].visible = k == nm
@@ -1455,7 +1636,8 @@ func show_screen(nm: String) -> void:
 		paint_settings()
 		paint_objectives()
 		var opt: bool = G.mode == "title"
-		pause_l.text = "Options" if opt else "Pause"
+		pause_l.text = "Options" if opt else ("Pause · le jeu continue" if G.reseau.ami_la() else "Pause")
+		_peindre_pause_duo()
 		pause_obj.visible = not opt
 		pause_row.visible = not opt
 		pause_ret.visible = opt
@@ -1467,8 +1649,12 @@ func show_screen(nm: String) -> void:
 		if has and sel_mode in ["normal", "demo"]: sel_mode = "cont"
 		if sel_mode == "cont" and not has: sel_mode = "normal"
 		mode_cards[sel_mode].grab_focus.call_deferred()
+	elif nm == "duo":
+		duo_vus = "?"
+		_paint_duo()
+		(duo_cont if duo_cont.visible else duo_cont.get_parent().get_child(3)).grab_focus.call_deferred()
 	elif nm == "over":
-		_grab(screens.over, "Rejouer")
+		_grab(screens.over, "Changer de mode" if G.reseau.invite else "Rejouer")
 	elif nm == "etabli":
 		paint_bench()
 	elif nm == "troc":
@@ -1616,8 +1802,11 @@ func tick(dt: float, prompt) -> void:
 	if scope_rect.visible: scope_mat.set_shader_parameter("a", sk)
 	# vie
 	var hpk: float = P.hp / P.hp_max
-	hp_back.modulate.a = move_toward(hp_back.modulate.a, 1.0 if P.hp < P.hp_max - 1.0 else 0.0, dt * 2.5)
-	hp_fill.size.x = 260.0 * hpk
+	hp_back.modulate.a = move_toward(hp_back.modulate.a, 1.0 if P.hp < P.hp_max - 1.0 else 0.72, dt * 2.5)
+	hp_fill.size.x = 316.0 * clampf(hpk, 0.0, 1.0)
+	hp_lag.size.x = maxf(hp_fill.size.x, move_toward(hp_lag.size.x, hp_fill.size.x, dt * 90.0))      # la vie perdue s'efface en rouge
+	hp_fill.color = Color("#e9e6de") if hpk > 0.5 else (Color("#f0b040") if hpk > 0.25 else Color("#ff4a2c").lerp(Color("#ffb0a0"), 0.5 + 0.5 * sin(G.time * 7.0)))
+	bless_l.visible = bless_l.text != ""
 	var hk := "croix bas" if G.inp.dev == "pad" else G.key_name("soin")
 	med_l.text = ("TROUSSE" if P.meds < 2 else "TROUSSES") + " \u00d7%d" % P.meds + ("   ·   %s : se soigner" % hk if P.meds > 0 and hpk < 0.5 and G.mode == "play" else "")
 	if not P.jets.is_empty():
@@ -1692,6 +1881,16 @@ func tick(dt: float, prompt) -> void:
 	else:
 		obj_h.text = "OBJECTIF"
 		obj_h.label_settings.font_color = Color("#f0a020")
+	# à deux : le coéquipier
+	ami_box.visible = G.reseau.ami_la()
+	if ami_box.visible:
+		var am = G.reseau.ami
+		var am_d := Vector2(am.x - P.x, am.z - P.z).length()
+		ami_l.text = am.nom.to_upper() + (" · À TERRE" if am.terre else "") + (" · %d m" % int(am_d) if am_d > 4.0 else "")
+		var am_c := Color("#ff5a40") if am.terre else Color("#58c8ff")
+		ami_l.label_settings.font_color = am_c
+		ami_fill.color = am_c
+		ami_fill.size.x = lerpf(ami_fill.size.x, 196.0 * clampf(am.vie, 0.0, 1.0), minf(1.0, dt * 8.0))
 	_paint_map(dt)
 	_boss_bar(dt)
 	var st: String = G.radio.subtitle()
@@ -1719,7 +1918,7 @@ func tick(dt: float, prompt) -> void:
 		sub_p.modulate.a = move_toward(sub_p.modulate.a, 1.0, dt * 6.0)
 	else:
 		sub_p.modulate.a = move_toward(sub_p.modulate.a, 0.0, dt * 3.0)
-	tip_l.text = "Fouille les meubles et les corps : ce qu'on trouve se troque  ·  l'objectif est en haut à gauche, sous la carte" if G.time < 16.0 and not G.demo and st == "" else ""
+	tip_l.text = "Fouille les meubles et les corps : ce qu'on trouve se troque  ·  l'objectif est en haut à gauche, sous la vie" if G.time < 16.0 and not G.demo and st == "" else ""
 	_paint_inv()
 	# animations : message, zone, points
 	msg_t += dt
@@ -1828,21 +2027,44 @@ func _paint_map(dt: float) -> void:
 	map_mat.set_shader_parameter("yaw", P.yaw)
 	var fwd := Vector2(-sin(P.yaw), -cos(P.yaw))
 	var right := Vector2(cos(P.yaw), -sin(P.yaw))
-	var half := MAP_PX / 2.0
+	map_mat.set_shader_parameter("hurt", clampf((0.4 - P.hp / P.hp_max) * 3.0, 0.0, 1.0))
+	# même calcul que le shader, à l'envers : du monde vers le rectangle
+	var me := Vector2(MAP_PX.x * 0.5, MAP_PX.y * MAP_CY)
+	var half := MAP_PX.y * 0.5
 	var to_px := func(w: Vector2) -> Vector2:
-		var d := w - Vector2(P.x, P.z)
-		return Vector2(half + d.dot(right) / R * half, half - d.dot(fwd) / R * half)
+		var d := (w - Vector2(P.x, P.z)) / R
+		var b := maxf(d.dot(fwd), -2.0)
+		var k := 1.0 / (1.0 + MAP_TILT * b)
+		return me + Vector2(d.dot(right) * k, -b * k) * half
+	var cadre := Rect2(Vector2.ZERO, MAP_PX).grow(-13.0)
+	# ramène un point hors du cadre sur le bord, dans sa direction
+	var bord := func(q: Vector2) -> Vector2:
+		var v: Vector2 = q - me
+		var k := 1.0
+		if v.x > 0.0: k = minf(k, (cadre.end.x - me.x) / v.x)
+		elif v.x < 0.0: k = minf(k, (cadre.position.x - me.x) / v.x)
+		if v.y > 0.0: k = minf(k, (cadre.end.y - me.y) / v.y)
+		elif v.y < 0.0: k = minf(k, (cadre.position.y - me.y) / v.y)
+		return me + v * k
 	# E2 : plus de points rouges des zombies sur la mini-carte (on les entend, on ne les voit pas venir)
 	var tg = G.radio.target()
 	if tg != null:
 		var q: Vector2 = to_px.call(tg)
-		map_over.obj = q
-		map_over.obj_out = q.distance_to(Vector2(half, half)) > half - 12.0
+		map_over.obj_out = not cadre.has_point(q)
+		map_over.obj = bord.call(q) if map_over.obj_out else q
 	else:
 		map_over.obj = null
-	# le nord (−z dans le monde) en pixels : direction de (0, −1)
+	map_over.amis = []
+	if G.reseau and G.reseau.ami_la():
+		var A = G.reseau.ami
+		var q: Vector2 = to_px.call(Vector2(A.x, A.z))
+		var out: bool = not cadre.has_point(q)
+		var h := Vector2(-sin(A.yaw), -cos(A.yaw))
+		map_over.amis.append([bord.call(q) if out else q, out, Vector2(h.dot(right), -h.dot(fwd)).normalized(), A.terre])
+	# le nord (−z dans le monde), sur le bord
 	var nd := Vector2(Vector2(0, -1).dot(right), -Vector2(0, -1).dot(fwd))
-	map_over.north = nd.normalized()
+	map_over.north = bord.call(me + nd * 1000.0)
+	map_over.me = me
 	map_over.t = G.time
 	map_over.font = _font("inter_k")
 	map_over.queue_redraw()

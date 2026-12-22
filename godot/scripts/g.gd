@@ -70,6 +70,7 @@ var equipe: Node3D                    # Camille, Marc, Inès, Sami, Élise (equi
 var cine: Node3D                      # cinématiques (cine.gd)
 var cendres: Node                     # l'histoire : Opération Cendres (cendres.gd)
 var sauve: Node                       # sauvegarde de la partie (sauvegarde.gd)
+var reseau: Node                      # à deux PC en réseau local (reseau.gd)
 var bricole: Node                     # les 8 armes bricolées : modèles et effets (bricole.gd)
 var bruit: Node3D                     # étape 20 : objets à lancer, alarmes de voiture (bruit.gd)
 var recit: Node3D                     # étape 22 : scènes figées (recit.gd)
@@ -89,6 +90,7 @@ var settings := {
 	"sens_mouse": 1.0, "sens_pad": 1.0, "invert": false, "vol": 0.85, "music": 0.6, "bright": 1.0,
 	"quality": 2, "fullscreen": true, "fov": 75.0, "mode": "normal",
 	"subs": 1.0,                                  # taille des sous-titres (étape 14)
+	"pseudo": "", "duo_ip": "",                   # à deux : son nom, la dernière adresse tapée
 	"keys": {},                                   # touches changées par le joueur (action → touche physique)
 }
 ## Touches du clavier qu'on peut changer (étape 14) : action → [nom affiché, touche physique par défaut]. Ce sont des
@@ -258,20 +260,22 @@ func arr3(a) -> Vector3:
 var noises: Array = []                # les derniers bruits (essai --only=bruit)
 var _nz := {}                         # dernier champ calculé par sorte : pas de recalcul à chaque balle d'une rafale
 var _nz_spike := -99.0
-func noise(pos: Vector3, rng: float, kind := "tir") -> void:
+func noise(pos: Vector3, rng: float, kind := "tir", recu := false) -> void:
 	if rng <= 0.0: return
-	if kind == "tir": shot_t = time
-	var last = _nz.get(kind)
+	if reseau and not recu: reseau.bruit(pos, rng, kind)        # à deux : l'autre PC l'entend aussi
+	if kind == "tir" and (not recu or Vector2(pos.x - player.x, pos.z - player.z).length() < 45.0): shot_t = time
+	var cle := kind + ("@" if recu else "")
+	var last = _nz.get(cle)
 	var f: Dictionary
 	if last != null and time - last.t < 0.5 and last.r >= rng and Vector2(last.p.x - pos.x, last.p.z - pos.z).length() < 1.5:
 		f = last.f
 	else:
 		f = Grid.sound_field(pos.x, pos.z, rng)
-		_nz[kind] = {"t": time, "p": pos, "r": rng, "f": f}
+		_nz[cle] = {"t": time, "p": pos, "r": rng, "f": f}
 	noises.append({"t": time, "p": pos, "r": rng, "k": kind})
 	if noises.size() > 24: noises.pop_front()
 	# un gros bruit fait un peu monter la menace (pas plus d'une fois toutes les 4 s)
-	if rng >= 25.0 and director and mode == "play" and time - _nz_spike > 4.0:
+	if rng >= 25.0 and not recu and director and mode == "play" and time - _nz_spike > 4.0:
 		_nz_spike = time
 		director.bump(0.3 if kind == "tir" else 0.7)
 	var r10 := int(rng * 10.0)

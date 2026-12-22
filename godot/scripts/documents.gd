@@ -266,6 +266,15 @@ func _find(d: Dictionary) -> void:
 	if d.node and d.kind != "dictaphone" and d.on != "mur": d.node.visible = false     # on l'a ramassé
 	G.say("DOCUMENT %d / %d · %s" % [found.size(), docs.size(), ("ÉCHAP" if G.inp.dev != "pad" else "START") + " POUR LES RELIRE"], Color("#d8c8a0"))
 
+## À deux : l'autre joueur l'a trouvé, on peut le relire dans la pause.
+func partager(id) -> void:
+	for d in docs:
+		if String(d.id) != String(id) or d.found: continue
+		d.found = true
+		found.append(d.id)
+		if d.mark: d.mark.visible = false
+		if d.node and d.kind != "dictaphone" and d.on != "mur": d.node.visible = false
+
 func listen(d: Dictionary) -> void:
 	_find(d)
 	var R = G.radio
