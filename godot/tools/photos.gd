@@ -98,6 +98,11 @@ func _ami(i: int, g: String) -> void:
 	R.ami.yaw = P.yaw + (PI + 0.35 if g in ["amiface", "amiterre"] else 0.25)
 	R.ami.v = 1.4 if g == "amimarche" else 0.0
 	R.ami.terre = g == "amiterre"
+	if g.begins_with("amiarme"):               # amiarme-batte, amiarme-batte-c (le coup part), amiarme-tronco
+		var ar := g.split("-")
+		R.ami.arme = "+" + ar[1]; R.ami.yaw = P.yaw + PI + 0.7
+		R.ami.coup = ar.size() > 2 and i > 19
+		if ar.size() > 2 and i == 20: R.ami.coup_t = 0.0
 	R._tick_corps(1.0 / 30.0)
 	if R._h: R._h.ap.advance(1.0 / 15.0)      # les images dessinées sont trop peu nombreuses pour l'animation
 

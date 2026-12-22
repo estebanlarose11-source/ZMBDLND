@@ -416,13 +416,13 @@ func _torch_tick(dt: float, I) -> void:
 	for zb in G.zombies:
 		var vz2 := Vector3(zb.x - x, 0.0, zb.z - z)
 		var dz2 := vz2.length()
-		if dz2 < 4.5 and dz2 > 0.1 and vz2.dot(fwd) / dz2 > 0.86: wd = minf(wd, maxf(1.3, dz2 * 0.9))
+		if dz2 < 4.5 and dz2 > 0.1 and vz2.dot(fwd) / dz2 > (0.86 if dz2 > 2.5 else 0.6): wd = minf(wd, maxf(1.3, dz2 * 0.9))
 	for h in Humain.tous:                       # un visage qu'on éclaire de près : pareil
 		if not h.is_visible_in_tree(): continue
 		var vh: Vector3 = h.global_position - global_position
 		vh.y = 0.0
 		var dh := vh.length()
-		if dh < 4.5 and dh > 0.1 and vh.dot(fwd) / dh > 0.8: wd = minf(wd, maxf(1.0, dh * 0.75))
+		if dh < 4.5 and dh > 0.1 and vh.dot(fwd) / dh > (0.8 if dh > 2.5 else 0.55): wd = minf(wd, maxf(0.9, dh * 0.7))
 	torch_near = G.damp(torch_near, clampf(pow(wd / 4.0, 1.6), 0.09, 1.0), 8.0, dt)
 	torch.light_energy = torch_e0 * torch_k * torch_near
 	torch.visible = torch_k > 0.01

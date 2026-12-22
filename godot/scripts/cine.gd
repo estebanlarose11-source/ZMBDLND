@@ -161,7 +161,7 @@ func _scene(id: String) -> Dictionary:
 		"tronco":                                         # dans le coffre du bijoutier : le coup de foudre
 			return {"acteurs": {"julien": [0, -0.2, 0.0, "inquiet"]}, "objet": "tronco", "plans": [
 				{"cam": [v(0.32, 0.95, 1.5), v(0.22, 1.12, 1.25)], "vise": [v(0, 1.5, -0.2), v(0, 1.56, -0.2)], "fov": 40, "ligne": "jn_028_1", "sur": "julien", "humeur": "sourire", "queue": 0.4},
-				{"cam": [v(-1.15, 1.15, 1.0), v(-0.8, 1.2, 1.05)], "vise": [v(0, 1.2, 0.2), v(0, 1.24, 0.2)], "fov": 38, "dur": 1.9, "son": "tronco_demarre", "tient": true},
+				{"cam": [v(-0.35, 0.92, 1.45), v(-0.2, 1.0, 1.25)], "vise": [v(-0.12, 1.25, 0.1), v(-0.1, 1.32, 0.1)], "fov": 42, "dur": 1.9, "son": "tronco_demarre", "tient": true},
 				{"cam": [v(0.55, 0.8, 1.75), v(0.35, 0.9, 1.5)], "vise": [v(0, 1.4, 0), v(0, 1.45, 0)], "fov": 42, "ligne": "jn_026_1", "sur": "julien", "humeur": "sourire", "tient": true, "boucle": "tronco_ralenti"},
 				{"ligne": "jn_027_1", "sur": "julien", "pres": true, "humeur": "sourire", "queue": 0.7, "tient": true, "boucle": "tronco_fond"}]}
 		"aveu":

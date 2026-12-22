@@ -219,6 +219,9 @@ func _hote() -> void:
 	G.extraction.hold = G.extraction.hold_max - 12.0
 	await attend("hélicoptère posé", func(): return G.extraction.st == 3, 60.0, func(): return [G.extraction.phase, G.extraction.hold])
 	var dr: Vector3 = G.extraction._door()
+	G.melee.donner("batte")
+	await sec(0.4); G.melee.frapper(); await rdv("batte")
+	await rdv("batte2"); G.melee.en_main = false
 	va(dr.x, dr.z)
 	await rdv("pose")
 	await attend("départ à deux", func(): return G.mode == "fin" or G.mode == "cine" or G.win, 10.0)
@@ -327,6 +330,9 @@ func _invite() -> void:
 	va(G.extraction.LZ.x + 2.0, G.extraction.LZ.y)
 	await attend("hélicoptère posé ici", func(): return G.extraction.st == 3, 75.0, func(): return [G.extraction.st, G.extraction.phase, G.extraction.hold])
 	var dr: Vector3 = G.extraction._door()
+	await rdv("batte")
+	dit("je vois sa batte", R.ami.arme == "+batte" and R._h != null and R._h.arme != null, R.ami.arme)
+	await rdv("batte2")
 	va(dr.x + 1.0, dr.z)
 	await rdv("pose"); await sec(0.5)
 	var ib = G.extraction.interact()

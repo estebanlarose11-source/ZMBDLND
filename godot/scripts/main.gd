@@ -653,6 +653,7 @@ func resume() -> void:
 func to_title() -> void:
 	G.reseau.quitter()
 	G.mode = "title"
+	G.mains.visible = false; G.mains.k = 0.0; G.melee.en_main = false
 	clear_zombies()
 	G.fx.clear()
 	G.extraction.reset()

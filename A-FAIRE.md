@@ -6,7 +6,7 @@ gardée telle quelle (`unreal/`, branche `ue5`) ; son suivi est dans `historique
 Règles du propriétaire (toujours valables) : 100 % réaliste ; tout en français et original (pas de marque, pas de
 nom d'un autre jeu, pas de personne réelle ; vrais noms d'armes permis, l'action se passe en 2026) ; pas de pluie ni de
 neige en ville ; modèles CC BY, CC0 ou MIT seulement, crédités dans `CREDITS.md`, pas de low-poly ; le Dr Henri Valcourt
-est un homme ; pas d'arme à impulsion, à acide ni de lance-scie ; la caméra ne tremble jamais : seuls le recul et la
+est un homme ; pas d'arme à impulsion, à acide ni de lance-scie (la tronçonneuse, oui) ; la caméra ne tremble jamais : seuls le recul et la
 chute à la mort la font bouger ; la vue reste nette et dégagée quand on tire ; pas de quadrillage sur la carte ;
 personnages aux vrais visages ; plusieurs voix, et la voix de Julien quand il réagit.
 
@@ -15,10 +15,16 @@ personnages aux vrais visages ; plusieurs voix, et la voix de Julien quand il r�
 - [x] Histoire complète : complexe, bourg, survivants, Élise, le piège de Roussel, le Colosse, l'extraction,
   Opération Cendres, l'épilogue (`cendres.gd`, `extraction.gd`, `cine.gd`, `cabine.gd`)
 - [x] Six quartiers, 45 bâtiments, 180 fouilles, bijouterie, mini-golf à trois trous (`quartiers.gd`)
-- [x] Compagnons : Camille, Marc, Inès, Sami (`equipe.gd`) ; 19 infectés réalistes (`tools/infectes.py`)
+- [x] Compagnons : Camille, Marc, Inès, Sami, Hubert (`equipe.gd`) ; 19 infectés réalistes (`tools/infectes.py`)
 - [x] Survie : barricades, refuges aménagés, coffre partagé, patrouilles, leurres, blessures, troc, établi
 - [x] Mains visibles : fouiller, clouer, se soigner (`mains.gd`)
-- [x] Voix : 492 répliques, toutes produites et relues (`Doublage/produire.py`, puis `godot/tools/voix.py`)
+- [x] Corps à corps : douze armes à trouver, membres et têtes arrachés, tronçonneuse dans le coffre du bijoutier
+  (`melee.gd`, `chaine.gd` ; essai `-- --club --armes`)
+- [x] Clubhouse du mini-golf : butin, Hubert le golfeur, son salon fermé (`club.gd` ; essai `-- --club --lieu`)
+- [x] Obstacles à leur vraie taille : `tools/serres.gd` (`-- --serres --quality=0`, avec le rendu) refait
+  `data/serres.json` ; à relancer dès qu'on déplace un mur, un meuble ou une épave
+- [x] À deux : même réseau, ou chacun chez soi avec un code (`reseau.gd`, `internet.gd` ; essai `-- --net=hote|invite`)
+- [x] Voix : 587 répliques (`Doublage/produire.py`, puis `godot/tools/voix.py`) ; on peut parler aux survivants
 - [ ] Essai du propriétaire sur son PC (GTX 1650 SUPER, 8 Go) : fluidité, difficulté, défauts à l'image
 
 ## Ensuite

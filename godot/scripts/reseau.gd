@@ -34,6 +34,8 @@ class Ami:
 	var torche := true
 	var vise := false
 	var arme := ""
+	var coup := false                  # il frappe (ou accélère, pour la tronçonneuse)
+	var coup_t := 9.0
 	var zone := ""
 	var vu := -99.0                    # dernière nouvelle (s)
 	var pret := false                  # il est dans la partie
@@ -429,7 +431,10 @@ func _envoyer_moi() -> void:
 	var P = G.player
 	var occ: bool = G.mode in ["cine", "fin", "over", "dead"]
 	var f := (1 if terre else 0) | (2 if occ else 0) | (4 if P.torch_on and P.torch_k > 0.2 and not terre else 0) | (8 if P.ads > 0.4 else 0)
-	_moi.rpc_id(id_ami, PackedFloat32Array([P.x, P.y, P.z, P.yaw, P.pitch, Vector2(P.vx, P.vz).length(), P.hp / P.hp_max, f]), P.gun().id, G.zone)
+	var Me = G.melee
+	var cac: bool = Me.en_main or Me.coup != null
+	if cac and (Me.coup != null and not Me.coup.fait or Me.arme == "tronco" and Me.regime > 0.5): f |= 16
+	_moi.rpc_id(id_ami, PackedFloat32Array([P.x, P.y, P.z, P.yaw, P.pitch, Vector2(P.vx, P.vz).length(), P.hp / P.hp_max, f]), ("+" + (Me.arme if Me.coup == null else Me.coup.arme)) if cac else P.gun().id, G.zone)
 	if hote and not G.equipe.sauves().is_empty():
 		var a := {}
 		for n in G.equipe.sauves():
@@ -445,6 +450,8 @@ func _moi(a: PackedFloat32Array, arme: String, zone: String) -> void:
 	var f := int(a[7])
 	var avant := ami.terre
 	ami.terre = f & 1 != 0; ami.occupe = f & 2 != 0; ami.torche = f & 4 != 0; ami.vise = f & 8 != 0
+	if f & 16 != 0 and not ami.coup: ami.coup_t = 0.0
+	ami.coup = f & 16 != 0
 	ami.arme = arme; ami.zone = zone
 	if _t - ami.vu > 3.0 or Vector2(ami.x - a[0], ami.z - a[2]).length() > 6.0: ami.x = a[0]; ami.y = a[1]; ami.z = a[2]
 	ami.vu = _t
@@ -459,7 +466,7 @@ func _compagnons(a: Dictionary, ordre: int) -> void:
 
 func _ranger_corps() -> void:
 	if _corps: _corps.queue_free()
-	_corps = null; _h = null; _lampe = null; _nom_l = null; _arme_vue = ""
+	_corps = null; _h = null; _lampe = null; _nom_l = null; _moteur3 = null; _arme_vue = ""
 
 func _faire_corps() -> void:
 	_corps = Node3D.new()
@@ -488,6 +495,30 @@ func _faire_corps() -> void:
 	_nom_l.modulate = Color("#9fdcff")
 	_corps.add_child(_nom_l)
 
+## Son arme de corps à corps : levée sur l'épaule, puis le coup part de haut en bas ; la tronçonneuse pointe devant.
+var _moteur3: AudioStreamPlayer3D
+func _frappe_ami(dt: float, a: String, dir: Vector3) -> void:
+	var o := Vector3(ami.x, ami.y + 1.42, ami.z)
+	var av := Vector3(dir.x, 0.0, dir.z).normalized()
+	if a == "tronco":
+		if _moteur3 == null or not is_instance_valid(_moteur3):
+			_moteur3 = AudioStreamPlayer3D.new()
+			_moteur3.bus = "SFX"; _moteur3.unit_size = 6.0; _moteur3.max_distance = 60.0; _moteur3.position.y = 1.2
+			_corps.add_child(_moteur3)
+		var s: String = "tronco_fond" if ami.coup else "tronco_ralenti"
+		if Sfx.groups.has(s) and (_moteur3.stream != Sfx.groups[s][0] or not _moteur3.playing):
+			_moteur3.stream = Sfx.groups[s][0]; _moteur3.play()
+		_h.vise = o + (av + Vector3(0, -0.35, 0)) * 8.0
+		_h.lame = av + Vector3(0, 0.12 if ami.coup else 0.45, 0)
+		return
+	if _moteur3 and is_instance_valid(_moteur3): _moteur3.stop()
+	if ami.coup_t == 0.0: Sfx.play3d("elan_lourd", o, -4.0)
+	ami.coup_t += dt
+	var k := smoothstep(0.0, 0.16, ami.coup_t) * (1.0 - smoothstep(0.32, 0.7, ami.coup_t))
+	var cote := av.cross(Vector3.UP)
+	_h.vise = o + (av + Vector3.UP * lerpf(0.05, -0.45, k) + cote * lerpf(0.45, -0.35, k)) * 8.0
+	_h.lame = (Vector3.UP + av * -0.35 + cote * 0.3).lerp(av + Vector3.DOWN * 0.45 - cote * 0.5, k)
+
 func _tick_corps(dt: float) -> void:
 	if _corps == null: _faire_corps()
 	var k := 1.0 - exp(-14.0 * dt)
@@ -509,10 +540,15 @@ func _tick_corps(dt: float) -> void:
 			_h.vise = Vector3(ami.x, ami.y + 1.42, ami.z) + dir * 8.0
 			_h.humeur = "dur"
 		_h.regarde = Vector3(ami.x, ami.y + 1.62, ami.z) + dir * 6.0
-		if _arme_vue != ami.arme and G.WEAPONS.has(ami.arme):
+		var cac: String = ami.arme.substr(1) if ami.arme.begins_with("+") else ""
+		if _arme_vue != ami.arme and (G.WEAPONS.has(ami.arme) or G.melee.ARMES.has(cac)):
 			_arme_vue = ami.arme
 			if _h.arme: _h.arme.queue_free(); _h.arme = null
-			_h.armer(ami.arme)
+			if cac != "": _h.armer_melee(cac)
+			else: _h.armer(ami.arme)
+		_h.lame = null
+		if cac != "" and not ami.terre: _frappe_ami(dt, cac, dir)
+		elif _moteur3: _moteur3.stop()
 		if _h.arme: _h.arme.visible = not ami.terre and _corps.visible
 	_lampe.visible = ami.torche and not ami.terre
 	_lampe.position = Vector3(0, 1.45, 0) + dir * 0.35

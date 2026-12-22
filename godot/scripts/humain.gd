@@ -32,6 +32,7 @@ var geste := ""
 var vise = null                      # Vector3 : il pointe son arme vers ce point (les deux bras)
 var _vise_k := 0.0
 var arme: Node3D
+var lame = null                      # Vector3 : où pointe l'arme de corps à corps (sinon : la visée)
 var _w := {}                         # poids actuels des formes
 var _clin := 2.0
 var _clin_t := -1.0
@@ -196,6 +197,7 @@ func _tenir_arme() -> void:
 	var f := _bp(skel.find_bone("Bip01 R Finger2"))
 	var bras := (h - _bp(skel.find_bone("Bip01 R Forearm"))).normalized()
 	var dir := bras.lerp(_but, G.smooth(_vise_k)).normalized()
+	if lame is Vector3: dir = (lame as Vector3).normalized()
 	var haut := Vector3.UP if absf(dir.y) < 0.92 else global_transform.basis.z
 	arme.global_transform = Transform3D(Basis.looking_at(dir, haut), h.lerp(f, 0.75))
 
@@ -213,6 +215,18 @@ func armer(gun_id: String) -> void:
 	for g in m.g.find_children("*", "GeometryInstance3D", true, false):
 		(g as GeometryInstance3D).layers = 4
 		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+## Une batte, une hache… : le manche dans la main, la tête de l'arme vers « lame ».
+func armer_melee(id: String) -> void:
+	if arme != null: return
+	var n: Node3D = G.melee.modele(id)
+	if n == null: return
+	arme = Node3D.new()
+	arme.top_level = true
+	add_child(arme)
+	arme.add_child(n)
+	n.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3.ZERO) * n.transform
+	for g in n.find_children("*", "GeometryInstance3D", true, false): (g as GeometryInstance3D).layers = 4
 
 ## Les bras se tendent vers la cible, l'arme aussi, par-dessus le geste en cours.
 var _but := Vector3.FORWARD
