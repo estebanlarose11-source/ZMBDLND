@@ -46,7 +46,7 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	for m in model.find_children("*", "MeshInstance3D", true, false):
 		m.layers = 4; m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		m.extra_cull_margin = 1.0
+		m.extra_cull_margin = 1.0; m.lod_bias = 6.0          # jamais la version simplifiée : la robe est faite de lambeaux, elle partirait en miettes
 		if mi == null: mi = m
 		for s in m.mesh.get_surface_count():
 			var sm := ShaderMaterial.new(); sm.shader = preload("res://shaders/esprit.gdshader")

@@ -119,6 +119,7 @@ func _place(d: Dictionary) -> void:
 		d.on = "mur"
 	else:
 		var t := top_at(x, z) if how == "sur" else {"y": Rues.floor_y(x, z), "on": "sol"}
+		if at.size() > 4 and how == "sur": t = {"y": Rues.floor_y(x, z) + float(at[4]), "on": "meuble"}      # un comptoir bâti d'un bloc : sa hauteur est écrite
 		if how == "sur":
 			# la feuille entière sur le meuble : si un coin dépasse le bord, on la pousse vers l'intérieur
 			var hs := _paper_size(d.kind) * 0.5 + Vector2(0.02, 0.02)

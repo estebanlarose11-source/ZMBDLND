@@ -80,7 +80,7 @@ func lancer() -> void:
 					for q in int(ar[2]): M._process(1.0 / 30.0); P.yaw = deg_to_rad(float(p[2])); P.pitch = deg_to_rad(float(p[3]))
 			if g.begins_with("esprit"):                # esprit, esprit-raymond : devant, et la salle au bleu
 				if i == 0:
-					G.esprits.etape = 4 if g.ends_with("raymond") else 2; G.esprits.seance = false; G.bowling.bougies.map(func(l): l.light_color = Color(0.35, 0.7, 1.0)); G.esprits._bleu = 1.0
+					G.esprits.etape = 4; G.esprits._reste = 1; G.esprits.seance = true; G.bowling.bougies.map(func(l): l.light_color = Color(0.35, 0.7, 1.0)); G.esprits._bleu = 1.0
 					var fw := Vector2(-sin(P.yaw), -cos(P.yaw)); var cote := Vector2(-fw.y, fw.x)
 					for k in (1 if g.ends_with("raymond") else 3):
 						var q: Vector2 = Vector2(P.x, P.z) + fw * (3.0 + k * 0.9) + cote * [0.0, -1.5, 1.4][k]
@@ -101,7 +101,8 @@ func lancer() -> void:
 					if i == 0: G.zmbd.val[ar[1].get_slice(".", 1)] = float(ar[1].get_slice(".", 2)); G.zmbd._appliquer()
 				else: G.zmbd.ouvert = true; G.zmbd._k = 1.0; G.zmbd.pile = [["accueil", 0], [ar[1], int(ar[2]) if ar.size() > 2 else 0]]; G.zmbd._bar = float(ar[2]) if ar.size() > 2 else 0.0
 		await _photo(nom)
-		G.inp.ads = false; G.inp.fire = false; G.mains.force = ""; G.melee.en_main = false; G.melee.force_feu = false; G.melee.sac = 0.0; M.clear_zombies() if g.begins_with("esprit") else null
+		G.inp.ads = false; G.inp.fire = false; G.mains.force = ""; G.melee.en_main = false; G.melee.force_feu = false; G.melee.sac = 0.0
+		if g.begins_with("esprit"): M.clear_zombies(); G.esprits.etape = 0; G.esprits.seance = false
 		if g.begins_with("zmbd-"): G.zmbd.reset(); G.mode = "play"
 		if g.begins_with("ami"): G.reseau.hote = false; G.reseau.id_ami = 0; G.reseau._ranger_corps(); G.reseau.set_process(true)
 	print("PHOTOS FIN")
