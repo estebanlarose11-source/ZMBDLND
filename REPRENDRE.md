@@ -24,3 +24,13 @@
    - Qualité choisie d'après la carte (`g.gd` : `qualite_conseillee`), finesse de l'image ajustée en jouant (`main.gd` : `_fluidite`).
    - Essais et photos sur le jeu exporté : `tools/essais_pck.gd`, puis `ZB_ESSAIS=…/essais.pck` et `--hd=<dossier>` ; `ZB_FLUX=1` : bilan.
    - Voix : Ferrand × 0,89 et Pilote × 0,92 en hauteur (ffmpeg, sur les .ogg) ; à refaire si `tools/voix.py` les refabrique.
+8. Version 18 :
+   - **Réglages** : `data/reglages.json` (`G.reg(famille, nom)`), avec une aide par famille. Un `reglages.json` posé à côté de l'exe passe
+     devant ; l'installateur y met `reglages-exemple.json` à renommer.
+   - **Murs** : après un changement de décor, `-- --traverse --quality=0 --part=0..3` (avec le rendu, 4 fois 20 s ; doit dire 0 ou presque ; `--ecrire`
+     complète `data/bouche.json`), `-- --traverse --fuites` et `-- --traverse --fonce` (sans écran ; 0 sorti dans le complexe).
+   - **Vitres** : `-- --vitres` (avec le rendu) refait `data/vitres.json` ; `-- --casse` tire dans toutes.
+   - **Maisons du bourg** : `assets/bourg` (Lost Gecko, CC BY) ; `python3 tools/bourg.py` → `data/bourg.json` ; `--ancien-bourg` : les anciennes.
+   - **Tas dans les rues** : `encombre.gd`, quantité `ville.encombre` ; `-- --tas` donne leur place.
+   - Photos `--vite` : les lampes sont éteintes ; pour juger la torche, sans `--vite` (4 min).
+   - `compte:Batiments` et `mesure:0` dans `--vues` : ce qui coûte à dessiner.

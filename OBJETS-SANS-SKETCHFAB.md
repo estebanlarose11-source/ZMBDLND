@@ -7,6 +7,10 @@ Version 15, 22 décembre 2026. Trois familles : ce que j'ai fabriqué moi-même,
 
 Version 15 : une grande partie de cette liste a été remplacée par de vrais modèles Sketchfab.
 
+### Remplacé en version 18
+- **Maisons du bourg** : 22 vraies maisons photographiées (France et Belgique) à la place des maisons faites par le code
+- **Rues** : bennes, poubelles, palettes, briques, gravats, débris, cartons, cageots, valises, kiosques, fontaines, monument, urnes
+
 ### Remplacé en version 15
 - **Armes et objets** : Aspire Z (aspirateur, tuyau, bocal, manomètre), couteau de combat, boîtes mystères (coffre), goutte et
   bougies de la planche, fusée de la zone d'évacuation, planches des barricades, fioles et seringues (vaccin, stabilisant), cadenas,
