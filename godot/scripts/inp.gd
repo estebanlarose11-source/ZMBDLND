@@ -89,8 +89,12 @@ func _ke(code: Key) -> bool:
 	_edge[code] = r
 	return r
 
+## On tape dans une case (nom, code) : les lettres ne sont pas des commandes.
+func _ecrit() -> bool:
+	return get_viewport().gui_get_focus_owner() is LineEdit
+
 func _ke_raw(code: Key) -> bool:
-	var now := Input.is_physical_key_pressed(code)
+	var now := Input.is_physical_key_pressed(code) and not _ecrit()
 	var was: bool = _kprev.get(code, false)
 	_kprev[code] = now
 	return now and not was

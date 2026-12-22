@@ -655,7 +655,7 @@ const MENU := [["cont", "Continuer"], ["normal", "Nouvelle partie"], ["hard", "N
 	["options", "Options et touches"], ["credits", "Crédits"], ["quit", "Quitter"]]
 const MENU_TXT := {"normal": "Le chapitre 1, de l'arrivée au complexe à l'Opération Cendres. On sauvegarde aux refuges.",
 	"hard": "Moins de munitions pour se tromper : les infectés sont plus nombreux, plus rapides et frappent plus fort.",
-	"duo": "Deux PC sur le même réseau : l'un héberge, l'autre rejoint. Toute l'histoire à deux.",
+	"duo": "Deux PC, dans la même maison ou chacun chez soi avec un code. Toute l'histoire à deux.",
 	"demo": "Se promener sans danger : invincible, sans infectés. L'histoire n'est pas jouée.",
 	"options": "Image, son, sensibilité, sous-titres et touches du clavier.", "credits": "Les auteurs des modèles, des sons et des décors.",
 	"quit": "Revenir à Windows."}
@@ -854,7 +854,7 @@ func _duo_carte(parent: Control, titre: String, aide: String) -> VBoxContainer:
 	var b := _box(Color(0, 0, 0, 0.5), Color(1, 1, 1, 0.1), 1, 4)
 	for m in ["left", "right", "top", "bottom"]: b.set("content_margin_" + m, 26)
 	p.add_theme_stylebox_override("panel", b)
-	p.custom_minimum_size = Vector2(560, 430)
+	p.custom_minimum_size = Vector2(560, 0)
 	parent.add_child(p)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
@@ -869,23 +869,23 @@ func _duo_carte(parent: Control, titre: String, aide: String) -> VBoxContainer:
 var pause_rec: Button
 var pause_duo: Button
 func _duo_ouvrir() -> void:
-	if G.reseau.hote or G.reseau.heberger(): _peindre_pause_duo()
+	if G.reseau.hote or G.reseau.heberger(): show_screen("duo")
 	else: pause_duo.text = "Impossible"
 
 func _peindre_pause_duo() -> void:
 	var R = G.reseau
 	pause_rec.visible = not R.invite
 	pause_duo.visible = not R.invite and not G.demo
-	pause_duo.disabled = R.hote
-	pause_duo.text = "Ouvrir à un ami" if not R.hote else ("Avec " + R.ami.nom if R.ami_la() else "Ouverte · " + _duo_adresse().to_lower())
+	pause_duo.text = "Ouvrir à un ami" if not R.hote else ("Avec " + R.ami.nom if R.ami_la() else ("Code " + R.net.code if R.net.code != "" else "Ouverte · " + _duo_adresse().to_lower()))
 
 func _build_duo() -> void:
 	var v := _screen("duo", 1.25)
-	_label(v, "Jouer à deux", _ls("bebas", 84, Color("#ece6d8"), 2), HORIZONTAL_ALIGNMENT_CENTER)
-	_gap(v, 14)
+	_label(v, "Jouer à deux", _ls("bebas", 72, Color("#ece6d8"), 2), HORIZONTAL_ALIGNMENT_CENTER)
+	_gap(v, 6)
 	var cols := _center(v)
+	duo_cartes = cols
 	cols.add_theme_constant_override("separation", 30)
-	var h := _duo_carte(cols, "Héberger", "La partie est sur ce PC et s'y sauvegarde. L'autre joueur peut arriver quand il veut.")
+	var h := _duo_carte(cols, "Même maison · Héberger", "La partie est sur ce PC et s'y sauvegarde. L'autre joueur peut arriver quand il veut.")
 	duo_cont = _btn(h, "Héberger : continuer la partie", _duo_heberge.bind("cont"))
 	_btn(h, "Héberger : nouvelle partie", _duo_heberge.bind("normal"))
 	_btn(h, "Héberger : nouvelle partie, difficile", _duo_heberge.bind("hard"))
@@ -893,10 +893,10 @@ func _build_duo() -> void:
 	_label(h, "Ton nom (facultatif)", _ls("inter", 15, Color("#a89e88"), 0))
 	duo_nom = _duo_champ(h, String(G.settings.pseudo), "Équipier", 14)
 	duo_nom.text_changed.connect(func(t: String): G.settings.pseudo = t; G.save_settings())
-	var r := _duo_carte(cols, "Rejoindre", "Les parties ouvertes sur ton réseau s'affichent ici toutes seules.")
+	var r := _duo_carte(cols, "Même maison · Rejoindre", "Les parties ouvertes sur ton réseau s'affichent ici toutes seules.")
 	duo_liste = VBoxContainer.new()
 	duo_liste.add_theme_constant_override("separation", 8)
-	duo_liste.custom_minimum_size = Vector2(500, 130)
+	duo_liste.custom_minimum_size = Vector2(500, 110)
 	r.add_child(duo_liste)
 	_label(r, "Rien ne s'affiche ? Tape l'adresse montrée sur l'autre PC", _ls("inter", 15, Color("#a89e88"), 0))
 	var li := HBoxContainer.new()
@@ -905,22 +905,77 @@ func _build_duo() -> void:
 	duo_ip = _duo_champ(li, String(G.settings.duo_ip), "192.168.1.12", 15)
 	duo_ip.text_submitted.connect(func(_t): _duo_rejoint(duo_ip.text))
 	_btn(li, "Rejoindre", func(): _duo_rejoint(duo_ip.text))
-	_gap(v, 16)
+	_gap(v, 14)
+	_build_duo_net(v)
+	_gap(v, 8)
 	duo_etat = _label(v, "", _ls("inter_s", 21, Color("#58c8ff"), 1), HORIZONTAL_ALIGNMENT_CENTER)
 	duo_etat.custom_minimum_size = Vector2(0, 32)
 	_gap(v, 12)
-	_btn(_center(v), "Retour", func(): G.reseau.quitter(); show_screen("title"))
+	_btn(_center(v), "Retour", _duo_retour)
 	var tm := Timer.new()
 	tm.wait_time = 0.3; tm.autostart = true
 	tm.timeout.connect(_paint_duo)
 	add_child(tm)
 
+## Chacun chez soi : un code à donner, un code à taper. Le même cadre sert aux deux joueurs.
+var duo_cartes: Control
+var duo_code: Label
+var duo_net: Label
+var duo_prend: Button
+var duo_copie: Button
+var duo_tape: LineEdit
+func _build_duo_net(v: Control) -> void:
+	var p := PanelContainer.new()
+	var b := _box(Color(0.02, 0.05, 0.07, 0.62), Color("#58c8ff", 0.35), 1, 4)
+	for m in ["left", "right"]: b.set("content_margin_" + m, 26)
+	for m in ["top", "bottom"]: b.set("content_margin_" + m, 16)
+	p.add_theme_stylebox_override("panel", b)
+	p.custom_minimum_size = Vector2(1150, 0)
+	_center(v).add_child(p)
+	var c := VBoxContainer.new()
+	c.add_theme_constant_override("separation", 8)
+	p.add_child(c)
+	_label(c, "Chacun chez soi, par Internet", _ls("bebas", 42, Color("#ece6d8"), 0))
+	var l := HBoxContainer.new()
+	l.add_theme_constant_override("separation", 14)
+	c.add_child(l)
+	duo_prend = _btn(l, "Héberger : obtenir un code", func(): G.reseau.net.ouvrir(); _paint_duo())
+	duo_code = _label(l, "", _ls("bebas", 50, Color("#ffd84a"), 1))
+	duo_copie = _btn(l, "Copier", func(): DisplayServer.clipboard_set(G.reseau.net.code); duo_copie.text = "Copié")
+	var e := Control.new(); e.size_flags_horizontal = Control.SIZE_EXPAND_FILL; l.add_child(e)
+	_label(l, "Le code de ton ami", _ls("inter", 16, Color("#a89e88"), 0))
+	duo_tape = _duo_champ(l, "", "ABCD-1234-XYZ", 16)
+	duo_tape.custom_minimum_size = Vector2(210, 46)
+	var va := func(): G.reseau.net.valider(duo_tape.text); _paint_duo()
+	duo_tape.text_submitted.connect(func(_t): va.call())
+	_btn(l, "Valider", va)
+	duo_net = _label(c, "", _ls("inter_s", 18, Color("#58c8ff"), 0))
+	duo_net.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	duo_net.custom_minimum_size = Vector2(1090, 48)
+
+func _paint_duo_net() -> void:
+	var N = G.reseau.net
+	duo_cartes.visible = G.mode == "title"
+	duo_prend.visible = N.code == "" and not G.reseau.invite
+	duo_prend.disabled = N.occupe or G.reseau.id_ami != 0
+	if duo_code.text != N.code: duo_copie.text = "Copier"
+	duo_code.text = N.code
+	duo_code.visible = N.code != ""; duo_copie.visible = N.code != ""
+	var t: String = N.texte
+	if t == "": t = "Celui qui héberge prend un code et l'envoie à son ami. L'ami le tape à droite, et c'est parti. Le PC qui héberge garde la sauvegarde."
+	if G.reseau.hote and G.reseau.id_ami != 0: t = "%s est connecté. %s" % [G.reseau.ami.nom, "Lance la partie." if G.mode == "title" else "Reprends la partie."]
+	duo_net.text = t
+
+func _duo_retour() -> void:
+	if G.mode == "title": G.reseau.quitter(); show_screen("title")
+	else: show_screen("pause")
+
 func _duo_heberge(k: String) -> void:
-	if not G.reseau.heberger():
+	if not G.reseau.hote and not G.reseau.heberger():
 		_paint_duo()
 		return
 	_pick_mode(k)
-	G.say("PARTIE OUVERTE · " + _duo_adresse(), Color("#58c8ff"))
+	G.say("PARTIE OUVERTE · " + ("CODE " + G.reseau.net.code if G.reseau.net.code != "" else _duo_adresse()), Color("#58c8ff"))
 
 func _duo_adresse() -> String:
 	var a: Array = G.reseau.adresses()
@@ -937,6 +992,7 @@ func _paint_duo() -> void:
 	G.reseau.chercher()
 	duo_cont.visible = G.sauve.exists()
 	duo_etat.text = G.reseau.etat
+	_paint_duo_net()
 	var vus := ""
 	for j in G.reseau.jeux: vus += "%s|%s|%s|%s;" % [j.ip, j.nom, j.quoi, j.plein]
 	if vus == duo_vus and duo_liste.get_child_count() > 0: return

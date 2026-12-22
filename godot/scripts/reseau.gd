@@ -1,5 +1,5 @@
 extends Node
-## Jouer à deux, chacun sur son PC, sur le même réseau local (G.reseau).
+## Jouer à deux, chacun sur son PC, sur le même réseau local ou par Internet avec un code (internet.gd) (G.reseau).
 ##  - Un joueur héberge (partie neuve ou reprise), l'autre rejoint quand il veut : il reçoit l'état de la partie de
 ##    l'hôte (le même format que la sauvegarde) et apparaît à côté de lui.
 ##  - Les morts : chacun est mené par UN des deux PC, celui du joueur le plus proche (`loin` = mené par l'autre). Son
@@ -38,6 +38,7 @@ class Ami:
 	var vu := -99.0                    # dernière nouvelle (s)
 	var pret := false                  # il est dans la partie
 
+var net: Node                          # par Internet : internet.gd
 var ami := Ami.new()
 var hote := false
 var invite := false
@@ -73,11 +74,25 @@ var _dit_attente := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	net = preload("res://scripts/internet.gd").new()
+	net._R = self
+	add_child(net)
 	multiplayer.peer_connected.connect(_arrive)
 	multiplayer.peer_disconnected.connect(_part)
 	multiplayer.connected_to_server.connect(_connecte)
-	multiplayer.connection_failed.connect(func(): _fermer(); etat = "Impossible de rejoindre cette partie. Vérifie l'adresse et le pare-feu de l'autre PC.")
+	multiplayer.connection_failed.connect(_rate)
 	multiplayer.server_disconnected.connect(_hote_parti)
+
+func _rate() -> void:
+	if net.reessaie(): return
+	_fermer(); etat = "Impossible de rejoindre cette partie. Vérifie l'adresse et le pare-feu de l'autre PC."
+
+## Le temps que internet.gd se serve du port (personne n'est encore connecté).
+func fermer_port() -> void:
+	if pair: pair.close(); pair = null
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	if _udp: _udp.close(); _udp = null
+	hote = false
 
 # ------------------------------------------------------------------ petits états
 ## Une partie à deux est ouverte (l'autre est peut-être encore attendu).
@@ -199,18 +214,20 @@ func _quoi() -> String:
 	var c: int = maxi(0, G.radio.cur)
 	return "%s · %d min de jeu" % [String(G.radio.QUESTS[G.radio.steps[c].act]).capitalize(), int(G.time / 60.0)]
 
-func rejoindre(ip: String) -> bool:
-	quitter()
+func rejoindre(ip: String, port := PORT, port_a_moi := 0, encore := false) -> bool:
+	if encore or port_a_moi > 0: fermer_port()
+	else: quitter()
 	arreter_recherche()
 	pair = ENetMultiplayerPeer.new()
-	if not ip.strip_edges().is_valid_ip_address() or pair.create_client(ip.strip_edges(), PORT) != OK:
+	if not ip.strip_edges().is_valid_ip_address() or pair.create_client(ip.strip_edges(), port, 0, 0, 0, port_a_moi) != OK:
 		pair = null
 		etat = "Cette adresse n'est pas valable (exemple : 192.168.1.12)."
 		return false
 	multiplayer.multiplayer_peer = pair
+	if port_a_moi > 0: pair.get_peer(1).set_timeout(4, 2500, 4000)         # par Internet : de courts essais, souvent
 	invite = true
 	_suivant = randi_range(1, 2000000) * 2         # pas les numéros d'une connexion d'avant
-	etat = "Connexion à %s…" % ip
+	etat = "Connexion à %s…" % ip if port_a_moi == 0 else ""
 	return true
 
 func quitter() -> void:
@@ -225,6 +242,7 @@ func _fermer() -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	if _udp: _udp.close(); _udp = null
 	hote = false; invite = false; id_ami = 0
+	net.oublie()
 	ami = Ami.new()
 	relever_moi(false)
 	_oublier()
@@ -245,11 +263,13 @@ func _adieu() -> void:
 func _arrive(id: int) -> void:
 	if hote:
 		id_ami = id
+		net.entre()
 		pair.get_peer(id).set_timeout(0, 8000, 20000)
 		print("DUO connexion ", id)
 
 func _connecte() -> void:
 	id_ami = 1
+	net.entre()
 	pair.get_peer(1).set_timeout(0, 8000, 20000)
 	etat = "Connecté, la partie arrive…"
 	_bonjour.rpc_id(1, G.BUILD, mon_nom())

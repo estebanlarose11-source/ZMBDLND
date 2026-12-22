@@ -256,6 +256,7 @@ func jouer(id: String, puis := Callable()) -> void:
 		for a in G.equipe.gens.values():
 			if a.visible and a.position.distance_to(plateau.origin) < 5.0: a.visible = false
 	G.weapons.vm_root.visible = false
+	G.mains.visible = false; G.mains.k = 0.0; G.melee.coup = null
 	P.torch.visible = false
 	G.hud.visible = false
 	for zb in G.zombies:

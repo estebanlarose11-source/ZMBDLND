@@ -79,6 +79,7 @@ func lancer() -> void:
 				if i == 25 and ar.size() > 2:
 					for q in int(ar[2]): M._process(1.0 / 30.0); P.yaw = deg_to_rad(float(p[2])); P.pitch = deg_to_rad(float(p[3]))
 			if g == "torche": P.torch_on = true
+			if g == "noir": P.torch_on = false
 			if g.begins_with("ami"): _ami(i, g)
 		await _photo(nom)
 		G.inp.ads = false; G.inp.fire = false; G.mains.force = ""; G.melee.en_main = false

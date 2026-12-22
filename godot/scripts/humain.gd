@@ -18,6 +18,7 @@ const HUMEURS := {
 	"rage": {"fronce_g": 0.9, "fronce_d": 0.9, "rage_g": 0.5, "rage_d": 0.5},
 }
 static var _libs := {}
+static var tous: Array = []             # ceux qui sont dans la scène
 static var _levres := {}
 
 var id := ""
@@ -52,6 +53,9 @@ static func creer(nom: String) -> Humain:
 	h.name = "Humain_" + nom
 	h._monter()
 	return h
+
+func _enter_tree() -> void: tous.append(self)
+func _exit_tree() -> void: tous.erase(self)
 
 func _monter() -> void:
 	var sc := load("res://assets/humains/%s.glb" % id) as PackedScene

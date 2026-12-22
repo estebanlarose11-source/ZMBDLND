@@ -105,6 +105,11 @@ func _ready() -> void:
 		eq.lancer()
 		return
 	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--net="):
+			var en: Node = load("res://tools/essai_net.gd").new()
+			add_child(en)
+			en.lancer_net(a.get_slice("=", 1))
+			return
 		if a.begins_with("--duo="):
 			var ed: Node = load("res://tools/essai_duo.gd").new()
 			add_child(ed)
