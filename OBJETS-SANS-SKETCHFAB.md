@@ -1,62 +1,32 @@
 # The Last Breath : tout ce qui ne vient pas de Sketchfab
 
-Version 14, 22 décembre 2026. Trois familles : ce que j'ai fabriqué moi-même, les objets de Poly Haven, les personnages de Microsoft.
+Version 15, 22 décembre 2026. Trois familles : ce que j'ai fabriqué moi-même, les objets de Poly Haven, les personnages de Microsoft.
 ★ = là où un modèle Sketchfab changerait le plus l'image. C'est par là que je commencerais.
 
 ## 1. Fabriqué à la main (par le code du jeu)
 
-### Armes et objets spéciaux
-- ★ **Aspire Z** : tuyau, bocal, cadran, poignée, sangles (seule la cuve rouge vient de Sketchfab)
-- ★ **Couteau de combat**
-- ★ **Boîtes mystères** : caisse, point d'interrogation, faisceau
-- **Table de Ouija** : la table, la planche, la goutte, les bougies
-- **Fusées éclairantes**, munitions, douilles, projectiles des armes bricolées
-- **Barricades** : planches clouées aux fenêtres
-- **Objets de quête** : pièces du secteur C, sérums, vaccin, stabilisant, plan des égouts
-- **Badges, cadenas, lecteurs de badge**
+Version 15 : une grande partie de cette liste a été remplacée par de vrais modèles Sketchfab.
 
-### La ville
-- ★ **Feux de circulation** (12 carrefours)
-- ★ **Trente maisons du bourg et tous les bâtiments des quartiers**, avec toits, portes, fenêtres et garages (le fond de ville, lui, est le modèle Sketchfab que tu m'avais envoyé)
-- ★ **Mini-golf** : pistes, bordures, drapeaux, obstacles, balle
-- ★ **Hélicoptère** de l'évacuation, et celui qui passe au loin
-- **Bijouterie** : façade, vitrines, comptoirs, grille
-- **Panneaux de rue** et plaques
-- **Clôtures, murets, portillons, haies**, câbles électriques
-- **Guirlandes, fanions et banderoles** au-dessus des rues
-- **Bornes d'interphone**, poteaux des haut-parleurs
+### Remplacé en version 15
+- **Armes et objets** : Aspire Z (aspirateur, tuyau, bocal, manomètre), couteau de combat, boîtes mystères (coffre), goutte et
+  bougies de la planche, fusée de la zone d'évacuation, planches des barricades, fioles et seringues (vaccin, stabilisant), cadenas,
+  digicodes
+- **Ville** : feux de circulation, hélicoptère, clôtures de bois, haies, interphones, portes des maisons et des bâtiments, rideaux de fer
+- **Mini-golf** : balle, moulin, flamants, putter
+- **Hauteur** : maisons de la ville haute, église, immeubles, grues, château d'eau, antenne radio
+- **Bowling** : machines à quilles, retours de boules, comptoir, chaussures, boule à facettes, bibliothèque, bouteilles, bougies
+- **Clubhouse** : cheminée, bouteilles, lampes, deux tableaux
+- **Bâtiments** : armoire aux fusils du commissariat, hotte du laboratoire de l'hôpital, armoires à pharmacie, tentes, béton,
+  barrières et caisses du camp, vitrines et bijoux de la bijouterie
 
-### Le décor en hauteur
-- ★ **Ville haute** : quatre rangées de maisons sur la colline
-- ★ **Église**
-- **Immeubles** avec leurs publicités sur le toit
-- **Deux grues**, **château d'eau** de Bellevigne, **antenne radio**
-- **Collines, falaises et murs de soutènement**
-
-### Le bowling Le Cosmos
-- **Le bâtiment** : murs, façade, enseigne, toit, escaliers, mezzanine, bureau, grenier
-- ★ **Huit pistes**, rigoles, machine à quilles, retour de boules, écrans de score
-- **Comptoir à chaussures** et chaussures, **bar de la mezzanine**, boule à facettes
-- **Bibliothèque secrète** et placard de Gégé
-- Affiches, fresque, moquette, tarifs
-
-### Le clubhouse du mini-golf
-- **Le bâtiment** : murs, toit, terrasse, porte du salon
-- **Vestiaire**, **cheminée** et râtelier, **bouteilles**, lampes, tableaux
-
-### Les bâtiments où l'on entre
-- **Le complexe** (secteurs A, B, C), ses portes, sas, néons, distributeurs de sérum
-- **Maison de Valcourt**, pharmacie, commissariat, hôpital, supermarché, école, station-service, gymnase
-- **Rayons et produits** : boîtes, médicaments, cartons (marques inventées)
-- **Râtelier d'armes du commissariat**, machine de synthèse de l'hôpital
-- **Souterrain** : égouts, tunnels, quais, rails, escaliers, panneaux du métro (la rame vient de Sketchfab)
-- **Camp militaire** : tentes, barrages, clôture
-- **Pièces de construction** : portes, fenêtres, plinthes, escaliers, rideaux de fer
-
-### Effets et images
-- Sang, morceaux, fumée, feu, étincelles, flaques, impacts, ciel, brouillard
-- Tous les documents à lire, journaux, affiches et panneaux
-- Menus, cartes, icônes, ZMBD menu
+### Encore fait par le code
+- **Les murs des bâtiments où l'on entre** (maisons du bourg, complexe, magasins, bowling, clubhouse, métro) : on marche dedans, on y
+  fouille, des portes s'y ouvrent ; un modèle Sketchfab est une coque vide
+- **Les pistes** du bowling et du mini-golf : la bille et la boule roulent dessus au millimètre
+- **La planche de Ouija** (les lettres doivent s'allumer), les plaques de rue en français, badges, plan des égouts, pièces du secteur C
+- **Guirlandes, câbles, collines, falaises, murs de soutènement**
+- **Machine de synthèse** de l'hôpital et distributeurs de sérum (écrans du jeu)
+- **Effets et images** : sang, fumée, feu, ciel, documents, affiches, menus, cartes
 
 ## 2. Poly Haven (gratuit, qualité photo)
 

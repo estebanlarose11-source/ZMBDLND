@@ -12,6 +12,7 @@ const SOL := [0.0, -0.02, -0.02, 0.012, 0.085, 0.0, -0.01] # hauteur de chaque s
 ## les passages ouverts dans le grillage de l'armée : x0, x1, z0, z1
 const BRECHES := [[-39.0, -36.8, 20.5, 29.5], [-39.0, -36.8, 79.5, 88.6], [92.8, 95.0, 20.5, 29.5], [92.8, 95.0, 79.5, 88.6], [24.9, 34.0, 149.8, 152.0]]
 const GOLF := Vector2(-169.0, -53.0)
+const VITRINES := [Vector2(231.3, 99.3), Vector2(231.3, 102.9), Vector2(238.7, 99.3), Vector2(238.7, 102.9)]      # les vitrines de la bijouterie
 const COFFRE := "q6_26_3"                                 # le coffre du bijoutier
 const LOIN := 130.0
 
@@ -39,6 +40,8 @@ static func data() -> Dictionary:
 static func _place_club() -> void:
 	_d.arbres = _d.arbres.filter(func(a): return not Club.dans(a[0], a[1], 2.2))
 	_d.rects = _d.rects.filter(func(r): return not Club.dans((r[0] + r[2]) * 0.5, (r[1] + r[3]) * 0.5, 2.2) or r[2] - r[0] > 3.0)
+	for v in VITRINES: _d.rects.append([v.x - 0.75, v.y - 0.33, v.x + 0.75, v.y + 0.33, 1.0])
+	_d.rects.append([GOLF.x - 0.2, GOLF.y - 8.0, GOLF.x + 2.2, GOLF.y - 6.0, 3.0])          # le moulin du mini-golf
 	for m in _d.multiples: m[1] = m[1].filter(func(t): return not Club.dans(t[9], t[11], 0.4) and not Bowling.dans(t[9], t[11], 0.5) and not (t[9] > 163.0 and t[9] < 167.7 and t[11] > 53.0 and t[11] < 59.0))      # le bowling et son allée
 
 ## Ce qui est posé dans le bois monte avec la colline (relief.gd) ; une voiture prend la pente de la route.
@@ -242,9 +245,38 @@ func build(level: Node3D, quality: int) -> void:
 	bm.albedo_color = Color(0.93, 0.93, 0.9); bm.roughness = 0.3
 	_balle.material_override = bm
 	add_child(_balle)
+	if Cat.has("golf/balle"):
+		var lb := []
+		for m in Modeles.mailles("golf/balle"): lb.append([m[0], Transform3D(Basis(), Vector3(0, -0.0215, 0)) * m[1]])
+		_balle.mesh = Modeles.fondre(lb); _balle.material_override = null       # la vraie balle à alvéoles (Sketchfab)
+	_mini_golf()
+	_bijoux()
 	_plan_foyers(quality)
 	_plan_rondes(quality)
 	reset()
+
+## Le mini-golf garni de vrais modèles (Sketchfab) : moulin, flamants, putters.
+func _mini_golf() -> void:
+	var lots := {"golf/moulin": [], "golf/flamant": [], "golf/putter": []}
+	for dz in [-14.0, 0.0, 14.0]:
+		var c := Vector3(GOLF.x, 0, GOLF.y + dz)
+		for f in [[4.0, 3.9, 0.6], [4.7, 4.3, 2.2], [-5.5, -3.9, -0.8]]: lots["golf/flamant"].append(Transform3D(Modeles.tourne(f[2] + dz, 0.9), c + Vector3(f[0], 0, f[1])))
+	lots["golf/moulin"].append(Transform3D(Modeles.tourne(-0.5, 1.25), Vector3(GOLF.x + 1.0, 0, GOLF.y - 7.0)))
+	lots["golf/putter"].append(Transform3D(Basis(Vector3.UP, 0.4) * Basis(Vector3.RIGHT, PI / 2.0), Vector3(GOLF.x - 9.0, 0.03, GOLF.y + 3.6)))
+	for id in lots:                                          # posés sur la colline
+		for i in lots[id].size(): lots[id][i].origin.y += Relief.h(lots[id][i].origin.x, lots[id][i].origin.z)
+		if Cat.has(id): Modeles.multi(self, id, lots[id], {"vis": 110.0 if id == "golf/moulin" else 60.0})
+
+## Les vitrines de la bijouterie (Sketchfab), avec ce que les pillards ont laissé dessus.
+func _bijoux() -> void:
+	var lots := {"bijou/vitrine": [], "bijou/collier": [], "bijou/bagues": []}
+	for i in VITRINES.size():
+		var v: Vector2 = VITRINES[i]; var c := Vector3(v.x, 0.0, v.y)
+		lots["bijou/vitrine"].append(Transform3D(Modeles.tourne(PI if v.y < 101.0 else 0.0), c))
+		for k in 2: lots["bijou/collier"].append(Transform3D(Basis(Vector3.UP, i * 1.7 + k) * Basis(Vector3.RIGHT, -PI / 2.0), c + Vector3(-0.35 + 0.62 * k, 1.008, 0.1 - 0.12 * k)))
+		for k in 5: lots["bijou/bagues"].append(Transform3D(Modeles.tourne(i + k * 1.3), c + Vector3(-0.1 + 0.075 * k, 1.0, -0.17 + 0.05 * (k % 2))))
+	for id in lots:
+		if Cat.has(id): Modeles.multi(self, id, lots[id], {"vis": 60.0 if id == "bijou/vitrine" else 14.0, "ombre": id == "bijou/vitrine"})
 
 func _lot(mesh: Mesh, tr: Array, fin: float, ombre := true, detail := 1.0) -> void:
 	var mm := MultiMesh.new()

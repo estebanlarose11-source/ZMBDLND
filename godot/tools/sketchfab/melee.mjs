@@ -16,7 +16,7 @@ import { download, io, tris, make } from './liste.mjs';
 const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../assets');
 // haut : du manche vers la tête, avant : le côté qui frappe (repère du modèle d'origine) ; len : longueur (m) le long de Y ; main : où se tient la main droite, part de la longueur
 export const ARMES = {
-  couteau:   { uid: 'couteau', by: 'jeu', haut: [0, 0, -1], avant: [0, -1, 0], len: 0.33, main: 0.07, tri: 6000 },      // assets/game/models/gun_knife.glb
+  couteau:   { uid: '0386906627d2497bbe9e30917c03d4c2', by: 'Smooth3db', haut: [1, 0, 0], avant: [0, 0, 1], len: 0.33, main: 0.17, tri: 3000 },
   machette:  { uid: 'e3e3efb43edd4257afca9ee227c5299e', by: 'milacetious', haut: [-1, 0, 0], avant: [0, 0, 1], len: 0.62, main: 0.12, tri: 12000 },
   batte:     { uid: 'dc61bb833e8d497fb18501b613aa210f', by: 'KaiDevvy', haut: [0, 1, 0], avant: [0, 0, -1], len: 0.86, main: 0.10, tri: 16000, err: 0.03 },
   golf:      { uid: '567173a89da94e628a30bacb1ef1469f', by: 'jollygolf', haut: [0, -1, -0.64], avant: [1, 0, 0], len: 0.98, main: 0.10, tri: 9000 },

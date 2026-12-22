@@ -189,6 +189,380 @@
   "titre": "FPS pistol animations",
   "triangles": 32670
  },
+ "bat/bouteilles": {
+  "adresse": "https://sketchfab.com/models/1c1e9140bf814184a52693c1261a85f2",
+  "auteur": "the3dCartel",
+  "collision": "aucune",
+  "fichier": "res://assets/bat/bouteilles.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.125,
+   0.27,
+   0.123
+  ],
+  "titre": "Antique liquor bottle",
+  "triangles": 1516
+ },
+ "bat/bouteilles2": {
+  "adresse": "https://sketchfab.com/models/7c7c50efccc74b01bdca87ad460fd860",
+  "auteur": "grimmotron",
+  "collision": "aucune",
+  "fichier": "res://assets/bat/bouteilles2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.078,
+   0.3,
+   0.078
+  ],
+  "titre": "Alcohol Bottle 02",
+  "triangles": 1700
+ },
+ "bat/cheminee": {
+  "adresse": "https://sketchfab.com/models/d1473f5f384a411f979b99214de9f2a9",
+  "auteur": "MaX3Dd",
+  "collision": "aucune",
+  "fichier": "res://assets/bat/cheminee.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.674,
+   1.3,
+   0.638
+  ],
+  "titre": "Fireplace Low-poly",
+  "triangles": 368
+ },
+ "bat/lampe": {
+  "adresse": "https://sketchfab.com/models/2ba27702aabe4d37822956a2b7bf43d8",
+  "auteur": "Mark Peters",
+  "collision": "aucune",
+  "fichier": "res://assets/bat/lampe.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.305,
+   1.0,
+   0.305
+  ],
+  "titre": "Bar Ceiling Light - 2048px²",
+  "triangles": 4998
+ },
+ "bat/machine": {
+  "adresse": "https://sketchfab.com/models/ff3e9ee83fd84ab3abb398a67abb005d",
+  "auteur": "Ellie3D",
+  "collision": "aucune",
+  "fichier": "res://assets/bat/machine.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.568,
+   1.2,
+   0.771
+  ],
+  "titre": "Laboratory Machine",
+  "triangles": 1544
+ },
+ "bat/pharmacie": {
+  "adresse": "https://sketchfab.com/models/3251d73995f54398b118d1aa0bb34489",
+  "auteur": "Medical Modeller",
+  "collision": "aucune",
+  "fichier": "res://assets/bat/pharmacie.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.588,
+   0.8,
+   0.302
+  ],
+  "titre": "Medicine Wall Cupboard, Hospital",
+  "triangles": 354
+ },
+ "bat/porte_bois": {
+  "adresse": "https://sketchfab.com/models/77815b3a55504037aa4641eb9650e9de",
+  "auteur": "Mehdi Shahsavan",
+  "collision": "aucune",
+  "fichier": "res://assets/bat/porte_bois.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.87,
+   2.0,
+   0.196
+  ],
+  "titre": "Door_Wooden_Old -9MB",
+  "triangles": 1166
+ },
+ "bat/porte_metal": {
+  "adresse": "https://sketchfab.com/models/4da6b538427244aaababe36d3e228a40",
+  "auteur": "tboiston",
+  "collision": "aucune",
+  "fichier": "res://assets/bat/porte_metal.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.038,
+   2.0,
+   0.156
+  ],
+  "titre": "Metal Door 2",
+  "triangles": 1436
+ },
+ "bat/ratelier": {
+  "adresse": "https://sketchfab.com/models/394e6e2958e04c3bbc8bc7c305e48f4c",
+  "auteur": "Javier_Fernandez",
+  "collision": "aucune",
+  "fichier": "res://assets/bat/ratelier.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.525,
+   1.6,
+   1.334
+  ],
+  "titre": "Gun Rack",
+  "triangles": 1396
+ },
+ "bat/rideau": {
+  "adresse": "https://sketchfab.com/models/bd01deecf45d4b429e97c0cb23116f06",
+  "auteur": "Origicube",
+  "collision": "aucune",
+  "fichier": "res://assets/bat/rideau.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.778,
+   2.6,
+   0.303
+  ],
+  "titre": "Rolling Shutter",
+  "triangles": 8357
+ },
+ "bat/tableau": {
+  "adresse": "https://sketchfab.com/models/165b757f778645c0904eee41d792d876",
+  "auteur": "Jungle Jim",
+  "collision": "aucune",
+  "fichier": "res://assets/bat/tableau.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.9,
+   0.648,
+   0.01
+  ],
+  "titre": "Painting Rembrandt Landscape1",
+  "triangles": 68
+ },
+ "bat/tableau2": {
+  "adresse": "https://sketchfab.com/models/bc076c6a8d004e3ea8e62275a73dc7a5",
+  "auteur": "Stuffin3D.com",
+  "collision": "aucune",
+  "fichier": "res://assets/bat/tableau2.glb",
+  "licence": "CC0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.9,
+   0.839,
+   0.105
+  ],
+  "titre": "Baroque Framed Moonlight Painting",
+  "triangles": 16634
+ },
+ "bijou/bagues": {
+  "adresse": "https://sketchfab.com/models/ea5e0c11f2e046c993239ea1a3efcad7",
+  "auteur": "Qifan Zhang",
+  "collision": "aucune",
+  "fichier": "res://assets/bijou/bagues.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.039,
+   0.028,
+   0.035
+  ],
+  "titre": "An Old Ring",
+  "triangles": 1500
+ },
+ "bijou/collier": {
+  "adresse": "https://sketchfab.com/models/badddc19523f4dc08344e8da5b143dae",
+  "auteur": "C.U.V",
+  "collision": "aucune",
+  "fichier": "res://assets/bijou/collier.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.2,
+   0.2,
+   0.015
+  ],
+  "titre": "Pearl Necklace",
+  "triangles": 2999
+ },
+ "bijou/vitrine": {
+  "adresse": "https://sketchfab.com/models/af12adc1ee524aefabd58cb0b3c4a953",
+  "auteur": "WaajaaH",
+  "collision": "aucune",
+  "fichier": "res://assets/bijou/vitrine.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.492,
+   1.0,
+   0.648
+  ],
+  "titre": "Display Case Asset",
+  "triangles": 592
+ },
+ "bowling/biblio": {
+  "adresse": "https://sketchfab.com/models/032b4d1dac2f4f1aabb32aed4d362d4b",
+  "auteur": "dashkilya",
+  "collision": "aucune",
+  "fichier": "res://assets/bowling/biblio.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.199,
+   2.2,
+   0.902
+  ],
+  "titre": "Old soviet boockshelf",
+  "triangles": 1322
+ },
+ "bowling/chaussure_d": {
+  "adresse": "https://sketchfab.com/models/1b03e91b28524b08bb1ec5dde468f255",
+  "auteur": "CT Reed",
+  "collision": "aucune",
+  "fichier": "res://assets/bowling/chaussure_d.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.115,
+   0.29,
+   0.113
+  ],
+  "titre": "Shoes (Ezekiel Alt 2) - Character Clothes (Free)",
+  "triangles": 2000
+ },
+ "bowling/chaussure_g": {
+  "adresse": "https://sketchfab.com/models/1b03e91b28524b08bb1ec5dde468f255",
+  "auteur": "CT Reed",
+  "collision": "aucune",
+  "fichier": "res://assets/bowling/chaussure_g.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.115,
+   0.29,
+   0.113
+  ],
+  "titre": "Shoes (Ezekiel Alt 2) - Character Clothes (Free)",
+  "triangles": 2000
+ },
+ "bowling/comptoir": {
+  "adresse": "https://sketchfab.com/models/e3fe5390541649a0bb4dee299e3b07e7",
+  "auteur": "chris_models",
+  "collision": "aucune",
+  "fichier": "res://assets/bowling/comptoir.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   3.6,
+   1.98,
+   1.819
+  ],
+  "titre": "Pub counter",
+  "triangles": 1250
+ },
+ "bowling/facettes": {
+  "adresse": "https://sketchfab.com/models/8702a32e7a714eec8bde7e21c6de7bdb",
+  "auteur": "WwWuengy",
+  "collision": "aucune",
+  "fichier": "res://assets/bowling/facettes.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.659,
+   0.9,
+   0.659
+  ],
+  "titre": "Disco ball with colored lights",
+  "triangles": 30254
+ },
+ "bowling/machine": {
+  "adresse": "https://sketchfab.com/models/644609db6a5a435098b305413b162266",
+  "auteur": "Lazanja",
+  "collision": "aucune",
+  "fichier": "res://assets/bowling/machine.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.503,
+   1.7,
+   0.63
+  ],
+  "titre": "Bowling Alley Mozilla Hubs Room",
+  "triangles": 398
+ },
+ "bowling/ratelier": {
+  "adresse": "https://sketchfab.com/models/644609db6a5a435098b305413b162266",
+  "auteur": "Lazanja",
+  "collision": "aucune",
+  "fichier": "res://assets/bowling/ratelier.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.474,
+   0.487,
+   1.6
+  ],
+  "titre": "Bowling Alley Mozilla Hubs Room",
+  "triangles": 345
+ },
  "bricole/acide": {
   "adresse": "https://sketchfab.com/3d-models/chemical-launcher-9c46e3ec5a01483ca1000beca4620a93",
   "auteur": "PabloDebusschere",
@@ -546,6 +920,125 @@
   "titre": "First Aid Kit Box first aid",
   "triangles": 6019
  },
+ "camp/barriere": {
+  "adresse": "https://sketchfab.com/models/9450c03e6c074982b9f86cd73866b461",
+  "auteur": "Blender3D",
+  "collision": "boite",
+  "fichier": "res://assets/camp/barriere.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.573,
+   1.265,
+   2.0
+  ],
+  "titre": "Simple Metal Fence",
+  "triangles": 1336
+ },
+ "camp/beton": {
+  "adresse": "https://sketchfab.com/models/b7b92195d90e40ca99eece53b0de6314",
+  "auteur": "JonhGillessen",
+  "collision": "boite",
+  "fichier": "res://assets/camp/beton.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.661,
+   0.894,
+   2.0
+  ],
+  "titre": "Free Barricade",
+  "triangles": 620
+ },
+ "camp/caisses": {
+  "adresse": "https://sketchfab.com/models/f38ccdcc78964c738d03eaa661f01d17",
+  "auteur": "lokki",
+  "collision": "boite",
+  "fichier": "res://assets/camp/caisses.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.9,
+   0.324,
+   0.738
+  ],
+  "titre": "Simple military box",
+  "triangles": 3000
+ },
+ "camp/helico": {
+  "adresse": "https://sketchfab.com/models/12b4e525676a49678ac3006b360c8750",
+  "auteur": "Muhamad Mirza Arrafi",
+  "collision": "boite",
+  "fichier": "res://assets/camp/helico.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   5.423,
+   3.532,
+   13.386
+  ],
+  "titre": "Sikorsky UH-60M Blackhawk",
+  "triangles": 38928
+ },
+ "camp/helico_porte": {
+  "adresse": "https://sketchfab.com/models/12b4e525676a49678ac3006b360c8750",
+  "auteur": "Muhamad Mirza Arrafi",
+  "collision": "boite",
+  "fichier": "res://assets/camp/helico_porte.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.244,
+   1.26,
+   1.546
+  ],
+  "titre": "Sikorsky UH-60M Blackhawk",
+  "triangles": 658
+ },
+ "camp/helico_queue": {
+  "adresse": "https://sketchfab.com/models/12b4e525676a49678ac3006b360c8750",
+  "auteur": "Muhamad Mirza Arrafi",
+  "collision": "boite",
+  "fichier": "res://assets/camp/helico_queue.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.367,
+   2.243,
+   2.257
+  ],
+  "titre": "Sikorsky UH-60M Blackhawk",
+  "triangles": 348
+ },
+ "camp/helico_rotor": {
+  "adresse": "https://sketchfab.com/models/12b4e525676a49678ac3006b360c8750",
+  "auteur": "Muhamad Mirza Arrafi",
+  "collision": "boite",
+  "fichier": "res://assets/camp/helico_rotor.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   13.27,
+   0.419,
+   13.27
+  ],
+  "titre": "Sikorsky UH-60M Blackhawk",
+  "triangles": 1262
+ },
  "camp/lit_camp": {
   "adresse": "https://sketchfab.com/models/6c9d6c64d2634ddeabd625d704862175",
   "auteur": "Freyorr Res Bina",
@@ -562,6 +1055,23 @@
   ],
   "titre": "Camping bed (comfort not guaranteed)",
   "triangles": 2260
+ },
+ "camp/tente3": {
+  "adresse": "https://sketchfab.com/models/bd3d3d8afa3c4a5097d3d22911d6a921",
+  "auteur": "challe3d",
+  "collision": "boite",
+  "fichier": "res://assets/camp/tente3.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   6.0,
+   1.906,
+   4.257
+  ],
+  "titre": "Large militery tent",
+  "triangles": 5118
  },
  "craft/accu": {
   "adresse": "https://sketchfab.com/models/e43322345d39429d82396a8642bb8d70",
@@ -970,6 +1480,312 @@
   ],
   "titre": "Blackboard",
   "triangles": 1050
+ },
+ "golf/balle": {
+  "adresse": "https://sketchfab.com/models/c7c9bd93d57d454e90af30bff5ee5877",
+  "auteur": "farooq.smurf",
+  "collision": "aucune",
+  "fichier": "res://assets/golf/balle.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.043,
+   0.043,
+   0.043
+  ],
+  "titre": "Golf Ball",
+  "triangles": 28800
+ },
+ "golf/flamant": {
+  "adresse": "https://sketchfab.com/models/3bb6dc52de404fac8dfc0f2acf4a2dcd",
+  "auteur": "Gravity Jack",
+  "collision": "aucune",
+  "fichier": "res://assets/golf/flamant.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.219,
+   1.0,
+   0.319
+  ],
+  "titre": "Flamingo Golf Putter",
+  "triangles": 8999
+ },
+ "golf/moulin": {
+  "adresse": "https://sketchfab.com/models/2c54d1c79d27428aaea4d0909cae0635",
+  "auteur": "bobrik00",
+  "collision": "aucune",
+  "fichier": "res://assets/golf/moulin.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.326,
+   3.0,
+   1.98
+  ],
+  "titre": "Windmill",
+  "triangles": 1974
+ },
+ "golf/putter": {
+  "adresse": "https://sketchfab.com/models/a314bc7f887b41f58638364e39a1435b",
+  "auteur": "cswindley",
+  "collision": "aucune",
+  "fichier": "res://assets/golf/putter.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.28,
+   0.9,
+   0.05
+  ],
+  "titre": "Mini Golf Putter",
+  "triangles": 1664
+ },
+ "haut/barre": {
+  "adresse": "https://sketchfab.com/models/05229ac1d1f94e6c8cacaad91110c602",
+  "auteur": "Colin.Greenall",
+  "collision": "aucune",
+  "fichier": "res://assets/haut/barre.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   20.227,
+   34.0,
+   49.183
+  ],
+  "titre": "LOW POLY - SOVIET  APARTMENT BUILDING 8K",
+  "triangles": 10392
+ },
+ "haut/chateau_eau": {
+  "adresse": "https://sketchfab.com/models/69811beb5b2d4c31901b3c99e1fcf219",
+  "auteur": "Mehdi Shahsavan",
+  "collision": "aucune",
+  "fichier": "res://assets/haut/chateau_eau.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   17.161,
+   37.5,
+   17.993
+  ],
+  "titre": "Water Tower Water Tanker_14_MB",
+  "triangles": 12482
+ },
+ "haut/eglise": {
+  "adresse": "https://sketchfab.com/models/3ae37297e7df4d3c9d2a8410579e1d03",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/haut/eglise.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   51.525,
+   42.0,
+   65.619
+  ],
+  "titre": "Couvent des Récollets, Nivelles [Belgium]",
+  "triangles": 12598
+ },
+ "haut/grue": {
+  "adresse": "https://sketchfab.com/models/49851dc7a51b43bda6aea06856c26a85",
+  "auteur": "Chamod1999",
+  "collision": "aucune",
+  "fichier": "res://assets/haut/grue.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   51.492,
+   51.6,
+   8.274
+  ],
+  "titre": "Tower Crane",
+  "triangles": 29442
+ },
+ "haut/maison1": {
+  "adresse": "https://sketchfab.com/models/ba987b3d4a1e4b96822048f5cc32c4ec",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/haut/maison1.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   15.472,
+   10.0,
+   11.711
+  ],
+  "titre": "Tramain House 1 [France]",
+  "triangles": 711
+ },
+ "haut/maison2": {
+  "adresse": "https://sketchfab.com/models/b75d4fbbee614c4898ee5214b9fd04aa",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/haut/maison2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   6.056,
+   10.0,
+   7.92
+  ],
+  "titre": "Fumay House 1 [France]",
+  "triangles": 382
+ },
+ "haut/maison3": {
+  "adresse": "https://sketchfab.com/models/0bbe8284b4db4c60970dd4ebb01ea6f2",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/haut/maison3.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   8.01,
+   10.4,
+   7.319
+  ],
+  "titre": "Troyes House 3 [France]",
+  "triangles": 792
+ },
+ "haut/maison4": {
+  "adresse": "https://sketchfab.com/models/4b83e5dfcef540a8b5595f925a5d66d4",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/haut/maison4.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   7.4,
+   12.5,
+   11.285
+  ],
+  "titre": "Dijon House 1 [France]",
+  "triangles": 529
+ },
+ "haut/maison5": {
+  "adresse": "https://sketchfab.com/models/0589263b712f4d7d86161213bc38ac62",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/haut/maison5.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   7.085,
+   12.5,
+   12.506
+  ],
+  "titre": "Moncontour House 1 [France]",
+  "triangles": 968
+ },
+ "haut/maison6": {
+  "adresse": "https://sketchfab.com/models/37204672266b4ca896e7e5d2807c3efb",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/haut/maison6.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   9.497,
+   13.0,
+   19.721
+  ],
+  "titre": "Bourges House 1 [France]",
+  "triangles": 569
+ },
+ "haut/maison7": {
+  "adresse": "https://sketchfab.com/models/cc90d39b7473406aa876b1f9e542334f",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/haut/maison7.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   6.702,
+   11.5,
+   13.901
+  ],
+  "titre": "Bourges House 2 [France]",
+  "triangles": 279
+ },
+ "haut/maison8": {
+  "adresse": "https://sketchfab.com/models/7cc11da859b94699b2151d68b7700e09",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/haut/maison8.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   7.347,
+   13.5,
+   10.159
+  ],
+  "titre": "Laval House 1 [France]",
+  "triangles": 611
+ },
+ "haut/maison9": {
+  "adresse": "https://sketchfab.com/models/e4243d45b981443f9042a2a48e2f7040",
+  "auteur": "Lost Gecko",
+  "collision": "aucune",
+  "fichier": "res://assets/haut/maison9.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   13.996,
+   14.0,
+   13.424
+  ],
+  "titre": "Le Mans House 2 [France]",
+  "triangles": 1332
+ },
+ "haut/pylone": {
+  "adresse": "https://sketchfab.com/models/e0bd9e8f693c496280e0afeb32fece26",
+  "auteur": "PT34",
+  "collision": "aucune",
+  "fichier": "res://assets/haut/pylone.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   13.612,
+   70.0,
+   13.772
+  ],
+  "titre": "Broadcast tower (Game ready)",
+  "triangles": 13810
  },
  "hdri/debris_basement_corridor": {
   "adresse": "https://polyhaven.com/a/debris_basement_corridor",
@@ -2077,6 +2893,244 @@
   ],
   "titre": "Coniferous Forest Assets Pack",
   "triangles": 320
+ },
+ "objet/aspi_cuve": {
+  "adresse": "https://sketchfab.com/models/ff52b849a1c84e7d89a9319977a6cdbc",
+  "auteur": "Rescue3D Assets",
+  "collision": "aucune",
+  "fichier": "res://assets/objet/aspi_cuve.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.203,
+   0.301,
+   0.213
+  ],
+  "titre": "Vacuum Cleaner",
+  "triangles": 2125
+ },
+ "objet/aspi_tuyau": {
+  "adresse": "https://sketchfab.com/models/ff52b849a1c84e7d89a9319977a6cdbc",
+  "auteur": "Rescue3D Assets",
+  "collision": "aucune",
+  "fichier": "res://assets/objet/aspi_tuyau.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.161,
+   0.384,
+   0.302
+  ],
+  "titre": "Vacuum Cleaner",
+  "triangles": 980
+ },
+ "objet/bocal": {
+  "adresse": "https://sketchfab.com/models/2e11c09a24194eefb0f83b7ddd0e33b0",
+  "auteur": "Rylae Shylna",
+  "collision": "aucune",
+  "fichier": "res://assets/objet/bocal.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.097,
+   0.2,
+   0.098
+  ],
+  "titre": "Glass vial bottle",
+  "triangles": 3400
+ },
+ "objet/bougie": {
+  "adresse": "https://sketchfab.com/models/92bb9f59fd9046b1beb9dca6b21489e2",
+  "auteur": "thegraphicsgeek",
+  "collision": "aucune",
+  "fichier": "res://assets/objet/bougie.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.096,
+   0.2,
+   0.053
+  ],
+  "titre": "Candles",
+  "triangles": 6274
+ },
+ "objet/cadenas": {
+  "adresse": "https://sketchfab.com/models/745c1c723d26498e9681cc0d7d065b3c",
+  "auteur": "tediuminteractive",
+  "collision": "aucune",
+  "fichier": "res://assets/objet/cadenas.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.035,
+   0.05,
+   0.012
+  ],
+  "titre": "Padlock & Key",
+  "triangles": 1290
+ },
+ "objet/coffre": {
+  "adresse": "https://sketchfab.com/models/1be4b664c1774fb080a9b0520c3ac786",
+  "auteur": "Melon Polygons",
+  "collision": "aucune",
+  "fichier": "res://assets/objet/coffre.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.42,
+   0.564,
+   0.627
+  ],
+  "titre": "Medieval Chest",
+  "triangles": 3336
+ },
+ "objet/coffre_couvercle": {
+  "adresse": "https://sketchfab.com/models/1be4b664c1774fb080a9b0520c3ac786",
+  "auteur": "Melon Polygons",
+  "collision": "aucune",
+  "fichier": "res://assets/objet/coffre_couvercle.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.401,
+   0.22,
+   0.628
+  ],
+  "titre": "Medieval Chest",
+  "triangles": 1082
+ },
+ "objet/fiole": {
+  "adresse": "https://sketchfab.com/models/4f911ebf2b134b41b43bc1760f8b5fba",
+  "auteur": "kaco6446",
+  "collision": "aucune",
+  "fichier": "res://assets/objet/fiole.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.066,
+   0.13,
+   0.066
+  ],
+  "titre": "Vial",
+  "triangles": 5246
+ },
+ "objet/fusee2": {
+  "adresse": "https://sketchfab.com/models/3b85d4d0368242f0a0deb15182e434eb",
+  "auteur": "FrodoUndead",
+  "collision": "aucune",
+  "fichier": "res://assets/objet/fusee2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.022,
+   0.023,
+   0.2
+  ],
+  "titre": "Flare",
+  "triangles": 216
+ },
+ "objet/goutte": {
+  "adresse": "https://sketchfab.com/models/4ae668353c3647ceb18e6ccc0f793af8",
+  "auteur": "Glowbox 3D",
+  "collision": "aucune",
+  "fichier": "res://assets/objet/goutte.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.12,
+   0.01,
+   0.17
+  ],
+  "titre": "Ornate Ouija Board and Planchette",
+  "triangles": 2106
+ },
+ "objet/jauge": {
+  "adresse": "https://sketchfab.com/models/95cf5b63b15549a2a173bb480577b6a9",
+  "auteur": "takeboncog",
+  "collision": "aucune",
+  "fichier": "res://assets/objet/jauge.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.109,
+   0.097,
+   0.12
+  ],
+  "titre": "Pressure gauge",
+  "triangles": 5056
+ },
+ "objet/lecteur": {
+  "adresse": "https://sketchfab.com/models/b722a6496ab344d78e74bf64be6c8eb8",
+  "auteur": "plaggy",
+  "collision": "aucune",
+  "fichier": "res://assets/objet/lecteur.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.098,
+   0.14,
+   0.041
+  ],
+  "titre": "CC0 - Keypad Door Lock",
+  "triangles": 1986
+ },
+ "objet/planche2": {
+  "adresse": "https://sketchfab.com/models/1b31413d89a4485e93f4bdb9eb735d88",
+  "auteur": "gilles.schaeck",
+  "collision": "aucune",
+  "fichier": "res://assets/objet/planche2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.6,
+   0.073,
+   1.133
+  ],
+  "titre": "Planches - Planks",
+  "triangles": 512
+ },
+ "objet/seringue": {
+  "adresse": "https://sketchfab.com/models/22e711221a094a48a6ffe826d3fd6185",
+  "auteur": "Alexander Troianovskyi",
+  "collision": "aucune",
+  "fichier": "res://assets/objet/seringue.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.16,
+   0.043,
+   0.009
+  ],
+  "titre": "Medical Syringe",
+  "triangles": 5024
  },
  "ph/Barrel_01": {
   "adresse": "https://polyhaven.com/a/barrel_01",
@@ -4169,6 +5223,74 @@
   "titre": "Box letter (France)",
   "triangles": 39402
  },
+ "rue/cloture": {
+  "adresse": "https://sketchfab.com/models/39c5f9ac62a64259aa3478040339fa2a",
+  "auteur": "plaggy",
+  "collision": "boite",
+  "fichier": "res://assets/rue/cloture.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.0,
+   1.325,
+   0.056
+  ],
+  "titre": "CC0 - Woode Fence",
+  "triangles": 444
+ },
+ "rue/feu_mat": {
+  "adresse": "https://sketchfab.com/models/19a176596eb94d5e832cd12083a1cd4c",
+  "auteur": "Pieter Ferreira",
+  "collision": "boite",
+  "fichier": "res://assets/rue/feu_mat.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.198,
+   5.6,
+   0.198
+  ],
+  "titre": "Traffic Light",
+  "triangles": 264
+ },
+ "rue/feu_tete": {
+  "adresse": "https://sketchfab.com/models/19a176596eb94d5e832cd12083a1cd4c",
+  "auteur": "Pieter Ferreira",
+  "collision": "boite",
+  "fichier": "res://assets/rue/feu_tete.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.395,
+   0.77,
+   0.375
+  ],
+  "titre": "Traffic Light",
+  "triangles": 1872
+ },
+ "rue/haie": {
+  "adresse": "https://sketchfab.com/models/ce2fce219f634f328abc6280b2409613",
+  "auteur": "LOLIPOP",
+  "collision": "boite",
+  "fichier": "res://assets/rue/haie.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.0,
+   1.018,
+   0.575
+  ],
+  "titre": "Shrub tiles pack (3 vars, seamless)",
+  "triangles": 635
+ },
  "rue/hautparleurs": {
   "adresse": "https://sketchfab.com/models/ee600f20ed7e48f79deceee2a079941b",
   "auteur": "TwilightFox",
@@ -4185,6 +5307,40 @@
   ],
   "titre": "Old Loudspeakers on the Pole",
   "triangles": 15616
+ },
+ "rue/interphone": {
+  "adresse": "https://sketchfab.com/models/3603f3b2152e4a9fac41fcf0c98e7b3a",
+  "auteur": "Yo.Ri",
+  "collision": "boite",
+  "fichier": "res://assets/rue/interphone.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.502,
+   0.3,
+   0.057
+  ],
+  "titre": "Eltis intercom - processed scan",
+  "triangles": 269
+ },
+ "rue/panneau_sens": {
+  "adresse": "https://sketchfab.com/models/e8a1cfe8e0254e4e8b9edaf96c23e259",
+  "auteur": "Nicolai Kilstrup",
+  "collision": "boite",
+  "fichier": "res://assets/rue/panneau_sens.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.739,
+   0.75,
+   0.131
+  ],
+  "titre": "Worn street signs",
+  "triangles": 1124
  },
  "rue/poubelle_roulettes": {
   "adresse": "https://sketchfab.com/models/27ae2319ba184d2588ba015f08058cbc",

@@ -30,12 +30,16 @@ func build() -> void:
 	rayon.shader.code = "shader_type spatial;\nrender_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;\nuniform float k = 1.0;\nvoid fragment(){ float f = pow(abs(dot(NORMAL, VIEW)), 2.5); float d = clamp((length(VERTEX) - 5.0) / 14.0, 0.0, 1.0); ALBEDO = vec3(1.0, 0.72, 0.28); ALPHA = f * pow(UV.y, 1.6) * 0.16 * d * k * (0.88 + 0.12 * sin(TIME * 2.0)); }"
 	for l in LIEUX:
 		var n := Node3D.new(); n.position = Vector3(l[1], Rues.floor_y(l[1], l[2]), l[2]); n.rotation.y = l[3]; add_child(n)
-		_p(n, Bloc.box(Vector3(TAILLE.x, TAILLE.y, TAILLE.z), 0.012), bois, Vector3(0, TAILLE.y * 0.5, 0))
-		for x in [-0.56, 0.0, 0.56]: _p(n, Bloc.box(Vector3(0.07, TAILLE.y + 0.02, TAILLE.z + 0.024), 0.006), fer, Vector3(x, TAILLE.y * 0.5, 0))
-		for y in [0.05, TAILLE.y - 0.04]: _p(n, Bloc.box(Vector3(TAILLE.x + 0.024, 0.05, TAILLE.z + 0.03), 0.006), fer, Vector3(0, y, 0))
+		var vrai := Cat.has("objet/coffre") and Cat.has("objet/coffre_couvercle")
+		if vrai: n.add_child(Cat.inst("objet/coffre"))
+		else: _p(n, Bloc.box(Vector3(TAILLE.x, TAILLE.y, TAILLE.z), 0.012), bois, Vector3(0, TAILLE.y * 0.5, 0))
+		if not vrai: for x in [-0.56, 0.0, 0.56]: _p(n, Bloc.box(Vector3(0.07, TAILLE.y + 0.02, TAILLE.z + 0.024), 0.006), fer, Vector3(x, TAILLE.y * 0.5, 0))
+		if not vrai: for y in [0.05, TAILLE.y - 0.04]: _p(n, Bloc.box(Vector3(TAILLE.x + 0.024, 0.05, TAILLE.z + 0.03), 0.006), fer, Vector3(0, y, 0))
 		var c := Node3D.new(); c.position = Vector3(0, TAILLE.y, -TAILLE.z * 0.5); n.add_child(c)            # le couvercle, ses charnières au fond
-		_p(c, Bloc.box(Vector3(TAILLE.x + 0.03, 0.09, TAILLE.z + 0.03), 0.02), bois, Vector3(0, 0.045, TAILLE.z * 0.5))
-		for x in [-0.56, 0.56]: _p(c, Bloc.box(Vector3(0.07, 0.105, TAILLE.z + 0.045), 0.008), fer, Vector3(x, 0.047, TAILLE.z * 0.5))
+		if vrai:
+			var co := Cat.inst("objet/coffre_couvercle"); co.position = -c.position; c.add_child(co)
+		else: _p(c, Bloc.box(Vector3(TAILLE.x + 0.03, 0.09, TAILLE.z + 0.03), 0.02), bois, Vector3(0, 0.045, TAILLE.z * 0.5))
+		if not vrai: for x in [-0.56, 0.56]: _p(c, Bloc.box(Vector3(0.07, 0.105, TAILLE.z + 0.045), 0.008), fer, Vector3(x, 0.047, TAILLE.z * 0.5))
 		_p(n, Bloc.box(Vector3(TAILLE.x - 0.08, 0.01, TAILLE.z - 0.08), 0.0), lueur, Vector3(0, TAILLE.y + 0.004, 0))
 		for e in [[Vector3(-0.28, 0.29, TAILLE.z * 0.5 + 0.016), 0.0], [Vector3(0.28, 0.29, TAILLE.z * 0.5 + 0.016), 0.0], [Vector3(-TAILLE.x * 0.5 - 0.016, 0.29, 0), -PI / 2.0], [Vector3(TAILLE.x * 0.5 + 0.016, 0.29, 0), PI / 2.0]]: _q(n, e[0], Vector3(0, e[1], 0), 0.34)
 		_q(c, Vector3(0, 0.097, TAILLE.z * 0.5), Vector3(-PI / 2.0, 0, 0), 0.42)

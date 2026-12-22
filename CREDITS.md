@@ -70,6 +70,70 @@
 - **Vacuum Cleaner** par snowykov, Sketchfab, https://sketchfab.com/models/9043d7516953498ea001f74914e50db8 → la cuve de l'Aspire Z.
 - **Ghost with chains** par muppe5, Sketchfab, https://sketchfab.com/models/67721fcce38644438b678e6c906e2738 → les esprits et Raymond.
 
+## Les vrais objets à la place de ceux faits par le code (Sketchfab ; licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, sauf mention ; modèles allégés, inscriptions effacées)
+
+- **Ka-bar Combat Knife** par Smooth3db, Sketchfab, https://sketchfab.com/models/0386906627d2497bbe9e30917c03d4c2 → le couteau de combat.
+- **Tramain House 1 [France]** par Lost Gecko, Sketchfab, https://sketchfab.com/models/ba987b3d4a1e4b96822048f5cc32c4ec → ville haute, immeubles, église, grue (maison1).
+- **Fumay House 1 [France]** par Lost Gecko, Sketchfab, https://sketchfab.com/models/b75d4fbbee614c4898ee5214b9fd04aa → ville haute, immeubles, église, grue (maison2).
+- **Troyes House 3 [France]** par Lost Gecko, Sketchfab, https://sketchfab.com/models/0bbe8284b4db4c60970dd4ebb01ea6f2 → ville haute, immeubles, église, grue (maison3).
+- **Dijon House 1 [France]** par Lost Gecko, Sketchfab, https://sketchfab.com/models/4b83e5dfcef540a8b5595f925a5d66d4 → ville haute, immeubles, église, grue (maison4).
+- **Moncontour House 1 [France]** par Lost Gecko, Sketchfab, https://sketchfab.com/models/0589263b712f4d7d86161213bc38ac62 → ville haute, immeubles, église, grue (maison5).
+- **Bourges House 1 [France]** par Lost Gecko, Sketchfab, https://sketchfab.com/models/37204672266b4ca896e7e5d2807c3efb → ville haute, immeubles, église, grue (maison6).
+- **Bourges House 2 [France]** par Lost Gecko, Sketchfab, https://sketchfab.com/models/cc90d39b7473406aa876b1f9e542334f → ville haute, immeubles, église, grue (maison7).
+- **Laval House 1 [France]** par Lost Gecko, Sketchfab, https://sketchfab.com/models/7cc11da859b94699b2151d68b7700e09 → ville haute, immeubles, église, grue (maison8).
+- **Le Mans House 2 [France]** par Lost Gecko, Sketchfab, https://sketchfab.com/models/e4243d45b981443f9042a2a48e2f7040 → ville haute, immeubles, église, grue (maison9).
+- **LOW POLY - SOVIET  APARTMENT BUILDING 8K** par Colin.Greenall, Sketchfab, https://sketchfab.com/models/05229ac1d1f94e6c8cacaad91110c602 → ville haute, immeubles, église, grue (barre).
+- **Couvent des Récollets, Nivelles [Belgium]** par Lost Gecko, Sketchfab, https://sketchfab.com/models/3ae37297e7df4d3c9d2a8410579e1d03 → ville haute, immeubles, église, grue (eglise).
+- **Tower Crane** par Chamod1999, Sketchfab, https://sketchfab.com/models/49851dc7a51b43bda6aea06856c26a85 → ville haute, immeubles, église, grue (grue).
+- **Water Tower Water Tanker 14 MB** par Mehdi Shahsavan, Sketchfab, https://sketchfab.com/models/69811beb5b2d4c31901b3c99e1fcf219 → ville haute, immeubles, église, grue (chateau_eau).
+- **Broadcast tower (Game ready)** par PT34, Sketchfab, https://sketchfab.com/models/e0bd9e8f693c496280e0afeb32fece26 → ville haute, immeubles, église, grue (pylone).
+- **Medieval Chest** par Melon Polygons, Sketchfab, https://sketchfab.com/models/1be4b664c1774fb080a9b0520c3ac786 → objets et armes (coffre, coffre_couvercle).
+- **Vacuum Cleaner** par Rescue3D Assets, Sketchfab, https://sketchfab.com/models/ff52b849a1c84e7d89a9319977a6cdbc → objets et armes (aspi_cuve, aspi_tuyau).
+- **Pressure gauge** par takeboncog, Sketchfab, https://sketchfab.com/models/95cf5b63b15549a2a173bb480577b6a9 → objets et armes (jauge).
+- **Glass vial bottle** par Rylae Shylna, Sketchfab, https://sketchfab.com/models/2e11c09a24194eefb0f83b7ddd0e33b0 → objets et armes (bocal).
+- **Ornate Ouija Board and Planchette** par Glowbox 3D, Sketchfab, https://sketchfab.com/models/4ae668353c3647ceb18e6ccc0f793af8 → objets et armes (goutte).
+- **Traffic Light** par Pieter Ferreira, Sketchfab, https://sketchfab.com/models/19a176596eb94d5e832cd12083a1cd4c → rues et jardins (feu_tete, feu_mat).
+- **Sikorsky UH-60M Blackhawk** par Muhamad Mirza Arrafi, Sketchfab, https://sketchfab.com/models/12b4e525676a49678ac3006b360c8750 → camp militaire et hélicoptère (helico, helico_rotor, helico_queue, helico_porte).
+- **Windmill** par bobrik00, Sketchfab, https://sketchfab.com/models/2c54d1c79d27428aaea4d0909cae0635 → mini-golf (moulin).
+- **Golf Ball** par farooq.smurf, Sketchfab, https://sketchfab.com/models/c7c9bd93d57d454e90af30bff5ee5877 → mini-golf (balle).
+- **Flamingo Golf Putter** par Gravity Jack, Sketchfab, https://sketchfab.com/models/3bb6dc52de404fac8dfc0f2acf4a2dcd → mini-golf (flamant).
+- **Bowling Alley Mozilla Hubs Room** par Lazanja, Sketchfab, https://sketchfab.com/models/644609db6a5a435098b305413b162266 → bowling (machine, ratelier).
+- **Disco ball with colored lights** par WwWuengy, Sketchfab, https://sketchfab.com/models/8702a32e7a714eec8bde7e21c6de7bdb → bowling (facettes).
+- **Pub counter** par chris_models, Sketchfab, https://sketchfab.com/models/e3fe5390541649a0bb4dee299e3b07e7 → bowling (comptoir).
+- **Old soviet boockshelf** par dashkilya, Sketchfab, https://sketchfab.com/models/032b4d1dac2f4f1aabb32aed4d362d4b → bowling (biblio).
+- **Display Case Asset** par WaajaaH, Sketchfab, https://sketchfab.com/models/af12adc1ee524aefabd58cb0b3c4a953 → bijouterie (vitrine).
+- **Fireplace Low-poly** par MaX3Dd, Sketchfab, https://sketchfab.com/models/d1473f5f384a411f979b99214de9f2a9 → bâtiments et clubhouse (cheminee).
+- **Candles** par thegraphicsgeek, Sketchfab, https://sketchfab.com/models/92bb9f59fd9046b1beb9dca6b21489e2 → objets et armes (bougie).
+- **Planches - Planks** par gilles.schaeck, Sketchfab, https://sketchfab.com/models/1b31413d89a4485e93f4bdb9eb735d88 → objets et armes (planche2).
+- **Flare** par FrodoUndead, Sketchfab, https://sketchfab.com/models/3b85d4d0368242f0a0deb15182e434eb → objets et armes (fusee2).
+- **CC0 - Keypad Door Lock** par plaggy, Sketchfab, https://sketchfab.com/models/b722a6496ab344d78e74bf64be6c8eb8 → objets et armes (lecteur).
+- **Padlock & Key** par tediuminteractive, Sketchfab, https://sketchfab.com/models/745c1c723d26498e9681cc0d7d065b3c → objets et armes (cadenas).
+- **Mini Golf Putter** par cswindley, Sketchfab, https://sketchfab.com/models/a314bc7f887b41f58638364e39a1435b → mini-golf (putter).
+- **Shoes (Ezekiel Alt 2) - Character Clothes (Free)** par CT Reed, Sketchfab, https://sketchfab.com/models/1b03e91b28524b08bb1ec5dde468f255 → bowling (chaussure).
+- **Gun Rack** par Javier_Fernandez, Sketchfab, https://sketchfab.com/models/394e6e2958e04c3bbc8bc7c305e48f4c → bâtiments et clubhouse (ratelier).
+- **Laboratory Machine** par Ellie3D, Sketchfab, https://sketchfab.com/models/ff3e9ee83fd84ab3abb398a67abb005d → bâtiments et clubhouse (machine).
+- **Pearl Necklace** par C.U.V, Sketchfab, https://sketchfab.com/models/badddc19523f4dc08344e8da5b143dae → bijouterie (collier).
+- **An Old Ring** par Qifan Zhang, Sketchfab, https://sketchfab.com/models/ea5e0c11f2e046c993239ea1a3efcad7 → bijouterie (bagues).
+- **Antique liquor bottle** par the3dCartel, Sketchfab, https://sketchfab.com/models/1c1e9140bf814184a52693c1261a85f2 → bâtiments et clubhouse (bouteilles).
+- **Alcohol Bottle 02** par grimmotron, Sketchfab, https://sketchfab.com/models/7c7c50efccc74b01bdca87ad460fd860 → bâtiments et clubhouse (bouteilles2).
+- **Painting Rembrandt Landscape1** par Jungle Jim, Sketchfab, https://sketchfab.com/models/165b757f778645c0904eee41d792d876 → bâtiments et clubhouse (tableau).
+- **Baroque Framed Moonlight Painting** par Stuffin3D.com, Sketchfab (CC0), https://sketchfab.com/models/bc076c6a8d004e3ea8e62275a73dc7a5 → bâtiments et clubhouse (tableau2).
+- **CC0 - Woode Fence** par plaggy, Sketchfab, https://sketchfab.com/models/39c5f9ac62a64259aa3478040339fa2a → rues et jardins (cloture).
+- **Shrub tiles pack (3 vars, seamless)** par LOLIPOP, Sketchfab, https://sketchfab.com/models/ce2fce219f634f328abc6280b2409613 → rues et jardins (haie).
+- **Eltis intercom - processed scan** par Yo.Ri, Sketchfab, https://sketchfab.com/models/3603f3b2152e4a9fac41fcf0c98e7b3a → rues et jardins (interphone).
+- **Large militery tent** par challe3d, Sketchfab, https://sketchfab.com/models/bd3d3d8afa3c4a5097d3d22911d6a921 → camp militaire et hélicoptère (tente3).
+- **Free Barricade** par JonhGillessen, Sketchfab, https://sketchfab.com/models/b7b92195d90e40ca99eece53b0de6314 → camp militaire et hélicoptère (beton).
+- **Simple Metal Fence** par Blender3D, Sketchfab, https://sketchfab.com/models/9450c03e6c074982b9f86cd73866b461 → camp militaire et hélicoptère (barriere).
+- **Simple military box** par lokki, Sketchfab, https://sketchfab.com/models/f38ccdcc78964c738d03eaa661f01d17 → camp militaire et hélicoptère (caisses).
+- **Worn street signs** par Nicolai Kilstrup, Sketchfab, https://sketchfab.com/models/e8a1cfe8e0254e4e8b9edaf96c23e259 → rues et jardins (panneau_sens).
+- **Vial** par kaco6446, Sketchfab, https://sketchfab.com/models/4f911ebf2b134b41b43bc1760f8b5fba → objets et armes (fiole).
+- **Medical Syringe** par Alexander Troianovskyi, Sketchfab, https://sketchfab.com/models/22e711221a094a48a6ffe826d3fd6185 → objets et armes (seringue).
+- **Medicine Wall Cupboard, Hospital** par Medical Modeller, Sketchfab, https://sketchfab.com/models/3251d73995f54398b118d1aa0bb34489 → bâtiments et clubhouse (pharmacie).
+- **Bar Ceiling Light - 2048px²** par Mark Peters, Sketchfab, https://sketchfab.com/models/2ba27702aabe4d37822956a2b7bf43d8 → bâtiments et clubhouse (lampe).
+- **Door Wooden Old -9MB** par Mehdi Shahsavan, Sketchfab, https://sketchfab.com/models/77815b3a55504037aa4641eb9650e9de → bâtiments et clubhouse (porte_bois).
+- **Metal Door 2** par tboiston, Sketchfab, https://sketchfab.com/models/4da6b538427244aaababe36d3e228a40 → bâtiments et clubhouse (porte_metal).
+- **Rolling Shutter** par Origicube, Sketchfab, https://sketchfab.com/models/bd01deecf45d4b429e97c0cb23116f06 → bâtiments et clubhouse (rideau).
+
 ## Armes de corps à corps et clubhouse (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
 - **Barcode Machete** par milacetious, Sketchfab, https://sketchfab.com/models/e3e3efb43edd4257afca9ee227c5299e → la machette.

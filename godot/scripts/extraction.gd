@@ -62,6 +62,7 @@ var fin_t := 0.0
 var fin_part := 0                      # 0 cabine, 1 épilogue, 2 générique
 var part_t := 0.0
 var cam_yaw := 0.0
+var heli_vrai := false
 var door_dark: MeshInstance3D           # l'intérieur sombre vu de dehors : caché quand on est à bord
 
 const RING_SH := """shader_type spatial;
@@ -213,6 +214,9 @@ func _build_zone() -> void:
 	tube.rotation.z = 1.35
 	tube.position = Vector3(0.6, 0.04, 0.3)
 	zone.add_child(tube)
+	if Cat.has("objet/fusee2"):
+		tube.visible = false
+		var fu := Modeles.pose(zone, "objet/fusee2", Vector3(0.6, 0.03, 0.3), PI / 2.0, 1.45); fu.rotation.x = -0.02
 	var tip := MeshInstance3D.new()
 	var sp := SphereMesh.new(); sp.radius = 0.05; sp.height = 0.1
 	tip.mesh = sp
@@ -269,6 +273,75 @@ func _heli_build() -> void:
 	add_child(heli)
 	body = Node3D.new()
 	heli.add_child(body)
+	var vrai := Cat.has("camp/helico") and _heli_vrai()
+	if not vrai: _heli_cellule()
+	# feux : rouge et vert de position, gyrophare rouge sur le dos
+	var lr := _mat(Color(1, 0.1, 0.05)); lr.emission_enabled = true; lr.emission = Color(1, 0.1, 0.05); lr.emission_energy_multiplier = 3.0
+	var lg := _mat(Color(0.1, 1, 0.2)); lg.emission_enabled = true; lg.emission = Color(0.1, 1, 0.2); lg.emission_energy_multiplier = 3.0
+	var sm := SphereMesh.new(); sm.radius = 0.08; sm.height = 0.16
+	if not vrai:
+		_part(body, sm, lr, Vector3(-1.2, 2.15, -8.0))
+		_part(body, sm, lg, Vector3(1.2, 2.15, -8.0))
+		_part(body, sm, lr, Vector3(0, 3.35, -1.6))
+	else:
+		for e in [[lr, Vector3(-2.6, 1.95, -8.2)], [lg, Vector3(2.6, 1.95, -8.2)], [lr, Vector3(0, 2.62, -3.4)]]: _part(body, sm, e[0], e[1], Vector3.ZERO, Vector3.ONE * 0.3)
+	beacon = OmniLight3D.new()
+	beacon.light_color = Color(1, 0.15, 0.1); beacon.omni_range = 7.0; beacon.light_energy = 0.0
+	beacon.position = Vector3(0, 3.5, -1.6)
+	body.add_child(beacon)
+	# phare sous le nez
+	spot = SpotLight3D.new()
+	spot.position = Vector3(0, 0.75, 2.9)
+	spot.spot_range = 70.0; spot.spot_angle = 13.0; spot.light_energy = 5.0
+	spot.light_color = Color(1.0, 0.97, 0.9)
+	spot.shadow_enabled = false
+	body.add_child(spot)
+	if not vrai: _heli_rotors()
+	for m in heli.find_children("*", "MeshInstance3D", true, false):
+		m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	# le bruit : en boucle, entendu de loin
+	snd = AudioStreamPlayer3D.new()
+	snd.bus = "SFX"
+	var s = Sfx.pick("helico")
+	if s is AudioStreamOggVorbis: s.loop = true
+	snd.stream = s
+	snd.unit_size = 22.0
+	snd.max_distance = 450.0
+	snd.volume_db = 3.0
+	snd.attenuation_filter_cutoff_hz = 9000.0
+	snd.position = Vector3(0, 3.0, 0)
+	body.add_child(snd)
+	snd.play()
+	# il arrive du sud-ouest, haut et vite
+	hpos = Vector3(LZ.x - 150.0, 60.0, LZ.y - 120.0)
+	hvel = Vector3.ZERO
+	hyaw = atan2(LZ.x - hpos.x, LZ.y - hpos.z)
+	orb = atan2(hpos.z - LZ.y, hpos.x - LZ.x)
+	phase = "approche"
+	heli.position = hpos
+
+## Un vrai hélicoptère de transport (Sketchfab, sans inscription) : la porte de droite coulissée, les rotors qui tournent.
+func _heli_vrai() -> bool:
+	for k in ["rotor", "queue", "porte"]:
+		if not Cat.has("camp/helico_" + k): return false
+	var bp := Modeles.boite("camp/helico_porte"); var bm := Modeles.boite("camp/helico_rotor"); var bq := Modeles.boite("camp/helico_queue")
+	var d := Vector3(0, 0, 0.3 - bp.get_center().z)                       # la porte en face du point d'embarquement
+	var ax := bm.get_center() + d; var aq := bq.get_center() + d
+	rotor = Node3D.new(); rotor.position = ax; body.add_child(rotor)
+	rotor_t = Node3D.new(); rotor_t.position = aq; body.add_child(rotor_t)
+	for e in [["camp/helico", body, d], ["camp/helico_porte", body, d + Vector3(0.14, 0.0, -bp.size.z * 1.02)],
+			["camp/helico_rotor", rotor, d - ax], ["camp/helico_queue", rotor_t, d - aq]]:
+		for m in Modeles.mailles(e[0]):
+			var mi := MeshInstance3D.new(); mi.mesh = m[0]; mi.transform = Transform3D(Basis(), e[2]) * m[1]; e[1].add_child(mi)
+	var disc := MeshInstance3D.new(); disc.mesh = Bloc.cyl(bm.size.x * 0.5, 0.02, 40, 0.004, bm.size.x * 0.5)
+	var dm := StandardMaterial3D.new(); dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; dm.albedo_color = Color(0.2, 0.2, 0.2, 0.07)
+	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; dm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	disc.material_override = dm; disc.position = ax + Vector3(0, 0.1, 0); disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; body.add_child(disc)
+	heli_vrai = true
+	return true
+
+## La cellule et les rotors construits par le jeu, si le modèle manque.
+func _heli_cellule() -> void:
 	var olive := _mat(Color(0.15, 0.165, 0.12), 0.55, 0.15)
 	var dark := _mat(Color(0.08, 0.09, 0.08), 0.7)
 	var under := _mat(Color(0.11, 0.12, 0.09), 0.6, 0.1)
@@ -304,24 +377,9 @@ func _heli_build() -> void:
 		_part(body, _cyl(0.06, 0.06, 4.6, 8), steel, Vector3(sx * 1.15, 0.08, 0.3), Vector3(PI / 2, 0, 0))
 		for sz in [-0.9, 1.4]:
 			_part(body, _cyl(0.05, 0.05, 0.85, 8), steel, Vector3(sx * 1.05, 0.45, sz), Vector3(0, 0, sx * -0.3))
-	# feux : rouge et vert de position, gyrophare rouge sur le dos
-	var lr := _mat(Color(1, 0.1, 0.05)); lr.emission_enabled = true; lr.emission = Color(1, 0.1, 0.05); lr.emission_energy_multiplier = 3.0
-	var lg := _mat(Color(0.1, 1, 0.2)); lg.emission_enabled = true; lg.emission = Color(0.1, 1, 0.2); lg.emission_energy_multiplier = 3.0
-	var sm := SphereMesh.new(); sm.radius = 0.08; sm.height = 0.16
-	_part(body, sm, lr, Vector3(-1.2, 2.15, -8.0))
-	_part(body, sm, lg, Vector3(1.2, 2.15, -8.0))
-	_part(body, sm, lr, Vector3(0, 3.35, -1.6))
-	beacon = OmniLight3D.new()
-	beacon.light_color = Color(1, 0.15, 0.1); beacon.omni_range = 7.0; beacon.light_energy = 0.0
-	beacon.position = Vector3(0, 3.5, -1.6)
-	body.add_child(beacon)
-	# phare sous le nez
-	spot = SpotLight3D.new()
-	spot.position = Vector3(0, 0.75, 2.9)
-	spot.spot_range = 70.0; spot.spot_angle = 13.0; spot.light_energy = 5.0
-	spot.light_color = Color(1.0, 0.97, 0.9)
-	spot.shadow_enabled = false
-	body.add_child(spot)
+
+func _heli_rotors() -> void:
+	var dark := _mat(Color(0.08, 0.09, 0.08), 0.7); var steel := _mat(Color(0.35, 0.36, 0.36), 0.4, 0.7)
 	# mât et rotor principal (4 pales) + disque flou ; rotor de queue (2 pales)
 	_part(body, _cyl(0.14, 0.18, 0.55, 10), steel, Vector3(0, 3.55, -0.4))
 	rotor = Node3D.new(); rotor.position = Vector3(0, 3.85, -0.4)
@@ -342,28 +400,6 @@ func _heli_build() -> void:
 	body.add_child(rotor_t)
 	for i in 2:
 		_part(rotor_t, _box(0.05, 1.7, 0.16), dark, Vector3.ZERO, Vector3(i * PI / 2.0, 0, 0))
-	for m in heli.find_children("*", "MeshInstance3D", true, false):
-		m.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	# le bruit : en boucle, entendu de loin
-	snd = AudioStreamPlayer3D.new()
-	snd.bus = "SFX"
-	var s = Sfx.pick("helico")
-	if s is AudioStreamOggVorbis: s.loop = true
-	snd.stream = s
-	snd.unit_size = 22.0
-	snd.max_distance = 450.0
-	snd.volume_db = 3.0
-	snd.attenuation_filter_cutoff_hz = 9000.0
-	snd.position = Vector3(0, 3.0, 0)
-	body.add_child(snd)
-	snd.play()
-	# il arrive du sud-ouest, haut et vite
-	hpos = Vector3(LZ.x - 150.0, 60.0, LZ.y - 120.0)
-	hvel = Vector3.ZERO
-	hyaw = atan2(LZ.x - hpos.x, LZ.y - hpos.z)
-	orb = atan2(hpos.z - LZ.y, hpos.x - LZ.x)
-	phase = "approche"
-	heli.position = hpos
 
 ## Point de la porte (côté droit, au sol), dans le monde.
 func _door() -> Vector3:
@@ -559,7 +595,7 @@ func outro(dt: float) -> void:
 		var look_yaw := -PI / 2.0 - 0.45 + 0.3 * sin(fin_t * 0.21)  # par la porte (côté droit), vers l'avant, la tête qui tourne
 		var pitch := -0.15 - 0.3 * clampf(fin_t / 7.0, 0.0, 1.0)
 		var b := Basis(Vector3.UP, look_yaw) * Basis(Vector3.RIGHT, pitch)
-		cam.global_transform = Transform3D(bt.basis * b, bt * Vector3(0.72, 2.0, 0.3))
+		cam.global_transform = Transform3D(bt.basis * b, bt * Vector3(0.72, 1.58 if heli_vrai else 2.0, 0.3))
 		cam.fov = 72.0
 		# fondu au noir
 		black.modulate.a = clampf((fin_t - 9.5) / 2.0, 0.0, 1.0)

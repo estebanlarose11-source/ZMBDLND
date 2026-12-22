@@ -88,6 +88,7 @@ func _padlock(sp: Dictionary) -> Node3D:
 	r.position = Vector3(sp.p.x + fw.x * 0.31, 0.42, sp.p.z + fw.y * 0.31)          # sur le moraillon de la caisse du bas
 	r.rotation.y = sp.yaw
 	add_child(r)
+	if Modeles.pose(r, "objet/cadenas", Vector3(0, -0.022, 0.006), 0.0, 1.35): return r
 	var body := MeshInstance3D.new(); body.mesh = Bloc.box(Vector3(0.05, 0.045, 0.02), 0.004); body.material_override = _lock_mat
 	r.add_child(body)
 	var anse := MeshInstance3D.new()

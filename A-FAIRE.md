@@ -25,6 +25,8 @@ personnages aux vrais visages ; plusieurs voix, et la voix de Julien quand il r�
   `data/serres.json` ; à relancer dès qu'on déplace un mur, un meuble ou une épave
 - [x] À deux : même réseau, ou chacun chez soi avec un code (`reseau.gd`, `internet.gd` ; essai `-- --net=hote|invite`)
 - [x] Voix : 587 répliques (`Doublage/produire.py`, puis `godot/tools/voix.py`) ; on peut parler aux survivants
+- [x] Version 15 : plus de 60 vrais modèles Sketchfab à la place des objets faits par le code (`tools/sketchfab/objets.mjs`,
+  `modeles.gd` ; liste dans `OBJETS-SANS-SKETCHFAB.md`)
 - [ ] Essai du propriétaire sur son PC (GTX 1650 SUPER, 8 Go) : fluidité, difficulté, défauts à l'image
 
 ## Ensuite

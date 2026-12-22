@@ -2,7 +2,8 @@
 
 1. Lire `A-FAIRE.md` (règles du propriétaire et suivi) et `HISTOIRE.md`. Le jeu est dans **`godot/`** (Godot 4.8, GDScript).
 2. `godot/assets/ph` n'est pas dans le dépôt : `cd godot && python3 tools/fetch.py`, puis `godot --headless --import`,
-   `python3 tools/imports.py`, encore `--import`, et `python3 tools/catalogue.py`.
+   `python3 tools/imports.py`, encore `--import`, et `python3 tools/catalogue.py`. Images fabriquées, pas dans le dépôt non plus :
+   `python3 tools/emballages.py`, `python3 tools/decals.py`, `python3 tools/sfx.py`.
 3. Essais sans écran (à passer avant chaque envoi, aucun raté, aucune SCRIPT ERROR) :
    `godot --headless --path godot -- --check`, `-- --histoire` (le chapitre joué du début à la fin), `-- --quartiers`.
 4. Vraies images du jeu : `tools/photos.gd` (`--photos=<préfixe> "--vues=nom:x,z,cap,site,morts,geste;…"`). Sans carte

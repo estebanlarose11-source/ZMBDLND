@@ -110,6 +110,7 @@ func build(level: Node3D, quality: int) -> void:
 	mi.mesh = am
 	add_child(mi)
 	kb.commit(self, "Kit")
+	if not _sens.is_empty(): Modeles.multi(self, "rue/panneau_sens", _sens, {"vis": 120.0})
 	print("MOBILIER %d panneaux · %d abribus · %d poubelles · %d lierres" % [signs, shelters, bins, ivy])
 
 ## ------------------------------------------------------------------ carrefours : panneaux et plaques
@@ -145,6 +146,7 @@ func _crossings() -> void:
 			if legs >= 2:
 				_plates(I, i, j)
 
+var _sens := []
 ## Un poteau galvanisé avec un panneau (case k de l'atlas) tourné vers nrm ; un sur dix tordu par un choc.
 func _post(p: Vector2, nrm: Vector3, k: int) -> void:
 	if not _ok(p, 0.3): return
@@ -162,6 +164,9 @@ func _post(p: Vector2, nrm: Vector3, k: int) -> void:
 	var rt := Vector3.UP.cross(nrm).normalized()
 	var up := lean * Vector3.UP
 	rt = lean * rt
+	if k == 1 and Cat.has("rue/panneau_sens"):             # sens interdit : le vrai panneau rouillé (Sketchfab)
+		_sens.append(Transform3D(Basis(rt, up, nrm) * Basis.from_scale(Vector3.ONE * 0.94), c - up * 0.355 + nrm * 0.02)); signs += 1
+		return
 	var u0 := (k % 4) * 0.25
 	var v0 := (k / 4) * 0.5
 	quad(_sign_mat, [c - rt * hs - up * hs, c + rt * hs - up * hs, c + rt * hs + up * hs, c - rt * hs + up * hs],

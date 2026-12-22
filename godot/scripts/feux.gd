@@ -55,6 +55,19 @@ func _surf(me: ArrayMesh, mat: Material, l: Array) -> void:
 func _modele(portee: float, ora: Material) -> ArrayMesh:
 	var me := ArrayMesh.new()
 	var T := func(p: Vector3, r := Vector3.ZERO) -> Transform3D: return Transform3D(Basis.from_euler(r), p)
+	if Cat.has("rue/feu_tete") and Cat.has("rue/feu_mat"):              # de vrais feux (Sketchfab) : le mât, la potence, deux têtes
+		var mat: Array = Modeles.mailles("rue/feu_mat")[0]; var tete: Array = Modeles.mailles("rue/feu_tete")[0]; var o := []; var l := []; var et := []
+		l.append([mat[0], mat[1]])
+		l.append([mat[0], Transform3D(Basis(Vector3.BACK, PI / 2.0).scaled_local(Vector3(0.62, portee / MAT_H, 0.62)), Vector3(0, MAT_H - 0.22, 0)) * mat[1]])
+		for q in [[Vector3(-portee + 0.25, MAT_H - 1.02, 0.21), 1.32], [Vector3(0.0, 2.2, 0.21), 0.9]]:
+			var k: float = q[1]; et.append([tete[0], Transform3D(Basis().scaled(Vector3.ONE * k), q[0]) * tete[1]])
+			o.append([Bloc.cyl(0.092 * k, 0.012 * k, 20, 0.003), T.call(q[0] + Vector3(0, 0.383, 0.082) * k, Vector3(PI / 2, 0, 0))])
+		var acier: Material = mat[0].surface_get_material(0)
+		if _mfeu == null:
+			_mfeu = acier.duplicate(); (_mfeu as BaseMaterial3D).albedo_color = Color(0.5, 0.5, 0.5)      # rouge et vert éteints
+			(_mfeu as BaseMaterial3D).emission_enabled = false
+		_surf(me, acier, l); _surf(me, _mfeu, et); _surf(me, ora, o)
+		return me
 	var fer := [[Bloc.cyl(0.075, MAT_H, 14, 0.004, 0.055), T.call(Vector3(0, MAT_H * 0.5, 0))], [Bloc.cyl(0.15, 0.05, 16), T.call(Vector3(0, 0.025, 0))], [Bloc.box(Vector3(0.17, 0.5, 0.13), 0.01), T.call(Vector3(0, 0.85, -0.02))],
 		[Bloc.cyl(0.045, portee, 12, 0.004, 0.035), T.call(Vector3(-portee * 0.5, MAT_H - 0.12, 0), Vector3(0, 0, PI / 2))], [Bloc.cyl(0.018, 1.25, 8), T.call(Vector3(-0.45, MAT_H - 0.52, 0), Vector3(0, 0, -PI / 4))]]
 	var noir := []; var rouge := []; var vert := []; var orange := []; var blanc := []
@@ -73,6 +86,7 @@ func _modele(portee: float, ora: Material) -> ArrayMesh:
 	_surf(me, _fer, fer); _surf(me, _noir, noir); _surf(me, _blanc, blanc); _surf(me, _rouge, rouge); _surf(me, _vert, vert); _surf(me, ora, orange)
 	return me
 
+var _mfeu: Material
 var _fer: StandardMaterial3D
 var _noir: StandardMaterial3D
 var _blanc: StandardMaterial3D

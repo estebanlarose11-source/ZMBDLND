@@ -115,9 +115,12 @@ func build() -> void:
 				g.rotation.y = PI / 2 if s > 0 else -PI / 2
 			G.level.add_child(g)
 			var h := 0.15 if a.how == "code" else 0.12
-			var m := MeshInstance3D.new(); m.mesh = Bloc.box(Vector3(0.09, h, 0.03), 0.004); m.material_override = body
-			m.position.z = 0.015; g.add_child(m)
-			if a.how == "code":                  # 12 touches
+			var vrai: Node3D = Modeles.pose(g, "objet/lecteur", Vector3(0, -h / 2.0, 0.018), 0.0, 1.1) if a.how == "code" and Cat.has("objet/lecteur") else null
+			if vrai == null:
+				var m := MeshInstance3D.new(); m.mesh = Bloc.box(Vector3(0.09, h, 0.03), 0.004); m.material_override = body
+				m.position.z = 0.015; g.add_child(m)
+			if vrai: pass                        # le vrai digicode (Sketchfab)
+			elif a.how == "code":                  # 12 touches
 				for i in 12:
 					var kk := MeshInstance3D.new(); kk.mesh = Bloc.box(Vector3(0.018, 0.014, 0.006), 0.002)
 					kk.material_override = face
@@ -128,7 +131,7 @@ func build() -> void:
 				pl.position = Vector3(0, -0.015, 0.031); g.add_child(pl)
 			var led := MeshInstance3D.new(); led.mesh = Bloc.box(Vector3(0.012, 0.012, 0.006), 0.002)
 			led.material_override = _mat_off
-			led.position = Vector3(0, h / 2 - 0.018, 0.032); g.add_child(led)
+			led.position = Vector3(0, h / 2 - 0.018, 0.032) if vrai == null else Vector3(0, h / 2 + 0.012, 0.03); g.add_child(led)
 			readers.append({"door": d, "led": led})
 
 func _lit(d: Dictionary) -> void:

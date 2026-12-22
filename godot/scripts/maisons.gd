@@ -217,6 +217,8 @@ func build(level: Node3D, quality: int) -> void:
 		mi.mesh = am
 		node.add_child(mi)
 		kb.commit(node, "Kit")
+		if not _bois.is_empty(): Modeles.multi(node, "bat/porte_bois", _bois, {"vis": 90.0})
+		_bois = []
 		_pieces(node)
 	print("MAISONS %d bâties" % count)
 
@@ -413,6 +415,7 @@ func _window(A: Vector3, t3: Vector3, out: Vector3, cu: float, ww: float, sill: 
 		slab(vm, c, Vector3(hw * 0.5, wh * 0.5 + 0.02, 0.018), bx, vc2)
 
 ## La porte d'entrée (kit, couleur de la maison), son chambranle et le perron de béton (deux marches).
+var _bois := []                       # les vraies portes de bois, posées en lot
 func _door(A: Vector3, t3: Vector3, out: Vector3, cu: float, dw: float, pcol: String) -> void:
 	var u0 := cu - dw * 0.5
 	var k := Vector3(dw / 0.9, 2.15 / 2.1, 1.0)
@@ -435,8 +438,10 @@ func _door(A: Vector3, t3: Vector3, out: Vector3, cu: float, dw: float, pcol: St
 	quad(vm, [p10 + back, p10, p10 + top3, p10 + back + top3], [Vector2(0, 0), Vector2(1, 0), Vector2(1, 2), Vector2(0, 2)], -t3, [dk, dk, dk, dk])
 	quad(vm, [p00 + top3, p10 + top3, p10 + back + top3, p00 + back + top3], [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)], Vector3.DOWN, [dk, dk, dk, dk])
 	quad(_mat("maison_perron"), [p00, p10, p10 + back, p00 + back], [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)], Vector3.UP, [dk, dk, dk, dk])
-	kb.add("porte", Transform3D(b.scaled(k), o), {"peinture": _door_mats[pcol]})
-	if not open:
+	var bois := Cat.has("bat/porte_bois") and absi(int(o.x * 3.7 + o.z * 5.3)) % 3 != 0       # deux sur trois : la vraie porte de bois (Sketchfab)
+	if bois: _bois.append(Transform3D(b.scaled(k), o) * Modeles.porte("bat/porte_bois"))
+	else: kb.add("porte", Transform3D(b.scaled(k), o), {"peinture": _door_mats[pcol]})
+	if not open and not bois:
 		kb.add("poignee", Transform3D(Basis(t3, Vector3.UP, out), _P(A, t3, u0 + dw - 0.08, FL + 1.0, 0.08, out)))
 	# chambranle (dehors, sur le mur)
 	var ch := {"peinture": _mat("kit_peinture")}

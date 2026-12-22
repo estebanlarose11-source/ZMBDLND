@@ -47,6 +47,13 @@ DOSSIERS = {
     "butin":      (SKF, CC_BY, "aucune", 0),
     "recit":      (SKF, CC_BY, "aucune", 0),
     "vivant":     (SKF, CC_BY, "aucune", 0),
+    # les vrais modèles à la place des objets fabriqués par le code (tools/sketchfab/objets.mjs ; auteurs : objets.json)
+    "haut":       (SKF, CC_BY, "aucune", 0),
+    "objet":      (SKF, CC_BY, "aucune", 0),
+    "golf":       (SKF, CC_BY, "aucune", 0),
+    "bijou":      (SKF, CC_BY, "aucune", 0),
+    "bat":        (SKF, CC_BY, "aucune", 0),
+    "bowling":    (SKF, CC_BY, "aucune", 0),
     "game":       ("ancien jeu web (à remplacer, R3)", "maison", "aucune", 0),
     "kit":        ("fait pour le jeu (Blender, tools/blender/kit/kit.py)", "maison", "grille", 0),
     "rues":       ("fait pour le jeu (tools/rues.py, d'après le plan de « Low Poly City v2 »)", "maison", "grille", 0),
@@ -196,6 +203,12 @@ for n in ("blouse", "brute", "civil", "costume", "employee", "femme", "ouvrier",
     AUTEURS["horde/" + n] = AUTEURS["zombies3d/" + n]
 
 
+with open(os.path.join(HERE, "sketchfab", "objets.json"), encoding="utf-8") as f:
+    OBJETS = json.load(f)
+for n, v in OBJETS.items():
+    AUTEURS[n] = (v[0], v[1], "https://sketchfab.com/models/" + v[2])
+
+
 def read_gltf(path):
     if path.endswith(".glb"):
         with open(path, "rb") as f:
@@ -296,7 +309,11 @@ def main():
             key = "web/" + name
         else:
             key = d + "/" + name
+        if d == "bowling" and key not in OBJETS:
+            continue                                # les anciens modèles du bowling : chargés par leur chemin (bowling.gd)
         src, lic, col, q = DOSSIERS[d]
+        if key in OBJETS:
+            lic = OBJETS[key][3]
         j = read_gltf(p)
         size, tris = bounds(j)
         anims = [a.get("name", "") for a in j.get("animations", [])]

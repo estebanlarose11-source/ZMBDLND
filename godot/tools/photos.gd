@@ -3,6 +3,7 @@ extends Node
 ## « corps:… » cap 0 = nord (−z), 90 = ouest. geste : vise, tir, fouille, torche. --q=0..3 règle la qualité.
 var M
 var pre := ""
+var vite := false
 func lancer() -> void:
 	M = G.main
 	var vues := ""
@@ -12,6 +13,7 @@ func lancer() -> void:
 	M.start_game("normal", false)
 	G.quest.power_now(); M._open_doors(); G.act2.done_now()
 	G.cheat.god = true; G.cheat.noz = true
+	vite = "--vite" in OS.get_cmdline_user_args()            # sans ombres et peu d'images avant la photo : bien plus rapide sans carte graphique
 	for v in vues.split(";", false):
 		var nom := v.get_slice(":", 0)
 		var p := v.get_slice(":", 1).split(",")
@@ -49,6 +51,18 @@ func lancer() -> void:
 			for i in 20: M._process(1.0 / 30.0)
 			await _photo("ecran_" + e)
 			G.hud.show_screen("")
+			continue
+		if nom.begins_with("borne"):             # borne3:3 : devant l'interphone n° 3 ; caisse-<id> : devant un point de fouille
+			var bo: Dictionary = G.inter.bornes[int(p[0])]
+			var fw := Vector2(sin(bo.yaw), cos(bo.yaw)) * 1.1
+			p = PackedStringArray([str(bo.p.x + fw.x), str(bo.p.z + fw.y), str(rad_to_deg(bo.yaw)), "-8"])
+		if nom == "helipose":                    # l'hélicoptère de l'évacuation, posé
+			G.extraction.begin()
+			for i in 4000:
+				if G.extraction.st >= 3: break
+				if G.extraction.st == 1: P0()
+				G.extraction.hold = G.extraction.hold_max; G.extraction.tick(1.0 / 20.0)
+			print("hélico st ", G.extraction.st, " ", G.extraction.hpos, " cap ", G.extraction.hyaw)
 			continue
 		if nom.begins_with("cine/"):
 			await _cine(nom.substr(5), p)
@@ -128,7 +142,13 @@ func _ami(i: int, g: String) -> void:
 	if R._h: R._h.ap.advance(1.0 / 15.0)      # les images dessinées sont trop peu nombreuses pour l'animation
 
 func _photo(nom: String) -> void:
-	for i in 8: await get_tree().process_frame
+	if vite:
+		for l in get_tree().root.find_children("*", "Light3D", true, false):
+			l.shadow_enabled = false
+			if not l is DirectionalLight3D: l.visible = false          # moins de variantes de shaders à fabriquer
+		M.env.fog_enabled = false; M.env.glow_enabled = false; M.env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		M.env.ambient_light_color = Color(0.8, 0.82, 0.85); M.env.ambient_light_energy = 0.7; G.hud.visible = false
+	for i in (2 if vite else 8): await get_tree().process_frame
 	if DisplayServer.get_name() == "headless": return
 	await RenderingServer.frame_post_draw
 	var im := get_viewport().get_texture().get_image()
@@ -199,3 +219,6 @@ func _poids() -> void:
 	var l := par.keys(); l.sort_custom(func(a, b): return par[a][0] > par[b][0])
 	print("POIDS total ", tot / 1000, " k")
 	for k in l.slice(0, 30): print("POIDS ", par[k][0] / 1000, " k · ", par[k][1], " copies · ", par[k][2], " lots · ", k)
+
+func P0() -> void:
+	G.player.x = G.extraction.LZ.x; G.player.z = G.extraction.LZ.y

@@ -201,6 +201,11 @@ var _multi := {}                      # [modèle, pièce, ancre] (en texte) → 
 var _grass := []                      # touffes d'herbe : [Transform3D, couleur (case de l'atlas, sécheresse)]
 var _chain: Material
 
+var _lots := {}                       # les vrais modèles Sketchfab : id → transformations
+func _poses(id: String, xf: Transform3D) -> void:
+	if not _lots.has(id): _lots[id] = []
+	_lots[id].append(xf)
+
 func _add(model: String, part_: String, anchor: Vector3, xf: Transform3D) -> void:
 	var k := model + "|" + part_ + "|" + var_to_str(anchor)
 	if not _multi.has(k): _multi[k] = []
@@ -268,6 +273,7 @@ func build(level: Node3D, quality: int) -> void:
 			gi.visibility_range_end = 68.0
 			gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			node.add_child(gi)
+		Modeles.lots(node, _lots, 150.0)
 		for k in _multi:
 			var p: PackedStringArray = k.split("|")
 			var small := p[0].begins_with("jardin/") or p[0] == "vivant/feuilles" or p[0].contains("weed") or p[0].contains("grass") or p[0].contains("nettle") or p[0].contains("dandelion") \
@@ -361,6 +367,12 @@ func _muret(a: Vector3, b: Vector3, hh: float, mat: String, tint: Color, grille:
 
 ## Palissade de planches verticales sur deux traverses, poteaux tous les 2 m ; planches qui manquent ou penchent.
 func _palissade(a: Vector3, b: Vector3) -> void:
+	if Cat.has("rue/cloture"):                             # la vraie clôture de bois (Sketchfab), par panneaux de 2 m
+		var tv := (b - a).normalized(); var lv := a.distance_to(b); var nv := maxi(1, roundi(lv / 2.0)); var pas := lv / nv
+		for i in nv:
+			var pen := rng.randf_range(-0.05, 0.05) if rng.randf() < 0.3 else 0.0
+			_poses("rue/cloture", Transform3D(Basis(tv * (pas / 2.0), Vector3.UP, tv.cross(Vector3.UP)) * Basis(Vector3.RIGHT, pen), a + tv * (pas * (i + 0.5))))
+		return
 	var t := (b - a).normalized()
 	var Lm := a.distance_to(b)
 	var nrm := t.cross(Vector3.UP)
@@ -387,6 +399,12 @@ func _palissade(a: Vector3, b: Vector3) -> void:
 
 ## Haie de troènes (buissons Poly Haven serrés), inégale, plus ou moins taillée.
 func _haie(a: Vector3, b: Vector3) -> void:
+	if Cat.has("rue/haie"):                                # la vraie haie taillée (Sketchfab), par morceaux de 2 m
+		var tv := (b - a).normalized(); var lv := a.distance_to(b); var nv := maxi(1, roundi(lv / 1.9)); var pas := lv / nv
+		for i in nv:
+			var s := 1.0 if rng.randf() < 0.5 else -1.0      # retournée une fois sur deux : pas deux morceaux pareils
+			_poses("rue/haie", Transform3D(Basis(tv * (s * pas / 1.9), Vector3.UP * rng.randf_range(1.1, 1.3), tv.cross(Vector3.UP) * (s * rng.randf_range(0.95, 1.15))), a + tv * (pas * (i + 0.5))))
+		return
 	var t := (b - a).normalized()
 	var Lm := a.distance_to(b)
 	var k := 0.3

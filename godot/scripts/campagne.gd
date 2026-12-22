@@ -185,7 +185,10 @@ func _cooler() -> void:
 	_mi(_box(0.58, 0.06, 0.4), M.cool, Vector3(0, 0.03, 0.19), Vector3.ZERO, cooler_lid)
 	var vial := _mi(CylinderMesh.new(), M.led_b, Vector3(0, 0.3, 0), Vector3.ZERO, c)
 	(vial.mesh as CylinderMesh).top_radius = 0.025; (vial.mesh as CylinderMesh).bottom_radius = 0.025; (vial.mesh as CylinderMesh).height = 0.12
-	vial.name = "flacon"
+	if Cat.has("objet/fiole"):
+		vial.free(); var fl := Modeles.pose(c, "objet/fiole", Vector3(0, 0.24, 0), 0.0, 1.0); fl.name = "flacon"
+		vial = null
+	else: vial.name = "flacon"
 	cooler_light = OmniLight3D.new()
 	cooler_light.light_color = Color(0.4, 0.75, 1.0)
 	cooler_light.light_energy = 0.9
@@ -249,9 +252,10 @@ func _camp() -> void:
 	g.add_child(fl)
 	# tentes, caisses, barrières, groupe électrogène
 	for tx in [36.0, 42.5]:
-		var pm := PrismMesh.new(); pm.size = Vector3(4.2, 2.7, 5.6)
-		var te := _mi(pm, M.canvas, Vector3(tx, 1.35, 138.6), Vector3.ZERO, g)
-		te.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		if not Modeles.pose(g, "camp/tente3", Vector3(tx, 0, 138.6), TENTE, 1.36):
+			var pm := PrismMesh.new(); pm.size = Vector3(4.2, 2.7, 5.6)
+			var te := _mi(pm, M.canvas, Vector3(tx, 1.35, 138.6), Vector3.ZERO, g)
+			te.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		_slab(Vector3(tx - 0.35, 0.9, 135.79), Vector3(tx + 0.35, 1.05, 135.8), M.red, g)
 		_slab(Vector3(tx - 0.075, 0.62, 135.79), Vector3(tx + 0.075, 1.33, 135.8), M.red, g)
 		L.block(tx - 2.0, 136.0, tx + 2.0, 141.2, 2.6)
@@ -260,8 +264,21 @@ func _camp() -> void:
 	_prop("ammo_box", Vector3(0.5, 0.3, 0.3), Vector3(25.2, 0, 143.2), 0.6)
 	_prop("portable_generator", Vector3(0.9, 0.7, 0.6), Vector3(23.4, 0, 146.0), 1.4, true)
 	_prop("medical_box", Vector3(0.4, 0.3, 0.3), Vector3(31.5, 0, 141.0), 0.3)
+	_vrai_camp(g)
 	for bx in [3.0, 6.0, 9.0]:
 		_prop("concrete_road_barrier", Vector3(2.4, 1.0, 0.7), Vector3(bx, 0, 136.4), 0.0, true)
+
+## Les vraies pièces du camp (Sketchfab) : blocs de béton, barrières et caisses de l'armée.
+const TENTE := PI / 2.0
+func _vrai_camp(g: Node3D) -> void:
+	for p in [["camp/beton", 33.0, 145.0, 0.04], ["camp/caisses", 35.0, 143.2, 1.5],
+			["camp/beton", 11.6, 136.4, PI / 2.0], ["camp/beton", 0.6, 136.3, PI / 2.0 + 0.12], ["camp/barriere", 39.2, 135.2, PI / 2.0], ["camp/barriere", 41.3, 135.1, PI / 2.0 + 0.08],
+			["camp/caisses", 26.6, 142.6, 0.3]]:
+		if not Cat.has(p[0]): continue
+		var b := Modeles.boite(p[0]).size
+		if absf(sin(p[3])) > 0.7: b = Vector3(b.z, b.y, b.x)
+		Modeles.pose(g, p[0], Vector3(p[1], 0, p[2]), p[3])
+		L.block(p[1] - b.x * 0.5, p[2] - b.z * 0.5, p[1] + b.x * 0.5, p[2] + b.z * 0.5, b.y)
 
 func _quad(w: float, h: float) -> QuadMesh:
 	var q := QuadMesh.new(); q.size = Vector2(w, h); return q

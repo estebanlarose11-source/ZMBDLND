@@ -156,21 +156,25 @@ func _model() -> Node3D:
 	box.call(Vector3(0.14, 1.12, 0.1), Vector3(0, 0.58, 0), paint)                # poteau
 	box.call(Vector3(0.28, 0.42, 0.16), Vector3(0, 1.34, 0), paint)               # tête
 	box.call(Vector3(0.24, 0.36, 0.012), Vector3(0, 1.34, 0.086), inox)           # façade inox
+	var vrai := Modeles.pose(root, "rue/interphone", Vector3(0, 1.19, 0.095), 0.0, 1.0) if Cat.has("rue/interphone") else null
+	if vrai:                                                       # la vraie platine (Sketchfab, scannée), debout sur la tête
+		vrai.scale = Vector3(0.47, 1.0, 0.5)
 	# la grille du haut-parleur : 5 fentes
-	for k in 5:
+	for k in (0 if vrai else 5):
 		box.call(Vector3(0.13, 0.008, 0.006), Vector3(0, 1.45 + k * 0.016, 0.094), dark)
 	var btn := MeshInstance3D.new()
 	var cy := CylinderMesh.new(); cy.top_radius = 0.028; cy.bottom_radius = 0.03; cy.height = 0.014
 	btn.mesh = cy; btn.material_override = red
 	btn.rotation.x = PI / 2; btn.position = Vector3(0, 1.3, 0.097)
 	root.add_child(btn)
+	btn.visible = vrai == null
 	var led: MeshInstance3D = box.call(Vector3(0.018, 0.018, 0.008), Vector3(0.075, 1.3, 0.095), led_new, "Voyant")
 	led.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var lab := Label3D.new()
 	lab.text = "INTERPHONE"
 	lab.font_size = 22; lab.pixel_size = 0.0011; lab.outline_size = 0
 	lab.modulate = Color(0.12, 0.12, 0.12)
-	lab.position = Vector3(0, 1.2, 0.093)
+	lab.position = Vector3(0, 1.16 if vrai else 1.2, 0.0935)
 	root.add_child(lab)
 	var glow := OmniLight3D.new()
 	glow.light_color = Color(1.0, 0.75, 0.4); glow.light_energy = 0.25; glow.omni_range = 1.4

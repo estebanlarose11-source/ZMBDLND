@@ -599,12 +599,14 @@ func _opening(g: Node3D, d: Node3D, axis: String, lo: float, hi: float, mid: flo
 					var hinge := _at(axis, mid, (s0 + 0.08) if sd > 0 else (s1 - 0.08), 0.0)
 					var pv := Node3D.new(); pv.position = hinge; g.add_child(pv)
 					var xv: Vector3 = sv * sd
-					Kit.put(pv, "porte", Transform3D(Basis(xv * (lw / 0.9), Vector3.UP * (2.22 / 2.1), xv.cross(Vector3.UP)), Vector3.ZERO), dm)
+					var pt := Transform3D(Basis(xv * (lw / 0.9), Vector3.UP * (2.22 / 2.1), xv.cross(Vector3.UP)), Vector3.ZERO)
+					if Cat.has("bat/porte_metal"): Modeles.place(pv, "bat/porte_metal", pt * Modeles.porte("bat/porte_metal")); pvs.append(pv); continue
+					Kit.put(pv, "porte", pt, dm)
 					Kit.put(pv, "poignee", Transform3D(Basis(xv, Vector3.UP, xv.cross(Vector3.UP)), xv * (lw - 0.065) + Vector3(0, 1.05, 0)))
 					pvs.append(pv)
 				for sdn in [-1.0, 1.0]:
 					var lb := _text(txt, 36, Color("#e6e0cf"), Vector3.ZERO, 0.0, pvs[0])
-					lb.position = sv * (lw / 2.0) + Vector3(0, 1.62, 0) + _nrm(axis, sdn) * 0.026
+					lb.position = sv * (lw / 2.0) + Vector3(0, 2.06 if Cat.has("bat/porte_metal") else 1.62, 0) + _nrm(axis, sdn) * 0.034
 					lb.rotation.y = (0.0 if sdn > 0 else PI) if axis == "z" else (PI / 2 if sdn > 0 else -PI / 2)
 				leaves[txt] = pvs
 		"glass", "broken", "shutter":
@@ -625,10 +627,15 @@ func _opening(g: Node3D, d: Node3D, axis: String, lo: float, hi: float, mid: flo
 			else:
 				# rideau de fer baissé côté rue (lames ondulées du kit), son caisson en haut
 				var o := outer + osign * 0.12
-				for j in 3:
+				var vrai := Cat.has("bat/rideau")
+				if vrai:                                    # le vrai rideau roulant (Sketchfab), par travées
+					var bs := Modeles.boite("bat/rideau").size; var nt := maxi(1, roundi((len_ + 0.1) / bs.x)); var lt := (len_ + 0.1) / nt
+					var xr := Vector3.UP.cross(on)
+					for j in nt: Modeles.place(g, "bat/rideau", Transform3D(Basis(xr * (lt / bs.x), Vector3.UP * (3.02 / bs.y), on), _at(axis, o, s0 - 0.05 + lt * (j + 0.5), 0.0)), 120.0)
+				for j in (0 if vrai else 3):
 					kb.run("rideau_fer", _at(axis, o, s0 - 0.05, 2.75 * j / 3.0), _at(axis, o, s1 + 0.05, 2.75 * j / 3.0), on, rid,
 						Vector3(1, 2.75 / 3.0, 1))
-				_piece(axis, minf(o, o + osign * 0.3), maxf(o, o + osign * 0.3), s0 - 0.1, s1 + 0.1, 2.75, 3.05, rid.metal, g)
+				if not vrai: _piece(axis, minf(o, o + osign * 0.3), maxf(o, o + osign * 0.3), s0 - 0.1, s1 + 0.1, 2.75, 3.05, rid.metal, g)
 				_piece(axis, mid - 0.01, mid + 0.01, s0, s1, 0.52, 2.7, M.dark, g)
 		"window", "barwin", "boarded":
 			_piece(axis, lo, hi, s0, s1, 0.0, 1.0, mat, g)
@@ -866,6 +873,8 @@ func _pharmacie(d: Node3D, g: Node3D) -> void:
 	_prop("cardboard_box_01", Vector3(0.6, 0.5, 0.6), Vector3(13.4, 0, 60.1), 0.05, d, true)   # le stabilisant est posé dessus (quetes.gd)
 	_prop("medical_box", Vector3(0.45, 0.3, 0.35), Vector3(14.3, 0, 60.4), -0.3, d)
 	_prop("medical_box", Vector3(0.45, 0.3, 0.35), Vector3(12.6, 0, 60.5), 0.5, d)
+	if Cat.has("bat/pharmacie"):
+		for x in [13.35, 14.4]: _prop("bat/pharmacie", Vector3(0.9, 0.95, 0.4), Vector3(x, 1.35, 59.36), 0.0, d)   # armoires à pharmacie (Sketchfab)
 	_slab(Vector3(15.3, 0, 59.2), Vector3(16.4, 1.9, 59.9), M.white, d)       # frigo à vaccins
 	_slab(Vector3(15.36, 0.15, 59.9), Vector3(16.34, 1.8, 59.93), M.glass, d)
 	L.block(15.3, 59.2, 16.4, 59.9, 1.9)
@@ -978,8 +987,10 @@ func _commissariat(d: Node3D, g: Node3D) -> void:
 	L.block(-3.32, 66.9, -2.83, 68.95, 2.0)
 	_prop("ammo_box", Vector3(0.5, 0.3, 0.3), Vector3(-6.4, 0, 68.1), 0.3, d)
 	# râtelier mural : huit places, il reste deux fusils et un fusil à pompe (le reste est parti avec les policiers)
-	_slab(Vector3(-2.88, 0.55, 69.3), Vector3(-2.82, 2.05, 71.1), M.wood, d)
-	for i in 8:
+	var arm := Modeles.pose(d, "bat/ratelier", Vector3(-3.09, 0, 70.2), 0.0)       # la vraie armoire aux fusils (Sketchfab)
+	if arm: arm.scale = Vector3(1.0, 1.25, 1.35)
+	else: _slab(Vector3(-2.88, 0.55, 69.3), Vector3(-2.82, 2.05, 71.1), M.wood, d)
+	for i in (0 if arm else 8):
 		_slab(Vector3(-3.0, 0.62, 69.36 + i * 0.22), Vector3(-2.88, 0.7, 69.44 + i * 0.22), M.frame, d)
 		_slab(Vector3(-3.02, 1.68, 69.36 + i * 0.22), Vector3(-2.88, 1.76, 69.44 + i * 0.22), M.frame, d)
 	# les armes (sans les bras du joueur) sont posées au premier passage, quand les armes du jeu sont chargées (tick)
@@ -1228,6 +1239,10 @@ func _hopital(d: Node3D, g: Node3D) -> void:
 	_text("SYNTHÈSE", 64, Color("#1d2a36"), Vector3(50.32, 1.6, 100.6), -PI / 2, d)
 	_slab(Vector3(50.55, 1.75, 100.3), Vector3(51.15, 2.05, 100.9), M.steel, d)       # centrifugeuse dessus
 	L.block(50.4, 100.0, 51.3, 101.8, 1.75)
+	if Cat.has("bat/machine"): _prop("bat/machine", Vector3(0.8, 1.6, 1.0), Vector3(50.95, 0, 102.35), 0.0, d, true)       # la hotte du labo (Sketchfab)
+	if Cat.has("objet/seringue"):
+		for q in [[43.0, 98.35, 0.4], [46.1, 100.45, 1.9]]: Modeles.pose(d, "objet/seringue", Vector3(q[0], 0.925, q[1]), q[2], 1.0, 20.0)
+		for q in [[42.5, 98.2], [42.62, 98.3], [44.4, 98.3], [45.8, 100.5], [45.9, 100.62]]: Modeles.pose(d, "objet/fiole", Vector3(q[0], 0.92, q[1]), q[0], 1.0, 20.0)
 	# verre brisé, sang, papiers ; le tube du labo grésille
 	for i in 26:
 		var p := Vector3(rng.randf_range(42.0, 48.5), 0.01, rng.randf_range(99.0, 102.6))

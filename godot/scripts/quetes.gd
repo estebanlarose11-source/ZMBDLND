@@ -122,6 +122,8 @@ func build() -> void:
 	stab_node = Node3D.new(); stab_node.position = STAB; add_child(stab_node)
 	_mi(_box(0.32, 0.14, 0.22), M.white, Vector3(0, 0.07, 0), stab_node)
 	_mi(_box(0.325, 0.03, 0.225), M.blue, Vector3(0, 0.08, 0), stab_node)
+	for k in 3: Modeles.pose(stab_node, "objet/fiole", Vector3(-0.08 + k * 0.08, 0.14, -0.05), k * 1.1)
+	Modeles.pose(stab_node, "objet/seringue", Vector3(0, 0.145, 0.075))
 	_text("STABILISANT", 20, Color("#123a7a"), Vector3(0, 0.145, 0), Vector3(-PI / 2, 0, 0), stab_node)
 	_glow("stab", STAB, Color(0.6, 0.8, 1.0))
 	# le plan des égouts et la clé de la plaque, sur un bureau du commissariat
@@ -164,8 +166,9 @@ func build() -> void:
 	led = _mi(SphereMesh.new(), M.led_r, Vector3(MACHINE.x - 0.03, 1.55, 100.35), self)
 	led.scale = Vector3.ONE * 0.035
 	vial_node = Node3D.new(); vial_node.position = Vector3(MACHINE.x + 0.15, 0.5, 101.38); add_child(vial_node); vial_node.visible = false
-	_mi(_cyl(0.022, 0.1, 12), M.vial, Vector3(0, 0.05, 0), vial_node)
-	_mi(_cyl(0.024, 0.025, 12), M.blue, Vector3(0, 0.11, 0), vial_node)
+	if not Modeles.pose(vial_node, "objet/fiole", Vector3.ZERO):
+		_mi(_cyl(0.022, 0.1, 12), M.vial, Vector3(0, 0.05, 0), vial_node)
+		_mi(_cyl(0.024, 0.025, 12), M.blue, Vector3(0, 0.11, 0), vial_node)
 	# les projecteurs du camp (éteints tant que le groupe électrogène n'a pas de carburant)
 	for f in [[Vector3(5.0, 0, 139.5), Vector3(17.0, 0, 135.5)], [Vector3(31.5, 0, 144.5), Vector3(22.0, 0, 136.0)],
 			[Vector3(43.5, 0, 132.5), Vector3(28.0, 0, 135.0)]]:

@@ -13,9 +13,10 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { NodeIO, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { metalRough, prune, dedup, textureCompress, cloneDocument, weld, simplify, flatten, join } from '@gltf-transform/functions';
+import { metalRough, prune, dedup, textureCompress, cloneDocument, weld, simplify, flatten, join, compactPrimitive } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
+import { OBJETS } from './objets.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ASSETS = path.resolve(HERE, '../../assets');
@@ -24,8 +25,10 @@ const CACHE = path.resolve(HERE, '.cache');
 // id : [uid, réglages] — keep = nœuds gardés (regex sur le nom), drop = nœuds enlevés, h / l = taille réelle,
 // tri = triangles au plus (err = écart permis en simplifiant), tex = taille des textures, anim = garder squelette et animations, ry = rotation (degrés),
 // efface = rectangles de la texture couleur repeints de leur couleur médiane (texte, marque : [x0, y0, x1, y1] de 0 à 1),
+// bout = (min, max, n) => garder ce morceau relié ? (l2 / h2 = taille du morceau seul ; place = le laisser à sa place),
 // teinte = [r, g, b, lueur] de la matière, nojoin = garder les morceaux à part (portes qui s'ouvrent)
 export const LISTE = {
+  ...OBJETS,
   // ── 1. le craft : les pièces (≈ 15 à 40 cm, posées sur l'établi)
   'craft/ferraille': ['1e57de80d46442a38c8c5b2fb06888f4', { l: 0.45, tri: 12000 }],   // Scrap Metal, rurre
   'craft/ressort': ['fc3784f48d824164b76693ab01f9d092', { l: 0.16, tri: 8000 }],
@@ -193,9 +196,9 @@ function normalize(doc, o) {
   return d.map((v) => +(v * s).toFixed(3));
 }
 // texte ou marque effacé : chaque rectangle est repeint de sa couleur médiane, avec un léger grain
-async function efface(doc, rects) {
+async function efface(doc, rects, mat) {
   const tex = new Set();
-  for (const m of doc.getRoot().listMaterials()) { const t = m.getBaseColorTexture(); if (t) tex.add(t); }
+  for (const m of doc.getRoot().listMaterials()) { const t = m.getBaseColorTexture(); if (t && (!mat || new RegExp(mat).test(m.getName()))) tex.add(t); }
   for (const t of tex) {
     const img = sharp(Buffer.from(t.getImage()));
     const { width: w, height: h } = await img.metadata();
@@ -215,10 +218,44 @@ async function efface(doc, rects) {
     t.setImage(new Uint8Array(await sharp(raw, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer())).setMimeType('image/png');
   }
 }
+// ne garder que certains morceaux d'un maillage (couvercle, goutte…) : morceaux reliés, mesurés dans le modèle déjà remis à
+// sa taille ; bout(min, max, nTriangles, matière) → vrai = on garde. Puis il est recentré (et remis à la taille `l2` / `h2`).
+function morceaux(doc, bout) {
+  const scene = doc.getRoot().getDefaultScene() || doc.getRoot().listScenes()[0];
+  const vus = new Set(), originaux = new Map(doc.getRoot().listMeshes().map((m) => [m, m.listPrimitives().map((p) => p.clone())]));
+  scene.traverse((n) => {
+    let me = n.getMesh(); if (!me) return;
+    if (vus.has(me)) { const c = doc.createMesh(me.getName()); for (const p of originaux.get(me)) c.addPrimitive(p.clone()); n.setMesh(c); me = c; }   // maillage partagé par deux objets
+    vus.add(me);
+    const M = n.getWorldMatrix();
+    for (const p of me.listPrimitives()) {
+      const a = p.getAttribute('POSITION'), N = a.getCount(), I = p.getIndices(), ix = I ? I.getArray() : Uint32Array.from({ length: N }, (_, i) => i);
+      const P = [], cle = new Map(), rep = new Int32Array(N), e = [];
+      for (let i = 0; i < N; i++) {
+        a.getElement(i, e);
+        P.push([0, 1, 2].map((k) => M[k] * e[0] + M[4 + k] * e[1] + M[8 + k] * e[2] + M[12 + k]));
+        const c = P[i].map((v) => Math.round(v * 1e4)).join(); if (!cle.has(c)) cle.set(c, i); rep[i] = cle.get(c);
+      }
+      const pere = Int32Array.from({ length: N }, (_, i) => i), f = (i) => { while (pere[i] !== i) i = pere[i] = pere[pere[i]]; return i; };
+      for (let t = 0; t < ix.length; t += 3) { const r = f(rep[ix[t]]); pere[f(rep[ix[t + 1]])] = r; pere[f(rep[ix[t + 2]])] = f(r); }
+      const B = new Map();
+      for (let t = 0; t < ix.length; t += 3) {
+        const r = f(rep[ix[t]]); if (!B.has(r)) B.set(r, { mn: [1e9, 1e9, 1e9], mx: [-1e9, -1e9, -1e9], n: 0 }); const b = B.get(r); b.n++;
+        for (let j = 0; j < 3; j++) for (let k = 0; k < 3; k++) { const v = P[ix[t + j]][k]; b.mn[k] = Math.min(b.mn[k], v); b.mx[k] = Math.max(b.mx[k], v); }
+      }
+      const ok = new Map([...B].map(([r, b]) => [r, bout(b.mn, b.mx, b.n, p.getMaterial()?.getName() || '')])), out = [];
+      for (let t = 0; t < ix.length; t += 3) if (ok.get(f(rep[ix[t]]))) out.push(ix[t], ix[t + 1], ix[t + 2]);
+      if (!out.length) { me.removePrimitive(p); continue; }
+      p.setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(out)).setBuffer(doc.getRoot().listBuffers()[0]));
+      compactPrimitive(p);
+    }
+  });
+}
 export async function make(id, raw, o, outFile) {
   const doc = cloneDocument(await io.read(raw));
   cut(doc, o.keep, o.drop);
-  if (o.efface) await efface(doc, o.efface);
+  if (o.efface) await efface(doc, o.efface, o.effaceMat);                 // effaceMat = seulement cette matière
+  if (o.lisse) for (const m of doc.getRoot().listMaterials()) m.setNormalTexture(null).setMetallicRoughnessTexture(null).setRoughnessFactor(0.45).setMetallicFactor(0.6);   // lisse = sans relief (marque gravée)
   if (o.teinte) for (const m of doc.getRoot().listMaterials()) {
     const [r, g, b, e] = o.teinte;
     m.setBaseColorTexture(null).setBaseColorFactor([r, g, b, 1]).setEmissiveFactor([r * e, g * e, b * e]).setRoughnessFactor(0.15).setMetallicFactor(0);
@@ -234,13 +271,17 @@ export async function make(id, raw, o, outFile) {
     await MeshoptSimplifier.ready;
     await doc.transform(weld(), simplify({ simplifier: MeshoptSimplifier, ratio: max / t0, error: o.err || 0.002, lockBorder: false }));
   }
-  const dims = normalize(doc, o);
+  let dims = normalize(doc, o);
+  if (o.bout) {
+    morceaux(doc, o.bout); await doc.transform(prune());
+    if (!o.place) dims = normalize(doc, { l: o.l2, h: o.h2 });   // place : garder sa place dans le modèle entier
+  }
   await doc.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 86, resize: [o.tex || 1024, o.tex || 1024] }), prune());
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
   await io.write(outFile, doc);
   console.log(`${id} : ${(fs.statSync(outFile).size / 1e6).toFixed(2)} Mo, ${t0} → ${tris(doc)} tri, ${dims.join(' × ')} m`);
 }
-async function info(id, raw) {
+export async function info(id, raw) {
   const doc = await io.read(raw), r = doc.getRoot();
   const sc = r.getDefaultScene() || r.listScenes()[0], b = getBounds(sc);
   const d = [0, 1, 2].map((i) => +(b.max[i] - b.min[i]).toFixed(3));

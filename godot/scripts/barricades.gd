@@ -21,8 +21,15 @@ func build() -> void:
 func _planche(p: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new(); rng.seed = hash(p.id) + p.n
 	var m := MeshInstance3D.new()
-	m.mesh = Bloc.box(Vector3(LARGE + 0.5, 0.2, 0.035), 0.004)
-	m.material_override = _beton
+	var vraies := Modeles.mailles("objet/planche2") if Cat.has("objet/planche2") else []
+	if vraies.is_empty(): m.mesh = Bloc.box(Vector3(LARGE + 0.5, 0.2, 0.035), 0.004); m.material_override = _beton
+	else:                                      # une vraie planche (Sketchfab), à plat contre l'ouverture
+		var v: Array = vraies[(p.n + absi(hash(p.id))) % vraies.size()]
+		var bb: AABB = v[1] * (v[0] as Mesh).get_aabb(); var c := bb.get_center()
+		var pl := MeshInstance3D.new(); pl.mesh = v[0]; pl.visibility_range_end = 70.0; pl.layers = 1 | 1024
+		var e := Basis.from_scale(Vector3((LARGE + 0.5) / bb.size.x, 1.15, 0.7))
+		pl.transform = Transform3D(Basis(Vector3.RIGHT, PI / 2.0) * e, Vector3.ZERO) * Transform3D(Basis(), -c) * v[1]
+		m.add_child(pl)
 	m.position = Vector3(p.c.x + rng.randf_range(-0.08, 0.08), [0.7, 1.22, 1.72][p.n], p.c.y + [0.16, -0.16, 0.2][p.n])
 	m.rotation.z = rng.randf_range(-0.09, 0.09)
 	m.visibility_range_end = 70.0

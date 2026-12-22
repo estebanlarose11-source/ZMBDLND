@@ -1,0 +1,410 @@
+{
+ "haut/maison1": [
+  "Tramain House 1 [France]",
+  "Lost Gecko",
+  "ba987b3d4a1e4b96822048f5cc32c4ec",
+  "CC BY 4.0"
+ ],
+ "haut/maison2": [
+  "Fumay House 1 [France]",
+  "Lost Gecko",
+  "b75d4fbbee614c4898ee5214b9fd04aa",
+  "CC BY 4.0"
+ ],
+ "haut/maison3": [
+  "Troyes House 3 [France]",
+  "Lost Gecko",
+  "0bbe8284b4db4c60970dd4ebb01ea6f2",
+  "CC BY 4.0"
+ ],
+ "haut/maison4": [
+  "Dijon House 1 [France]",
+  "Lost Gecko",
+  "4b83e5dfcef540a8b5595f925a5d66d4",
+  "CC BY 4.0"
+ ],
+ "haut/maison5": [
+  "Moncontour House 1 [France]",
+  "Lost Gecko",
+  "0589263b712f4d7d86161213bc38ac62",
+  "CC BY 4.0"
+ ],
+ "haut/maison6": [
+  "Bourges House 1 [France]",
+  "Lost Gecko",
+  "37204672266b4ca896e7e5d2807c3efb",
+  "CC BY 4.0"
+ ],
+ "haut/maison7": [
+  "Bourges House 2 [France]",
+  "Lost Gecko",
+  "cc90d39b7473406aa876b1f9e542334f",
+  "CC BY 4.0"
+ ],
+ "haut/maison8": [
+  "Laval House 1 [France]",
+  "Lost Gecko",
+  "7cc11da859b94699b2151d68b7700e09",
+  "CC BY 4.0"
+ ],
+ "haut/maison9": [
+  "Le Mans House 2 [France]",
+  "Lost Gecko",
+  "e4243d45b981443f9042a2a48e2f7040",
+  "CC BY 4.0"
+ ],
+ "haut/barre": [
+  "LOW POLY - SOVIET  APARTMENT BUILDING 8K",
+  "Colin.Greenall",
+  "05229ac1d1f94e6c8cacaad91110c602",
+  "CC BY 4.0"
+ ],
+ "haut/eglise": [
+  "Couvent des Récollets, Nivelles [Belgium]",
+  "Lost Gecko",
+  "3ae37297e7df4d3c9d2a8410579e1d03",
+  "CC BY 4.0"
+ ],
+ "haut/grue": [
+  "Tower Crane",
+  "Chamod1999",
+  "49851dc7a51b43bda6aea06856c26a85",
+  "CC BY 4.0"
+ ],
+ "haut/chateau_eau": [
+  "Water Tower Water Tanker_14_MB",
+  "Mehdi Shahsavan",
+  "69811beb5b2d4c31901b3c99e1fcf219",
+  "CC BY 4.0"
+ ],
+ "haut/pylone": [
+  "Broadcast tower (Game ready)",
+  "PT34",
+  "e0bd9e8f693c496280e0afeb32fece26",
+  "CC BY 4.0"
+ ],
+ "objet/coffre": [
+  "Medieval Chest",
+  "Melon Polygons",
+  "1be4b664c1774fb080a9b0520c3ac786",
+  "CC BY 4.0"
+ ],
+ "objet/coffre_couvercle": [
+  "Medieval Chest",
+  "Melon Polygons",
+  "1be4b664c1774fb080a9b0520c3ac786",
+  "CC BY 4.0"
+ ],
+ "objet/aspi_cuve": [
+  "Vacuum Cleaner",
+  "Rescue3D Assets",
+  "ff52b849a1c84e7d89a9319977a6cdbc",
+  "CC BY 4.0"
+ ],
+ "objet/aspi_tuyau": [
+  "Vacuum Cleaner",
+  "Rescue3D Assets",
+  "ff52b849a1c84e7d89a9319977a6cdbc",
+  "CC BY 4.0"
+ ],
+ "objet/jauge": [
+  "Pressure gauge",
+  "takeboncog",
+  "95cf5b63b15549a2a173bb480577b6a9",
+  "CC BY 4.0"
+ ],
+ "objet/bocal": [
+  "Glass vial bottle",
+  "Rylae Shylna",
+  "2e11c09a24194eefb0f83b7ddd0e33b0",
+  "CC BY 4.0"
+ ],
+ "objet/goutte": [
+  "Ornate Ouija Board and Planchette",
+  "Glowbox 3D",
+  "4ae668353c3647ceb18e6ccc0f793af8",
+  "CC BY 4.0"
+ ],
+ "rue/feu_tete": [
+  "Traffic Light",
+  "Pieter Ferreira",
+  "19a176596eb94d5e832cd12083a1cd4c",
+  "CC BY 4.0"
+ ],
+ "rue/feu_mat": [
+  "Traffic Light",
+  "Pieter Ferreira",
+  "19a176596eb94d5e832cd12083a1cd4c",
+  "CC BY 4.0"
+ ],
+ "camp/helico": [
+  "Sikorsky UH-60M Blackhawk",
+  "Muhamad Mirza Arrafi",
+  "12b4e525676a49678ac3006b360c8750",
+  "CC BY 4.0"
+ ],
+ "camp/helico_rotor": [
+  "Sikorsky UH-60M Blackhawk",
+  "Muhamad Mirza Arrafi",
+  "12b4e525676a49678ac3006b360c8750",
+  "CC BY 4.0"
+ ],
+ "camp/helico_queue": [
+  "Sikorsky UH-60M Blackhawk",
+  "Muhamad Mirza Arrafi",
+  "12b4e525676a49678ac3006b360c8750",
+  "CC BY 4.0"
+ ],
+ "camp/helico_porte": [
+  "Sikorsky UH-60M Blackhawk",
+  "Muhamad Mirza Arrafi",
+  "12b4e525676a49678ac3006b360c8750",
+  "CC BY 4.0"
+ ],
+ "golf/moulin": [
+  "Windmill",
+  "bobrik00",
+  "2c54d1c79d27428aaea4d0909cae0635",
+  "CC BY 4.0"
+ ],
+ "golf/balle": [
+  "Golf Ball",
+  "farooq.smurf",
+  "c7c9bd93d57d454e90af30bff5ee5877",
+  "CC BY 4.0"
+ ],
+ "golf/flamant": [
+  "Flamingo Golf Putter",
+  "Gravity Jack",
+  "3bb6dc52de404fac8dfc0f2acf4a2dcd",
+  "CC BY 4.0"
+ ],
+ "bowling/machine": [
+  "Bowling Alley Mozilla Hubs Room",
+  "Lazanja",
+  "644609db6a5a435098b305413b162266",
+  "CC BY 4.0"
+ ],
+ "bowling/ratelier": [
+  "Bowling Alley Mozilla Hubs Room",
+  "Lazanja",
+  "644609db6a5a435098b305413b162266",
+  "CC BY 4.0"
+ ],
+ "bowling/facettes": [
+  "Disco ball with colored lights",
+  "WwWuengy",
+  "8702a32e7a714eec8bde7e21c6de7bdb",
+  "CC BY 4.0"
+ ],
+ "bowling/comptoir": [
+  "Pub counter",
+  "chris_models",
+  "e3fe5390541649a0bb4dee299e3b07e7",
+  "CC BY 4.0"
+ ],
+ "bowling/biblio": [
+  "Old soviet boockshelf",
+  "dashkilya",
+  "032b4d1dac2f4f1aabb32aed4d362d4b",
+  "CC BY 4.0"
+ ],
+ "bijou/vitrine": [
+  "Display Case Asset",
+  "WaajaaH",
+  "af12adc1ee524aefabd58cb0b3c4a953",
+  "CC BY 4.0"
+ ],
+ "bat/cheminee": [
+  "Fireplace Low-poly",
+  "MaX3Dd",
+  "d1473f5f384a411f979b99214de9f2a9",
+  "CC BY 4.0"
+ ],
+ "objet/bougie": [
+  "Candles",
+  "thegraphicsgeek",
+  "92bb9f59fd9046b1beb9dca6b21489e2",
+  "CC BY 4.0"
+ ],
+ "objet/planche2": [
+  "Planches - Planks",
+  "gilles.schaeck",
+  "1b31413d89a4485e93f4bdb9eb735d88",
+  "CC BY 4.0"
+ ],
+ "objet/fusee2": [
+  "Flare",
+  "FrodoUndead",
+  "3b85d4d0368242f0a0deb15182e434eb",
+  "CC BY 4.0"
+ ],
+ "objet/lecteur": [
+  "CC0 - Keypad Door Lock",
+  "plaggy",
+  "b722a6496ab344d78e74bf64be6c8eb8",
+  "CC BY 4.0"
+ ],
+ "objet/cadenas": [
+  "Padlock & Key",
+  "tediuminteractive",
+  "745c1c723d26498e9681cc0d7d065b3c",
+  "CC BY 4.0"
+ ],
+ "golf/putter": [
+  "Mini Golf Putter",
+  "cswindley",
+  "a314bc7f887b41f58638364e39a1435b",
+  "CC BY 4.0"
+ ],
+ "bowling/chaussure_g": [
+  "Shoes (Ezekiel Alt 2) - Character Clothes (Free)",
+  "CT Reed",
+  "1b03e91b28524b08bb1ec5dde468f255",
+  "CC BY 4.0"
+ ],
+ "bowling/chaussure_d": [
+  "Shoes (Ezekiel Alt 2) - Character Clothes (Free)",
+  "CT Reed",
+  "1b03e91b28524b08bb1ec5dde468f255",
+  "CC BY 4.0"
+ ],
+ "bat/ratelier": [
+  "Gun Rack",
+  "Javier_Fernandez",
+  "394e6e2958e04c3bbc8bc7c305e48f4c",
+  "CC BY 4.0"
+ ],
+ "bat/machine": [
+  "Laboratory Machine",
+  "Ellie3D",
+  "ff3e9ee83fd84ab3abb398a67abb005d",
+  "CC BY 4.0"
+ ],
+ "bijou/collier": [
+  "Pearl Necklace",
+  "C.U.V",
+  "badddc19523f4dc08344e8da5b143dae",
+  "CC BY 4.0"
+ ],
+ "bijou/bagues": [
+  "An Old Ring",
+  "Qifan Zhang",
+  "ea5e0c11f2e046c993239ea1a3efcad7",
+  "CC BY 4.0"
+ ],
+ "bat/bouteilles": [
+  "Antique liquor bottle",
+  "the3dCartel",
+  "1c1e9140bf814184a52693c1261a85f2",
+  "CC BY 4.0"
+ ],
+ "bat/bouteilles2": [
+  "Alcohol Bottle 02",
+  "grimmotron",
+  "7c7c50efccc74b01bdca87ad460fd860",
+  "CC BY 4.0"
+ ],
+ "bat/tableau": [
+  "Painting Rembrandt Landscape1",
+  "Jungle Jim",
+  "165b757f778645c0904eee41d792d876",
+  "CC BY 4.0"
+ ],
+ "bat/tableau2": [
+  "Baroque Framed Moonlight Painting",
+  "Stuffin3D.com",
+  "bc076c6a8d004e3ea8e62275a73dc7a5",
+  "CC0"
+ ],
+ "rue/cloture": [
+  "CC0 - Woode Fence",
+  "plaggy",
+  "39c5f9ac62a64259aa3478040339fa2a",
+  "CC BY 4.0"
+ ],
+ "rue/haie": [
+  "Shrub tiles pack (3 vars, seamless)",
+  "LOLIPOP",
+  "ce2fce219f634f328abc6280b2409613",
+  "CC BY 4.0"
+ ],
+ "rue/interphone": [
+  "Eltis intercom - processed scan",
+  "Yo.Ri",
+  "3603f3b2152e4a9fac41fcf0c98e7b3a",
+  "CC BY 4.0"
+ ],
+ "camp/tente3": [
+  "Large militery tent",
+  "challe3d",
+  "bd3d3d8afa3c4a5097d3d22911d6a921",
+  "CC BY 4.0"
+ ],
+ "camp/beton": [
+  "Free Barricade",
+  "JonhGillessen",
+  "b7b92195d90e40ca99eece53b0de6314",
+  "CC BY 4.0"
+ ],
+ "camp/barriere": [
+  "Simple Metal Fence",
+  "Blender3D",
+  "9450c03e6c074982b9f86cd73866b461",
+  "CC BY 4.0"
+ ],
+ "camp/caisses": [
+  "Simple military box",
+  "lokki",
+  "f38ccdcc78964c738d03eaa661f01d17",
+  "CC BY 4.0"
+ ],
+ "rue/panneau_sens": [
+  "Worn street signs",
+  "Nicolai Kilstrup",
+  "e8a1cfe8e0254e4e8b9edaf96c23e259",
+  "CC BY 4.0"
+ ],
+ "objet/fiole": [
+  "Vial",
+  "kaco6446",
+  "4f911ebf2b134b41b43bc1760f8b5fba",
+  "CC BY 4.0"
+ ],
+ "objet/seringue": [
+  "Medical Syringe",
+  "Alexander Troianovskyi",
+  "22e711221a094a48a6ffe826d3fd6185",
+  "CC BY 4.0"
+ ],
+ "bat/pharmacie": [
+  "Medicine Wall Cupboard, Hospital",
+  "Medical Modeller",
+  "3251d73995f54398b118d1aa0bb34489",
+  "CC BY 4.0"
+ ],
+ "bat/lampe": [
+  "Bar Ceiling Light - 2048px²",
+  "Mark Peters",
+  "2ba27702aabe4d37822956a2b7bf43d8",
+  "CC BY 4.0"
+ ],
+ "bat/porte_bois": [
+  "Door_Wooden_Old -9MB",
+  "Mehdi Shahsavan",
+  "77815b3a55504037aa4641eb9650e9de",
+  "CC BY 4.0"
+ ],
+ "bat/porte_metal": [
+  "Metal Door 2",
+  "tboiston",
+  "4da6b538427244aaababe36d3e228a40",
+  "CC BY 4.0"
+ ],
+ "bat/rideau": [
+  "Rolling Shutter",
+  "Origicube",
+  "bd01deecf45d4b429e97c0cb23116f06",
+  "CC BY 4.0"
+ ]
+}

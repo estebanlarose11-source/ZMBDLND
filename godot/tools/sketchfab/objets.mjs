@@ -1,0 +1,81 @@
+// Les objets qui étaient fabriqués par le code du jeu (OBJETS-SANS-SKETCHFAB.md, décembre 2026), remplacés par de vrais
+// modèles Sketchfab (CC BY 4.0 ou CC0, auteurs dans CREDITS.md). Lu par liste.mjs, mêmes réglages.
+const helice = (a, b) => a[1] > 2.72 && b[1] < 3.6 && a[2] > -5.3;
+const anticouple = (a, b) => a[2] < -6.2 && b[2] < -5.6 && a[1] > 2.0 && b[0] < 0.02;
+const reservoir = (a, b) => (a[0] > 1.36 || b[0] < -1.36) && a[2] > -3 && !helice(a, b);
+const porte = (a, b) => a[0] > 0.8 && b[0] < 1.12 && a[2] > 0.8 && b[2] < 2.5 && b[1] > 1.4;
+export const OBJETS = {
+  // ── le décor en hauteur : la ville haute, l'église, les immeubles, la grue, le château d'eau, le pylône
+  'haut/maison1': ['ba987b3d4a1e4b96822048f5cc32c4ec', { h: 10.0, tri: 2000, tex: 1024 }],
+  'haut/maison2': ['b75d4fbbee614c4898ee5214b9fd04aa', { h: 10.0, tri: 2000 }],
+  'haut/maison3': ['0bbe8284b4db4c60970dd4ebb01ea6f2', { h: 10.4, tri: 2000 }],
+  'haut/maison4': ['4b83e5dfcef540a8b5595f925a5d66d4', { h: 12.5, tri: 2000 }],
+  'haut/maison5': ['0589263b712f4d7d86161213bc38ac62', { h: 12.5, tri: 2000 }],
+  'haut/maison6': ['37204672266b4ca896e7e5d2807c3efb', { h: 13.0, tri: 2000 }],
+  'haut/maison7': ['cc90d39b7473406aa876b1f9e542334f', { h: 11.5, tri: 2000 }],
+  'haut/maison8': ['7cc11da859b94699b2151d68b7700e09', { h: 13.5, tri: 2000 }],
+  'haut/maison9': ['e4243d45b981443f9042a2a48e2f7040', { h: 14.0, tri: 2000 }],
+  'haut/barre': ['05229ac1d1f94e6c8cacaad91110c602', { h: 34, tri: 11000, tex: 2048 }],
+  'haut/eglise': ['3ae37297e7df4d3c9d2a8410579e1d03', { h: 42, tri: 13000, tex: 2048 }],
+  'haut/grue': ['49851dc7a51b43bda6aea06856c26a85', { h: 51.6, tri: 16000, err: 0.01, nojoin: true }],
+  'haut/chateau_eau': ['69811beb5b2d4c31901b3c99e1fcf219', { h: 37.5, tri: 12500 }],
+  'haut/pylone': ['e0bd9e8f693c496280e0afeb32fece26', { h: 70, tri: 14000 }],
+  // ── les armes et les petits objets
+  'objet/coffre': ['1be4b664c1774fb080a9b0520c3ac786', { l: 1.42, tri: 4500, bout: (a, b) => !(b[1] > 0.58 && a[1] > 0.37), place: true }],     // la caisse
+  'objet/coffre_couvercle': ['1be4b664c1774fb080a9b0520c3ac786', { l: 1.42, tri: 4500, bout: (a, b) => b[1] > 0.58 && a[1] > 0.37, place: true }],
+  'objet/aspi_cuve': ['ff52b849a1c84e7d89a9319977a6cdbc', { h: 0.5, tri: 5000, bout: (a, b) => a[1] > 0.03 && b[1] < 0.36 && a[0] > -0.05 && b[0] < 0.2 && a[2] > -0.22 && b[2] < 0.05 && !(b[1] < 0.1), place: true , efface: [[0.25, 0.445, 0.37, 0.485], [0.45, 0.785, 0.55, 0.825], [0.655, 0.875, 0.755, 0.905]] }],
+  'objet/aspi_tuyau': ['ff52b849a1c84e7d89a9319977a6cdbc', { h: 0.5, tri: 5000, bout: (a, b) => a[0] > 0.05 && b[1] > 0.45 && b[0] > 0.2, place: true }],
+  'objet/jauge': ['95cf5b63b15549a2a173bb480577b6a9', { l: 0.09, tri: 5600, tex: 512, bout: (a, b, n) => n > 600, place: true }],
+  'objet/bocal': ['2e11c09a24194eefb0f83b7ddd0e33b0', { h: 0.2, tri: 3400, tex: 256, nojoin: true }],
+  'objet/goutte': ['4ae668353c3647ceb18e6ccc0f793af8', { l: 0.6, tri: 4100, bout: (a) => a[1] > 0.004, l2: 0.17 }],   // la planchette de la planche de Ouija
+  // ── la rue, le golf, le camp, le bowling, la bijouterie, les bâtiments
+  'rue/feu_tete': ['19a176596eb94d5e832cd12083a1cd4c', { h: 3.4, tri: 2200, bout: (a, b) => a[1] > 1 && b[1] < 3.35, h2: 0.77 }],
+  'rue/feu_mat': ['19a176596eb94d5e832cd12083a1cd4c', { h: 3.4, tri: 2200, bout: (a, b) => a[1] < 1 || b[1] > 3.35, h2: 5.6 }],
+  // l'hélicoptère, en quatre morceaux qui gardent leur place : cellule (sans les réservoirs), rotor, rotor de queue, porte droite
+  'camp/helico': ['12b4e525676a49678ac3006b360c8750', { l: 16.4, tri: 46000, effaceMat: 'fuselage', efface: [[0.59, 0.053, 0.765, 0.073], [0.59, 0.363, 0.77, 0.383], [0.825, 0.098, 0.905, 0.112], [0.845, 0.121, 0.9, 0.147], [0.83, 0.405, 0.905, 0.421], [0.845, 0.426, 0.915, 0.458]], bout: (a, b) => !reservoir(a, b) && !helice(a, b) && !anticouple(a, b) && !porte(a, b), place: true }],
+  'camp/helico_rotor': ['12b4e525676a49678ac3006b360c8750', { l: 16.4, tri: 46000, bout: helice, place: true }],
+  'camp/helico_queue': ['12b4e525676a49678ac3006b360c8750', { l: 16.4, tri: 46000, bout: anticouple, place: true }],
+  'camp/helico_porte': ['12b4e525676a49678ac3006b360c8750', { l: 16.4, tri: 46000, bout: porte, place: true }],
+  'golf/moulin': ['2c54d1c79d27428aaea4d0909cae0635', { h: 3.0, tri: 2000, nojoin: true }],
+  'golf/balle': ['c7c9bd93d57d454e90af30bff5ee5877', { l: 0.043, tri: 2500, tex: 512, err: 0.05 }],
+  'golf/flamant': ['3bb6dc52de404fac8dfc0f2acf4a2dcd', { h: 1.0, tri: 9000 }],
+  'bowling/machine': ['644609db6a5a435098b305413b162266', { l: 25.0, tri: 56000, nojoin: true, bout: (a, b, n, m) => m === 'PinCollector1' && a[0] > -3.7 && b[0] < -1, l2: 1.7 }],
+  'bowling/ratelier': ['644609db6a5a435098b305413b162266', { l: 25.0, tri: 56000, nojoin: true, bout: (a, b, n, m) => m === 'Bowling_Alley_VR_BallDistributor' && a[0] > 0.9 && b[0] < 1.8, l2: 1.6 }],
+  'bowling/facettes': ['8702a32e7a714eec8bde7e21c6de7bdb', { h: 0.9, tri: 9000, nojoin: true }],
+  'bowling/comptoir': ['e3fe5390541649a0bb4dee299e3b07e7', { l: 4.0, tri: 11000, bout: (a, b) => b[0] - a[0] > 1.2 || b[2] - a[2] > 1.2, l2: 3.6 }],
+  'bowling/biblio': ['032b4d1dac2f4f1aabb32aed4d362d4b', { h: 2.2, tri: 3000 }],
+  'bijou/vitrine': ['af12adc1ee524aefabd58cb0b3c4a953', { h: 1.0, tri: 2000, nojoin: true }],
+  'bat/cheminee': ['d1473f5f384a411f979b99214de9f2a9', { h: 1.3, tri: 2000 }],
+  // ── les petits objets : quêtes, bijouterie, clubhouse, camp
+  'objet/bougie': ['92bb9f59fd9046b1beb9dca6b21489e2', { h: 0.2, tri: 6000, tex: 512, nojoin: true }],
+  'objet/planche2': ['1b31413d89a4485e93f4bdb9eb735d88', { l: 1.6, tri: 600, nojoin: true }],
+  'objet/fusee2': ['3b85d4d0368242f0a0deb15182e434eb', { efface: [[0.04, 0.36, 0.63, 0.67], [0.7, 0.62, 0.82, 0.8]], l: 0.2, tri: 300, tex: 256 }],
+  'objet/lecteur': ['b722a6496ab344d78e74bf64be6c8eb8', { h: 0.14, tri: 2000, tex: 512 }],
+  'objet/cadenas': ['745c1c723d26498e9681cc0d7d065b3c', { lisse: true, bout: (a) => a[1] > 0.043, l2: 0.05, efface: [[0.06, 0.4, 0.12, 0.63], [0.3, 0.4, 0.36, 0.63], [0.53, 0.45, 0.62, 0.5], [0.71, 0.58, 0.82, 0.64]], l: 0.09, tri: 1800, tex: 512, nojoin: true }],
+  'golf/putter': ['a314bc7f887b41f58638364e39a1435b', { l: 0.9, tri: 1700, tex: 512 }],
+  'bowling/chaussure_g': ['1b03e91b28524b08bb1ec5dde468f255', { l: 0.3, tri: 4000, tex: 512, bout: (a, b) => b[0] < 0.02, h2: 0.29 }],
+  'bowling/chaussure_d': ['1b03e91b28524b08bb1ec5dde468f255', { l: 0.3, tri: 4000, tex: 512, bout: (a) => a[0] > -0.02, h2: 0.29 }],
+  'bat/ratelier': ['394e6e2958e04c3bbc8bc7c305e48f4c', { l: 1.6, tri: 1500, nojoin: true }],
+  'bat/machine': ['ff3e9ee83fd84ab3abb398a67abb005d', { l: 1.2, tri: 1600 }],
+  'bijou/collier': ['badddc19523f4dc08344e8da5b143dae', { l: 0.2, tri: 3000, tex: 256, err: 0.02 }],
+  'bijou/bagues': ['ea5e0c11f2e046c993239ea1a3efcad7', { l: 0.025, tri: 1500, tex: 256, err: 0.05 }],
+  'bat/bouteilles': ['1c1e9140bf814184a52693c1261a85f2', { h: 0.29, tri: 1500, tex: 512, nojoin: true, efface: [[0, 0.27, 0.6, 0.59]], bout: (a) => a[1] < 0.262, h2: 0.27 }],
+  'bat/bouteilles2': ['7c7c50efccc74b01bdca87ad460fd860', { h: 0.3, tri: 1700, tex: 512, nojoin: true }],
+  'bat/tableau': ['165b757f778645c0904eee41d792d876', { l: 0.9, tri: 100 }],
+  'bat/tableau2': ['bc076c6a8d004e3ea8e62275a73dc7a5', { l: 0.9, tri: 3000, err: 0.02 }],
+  'rue/cloture': ['39c5f9ac62a64259aa3478040339fa2a', { l: 2.0, tri: 500 }],
+  'rue/haie': ['ce2fce219f634f328abc6280b2409613', { l: 2.0, tri: 6000, keep: 'TileExample Medium' }],
+  'rue/interphone': ['3603f3b2152e4a9fac41fcf0c98e7b3a', { lisse: true, efface: [[0.68, 0.77, 0.83, 0.82]], h: 0.3, tri: 300, tex: 512 }],
+  'camp/tente3': ['bd3d3d8afa3c4a5097d3d22911d6a921', { l: 6.0, tri: 5000 }],
+  'camp/beton': ['b7b92195d90e40ca99eece53b0de6314', { l: 2.0, tri: 700 }],
+  'camp/barriere': ['9450c03e6c074982b9f86cd73866b461', { l: 2.0, tri: 1400 }],
+  'camp/caisses': ['f38ccdcc78964c738d03eaa661f01d17', { l: 0.9, tri: 3000 }],
+  'rue/panneau_sens': ['e8a1cfe8e0254e4e8b9edaf96c23e259', { h: 0.75, tri: 2000, keep: 'Object_8$' }],
+  'objet/fiole': ['4f911ebf2b134b41b43bc1760f8b5fba', { h: 0.13, tri: 5000, tex: 512, nojoin: true }],
+  'objet/seringue': ['22e711221a094a48a6ffe826d3fd6185', { l: 0.16, tri: 5000, tex: 512, nojoin: true }],
+  'bat/pharmacie': ['3251d73995f54398b118d1aa0bb34489', { h: 0.8, tri: 400 }],
+  'bat/lampe': ['2ba27702aabe4d37822956a2b7bf43d8', { l: 1.0, tri: 5000 }],
+  'bat/porte_bois': ['77815b3a55504037aa4641eb9650e9de', { h: 2.1, tri: 5000, nojoin: true, bout: (a, b, n, m) => m === 'door' && b[0] < 0 && a[0] < -0.45, h2: 2.0 }],
+  'bat/porte_metal': ['4da6b538427244aaababe36d3e228a40', { h: 2.1, tri: 1500, bout: (a, b) => a[0] > -0.56 && b[0] < 0.56, h2: 2.0 }],
+  'bat/rideau': ['bd01deecf45d4b429e97c0cb23116f06', { h: 2.6, tri: 8400, nojoin: true }],
+};

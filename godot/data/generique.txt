@@ -36,6 +36,69 @@ Teddy bears	hectopod
 Vacuum Cleaner	snowykov
 Ghost with chains	muppe5
 
+# Les vrais objets à la place de ceux faits par le code
+Ka-bar Combat Knife	Smooth3db
+Tramain House 1 [France]	Lost Gecko
+Fumay House 1 [France]	Lost Gecko
+Troyes House 3 [France]	Lost Gecko
+Dijon House 1 [France]	Lost Gecko
+Moncontour House 1 [France]	Lost Gecko
+Bourges House 1 [France]	Lost Gecko
+Bourges House 2 [France]	Lost Gecko
+Laval House 1 [France]	Lost Gecko
+Le Mans House 2 [France]	Lost Gecko
+LOW POLY - SOVIET  APARTMENT BUILDING 8K	Colin.Greenall
+Couvent des Récollets, Nivelles [Belgium]	Lost Gecko
+Tower Crane	Chamod1999
+Water Tower Water Tanker 14 MB	Mehdi Shahsavan
+Broadcast tower (Game ready)	PT34
+Medieval Chest	Melon Polygons
+Vacuum Cleaner	Rescue3D Assets
+Pressure gauge	takeboncog
+Glass vial bottle	Rylae Shylna
+Ornate Ouija Board and Planchette	Glowbox 3D
+Traffic Light	Pieter Ferreira
+Sikorsky UH-60M Blackhawk	Muhamad Mirza Arrafi
+Windmill	bobrik00
+Golf Ball	farooq.smurf
+Flamingo Golf Putter	Gravity Jack
+Bowling Alley Mozilla Hubs Room	Lazanja
+Disco ball with colored lights	WwWuengy
+Pub counter	chris_models
+Old soviet boockshelf	dashkilya
+Display Case Asset	WaajaaH
+Fireplace Low-poly	MaX3Dd
+Candles	thegraphicsgeek
+Planches - Planks	gilles.schaeck
+Flare	FrodoUndead
+CC0 - Keypad Door Lock	plaggy
+Padlock & Key	tediuminteractive
+Mini Golf Putter	cswindley
+Shoes (Ezekiel Alt 2) - Character Clothes (Free)	CT Reed
+Gun Rack	Javier_Fernandez
+Laboratory Machine	Ellie3D
+Pearl Necklace	C.U.V
+An Old Ring	Qifan Zhang
+Antique liquor bottle	the3dCartel
+Alcohol Bottle 02	grimmotron
+Painting Rembrandt Landscape1	Jungle Jim
+Baroque Framed Moonlight Painting	Stuffin3D.com
+CC0 - Woode Fence	plaggy
+Shrub tiles pack (3 vars, seamless)	LOLIPOP
+Eltis intercom - processed scan	Yo.Ri
+Large militery tent	challe3d
+Free Barricade	JonhGillessen
+Simple Metal Fence	Blender3D
+Simple military box	lokki
+Worn street signs	Nicolai Kilstrup
+Vial	kaco6446
+Medical Syringe	Alexander Troianovskyi
+Medicine Wall Cupboard, Hospital	Medical Modeller
+Bar Ceiling Light - 2048px²	Mark Peters
+Door Wooden Old -9MB	Mehdi Shahsavan
+Metal Door 2	tboiston
+Rolling Shutter	Origicube
+
 # Armes de corps à corps et clubhouse
 Barcode Machete	milacetious
 Lucille Bat	KaiDevvy

@@ -224,6 +224,7 @@ func build() -> void:
 	_bar()
 	_vestiaire()
 	_salon()
+	Modeles.lots(self, _lots, 40.0)
 	for k in _st:
 		var mi := MeshInstance3D.new()
 		mi.name = "Club_" + k
@@ -298,7 +299,14 @@ func _cat(id: String, at: Vector3, yaw: float) -> Node3D:
 	add_child(n)
 	return n
 
+var _lots := {}                       # les vrais modèles posés en lots (modeles.gd)
+func _poses(id: String, xf: Transform3D) -> void:
+	if not _lots.has(id): _lots[id] = []
+	_lots[id].append(xf)
+
 func _bouteille(p: Vector3, m: String, g: float) -> void:
+	var id := "bat/bouteilles2" if m == "gin" else "bat/bouteilles"
+	if Cat.has(id): _poses(id, Transform3D(Modeles.tourne(p.x * 37.0, (0.95 if m == "gin" else 0.88) * g), p)); return
 	_cyl(m, 0.036 * g, 0.2 * g, p + Vector3(0, 0.1 * g, 0))
 	_cyl(m, 0.036 * g, 0.05 * g, p + Vector3(0, 0.225 * g, 0), 0.014 * g)
 	_cyl(m, 0.014 * g, 0.07 * g, p + Vector3(0, 0.28 * g, 0))
@@ -354,6 +362,11 @@ func _tableau(p: Vector3, axe: String, mur: float, y: float, l: float, h: float,
 	if mur > XB: s = 1.0 if mur < -175.0 else -1.0
 	var c := Vector3(p.x, y, mur + s * 0.02) if axe == "x" else Vector3(mur + s * 0.02, y, p.z)
 	var t := Vector3(l, h, 0.03) if axe == "x" else Vector3(0.03, h, l)
+	var id: String = {2: "bat/tableau", 4: "bat/tableau2"}.get(n, "")
+	if id != "" and Cat.has(id):                              # deux vraies peintures encadrées (Sketchfab)
+		var bb := Modeles.boite(id).size
+		var yaw := (0.0 if s > 0.0 else PI) if axe == "x" else (PI / 2 if s > 0.0 else -PI / 2)
+		Modeles.pose(self, id, c - Vector3(0, bb.y * 0.5 * l / bb.x, 0), yaw, l / bb.x, 30.0); return
 	_pave("laiton", c - t * 0.5, c + t * 0.5, 0.008)
 	var q := MeshInstance3D.new()
 	var me := QuadMesh.new(); me.size = Vector2(l - 0.12, h - 0.12)
@@ -414,9 +427,12 @@ func _salon() -> void:
 	for k in 8: _aj(["creme", "tapis", "vert", "laiton"][k % 4], bille, Transform3D(Basis(), Vector3(rng.randf_range(a.x + 0.25, b.x - 0.25), H + 0.813, rng.randf_range(a.z + 0.3, b.z - 0.3))))
 	_aj("parquet", Bloc.cyl(0.011, 1.45, 10, 0.002, 0.006), Transform3D(Basis(Vector3(0, 1, 0), 0.4) * Basis(Vector3(1, 0, 0), PI / 2), Vector3(-175.5, H + 0.86, -80.7)))
 	# la cheminée
-	_pave("brique", Vector3(-176.6, H, Z0 + 0.1), Vector3(-176.2, H + 1.1, Z0 + 0.6)); _pave("brique", Vector3(-174.8, H, Z0 + 0.1), Vector3(-174.4, H + 1.1, Z0 + 0.6))
-	_pave("brique", Vector3(-176.2, H + 0.8, Z0 + 0.1), Vector3(-174.8, H + 1.1, Z0 + 0.6)); _pave("brique", Vector3(-176.15, H + 1.2, Z0 + 0.1), Vector3(-174.85, HP, Z0 + 0.42))
-	_pave("noir", Vector3(-176.2, H, Z0 + 0.1), Vector3(-174.8, H + 0.8, Z0 + 0.13)); _pave("boiserie", Vector3(-176.75, H + 1.1, Z0 + 0.1), Vector3(-174.25, H + 1.2, Z0 + 0.7), 0.015)
+	var vraie := Cat.has("bat/cheminee")
+	if vraie: Modeles.pose(self, "bat/cheminee", Vector3(-175.5, H, Z0 + 0.1 + 0.36), 0.0, 1.13)
+	if not vraie: _pave("brique", Vector3(-176.6, H, Z0 + 0.1), Vector3(-176.2, H + 1.1, Z0 + 0.6)); _pave("brique", Vector3(-174.8, H, Z0 + 0.1), Vector3(-174.4, H + 1.1, Z0 + 0.6))
+	if not vraie: _pave("brique", Vector3(-176.2, H + 0.8, Z0 + 0.1), Vector3(-174.8, H + 1.1, Z0 + 0.6))
+	_pave("brique", Vector3(-176.15, H + (1.46 if vraie else 1.2), Z0 + 0.1), Vector3(-174.85, HP, Z0 + 0.42))
+	if not vraie: _pave("noir", Vector3(-176.2, H, Z0 + 0.1), Vector3(-174.8, H + 0.8, Z0 + 0.13)); _pave("boiserie", Vector3(-176.75, H + 1.1, Z0 + 0.1), Vector3(-174.25, H + 1.2, Z0 + 0.7), 0.015)
 	for k in 3: _aj("noir", Bloc.cyl(0.055, 0.7, 10), Transform3D(Basis(Vector3(0, 1, 0), 0.3 * k - 0.3) * Basis(Vector3(0, 0, 1), PI / 2), Vector3(-175.5, H + 0.07 + 0.07 * (k % 2), Z0 + 0.35 + 0.05 * k)))
 	# le sac d'Hubert, et le bras du trésorier
 	_objet("res://assets/club/sac_golf.glb", Vector3(-177.55, H, -78.0), 0.5)
@@ -460,6 +476,8 @@ func _lampe(p: Vector3, e: float, r: float, abat := true) -> void:
 	o.distance_fade_enabled = true; o.distance_fade_begin = 28.0; o.distance_fade_length = 10.0
 	add_child(o)
 	if not abat: return
+	if Cat.has("bat/lampe"):                              # la vraie suspension (Sketchfab) : sa tige va jusqu'au plafond
+		_poses("bat/lampe", Transform3D(Basis.from_scale(Vector3(1.3, maxf(0.5, HP - p.y + 0.1), 1.3)), p - Vector3(0, 0.1, 0))); return
 	for n in [["laiton", 0.012, HP - p.y, Vector3(p.x, (HP + p.y) * 0.5, p.z), 0.012], ["laiton", 0.24, 0.16, p + Vector3(0, 0.06, 0), 0.07], ["lampe", 0.19, 0.012, p - Vector3(0, 0.02, 0), 0.19]]:
 		var mi := MeshInstance3D.new()
 		mi.mesh = Bloc.cyl(n[1], n[2], 20, 0.003, n[4]); mi.material_override = _mat(n[0]); mi.position = n[3]

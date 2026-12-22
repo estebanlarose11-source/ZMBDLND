@@ -339,6 +339,7 @@ func build() -> void:
 	_mezzanine()
 	_bureau()
 	_grenier()
+	Modeles.lots(self, _lots, 45.0)
 	for k in _st:
 		var mi := MeshInstance3D.new()
 		mi.name = "Bowling_" + k
@@ -499,6 +500,7 @@ func _hall() -> void:
 	# le bout des pistes : les machines, cachées par la fresque
 	_pave("noir", Vector3(X0 + 0.1, 0.02, 32.4), Vector3(XA - 0.1, 2.4, 33.3)); _pave("sombre", Vector3(X0 + 0.1, 2.3, 33.3), Vector3(XA - 0.1, HP, 35.2))
 	_pave("noir", Vector3(X0 + 0.1, 0.80, 35.1), Vector3(XA - 0.1, 0.86, 35.3)); _pave("noir", Vector3(X0 + 0.1, 0.8, 33.3), Vector3(XA - 0.1, 0.84, 35.2))
+	for i in 8: _poses("bowling/machine", Transform3D(Modeles.tourne(0.0, 1.33), Vector3(PX + PAS * (i + 0.5), 0.02, 33.62)))   # les machines à quilles (Sketchfab)
 	_panneau("fresque", Vector3((X0 + XA) * 0.5, 1.72, 35.31), XA - X0 - 0.2, 1.72, 0.0, 0.75)
 	_pave("cyan", Vector3(X0 + 0.1, 2.6, 35.2), Vector3(XA - 0.1, 2.66, 35.34)); _pave("rose", Vector3(X0 + 0.1, 0.84, 35.3), Vector3(XA - 0.1, 0.87, 35.33))
 	var pm := StandardMaterial3D.new()
@@ -527,6 +529,11 @@ func _hall() -> void:
 	# les retours de boules
 	for i in 4:
 		var x := PX + PAS * (1 + 2 * i)
+		if Cat.has("bowling/ratelier"):                     # le vrai retour de boules (Sketchfab)
+			_pave("noir", Vector3(x - 0.17, 0.0, ZFAUTE), Vector3(x + 0.17, 0.3, 54.3), 0.03)
+			_poses("bowling/ratelier", Transform3D(Modeles.tourne(0.0, 1.05), Vector3(x, H, 55.08)))
+			for k in 3: _bo("boule%d" % (1 + (i * 2 + k) % 5), Vector3(x, H + 0.21, 55.27 + 0.24 * k), k * 1.3 + i)
+			continue
 		_pave("noir", Vector3(x - 0.17, 0.0, ZFAUTE), Vector3(x + 0.17, 0.42, 54.3), 0.03); _pave("noir", Vector3(x - 0.33, H, 54.25), Vector3(x + 0.33, 0.52, 55.85), 0.06)
 		_pave("chrome", Vector3(x - 0.33, 0.52, 54.25), Vector3(x + 0.33, 0.56, 55.85), 0.015); _pave("gomme", Vector3(x - 0.27, 0.555, 54.32), Vector3(x + 0.27, 0.575, 55.78), 0.01)
 		_pave("rose" if i % 2 else "cyan", Vector3(x - 0.335, 0.30, 54.3), Vector3(x + 0.335, 0.33, 55.8))
@@ -545,9 +552,36 @@ func _hall() -> void:
 	# la boule à facettes
 	_boule_disco = MeshInstance3D.new()
 	var sp := SphereMesh.new(); sp.radius = 0.55; sp.height = 1.1; sp.radial_segments = 26; sp.rings = 14
-	_boule_disco.mesh = _facettes(sp); _boule_disco.position = Vector3(144.3, 5.4, 56.6)
+	_boule_disco.mesh = _vraie_boule() if Cat.has("bowling/facettes") else _facettes(sp); _boule_disco.position = Vector3(144.3, 5.4, 56.6)
 	add_child(_boule_disco)
 	_cyl("chrome", 0.012, 1.1, Vector3(144.3, 6.5, 56.6))
+
+## La vraie boule à facettes (Sketchfab), centrée et agrandie, avec des miroirs qui accrochent les lumières du hall.
+func _vraie_boule() -> ArrayMesh:
+	var l := []
+	for m in Modeles.mailles("bowling/facettes"):
+		var bb: AABB = m[1] * (m[0] as Mesh).get_aabb()
+		if bb.end.y < 0.7: l.append([m[0], Transform3D(Basis.from_scale(Vector3.ONE * 1.76), Vector3(0, -0.313 * 1.76, 0)) * m[1]])
+	if l.is_empty():
+		var sp := SphereMesh.new(); sp.radius = 0.55; sp.height = 1.1; return _facettes(sp)
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for x in l:
+		for s in (x[0] as Mesh).get_surface_count(): st.append_from(x[0], s, x[1])
+	st.deindex()                                            # chaque petit miroir garde sa face bien plate
+	var ar := st.commit_to_arrays(); var v: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]
+	var no := PackedVector3Array(); no.resize(v.size())
+	for i in range(0, v.size() - 2, 3):
+		var c := (v[i] + v[i + 1] + v[i + 2]) / 3.0
+		var la := asin(clampf(c.y / c.length(), -1.0, 1.0)); var pas := PI / 22.0; var li := floorf(la / pas)      # tous les triangles d'un miroir : même normale
+		var lat := (li + 0.5) * pas; var nb := maxf(4.0, roundf(44.0 * cos(lat))); var lon := (floorf(atan2(c.x, c.z) / TAU * nb) + 0.5) / nb * TAU
+		var n := Vector3(sin(lon) * cos(lat), sin(lat), cos(lon) * cos(lat))
+		for k in 3: no[i + k] = n
+	var a2 := []; a2.resize(Mesh.ARRAY_MAX); a2[Mesh.ARRAY_VERTEX] = v; a2[Mesh.ARRAY_NORMAL] = no
+	var me := ArrayMesh.new(); me.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a2)
+	for s in me.get_surface_count():
+		var m := StandardMaterial3D.new(); m.metallic = 1.0; m.roughness = 0.1; m.albedo_color = Color(0.86, 0.88, 0.95)
+		m.emission_enabled = true; m.emission = Color(0.12, 0.10, 0.2); me.surface_set_material(s, m)
+	return me
 
 ## Une sphère à facettes : chaque petit miroir a sa normale.
 func _facettes(sp: SphereMesh) -> ArrayMesh:
@@ -566,7 +600,9 @@ func _facettes(sp: SphereMesh) -> ArrayMesh:
 	return o.commit()
 
 func _comptoir() -> void:
-	_pave("bois", Vector3(138.0, H, 62.45), Vector3(149.6, H + 1.0, 63.0), 0.012); _pave("noir", Vector3(137.9, H + 1.0, 62.35), Vector3(149.7, H + 1.06, 63.1), 0.012)
+	if Cat.has("bowling/comptoir"):                       # le vrai comptoir de bois (Sketchfab), en six travées
+		for i in 6: _poses("bowling/comptoir", Transform3D(Basis.from_scale(Vector3(11.6 / 6.0 / 3.6, 0.537, 0.48)), Vector3(138.0 + 11.6 / 6.0 * (i + 0.5), H, 62.45 + 0.44)))
+	else: _pave("bois", Vector3(138.0, H, 62.45), Vector3(149.6, H + 1.0, 63.0), 0.012); _pave("noir", Vector3(137.9, H + 1.0, 62.35), Vector3(149.7, H + 1.06, 63.1), 0.012)
 	_pave("cyan", Vector3(138.05, H + 0.88, 62.42), Vector3(149.55, H + 0.92, 62.45)); _pave("rose", Vector3(138.05, H + 0.12, 62.42), Vector3(149.55, H + 0.16, 62.45))
 	_pave("sombre", Vector3(X0, 0.0, 63.86), Vector3(XM, M - 0.3, 64.05))
 	# le mur de chaussures
@@ -592,6 +628,9 @@ func _comptoir() -> void:
 
 func _chaussure(p: Vector3, c: String, c2: String, yaw: float) -> void:
 	var B := Basis(Vector3.UP, yaw)
+	# une vraie chaussure de bowling (Sketchfab) : le modèle est debout sur les talons, on le couche sur sa semelle
+	var gauche := fmod(absf(p.x * 1000.0), 2.0) < 1.0
+	if _poses("bowling/chaussure_g" if gauche else "bowling/chaussure_d", Transform3D(B * Basis(Vector3.RIGHT, PI / 2.0) * Basis.from_scale(Vector3(0.95, 0.95, 0.95)), p + Vector3(0, 0.055, 0) - B * Vector3(0, 0, 0.138))): return
 	_aj("blanc", Bloc.box(Vector3(0.088, 0.018, 0.27), 0.004), Transform3D(B, p + Vector3(0, 0.009, 0)))
 	_aj(c, Bloc.box(Vector3(0.082, 0.052, 0.255), 0.018), Transform3D(B, p + Vector3(0, 0.044, 0)))
 	_aj(c2, Bloc.box(Vector3(0.078, 0.07, 0.115), 0.018), Transform3D(B, p + B * Vector3(0, 0.078, 0.062)))
@@ -676,6 +715,7 @@ func _mezzanine() -> void:
 		_pave("bois", Vector3(136.12, y, 69.1), Vector3(136.35, y + 0.03, 72.5), 0.004)
 		var z := 69.25
 		while z < 72.4:
+			if _poses("bat/bouteilles2" if randi() % 3 == 0 else "bat/bouteilles", Transform3D(Modeles.tourne(z * 9.0, randf_range(0.85, 1.0)), Vector3(136.24, y + 0.03, z))): z += randf_range(0.14, 0.26); continue
 			_cyl(["laiton", "verre", "rouge", "noir"][randi() % 4], 0.036, 0.2, Vector3(136.24, y + 0.13, z)); _cyl("noir", 0.013, 0.09, Vector3(136.24, y + 0.27, z)); z += randf_range(0.12, 0.26)
 	# les coins salon
 	for p in [[140.15, 67.4, PI], [146.35, 67.4, PI], [140.35, 76.45, PI]]:
@@ -694,10 +734,19 @@ func _bureau() -> void:
 	# la bibliothèque, devant l'escalier
 	_biblio = Node3D.new(); _biblio.position = Vector3(149.22, M, 76.7)
 	add_child(_biblio)
-	if Cat.has("ph/wooden_bookshelf_worn"):
+	if Cat.has("bowling/biblio"):                        # la vraie bibliothèque vitrée (Sketchfab)
+		Modeles.pose(_biblio, "bowling/biblio", Vector3.ZERO, PI / 2.0, 1.0).scale = Vector3(1.12, 1.0, 0.62)
+	elif Cat.has("ph/wooden_bookshelf_worn"):
 		var b := Cat.inst("ph/wooden_bookshelf_worn"); b.rotation.y = -PI / 2.0; b.scale = Vector3(1.08, 1.0, 0.7); _biblio.add_child(b)
 
+var _lots := {}                       # les vrais modèles posés en lots (modeles.gd)
+func _poses(id: String, xf: Transform3D) -> bool:
+	if not Cat.has(id): return false
+	if not _lots.has(id): _lots[id] = []
+	_lots[id].append(xf); return true
+
 func _bougie(p: Vector3, h: float) -> void:
+	if _poses("objet/bougie", Transform3D(Modeles.tourne(p.x * 23.0 + p.z * 11.0, h * 11.0 + 0.1), p)): return
 	_cyl("cire", 0.032, h, p + Vector3(0, h * 0.5, 0)); _cyl("cire", 0.055, 0.012, p + Vector3(0, 0.006, 0)); _aj("ampoule", Bloc.cyl(0.009, 0.035, 8, 0.0, 0.002), Transform3D(Basis(), p + Vector3(0, h + 0.03, 0)))
 
 func _grenier() -> void:

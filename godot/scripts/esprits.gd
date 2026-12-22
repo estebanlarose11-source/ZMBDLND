@@ -9,6 +9,7 @@ const VAGUES := [5, 7, 9]
 const Y := Bowling.A + 0.752
 const LP := Vector2(0.66, 0.44)          # la planche, en mètres
 const MOT := "BOUH"
+const GOUTTE := 0.0                       # la pointe du modèle vers le haut de la planche
 
 var etape := 0                          # 0 endormie, 1 à 3 les vagues, 4 Raymond, 5 fini
 var chef = null
@@ -39,11 +40,9 @@ func build() -> void:
 	var q := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size = LP; q.mesh = pm; q.material_override = m
 	q.position = Vector3(C.x, Y + 0.0165, C.y); add_child(q)
 	_goutte = Node3D.new(); _goutte.position = Vector3(C.x, Y + 0.03, C.y); add_child(_goutte)
-	var gm := MeshInstance3D.new(); gm.mesh = _forme_goutte(); gm.material_override = bois.duplicate(); gm.material_override.albedo_color = Color(0.30, 0.15, 0.07); gm.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED; _goutte.add_child(gm)
-	var an := MeshInstance3D.new(); var tm := TorusMesh.new(); tm.inner_radius = 0.021; tm.outer_radius = 0.028; an.mesh = tm; an.position.y = 0.005
-	var lai := StandardMaterial3D.new(); lai.albedo_color = Color(0.85, 0.62, 0.28); lai.metallic = 0.9; lai.roughness = 0.3; an.material_override = lai; _goutte.add_child(an)
-	for a in [Vector3(0.045, -0.006, 0.05), Vector3(-0.045, -0.006, 0.05), Vector3(0, -0.006, -0.07)]:
-		var p := MeshInstance3D.new(); var sp := SphereMesh.new(); sp.radius = 0.006; sp.height = 0.012; p.mesh = sp; p.material_override = lai; p.position = a; _goutte.add_child(p)
+	var lai := StandardMaterial3D.new(); lai.albedo_color = Color(0.85, 0.62, 0.28); lai.metallic = 0.9; lai.roughness = 0.3
+	if Cat.has("objet/goutte"): var go := Cat.inst("objet/goutte"); go.position.y = -0.012; go.rotation.y = GOUTTE; _goutte.add_child(go)
+	else: _goutte_code(bois, lai)
 	# le placard : deux portes, l'engin sur son étagère
 	var pl := Vector3(Bowling.PLACARD.x, Bowling.A, Bowling.PLACARD.y)
 	for s in [-1.0, 1.0]:
@@ -59,6 +58,13 @@ func build() -> void:
 	var st = Sfx.pick("esprit_fond")
 	if st is AudioStreamOggVorbis: st.loop = true
 	_fond.stream = st
+
+func _goutte_code(bois: StandardMaterial3D, lai: StandardMaterial3D) -> void:
+	var gm := MeshInstance3D.new(); gm.mesh = _forme_goutte(); gm.material_override = bois.duplicate(); gm.material_override.albedo_color = Color(0.30, 0.15, 0.07); gm.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED; _goutte.add_child(gm)
+	var an := MeshInstance3D.new(); var tm := TorusMesh.new(); tm.inner_radius = 0.021; tm.outer_radius = 0.028; an.mesh = tm; an.position.y = 0.005
+	an.material_override = lai; _goutte.add_child(an)
+	for a in [Vector3(0.045, -0.006, 0.05), Vector3(-0.045, -0.006, 0.05), Vector3(0, -0.006, -0.07)]:
+		var p := MeshInstance3D.new(); var sp := SphereMesh.new(); sp.radius = 0.006; sp.height = 0.012; p.mesh = sp; p.material_override = lai; p.position = a; _goutte.add_child(p)
 
 func _forme_goutte() -> Mesh:
 	var pts := PackedVector2Array()
