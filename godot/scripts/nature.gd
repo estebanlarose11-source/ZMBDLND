@@ -141,10 +141,13 @@ func _grid() -> void:
 	xs = _axis([[MAP.position.x, -700.0, 40.0 * k], [-700.0, -280.0, 16.0 * k], [-280.0, -205.0, 8.0 * k], [-205.0, -76.0, 16.0 * k], [-76.0, 132.0, 8.0 * k], [132.0, 261.0, 16.0 * k], [261.0, 340.0, 8.0 * k], [340.0, 760.0, 16.0 * k], [760.0, MAP.end.x, 40.0 * k]])
 	# deux lignes juste derrière et devant le mur (z = 16 et 17) : la colline monte derrière, la rue reste plate devant
 	zs = _axis([[MAP.position.y, -700.0, 40.0 * k], [-700.0, -93.0, 16.0 * k], [-93.0, 16.0, 4.0 * k], [16.0, 17.0, 1.0], [17.0, 420.0, 8.0 * k], [420.0, 900.0, 16.0 * k], [900.0, MAP.end.y, 40.0 * k]])
+	var g0 = Garde.prendre("relief")
+	if g0 != null and g0.size() == xs.size() * zs.size(): H = g0; return
 	H.resize(xs.size() * zs.size())
 	for j in zs.size():
 		for i in xs.size():
 			H[j * xs.size() + i] = height(xs[i], zs[j])
+	Garde.ranger("relief", H)
 
 func _find(a: PackedFloat32Array, v: float) -> int:
 	var i := a.bsearch(v) - 1
@@ -188,7 +191,9 @@ func _forest_map() -> void:
 	var n := 256
 	var cache := "user://cache/foret2_%d_%s.bin" % [G.BUILD, "fin" if q >= 2 else "gros"]
 	var img: Image = null
-	if FileAccess.file_exists(cache) and not OS.has_environment("ZB_SANS_CACHE") and not "--check" in OS.get_cmdline_user_args():
+	var g0 = Garde.prendre("foret")
+	if g0 != null: img = Image.create_from_data(n, n, false, Image.FORMAT_L8, g0)
+	elif FileAccess.file_exists(cache) and not OS.has_environment("ZB_SANS_CACHE") and not "--check" in OS.get_cmdline_user_args():
 		var raw := FileAccess.get_file_as_bytes(cache)
 		if raw.size() == n * n: img = Image.create_from_data(n, n, false, Image.FORMAT_L8, raw)
 	if img == null:
@@ -203,6 +208,7 @@ func _forest_map() -> void:
 		DirAccess.make_dir_recursive_absolute("user://cache")
 		var f := FileAccess.open(cache, FileAccess.WRITE)
 		if f: f.store_buffer(img.get_data())
+	Garde.ranger("foret", img.get_data())
 	forest_tex = ImageTexture.create_from_image(img)
 
 
@@ -326,6 +332,7 @@ func _tree_mesh(name: String) -> Array:
 			if name.begins_with("fougere") or name == "buisson":
 				sm.set_shader_parameter("fade_far", 46.0 if q < 3 else 62.0)
 				sm.set_shader_parameter("wind", 2.5)
+			Mat.retenir.append(m)
 			mesh.surface_set_material(s, sm)
 		else:
 			# écorce, bois mort, rochers : mats, un peu plus sombres (lumière dure du soleil bas)
@@ -361,6 +368,8 @@ func _trees() -> void:
 	var z := maxf(MAP.position.y, MID.y - TREE_MAX)
 	var n_near := 0
 	var n_far := 0
+	var g0 = Garde.prendre("arbres")
+	if g0 != null: near = g0[0]; far = g0[1]; n_near = g0[2]; n_far = g0[3]; rng.state = g0[4]; z = INF
 	while z < minf(MAP.end.y, MID.y + TREE_MAX):
 		var x := maxf(MAP.position.x, MID.x - TREE_MAX)
 		while x < minf(MAP.end.x, MID.x + TREE_MAX):
@@ -398,6 +407,7 @@ func _trees() -> void:
 				far[key].append([t, ty, rng.randf()])
 				n_far += 1
 		z += step
+	if g0 == null: Garde.ranger("arbres", [near, far, n_near, n_far, rng.state])
 	# vrais arbres : un MultiMesh par modèle et par tuile de 120 m (le moteur choisit le détail selon la distance)
 	for key in near:
 		var name: String = key.split("|")[0]
@@ -508,7 +518,8 @@ func _cover() -> void:
 	var dens: float = [0.0, 0.3, 0.55, 0.85][q]       # touffes par m² sur une pelouse pleine
 	var far: float = [0.0, 55.0, 75.0, 100.0][q]
 	var tex: Texture2D = load("res://assets/nature/pelouse.png")
-	var img: Image = tex.get_image() if tex else null
+	var g0 = Garde.prendre("herbe")
+	var img: Image = tex.get_image() if tex and g0 == null else null
 	if img and img.is_compressed():
 		img.decompress()
 	var iw := img.get_width() if img else 1
@@ -522,6 +533,7 @@ func _cover() -> void:
 	var n_g := 0
 	var n_p := 0
 	var z := z0
+	if g0 != null: grass = g0[0]; props = g0[1]; n_g = g0[2]; n_p = g0[3]; rng.state = g0[4]; z = INF
 	while z < z1:
 		var x := x0
 		while x < x1:
@@ -589,6 +601,7 @@ func _cover() -> void:
 			grass[key].append([Transform3D(b, Vector3(px, y, pz)), Color((rng.randi() % 4) / 4.0, dry, 0.0, 0.0)])
 			n_g += 1
 		z += step
+	if g0 == null: Garde.ranger("herbe", [grass, props, n_g, n_p, rng.state])
 	# herbes : un MultiMesh par tuile de 24 m, affiché jusqu'à « far » (le shader les rentre dans le sol avant)
 	var gm := _grass_mesh()
 	var mat := ShaderMaterial.new()

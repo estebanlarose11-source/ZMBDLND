@@ -12,3 +12,14 @@
    exporté** (`--main-pack`) : le dossier `tools/` n'y est pas, un `preload` vers lui empêche le jeu de démarrer.
 6. Personnages : `tools/humains.py`, `tools/infectes.py` (Microsoft Rocketbox, MIT). Quartiers : `tools/quartiers.py`.
    Voix : `Doublage/textes.py` → `Doublage/produire.py` → `tools/voix.py`.
+7. Vitesse (version 16, PC visé : GTX 1050 Ti 4 Go, disque dur) :
+   - `tools/fluide.py` (après l'export) : textures de 256 points dans le .pck, le reste dans `TheLastBreath-hd1.bin` / `-hd2.bin`, lu
+     pendant la partie par `flux.gd` (le plus près d'abord, place limitée par qualité). Le .pck est rangé dans l'ordre du lancement
+     (`tools/ordre.sh` → `tools/ordre.txt`, à refaire quand on ajoute des objets) et `precharge.gd` le lit d'un trait.
+   - `garde.gd` : les longs calculs du chargement, faits par `windows.sh` (`--garde`) → `data/garde/` (pas dans le dépôt).
+   - Shaders compilés à l'export (xvfb + mesa-vulkan-drivers). Ceux des matières faites par le code : `ZB_MATIERES=1` pendant les
+     essais les note dans `data/matieres/` ; le reste : `tools/shaders.sh` puis copie dans `tools/shaders/`. À refaire si on en ajoute.
+   - Ne pas libérer une matière remplacée pendant le chargement : `Mat.retenir` (sinon le jeu attend toute la carte graphique).
+   - Qualité choisie d'après la carte (`g.gd` : `qualite_conseillee`), finesse de l'image ajustée en jouant (`main.gd` : `_fluidite`).
+   - Essais et photos sur le jeu exporté : `tools/essais_pck.gd`, puis `ZB_ESSAIS=…/essais.pck` et `--hd=<dossier>` ; `ZB_FLUX=1` : bilan.
+   - Voix : Ferrand × 0,89 et Pilote × 0,92 en hauteur (ffmpeg, sur les .ogg) ; à refaire si `tools/voix.py` les refabrique.

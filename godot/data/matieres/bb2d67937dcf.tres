@@ -1,0 +1,24 @@
+[gd_resource type="ParticleProcessMaterial" format=3]
+
+[sub_resource type="Gradient" id="Gradient_gpynj"]
+offsets = PackedFloat32Array(0, 0.2, 0.8, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_n0arf"]
+gradient = SubResource("Gradient_gpynj")
+
+[resource]
+emission_shape = 3
+emission_box_extents = Vector3(1, 1, 1)
+spread = 180.0
+initial_velocity_min = 0.01
+initial_velocity_max = 0.06
+scale_min = 0.5
+scale_max = 1.4
+color_ramp = SubResource("GradientTexture1D_n0arf")
+turbulence_enabled = true
+turbulence_noise_strength = 0.35
+turbulence_noise_scale = 3.0
+turbulence_noise_speed_random = 0.4
+turbulence_influence_min = 0.02
+turbulence_influence_max = 0.06

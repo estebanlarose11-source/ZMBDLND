@@ -202,7 +202,9 @@ func _habille(n: Node) -> void:
 		var me: Mesh = mi.mesh
 		for s in me.get_surface_count():
 			var m := me.surface_get_material(s)
-			if m and m.resource_name.begins_with("ZM_"): me.surface_set_material(s, _mat(m.resource_name.substr(3)))
+			if m and m.resource_name.begins_with("ZM_"):
+				Mat.retenir.append(m)
+				me.surface_set_material(s, _mat(m.resource_name.substr(3)))
 
 func build(level: Node3D, quality: int) -> void:
 	L = level

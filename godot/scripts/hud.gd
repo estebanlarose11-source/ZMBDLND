@@ -1099,6 +1099,7 @@ func _build_pause() -> void:
 	_center(v).add_child(cg)
 	_check(cg, "invert", "Inverser l'axe vertical", G.settings)
 	_check(cg, "fullscreen", "Plein écran", G.settings)
+	_check(cg, "auto", "Fluidité automatique", G.settings)
 	var nc := cg.get_child_count()
 	for c in [["god", "Invincible"], ["noz", "Sans infectés"], ["see", "Repérer les 3 pièces"]]:
 		_check(cg, c[0], c[1], G.cheat, true)
@@ -1256,7 +1257,7 @@ func _on_check(on: bool, key: String, cheat: bool) -> void:
 		G.save_settings()
 		G.main.apply_settings()
 
-const QUALITY_HINTS := ["BASSE · PC portable", "MOYENNE", "HAUTE · carte graphique", "ULTRA · grosse carte graphique"]
+const QUALITY_HINTS := ["BASSE", "MOYENNE · GTX 960, 1050 Ti, 1650", "HAUTE · RTX 2070 et plus", "ULTRA · RTX 3080 et plus"]
 
 func _quality_list(g: GridContainer) -> OptionButton:
 	var o := OptionButton.new()
@@ -1298,7 +1299,7 @@ func _pick_quality(i: int) -> void:
 	_click()
 	if i == int(G.settings.quality):
 		return
-	G.settings.quality = i
+	G.settings.quality = i; G.q_imposee = -1
 	G.save_settings()
 	q_note.text = "Réglage en cours…"
 	await get_tree().process_frame

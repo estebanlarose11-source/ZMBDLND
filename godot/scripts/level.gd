@@ -308,6 +308,14 @@ func ceil_mat_of(room) -> String:
 func build_shell() -> void:
 	var B := {}
 	var runs := {}
+	var g0 = Garde.prendre("coque")
+	if g0 != null:                        # murs, sols et plafonds déjà assemblés (tools/windows.sh)
+		for k in g0[0]:
+			var am := ArrayMesh.new()
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, g0[0][k][0], [], {}, g0[0][k][1])
+			_shell_mi(k, am)
+		_shell_trims(g0[1]); _occluders()
+		return
 	_bake_field()
 	for k in ["f_sas", "f_gal", "f_labo", "f_hangar", "f_c", "wall", "wall_raw", "wall_block", "low", "low_raw", "low_tiles", "ceil", "ceil_raw", "trim"]:
 		B[k] = Bucket.new(_bake_at)
@@ -350,18 +358,30 @@ func build_shell() -> void:
 				elif Grid.ceil[nc] < h - 0.01 and Grid.zone_of[nc] != "ville":
 					var y0b: float = Grid.ceil[nc]
 					B[wm[1]].quad(Vector3(a.x, y0b, a.y), Vector3(b.x, y0b, b.y), Vector3(b.x, h, b.y), Vector3(a.x, h, a.y), n, 2.0)
+	var gm := {}
 	for k in B:
-		var mi: MeshInstance3D = B[k].mesh(self, MAT[k], k != "trim")
-		if mi:
-			mi.name = "shell_" + k
+		if B[k].n == 0: continue
+		B[k].st.generate_tangents()
+		var am: ArrayMesh = B[k].st.commit()
+		gm[k] = [am.surface_get_arrays(0), am.surface_get_format(0)]
+		_shell_mi(k, am)
+	Garde.ranger("coque", [gm, runs])
 	_shell_trims(runs)
 	_occluders()
+
+func _shell_mi(k: String, am: ArrayMesh) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = am; mi.material_override = MAT[k]
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if k != "trim" else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi); mi.name = "shell_" + k
 
 ## Occlusion (optimisation) : chaque case de mur plein du complexe, du sol jusqu'au plafond le plus bas des salles
 ## qu'elle borde, cache ce qui est derrière elle. Pas de case qui touche la ville ou une zone construite ailleurs
 ## (bâtiments, souterrain : leurs murs ne sont pas faits ici), ni de case de porte. Cases voisines d'une même rangée
 ## et de même hauteur : un seul pavé. 2 cm de retrait (ce qui est posé contre le mur reste dessiné).
 func _occluders() -> void:
+	var g0 = Garde.prendre("occ")
+	if g0 != null: Occ.boxes(self, "Occulteurs", g0); return
 	var list := []
 	for j in Grid.NZ:
 		var run_i := -1
@@ -392,6 +412,7 @@ func _occluders() -> void:
 				run_i = i
 				run_h = h
 	Occ.boxes(self, "Occulteurs", list)
+	Garde.ranger("occ", list)
 	print("OCCLUSION complexe : %d pavés" % list.size())
 
 # ------------------------------------------------------------------ R2 f : lumière précalculée
@@ -410,6 +431,8 @@ var bake_stats := ""
 func _bake_field() -> void:
 	var t0 := Time.get_ticks_msec()
 	var N := Grid.NX * Grid.NZ
+	var g0 = Garde.prendre("lumiere")
+	if g0 != null and g0[0].size() == N: _b_on = g0[0]; _b_off = g0[1]; return
 	_b_off.resize(N); _b_on.resize(N)
 	_b_off.fill(Color(0, 0, 0)); _b_on.fill(Color(0, 0, 0))
 	var nl := 0
@@ -449,6 +472,7 @@ func _bake_field() -> void:
 		var tint := Color(1.0, 0.86, 0.7) if z in ["galeries", "technique"] or z.begins_with("c") else (Color(0.95, 0.92, 0.86) if z == "labo" else Color(1.0, 0.9, 0.78))
 		_b_on[c] = _clamp_c(_b_on[c] * tint, 1.5)
 		_b_off[c] = _clamp_c(_b_off[c] * tint, 1.5)
+	Garde.ranger("lumiere", [_b_on, _b_off])
 	bake_stats = "%d néons, %d ms" % [nl, Time.get_ticks_msec() - t0]
 	print("LUMIÈRE PRÉCALCULÉE ", bake_stats)
 

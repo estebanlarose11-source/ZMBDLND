@@ -7,6 +7,7 @@ extends RefCounted
 const DIR := "res://assets/materiaux/"
 static var _d := {}
 static var _m := {}
+static var retenir: Array = []          # matières remplacées pendant le chargement : les libérer ferait attendre la carte graphique
 static var missing: Array[String] = []
 
 static func data() -> Dictionary:

@@ -90,11 +90,13 @@ var radio: Node
 var world_env: WorldEnvironment
 var camera: Camera3D
 var inp: Node
+var flux: Node
 
 # ------------------------------------------------------------------ réglages (user://reglages.cfg)
 var settings := {
 	"sens_mouse": 1.0, "sens_pad": 1.0, "invert": false, "vol": 0.85, "music": 0.6, "bright": 1.0,
 	"quality": 2, "fullscreen": true, "fov": 75.0, "mode": "normal",
+	"auto": true, "reglage_v": 0,                 # fluidité automatique ; qualité choisie d'après la carte graphique
 	"subs": 1.0,                                  # taille des sous-titres (étape 14)
 	"pseudo": "", "duo_ip": "",                   # à deux : son nom, la dernière adresse tapée
 	"keys": {},                                   # touches changées par le joueur (action → touche physique)
@@ -166,15 +168,6 @@ const QUALITY_NAMES := ["BASSE", "MOYENNE", "HAUTE", "ULTRA"]
 const ITEMS_2026 := {"fusible": ["Le fusible haute tension", "fusible HT"], "lampe": ["La carte de commande", "carte"],
 	"bobine": ["La batterie de secours", "batterie"]}
 
-## Les textures du décor sont dans un second paquet, à côté du jeu (l'installateur refuse un fichier de plus de 2 Go).
-## Chargé avant toute matière ; rien à faire depuis l'éditeur.
-func _init() -> void:
-	var p := OS.get_executable_path().get_base_dir().path_join("TheLastBreath_textures.pck")
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--textures="): p = a.substr(11)
-	if FileAccess.file_exists(p):
-		ProjectSettings.load_resource_pack(p, false)
-
 func _ready() -> void:
 	var f := FileAccess.open("res://data/game.json", FileAccess.READ)
 	D = JSON.parse_string(f.get_as_text())
@@ -205,10 +198,24 @@ func load_settings() -> void:
 		for k in settings:
 			settings[k] = c.get_value("reglages", k, settings[k])
 
+	if int(settings.reglage_v) < 2:                       # une fois : la qualité qui va avec la carte graphique
+		settings.reglage_v = 2
+		settings.quality = qualite_conseillee(RenderingServer.get_video_adapter_name())
+
+## BASSE : puce graphique du processeur ; MOYENNE : GTX 9xx, 10xx, 16xx, RX 4xx / 5xx… ; HAUTE : au-dessus.
+static func qualite_conseillee(nom: String) -> int:
+	var n := nom.to_upper()
+	for k in ["RTX 30", "RTX 40", "RTX 50", "RTX 2070", "RTX 2080", "GTX 1080", "RX 67", "RX 68", "RX 69", "RX 77", "RX 78", "RX 79", "RX 90"]:
+		if n.contains(k) and not n.contains("3050"): return 2
+	for k in ["UHD", "IRIS", "HD GRAPHICS", "RADEON(TM) GRAPHICS", "VEGA", "GT 7", "GT 10", "LLVMPIPE"]:
+		if n.contains(k) and not n.contains("RX VEGA"): return 0
+	return 1
+
+var q_imposee := -1            # « PC léger » impose sa qualité sans changer celle qu'on a choisie
 func save_settings() -> void:
 	var c := ConfigFile.new()
 	for k in settings:
-		c.set_value("reglages", k, settings[k])
+		c.set_value("reglages", k, q_imposee if k == "quality" and q_imposee >= 0 else settings[k])
 	c.save("user://reglages.cfg")
 
 ## Le Z-Dollar (demande du propriétaire du 15 décembre 2026, à la place des points) : un Z barré, écrit après le

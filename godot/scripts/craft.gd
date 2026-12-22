@@ -242,6 +242,8 @@ func build() -> void:
 ## Places possibles : cases de sol atteignables depuis le sas (portes comprises, pas au-delà des grillages), le long
 ## d'un mur ou d'un meuble (une pièce ne traîne pas au milieu d'un couloir), loin du départ.
 func _candidates() -> void:
+	var g0 = Garde.prendre("places")
+	if g0 != null: cand_out.append_array(g0[0]); cand_in.append_array(g0[1]); return
 	var start := Grid.cell_at(G.D.START.x, G.D.START.z)
 	var seen := PackedByteArray(); seen.resize(Grid.NX * Grid.NZ)
 	var q := PackedInt32Array([start]); seen[start] = 1
@@ -274,6 +276,7 @@ func _candidates() -> void:
 		var e := [x, z, wall]
 		if zn == "ville" or zn == "": cand_out.append(e)
 		elif zn != "forte": cand_in.append(e)
+	Garde.ranger("places", [cand_out, cand_in])
 
 func _build_bench() -> void:
 	var g := Node3D.new(); g.position = BENCH

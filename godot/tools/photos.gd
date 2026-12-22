@@ -13,6 +13,8 @@ func lancer() -> void:
 	M.start_game("normal", false)
 	G.quest.power_now(); M._open_doors(); G.act2.done_now()
 	G.cheat.god = true; G.cheat.noz = true
+	if G.flux == null and not Flux.index.is_empty():          # jeu exporté : les grandes textures arrivent pendant qu'on joue
+		G.flux = Flux.new(); G.main.add_child(G.flux)
 	vite = "--vite" in OS.get_cmdline_user_args()            # sans ombres et peu d'images avant la photo : bien plus rapide sans carte graphique
 	for v in vues.split(";", false):
 		var nom := v.get_slice(":", 0)
@@ -148,6 +150,10 @@ func _photo(nom: String) -> void:
 			if not l is DirectionalLight3D: l.visible = false          # moins de variantes de shaders à fabriquer
 		M.env.fog_enabled = false; M.env.glow_enabled = false; M.env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 		M.env.ambient_light_color = Color(0.8, 0.82, 0.85); M.env.ambient_light_energy = 0.7; G.hud.visible = false
+	if G.flux and not Flux.index.is_empty() and OS.get_environment("ZB_FLUX") == "1":
+		var t0 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t0 < 9000: await get_tree().process_frame
+		print(nom, " ", G.flux.bilan())
 	for i in (2 if vite else 8): await get_tree().process_frame
 	if DisplayServer.get_name() == "headless": return
 	await RenderingServer.frame_post_draw

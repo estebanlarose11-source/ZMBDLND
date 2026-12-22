@@ -1,20 +1,29 @@
 #!/bin/sh
-# Fabrique la version Windows : build/windows/TheLastBreath.exe + TheLastBreath.pck + TheLastBreath_textures.pck, l'essaie,
-# puis l'installateur build/TheLastBreath-installation.exe (un seul fichier, rien à télécharger ensuite).
-# Il faut Godot 4.8 (GODOT=chemin), ses modèles d'export Windows et makensis.
+# Fabrique la version Windows : build/windows/TheLastBreath.exe + .pck + -hd1.bin, -hd2.bin (grandes textures, lues pendant
+# la partie : tools/fluide.py), l'essaie, puis l'installateur build/TheLastBreath-installation.exe (un seul fichier).
+# Il faut Godot 4.8 (GODOT=chemin), ses modèles d'export Windows et makensis. SANS_INSTALLATEUR=1 : s'arrête avant.
 set -e
 cd "$(dirname "$0")/.."
-GODOT=${GODOT:-godot}
-mkdir -p ../build/windows
+GODOT=${GODOT:-godot}; B=../build/windows
+mkdir -p $B
 # les sons ne sont pas dans le dépôt : sans eux, la version part muette
 [ -f assets/sfx/shot_xd_0.wav ] || [ -f assets/sfx/zdie_0.wav ] || python3 tools/sfx.py
 "$GODOT" --headless --path . --import >/dev/null 2>&1 || true
-"$GODOT" --headless --path . --export-release "Windows" ../build/windows/TheLastBreath.exe
-"$GODOT" --headless --path . --export-pack "Windows textures" ../build/windows/TheLastBreath_textures.pck
+# les calculs du chargement, faits une fois pour toutes (data/garde/, une version par qualité)
+rm -f data/garde/*.bin
+for q in 0 1; do "$GODOT" --headless --path . -- --garde --quality=$q >/dev/null 2>&1 & done; wait
+for q in 2 3; do "$GODOT" --headless --path . -- --garde --quality=$q >/dev/null 2>&1 & done; wait
+[ "$(ls data/garde/*.bin | wc -l)" = 4 ] || { echo "calculs du chargement manquants : arrêt"; exit 1; }
+# export avec un écran virtuel et Vulkan (mesa-vulkan-drivers, xvfb) : les shaders sont compilés ici, pas chez le joueur
+xvfb-run -a "$GODOT" --path . --rendering-driver vulkan --editor --export-release "Windows" $B/TheLastBreath.exe > ../build/export.log 2>&1
+[ "$(grep -c "shader_cache/SceneForward" ../build/export.log)" -gt 50 ] || { echo "shaders non compilés à l'export : arrêt"; exit 1; }
+"$GODOT" --headless --path . --export-pack "Windows textures" $B/TheLastBreath_textures.pck >/dev/null 2>&1
+rm -f $B/*.bin; python3 tools/fluide.py $B
 # le paquet exporté doit démarrer (tools/ n'y est pas : un preload oublié et le jeu ne se lance plus)
-"$GODOT" --headless --main-pack ../build/windows/TheLastBreath.pck -- --check --textures="$PWD/../build/windows/TheLastBreath_textures.pck" > ../build/essai.log 2>&1 || true
+"$GODOT" --headless --main-pack $B/TheLastBreath.pck -- --check --hd="$PWD/$B" > ../build/essai.log 2>&1 || true
 if grep -q "SCRIPT ERROR\|Failed to load" ../build/essai.log || ! grep -q "^CHECK" ../build/essai.log || ! grep -q "fichiers absents \[\]" ../build/essai.log; then
 	grep -A2 "SCRIPT ERROR\|Failed to load" ../build/essai.log | head -20; echo "le jeu exporté ne démarre pas : arrêt"; exit 1; fi
 if ! grep -q "^CHECK sons .* manquants \[\]" ../build/essai.log; then grep "^CHECK sons" ../build/essai.log; echo "il manque des sons : arrêt"; exit 1; fi
+[ -n "$SANS_INSTALLATEUR" ] && exit 0
 cd installer && makensis -V2 -DSRC=../../build/windows jeu.nsi
 ls -la ../../build

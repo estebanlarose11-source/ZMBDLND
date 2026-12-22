@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+roughness_texture_channel = 1
+normal_enabled = true
+ao_enabled = true
+uv1_triplanar = true
+texture_filter = 5

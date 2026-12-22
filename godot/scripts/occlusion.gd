@@ -65,10 +65,15 @@ static func cull_small(root: Node) -> int:
 
 ## Modèles très détaillés (glissières de béton à 60 000 triangles, lampadaires à 30 000…) : ils prennent plus tôt leur
 ## version simplifiée, faite à l'import, à l'écran comme dans les ombres. Pas les personnages.
-static func alleger(root: Node) -> int:
+static func alleger(root: Node, doux := false) -> int:
 	var n := 0
 	var faits := {}                      # maillage du jeu → le même avec ses versions simplifiées
-	for gi: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false):
+	var t0 := Time.get_ticks_usec(); var arbre := root.get_tree()
+	for gi in root.find_children("*", "GeometryInstance3D", true, false):
+		if doux and Time.get_ticks_usec() - t0 > 2500:          # pendant le menu : un peu par image, rien n'attend
+			await arbre.process_frame
+			t0 = Time.get_ticks_usec()
+		if not is_instance_valid(gi): continue
 		var mesh: Mesh = null
 		if gi is MeshInstance3D:
 			if (gi as MeshInstance3D).skeleton != NodePath("") and (gi as MeshInstance3D).skin != null: continue

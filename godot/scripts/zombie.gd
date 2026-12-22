@@ -84,11 +84,22 @@ const ATK_AT := 0.6        # modèles 3D : le coup porte à 0,6 s (geste plus am
 const ATK_3D := 1.15
 
 static func build_shared() -> void:
-	for id in G.D.ZTYPES:                     # chaque type a son modèle 3D animé (réaliste, sinon MODELS)
+	# chaque type a son modèle 3D animé (réaliste, sinon MODELS) ; préparés un par un pendant le menu (prepare_un), ou à
+	# leur première sortie si on commence tout de suite
+	_reste.clear()
+	for id in G.D.ZTYPES:
 		var l := reels(id)
-		if l.is_empty(): SHARED[id] = _model_info(id)
-		for k in l: SHARED[k] = _model_info(k)
-	SHARED["colosse"] = _model_info("colosse")       # le boss : prêt dès le début (pas d'à-coup quand il sort)
+		if l.is_empty(): _reste.append(id)
+		_reste.append_array(l)
+	_reste.append("colosse")
+
+static var _reste: Array = []
+## Prépare un modèle ; faux quand il n'en reste plus.
+static func prepare_un() -> bool:
+	while not _reste.is_empty():
+		var k = _reste.pop_front()
+		if not SHARED.has(k): SHARED[k] = _model_info(k); return true
+	return false
 
 static func _chain(root: Node, n: Node) -> Transform3D:
 	var t := Transform3D()

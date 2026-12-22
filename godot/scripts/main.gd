@@ -37,11 +37,13 @@ var _clock := 0.0                 # horloge du jeu (clignotements) : suit le tem
 
 func _ready() -> void:
 	G.main = self
+	if OS.has_environment("ZB_ESSAIS"): ProjectSettings.load_resource_pack(OS.get_environment("ZB_ESSAIS"))      # tools/essais_pck.gd
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tour="):
 			tour = a.substr(7)
 			fixed_dt = 1.0 / 30.0
 		if a.begins_with("--quality="):      # raccourci « PC léger » : qualité imposée au lancement
+			G.q_imposee = int(G.settings.quality)
 			G.settings.quality = clampi(int(a.substr(10)), 0, 3)
 		if a.begins_with("--film=") or a.begins_with("--photo="):
 			film = preload("res://scripts/film.gd").new()
@@ -60,12 +62,19 @@ func _ready() -> void:
 	get_tree().paused = true
 	get_viewport().disable_3d = true     # rien de la 3D n'est dessiné tant que l'écran de chargement la cache
 	await _build()
-	get_viewport().disable_3d = false
+	get_viewport().disable_3d = OS.has_environment("ZB_SANS_3D")      # tools/shaders.sh
 	Precharge.finish()
 	print("CHARGEMENT préchargés en parallèle : %d fichiers" % npre)
 	get_tree().paused = false
 	ready_done = true
+	if OS.has_environment("ZB_MATIERES"): add_child(load("res://tools/matieres.gd").new())
+	if "--garde" in OS.get_cmdline_user_args():      # tools/windows.sh : les calculs du chargement, faits une fois pour toutes
+		Garde.ecrire(); get_tree().quit(); return
+	Garde.vider()
 	if "--check" in OS.get_cmdline_user_args():
+		while Zombie.prepare_un(): pass
+		while not G.weapons._warm_q.is_empty(): G.weapons._process(0.0)
+		await Occ.alleger(self)
 		_check()
 		get_tree().quit()
 		return
@@ -133,6 +142,8 @@ func _ready() -> void:
 		audit()
 		get_tree().quit()
 		return
+	if OS.get_environment("ZB_SANS_OPTIM") != "1": Occ.alleger(self, true)         # se poursuit pendant le menu
+	G.flux = Flux.new(); G.flux.name = "Flux"; add_child(G.flux)      # les grandes textures arrivent pendant le menu et la partie
 	to_title()
 	if tour != "":
 		_tour()
@@ -335,8 +346,6 @@ func _build() -> void:
 	else:
 		for root in [G.level, G.act2, G.campagne, G.batiments, G.souterrain, G.quetes, G.fouille, G.docs, G.recit]:
 			if root: nc += Occ.cull_small(root)
-		var tl := Time.get_ticks_msec()
-		print("OPTIM modèles lourds allégés : %d en %d ms" % [Occ.alleger(self), Time.get_ticks_msec() - tl])
 	print("OPTIM petits objets lointains : %d · occlusion %s" % [nc, get_viewport().use_occlusion_culling])
 	await _ml("Occ.cull_small")
 	if not OS.has_environment("ZB_SANS_PBR"):
@@ -501,11 +510,12 @@ func apply_settings() -> void:
 	else:
 		cam.attributes = null
 	# BASSE : modèles simplifiés plus tôt au loin, filtrage des textures allégé
-	vp.mesh_lod_threshold = [5.0, 2.0, 1.0, 1.0][q]
+	vp.mesh_lod_threshold = [3.0, 2.0, 1.0, 1.0][q]
+	vp.positional_shadow_atlas_size = [2048, 4096, 8192, 8192][q]      # 8192 = 256 Mo de mémoire vidéo, seulement pour HAUTE et ULTRA
 	vp.anisotropic_filtering_level = [Viewport.ANISOTROPY_2X, Viewport.ANISOTROPY_4X, Viewport.ANISOTROPY_8X, Viewport.ANISOTROPY_8X][q]
 	if gl:
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-		vp.scaling_3d_scale = [0.7, 0.85, 1.0, 1.0][q]
+		_echelle = [0.9, 0.95, 1.0, 1.0][q]          # vise une GTX 960 ou 1050 Ti ; baisse seule s'il le faut (_fluidite)
 		vp.use_taa = false
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
 	else:
@@ -513,11 +523,14 @@ func apply_settings() -> void:
 		# (plus de MSAA 4× par-dessus : FSR 2 à pleine résolution lisse déjà les bords, le MSAA doublait
 		# presque le coût de l'image et ~250 Mo de mémoire vidéo en 1080p pour une différence invisible)
 		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if q >= 2 else Viewport.SCALING_3D_MODE_FSR
-		vp.scaling_3d_scale = [0.6, 0.77, 0.87, 1.0][q]
+		_echelle = [0.6, 0.77, 0.87, 1.0][q]
 		vp.use_taa = q == 1
 		vp.msaa_3d = Viewport.MSAA_DISABLED
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q <= 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 		vp.use_debanding = q >= 2
+	_cran = 0; _allege = false
+	vp.scaling_3d_scale = _echelle
+	RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true)
 	RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q])
 	var fv: int = [64, 64, 96, 128][q]
 	RenderingServer.environment_set_volumetric_fog_volume_size(fv, fv)
@@ -533,6 +546,40 @@ func apply_settings() -> void:
 	Sfx.apply_volumes()
 	if G.act2:
 		G.act2.settings_changed()
+
+
+## Fluidité automatique : si la carte graphique met plus de temps que les 16 ms d'une image à 60 par seconde, le jeu se
+## calcule en un peu moins grand (l'écran et les textes restent nets) ; il remonte quand il y a de la marge. Au plus bas
+## et toujours trop lent : moins d'ombres et plus de brouillard en volume.
+const CRANS := [1.0, 0.9, 0.8, 0.7, 0.62]
+var _echelle := 1.0
+var _cran := 0
+var _allege := false
+var _fl_t := 0.0
+var _fl_n := 0
+var _fl_ms := 0.0
+var _fl_calme := 0.0
+func _fluidite(dt: float) -> void:
+	if not G.settings.get("auto", true) or fixed_dt > 0.0: return
+	var vp := get_viewport()
+	_fl_t += dt; _fl_n += 1
+	_fl_ms += RenderingServer.viewport_get_measured_render_time_gpu(vp.get_viewport_rid())
+	if _fl_t < 2.0: return
+	var gpu := _fl_ms / _fl_n; var image := _fl_t * 1000.0 / _fl_n
+	var ms := gpu if gpu > 0.5 else (image if image > 19.0 else 12.0)      # carte qui ne se mesure pas : les images par seconde
+	_fl_calme += _fl_t
+	_fl_t = 0.0; _fl_n = 0; _fl_ms = 0.0
+	if ms > 15.8 and image > 17.5:
+		_fl_calme = 0.0
+		if _cran < CRANS.size() - 1: _cran = mini(CRANS.size() - 1, _cran + (2 if ms > 24.0 else 1))
+		elif not _allege and ms > 20.0:
+			_allege = true
+			env.volumetric_fog_enabled = false
+			G.level.shadow_lights = mini(G.level.shadow_lights, 2); G.level._pool_t = 0.0
+		else: return
+	elif gpu > 0.5 and ms < 11.0 and _cran > 0 and _fl_calme > 20.0: _cran -= 1; _fl_calme = 0.0
+	else: return
+	vp.scaling_3d_scale = maxf(0.5, _echelle * CRANS[_cran])
 
 
 # ------------------------------------------------------------------ états de la partie
@@ -983,6 +1030,10 @@ func _process(delta: float) -> void:
 				Engine.get_frames_drawn()])
 	if not ready_done:
 		return
+	if G.mode == "play": _fluidite(delta)
+	else:
+		_fl_t = 0.0; _fl_n = 0; _fl_ms = 0.0
+		if G.mode == "title" and not Zombie._reste.is_empty() and Engine.get_process_frames() % 3 == 0: Zombie.prepare_un()
 	if _au_titre and G.mode != "title":
 		_au_titre = false
 		if G.mode != "cine": G.weapons.vm_root.visible = true

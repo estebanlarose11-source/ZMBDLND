@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+metallic_texture_channel = 2
+roughness_texture_channel = 1
+emission_enabled = true
+normal_enabled = true
+ao_enabled = true
+texture_filter = 5

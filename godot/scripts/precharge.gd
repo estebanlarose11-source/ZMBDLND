@@ -16,6 +16,10 @@ static func note(p: String) -> void:
 static func start() -> int:
 	if OS.has_environment("ZB_SANS_PRECHARGE"): return 0
 	# en OpenGL (« PC léger »), les textures se créent sur le fil du rendu : rien à gagner, on charge comme avant
+	Flux.lire_index()
+	if Flux.debut > 0:                       # le jeu installé : son fichier est rangé dans l'ordre du lancement, on le lit d'un trait
+		_stop = false; _fil = Thread.new(); _fil.start(_trait.bind(Flux.debut))
+		return 1
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility": return 0
 	var j = JSON.parse_string(FileAccess.get_file_as_string(FILE)) if FileAccess.file_exists(FILE) else null
 	if not (j is Dictionary): return 0
@@ -38,6 +42,12 @@ static func start() -> int:
 
 static var _fil: Thread
 static var _stop := false
+
+static func _trait(n: int) -> void:
+	var f := FileAccess.open(OS.get_executable_path().get_basename() + ".pck", FileAccess.READ)
+	if f == null: f = FileAccess.open(Flux.dossier().path_join("TheLastBreath.pck"), FileAccess.READ)
+	if f == null: return
+	while not _stop and f.get_position() < n: f.get_buffer(1 << 21)
 
 static func _lire(l: Array) -> void:
 	for p in l:

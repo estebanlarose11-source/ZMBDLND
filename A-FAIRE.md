@@ -27,7 +27,9 @@ personnages aux vrais visages ; plusieurs voix, et la voix de Julien quand il r�
 - [x] Voix : 587 répliques (`Doublage/produire.py`, puis `godot/tools/voix.py`) ; on peut parler aux survivants
 - [x] Version 15 : plus de 60 vrais modèles Sketchfab à la place des objets faits par le code (`tools/sketchfab/objets.mjs`,
   `modeles.gd` ; liste dans `OBJETS-SANS-SKETCHFAB.md`)
-- [ ] Essai du propriétaire sur son PC (GTX 1650 SUPER, 8 Go) : fluidité, difficulté, défauts à l'image
+- [x] Version 16 : chargement rapide et jeu fluide pour son PC (**GTX 1050 Ti, disque dur, pas de SSD**) ; « PC léger » vise une
+  GTX 960 ; voix de Ferrand et du pilote rendues plus graves (elles ressemblaient à d'autres). Voir `REPRENDRE.md`, 7.
+- [ ] Essai du propriétaire sur son PC (GTX 1050 Ti, disque dur) : fluidité, difficulté, défauts à l'image
 
 ## Ensuite
 

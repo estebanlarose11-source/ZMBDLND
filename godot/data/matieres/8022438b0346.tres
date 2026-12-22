@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+cull_mode = 2
+detail_enabled = true
+detail_blend_mode = 3
+uv1_triplanar = true
+uv1_world_triplanar = true
+metadata/pbr = true
