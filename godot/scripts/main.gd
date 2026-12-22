@@ -103,7 +103,7 @@ func _ready() -> void:
 		set_process(false)
 		em.lancer()
 		return
-	for es in ["zmbd", "bowling"]:
+	for es in ["zmbd", "bowling", "fluide"]:
 		if "--" + es in OS.get_cmdline_user_args():
 			var ez: Node = load("res://tools/essai_%s.gd" % es).new()
 			add_child(ez)
@@ -475,6 +475,7 @@ func apply_settings() -> void:
 	var vp := get_viewport()
 	env.sdfgi_enabled = q >= 2
 	env.ssil_enabled = q >= 3
+	env.glow_enabled = true
 	env.ssao_enabled = true            # V1 : aussi en BASSE (qualité très basse) : les objets ne flottent plus
 	env.ssr_enabled = q >= 2
 	env.volumetric_fog_enabled = q >= 1
@@ -559,22 +560,28 @@ var _fl_t := 0.0
 var _fl_n := 0
 var _fl_ms := 0.0
 var _fl_calme := 0.0
+var _fl_pire := 0.0
 func _fluidite(dt: float) -> void:
 	if not G.settings.get("auto", true) or fixed_dt > 0.0: return
 	var vp := get_viewport()
 	_fl_t += dt; _fl_n += 1
 	_fl_ms += RenderingServer.viewport_get_measured_render_time_gpu(vp.get_viewport_rid())
-	if _fl_t < 2.0: return
+	_fl_pire = maxf(_fl_pire, dt * 1000.0)
+	if _fl_t < 0.8: return
 	var gpu := _fl_ms / _fl_n; var image := _fl_t * 1000.0 / _fl_n
 	var ms := gpu if gpu > 0.5 else (image if image > 19.0 else 12.0)      # carte qui ne se mesure pas : les images par seconde
+	G.mesure = "carte graphique %.0f ms · image %.0f ms · pire %.0f ms · échelle %d %%" % [gpu, image, _fl_pire, roundi(vp.scaling_3d_scale * 100.0)]
+	_fl_pire = 0.0
 	_fl_calme += _fl_t
 	_fl_t = 0.0; _fl_n = 0; _fl_ms = 0.0
 	if ms > 15.8 and image > 17.5:
 		_fl_calme = 0.0
-		if _cran < CRANS.size() - 1: _cran = mini(CRANS.size() - 1, _cran + (2 if ms > 24.0 else 1))
+		if _cran < CRANS.size() - 1: _cran = mini(CRANS.size() - 1, _cran + (3 if ms > 28.0 else (2 if ms > 21.0 else 1)))
 		elif not _allege and ms > 20.0:
 			_allege = true
 			env.volumetric_fog_enabled = false
+			env.ssao_enabled = false; env.glow_enabled = false
+			G.player.torch.shadow_enabled = false
 			G.level.shadow_lights = mini(G.level.shadow_lights, 2); G.level._pool_t = 0.0
 		else: return
 	elif gpu > 0.5 and ms < 11.0 and _cran > 0 and _fl_calme > 20.0: _cran -= 1; _fl_calme = 0.0
@@ -589,6 +596,7 @@ func start_game(diff: String, demo: bool) -> void:
 		G.settings.mode = diff
 		G.save_settings()
 	G.cheat = {"god": demo, "noz": demo, "see": demo}
+	while Zombie.prepare_un(): pass                 # parti très vite du menu : on finit de préparer les infectés maintenant, pas en plein combat
 	clear_zombies()
 	G.fx.clear()
 	G.shop.reset()
@@ -1030,6 +1038,7 @@ func _process(delta: float) -> void:
 				Engine.get_frames_drawn()])
 	if not ready_done:
 		return
+	if G.melee: G.melee.avance()
 	if G.mode == "play": _fluidite(delta)
 	else:
 		_fl_t = 0.0; _fl_n = 0; _fl_ms = 0.0
@@ -1128,7 +1137,13 @@ func _process(delta: float) -> void:
 		var kz: float = G.zn("zombies")
 		for zb in G.zombies:
 			if G.zmbd.danser(zb, dt) or (kz <= 0.0 and not zb.dead and not zb.loin): continue
-			zb.tick(dt if zb.dead or zb.loin else dt * kz, playing)
+			var zdt: float = dt if zb.dead or zb.loin else dt * kz
+			# loin (plus de 24 m), il se calcule une image sur deux, avec le temps des deux : invisible, et deux fois moins de travail
+			if not zb.boss and not zb.dead and not zb.loin and absf(zb.x - P.x) + absf(zb.z - P.z) > 34.0:
+				if (Engine.get_process_frames() + zb.get_index()) & 1 and zb.retard == 0.0:
+					zb.retard = zdt; continue
+			zdt += zb.retard; zb.retard = 0.0
+			zb.tick(zdt, playing)
 		for i in range(G.zombies.size() - 1, -1, -1):
 			if G.zombies[i].gone:
 				G.zombies[i].queue_free()

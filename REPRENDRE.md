@@ -13,6 +13,7 @@
 6. Personnages : `tools/humains.py`, `tools/infectes.py` (Microsoft Rocketbox, MIT). Quartiers : `tools/quartiers.py`.
    Voix : `Doublage/textes.py` → `Doublage/produire.py` → `tools/voix.py`.
 7. Vitesse (version 16, PC visé : GTX 1050 Ti 4 Go, disque dur) :
+   - **À-coups en jeu** : `sh tools/fluide.sh main.gd:_process melee.gd:tick …` joue calme / sprint / tir / couteau / combat et dit les pires lignes (chronomètres posés sur une copie). Règle : **jamais de `load()` pendant la partie** (disque dur) ; `ResourceLoader.load_threaded_request` ou préparé au menu
    - `tools/fluide.py` (après l'export) : textures de 256 points dans le .pck, le reste dans `TheLastBreath-hd1.bin` / `-hd2.bin`, lu
      pendant la partie par `flux.gd` (le plus près d'abord, place limitée par qualité). Le .pck est rangé dans l'ordre du lancement
      (`tools/ordre.sh` → `tools/ordre.txt`, à refaire quand on ajoute des objets) et `precharge.gd` le lit d'un trait.

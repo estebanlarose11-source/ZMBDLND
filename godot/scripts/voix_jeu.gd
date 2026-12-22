@@ -26,6 +26,7 @@ const SOUFFLE := 6.5                  # silence entre deux réactions ordinaires
 
 var par_event := {}                   # événement → [entrée…]
 var sons := {}                        # ligne → AudioStream (chargé à la demande)
+var _lit := {}                        # ligne → fichier en cours de lecture
 var lecteur: AudioStreamPlayer        # Julien
 var file: Array = []                  # répliques à dire : {id, txt, dur, who, dit}
 var cours = null                      # celle qu'on entend
@@ -126,9 +127,24 @@ func _lancer(e: Dictionary) -> void:
 	recents.append(e.id)
 	if recents.size() > 60: recents.pop_front()
 	journal.append(e.id)
-	for x in e.lines: file.append(x)
+	for x in e.lines: file.append(x); _demander(x.audio)
+
+## Les voix se lisent sur le disque pendant qu'on joue, sur un fil à part : le jeu ne s'arrête jamais pour en attendre une.
+func _demander(id: String) -> void:
+	if sons.has(id) or _lit.has(id): return
+	var p := "res://assets/repliques/%s.ogg" % id
+	if not ResourceLoader.exists(p): sons[id] = null
+	elif ResourceLoader.load_threaded_request(p) == OK: _lit[id] = p
+
+func _prete(id: String) -> bool:
+	if not _lit.has(id): return true
+	if ResourceLoader.load_threaded_get_status(_lit[id]) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: return false
+	sons[id] = ResourceLoader.load_threaded_get(_lit[id]) if ResourceLoader.load_threaded_get_status(_lit[id]) == ResourceLoader.THREAD_LOAD_LOADED else null
+	_lit.erase(id)
+	return true
 
 func _son(id: String) -> AudioStream:
+	if _lit.has(id): sons[id] = ResourceLoader.load_threaded_get(_lit[id]); _lit.erase(id)
 	if not sons.has(id):
 		var p := "res://assets/repliques/%s.ogg" % id
 		sons[id] = load(p) if ResourceLoader.exists(p) else null
@@ -144,6 +160,7 @@ func ligne(id: String) -> Variant:
 
 func _suivant() -> void:
 	if file.is_empty(): cours = null; return
+	if not _prete(file[0].audio): cours = null; return          # encore sur le disque : elle part dès qu'elle est lue
 	var x: Dictionary = file.pop_front()
 	var c := {"id": x.audio, "txt": x.txt, "who": x.who, "dur": float(x.seconds)}
 	var s := _son(x.audio)

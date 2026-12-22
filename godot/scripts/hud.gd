@@ -1175,9 +1175,14 @@ func _key_ask(a: String) -> void:
 
 ## La touche attendue : elle remplace l'ancienne ; si une autre action l'avait, elles échangent leurs touches.
 func _input(e: InputEvent) -> void:
-	if key_wait == "" or not (e is InputEventKey) or not e.pressed or e.echo: return
+	if key_wait == "": return
+	var k: int = KEY_NONE
+	if e is InputEventMouseButton:                 # les boutons du côté de la souris, le clic de la molette
+		if not e.pressed or e.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT] or e.button_index in range(MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_RIGHT + 1): return
+		k = G.SOURIS + int(e.button_index)
+	elif e is InputEventKey and e.pressed and not e.echo: k = e.physical_keycode
+	else: return
 	get_viewport().set_input_as_handled()
-	var k: Key = e.physical_keycode
 	key_ms = Time.get_ticks_msec()
 	if k == KEY_ESCAPE or k == KEY_NONE:
 		key_wait = ""
@@ -1187,7 +1192,7 @@ func _input(e: InputEvent) -> void:
 	var keys: Dictionary = G.settings.keys.duplicate()
 	for a in G.KEYS:
 		if a != key_wait and G.key_of(a) == k: keys[a] = int(old)
-	keys[key_wait] = int(k)
+	keys[key_wait] = k
 	G.settings.keys = keys
 	G.save_settings()
 	key_wait = ""
@@ -2039,7 +2044,7 @@ func tick(dt: float, prompt) -> void:
 		keep.append(p)
 	pop_list = keep
 	if show_fps:
-		fps_l.text = "%d i/s · %d zombies · menace %.2f · %s" % [Engine.get_frames_per_second(), G.zombies.size(), lv, G.QUALITY_NAMES[int(G.settings.quality)]]
+		fps_l.text = "%d i/s · %d zombies · menace %.2f · %s\n%s" % [Engine.get_frames_per_second(), G.zombies.size(), lv, G.QUALITY_NAMES[int(G.settings.quality)], G.mesure]
 	else:
 		fps_l.text = ""
 

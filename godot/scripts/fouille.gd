@@ -426,6 +426,8 @@ func roll(kind: String) -> Array:
 		w[0] = float(w[0]) * 4.0 + 40.0          # un 2e objet : rare
 	return out
 
+var _pres: Array = []
+var _pres_t := 0.0
 func tick(dt: float) -> void:
 	if spots.is_empty(): return
 	if _fix_n > 0:                               # les corps : bassin recalé sur sa place les premières images
@@ -434,7 +436,15 @@ func tick(dt: float) -> void:
 			if is_instance_valid(b): Zombie.fix_corpse(b)
 	var P = G.player
 	var me := Vector3(P.x, P.y, P.z)
-	for sp in spots:
+	# seulement les meubles proches (liste refaite quatre fois par seconde), pas toute la ville à chaque image
+	_pres_t -= dt
+	if _pres_t <= 0.0:
+		_pres_t = 0.25
+		_pres.clear()
+		for sp in spots:
+			if absf(sp.p.x - P.x) < MARK + 4.0 and absf(sp.p.z - P.z) < MARK + 4.0 or (sp.done and sp.open != null and sp.open_k < 1.0): _pres.append(sp)
+			elif sp.mark and sp.mark.visible and not sp.done: sp.mark.modulate.a = 0.0; sp.mark.visible = false
+	for sp in _pres:
 		# porte ou tiroir qui s'ouvre
 		if sp.done and sp.open != null and sp.open_k < 1.0:
 			sp.open_k = minf(1.0, sp.open_k + dt * 2.2)
@@ -450,10 +460,12 @@ func tick(dt: float) -> void:
 			sp.mark.visible = a > 0.01
 
 func reset() -> void:
+	_pres_t = 0.0
 	done.clear()
 	for sp in spots: _set_done(sp, false)
 
 func restore(ids: Array) -> void:
+	_pres_t = 0.0
 	done.clear()
 	for sp in spots:
 		_set_done(sp, String(sp.id) in ids)

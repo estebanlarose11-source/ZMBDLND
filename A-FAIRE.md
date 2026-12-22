@@ -28,6 +28,7 @@ personnages aux vrais visages ; plusieurs voix, et la voix de Julien quand il r�
 - [x] Version 15 : plus de 60 vrais modèles Sketchfab à la place des objets faits par le code (`tools/sketchfab/objets.mjs`,
   `modeles.gd` ; liste dans `OBJETS-SANS-SKETCHFAB.md`)
 - [x] Version 16 : chargement rapide et jeu fluide pour son PC (**GTX 1050 Ti, disque dur, pas de SSD**) ; « PC léger » vise une
+- [x] Version 17 (22 décembre 2026, ses essais : « ça bug quand je tire, sprinte, donne un coup de couteau ») : voix de Julien, morceaux d'infectés, armes blanches et butin lus d'avance ou sur un fil à part (gels de 0,2 à 0,6 s) ; textures limitées à 1 024 points en BASSE et MOYENNE et créées sur le fil de lecture (`flux.gd`) ; calculs allégés (chemins, fouille, infectés lointains) ; F3 donne les temps (carte, image, pire) ; boutons du côté de la souris acceptés comme touches (`G.SOURIS`)
   GTX 960 ; voix de Ferrand et du pilote rendues plus graves (elles ressemblaient à d'autres). Voir `REPRENDRE.md`, 7.
 - [ ] Essai du propriétaire sur son PC (GTX 1050 Ti, disque dur) : fluidité, difficulté, défauts à l'image
 

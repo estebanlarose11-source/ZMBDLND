@@ -118,6 +118,7 @@ func build() -> void:
 			_poser(id, "bidon", Vector3(b.x, Rues.floor_y(b.x, b.y), b.y), randf() * TAU, false)
 	var g := _poser("club_ratelier", "golf", Vector3(-186.2, Club.H + Relief.HAUT + 1.02, -81.11), 0.0, false)      # au râtelier du clubhouse
 	g.node.rotation = Vector3(PI, PI / 2 + 0.2, 0.0)
+	_liste()
 	print("MELEE %d armes et bidons" % ramasses.size())
 
 func _dessus(sp: Dictionary) -> float:
@@ -134,6 +135,7 @@ func _boucle(n: String) -> AudioStreamPlayer:
 func modele(a: String) -> Node3D:
 	if a == "aspire": return Aspire.modele()
 	var p := "res://assets/melee/%s.glb" % a
+	if _lit_k == a and _lit != "": _fini()
 	if not _res.has(a): _res[a] = load(p) if ResourceLoader.exists(p) else null
 	if _res[a] == null: return null
 	var n: Node3D = _res[a].instantiate()
@@ -610,8 +612,35 @@ func couper(zb, part: String, dir: Vector3, force := 1.0) -> bool:
 	if G.reseau and G.reseau.has_method("membre") and not zb.dead: G.reseau.membre(zb, part, dir)
 	return true
 
+## Prêts à l'avance : les armes de corps à corps et les morceaux d'infectés se lisent un par un sur un fil à part, dès le
+## menu ; ni le premier coup ni le premier membre coupé n'attendent le disque.
+var _avance: Array = []
+var _lit := ""
+var _lit_k := ""
+func avance() -> void:
+	if _lit != "":
+		if ResourceLoader.load_threaded_get_status(_lit) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: return
+		_fini()
+	while not _avance.is_empty():
+		var e: Array = _avance.pop_back()
+		if _res.has(e[0]) or ResourceLoader.load_threaded_request(e[1]) != OK: continue
+		_lit_k = e[0]; _lit = e[1]; return
+
+func _fini() -> void:
+	var r = ResourceLoader.load_threaded_get(_lit)
+	if not _res.has(_lit_k): _res[_lit_k] = r
+	_lit = ""
+
+func _liste() -> void:
+	for f in ResourceLoader.list_directory("res://assets/gore"):
+		if f.ends_with(".res"): _avance.append([f.get_basename(), "res://assets/gore/" + f])
+	for a in ARMES:
+		var q := "res://assets/melee/%s.glb" % a
+		if ResourceLoader.exists(q): _avance.append([a, q])
+
 func _mesh(mkey: String, part: String) -> ArrayMesh:
 	var k := mkey + "_" + part
+	if _lit_k == k and _lit != "": _fini()
 	if not _res.has(k):
 		var p := "res://assets/gore/%s.res" % k
 		_res[k] = load(p) if ResourceLoader.exists(p) else null

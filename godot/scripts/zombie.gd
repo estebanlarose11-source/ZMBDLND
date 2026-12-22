@@ -453,6 +453,8 @@ func head_pos() -> Vector3:
 	var gp := skel.get_bone_global_pose(bi.head)
 	return skel.global_transform * (gp * Vector3(0, head_off, 0.05))
 
+var retard := 0.0                     # temps gardé pour l'image suivante (infecté lointain : une image sur deux)
+
 func tick(dt: float, playing: bool) -> void:
 	t += dt; hit_cd -= dt
 	var P = G.player

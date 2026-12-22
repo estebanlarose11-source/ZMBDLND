@@ -14,7 +14,7 @@ signal player_hurt(z)
 signal player_dead
 
 ## Numéro de la version PC (+1 à chaque installateur mis en ligne dans telechargement/, avec version.json).
-const BUILD := 14
+const BUILD := 17
 const BUILD_DATE := "22 décembre 2026"
 const UPDATE_URL := "https://raw.githubusercontent.com/estebanlarose11-source/ZMBDLND/main/telechargement/version.json"
 
@@ -91,6 +91,7 @@ var world_env: WorldEnvironment
 var camera: Camera3D
 var inp: Node
 var flux: Node
+var mesure := ""                     # F3 : ce qui prend du temps (main.gd, _fluidite)
 
 # ------------------------------------------------------------------ réglages (user://reglages.cfg)
 var settings := {
@@ -115,12 +116,21 @@ const KEYS := {
 var records := {}
 var cheated := false                          # une triche a servi pendant la partie : pas de record
 
+## Les boutons de la souris aussi peuvent servir de touche (les deux du côté, la molette) : SOURIS + leur numéro.
+const SOURIS := 1 << 28
+func touche(k: int) -> bool:
+	if k >= SOURIS: return Input.is_mouse_button_pressed((k - SOURIS) as MouseButton)
+	return Input.is_physical_key_pressed(k as Key)
+
 func key_of(action: String) -> Key:
 	return int(settings.keys.get(action, KEYS[action][1])) as Key
 
 ## Le nom de la touche tel qu'il est écrit dessus (selon la disposition du clavier : Z en AZERTY pour W).
 func key_name(action: String) -> String:
 	var k := key_of(action)
+	if k >= SOURIS:
+		var b := int(k) - SOURIS
+		return "CLIC MOLETTE" if b == MOUSE_BUTTON_MIDDLE else "SOURIS CÔTÉ %d" % (b - MOUSE_BUTTON_XBUTTON1 + 1)
 	var lab := KEY_NONE
 	if DisplayServer.get_name() != "headless":   # le mode sans écran ne connaît pas la disposition du clavier
 		lab = DisplayServer.keyboard_get_label_from_physical(k)

@@ -194,7 +194,7 @@ func reset(diff: String) -> void:
 ## Vol libre (ZMBD menu) : on va là où l'on regarde, à travers tout.
 func _voler(dt: float, I) -> void:
 	var v: float = 9.0 * G.zn("vitesse") * (2.6 if sprinting or I.sprint_k else 1.0)
-	var haut: bool = Input.is_physical_key_pressed(G.key_of("sauter")) or (I._pad >= 0 and Input.is_joy_button_pressed(I._pad, JOY_BUTTON_A) and not G.zmbd.ouvert)
+	var haut: bool = G.touche(G.key_of("sauter")) or (I._pad >= 0 and Input.is_joy_button_pressed(I._pad, JOY_BUTTON_A) and not G.zmbd.ouvert)
 	var d: Vector3 = (fwd * cos(pitch) + Vector3.UP * sin(pitch)) * I.mz + right * I.mx + Vector3.UP * (0.8 if haut else 0.0)
 	vx = G.damp(vx, d.x * v, 9.0, dt); vz = G.damp(vz, d.z * v, 9.0, dt)
 	x = clampf(x, Grid.OX + 2.0, Grid.OX + Grid.NX - 2.0); z = clampf(z, Grid.OZ + 2.0, Grid.OZ + Grid.NZ - 2.0)

@@ -49,6 +49,7 @@ var _mdx := 0.0
 var _mdy := 0.0
 var _wheel := 0
 var _mouse_l_edge := false
+var _clics := {}                      # boutons de la souris appuyés depuis la dernière image (un clic très court compte)
 var _kprev := {}
 var _pprev := {}
 var _pad := -1
@@ -74,13 +75,14 @@ func _input(e: InputEvent) -> void:
 			if e.button_index == MOUSE_BUTTON_LEFT: _mouse_l_edge = true
 			elif e.button_index == MOUSE_BUTTON_WHEEL_UP: _wheel -= 1
 			elif e.button_index == MOUSE_BUTTON_WHEEL_DOWN: _wheel += 1
+			else: _clics[G.SOURIS + e.button_index] = true
 	elif e is InputEventKey and e.pressed:
 		dev = "kb"
 	elif e is InputEventJoypadButton and e.pressed:
 		dev = "pad"
 
 func _k(code: Key) -> bool:
-	return Input.is_physical_key_pressed(code)
+	return G.touche(code)
 
 var _edge := {}                       # fronts de cette image (une touche peut servir à deux actions)
 func _ke(code: Key) -> bool:
@@ -94,7 +96,7 @@ func _ecrit() -> bool:
 	return get_viewport().gui_get_focus_owner() is LineEdit
 
 func _ke_raw(code: Key) -> bool:
-	var now := Input.is_physical_key_pressed(code) and not _ecrit()
+	var now: bool = (G.touche(code) or _clics.has(code)) and not _ecrit()
 	var was: bool = _kprev.get(code, false)
 	_kprev[code] = now
 	return now and not was
@@ -197,4 +199,5 @@ func poll() -> void:
 	up = kup or kw or pdu
 	down = kdn or ks or pdd
 	one = k1; two = k2; three = k3; cont = kc
+	_clics.clear()
 	any_p = a_p or b_p or px or py or kspace or ke or kshift or kq or l != 0.0

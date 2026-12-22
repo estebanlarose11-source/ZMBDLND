@@ -496,7 +496,9 @@ func update_flow(px: float, pz: float, budget := BUDGET) -> void:
 		_building = true
 	var ql := _queue.size()
 	var n_done := 0
+	var t_fin := Time.get_ticks_usec() + 1200             # jamais plus de 1,2 ms par image, même sur un petit processeur
 	while _qh < _qt and n_done < budget:
+		if budget == BUDGET and n_done & 63 == 63 and n_done > 200 and Time.get_ticks_usec() > t_fin: break
 		var c := _queue[_qh]; _qh += 1
 		n_done += 1
 		var m := _mask[c]

@@ -30,6 +30,8 @@ var _feu := Semaphore.new()
 var _dem: Array = []                  # demandes : [entrée, en grand ?]
 var _pret: Array = []                 # réponses : [entrée, en grand ?, Image]
 var _fin := false
+var _q := -1
+var _vulkan := RenderingServer.get_current_rendering_method() != "gl_compatibility"
 var _dit := 2.0 if OS.has_environment("ZB_FLUX") else 0.0
 
 static func dossier() -> String:
@@ -48,7 +50,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	lire_index()
 	if index.is_empty(): set_process(false); return
-	_suivre()
+	_suivre(index.size())
 	_tour = [get_tree().root]
 	_fil = Thread.new(); _fil.start(_lecteur, Thread.PRIORITY_LOW)
 
@@ -57,14 +59,20 @@ func _exit_tree() -> void:
 	_fin = true; _feu.post(); _fil.wait_to_finish(); _fil = null
 
 ## Les textures déjà chargées par le jeu et pas encore suivies.
-func _suivre() -> void:
-	for p: String in index:
+var _noms: Array = []
+var _nom_i := -1
+func _suivre(n: int) -> void:
+	if _noms.is_empty(): _noms = index.keys()
+	for _k in mini(n, _noms.size()):
+		_nom_i = (_nom_i + 1) % _noms.size()
+		var p: String = _noms[_nom_i]
 		if _par.has(p) or not ResourceLoader.has_cached(p): continue
 		var t := ResourceLoader.get_cached_ref(p) as Texture2D
 		if t == null: continue
 		var s := false
 		for k in TOUJOURS: s = s or p.contains(k)
 		var e := {"tex": t, "e": index[p], "cases": {}, "d": 6.0 if s else 9000.0, "hd": false, "dem": false, "sur": s}
+		_taille(e)
 		for k in PERSOS:
 			if p.contains(k): e.perso = PERSOS[k]; e.d = PERSOS[k]
 		_par[p] = e; T.append(e)
@@ -127,10 +135,13 @@ func _lecteur() -> void:
 		var q = _dem.pop_front()
 		_verrou.unlock()
 		if q == null: continue
-		var im := _image(q[0].e, q[1], F)
-		_verrou.lock(); _pret.append([q[0], q[1], im]); _verrou.unlock()
+		var im := _image(q[0], q[1], F)
+		# Vulkan : l'envoi à la carte graphique se fait ici aussi, le jeu n'a plus qu'à échanger l'ancienne et la nouvelle
+		var neuf := RenderingServer.texture_2d_create(im) if im and _vulkan else RID()
+		_verrou.lock(); _pret.append([q[0], q[1], im, neuf]); _verrou.unlock()
 
-func _image(e: Array, grand: bool, F: Dictionary) -> Image:
+func _image(t: Dictionary, grand: bool, F: Dictionary) -> Image:
+	var e: Array = t.e
 	var c := FileAccess.open(e[8], FileAccess.READ)
 	if c == null: return null
 	c.seek(52)
@@ -140,11 +151,11 @@ func _image(e: Array, grand: bool, F: Dictionary) -> Image:
 	if not F.has(n): F[n] = FileAccess.open(dossier().path_join("TheLastBreath-hd%d.bin" % n), FileAccess.READ)
 	var f: FileAccess = F[n]
 	if f == null: return null
-	f.seek(int(e[1]))
-	var haut := f.get_buffer(int(e[2]))
-	if haut.size() != int(e[2]): return null
+	f.seek(int(e[1]) + int(t.saut))
+	var haut := f.get_buffer(int(t.o))
+	if haut.size() != int(t.o): return null
 	haut.append_array(bas)
-	return Image.create_from_data(int(e[3]), int(e[4]), true, int(e[7]) as Image.Format, haut)
+	return Image.create_from_data(int(t.l), int(t.h), true, int(e[7]) as Image.Format, haut)
 
 # ------------------------------------------------------------------ à chaque image
 func _process(_dt: float) -> void:
@@ -152,26 +163,32 @@ func _process(_dt: float) -> void:
 	if _dit > 0.0:                         # essais : ZB_FLUX=1
 		_dit -= _dt
 		if _dit <= 0.0: _dit = 2.0; print(Time.get_ticks_msec(), " ", bilan())
-	_regarder(4000 if menu else 700)
+	if _q != int(G.settings.quality):      # autre qualité : les textures reviennent à la bonne taille
+		_q = int(G.settings.quality)
+		for e in T:
+			if e.dem: continue
+			if e.hd: octets -= int(e.o); e.hd = false
+			_taille(e)
+	_regarder(4000 if menu else 400)
 	_scan_t -= _dt
 	if _scan_t <= 0.0:
-		_scan_t = 4.0
-		_suivre()
+		_scan_t = 4.0 if menu else 9.0
 		if _tour.is_empty(): _mat_tex.clear(); _tour = [get_tree().root]        # ce qui est apparu depuis
-	_distances(400 if menu else 120)
+	_suivre(300 if menu else 25)
+	_distances(400 if menu else 80)
 	# envoyer à la carte graphique ce qui est prêt
-	var reste := 12_000_000 if menu else 2_500_000
+	var reste := 12_000_000 if menu else (4_000_000 if _vulkan else 1_500_000)
 	while reste > 0:
 		_verrou.lock(); var r = _pret.pop_front(); _verrou.unlock()
 		if r == null: break
 		var e: Dictionary = r[0]
 		e.dem = false
-		if r[1]: _attente -= int(e.e[2])
+		if r[1]: _attente -= int(e.o)
 		if r[2] == null: e.d = 1e9; e.rate = true; continue
-		var neuf := RenderingServer.texture_2d_create(r[2])
+		var neuf: RID = r[3] if r[3].is_valid() else RenderingServer.texture_2d_create(r[2])
 		RenderingServer.texture_replace(e.tex.get_rid(), neuf)
 		RenderingServer.texture_set_size_override(e.tex.get_rid(), e.tex.get_width(), e.tex.get_height())
-		e.hd = r[1]; octets += int(e.e[2]) * (1 if r[1] else -1); envois += 1
+		e.hd = r[1]; octets += int(e.o) * (1 if r[1] else -1); envois += 1
 		reste -= r[2].get_data_size()
 	_demander()
 
@@ -205,7 +222,7 @@ func _demander() -> void:
 ## Une demande ; faux s'il n'y a rien à faire.
 func _une() -> bool:
 	if Time.get_ticks_msec() > _tri:                 # le classement par distance, trois fois par seconde
-		_tri = Time.get_ticks_msec() + 330
+		_tri = Time.get_ticks_msec() + (330 if G.mode != "play" else 900)
 		_voulues.clear(); _loin.clear()
 		for i in T.size():
 			var e: Dictionary = T[i]
@@ -220,13 +237,26 @@ func _une() -> bool:
 		_ask(T[_loin.pop_back()[1]], false); return true
 	if _voulues.is_empty(): return false
 	var b: Dictionary = T[_voulues[-1][1]]
-	if octets + int(b.e[2]) + _attente <= max_o: _voulues.pop_back(); _ask(b, true); return true
+	if octets + int(b.o) + _attente <= max_o: _voulues.pop_back(); _ask(b, true); return true
 	if not _loin.is_empty() and _loin[-1][0] > b.d + 15.0: _ask(T[_loin.pop_back()[1]], false); return true
 	return false
 
+## La taille utile selon la qualité : inutile d'envoyer du 4K à une image de 648 lignes (et c'est ce qui faisait des à-coups).
+const COTE := [1024, 1024, 2048, 8192]
+const COTE_ARMES := [1024, 2048, 4096, 8192]
+const BLOC := {17: 8, 18: 16, 19: 16, 20: 8, 21: 16, 22: 16}
+func _taille(t: Dictionary) -> void:
+	var e: Array = t.e
+	var l := int(e[3]); var h := int(e[4]); var saut := 0
+	var c: int = (COTE_ARMES if t.sur else COTE)[clampi(int(G.settings.quality), 0, 3)]
+	while maxi(l, h) > c and l / 2 > int(e[5]):
+		saut += ((l + 3) / 4) * ((h + 3) / 4) * int(BLOC[int(e[7])]); l /= 2; h /= 2
+	t.l = l; t.h = h; t.saut = saut; t.o = int(e[2]) - saut
+
 func _ask(e: Dictionary, grand: bool) -> void:
 	e.dem = true
-	if grand: _attente += int(e.e[2])
+	if grand:
+		_taille(e); _attente += int(e.o)
 	_verrou.lock(); _dem.append([e, grand]); _verrou.unlock()
 	_feu.post()
 

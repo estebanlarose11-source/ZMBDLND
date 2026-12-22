@@ -28,6 +28,7 @@ func pile_chance() -> float:
 
 func _ready() -> void:
 	G.kill.connect(_on_kill)
+	for k in ["ammo", "med", "pile"]: _model(k).free()          # déjà lus et construits une fois : rien à charger quand un infecté tombe
 
 func reset() -> void:
 	for it in items:
