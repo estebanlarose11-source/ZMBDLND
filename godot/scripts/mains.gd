@@ -110,6 +110,8 @@ func tick(dt: float) -> void:
 	if on: pass
 	elif G.mode == "play" and P.hold_k > 0.0:
 		on = true; voulu = "planche" if String(P.hold_id).begins_with("barri") else "fouille"
+	elif G.mode == "play" and G.bowling and G.bowling.pistes.tenue >= 0:
+		on = true; voulu = "boule"
 	elif G.mode == "play" and P.heal_left > 0.0 and not G.inp.fire and not G.inp.ads:
 		on = true; voulu = "soin"
 	var vite := 1.0
@@ -141,6 +143,13 @@ func tick(dt: float) -> void:
 				var tour := _t * 5.0
 				but = Vector3(0.10 + 0.05 * cos(tour), -0.13 + 0.05 * sin(tour), -0.42) if c == "R" else Vector3(-0.07, -0.17, -0.44)
 				av = Vector3(-0.9 * s, 0.05, -0.6); paume = Vector3(0, -0.6, 1.0) if c == "L" else Vector3(-0.3, -1.0, 0.3); pli = 0.75
+			"boule":                         # la boule portée à deux mains ; l'élan la ramène en arrière, à une main
+				var w := G.smooth(G.bowling.pistes.elan)
+				if c == "R":
+					but = Vector3(0.13, -0.33, -0.44).lerp(Vector3(0.34, -0.42, -0.20), w) + Vector3(0, 0.006 * sin(_t * 2.0), 0)
+					av = Vector3(-0.2, 0.05, -1.0).lerp(Vector3(0.0, -0.75, -0.6), w); paume = Vector3(-0.15, 1.0, 0.1).lerp(Vector3(0.0, 0.5, -1.0), w); pli = 0.55
+				else:
+					but = Vector3(-0.09, -0.27, -0.46).lerp(Vector3(-0.22, -0.30, -0.52), w); av = Vector3(0.45, 0.1, -1.0); paume = Vector3(1.0, 0.15, 0.1); pli = 0.5
 			_:                               # il écarte, soulève, cherche au fond : chaque main à son rythme
 				var av1 := sin(p * 2.3) * 0.5 + sin(p * 3.7 + 1.0) * 0.28
 				but = Vector3((0.15 + 0.05 * sin(p * 1.7)) * s, -0.20 + 0.045 * maxf(0.0, sin(p * 2.9)), -0.50 - 0.06 * av1)
@@ -150,7 +159,26 @@ func tick(dt: float) -> void:
 		_bras(c, s, bas.lerp(but, e), av.normalized(), paume.normalized(), pli)
 
 	if _marteau: _marteau.visible = geste == "planche"
+	_porter_boule(e)
 	_bande.visible = geste == "soin"
+
+var _boule: Node3D
+var _boule_id := -1
+func _porter_boule(e: float) -> void:
+	var on := geste == "boule"
+	if _boule: _boule.visible = on
+	if not on: return
+	var i: int = maxi(0, G.bowling.pistes.tenue)
+	if i != _boule_id:
+		_boule_id = i
+		if _boule: _boule.queue_free()
+		_boule = Node3D.new(); add_child(_boule)
+		var n: Node3D = load("res://assets/bowling/boule%d.glb" % (i + 1)).instantiate()
+		n.position.y = -0.108; _boule.add_child(n)
+		_objet(_boule)
+	var w := G.smooth(G.bowling.pistes.elan)
+	var p := Vector3(0.06, -0.205, -0.56).lerp(Vector3(0.33, -0.36, -0.36), w)
+	_boule.position = Vector3(0.1, -0.8, -0.3).lerp(p, e); _boule.rotation = Vector3(0.9 - w * 1.4, 0.4, 0.2)
 
 ## L'arme de corps à corps, à sa place dans la vue, et les mains dessus.
 func _tient_arme(e: float) -> void:

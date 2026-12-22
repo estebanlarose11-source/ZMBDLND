@@ -563,6 +563,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.quest.reset()
 	G.caches.reset()
 	if G.club: G.club.reset()
+	if G.bowling: G.bowling.reset()
 	G.melee.reset()
 	G.weapons.reset_drops()
 	G.loot.reset()
@@ -817,6 +818,8 @@ func _interact() -> Variant:
 		it = G.melee.interact()              # armes de corps à corps posées
 	if it == null:
 		if G.club: it = G.club.interact()
+	if it == null:
+		if G.bowling: it = G.bowling.interact()
 	if it == null:
 		it = G.caches.interact()             # H3 : armes au sol, caisses cadenassées (avant la fouille)
 	if it == null:
@@ -1097,6 +1100,7 @@ func _process(delta: float) -> void:
 		if G.mode == "play" or G.mode == "dead":
 			G.equipe.tick(dt)
 			if G.club: G.club.tick(dt)
+			if G.bowling: G.bowling.tick(dt)
 			G.cendres.tick(dt)
 			G.act2.quartiers.tick(dt)
 			G.voix.tick(dt)

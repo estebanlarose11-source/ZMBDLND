@@ -316,6 +316,8 @@ var ground_fn := Callable()           # la horde : hauteur du terrain hors de la
 ## Hauteur du sol sous le zombie : le terrain pour la horde, les trottoirs de la ville (Rues) sinon.
 func gy() -> float:
 	return ground_fn.call(x, z) if ground_fn.is_valid() else Rues.floor_y(x, z)
+## L'étage où il sort de terre (0 dans la rue, plus haut dans le bowling).
+func etage() -> float: return Bowling.sol(x, z) if Bowling.dans(x, z) else 0.0
 const CORPSE_T := 25.0                # le corps reste ce temps-là, puis s'enfonce dans le sol
 
 func setup(px: float, pz: float, stats: Dictionary) -> void:
@@ -472,12 +474,12 @@ func tick(dt: float, playing: bool) -> void:
 		return
 	if state == "rise":
 		# il sort de la grille en grimpant, bras levés
-		position = Vector3(x, -H * (1.0 - G.smooth(t / 1.2)), z)
+		position = Vector3(x, etage() - H * (1.0 - G.smooth(t / 1.2)), z)
 		yaw = face(); arms = 1.0; rising = true
 		animate(dt, 0.6, false)
 		if randf() < 0.25: G.fx.dirt(Vector3(x + randf_range(-0.4, 0.4), 0.1, z + randf_range(-0.4, 0.4)))
 		if t >= 1.35:
-			state = "chase"; position.y = 0.0; rising = false; arms = 0.0
+			state = "chase"; position.y = etage(); rising = false; arms = 0.0
 		return
 	if body_fix > 0 and body != null: _body_tick()
 	if bend > 0.0 and state != "erre": bend = maxf(0.0, bend - dt * 1.5)     # il se redresse en partant
@@ -557,7 +559,7 @@ func tick(dt: float, playing: bool) -> void:
 		_boss_tick(dt, d, dx, dz)
 	if playing and stun <= 0.0 and stag_t <= 0.0 and state != "slam":
 		var extra := (1.45 if boss else 0.15) if type == "brute" else 0.0
-		if state == "chase" and d < 1.25 + extra:
+		if state == "chase" and d < 1.25 + extra and absf(P.y - position.y) < 1.7:
 			state = "attack"; atk = 0.0; atk_hit = false; atk_t = 0.0; atk_dur = atk_len
 			atk_var = "attack2" if (anim and anim.lengths.has("attack2") and randf() < 0.5) else "attack"
 			Sfx.play3d_on(voice, "zatk")
@@ -565,7 +567,7 @@ func tick(dt: float, playing: bool) -> void:
 			atk += dt
 			if not atk_hit and atk > atk_at:
 				atk_hit = true
-				if d < 1.55 + extra * 1.3: P.zombie_attack(self)
+				if d < 1.55 + extra * 1.3 and absf(P.y - position.y) < 1.7: P.zombie_attack(self)
 			if atk > atk_len: state = "chase"
 	elif not playing and (state == "attack" or state == "slam"):
 		state = "chase"
@@ -624,7 +626,7 @@ func _tick_loin(dt: float) -> void:
 	flinch -= dt
 	stag_t = maxf(0.0, stag_t - dt)
 	if state == "rise":
-		position = Vector3(x, -H * (1.0 - G.smooth(t / 1.2)), z)
+		position = Vector3(x, etage() - H * (1.0 - G.smooth(t / 1.2)), z)
 		arms = 1.0; rising = true
 		animate(dt, 0.6, false)
 		if t >= 1.35: state = "chase"; rising = false; arms = 0.0

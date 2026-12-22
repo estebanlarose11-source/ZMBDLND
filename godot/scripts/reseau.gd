@@ -823,7 +823,7 @@ var _echo := false
 # ------------------------------------------------------------------ l'histoire partagée
 func _ou_on_en_est() -> Dictionary:
 	var Q = G.quest; var A = G.act2; var C = G.campagne; var X = G.quetes; var K = G.cendres
-	var d := {"objets": G.acces.items.keys(), "docs": G.docs.found.duplicate(),
+	var d := {"bowling": G.bowling.partage(), "objets": G.acces.items.keys(), "docs": G.docs.found.duplicate(),
 		"portes": G.D.DOORS.filter(func(e): return e.open).map(func(e): return e.id),
 		"pieces": {}, "courant": mini(Q.power, 1), "vannes": A.valves.map(func(v): return v.open), "turbine": A.turbine, "ville": A.city_seen,
 		"q": [X.key, X.stab, X.machine, X.sous, X.survivor, X.jerrican], "labo": X.lab_seen, "plan": X.plan,
@@ -846,10 +846,19 @@ func _histoire(txt: String, g: int) -> void:
 	var d = JSON.parse_string(txt)
 	if d is Dictionary: _distant = d
 
+## Le Cosmos : une boule lancée, la clé, le passage, les esprits (bowling.gd, esprits.gd).
+func bowling(quoi: String, v) -> void:
+	if ami_la(): _bowling.rpc(quoi, v)
+
+@rpc("any_peer", "call_remote", "reliable")
+func _bowling(quoi: String, v) -> void:
+	if G.bowling and G.mode != "title": G.bowling.recu(quoi, v)
+
 func _rattraper() -> void:
 	var D := _distant
 	if D.is_empty(): return
 	var Q = G.quest; var A = G.act2; var C = G.campagne; var X = G.quetes; var K = G.cendres
+	G.bowling.rattraper(D.get("bowling", []))
 	# --- ce qui ne se voit pas, ou presque
 	for k in D.objets:
 		if not G.acces.has(k):

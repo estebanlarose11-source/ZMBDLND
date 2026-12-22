@@ -21,7 +21,7 @@ func _ready() -> void:
 		print(a, " ", bb)
 		var n := 0
 		for d in [Vector3(1, 0.25, 0.3), Vector3(0.1, 0.3, 1), Vector3(-0.7, 0.5, -0.7)]:
-			c.position = bb.get_center() + d.normalized() * bb.size.length() * 2.0
+			c.position = bb.get_center() + d.normalized() * bb.size.length() * 1.75
 			c.look_at(bb.get_center())
 			await get_tree().process_frame
 			await RenderingServer.frame_post_draw

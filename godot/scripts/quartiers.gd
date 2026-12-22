@@ -37,7 +37,7 @@ static func data() -> Dictionary:
 static func _place_club() -> void:
 	_d.arbres = _d.arbres.filter(func(a): return not Club.dans(a[0], a[1], 2.2))
 	_d.rects = _d.rects.filter(func(r): return not Club.dans((r[0] + r[2]) * 0.5, (r[1] + r[3]) * 0.5, 2.2) or r[2] - r[0] > 3.0)
-	for m in _d.multiples: m[1] = m[1].filter(func(t): return not Club.dans(t[9], t[11], 0.4))
+	for m in _d.multiples: m[1] = m[1].filter(func(t): return not Club.dans(t[9], t[11], 0.4) and not Bowling.dans(t[9], t[11], 0.5) and not (t[9] > 163.0 and t[9] < 167.7 and t[11] > 53.0 and t[11] < 59.0))      # le bowling et son allée
 
 static func contient(x: float, z: float) -> bool:
 	return ZONE.has_point(Vector2(x, z)) and not BOURG.has_point(Vector2(x, z))
@@ -57,6 +57,7 @@ static func sorte(x: float, z: float) -> int:
 
 static func floor_y(x: float, z: float) -> float:
 	if z < Club.ZT and Club.dans(x, z): return Club.H
+	if Bowling.dans(x, z): return Bowling.sol(x, z)
 	var a := SOL[sorte(x - 0.12, z - 0.12)] as float
 	var b := SOL[sorte(x + 0.12, z - 0.12)] as float
 	var c := SOL[sorte(x - 0.12, z + 0.12)] as float
@@ -67,6 +68,7 @@ static func floor_y(x: float, z: float) -> float:
 static func nom(x: float, z: float) -> String:
 	if not contient(x, z): return ""
 	if Club.dans(x, z, 1.5): return "Clubhouse"
+	if Bowling.dans(x, z, 3.0): return "Le Cosmos"
 	for l in data().get("lieux", []):
 		if Vector2(x - l[1], z - l[2]).length() < 16.0: return l[0]
 	for q in data().get("zones", []):
@@ -94,6 +96,7 @@ static func stamp() -> void:
 	# le barrage de l'avenue tient aussi hors du cordon : clôture de l'armée du grillage jusqu'au mur des quartiers
 	for s in CLOTURES: Grid.add_mince(s[0], s[1] - 0.1, s[2], s[1] + 0.1, 2.2, 1)
 	Club.stamp()
+	Bowling.stamp()
 	Grid.finir_minces()
 
 ## x0, z, x1 : la clôture qui prolonge le barrage fermé (z = 116,5) à l'ouest et à l'est
@@ -196,6 +199,10 @@ func build(level: Node3D, quality: int) -> void:
 	G.club.name = "Club"
 	add_child(G.club)
 	G.club.build()
+	G.bowling = Bowling.new()
+	G.bowling.name = "Bowling"
+	add_child(G.bowling)
+	G.bowling.build()
 	for l in D.lumieres:
 		var o := OmniLight3D.new()
 		o.position = Vector3(l[0][0], l[0][1], l[0][2])
@@ -392,6 +399,8 @@ func _plan_foyers(quality: int) -> void:
 				break
 
 	foyers.append({"p": Club.CENTRE + Vector2(0.6, 1.2), "n": n + 1, "tues": 0, "list": [], "graine": 77, "r": 2.6})      # le conseil du club
+	for e in [[145.0, 56.2, n + 2, 4.0], [158.0, 54.0, n, 3.0], [158.0, 42.5, n, 2.5], [144.0, 69.8, n, 2.5]]:      # le Cosmos : joueurs, file d'attente, arcade, salon
+		foyers.append({"p": Vector2(e[0], e[1]), "n": e[2], "tues": 0, "list": [], "graine": int(e[0] + e[1]), "r": e[3]})
 	foyers.append({"p": Vector2(-189.0, -78.0), "n": 1, "tues": 0, "list": [], "graine": 78, "r": 1.0})
 
 ## Deux groupes en marche dans les rues : on peut les laisser passer, ou les suivre.

@@ -298,7 +298,11 @@ func collide(p: Vector2, r: float) -> Vector2:
 	return p
 
 ## Distance parcourue par un rayon (balle) avant de toucher un mur, un obstacle, le sol ou le plafond (DDA).
+## Le rayon s'arrête aussi sur les sols hauts et les plafonds du bowling (bowling.gd), que la grille ne connaît pas.
 func ray_t(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
+	return Bowling.rayon(o, d, _ray(o, d, mx, thru_fence))
+
+func _ray(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
 	var best := mx
 	if d.y < -1e-6:
 		best = minf(best, -o.y / d.y)

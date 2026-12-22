@@ -46,6 +46,9 @@ static func plan() -> Array:
 		if d != null and d.has("plan"):
 			# celles qui seraient sur la rue du Secteur militaire (z = 205) sont retirées
 			_plan = d.plan.filter(func(h): return h.b.all(func(b): return b[3] < 199.0))
+			for h in _plan:                  # le bowling (bowling.gd) prend un mètre au pignon de sa voisine
+				for b in h.b:
+					if b[2] > Bowling.X0 - 0.6 and b[0] < Bowling.X0 and b[3] > Bowling.Z0 and b[1] < Bowling.Z1: b[2] = Bowling.X0 - 0.6
 	return _plan
 
 static func covers(x: float, z: float, m: float) -> bool:

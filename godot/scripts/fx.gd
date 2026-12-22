@@ -504,7 +504,7 @@ func wall_splat(p: Vector3, d: Vector3) -> void:
 	_blood_decal(q, n, randf_range(0.5, 1.1))
 
 func blood_pool(p: Vector3, size: float) -> void:
-	_blood_decal(Vector3(p.x, 0.0, p.z), Vector3.UP, size)
+	_blood_decal(Vector3(p.x, Bowling.sol(p.x, p.z) if Bowling.dans(p.x, p.z) else 0.0, p.z), Vector3.UP, size)
 
 func _blood_decal(p: Vector3, n: Vector3, size: float) -> void:
 	var dc: Decal = bloods[blood_i]; blood_i = (blood_i + 1) % bloods.size()

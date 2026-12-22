@@ -980,6 +980,7 @@ func tick(dt: float, I, fwd: Vector3) -> void:
 		P.reload -= dt
 		if P.reload <= 0.0: _end_reload(g, w)
 	_garnish(dt, g)
+	if G.bowling and G.bowling.pistes.tient(dt, I): return
 	if G.melee.tick(dt, I): return
 	if _auto_reload >= 0.0:
 		_auto_reload -= dt
@@ -1115,6 +1116,7 @@ func fire(w: Dictionary, g: Dictionary) -> void:
 		var res := shoot_ray(o, d, w, acc)
 		var e = o + d * res.end
 		if i == 0 and G.reseau: G.reseau.tir(g.id, mz, e)
+		if G.bowling: G.bowling.pistes.balle(o, d, res.end)
 		if w.get("splash", 0):
 			G.fx.zap(mz, e); splash(e, w)
 		else:
