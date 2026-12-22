@@ -216,7 +216,7 @@ func impact(p: Vector3, r := 0.0) -> void:
 	_ensure_alarms()
 	for a in alarms:
 		if a.t >= 0.0 or a.cd > 0.0: continue
-		if p.y < 2.2 and Vector2(p.x - a.x, p.z - a.z).length() < a.r + r:
+		if p.y - Relief.h(p.x, p.z) < 2.2 and Vector2(p.x - a.x, p.z - a.z).length() < a.r + r:
 			trigger(a)
 
 func trigger(a: Dictionary, recu := false) -> void:

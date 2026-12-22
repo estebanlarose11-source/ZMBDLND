@@ -56,6 +56,20 @@
   La horde derrière le grillage de la ville (`unreal/Import/Sources/horde/`) reprend ces mêmes modèles (civil, femme, blouse,
   soldat, brute, costume, ouvrier, policier, employée), allégés et figés en textures d'animation par un outil maison (voir `historique/`) : même licence.
 
+## Le bowling, les esprits et l'Aspire Z (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ ; modèles allégés)
+
+- **Bowling Pin** par teriologia, Sketchfab, https://sketchfab.com/models/028ccb945012460aa9056ffda5b53e20 → les quilles.
+- **Bowling Balls** par Yanez-Designs, Sketchfab, https://sketchfab.com/models/a804776436c24d80823429bc5602d201 → les cinq boules.
+- **Bowling Alley - Couch** par Lazanja, Sketchfab, https://sketchfab.com/models/74c2ed79edd846418f7bec5759609a0f → les banquettes.
+- **Arcade Machine** par erdmdgdln, Sketchfab, https://sketchfab.com/models/69409b165c2c418c8f78a5b32cec5c02 → les bornes d'arcade.
+- **Claw Machine** par reinhold, Sketchfab, https://sketchfab.com/models/1bb221027d914639907eb6ea7f1551af → la machine à pince.
+- **Jukebox** par I_Live, Sketchfab, https://sketchfab.com/models/127cd1a00ca143af9db9cf4e58ddd956 → le juke-box.
+- **Popcorn Cart** par paolo.mercoglia, Sketchfab, https://sketchfab.com/models/039185662b954bb48dbeb8ea75713b87 → le chariot à pop-corn.
+- **Bar Stool** par Saandy, Sketchfab, https://sketchfab.com/models/aaf556f40f634719bc80a331d2799e4f → les tabourets du bar.
+- **Teddy bears** par hectopod, Sketchfab, https://sketchfab.com/models/e84b12b4ac20402aaf4d40f2219cd0e2 → les peluches.
+- **Vacuum Cleaner** par snowykov, Sketchfab, https://sketchfab.com/models/9043d7516953498ea001f74914e50db8 → la cuve de l'Aspire Z.
+- **Ghost with chains** par muppe5, Sketchfab, https://sketchfab.com/models/67721fcce38644438b678e6c906e2738 → les esprits et Raymond.
+
 ## Armes de corps à corps et clubhouse (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
 - **Barcode Machete** par milacetious, Sketchfab, https://sketchfab.com/models/e3e3efb43edd4257afca9ee227c5299e → la machette.

@@ -37,7 +37,7 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 	skel.add_bone("Head")
 	skel.set_bone_rest(0, Transform3D(Basis(), Vector3(0, H * 0.84, H * 0.08))); skel.reset_bone_poses()
 	bi = {"head": 0, "neck": 0}
-	model = load("res://assets/bowling/%s.glb" % ("chaines" if chef else "esprit")).instantiate()
+	model = load("res://assets/bowling/chaines.glb").instantiate()
 	model.scale = Vector3.ONE * (H / 2.0)
 	tilt.add_child(model)
 	if _bruit == null:
@@ -51,6 +51,8 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 		for s in m.mesh.get_surface_count():
 			var sm := ShaderMaterial.new(); sm.shader = preload("res://shaders/esprit.gdshader")
 			var b := m.mesh.surface_get_material(s) as BaseMaterial3D
+			if not chef and b and b.albedo_texture == null:          # seul Raymond traîne des chaînes
+				var rien := StandardMaterial3D.new(); rien.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; rien.albedo_color = Color(0, 0, 0, 0); m.set_surface_override_material(s, rien); continue
 			sm.set_shader_parameter("tex", b.albedo_texture if b else null)
 			sm.set_shader_parameter("bruit", _bruit); sm.set_shader_parameter("teinte", TEINTES.get(mkey, TEINTES.esprit)); sm.set_shader_parameter("haut", H)
 			m.set_surface_override_material(s, sm); mat.append(sm)

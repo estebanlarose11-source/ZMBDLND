@@ -563,7 +563,7 @@ func mat_at(p: Vector3, n: Vector3) -> int:
 	for q in [cell_at(p.x, p.z), cell_at(p.x - n.x * 0.05, p.z - n.z * 0.05)]:
 		if q >= 0 and _mc[q]:
 			for e in minces[q]:
-				if p.x > e[0] - 0.06 and p.x < e[2] + 0.06 and p.z > e[1] - 0.06 and p.z < e[3] + 0.06 and p.y < e[4] + 0.06 and p.y > 0.05:
+				if p.x > e[0] - 0.06 and p.x < e[2] + 0.06 and p.z > e[1] - 0.06 and p.z < e[3] + 0.06 and p.y - Relief.h(p.x, p.z) < e[4] + 0.06 and p.y - Relief.h(p.x, p.z) > 0.05:
 					return int(e[5])
 	if n.y > 0.5:
 		var cf := cell_at(p.x, p.z)

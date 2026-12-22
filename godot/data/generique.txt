@@ -23,6 +23,39 @@ Old Man Police Zombie	Saqib Ali
 Zombie Worker	ancestralthz
 GORETHAX // The Chainbound Devourer	Atahan3D
 
+# Le bowling, les esprits et l'Aspire Z
+Bowling Pin	teriologia
+Bowling Balls	Yanez-Designs
+Bowling Alley - Couch	Lazanja
+Arcade Machine	erdmdgdln
+Claw Machine	reinhold
+Jukebox	I_Live
+Popcorn Cart	paolo.mercoglia
+Bar Stool	Saandy
+Teddy bears	hectopod
+Vacuum Cleaner	snowykov
+Ghost with chains	muppe5
+
+# Armes de corps à corps et clubhouse
+Barcode Machete	milacetious
+Lucille Bat	KaiDevvy
+Golf wedge iron	jollygolf
+Old Fire Axe	Slayer4Demons
+PBR Crowbar Game Ready	Ericwallbank
+Katana	SuperiorOne
+Old Frying Pan	GameDevNick
+Dirty Shovel	tediuminteractive
+Pipe Wrench	topfrank2013
+Cleaver - Butcher's Best Friend	3dsofsan
+chainsaw	EmanuelRestrepoVelez
+Golf Bag	mikethornley
+Golf Cart	mikethornley
+Antique Trophy Goblets	Mad_Lobster_Workshop
+Pub counter	chris_models
+Leather Armchair (gamedev)	gluma
+Textures du clubhouse, Poly Haven (CC0)	textures et modèles libres (CC0)
+Hubert, le golfeur	textures et modèles libres (CC0)
+
 # La ville de l'acte 2 et ses épaves
 Low Poly City v2	Riyan
 Burned-out Cars	kryik1023

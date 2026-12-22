@@ -499,7 +499,7 @@ func wall_splat(p: Vector3, d: Vector3) -> void:
 	if t >= 2.6 or randf() < 0.4: return
 	var q := p + d * t
 	var n := -d
-	if absf(q.y) < 0.03: n = Vector3.UP
+	if absf(q.y - Relief.sol(q.x, q.z)) < 0.04: n = Vector3.UP
 	elif absf(d.x) > absf(d.z): n = Vector3(-signf(d.x), 0, 0)
 	else: n = Vector3(0, 0, -signf(d.z))
 	_blood_decal(q, n, randf_range(0.5, 1.1))

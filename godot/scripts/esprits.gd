@@ -69,7 +69,7 @@ func _forme_goutte() -> Mesh:
 	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for k in 40:
 		var a := pts[k]; var b := pts[(k + 1) % 40]
-		for l in [[a, 1.0], [b, 1.0], [a * 0.32, 1.0], [b, 1.0], [b * 0.32, 1.0], [a * 0.32, 1.0]]:
+		for l in [[b, 1.0], [a, 1.0], [a * 0.32, 1.0], [b * 0.32, 1.0], [b, 1.0], [a * 0.32, 1.0]]:
 			st.set_normal(Vector3.UP); st.add_vertex(Vector3(l[0].x, 0.005, l[0].y))
 		var n := Vector3(a.x + b.x, 0, a.y + b.y).normalized()
 		for l in [[a, 0.005], [a, -0.002], [b, 0.005], [b, 0.005], [a, -0.002], [b, -0.002]]:

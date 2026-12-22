@@ -21,7 +21,6 @@ export const DECOR = {
   tabouret:  { uid: 'aaf556f40f634719bc80a331d2799e4f', by: 'Saandy', h: 0.78, tri: 2500 },
   ours:      { uid: 'e84b12b4ac20402aaf4d40f2219cd0e2', by: 'hectopod', l: 0.7, tri: 9000 },
   cuve:      { uid: '9043d7516953498ea001f74914e50db8', by: 'snowykov', drop: /Tube|Wheels/, h: 0.5, tri: 4000 },
-  esprit:    { uid: '67721fcce38644438b678e6c906e2738', by: 'muppe5', h: 2.0, tri: 11000, err: 0.08, drop: /Torus/, lisse: true },
   chaines:   { uid: '67721fcce38644438b678e6c906e2738', by: 'muppe5', h: 2.0, tri: 15000, err: 0.08, lisse: true },
 };
 // Sommets séparés à chaque face : on jette les normales, on soude, on refait des normales lisses (sinon rien ne se simplifie).

@@ -723,9 +723,8 @@ func _grenier() -> void:
 	_cat("ph/wooden_military_crate", Vector3(162.8, A, 63.8), 0.2); _cat("ph/cardboard_box_01", Vector3(162.4, A + 0.52, 63.7), 0.5); _cat("ph/cardboard_box_01", Vector3(161.5, A, 63.5), 1.1)
 	_cat("ph/old_tyre", Vector3(163.2, A + 0.1, 76.0), 0.3); _cat("ph/wooden_crate_02", Vector3(163.2, A, 76.8), 0.0); _cat("ph/ladder_sectioned_01", Vector3(155.75, A, 66.8), PI / 2.0)
 	_cat("ph/garden_gnome", Vector3(163.3, A, 74.7), -2.2); _bo("ours", Vector3(163.1, A + 0.55, 76.8), -1.8)
-	for b in [[Vector3(156.2, A, 64.6), Vector3(0.9, 0.95, 2.2)], [Vector3(156.1, A, 72.4), Vector3(0.75, 1.15, 1.9)]]:
-		_aj("drap", Bloc.box(b[1], 0.12), Transform3D(Basis(Vector3.UP, 0.03), b[0] + Vector3(0, b[1].y * 0.5, 0)))
-		_aj("drap", Bloc.box(Vector3(b[1].x * 0.5, 0.3, b[1].z * 0.4), 0.14), Transform3D(Basis(Vector3.UP, 0.4), b[0] + Vector3(0, b[1].y + 0.08, 0.2)))
+	_cat("ph/painted_wooden_cabinet", Vector3(156.15, A, 63.95), PI / 2.0); _cat("ph/modern_arm_chair_01", Vector3(156.25, A, 65.3), PI / 2.0 + 0.35); _cat("ph/cardboard_box_01", Vector3(156.9, A, 64.6), 0.7)
+	_cat("ph/wooden_bookshelf_worn", Vector3(156.0, A, 72.0), PI / 2.0); _cat("ph/wheelchair_01", Vector3(156.35, A, 73.3), PI / 2.0 + 0.5)
 	var rng := RandomNumberGenerator.new(); rng.seed = 12
 	for k in 16:
 		var n := _bo("quille", Vector3(rng.randf_range(161.2, 163.5), A, rng.randf_range(66.2, 68.4)), rng.randf() * TAU)

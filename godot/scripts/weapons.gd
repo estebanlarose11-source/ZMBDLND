@@ -1219,7 +1219,7 @@ func shoot_ray(o: Vector3, d: Vector3, w: Dictionary, acc: Dictionary) -> Dictio
 	# normale du mur / du sol touché (pour les impacts)
 	var p := o + d * end
 	var nrm := -d
-	if absf(p.y) < 0.02: nrm = Vector3.UP
+	if absf(p.y - Relief.sol(p.x, p.z)) < 0.04: nrm = Vector3.UP
 	else:
 		var fx = p.x - floor(p.x)
 		var fz = p.z - floor(p.z)

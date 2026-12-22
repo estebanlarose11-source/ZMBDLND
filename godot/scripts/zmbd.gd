@@ -544,12 +544,11 @@ func _peindre(c: Control) -> void:
 	var e := G.smooth(_k)
 	var x0 := (90.0 - (1.0 - e) * (LARG + 120.0)) if gauche else (T.x - LARG - 90.0 + (1.0 - e) * (LARG + 120.0))
 	var fond := Rect2(x0, -4.0, LARG, T.y + 8.0)
-	c.draw_rect(fond, Color(0.0, 0.0, 0.0, 0.80))
+	c.draw_rect(fond, Color(0.012, 0.012, 0.016, 0.94))      # le compteur de balles ne se lit plus au travers
 	# un reflet qui descend le long du panneau, et les deux barres de couleur
 	var ry := fposmod(_t * 160.0, T.y + 300.0) - 150.0
-	for i in 24:
-		var f := 1.0 - absf(i - 11.5) / 12.0
-		c.draw_rect(Rect2(x0, ry + i * 6.0, LARG, 6.0), Color(C.r, C.g, C.b, 0.055 * f))
+	var c0 := Color(C.r, C.g, C.b, 0.0); var c1 := Color(C.r, C.g, C.b, 0.07)
+	for s in [0.0, 1.0]: c.draw_polygon(PackedVector2Array([Vector2(x0, ry + 72.0 * s), Vector2(x0 + LARG, ry + 72.0 * s), Vector2(x0 + LARG, ry + 72.0 * s + 72.0), Vector2(x0, ry + 72.0 * s + 72.0)]), PackedColorArray([c0, c0, c1, c1] if s == 0.0 else [c1, c1, c0, c0]))
 	for s in [x0 - 4.0, x0 + LARG]:
 		c.draw_rect(Rect2(s, 0, 4.0, T.y), C)
 		c.draw_rect(Rect2(s - 5.0, 0, 14.0, T.y), Color(C.r, C.g, C.b, 0.13))
@@ -567,9 +566,8 @@ func _peindre(c: Control) -> void:
 	_haut = G.damp(_haut, clampf(sel - VUES * 0.5, 0.0, maxf(0.0, l.size() - VUES)), 16.0, 0.016)
 	var y0 := 214.0
 	var by := y0 + (_bar - _haut) * LIGNE
-	for i in 20:
-		var f := 1.0 - i / 20.0
-		c.draw_rect(Rect2(x0 + i * LARG / 20.0, by, LARG / 20.0 + 1.0, LIGNE - 4.0), Color(C.r, C.g, C.b, 0.35 + 0.5 * f))
+	var cg := Color(C.r, C.g, C.b, 0.85); var cd := Color(C.r, C.g, C.b, 0.30)      # un seul dégradé, sans rayures
+	c.draw_polygon(PackedVector2Array([Vector2(x0, by), Vector2(x0 + LARG, by), Vector2(x0 + LARG, by + LIGNE - 4.0), Vector2(x0, by + LIGNE - 4.0)]), PackedColorArray([cg, cd, cd, cg]))
 	c.draw_rect(Rect2(x0, by, LARG, 1.5), Color(1, 1, 1, 0.55)); c.draw_rect(Rect2(x0, by + LIGNE - 5.5, LARG, 1.5), Color(1, 1, 1, 0.25))
 	for i in l.size():
 		var y := y0 + (i - _haut) * LIGNE
@@ -601,17 +599,17 @@ func _peindre(c: Control) -> void:
 	var ex: String = _dit if _dit_t > 0.0 else String(l[sel].get("d", ""))
 	if ex != "": c.draw_multiline_string(fin, Vector2(x0 + 26.0, yb + 30.0), ex, HORIZONTAL_ALIGNMENT_LEFT, LARG - 52.0, 17, 2, Color("#ffe27a") if _dit_t > 0.0 else Color(1, 1, 1, 0.8))
 	var pad: bool = G.inp.dev == "pad"
-	_centre(c, fin, "Croix : choisir   ·   ✕ : valider   ·   ○ : retour" if pad else "Flèches : choisir  ·  Entrée : valider  ·  Retour ←", x0, yb + 88.0, 15, Color(1, 1, 1, 0.6), Color.BLACK, 3)
-	c.draw_rect(Rect2(x0, T.y - 44.0, LARG, 44.0), Color(C.r * 0.5, C.g * 0.5, C.b * 0.5, 0.85))
+	_centre(c, fin, "Flèches : choisir  ·  ✕ : valider  ·  ○ : retour" if pad else "Flèches : choisir  ·  Entrée : valider  ·  Retour ←", x0, yb + 88.0, 15, Color(1, 1, 1, 0.6), Color.BLACK, 3)
+	c.draw_rect(Rect2(x0, T.y - 52.0, LARG, 52.0), Color(C.r * 0.5, C.g * 0.5, C.b * 0.5, 0.85))
 	var def := "ZMBD MENU  •  The Last Breath  •  Pas de record tant que tu triches  •  Les zombies, eux, ne trichent jamais  •  Ferme la porte en sortant  •  "
-	var wd := gras.get_string_size(def, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+	var wd := gras.get_string_size(def, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
 	var dx := fposmod(_t * 70.0, wd)
 	# découpé à la largeur du panneau : on n'écrit que les lettres qui y tiennent
 	var px := x0 - dx
 	for tour in 3:
 		for ch in def:
-			var cw := gras.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
-			if px >= x0 + 4.0 and px + cw <= x0 + LARG - 4.0: c.draw_string(gras, Vector2(px, T.y - 16.0), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color.WHITE)
+			var cw := gras.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+			if px >= x0 + 4.0 and px + cw <= x0 + LARG - 4.0: c.draw_string(gras, Vector2(px, T.y - 19.0), ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color.WHITE)
 			px += cw
 		if px > x0 + LARG: break
 

@@ -752,7 +752,7 @@ func _tick_bouts(dt: float) -> void:
 		b.v.y -= 12.0 * dt
 		var p: Vector3 = n.global_position + b.v * dt
 		var q := Grid.collide(Vector2(p.x, p.z), b.r * 0.6)
-		if p.y < 2.6 and absf(q.x - p.x) + absf(q.y - p.z) > 1e-4:
+		if p.y - Relief.sol(p.x, p.z) < 2.6 and absf(q.x - p.x) + absf(q.y - p.z) > 1e-4:
 			if b.v.length() > 2.5: G.fx.wall_splat(n.global_position, b.v.normalized())
 			b.v.x *= -0.35; b.v.z *= -0.35; p.x = q.x; p.z = q.y
 		var fy: float = Rues.floor_y(p.x, p.z) + b.r

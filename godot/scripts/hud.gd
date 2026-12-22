@@ -1142,6 +1142,9 @@ func _build_pause() -> void:
 	pause_duo = _btn(b, "Ouvrir à un ami", _duo_ouvrir)
 	_btn(b, "Menu", _to_title)
 	_btn(b, "Quitter le jeu", _quit)
+	_gap(v, 10)
+	var zm := _label(v, "ZMBD MENU  ·  %s au clavier  ·  viser + clic du stick droit à la manette" % G.key_name("menu"), _ls("inter_s", 15, Color("#b9ae93"), 1), HORIZONTAL_ALIGNMENT_CENTER)
+	zm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 func _open_docs() -> void:

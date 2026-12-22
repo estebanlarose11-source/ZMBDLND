@@ -536,12 +536,12 @@ func tick(dt: float) -> void:
 
 func interact() -> Variant:
 	var P = G.player
-	if ouvert or absf(P.y) > 1.0 or Vector2(P.x, P.z).distance_to(PORTE) > 1.9: return null
+	if ouvert or absf(P.y - Relief.h(PORTE.x, PORTE.y)) > 1.0 or Vector2(P.x, P.z).distance_to(PORTE) > 1.9: return null
 	var k: String = G.shop.key()
 	return {"text": func(): return k + "  Frapper à la porte du salon", "use": frapper}
 
 func frapper() -> void:
-	Sfx.play3d("clunk", Vector3(PORTE.x, 1.3, PORTE.y), -2.0)
+	Sfx.play3d("clunk", Relief.p(PORTE.x, 1.3, PORTE.y), -2.0)
 	_voix.stop()
 	if G.reseau.invite and G.reseau.ami_la() and G.reseau.has_method("sauver"): pass
 	G.cendres.sauver_autre("hubert")

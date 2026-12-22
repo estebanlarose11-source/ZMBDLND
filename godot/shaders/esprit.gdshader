@@ -27,8 +27,10 @@ void fragment() {
 	float voile = smoothstep(0.02, 0.38, h + (n - 0.5) * 0.35);
 	float part = smoothstep(fond * 1.25 - 0.2, fond * 1.25, n2 * 0.75 + h * 0.25);
 	vec3 t = mix(teinte.rgb, vec3(1.0, 0.86, 0.62), eclaire * 0.55);
-	ALBEDO = mix(vec3(l), c, 0.35 + 0.5 * eclaire) * mix(t, vec3(1.0), 0.3 + 0.4 * eclaire);
-	EMISSION = t * (f * mix(0.5, 0.16, eclaire) + (0.10 + l * 0.5) * (1.0 - eclaire * 0.6) + n * 0.10) + vec3(1.0, 0.5, 0.3) * touche * 0.9 + t * 2.0 * (1.0 - part) * step(0.01, fond);
+	// la peinture d'origine va du noir au blanc pur : on la resserre, sinon l'esprit a l'air en miettes
+	float g = 0.30 + 0.34 * smoothstep(0.0, 1.0, sqrt(max(l, 0.0)));
+	ALBEDO = mix(vec3(g), c, 0.10 + 0.12 * eclaire) * mix(t, vec3(1.0), 0.25 + 0.35 * eclaire);
+	EMISSION = t * (g * mix(0.42, 0.16, eclaire) + f * mix(0.42, 0.14, eclaire) + (n - 0.4) * 0.12) + vec3(1.0, 0.5, 0.3) * touche * 0.9 + t * 2.0 * (1.0 - part) * step(0.01, fond);
 	ROUGHNESS = 0.9;
-	ALPHA = clamp((mix(0.34, 0.9, eclaire) + f * 0.55 + touche * 0.3) * voile * part, 0.0, 1.0);
+	ALPHA = clamp((mix(0.52, 0.94, eclaire) + f * 0.4 + touche * 0.3) * voile * part, 0.0, 1.0);
 }

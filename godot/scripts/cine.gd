@@ -167,7 +167,7 @@ func _scene(id: String) -> Dictionary:
 		"ouija":                                          # le grenier du bowling : une seule main, une seule lettre à la fois
 			return {"at": Bowling.PLANCHE, "yaw": 0.0, "acteurs": {"julien": [0.0, 0.98, PI, "neutre"]}, "plans": [
 				{"cam": [v(1.75, 1.75, -1.75), v(1.35, 1.65, -1.5)], "vise": [v(0, 1.25, 0.5), v(0, 1.3, 0.5)], "fov": 44, "ligne": "bw_001_1", "sur": "julien", "humeur": "sourire", "queue": 0.4},
-				{"cam": [v(0.0, 1.62, 0.34), v(0.0, 1.50, 0.26)], "vise": [v(0, 0.75, 0.0), v(0, 0.75, -0.01)], "fov": 40, "dur": 5.0, "ecrit": "BOUH", "lum": 0.12},
+				{"cam": [v(0.0, 1.62, 0.34), v(0.0, 1.50, 0.26)], "vise": [v(0, 0.75, 0.0), v(0, 0.75, -0.01)], "fov": 40, "dur": 5.0, "ecrit": "BOUH", "lum": 0.03},
 				{"ligne": "bw_002_1", "sur": "julien", "humeur": "neutre", "queue": 0.5},
 				{"cam": [v(-1.9, 1.0, -1.7), v(-1.6, 1.1, -1.5)], "vise": [v(0.2, 1.3, 0.6), v(0.1, 1.45, 0.6)], "fov": 50, "dur": 2.4, "son": "esprit_seance", "evt": "bleu"},
 				{"ligne": "bw_003_1", "sur": "julien", "pres": true, "humeur": "peur", "queue": 0.3}]}
