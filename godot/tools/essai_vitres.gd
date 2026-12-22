@@ -24,6 +24,7 @@ func lancer() -> void:
 				photo[g] = i
 				P.x = o.x + nn.x * 0.8; P.z = o.z + nn.z * 0.8; P.y = Rues.floor_y(P.x, P.z); P.eye_y = P.y
 				P.yaw = atan2(nn.x, nn.z); P.pitch = 0.0
+				print("LIEU ", photo.size(), " ", snappedf(P.x, 0.1), ",", snappedf(P.z, 0.1), ",", snappedf(rad_to_deg(P.yaw), 1.0))
 				await _photo("/tmp/dl/ph/vit_%d_a.png" % photo.size())
 			var t0 := Grid.ray_t(o, -nn, 12.0)
 			G.weapons.shoot_ray(o, -nn, {"pen": 1, "dmg": 1, "head": 1, "range": 30}, {})

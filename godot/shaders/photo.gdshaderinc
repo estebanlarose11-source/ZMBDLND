@@ -28,7 +28,8 @@ void fragment() {
 	patine(v_m, n, length(VERTEX), c, r, nn);
 	c = mix(c * teinte.rgb, nu * 0.55, verre);
 	nn = mix(nn, n, verre);
-	NORMAL = normalize((VIEW_MATRIX * vec4(FRONT_FACING ? nn : -nn, 0.0)).xyz);
+	vec3 nv = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	NORMAL = normalize((VIEW_MATRIX * vec4(dot(nv, VIEW) < 0.0 ? -nn : nn, 0.0)).xyz);      // des faces du modèle sont à l'envers : la normale regarde toujours vers l'œil
 	NORMAL_MAP = texture(t_nor, UV).rgb;
 	NORMAL_MAP_DEPTH = 1.2 * (1.0 - verre);
 	ALBEDO = c;
