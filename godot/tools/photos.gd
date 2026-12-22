@@ -85,7 +85,13 @@ func _photo(nom: String) -> void:
 		Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0])
 
 func _cine(nom: String, ts: PackedStringArray) -> void:
+	G.cine.reset()                                          # une scène déjà lancée par le jeu serait passée avant
 	G.mode = "play"
+	if nom == "final" and G.extraction.cabine == null:      # dans le jeu, c'est l'extraction qui la pose
+		G.extraction.cabine = Cabine.new()
+		G.extraction.add_child(G.extraction.cabine)
+		G.extraction.cabine.position = Vector3(20.0, 62.0, 20.0)
+		G.extraction.cabine.rotation.y = -0.5
 	G.cine.jouer(nom, func(): pass)
 	var t := 0.0
 	for s in ts:

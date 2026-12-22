@@ -207,7 +207,7 @@ func jouer(id: String, puis := Callable()) -> void:
 		file.append([id, puis])
 		return
 	var S := _scene(id)
-	if S.is_empty():
+	if S.is_empty() or S.has("boss") and G.campagne.boss == null or S.has("dans") and S.dans == null:      # décor pas là : on ne bloque pas l'histoire
 		if puis.is_valid(): puis.call()
 		return
 	vues.append(id)
@@ -386,8 +386,9 @@ func _cadrer(k: float) -> void:
 	var r := d.cross(Vector3.UP).normalized()
 	cle.global_position = l - d * 1.25 + r * 0.85 * _axe + Vector3(0, 0.55, 0)
 	contre.global_position = l + d * 0.95 - r * 0.9 * _axe + Vector3(0, 0.6, 0)
-	cle.light_energy = 0.28 if dehors else 0.75
-	contre.light_energy = 0.3 if dehors else 0.7
+	var gl := 0.45 if RenderingServer.get_current_rendering_method() == "gl_compatibility" else 1.0      # exposition plus forte
+	cle.light_energy = (0.28 if dehors else 0.75) * gl
+	contre.light_energy = (0.3 if dehors else 0.7) * gl
 	var at := cam.attributes as CameraAttributesPractical
 	if at: at.dof_blur_near_enabled = false
 
