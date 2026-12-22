@@ -714,6 +714,10 @@ func update_lights(dt: float, cam_pos: Vector3, t: float) -> void:
 	_pool_t -= dt
 	if _pool_t <= 0.0:
 		_pool_t = 0.3
+		# dehors, les néons du complexe ne font plus d'ombres : cachées derrière la façade, elles redessinaient toute la
+		# rue trois fois (6 millions de triangles sur 13 par image)
+		var dehors: bool = G.act2 != null and G.act2.outside > 0.6
+		if flood: flood.shadow_enabled = shadow_lights > 0 and not dehors
 		var near := []
 		for l in LAMPS:
 			if l.light.visible and not l.dim:
@@ -723,7 +727,7 @@ func update_lights(dt: float, cam_pos: Vector3, t: float) -> void:
 		near.sort_custom(func(a, b): return a[1] < b[1])
 		for k in near.size():
 			var L: OmniLight3D = near[k][0].light
-			var want: bool = k < shadow_lights and near[k][1] < 26.0 * 26.0
+			var want: bool = not dehors and k < shadow_lights and near[k][1] < 26.0 * 26.0
 			if L.shadow_enabled != want:
 				L.shadow_enabled = want
 
@@ -1539,7 +1543,7 @@ func build_sas() -> void:
 	var lp := fpos + Vector3(0, 1.58, 0) + Vector3(fd.x, 0, fd.z).normalized() * 0.16
 	flood.transform = Transform3D(Basis.looking_at(target - lp, Vector3.UP), lp)
 	flood.light_color = Color(1.0, 0.9, 0.74)
-	flood.light_energy = 7.0
+	flood.light_energy = 3.2          # 7 : les visages des scènes du sas étaient brûlés
 	flood.spot_range = 16.0
 	flood.spot_angle = 34.0
 	flood.spot_angle_attenuation = 1.6

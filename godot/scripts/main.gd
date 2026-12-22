@@ -293,6 +293,8 @@ func _build() -> void:
 	else:
 		for root in [G.level, G.act2, G.campagne, G.batiments, G.souterrain, G.quetes, G.fouille, G.docs, G.recit]:
 			if root: nc += Occ.cull_small(root)
+		var tl := Time.get_ticks_msec()
+		print("OPTIM modèles lourds allégés : %d en %d ms" % [Occ.alleger(self), Time.get_ticks_msec() - tl])
 	print("OPTIM petits objets lointains : %d · occlusion %s" % [nc, get_viewport().use_occlusion_culling])
 	await _ml("Occ.cull_small")
 	if not OS.has_environment("ZB_SANS_PBR"):
@@ -431,7 +433,7 @@ func apply_settings() -> void:
 	env.ambient_light_energy = 0.26 if gl else (0.06 if q >= 2 else (0.1 if q == 1 else 0.12))
 	env.tonemap_exposure = BASE_EXPOSURE * float(G.settings.bright) * (1.42 if gl else (1.1 if q == 0 else 1.0))
 	G.level.shadow_lights = [0, 4, 8, 14][q]
-	G.level.led_k = 5.2 if gl else 1.8
+	G.level.led_k = 2.8 if gl else 1.8
 	G.level.set_quality(q)
 	G.level._apply_lamps(true)
 	G.level._pool_t = 0.0

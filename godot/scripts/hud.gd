@@ -500,7 +500,7 @@ func _build_hud() -> void:
 	hold_back.visible = false
 	# message en grand, bannière de zone, conseil
 	msg_l = _label(hud, "", _ls("bebas", 40, CREAM, 2), HORIZONTAL_ALIGNMENT_CENTER)
-	_at(msg_l, 0, 0.17, 0, -50, 0, 100)
+	_at(msg_l, 0, 0.205, 0, -50, 0, 100)
 	msg_l.anchor_right = 1.0
 	msg_l.modulate.a = 0.0
 	zone_fv = FontVariation.new()

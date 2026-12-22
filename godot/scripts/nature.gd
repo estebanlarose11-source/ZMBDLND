@@ -409,6 +409,7 @@ func _trees() -> void:
 		mmi.multimesh = mm
 		mmi.layers = 1 | LAYER_OUT
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		mmi.lod_bias = 60.0 if name == "pin" else 4.0      # simplifié, le pin n'avait plus que sa cime, en l'air
 		add_child(mmi)
 	# arbres en image
 	var qm := QuadMesh.new()

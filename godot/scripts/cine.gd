@@ -405,8 +405,8 @@ func tick(dt: float) -> void:
 	titre.size = Vector2(vs.x, 60); titre.position.y = vs.y * 0.46
 	titre.modulate.a = clampf(pt / 0.9, 0.0, 1.0) * clampf((pdur - pt) / 0.9, 0.0, 1.0)
 	var lw := minf(vs.x * 0.72, 980.0)
-	txt_l.size = Vector2(lw, 70); txt_l.position = Vector2((vs.x - lw) * 0.5, vs.y - maxf(hb, 40.0) - 86.0)
-	qui_l.size = Vector2(vs.x, 24); qui_l.position.y = txt_l.position.y - 27.0
+	txt_l.size = Vector2(lw, 70); txt_l.position = Vector2((vs.x - lw) * 0.5, vs.y - maxf(hb, 104.0) + 30.0)      # dans la bande noire : toujours lisible
+	qui_l.size = Vector2(vs.x, 24); qui_l.position.y = txt_l.position.y - 25.0
 	# passer
 	_passe = _passe + dt if G.inp.use_h or G.inp.a_p or Input.is_action_pressed("ui_cancel") else 0.0
 	passe_l.text = "%s  Maintenir pour passer%s" % [G.key_name("utiliser") if G.inp.dev != "pad" else "X", " " + "·".repeat(clampi(int(_passe * 5.0), 0, 4)) if _passe > 0.05 else ""]

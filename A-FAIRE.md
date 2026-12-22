@@ -18,7 +18,7 @@ personnages aux vrais visages ; plusieurs voix, et la voix de Julien quand il r�
 - [x] Compagnons : Camille, Marc, Inès, Sami (`equipe.gd`) ; 19 infectés réalistes (`tools/infectes.py`)
 - [x] Survie : barricades, refuges aménagés, coffre partagé, patrouilles, leurres, blessures, troc, établi
 - [x] Mains visibles : fouiller, clouer, se soigner (`mains.gd`)
-- [~] Voix : 492 répliques (`Doublage/produire.py`, puis `godot/tools/voix.py`)
+- [x] Voix : 492 répliques, toutes produites et relues (`Doublage/produire.py`, puis `godot/tools/voix.py`)
 - [ ] Essai du propriétaire sur son PC (GTX 1650 SUPER, 8 Go) : fluidité, difficulté, défauts à l'image
 
 ## Ensuite

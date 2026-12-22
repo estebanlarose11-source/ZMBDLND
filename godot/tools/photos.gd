@@ -19,6 +19,26 @@ func lancer() -> void:
 		if nom == "env":                         # change un réglage de l'environnement pour comparer : env:glow_enabled,0
 			M.env.set(p[0], float(p[1])); print("env ", p[0], " = ", M.env.get(p[0]))
 			continue
+		if nom == "lots":                        # lots:<groupe de Acte2> : triangles de chaque enfant (détail des simplifications)
+			var L2 := []
+			for n in G.act2.get_node(str(p[0])).find_children("*", "GeometryInstance3D", true, false):
+				var me: Mesh = n.mesh if n is MeshInstance3D else (n.multimesh.mesh if n is MultiMeshInstance3D and n.multimesh else null)
+				if not me is ArrayMesh: continue
+				var c: int = n.multimesh.instance_count if n is MultiMeshInstance3D else 1
+				var t := 0; var lo := []
+				for su in me.get_surface_count():
+					t += me.surface_get_array_index_len(su) / 3
+					lo.append(RenderingServer.mesh_get_surface(me.get_rid(), su).get("lods", []).size())
+				L2.append([t * c, t, c, lo, n.lod_bias, n.visibility_range_end, n.cast_shadow, str(me.surface_get_material(0).resource_name if me.surface_get_material(0) else ""), me.resource_path.get_file(), str(n.get_path()).right(40)])
+			L2.sort_custom(func(a, b): return a[0] > b[0])
+			for r in L2.slice(0, 14): print("LOT ", r)
+			continue
+		if nom == "mesure":
+			await _mesure()
+			continue
+		if nom == "poids":                       # d'où viennent les triangles : on cache chaque groupe tour à tour
+			await _poids()
+			continue
 		if nom == "led":                         # force des réglettes du complexe : led:2.0
 			G.level.led_k = float(p[0]); G.level._apply_lamps(true)
 			continue
@@ -57,6 +77,7 @@ func lancer() -> void:
 
 func _photo(nom: String) -> void:
 	for i in 8: await get_tree().process_frame
+	if DisplayServer.get_name() == "headless": return
 	await RenderingServer.frame_post_draw
 	var im := get_viewport().get_texture().get_image()
 	im.save_png(pre + nom + ".png")
@@ -71,3 +92,52 @@ func _cine(nom: String, ts: PackedStringArray) -> void:
 		while t < float(s): M._process(1.0 / 30.0); t += 1.0 / 30.0
 		await _photo("cine_%s_%s" % [nom, s])
 	G.cine.reset()
+
+
+func _info(t: String) -> void:
+	for i in 5: await get_tree().process_frame
+	var v := get_viewport().get_viewport_rid()
+	var a := RenderingServer.viewport_get_render_info(v, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
+	var b := RenderingServer.viewport_get_render_info(v, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
+	print("INFO %-16s vue %d k · ombres %d k · %d appels" % [t, a / 1000, b / 1000, Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
+
+func _mesure() -> void:
+	await _info("tel quel")
+	var gr: Array = []
+	for n in M.get_children() + G.level.get_children() + G.act2.get_children():
+		if n is Node3D and n.visible and n != G.camera and str(n.name) in ["Batiments", "Maisons", "Jardins", "Quartiers", "Nature"]: gr.append(n)
+	for n in gr:
+		n.visible = false
+		await _info("sans " + str(n.name))
+		n.visible = true
+
+
+## Triangles visibles depuis la caméra (sans simplification), par modèle : marche sans écran.
+func _poids() -> void:
+	M._process(0.03)
+	var cam: Camera3D = G.camera
+	var par := {}
+	var tot := 0
+	for n in get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+		if not n.is_visible_in_tree(): continue
+		var bb: AABB = n.global_transform * n.get_aabb()
+		var d := cam.global_position.distance_to(cam.global_position.clamp(bb.position, bb.end))
+		if n.visibility_range_end > 0.0 and cam.global_position.distance_to(bb.get_center()) > n.visibility_range_end: continue
+		if n.visibility_range_begin > cam.global_position.distance_to(bb.get_center()): continue
+		var dedans := false
+		for k in 8: dedans = dedans or cam.is_position_in_frustum(bb.get_endpoint(k))
+		if not dedans and d > 1.0: continue
+		var mesh: Mesh = null; var c := 1; var nom := ""
+		if n is MeshInstance3D: mesh = n.mesh
+		elif n is MultiMeshInstance3D and n.multimesh: mesh = n.multimesh.mesh; c = n.multimesh.visible_instance_count if n.multimesh.visible_instance_count >= 0 else n.multimesh.instance_count
+		if not mesh is ArrayMesh: continue
+		var t := 0
+		for s in mesh.get_surface_count():
+			var nb: int = mesh.surface_get_array_index_len(s)
+			t += (nb if nb > 0 else mesh.surface_get_array_len(s)) / 3
+		nom = mesh.resource_path.get_file() if mesh.resource_path != "" else str(n.name).rstrip("0123456789@_") + "<" + str(n.get_parent().name).rstrip("0123456789@_") + "<" + str(n.get_parent().get_parent().name)
+		if not par.has(nom): par[nom] = [0, 0, 0]
+		par[nom][0] += t * c; par[nom][1] += c; par[nom][2] += 1; tot += t * c
+	var l := par.keys(); l.sort_custom(func(a, b): return par[a][0] > par[b][0])
+	print("POIDS total ", tot / 1000, " k")
+	for k in l.slice(0, 30): print("POIDS ", par[k][0] / 1000, " k · ", par[k][1], " copies · ", par[k][2], " lots · ", k)

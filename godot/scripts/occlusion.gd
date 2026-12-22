@@ -63,6 +63,59 @@ static func cull_small(root: Node) -> int:
 		n += 1
 	return n
 
+## Modèles très détaillés (glissières de béton à 60 000 triangles, lampadaires à 30 000…) : ils prennent plus tôt leur
+## version simplifiée, faite à l'import, à l'écran comme dans les ombres. Pas les personnages.
+static func alleger(root: Node) -> int:
+	var n := 0
+	var faits := {}                      # maillage du jeu → le même avec ses versions simplifiées
+	for gi: GeometryInstance3D in root.find_children("*", "GeometryInstance3D", true, false):
+		var mesh: Mesh = null
+		if gi is MeshInstance3D:
+			if (gi as MeshInstance3D).skeleton != NodePath("") and (gi as MeshInstance3D).skin != null: continue
+			mesh = (gi as MeshInstance3D).mesh
+		elif gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh:
+			mesh = (gi as MultiMeshInstance3D).multimesh.mesh
+		if not mesh is ArrayMesh or gi.has_meta("detail"): continue
+		var t := 0
+		for s in mesh.get_surface_count(): t += (mesh as ArrayMesh).surface_get_array_index_len(s) / 3
+		if t < 600: continue
+		# les maillages assemblés par le jeu (jardins, façades, poteaux) n'avaient aucune version simplifiée
+		if not mesh.resource_path.begins_with("res://"):
+			if not faits.has(mesh): faits[mesh] = _simplifie(mesh)
+			if faits[mesh] != mesh:
+				if gi is MeshInstance3D:
+					var mats := []
+					for s in mesh.get_surface_count(): mats.append((gi as MeshInstance3D).get_surface_override_material(s))
+					(gi as MeshInstance3D).mesh = faits[mesh]
+					for s in mats.size(): (gi as MeshInstance3D).set_surface_override_material(s, mats[s])
+				else: (gi as MultiMeshInstance3D).multimesh.mesh = faits[mesh]
+		# feuillages : la simplification enlève des feuilles, on ne la prend qu'au loin
+		var m0 = mesh.surface_get_material(0)
+		if m0 is ShaderMaterial or m0 is BaseMaterial3D and (m0 as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			gi.lod_bias = maxf(gi.lod_bias, 3.0)
+			continue
+		if t < 5000: continue
+		gi.lod_bias = minf(gi.lod_bias, clampf(5000.0 / t, 0.1, 1.0))
+		n += 1
+	return n
+
+static func _simplifie(m: ArrayMesh) -> ArrayMesh:
+	if m.get_blend_shape_count() > 0: return m
+	for s in m.get_surface_count():
+		if m.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES: return m
+		if m.surface_get_format(s) & (Mesh.ARRAY_FORMAT_CUSTOM0 | Mesh.ARRAY_FORMAT_CUSTOM1 | Mesh.ARRAY_FORMAT_BONES): return m
+		if m.surface_get_array_index_len(s) == 0: return m
+		if not RenderingServer.mesh_get_surface(m.get_rid(), s).get("lods", []).is_empty(): return m
+	var im := ImporterMesh.new()
+	for s in m.get_surface_count():
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, m.surface_get_arrays(s), [], {}, m.surface_get_material(s), m.surface_get_name(s))
+	im.generate_lods(60.0, 25.0, [])
+	var r := im.get_mesh()
+	if r == null: return m
+	r.resource_name = m.resource_name
+	for k in m.get_meta_list(): r.set_meta(k, m.get_meta(k))
+	return r
+
 static func _glows(gi: GeometryInstance3D, mesh: Mesh) -> bool:
 	var mats: Array = [gi.material_override]
 	for s in mesh.get_surface_count():

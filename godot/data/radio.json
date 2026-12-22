@@ -146,7 +146,7 @@
  {
   "id": "ville",
   "txt": "Ici le docteur Valcourt, depuis la zone de recherche de l'armée. Écoutez-moi bien. Avant l'évacuation, j'ai mis au point un vaccin. Il est resté chez moi, dans une glacière médicale. Ma maison est à quelques rues d'ici, une maison en planches au bord du terrain vague. Je vous la marque sur votre carte.",
-  "dur": 19.16,
+  "dur": 16.85,
   "who": "VALCOURT"
  },
  {
@@ -170,7 +170,7 @@
  {
   "id": "pharmacie",
   "txt": "Une seule dose ? Alors mes notes disent vrai : il manque le stabilisant. Il y en a dans la réserve de la pharmacie du quartier, mais elle est fermée à clé. Le pharmacien gardait la clé sur lui. Il erre encore dans les rues, en blouse blanche.",
-  "dur": 15.22,
+  "dur": 12.57,
   "who": "VALCOURT"
  },
  {
@@ -200,7 +200,7 @@
  {
   "id": "hopital",
   "txt": "Le stabilisant est intact ? Portez-le au laboratoire de l’hôpital. Les urgences sont condamnées. Entrez par le quai de livraison, à l’arrière. Restez à couvert près du barrage.",
-  "dur": 12.57,
+  "dur": 10.41,
   "who": "VALCOURT"
  },
  {
@@ -212,7 +212,7 @@
  {
   "id": "machine",
   "txt": "C'est mon labo. Mettez la dose et le stabilisant dans la machine de synthèse, et lancez-la. Elle met une minute et demie, et elle fait du bruit. Beaucoup de bruit.",
-  "dur": 10.64,
+  "dur": 9.53,
   "who": "VALCOURT"
  },
  {
@@ -290,7 +290,7 @@
  {
   "id": "survivant",
   "txt": "C’est Roussel ? Coupe ton micro. Ouvre la sortie du gymnase. J’ai le code de l’armurerie, 4071.",
-  "dur": 6.49,
+  "dur": 7.39,
   "who": "CAMILLE"
  },
  {
@@ -344,31 +344,31 @@
  {
   "id": "r_lz",
   "txt": "Rejoignez le point d’extraction derrière les tentes du camp.",
-  "dur": 4.3,
+  "dur": 2.72,
   "who": "PILOTE"
  },
  {
   "id": "lz",
   "txt": "Je vous vois. Restez dans le cercle, je lance l’approche.",
-  "dur": 4.11,
+  "dur": 3.7,
   "who": "PILOTE"
  },
  {
   "id": "lz_dehors",
   "txt": "Revenez dans la zone, je perds le visuel !",
-  "dur": 3.17,
+  "dur": 2.75,
   "who": "PILOTE"
  },
  {
   "id": "lz_vague",
   "txt": "Attention au bruit du rotor. Surveillez vos arrières.",
-  "dur": 3.86,
+  "dur": 3.63,
   "who": "PILOTE"
  },
  {
   "id": "helico_pose",
   "txt": "Au sol ! Regroupez-vous et embarquez !",
-  "dur": 2.92,
+  "dur": 2.67,
   "who": "PILOTE"
  },
  {
@@ -422,25 +422,25 @@
  {
   "id": "draps",
   "txt": "Il nous a fait mettre des draps blancs aux fenêtres. Pour que les secours nous trouvent. Ils ont tiré sur les fenêtres, Julien.",
-  "dur": 8.49,
+  "dur": 6.15,
   "who": "CAMILLE"
  },
  {
   "id": "cam_ok",
   "txt": "Je suis sortie. On reste sur le canal de l’école. Pas un mot à Roussel.",
-  "dur": 4.99,
+  "dur": 4.36,
   "who": "CAMILLE"
  },
  {
   "id": "marc_appel",
   "txt": "Hé ! Derrière la réserve ! Débloquez le verrou, je suis coincé !",
-  "dur": 4.55,
+  "dur": 4.25,
   "who": "MARC"
  },
  {
   "id": "marc_ok",
   "txt": "Merci. Marc Delacroix. J’ai trouvé la liste des morts sur un militaire. D’après lui, je suis mort mardi.",
-  "dur": 7.05,
+  "dur": 6.94,
   "who": "MARC"
  },
  {
@@ -506,19 +506,19 @@
  {
   "id": "poste_cam",
   "txt": "Je passe par la maintenance. Au moindre problème, je t’ouvre l’issue et je coupe les renforts.",
-  "dur": 6.42,
+  "dur": 4.98,
   "who": "CAMILLE"
  },
  {
   "id": "poste_marc",
   "txt": "J’ai préparé une trousse au camp. Si tu prends un mauvais coup, sers-toi.",
-  "dur": 5.11,
+  "dur": 3.69,
   "who": "MARC"
  },
  {
   "id": "pourquoi",
   "txt": "Pourquoi vous me demandez toujours ça ?",
-  "dur": 1.28,
+  "dur": 1.43,
   "who": "JULIEN"
  },
  {
@@ -530,7 +530,7 @@
  {
   "id": "operateur",
   "txt": "Mon lieutenant, il est encore dans le sas.",
-  "dur": 3.17,
+  "dur": 2.56,
   "who": "OPÉRATEUR"
  },
  {
@@ -542,7 +542,7 @@
  {
   "id": "issue",
   "txt": "Julien, baisse-toi ! J’ouvre le passage !",
-  "dur": 3.11,
+  "dur": 3.08,
   "who": "CAMILLE"
  },
  {
@@ -554,13 +554,13 @@
  {
   "id": "fenetre",
   "txt": "Le gymnase. Deuxième fenêtre à gauche.",
-  "dur": 2.92,
+  "dur": 2.54,
   "who": "CAMILLE"
  },
  {
   "id": "mardi",
   "txt": "Marc Delacroix à l’appareil. Vous m’avez déclaré mort mardi.",
-  "dur": 4.3,
+  "dur": 3.5,
   "who": "MARC"
  },
  {
@@ -572,7 +572,7 @@
  {
   "id": "soin",
   "txt": "La trousse, Julien ! Appuie sur la plaie !",
-  "dur": 3.17,
+  "dur": 2.66,
   "who": "MARC"
  },
  {
@@ -584,7 +584,7 @@
  {
   "id": "dossier",
   "txt": "Dossier Cendres reçu. Je l’ai transmis au sol. Ils vont devoir rendre des comptes.",
-  "dur": 5.67,
+  "dur": 5.27,
   "who": "PILOTE"
  },
  {
@@ -596,7 +596,7 @@
  {
   "id": "pilote",
   "txt": "Alors qui est en train de me faire de grands signes sur la piste ?",
-  "dur": 4.67,
+  "dur": 2.96,
   "who": "PILOTE"
  },
  {
@@ -632,7 +632,7 @@
  {
   "id": "pro_3",
   "txt": "Oui. Seul.",
-  "dur": 1.4,
+  "dur": 1.56,
   "who": "JULIEN"
  },
  {
@@ -674,7 +674,7 @@
  {
   "id": "cam_1",
   "txt": "Recule. J'ai une barre de fer, et je sais m'en servir.",
-  "dur": 3.6,
+  "dur": 3.53,
   "who": "CAMILLE"
  },
  {
@@ -686,7 +686,7 @@
  {
   "id": "cam_3",
   "txt": "C'est ce qu'ils disent tous. Juste avant.",
-  "dur": 2.73,
+  "dur": 2.24,
   "who": "CAMILLE"
  },
  {
@@ -704,13 +704,13 @@
  {
   "id": "marc_2",
   "txt": "Que l'amour-propre. Trente ans que je ferme cette réserve à clé, et c'est elle qui m'enferme.",
-  "dur": 6.2,
+  "dur": 5.27,
   "who": "MARC"
  },
  {
   "id": "marc_3",
   "txt": "Allez, passe devant. Je porte la trousse.",
-  "dur": 2.73,
+  "dur": 2.5,
   "who": "MARC"
  },
  {
@@ -770,7 +770,7 @@
  {
   "id": "fin_3",
   "txt": "Ce n'est rien. Juste une égratignure.",
-  "dur": 2.47,
+  "dur": 2.74,
   "who": "PILOTE"
  },
  {
@@ -782,61 +782,61 @@
  {
   "id": "ines_appel",
   "txt": "À l'aide ! Je suis dans l'hôpital ! Quelqu'un m'entend ?",
-  "dur": 3.73,
+  "dur": 3.56,
   "who": "INÈS"
  },
  {
   "id": "ines_ok",
   "txt": "Merci. Je suis secouriste. Reste près de moi, je te soigne si ça tourne mal.",
-  "dur": 5.07,
+  "dur": 4.86,
   "who": "INÈS"
  },
  {
   "id": "ines_soin",
   "txt": "Bouge pas. Voilà, ça va tenir.",
-  "dur": 2.0,
+  "dur": 2.78,
   "who": "INÈS"
  },
  {
   "id": "ines_suit",
   "txt": "Je te suis.",
-  "dur": 0.73,
+  "dur": 0.48,
   "who": "INÈS"
  },
  {
   "id": "ines_reste",
   "txt": "D'accord, je reste là.",
-  "dur": 1.47,
+  "dur": 1.42,
   "who": "INÈS"
  },
  {
   "id": "sami_appel",
   "txt": "Hé ! À l'école ! Ne me laissez pas là !",
-  "dur": 2.6,
+  "dur": 2.12,
   "who": "SAMI"
  },
  {
   "id": "sami_ok",
   "txt": "T'es un vrai, toi. Vas-y, avance, je couvre tes arrières.",
-  "dur": 3.8,
+  "dur": 3.19,
   "who": "SAMI"
  },
  {
   "id": "sami_pousse",
   "txt": "Dégage de lui !",
-  "dur": 1.0,
+  "dur": 0.85,
   "who": "SAMI"
  },
  {
   "id": "sami_suit",
   "txt": "Je bouge avec toi.",
-  "dur": 1.2,
+  "dur": 0.93,
   "who": "SAMI"
  },
  {
   "id": "sami_reste",
   "txt": "Ça marche, je tiens la position.",
-  "dur": 2.13,
+  "dur": 1.73,
   "who": "SAMI"
  },
  {

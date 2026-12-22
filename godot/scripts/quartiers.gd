@@ -321,7 +321,7 @@ func _pins(D: Dictionary) -> void:
 		var mr: Array = nat._tree_mesh(k.split("|")[0])
 		var tr := []
 		for t in par[k]: tr.append(t * mr[1])
-		_lot(mr[0], tr, 320.0, true, 16.0)      # la simplification automatique leur enlevait les branches : cimes flottantes
+		_lot(mr[0], tr, 320.0, true, 60.0 if k.begins_with("pin|") else 6.0)      # la simplification automatique leur enlevait les branches : cimes flottantes
 
 ## Où le bourg touche les quartiers : une bordure de béton au bord des trottoirs, des dalles sous les maisons isolées,
 ## la clôture qui prolonge le barrage.
