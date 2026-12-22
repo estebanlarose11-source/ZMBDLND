@@ -664,6 +664,7 @@ func _bolt(s: Dictionary, dt: float) -> bool:
 func _explode(p: Vector3, w: Dictionary) -> void:
 	Sfx.play3d("boom", p, 6.0)
 	var R: float = w.splash
+	G.vitres.souffle(p, R * 1.4)
 	for zb in G.zombies:
 		if zb.dead: continue
 		var dx: float = zb.x - p.x

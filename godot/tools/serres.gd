@@ -9,6 +9,7 @@ var par := {}                          # carreau de 4 m → [[TriangleMesh, inve
 var _tm := {}
 var n_seg := 0
 var _id := 0
+var _noms := {}                       # numéro → d'où vient ce maillage
 
 func lancer() -> void:
 	var M = G.main
@@ -160,7 +161,7 @@ func _ranger(M) -> void:
 			if bb.end.y < 0.3 or bb.position.y > haut: continue
 			if not _tm.has(mesh): _tm[mesh] = mesh.generate_triangle_mesh()
 			if _tm[mesh] == null: continue
-			_id += 1
+			_id += 1; _noms[_id] = String(gi.get_parent().name) + "/" + String(gi.name) + " " + mesh.resource_path.get_file()
 			var e := [_tm[mesh], (t as Transform3D).affine_inverse(), bb, _id]
 			for j in range(floori(bb.position.z / T), floori(bb.end.z / T) + 1):
 				for i in range(floori(bb.position.x / T), floori(bb.end.x / T) + 1):

@@ -119,8 +119,10 @@ func pace_k() -> float:
 	return 0.5 if pace == "accalmie" else 1.0
 
 func curves(lv: float, m: Dictionary) -> Dictionary:
-	var ma: Array = m.maxActive
-	var rs: Array = m.respawn
+	# en temps normal : moins de monde et plus lents à revenir (data/reglages.json) ; quand il faut tenir : la pression prévue
+	var tient: bool = G.on_tient()
+	var ma: Array = m.maxActive if tient else G.reg("zombies", "maximum")
+	var rs: Array = m.respawn if tient else G.reg("zombies", "retour")
 	return {
 		"max_active": mini(int(ma[2]), int(floor(ma[0] + lv * ma[1]))),
 		"respawn": maxf(rs[2], rs[0] * exp(-rs[1] * lv)),

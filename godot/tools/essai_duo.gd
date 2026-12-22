@@ -70,6 +70,18 @@ func compare(nom: String) -> void:
 	dit("mêmes morts · " + nom, a.size() > 0 and manque == 0 and deux == 0 and autre == 0 and loin < 1.6,
 		"%d ici, %d là, %d manquent, %d sans un seul meneur, %d autre modèle, écart %.2f m" % [a.size(), b.size(), manque, deux, autre, loin])
 
+## Les cinématiques communes ont-elles commencé au même moment chez les deux ?
+func _scenes_ensemble() -> void:
+	if not G.cine.rapide: return
+	poste("dates", G.cine.dates)
+	var b = await lit("dates")
+	if b == null: return
+	var n := 0; var pire := 0.0; var qui_seul := []
+	for id in G.cine.A_DEUX:
+		if G.cine.dates.has(id) != b.has(id): qui_seul.append(id)
+		elif b.has(id): n += 1; pire = maxf(pire, absf(float(b[id]) - G.cine.dates[id]))
+	dit("cinématiques en même temps (%d, écart %.2f s)" % [n, pire], n >= 4 and pire < 0.35 and qui_seul.is_empty(), str([qui_seul, G.cine.dates, b]))
+
 func jouer(role: String) -> void:
 	qui = role; dos = OS.get_environment("ZMB_DUO")
 	Engine.max_fps = 60
@@ -226,6 +238,7 @@ func _hote() -> void:
 	await rdv("pose")
 	await attend("départ à deux", func(): return G.mode == "fin" or G.mode == "cine" or G.win, 10.0)
 	dit("sauvegarde effacée", not G.sauve.exists())
+	await _scenes_ensemble()
 	await rdv("fin")
 	# les deux à terre, puis on relance
 	G.main.start_game("normal", false); G.cheat.noz = true
@@ -338,6 +351,7 @@ func _invite() -> void:
 	var ib = G.extraction.interact()
 	dit("monter à bord", ib != null and "Monter" in ib.text.call(), "" if ib == null else ib.text.call())
 	if ib != null: ib.use.call()
+	await _scenes_ensemble()
 	await rdv("fin")
 	await attend("reparti avec l'hôte", func(): return R.ami_la() and G.mode == "play" and G.time < 20.0, 15.0, func(): return [G.mode, G.time])
 	G.cheat.noz = true

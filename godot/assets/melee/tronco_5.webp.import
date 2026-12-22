@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c1dyw2vejmbih"
-path="res://.godot/imported/tronco_5.webp-7ad390bc008cbaca43a1af7182cfd487.ctex"
+path.s3tc="res://.godot/imported/tronco_5.webp-7ad390bc008cbaca43a1af7182cfd487.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8f5ec99c50a34fde55b2a349dffa21cb"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/melee/tronco_5.webp"
-dest_files=["res://.godot/imported/tronco_5.webp-7ad390bc008cbaca43a1af7182cfd487.ctex"]
+dest_files=["res://.godot/imported/tronco_5.webp-7ad390bc008cbaca43a1af7182cfd487.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -42,5 +43,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
+process/size_limit=2048
+detect_3d/compress_to=0

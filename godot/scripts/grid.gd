@@ -118,6 +118,7 @@ func _lire_serres() -> void:
 ## La vraie forme de cette case pleine ; vide : la case entière.
 func _forme(c: int) -> PackedFloat32Array:
 	if _sc[c]:
+		if solid[c] >= WALL and zone_of[c] == "": return PackedFloat32Array()      # le vrai mur entre deux pièces reste entier
 		var e: PackedFloat32Array = serres[c]
 		if absf(e[0] - solid[c]) < 0.03: return e
 	return PackedFloat32Array()
@@ -297,6 +298,60 @@ func collide(p: Vector2, r: float) -> Vector2:
 				else: p.y = z1 + r
 	return p
 
+## Un déplacement de a vers b sans jamais sauter par-dessus un mur : par pas de PAS mètres, chacun repoussé hors des
+## obstacles. Si le dernier point n'est pas tenable (coincé entre deux murs), on reste où l'on était.
+const PAS := 0.12
+func glisse(a: Vector2, b: Vector2, r: float) -> Vector2:
+	var d := b - a
+	var n := clampi(ceili(d.length() / PAS), 1, 40)
+	d /= n
+	var p := a
+	for i in n:
+		var q := collide(p + d, r)
+		if collide(q, r).distance_squared_to(q) > 0.0009:            # un angle : une deuxième poussée, sinon on ne bouge pas
+			q = collide(q, r)
+			if collide(q, r).distance_squared_to(q) > 0.0009 and collide(p, r).distance_squared_to(p) < 0.0009: return p
+		p = q
+	return p
+
+## Les secteurs du complexe, portes fermées : deux cases du même secteur se rejoignent sans ouvrir de porte. Garde-fou de
+## la progression (player.gd) : à pied, on ne change de secteur que par une porte ouverte.
+var secteur := PackedInt32Array()      # case → numéro (0 : pas du complexe, un obstacle ou une porte)
+var _joints: Array = []                # [porte, secteur, secteur]
+func faire_secteurs(zones: Dictionary) -> void:
+	secteur.resize(NX * NZ); secteur.fill(0); _joints.clear()
+	var n := 0
+	for c0 in secteur.size():
+		if secteur[c0] or solid[c0] >= 0.3 or door_of[c0] != null or zone_of[c0] in ["", "ville"] or not zones.has(zone_of[c0]): continue
+		n += 1; secteur[c0] = n
+		var pile := PackedInt32Array([c0])
+		while not pile.is_empty():
+			var c := pile[-1]; pile.remove_at(pile.size() - 1)
+			for v in [c - 1, c + 1, c - NX, c + NX]:
+				if v < 0 or v >= secteur.size() or secteur[v] or solid[v] >= 2.5 or door_of[v] != null or zone_of[v] == "ville" or not zones.has(zone_of[v]): continue
+				secteur[v] = n; pile.append(v)
+	for d in G.D.DOORS:
+		var s := {}
+		for e in cells(d.r):
+			for v in [e[0] - 1, e[0] + 1, e[0] - NX, e[0] + NX]:
+				if v >= 0 and v < secteur.size() and secteur[v]: s[secteur[v]] = true
+		var k := s.keys()
+		for i in range(1, k.size()): _joints.append([d, k[0], k[i]])
+
+## Peut-on aller à pied du secteur a au secteur b avec les portes ouvertes en ce moment ?
+func secteurs_joints(a: int, b: int) -> bool:
+	if a == b or a == 0 or b == 0: return true
+	var vus := {a: true}
+	var l := [a]
+	while not l.is_empty():
+		var s: int = l.pop_back()
+		for j in _joints:
+			if not j[0].open: continue
+			var o: int = j[2] if j[1] == s else (j[1] if j[2] == s else 0)
+			if o == b: return true
+			if o and not vus.has(o): vus[o] = true; l.append(o)
+	return false
+
 ## Distance parcourue par un rayon (balle) avant de toucher un mur, un obstacle, le sol ou le plafond (DDA).
 ## Le rayon s'arrête aussi sur les sols hauts et les plafonds du bowling (bowling.gd), que la grille ne connaît pas.
 func ray_t(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
@@ -304,6 +359,7 @@ func ray_t(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
 
 func _ray(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
 	var best := mx
+	var _trou: bool = G.vitres != null and not G.vitres.cassees.is_empty()
 	if d.y < -1e-6:
 		best = minf(best, -o.y / d.y)
 	var i := floori(o.x - OX)
@@ -333,6 +389,7 @@ func _ray(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
 				a0 = maxf(maxf(0.0, minf(bx0, bx1)), minf(bz0, bz1))
 				a1 = minf(minf(a1, maxf(bx0, bx1)), maxf(bz0, bz1))
 				if a0 >= a1: continue
+				if _trou and e[4] > 1.9 and G.vitres.perce(o + d * a0, d): continue
 				var yy := o.y + d.y * a0
 				var eh: float = e[4] + Relief.h(o.x + d.x * a0, o.z + d.z * a0)
 				if yy < eh: best = minf(best, a0)
@@ -353,11 +410,11 @@ func _ray(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
 						var ya := o.y + d.y * a0
 						if ya < fo[0]: best = minf(best, a0)
 						elif o.y + d.y * a1 < fo[0]: best = minf(best, a0 + (ya - fo[0]) / -d.y)
-		if h >= WALL:
+		if h >= WALL and not (_trou and G.vitres.perce(o + d * t0, d)):
 			return minf(best, t0)
 		var y0 := o.y + d.y * t0
 		var y1 := o.y + d.y * t1
-		if h > 0.0:
+		if h > 0.0 and h < WALL:
 			h += Relief.h(o.x + d.x * t0, o.z + d.z * t0)
 			if y0 < h:
 				return minf(best, t0)

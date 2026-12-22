@@ -252,8 +252,7 @@ func _un(a: Allie, i: int, dt: float, _bouge: float) -> void:
 	var vv := but * v + ec
 	a.v = a.v.lerp(vv, 1.0 - exp(-7.0 * dt))
 	var ax := a.x; var az := a.z
-	a.x += a.v.x * dt; a.z += a.v.y * dt
-	var c := Grid.collide(Vector2(a.x, a.z), 0.28)
+	var c := Grid.glisse(Vector2(a.x, a.z), Vector2(a.x + a.v.x * dt, a.z + a.v.y * dt), 0.28)
 	a.x = c.x; a.z = c.y
 	if v > 0.5 and Vector2(a.x - ax, a.z - az).length() < v * dt * 0.15:
 		a.bloque += dt

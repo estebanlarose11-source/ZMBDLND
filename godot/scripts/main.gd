@@ -68,6 +68,7 @@ func _ready() -> void:
 	get_tree().paused = false
 	ready_done = true
 	if OS.has_environment("ZB_MATIERES"): add_child(load("res://tools/matieres.gd").new())
+	Grid.faire_secteurs(G.D.ZONES)
 	if "--garde" in OS.get_cmdline_user_args():      # tools/windows.sh : les calculs du chargement, faits une fois pour toutes
 		Garde.ecrire(); get_tree().quit(); return
 	Garde.vider()
@@ -97,8 +98,8 @@ func _ready() -> void:
 			set_process(false)
 			ep.lancer()
 			return
-	if "--serres" in OS.get_cmdline_user_args():
-		var em: Node = load("res://tools/serres.gd").new()
+	if "--serres" in OS.get_cmdline_user_args() or "--traverse" in OS.get_cmdline_user_args():
+		var em: Node = load("res://tools/serres.gd" if "--serres" in OS.get_cmdline_user_args() else "res://tools/passe_murs.gd").new()
 		add_child(em)
 		set_process(false)
 		em.lancer()
@@ -125,6 +126,12 @@ func _ready() -> void:
 			add_child(en)
 			en.lancer_net(a.get_slice("=", 1))
 			return
+		if a == "--casse":
+			var ev: Node = load("res://tools/essai_vitres.gd").new()
+			add_child(ev); ev.lancer(); return
+		if a == "--vitres":
+			var rv: Node = load("res://tools/releve_vitres.gd").new()
+			add_child(rv); rv.lancer(); return
 		if a.begins_with("--duo="):
 			var ed: Node = load("res://tools/essai_duo.gd").new()
 			add_child(ed)
@@ -327,6 +334,9 @@ func _build() -> void:
 	G.voix = preload("res://scripts/voix_jeu.gd").new()
 	G.voix.name = "VoixJeu"
 	add_child(G.voix)
+	G.vitres = Vitres.new()                                   # les vitres qui cassent
+	G.vitres.name = "Vitres"
+	add_child(G.vitres)
 	G.cine = preload("res://scripts/cine.gd").new()
 	G.cine.name = "Cine"
 	add_child(G.cine)
@@ -637,6 +647,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.act2.reset()
 	G.campagne.reset()
 	G.batiments.reset()
+	G.vitres.reset()
 	G.souterrain.reset()
 	G.quetes.reset()
 	G.craft.reset()

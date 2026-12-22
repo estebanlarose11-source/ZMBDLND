@@ -36,6 +36,8 @@ class Ami:
 	var arme := ""
 	var coup := false                  # il frappe (ou accélère, pour la tronçonneuse)
 	var coup_t := 9.0
+	var couche := 0.0                  # à terre : 0 debout, 1 au sol
+	var cap := 0.0
 	var zone := ""
 	var vu := -99.0                    # dernière nouvelle (s)
 	var pret := false                  # il est dans la partie
@@ -52,6 +54,7 @@ var perso_ami := {}                    # les affaires de l'invité (gardées dan
 var gen := 0                           # numéro de la partie : ce qui date d'avant un redémarrage est ignoré
 var terre := false                     # je suis à terre
 var terre_t := 0.0
+var _leve_t := -1.0                     # on vient de le relever : ses messages « à terre » encore en route ne comptent plus
 
 var _udp: PacketPeerUDP
 var _cherche_t := 0.0
@@ -433,6 +436,7 @@ func _process(dt: float) -> void:
 		_t_perso = 20.0
 		_affaires.rpc_id(1, JSON.stringify(_mes_affaires()), false)
 	_tick_corps(dt)
+	_tick_cine()
 
 # ------------------------------------------------------------------ l'autre joueur
 func _envoyer_moi() -> void:
@@ -458,7 +462,7 @@ func _moi(a: PackedFloat32Array, arme: String, zone: String) -> void:
 	ami.cible = Vector3(a[0], a[1], a[2]); ami.yaw = a[3]; ami.pitch = a[4]; ami.v = a[5]; ami.vie = a[6]
 	var f := int(a[7])
 	var avant := ami.terre
-	ami.terre = f & 1 != 0; ami.occupe = f & 2 != 0; ami.torche = f & 4 != 0; ami.vise = f & 8 != 0
+	ami.terre = f & 1 != 0 and _t > _leve_t; ami.occupe = f & 2 != 0; ami.torche = f & 4 != 0; ami.vise = f & 8 != 0
 	if f & 16 != 0 and not ami.coup: ami.coup_t = 0.0
 	ami.coup = f & 16 != 0
 	ami.arme = arme; ami.zone = zone
@@ -534,22 +538,28 @@ func _tick_corps(dt: float) -> void:
 	var k := 1.0 - exp(-14.0 * dt)
 	ami.x = lerpf(ami.x, ami.cible.x, k); ami.y = lerpf(ami.y, ami.cible.y, k); ami.z = lerpf(ami.z, ami.cible.z, k)
 	_corps.position = Vector3(ami.x, ami.y, ami.z)
+	ami.couche = move_toward(ami.couche, 1.0 if ami.terre else 0.0, dt * (1.5 if ami.terre else 2.2))
 	var P = G.player
 	var d := Vector2(ami.x - P.x, ami.z - P.z).length()
 	_corps.visible = d < 120.0 and not G.mode in ["cine", "fin", "over", "title"]
 	var dir := Vector3(-sin(ami.yaw) * cos(ami.pitch), sin(ami.pitch), -cos(ami.yaw) * cos(ami.pitch))
 	if _h:
-		_h.rotation.y = lerp_angle(_h.rotation.y, ami.yaw + PI, minf(1.0, dt * 12.0))
+		# à terre : il bascule sur le dos, assis contre le sol, et ne tourne plus sur lui-même quand il regarde autour
+		if not ami.terre: ami.cap = lerp_angle(ami.cap, ami.yaw + PI, minf(1.0, dt * 12.0))
+		var kc := G.smooth(ami.couche)
+		_h.basis = Basis(Vector3.UP, ami.cap) * Basis(Vector3.RIGHT, -0.95 * kc)
+		_h.position = Vector3.UP * lerpf(0.0, 0.13, kc) + (Vector3.UP - _h.basis.y) * 0.52 - Vector3.UP * 0.52 * kc
+		_h.blesse = kc
 		_h.process_mode = Node.PROCESS_MODE_INHERIT if d < 40.0 else Node.PROCESS_MODE_DISABLED
 		if ami.terre:
-			_h.jouer("saccroupir", 0.3)
+			_h.jouer("assis", 0.45)
 			_h.vise = null; _h.humeur = "peur"
 		else:
 			if ami.v > 0.3: _h.marcher(ami.v)
 			else: _h.jouer("repos", 0.25)
 			_h.vise = Vector3(ami.x, ami.y + 1.42, ami.z) + dir * 8.0
 			_h.humeur = "dur"
-		_h.regarde = Vector3(ami.x, ami.y + 1.62, ami.z) + dir * 6.0
+		_h.regarde = null if ami.terre else Vector3(ami.x, ami.y + 1.62, ami.z) + dir * 6.0
 		var cac: String = ami.arme.substr(1) if ami.arme.begins_with("+") else ""
 		if _arme_vue != ami.arme and (G.WEAPONS.has(ami.arme) or G.melee.ARMES.has(cac)):
 			_arme_vue = ami.arme
@@ -841,7 +851,7 @@ var _echo := false
 # ------------------------------------------------------------------ l'histoire partagée
 func _ou_on_en_est() -> Dictionary:
 	var Q = G.quest; var A = G.act2; var C = G.campagne; var X = G.quetes; var K = G.cendres
-	var d := {"bowling": G.bowling.partage(), "objets": G.acces.items.keys(), "docs": G.docs.found.duplicate(),
+	var d := {"bowling": G.bowling.partage(), "objets": G.acces.items.keys(), "docs": G.docs.found.duplicate(), "vitres": G.vitres.state(),
 		"portes": G.D.DOORS.filter(func(e): return e.open).map(func(e): return e.id),
 		"pieces": {}, "courant": mini(Q.power, 1), "vannes": A.valves.map(func(v): return v.open), "turbine": A.turbine, "ville": A.city_seen,
 		"q": [X.key, X.stab, X.machine, X.sous, X.survivor, X.jerrican], "labo": X.lab_seen, "plan": X.plan,
@@ -884,6 +894,7 @@ func _rattraper() -> void:
 			Sfx.play("pickup", -8.0)
 			G.say("%s A TROUVÉ %s" % [ami.nom.to_upper(), G.acces.ITEMS[k][0]], Color("#9fdcff"))
 	for k in D.docs: G.docs.partager(k)
+	G.vitres.partager(D.get("vitres", []))
 	if D.ville: A.city_seen = true
 	if D.maison: C.house_in = true
 	if D.labo: X.lab_seen = true
@@ -958,6 +969,52 @@ func _rattraper() -> void:
 		if E.st == 2: E.hold = E.hold_max
 		elif E.phase == "pose": E.board()
 
+# ------------------------------------------------------------------ les cinématiques, ensemble
+## Quand l'un trouve un survivant, la scène part chez les deux au même moment : le premier prévient l'autre, chacun
+## prépare la sienne derrière un écran noir, et elle commence quand les deux sont prêts (cine.gd : attend_ami).
+func cine_debut(id: String, lieu: Transform3D) -> void:
+	if not _de_loin: _cine.rpc_id(id_ami, id, lieu)
+	_cine_ok.rpc_id(id_ami, id)
+func cine_passe(id: String) -> void: _cine_passe.rpc_id(id_ami, id)
+
+var _de_loin := false
+var _cine_att: Array = []               # la scène de l'autre, si on ne peut pas la jouer tout de suite
+@rpc("any_peer", "call_remote", "reliable")
+func _cine(id: String, lieu: Transform3D) -> void:
+	if G.cine.scene_id == id and G.cine.actif: return
+	_cine_att = [id, lieu, _t]
+	_tick_cine()
+
+@rpc("any_peer", "call_remote", "reliable")
+func _cine_ok(id: String) -> void: G.cine.ami_pret = id
+@rpc("any_peer", "call_remote", "reliable")
+func _cine_passe(id: String) -> void: G.cine.ami_passe = id
+
+func _tick_cine() -> void:
+	if _cine_att.is_empty(): return
+	var id: String = _cine_att[0]
+	if id in G.cine.vues or _t - _cine_att[2] > 20.0:      # déjà vue ici : l'autre ne nous attend pas
+		_cine_att = []
+		_cine_ok.rpc_id(id_ami, id); _cine_passe.rpc_id(id_ami, id)
+		return
+	if G.cine.actif or G.mode in ["dead", "over", "fin", "title"]: return
+	if G.mode != "play": G.hud.show_screen(""); G.mode = "play"      # un menu ouvert : il se ferme
+	var lieu: Transform3D = _cine_att[1]
+	_cine_att = []
+	var K = G.cendres
+	_de_loin = true
+	G.cine.lieu = lieu
+	match id:
+		"camille": if G.quetes.survivor == 0: G.quetes._knock()
+		"marc": K.sauver_marc()
+		"ines", "sami", "hubert": K.sauver_autre(id)
+		"elise": K.liberer()
+		"trahison": if G.campagne.final == 0: G.campagne.vaccine = 1; G.campagne.remettre()
+		"aveu": K.aveu = true; G.cine.jouer(id)
+		"ville": K.ville = true; G.cine.jouer(id)
+	G.cine.lieu = null
+	_de_loin = false
+
 # ------------------------------------------------------------------ à terre, relever
 ## Zéro de vie (main._on_dead) : renvoie true si on tombe à terre au lieu de mourir.
 func tomber() -> bool:
@@ -966,6 +1023,8 @@ func tomber() -> bool:
 	terre = true; terre_t = TERRE_T
 	var P = G.player
 	P.hp = 0.0; P.ads = 0.0; P.vx = 0.0; P.vz = 0.0; P.reload = 0.0; P.dead_t = 0.0
+	P.sprint = false; P.sprinting = false; P.recoil = 0.0; P.recoil_h = 0.0
+	G.mains.visible = false; G.mains.k = 0.0; G.melee.coup = null
 	G.bless.bleed = 0
 	G.weapons.vm_root.visible = false
 	_t_moi = 0.0
@@ -980,6 +1039,9 @@ func tick_terre(dt: float, I) -> Variant:
 	P.pitch = clampf(P.pitch - (I.pad_ly * 1.8 * S.sens_pad * dt + I.mouse_y * 0.0022 * S.sens_mouse) * inv, -0.7, 1.1)
 	P.dead_t += dt
 	P.hp = 0.0
+	P.vx = 0.0; P.vz = 0.0; P.alive = false
+	P.y = move_toward(P.y, Rues.floor_y(P.x, P.z), dt * 5.0)
+	G.weapons.vm_root.visible = false
 	terre_t -= dt
 	if not ami_la() or ami.terre and hote:
 		if ami_la(): _perdu.rpc_id(id_ami)
@@ -1011,7 +1073,8 @@ func relever_moi(debout: bool) -> void:
 	var P = G.player
 	P.alive = true
 	G.bless.infect = minf(G.bless.infect, 55.0)
-	P.dead_t = 0.0
+	P.dead_t = 0.0; P.coup_t = G.time + 1.5      # le temps de se remettre debout sans reprendre un coup
+	P.pitch = clampf(P.pitch, -0.4, 0.4)
 	if G.weapons.vm_root: G.weapons.vm_root.visible = true
 	if debout:
 		P.hp = P.hp_max * 0.35
@@ -1025,7 +1088,7 @@ func interact() -> Variant:
 	if Vector2(ami.x - G.player.x, ami.z - G.player.z).length() > 2.2: return null
 	var k := "X" if G.inp.dev == "pad" else G.key_name("utiliser")
 	return {"text": func(): return "[b]Maintenir %s[/b]  Relever %s" % [k, ami.nom], "hold": RELEVER, "id": "relever",
-		"use": func(): _releve.rpc_id(id_ami); ami.terre = false}
+		"use": func(): _releve.rpc_id(id_ami); ami.terre = false; _leve_t = _t + 1.0}
 
 @rpc("any_peer", "call_remote", "reliable")
 func _releve() -> void:

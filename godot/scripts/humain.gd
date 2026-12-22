@@ -31,6 +31,7 @@ var regarde = null                   # Vector3 : ce qu'il regarde (null : droit 
 var geste := ""
 var vise = null                      # Vector3 : il pointe son arme vers ce point (les deux bras)
 var _vise_k := 0.0
+var blesse := 0.0                    # à terre (0 à 1) : une main sur le ventre, l'autre au sol derrière lui, une jambe tendue
 var arme: Node3D
 var epaule := false                  # un fusil : crosse à l'épaule, l'autre main sous le canon
 var lame = null                      # Vector3 : où pointe l'arme de corps à corps (sinon : la visée)
@@ -189,10 +190,11 @@ func _process(dt: float) -> void:
 func _corriger() -> void:
 	if not is_inside_tree(): return
 	_tourner_tete()
-	if _vise_k > 0.01: _viser()
+	if _vise_k > 0.01 and blesse < 0.05: _viser()
+	if blesse > 0.05: _a_terre()
 	if arme != null: _tenir_arme()
 	# lire la pose après l'avoir changée fait croire au moteur qu'elle est déjà dessinée (bras baissés, arme dans le vide)
-	if arme != null or _vise_k > 0.01 or _tete.length() >= 0.004: skel.notification(Skeleton3D.NOTIFICATION_UPDATE_SKELETON)
+	if arme != null or blesse > 0.05 or _vise_k > 0.01 or _tete.length() >= 0.004: skel.notification(Skeleton3D.NOTIFICATION_UPDATE_SKELETON)
 
 ## L'arme suit la main : canon vers la cible quand il vise, sinon dans le prolongement de l'avant-bras.
 func _tenir_arme() -> void:
@@ -257,6 +259,38 @@ func _viser() -> void:
 		pole = (pole - dir * pole.dot(dir)).normalized()
 		_diriger(ep, co, a + dir * x + pole * hh, k)
 		_diriger(co, ma, a + dir * d, k)
+
+func _a_terre() -> void:
+	var g := global_transform.basis.orthonormalized()
+	var sol := global_position.y + 0.52 * g.y.y - 0.13
+	var bas := func(p: Vector3) -> Vector3: return Vector3(p.x, sol, p.z)
+	for c in [["Bip01 R", false], ["Bip01 L", true]]:
+		var ep := skel.find_bone(c[0] + " UpperArm"); var co := skel.find_bone(c[0] + " Forearm"); var ma := skel.find_bone(c[0] + " Hand")
+		if ep < 0 or co < 0 or ma < 0: continue
+		var a := _bp(ep)
+		var arriere := Vector3(-g.z.x, 0, -g.z.z).normalized()
+		var cote := (Vector3(a.x, 0, a.z) - Vector3(global_position.x, 0, global_position.z))
+		cote = (cote - arriere * cote.dot(arriere)).normalized()
+		var but: Vector3 = _bp(skel.find_bone("Bip01 Spine1")) + g.z * 0.17 - cote * 0.03 if c[1] else bas.call(a) + arriere * 0.16 + cote * 0.2 + Vector3.UP * 0.06
+		_plier(ep, co, ma, but, arriere + cote * 0.8 if not c[1] else cote + Vector3.DOWN * 0.4, blesse)
+	for c in [["Bip01 R", 0.86, 0.06], ["Bip01 L", 0.5, 0.05]]:      # une jambe tendue, l'autre genou levé
+		var cu := skel.find_bone(c[0] + " Thigh"); var mo := skel.find_bone(c[0] + " Calf"); var pi := skel.find_bone(c[0] + " Foot")
+		if cu < 0 or mo < 0 or pi < 0: continue
+		var a := _bp(cu)
+		var av := Vector3(g.z.x, 0, g.z.z).normalized()
+		_plier(cu, mo, pi, bas.call(a) + av * float(c[1]) + Vector3.UP * (0.09 + float(c[2])), Vector3.UP, blesse)
+
+## Deux os (bras ou jambe) : le bout arrive sur « but », le pli va vers « pole ».
+func _plier(ep: int, co: int, ma: int, but: Vector3, pole: Vector3, k: float) -> void:
+	var a := _bp(ep); var b := _bp(co); var h := _bp(ma)
+	var l1 := a.distance_to(b); var l2 := b.distance_to(h)
+	var v := but - a
+	var d := clampf(v.length(), 0.1, (l1 + l2) * 0.985)
+	var dir := v.normalized()
+	var x := (d * d + l1 * l1 - l2 * l2) / (2.0 * d)
+	var p := (pole - dir * pole.dot(dir)).normalized()
+	_diriger(ep, co, a + dir * x + p * sqrt(maxf(0.0, l1 * l1 - x * x)), k)
+	_diriger(co, ma, a + dir * d, k)
 
 func _bp(i: int) -> Vector3:
 	return skel.global_transform * skel.get_bone_global_pose(i).origin

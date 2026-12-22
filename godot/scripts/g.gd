@@ -69,6 +69,7 @@ var campagne: Node3D                  # quêtes 3 à 5 : maison du docteur, vacc
 var craft: Node                       # pièces de craft et établi (craft.gd)
 var voix: Node                        # réactions de Julien et conversations (voix_jeu.gd)
 var equipe: Node3D                    # Camille, Marc, Inès, Sami, Élise (equipe.gd)
+var vitres: Node3D                    # les vitres qui se cassent (vitres.gd)
 var cine: Node3D                      # cinématiques (cine.gd)
 var cendres: Node                     # l'histoire : Opération Cendres (cendres.gd)
 var sauve: Node                       # sauvegarde de la partie (sauvegarde.gd)
@@ -199,8 +200,33 @@ func _ready() -> void:
 	MODES = D.MODES
 	THREAT = D.THREAT
 	POINTS = D.POINTS
+	_lire_reglages()
 	load_settings()
 	load_records()
+
+## Les réglages du chapitre (data/reglages.json) ; un reglages.json posé à côté du jeu passe devant, nombre par nombre.
+var R := {}
+func _lire_reglages() -> void:
+	R = JSON.parse_string(FileAccess.get_file_as_string("res://data/reglages.json"))
+	var p := OS.get_executable_path().get_base_dir().path_join("reglages.json")
+	if not OS.has_feature("editor") and FileAccess.file_exists(p):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(p))
+		if d is Dictionary: _fondre(R, d)
+
+func _fondre(a: Dictionary, b: Dictionary) -> void:
+	for k in b:
+		if not a.has(k): continue
+		if a[k] is Dictionary and b[k] is Dictionary: _fondre(a[k], b[k])
+		elif typeof(a[k]) == typeof(b[k]) and (not a[k] is Array or a[k].size() == b[k].size()): a[k] = b[k]
+
+## Un réglage : reg("lampe", "force") ; s'il dépend de la difficulté, celui de la partie en cours.
+func reg(f: String, k: String) -> Variant:
+	var v = R[f][k]
+	return v.get(diff, v.normal) if v is Dictionary else v
+
+## Les moments où il faut tenir : la turbine, la machine de synthèse, la zone d'évacuation, la dernière bataille.
+func on_tient() -> bool:
+	return act2 != null and act2.turbine == 1 or quetes != null and quetes.machine == 1 or extraction != null and extraction.st == 2 or director != null and director.final
 
 func load_settings() -> void:
 	var c := ConfigFile.new()

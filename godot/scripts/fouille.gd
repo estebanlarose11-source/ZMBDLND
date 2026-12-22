@@ -407,7 +407,7 @@ func search(sp: Dictionary) -> void:
 func roll(kind: String) -> Array:
 	var w: Array = LOOT[kind].duplicate()
 	var h: float = G.loot.hunger()
-	w[1] = float(w[1]) * (0.35 + 1.5 * h)
+	w[1] = float(w[1]) * (0.35 + 1.5 * h) * G.reg("munitions", "fouille")
 	if G.player.battery > 85.0: w[4] = float(w[4]) * 0.3
 	if not G.sac.room("brique"): w[3] = 0.0
 	var out: Array = []

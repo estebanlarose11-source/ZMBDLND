@@ -34,16 +34,16 @@ func reset() -> void:
 func on_hit(zb, force := {}) -> void:
 	if G.t_on("god") and force.is_empty(): return
 	var bites: bool = zb != null and "grab" in zb and zb.grab
-	if force.get("bleed", randf() < 0.4):
+	if force.get("bleed", randf() < 0.4 * G.reg("difficulte", "plaie")):
 		if bleed < 3:
 			bleed += 1
 			G.say("TU SAIGNES · %s : BANDAGE" % _key(), Color("#ff6a50"))
-	if force.get("bite", randf() < (0.3 if bites else 0.14)):
+	if force.get("bite", randf() < (0.3 if bites else 0.14) * G.reg("difficulte", "plaie")):
 		if not bite:
 			bite = true
 			infect = maxf(infect, 4.0)
 			G.say("MORSURE · L'INFECTION COMMENCE", Color("#b8e05a"))
-	if force.get("leg", randf() < 0.08):
+	if force.get("leg", randf() < 0.08 * G.reg("difficulte", "plaie")):
 		_hurt_leg()
 
 ## Une chute (vitesse verticale à l'atterrissage, m/s).

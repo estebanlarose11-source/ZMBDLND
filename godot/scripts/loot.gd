@@ -5,13 +5,11 @@ extends Node3D
 ## dans le sac (3 au plus, H ou croix bas pour s'en servir : player.gd).
 ##
 ## Chances (`chance()`) : 16 % par zombie, plus quand le joueur manque de munitions (jusqu'à 42 %), et au plus tard
-## une boîte toutes les 9 éliminations (`PITY`). Les boîtes restent `LIFE` secondes (elles clignotent à la fin).
+## une boîte toutes les 5 éliminations (data/reglages.json, « munitions »). Les boîtes restent `LIFE` secondes (elles clignotent à la fin).
 
 const LIFE := 50.0
-const PITY := 9
 const MAX_ON_GROUND := 14
 const BOX_ONLY := ["fulg", "souffleur", "masse", "baton"]   # masse et bâton : sans munitions
-const MED_CHANCE := 0.04         # trousse de soin (voir player.gd : la vie ne remonte plus seule jusqu'au bout)
 
 var items: Array = []            # {"n": Node3D, "kind": "ammo"|"med", "t": 0.0, "x", "z", "y", "glow": mat}
 var since := 0                   # éliminations depuis la dernière boîte
@@ -54,19 +52,19 @@ func hunger() -> float:
 	return worst
 
 func chance() -> float:
-	return 0.16 + 0.26 * hunger()
+	return G.reg("munitions", "chance") + G.reg("munitions", "manque") * hunger()
 
 func _on_kill(zb, _head: bool, how: String) -> void:
 	if zb == null or not (zb is Zombie): return
 	since += 1
 	var y: float = zb.position.y if zb.position.y > -0.5 else 0.0
-	if randf() < MED_CHANCE + (0.04 if G.player.meds == 0 and G.player.hp < 50.0 else 0.0):
+	if randf() < G.reg("munitions", "trousse") + (G.reg("munitions", "trousse_blesse") if G.player.meds == 0 and G.player.hp < 50.0 else 0.0):
 		drop("med", zb.x, zb.z, y)
 		return
 	if randf() < pile_chance():
 		drop("pile", zb.x, zb.z, y)
 		return
-	if since >= PITY or randf() < chance():
+	if since >= G.reg("munitions", "serie") or randf() < chance():
 		since = 0
 		drop("ammo", zb.x, zb.z, y)
 	elif how in G.melee.MOTS and randf() < 0.25:
@@ -145,14 +143,15 @@ func _take(kind: String) -> bool:
 		if c == "" or not Wp.CAL.has(c) or Wp.feed(P.guns[i].id) in ["energy", "melee"]: continue
 		if G.sac.ammo_room(c) <= 0: continue
 		cals.append(c)
-		if i == P.cur: cals.append(c)
+		if i == P.cur:                      # surtout pour l'arme qu'on tient (à deux, chacun ramasse pour la sienne)
+			for k in int(G.reg("munitions", "arme_en_main")) - 1: cals.append(c)
 	if cals.is_empty():
 		if full_t <= 0.0:
 			if G.sac: G.sac.full_msg()
 			full_t = 2.5
 		return false
 	var cc: String = cals[randi() % cals.size()]
-	var got: int = Wp.add_loose(cc, maxi(4, roundi(Wp.box(cc) * randf_range(0.4, 0.8))))
+	var got: int = Wp.add_loose(cc, maxi(4, roundi(Wp.box(cc) * randf_range(G.reg("munitions", "boite")[0], G.reg("munitions", "boite")[1]))))
 	if got <= 0: return false
 	Sfx.play("pickup", -6.0)
 	Sfx.play("mag_in_%d" % randi_range(0, 2), -12.0)

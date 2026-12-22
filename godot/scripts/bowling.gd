@@ -225,7 +225,10 @@ func _mat(n: String) -> Material:
 	match n:
 		"laiton", "chrome": m.metallic = 1.0
 		"rose", "cyan", "or", "violet", "ampoule": m.emission_enabled = true; m.emission = d[1]; m.albedo_color = d[1] * 0.4; m.emission_energy_multiplier = 1.15
-		"verre": m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.8; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		"verre":
+			_m[n] = Vitres.verre(d[1], d[3], 0.0, null, 1.0, 0.8)
+			return _m[n]
+		"verre_": m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.8; m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	_m[n] = m
 	return m

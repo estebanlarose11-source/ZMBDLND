@@ -3,6 +3,9 @@ shader_type spatial;
 // Verre sombre qui reflète le ciel, poussière et coulures, rideau derrière, éclats restés dans le cadre quand la vitre
 // est cassée (derrière : le noir de la pièce) ; quelques fenêtres s'allument quand le courant revient (lights_on).
 render_mode cull_back;
+#include "res://shaders/vitres.gdshaderinc"
+varying flat int v_casse;
+varying vec3 v_lieu;
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform float lights_on = 0.0;
@@ -13,6 +16,8 @@ float h1(float x) { return fract(sin(x * 91.7 + 3.1) * 43758.5453); }
 
 void vertex() {
 	vc = COLOR.rgb;
+	v_lieu = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_casse = vitre_sommet(v_lieu);
 }
 
 void fragment() {
@@ -58,6 +63,10 @@ void fragment() {
 			rough = max(rough, crack);
 		}
 	}
+	if (vitre_tombee(v_casse, v_lieu)) {          // cassée en jeu : le noir de la pièce derrière les éclats
+		alb = mix(room, ccol * 0.3, curtain * 0.7);
+		rough = 1.0; spec = 0.0;
+	} else if (v_casse >= 0) alb += vec3(0.05, 0.06, 0.065);
 	ALBEDO = alb;
 	ROUGHNESS = rough;
 	SPECULAR = spec;

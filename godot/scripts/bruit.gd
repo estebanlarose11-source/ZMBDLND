@@ -145,6 +145,7 @@ func _land(f: Dictionary, p: Vector3, n: Vector3, zb) -> void:
 	last_land = p
 	if zb != null and not f.get("loin", false):
 		G.weapons.damage_zombie(zb, 30.0 if kind == "brique" else 15.0, false, "jet", p)
+	if n.y < 0.5 and not f.get("loin", false): G.vitres.balle(p - f.v.normalized() * 0.4, p, f.v.normalized())
 	if kind == "bouteille":
 		f.n.queue_free()
 		Sfx.play3d("verre", p, 2.0)

@@ -36,6 +36,17 @@ window/vsync/vsync_mode=1
 driver/mix_rate=48000
 general/3d_panning_strength=1.0
 
+[shader_globals]
+
+vitres_tex={
+"type": "sampler2D",
+"value": ""
+}
+vitres_n={
+"type": "int",
+"value": 0
+}
+
 [rendering]
 
 occlusion_culling/use_occlusion_culling=true

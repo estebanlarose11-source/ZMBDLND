@@ -64,7 +64,7 @@ func etat(why := "") -> Dictionary:
 		"fouille": G.fouille.done.duplicate(),
 		"acces": G.acces.state(),
 		"caches": G.caches.state(), "melee": G.melee.state(), "bowling": G.bowling.state() if G.bowling else {}, "esprits": G.esprits.state() if G.esprits else {}, "boites": G.boites.state() if G.boites else {},
-		"troc": G.troc.state(),
+		"troc": G.troc.state(), "vitres": G.vitres.state(),
 		"sac": G.sac.state(),
 		"blessures": G.bless.state(),
 		"refuge": G.refuges.last if G.refuges else "",
@@ -196,6 +196,7 @@ func charger(d: Dictionary) -> void:
 	G.cendres.restore(d.get("cendres"))
 	G.act2.quartiers.restore(d.get("quartiers"))
 	G.barricades.restore(d.get("barricades"))
+	G.vitres.restore(d.get("vitres"))
 	G.refuges.coffre = (d.get("coffre", []) as Array).duplicate(true)
 	G.refuges.equiper()
 	G.equipe.restore(d.get("equipe"))

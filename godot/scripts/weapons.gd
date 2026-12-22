@@ -1193,6 +1193,9 @@ func blast(w: Dictionary) -> void:
 
 func shoot_ray(o: Vector3, d: Vector3, w: Dictionary, acc: Dictionary) -> Dictionary:
 	var max_t := Grid.ray_t(o, d, 150.0)
+	for k in 3:                              # elle traverse les vitres : la vitre tombe, la balle continue
+		if not G.vitres.balle(o, o + d * max_t, d): break
+		max_t = Grid.ray_t(o, d, 150.0)
 	var hits := []
 	for zb in G.zombies:
 		if zb.dead: continue
@@ -1361,7 +1364,7 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 	var ry: float = (0.0 if pk else 0.035) * (1.0 - P.ads) + sway.x * 0.02 * am
 	var rz: float = kick_r * kk * 0.03 - (0.0 if pk else 0.03) * (1.0 - P.ads) + sway.x * 0.03 * am
 	# course sans geste dans le pack : l'arme se baisse et pivote en douceur, et bat la mesure des pas (R3)
-	sprint_k = G.damp(sprint_k, 1.0 if (P.sprinting and not (pk and m.clips.has("run"))) else 0.0, 9.0, dt)
+	sprint_k = G.damp(sprint_k, 1.0 if (P.sprinting and not (pk and m.clips.has("run"))) else 0.0, 9.0 if P.sprinting else G.reg("visee", "pose"), dt)
 	if sprint_k > 0.001:
 		pos += Vector3(0.02 + bob_x * 0.9, -0.05 - bob_y * 0.7, 0) * sprint_k
 		ry += 0.75 * sprint_k; rx -= (0.2 - bob_y * 0.8) * sprint_k; rz += (0.25 + bob_x * 0.9) * sprint_k

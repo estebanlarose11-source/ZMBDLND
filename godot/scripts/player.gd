@@ -93,11 +93,11 @@ func _ready() -> void:
 	# lampe torche : un vrai projecteur avec ombres et rayon dans la poussière
 	torch = SpotLight3D.new()
 	torch.light_color = Color(1.0, 0.88, 0.72)       # R3 : ampoule plus chaude
-	torch.light_energy = 7.5          # survival-horror : la lampe compte (6,5 avant)
-	torch.spot_range = 34.0
-	torch.spot_angle = 40.0                    # plus large que la tache : son bord n'est jamais visible
+	torch.light_energy = 7.5          # réglée chaque image (data/reglages.json, « lampe »)
+	torch.spot_range = G.reg("lampe", "portee")
+	torch.spot_angle = G.reg("lampe", "angle")                    # plus large que la tache : son bord n'est jamais visible
 	torch.spot_angle_attenuation = 0.75
-	torch.spot_attenuation = 1.2
+	torch.spot_attenuation = G.reg("lampe", "baisse")
 	torch.shadow_enabled = true
 	torch.shadow_bias = 0.03
 	torch.shadow_normal_bias = 1.0
@@ -128,8 +128,8 @@ func _ready() -> void:
 	# un peu de lumière douce autour de soi (les mains et l'arme ne sont jamais tout noirs)
 	torch_fill = OmniLight3D.new()
 	torch_fill.light_color = Color(0.85, 0.9, 1.0)
-	torch_fill.light_energy = 0.08
-	torch_fill.omni_range = 2.4
+	torch_fill.light_energy = G.reg("lampe", "halo")
+	torch_fill.omni_range = G.reg("lampe", "halo_rayon")
 	torch_fill.light_volumetric_fog_energy = 0.0
 	torch_fill.light_specular = 0.2
 	torch_fill.position = Vector3(0, 0.1, 0)
@@ -176,7 +176,7 @@ func use_med() -> bool:
 func reset(diff: String) -> void:
 	var st: Dictionary = G.D.START
 	x = st.x; z = st.z; y = 0.0; vx = 0.0; vy = 0.0; vz = 0.0; yaw = st.yaw; pitch = 0.0; recoil = 0.0; recoil_h = 0.0
-	hp = 100.0; hp_max = 100.0; hurt_t = -99.0; alive = true
+	hp = 100.0; hp_max = 100.0; hurt_t = -99.0; coup_t = -99.0; alive = true
 	meds = 1; heal_left = 0.0
 	jets = ["bouteille"]                # une bouteille au départ ; les autres se trouvent en fouillant (étape 21)
 	battery = 100.0; torch_on = true; torch_k = 1.0; torch_cut = 0.0
@@ -184,7 +184,7 @@ func reset(diff: String) -> void:
 	var sw: String = G.D.START_WEAPON
 	# H5 : le pistolet de départ, un chargeur de rechange et une poignée de cartouches
 	guns = [{"id": sw, "mag": int(G.WEAPONS[sw].mag), "mags": [int(G.WEAPONS[sw].mag)], "wear": 0.12, "jam": false}]
-	ammo = {String(G.WEAPONS[sw].get("cal", "9mm")): 18}
+	ammo = {String(G.WEAPONS[sw].get("cal", "9mm")): int(G.reg("munitions", "depart"))}
 	cur = 0
 	ads = 0.0; sprint = false; sprinting = false; next_shot = 0.0; reload = 0.0; rel_dur = 0.0; swap = 0.0; swap_to = -1
 	knife = 0.0; knife_hit = false; bob = 0.0; shake = 0.0; spread_boost = 0.0; heart_t = 0.0; on_ground = true
@@ -204,10 +204,14 @@ func _voler(dt: float, I) -> void:
 func gun() -> Dictionary:
 	return guns[cur]
 
+var course_t := -99.0                   # dernière image de course
+var coup_t := -99.0                     # dernier coup reçu
 func zombie_attack(zb) -> void:
 	if not alive or G.mode != "play": return
+	if G.time - coup_t < G.reg("difficulte", "ecart_coups"): return      # à plusieurs, ils ne frappent pas tous à la fois
+	coup_t = G.time
 	if not G.t_on("god"):
-		hp -= G.md().damage * zb.dmg_k
+		hp -= G.reg("difficulte", "degats") * zb.dmg_k
 	hurt_t = G.time; shake = 0.35
 	hit_dir = atan2(zb.x - x, zb.z - z); hit_dir_t = 1.0
 	Sfx.play("hurt", -2.0)
@@ -220,6 +224,13 @@ func zombie_attack(zb) -> void:
 	if hp <= 0.0:
 		hp = 0.0; alive = false
 		G.player_dead.emit()
+
+## Un infecté lève le bras hors de notre vue : une lueur au bord de l'écran, de son côté, avant le coup.
+func menace(zb) -> void:
+	if not G.reg("difficulte", "alerte_dos") or not alive or hit_dir_t > 0.4: return
+	var a := atan2(zb.x - x, zb.z - z)
+	if Vector2(zb.x - x, zb.z - z).normalized().dot(Vector2(fwd.x, fwd.z)) > 0.35: return
+	hit_dir = a; hit_dir_t = 0.4
 
 ## L'onde de choc du Colosse : dégâts, recul (vitesse vx, vz), secousse.
 func slam_hit(dmg: float, zb, pvx: float, pvz: float) -> void:
@@ -269,6 +280,20 @@ func aim_target(max_ang: float) -> Variant:
 			best = {"z": zb, "yaw": atan2(-v.x, -v.z), "pitch": asin(v.y / d)}
 	return best
 
+## Garde-fou de la progression : à pied, on ne passe d'un secteur du complexe à l'autre que par une porte ouverte. Sinon on
+## revient au dernier endroit sûr.
+var _sect := 0
+var _sur := Vector2.ZERO               # dernier endroit sûr du secteur
+var _sect_p := Vector2.INF             # où l'on était à l'image d'avant
+var ramenes := 0                       # combien de fois (essais)
+func _secteur(avant: Vector2) -> void:
+	if avant.distance_squared_to(_sect_p) > 1.0: _sect = 0          # déplacé par le jeu (échelle, cinématique, sauvegarde)
+	var s := Grid.secteur[Grid.cell_at(x, z)] if Grid.cell_at(x, z) >= 0 and not Grid.secteur.is_empty() else 0
+	if s and _sect and s != _sect and not Grid.secteurs_joints(_sect, s):
+		x = _sur.x; z = _sur.y; vx = 0.0; vz = 0.0; ramenes += 1
+	elif s: _sect = s; _sur = Vector2(x, z)
+	_sect_p = Vector2(x, z)
+
 func tick(dt: float, I, interact: Callable) -> Variant:
 	var W: Dictionary = G.WEAPONS[gun().id]
 	var S: Dictionary = G.settings
@@ -283,8 +308,11 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 	pitch = clampf(pitch, -1.5, 1.5)
 	fwd = Vector3(-sin(yaw), 0, -cos(yaw)); right = Vector3(cos(yaw), 0, -sin(yaw))
 	# sprint (clic du stick = bascule, Maj = maintenu)
-	if I.sprint_p and I.mz > 0.3 and ads < 0.2: sprint = not sprint
-	var sprint_on: bool = (sprint or I.sprint_k) and I.mz > 0.3 and ads < 0.2 and not I.fire and not winded and G.bless.can_sprint()
+	# viser coupe la course tout de suite : pas besoin de s'arrêter, l'élan retombe tout seul pendant que l'arme se lève
+	var vise: bool = I.ads and not W.get("noads", 0) and not G.melee.en_main
+	if vise: sprint = false
+	elif I.sprint_p and I.mz > 0.3: sprint = not sprint
+	var sprint_on: bool = (sprint or I.sprint_k) and I.mz > 0.3 and not vise and not I.fire and not winded and G.bless.can_sprint()
 	if I.mz <= 0.3: sprint = false
 	sprinting = sprint_on
 	_stamina_tick(dt, sprint_on, I)
@@ -295,6 +323,7 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 	var acc := 14.0 if on_ground else 3.0
 	vx = G.damp(vx, tx, acc, dt); vz = G.damp(vz, tz, acc, dt)
 	if G.za("vol"): _voler(dt, I)
+	var avant := Vector2(x, z)
 	x += vx * dt; z += vz * dt
 	for zb in G.zombies:
 		if G.za("vol"): break
@@ -304,8 +333,9 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 		var d := sqrt(dx * dx + dz * dz)
 		if d < 0.62 and d > 1e-4:
 			x = zb.x + dx / d * 0.62; z = zb.z + dz / d * 0.62
-	var c := Grid.collide(Vector2(x, z), 0.36) if not G.za("vol") else Vector2(x, z)
+	var c := Grid.glisse(avant, Vector2(x, z), 0.36) if not G.za("vol") else Vector2(x, z)
 	x = c.x; z = c.y
+	if not G.za("vol"): _secteur(avant)
 	# saut
 	if I.jump_p and on_ground:
 		vy = 5.4 * G.zn("saut"); on_ground = false
@@ -336,6 +366,9 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 		var h := minf(heal_left, hp_max * MED_HEAL / 1.4 * dt)
 		hp = minf(hp_max, hp + h); heal_left -= h
 		if hp >= hp_max: heal_left = 0.0
+	# le second souffle : seule, la vie ne remonte que jusqu'à une petite part (pas en saignant)
+	elif hp < hp_max * G.reg("difficulte", "souffle") and G.time - hurt_t > G.reg("difficulte", "souffle_apres") and G.bless.bleed == 0:
+		hp = minf(hp_max * G.reg("difficulte", "souffle"), hp + G.reg("difficulte", "souffle_vitesse") * dt)
 	if I.throw_p and G.mode == "play": G.bruit.throw()
 	if I.heal_p: G.bless.urgent()
 	_torch_tick(dt, I)
@@ -347,7 +380,8 @@ func tick(dt: float, I, interact: Callable) -> Variant:
 	hit_dir_t = maxf(0.0, hit_dir_t - dt)
 	# viser (petit coup de pouce vers la cible à la manette)
 	var can_ads: bool = I.ads and not W.get("noads", 0) and not sprint_on and reload <= 0.0 and swap <= 0.0 and knife <= 0.0 and not G.melee.en_main
-	ads = G.damp(ads, 1.0 if can_ads else 0.0, 14.0, dt)
+	if sprint_on: course_t = G.time
+	ads = G.damp(ads, 1.0 if can_ads else 0.0, G.reg("visee", "depuis_course") if can_ads and G.time - course_t < 0.5 else G.reg("visee", "vitesse"), dt)
 	if I.ads and not ads_was:
 		Sfx.play("ads", -18.0)
 		if I.dev == "pad":
@@ -438,7 +472,7 @@ func _torch_tick(dt: float, I) -> void:
 		var dh := vh.length()
 		if dh < 4.5 and dh > 0.1 and vh.dot(fwd) / dh > (0.8 if dh > 2.5 else 0.55): wd = minf(wd, maxf(0.9, dh * 0.7))
 	torch_near = G.damp(torch_near, clampf(pow(wd / 4.0, 1.6), 0.09, 1.0), 8.0, dt)
-	torch.light_energy = torch_e0 * torch_k * torch_near
+	torch.light_energy = torch_e0 * torch_k * torch_near * G.reg("lampe", "force")
 	torch.visible = torch_k > 0.01
 	torch_fill.visible = torch_on
 

@@ -122,6 +122,9 @@ static func stamp() -> void:
 	Boites.stamp()
 	Hauteurs.stamp()
 	Feux.stamp()
+	# les murs qu'on voyait mais qu'on traversait (tools/passe_murs.gd, --traverse --ecrire)
+	if FileAccess.file_exists("res://data/bouche.json") and not "--ecrire" in OS.get_cmdline_user_args():
+		for r in JSON.parse_string(FileAccess.get_file_as_string("res://data/bouche.json")).rects: Grid._mince(r[0], r[1], r[2], r[3], 2.4, 0)
 	Grid.finir_minces()
 
 ## x0, z, x1 : la clôture qui prolonge le barrage fermé (z = 116,5) à l'ouest et à l'est
@@ -166,6 +169,9 @@ func _mat(n: String) -> Material:
 		_mats[n] = m
 		return m
 	var t: Array = d.teinte
+	if n == "quartier_vitre":
+		_mats[n] = Vitres.verre(Color(t[0], t[1], t[2]).linear_to_srgb(), d.get("rug", 0.08), d.get("metal", 0.0), load(d.bc))
+		return _mats[n]
 	m.albedo_color = Color(t[0], t[1], t[2]).linear_to_srgb()
 	m.roughness = d.get("rug", 0.8)
 	m.metallic = d.get("metal", 0.0)
@@ -442,6 +448,9 @@ func _raccords() -> void:
 # ------------------------------------------------------------------ les morts des quartiers
 ## Des groupes de quelques errants partout, posés quand on approche et rangés quand on s'éloigne : la carte est
 ## habitée sans coûter plus. Un mort tué ne revient pas.
+## Des groupes plus petits (data/reglages.json, « groupes »), jamais vides.
+func _moins(n: int) -> int: return maxi(1, roundi(n * float(G.reg("zombies", "groupes"))))
+
 func _plan_foyers(quality: int) -> void:
 	foyers.clear()
 	var rng := RandomNumberGenerator.new(); rng.seed = 2026
@@ -452,12 +461,12 @@ func _plan_foyers(quality: int) -> void:
 				var p := Vector2(i + rng.randf() * 40.0, j + rng.randf() * 40.0)
 				if not contient(p.x, p.y) or not Grid.walkable(Grid.cell_at(p.x, p.y)): continue
 				if p.distance_to(GOLF) < 14.0: continue
-				foyers.append({"p": p, "n": rng.randi_range(maxi(1, n - 1), n), "tues": 0, "list": [], "graine": rng.randi()})
+				foyers.append({"p": p, "n": _moins(rng.randi_range(maxi(1, n - 1), n)), "tues": 0, "list": [], "graine": rng.randi()})
 				break
 
-	foyers.append({"p": Club.CENTRE + Vector2(0.6, 1.2), "n": n + 1, "tues": 0, "list": [], "graine": 77, "r": 2.6})      # le conseil du club
+	foyers.append({"p": Club.CENTRE + Vector2(0.6, 1.2), "n": _moins(n + 1), "tues": 0, "list": [], "graine": 77, "r": 2.6})      # le conseil du club
 	for e in [[145.0, 56.2, n + 2, 4.0], [158.0, 54.0, n, 3.0], [158.0, 42.5, n, 2.5], [144.0, 69.8, n, 2.5]]:      # le Cosmos : joueurs, file d'attente, arcade, salon
-		foyers.append({"p": Vector2(e[0], e[1]), "n": e[2], "tues": 0, "list": [], "graine": int(e[0] + e[1]), "r": e[3]})
+		foyers.append({"p": Vector2(e[0], e[1]), "n": _moins(e[2]), "tues": 0, "list": [], "graine": int(e[0] + e[1]), "r": e[3]})
 	foyers.append({"p": Vector2(-189.0, -78.0), "n": 1, "tues": 0, "list": [], "graine": 78, "r": 1.0})
 
 ## Deux groupes en marche dans les rues : on peut les laisser passer, ou les suivre.
@@ -467,7 +476,7 @@ const RONDES := [
 ]
 func _plan_rondes(quality: int) -> void:
 	for r in RONDES:
-		foyers.append({"p": r[0], "n": [2, 3, 4, 5][clampi(quality, 0, 3)], "tues": 0, "list": [], "graine": 7 + int(r[0].x), "pts": r})
+		foyers.append({"p": r[0], "n": _moins([2, 3, 4, 5][clampi(quality, 0, 3)]), "tues": 0, "list": [], "graine": 7 + int(r[0].x), "pts": r})
 
 func vivants() -> int:
 	var k := 0

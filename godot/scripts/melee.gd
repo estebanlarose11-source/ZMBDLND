@@ -372,6 +372,7 @@ func _porter(c: Dictionary) -> void:
 	var o: Vector3 = G.camera.global_position
 	var f: Vector3 = -G.camera.global_transform.basis.z
 	var t: float = Grid.ray_t(o, f, A.portee)
+	if G.vitres.balle(o, o + f * t, f): c.gel = 0.05; P.rumble(0.4, 0.2, 0.08); return
 	if t < A.portee - 0.05:
 		var q := o + f * t
 		Sfx.play3d("metal_mur", q, -5.0)

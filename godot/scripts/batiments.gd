@@ -289,11 +289,7 @@ func build() -> void:
 	M.steel = Mat.of("batiments_acier")
 	M.bars = Mat.of("batiments_barres")
 	M.dark = Mat.of("batiments_noir")
-	M.glass = _plain(Color(0.62, 0.72, 0.76, 1.0), 0.08, 0.4)      # R5 b : verre sale (poussière, pluie, mains)
-	M.glass.albedo_texture = load("res://assets/ville/verre_sale.png")
-	M.glass.uv1_triplanar = true; M.glass.uv1_world_triplanar = true; M.glass.uv1_scale = Vector3.ONE * 0.6
-	M.glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	M.glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+	M.glass = Vitres.verre(Color(0.62, 0.72, 0.76, 1.0), 0.08, 0.4, load("res://assets/ville/verre_sale.png"))      # verre sale ; il se casse (vitres.gd)
 	M.white = Mat.of("batiments_blanc")
 	M.green = Mat.of("batiments_vert")
 	M.blue = Mat.of("batiments_bleu")
@@ -621,7 +617,7 @@ func _opening(g: Node3D, d: Node3D, axis: String, lo: float, hi: float, mid: flo
 			kb.run("profil_vitrine", _at(axis, pl, s0, 0.45), _at(axis, pl, s1, 0.45), on)
 			kb.place("profil_vitrine", _at(axis, pl, s0, 2.7), _at(axis, pl, s1, 2.7), Vector3.DOWN, on)
 			if kind == "glass":
-				_piece(axis, mid - 0.01, mid + 0.01, s0, s1, 0.5, 2.65, M.glass, g)
+				for i in n: _piece(axis, mid - 0.01, mid + 0.01, s0 + len_ * i / n + 0.015, s0 + len_ * (i + 1) / n - 0.015, 0.5, 2.65, M.glass, g)      # une vitre par travée
 			elif kind == "broken":
 				_shards(g, axis, mid, s0, s1, 0.5, 2.65)
 			else:

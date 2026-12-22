@@ -413,8 +413,8 @@ func _setup_model(info: Dictionary) -> void:
 		var u: float = _chain(model, m).basis.get_scale().x * info.k
 		m.custom_aabb = AABB(Vector3(-1.3, -0.3, -1.3) / u, Vector3(2.6, H + 0.8, 2.6) / u)
 		if mi == null: mi = m
-	atk_at = ATK_AT
-	atk_len = ATK_3D
+	atk_at = ATK_AT * (1.0 if boss else float(G.reg("difficulte", "elan")))      # le geste avant le coup : le temps de reculer
+	atk_len = ATK_3D * (1.0 if boss else float(G.reg("difficulte", "elan")))
 	# contrôleur commun (anim.gd) : repos, marche, course, coup, mort, en fondus
 	var M: Dictionary = fiche(mkey)
 	var st := {"idle": [M.idle, -1.0, -1.0, true], "walk": [M.walk, -1.0, -1.0, true],
@@ -533,8 +533,7 @@ func tick(dt: float, playing: bool) -> void:
 		vx = stag_dir.x * kb + sx; vz = stag_dir.y * kb + sz
 	else:
 		vx = G.damp(vx, ux * sp, 6.0, dt); vz = G.damp(vz, uz * sp, 6.0, dt)
-	x += vx * dt; z += vz * dt
-	var c := Grid.collide(Vector2(x, z), 0.3)
+	var c := Grid.glisse(Vector2(x, z), Vector2(x + vx * dt, z + vz * dt), 0.3)
 	x = c.x; z = c.y
 	var rch := (0.85 * BOSS_K * 0.8) if boss else (0.85 if type == "brute" else 0.72)
 	if playing and d < rch:
@@ -557,8 +556,7 @@ func tick(dt: float, playing: bool) -> void:
 	stuck_t += dt
 	if stuck_t > 2.5:
 		if last_d - d < 0.5 and d > 2.0:
-			x += randf_range(-0.4, 0.4); z += randf_range(-0.4, 0.4)
-			c = Grid.collide(Vector2(x, z), 0.3); x = c.x; z = c.y
+			c = Grid.glisse(Vector2(x, z), Vector2(x + randf_range(-0.4, 0.4), z + randf_range(-0.4, 0.4)), 0.3); x = c.x; z = c.y
 			stuck_n += 1
 			if stuck_n >= 3 and d > 4.0 and not boss: lost_t = maxf(lost_t, 5.5)   # coincé 7,5 s : on le replace
 		else:
@@ -578,6 +576,7 @@ func tick(dt: float, playing: bool) -> void:
 			state = "attack"; atk = 0.0; atk_hit = false; atk_t = 0.0; atk_dur = atk_len
 			atk_var = "attack2" if (anim and anim.lengths.has("attack2") and randf() < 0.5) else "attack"
 			Sfx.play3d_on(voice, "zatk")
+			if not boss: P.menace(self)
 		if state == "attack":
 			atk += dt
 			if not atk_hit and atk > atk_at:
@@ -821,9 +820,9 @@ var tire_t := 0.0
 func tirer(v: Vector2) -> void: tire = v; tire_t = 0.14
 func _tire_tick(dt: float) -> void:
 	tire_t -= dt
-	x += tire.x * dt; z += tire.y * dt
-	if special != "esprit":
-		var c := Grid.collide(Vector2(x, z), 0.3); x = c.x; z = c.y
+	var cible := Vector2(x + tire.x * dt, z + tire.y * dt)
+	if special != "esprit": cible = Grid.glisse(Vector2(x, z), cible, 0.3)
+	x = cible.x; z = cible.y
 	vx *= 0.8; vz *= 0.8; lost_t = 0.0; stuck_t = 0.0
 
 func _avale_tick(dt: float) -> void:
@@ -860,7 +859,7 @@ func flying(dt: float) -> void:
 	var f: Dictionary = fly
 	var tx: float = x + f.vx * dt
 	var tz: float = z + f.vz * dt
-	var c := Grid.collide(Vector2(tx, tz), 0.3)
+	var c := Grid.glisse(Vector2(x, z), Vector2(tx, tz), 0.3)
 	x = c.x; z = c.y
 	if absf(x - tx) + absf(z - tz) > 1e-4:
 		var sp := sqrt(f.vx * f.vx + f.vz * f.vz)
@@ -1460,8 +1459,7 @@ func _erre_tick(dt: float, d: float, dx: float, dz: float, playing: bool) -> voi
 		vx = stag_dir.x * 1.9 * e * e; vz = stag_dir.y * 1.9 * e * e
 	else:
 		vx = G.damp(vx, ux * sp, 5.0, dt); vz = G.damp(vz, uz * sp, 5.0, dt)
-	x += vx * dt; z += vz * dt
-	var c2 := Grid.collide(Vector2(x, z), 0.3)
+	var c2 := Grid.glisse(Vector2(x, z), Vector2(x + vx * dt, z + vz * dt), 0.3)
 	x = c2.x; z = c2.y
 	stag_t = maxf(0.0, stag_t - dt); stag_cd -= dt; flinch -= dt
 	position = Vector3(x, gy(), z)

@@ -295,7 +295,21 @@ func jouer(id: String, puis := Callable()) -> void:
 	_noir = 1.0 if S.get("noir", false) else 0.0
 	_noir_but = 0.0
 	_bandes = 0.0
-	_suivant()
+	_passe_dit = false
+	_attend = 0.0
+	if id in A_DEUX and G.reseau.ami_la():      # à deux : on attend que l'autre soit prêt lui aussi
+		G.reseau.cine_debut(id, plateau)
+		_attend = ATTENTE; _noir = 1.0
+	if _attend <= 0.0: _suivant()
+
+## À deux, ces scènes se regardent ensemble (reseau.gd) : départ au même moment, et il faut être deux pour les passer.
+const A_DEUX := ["camille", "marc", "ines", "sami", "hubert", "elise", "trahison", "aveu", "ville"]
+const ATTENTE := 5.0                    # secondes au plus derrière le noir
+var lieu = null                         # Transform3D : là où l'autre joue la scène
+var ami_pret := ""                      # la scène qu'il a préparée
+var ami_passe := ""                     # la scène qu'il veut passer
+var _attend := 0.0
+var _passe_dit := false
 
 ## Où se passe la scène : un point fixe, un face-à-face là où se tient Julien, ou devant le Colosse.
 func _plateau(S: Dictionary) -> void:
@@ -304,6 +318,10 @@ func _plateau(S: Dictionary) -> void:
 	var yaw := 0.0
 	if S.has("dans"):
 		plateau = S.dans.global_transform; _pl0 = plateau
+		return
+	if lieu != null:                                   # à deux : la même place que chez l'autre
+		plateau = lieu
+		P.x = plateau.origin.x; P.z = plateau.origin.z
 		return
 	if S.has("at"):
 		at = S.at; yaw = S.yaw
@@ -340,8 +358,10 @@ func _libre(sujet: Vector3, cam: Vector3) -> Vector3:
 	var t := Grid.ray_t(sujet, d / l, l + 0.2)
 	return sujet + d / l * maxf(0.55, minf(l, t - 0.2))
 
+var dates := {}                         # quand chaque scène a commencé (essai à deux)
 func _suivant() -> void:
 	i_plan += 1
+	if i_plan == 0: dates[scene_id] = Time.get_unix_time_from_system()
 	pt = 0.0
 	if _mobile: plateau = _mobile.global_transform; _pl0 = plateau
 	qui_l.text = ""; txt_l.text = ""; titre.text = ""
@@ -451,6 +471,12 @@ func tick(dt: float) -> void:
 	if not actif: return
 	if _mobile: _mobile.avance(dt)
 	var vs := ui.get_viewport().get_visible_rect().size
+	if _attend > 0.0:                                  # l'autre prépare la scène : tout attend derrière le noir
+		_attend -= dt
+		_noir = 1.0; noir.size = vs; noir.modulate.a = 1.0
+		if ami_pret == scene_id or not G.reseau.ami_la(): _attend = 0.0
+		if _attend > 0.0: return
+		_suivant()
 	pt += dt * (12.0 if rapide else 1.0)
 	_bandes = move_toward(_bandes, 1.0, dt * 1.6)
 	_noir = move_toward(_noir, _noir_but, dt * (1.4 if _noir_but < _noir else 6.0))
@@ -468,9 +494,15 @@ func tick(dt: float) -> void:
 	passe_l.text = "%s  Maintenir pour passer%s" % [G.key_name("utiliser") if G.inp.dev != "pad" else "X", " " + "·".repeat(clampi(int(_passe * 5.0), 0, 4)) if _passe > 0.05 else ""]
 	passe_l.size = Vector2(vs.x - 24.0, 22); passe_l.position.y = 12.0
 	passe_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	if _passe > 0.75:
-		_fin()
-		return
+	if _passe > 0.75 or _passe_dit:
+		if scene_id in A_DEUX and G.reseau.ami_la() and ami_passe != scene_id:
+			if not _passe_dit: G.reseau.cine_passe(scene_id)
+			_passe_dit = true
+			passe_l.text = "On attend %s pour passer · 1/2" % G.reseau.ami.nom
+		else:
+			_fin()
+			return
+	elif ami_passe == scene_id and G.reseau.ami_la(): passe_l.text = "%s veut passer · 1/2   " % G.reseau.ami.nom + passe_l.text
 	if i_plan >= 0 and i_plan < plans.size(): _cadrer(clampf(pt / maxf(pdur, 0.01), 0.0, 1.0))
 	if pt >= pdur: _suivant()
 
@@ -481,8 +513,9 @@ func _nettoyer() -> void:
 	acteurs.clear()
 	cle.visible = false; contre.visible = false
 	for zb in G.zombies: zb.visible = true
-	G.weapons.vm_root.visible = true
+	G.weapons.vm_root.visible = not G.reseau.terre
 	G.hud.visible = true
+	ami_pret = ""; ami_passe = ""; _attend = 0.0
 
 func _fin() -> void:
 	var P = G.player
