@@ -50,7 +50,7 @@ Section
   Pop $0
   Delete "$PLUGINSDIR\1.bin"
   ${If} $0 != 0
-    MessageBox MB_OK|MB_ICONSTOP "Impossible de préparer l'installation. Il faut environ 5 Go libres sur le disque."
+    MessageBox MB_OK|MB_ICONSTOP "Impossible de préparer l'installation. Il faut environ 8 Go libres sur le disque."
     Abort
   ${EndIf}
   HideWindow
