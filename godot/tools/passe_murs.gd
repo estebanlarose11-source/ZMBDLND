@@ -24,11 +24,17 @@ func _a_boucher(q: Vector2i, noms: Dictionary) -> bool:
 ## Les murs vus mais traversés deviennent des obstacles exacts : data/bouche.json, lu par quartiers.gd (stamp).
 func _ecrire(ar: Array) -> void:
 	var l := []
-	ar.sort_custom(func(a, b): return [a[0], a[1], a[2]] < [b[0], b[1], b[2]] if a[0] != b[0] or a[1] != b[1] else a[2] < b[2])
+	ar.sort_custom(func(a, b): return a[2] < b[2])
+	var pres := {}                                 # [sens, place à 2 cm près] → le pan en cours
 	for e in ar:
-		var u = l[-1] if not l.is_empty() else null
-		if u != null and u[0] == e[0] and absf(u[1] - e[1]) < 0.03 and e[2] - u[3] < P * 1.5: u[3] = e[2]
-		else: l.append([e[0], e[1], e[2], e[2]])
+		var u = null
+		for d in [0, 1, -1]:
+			var v = pres.get([e[0], roundi(e[1] / 0.02) + d])
+			if v != null and e[2] - v[3] < P * 1.5: u = v; break
+		if u == null:
+			u = [e[0], e[1], e[2], e[2]]
+			l.append(u); pres[[e[0], roundi(e[1] / 0.02)]] = u
+		u[3] = e[2]
 	var r := []
 	for u in l:
 		var a: float = u[2] - P * 0.5

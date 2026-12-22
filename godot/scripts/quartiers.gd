@@ -124,7 +124,7 @@ static func stamp() -> void:
 	Feux.stamp()
 	# les murs qu'on voyait mais qu'on traversait (tools/passe_murs.gd, --traverse --ecrire)
 	if FileAccess.file_exists("res://data/bouche.json") and not "--ecrire" in OS.get_cmdline_user_args():
-		for r in JSON.parse_string(FileAccess.get_file_as_string("res://data/bouche.json")).rects: Grid._mince(r[0], r[1], r[2], r[3], 2.4, 0)
+		for r in JSON.parse_string(FileAccess.get_file_as_string("res://data/bouche.json")).rects: Grid._mince(r[0], r[1], r[2], r[3], 2.4, -1)
 	Grid.finir_minces()
 
 ## x0, z, x1 : la clôture qui prolonge le barrage fermé (z = 116,5) à l'ouest et à l'est

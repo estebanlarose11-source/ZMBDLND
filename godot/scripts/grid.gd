@@ -25,6 +25,7 @@ var serres := {}
 var _sc := PackedByteArray()
 var _bandes := {}                      # rectangle → les tranches vraiment occupées
 var nav_no := PackedByteArray()       # 1 = pas de passage au centre de la case
+const FIN := 0.12                     # pareil, contre un encadrement de porte relevé par tools/passe_murs.gd (matière -1)
 const LARGE := 0.25                   # rayon d'un corps pour le passage
 const M_BETON := 0
 const M_METAL := 1
@@ -178,18 +179,20 @@ func finir_minces() -> void:
 		var x: float = OX + (c % NX) + 0.5
 		var z: float = OZ + (c / NX) + 0.5
 		for e in minces[c]:
-			if x > e[0] - LARGE and x < e[2] + LARGE and z > e[1] - LARGE and z < e[3] + LARGE:
+			var r := FIN if e[5] < 0 else LARGE
+			if x > e[0] - r and x < e[2] + r and z > e[1] - r and z < e[3] + r:
 				nav_no[c] = 1
 				break
 	_prev.clear(); _mask_ok = false
 
 ## Le trajet droit a → b touche-t-il un obstacle exact des cases c et n (corps de rayon r) ?
-func _coupe(c: int, ax: float, az: float, bx: float, bz: float, r := LARGE) -> bool:
+func _coupe(c: int, ax: float, az: float, bx: float, bz: float, large := LARGE) -> bool:
 	if c < 0 or _mc[c] == 0: return false
 	var dx := bx - ax
 	var dz := bz - az
 	for e in minces[c]:
 		if e.size() > 6: continue            # une barricade
+		var r := minf(large, FIN) if e[5] < 0 else large
 		var t0 := 0.0
 		var t1 := 1.0
 		if absf(dx) < 1e-6:

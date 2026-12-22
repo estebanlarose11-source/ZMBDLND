@@ -383,7 +383,36 @@ func _build() -> void:
 	interact_cb = _interact
 	apply_settings()
 	await _ml("apply_settings")
+	if not "--sans-tour" in OS.get_cmdline_user_args(): await _tour_du_monde()
 	_chrono_end()
+
+## Derrière l'écran de chargement, une image de chaque lieu : la carte graphique prépare tout ce qui n'a jamais été dessiné (matières,
+## modèles, petites textures) maintenant, et plus au moment où on y entre (c'était l'à-coup des changements de zone).
+const TOUR := [[9.5, 15.0, 0.0], [9.5, 8.0, 3.1], [20.0, -20.0, 0.6], [48.0, -20.0, 1.6], [48.0, -48.0, 0.0], [34.0, -62.0, 1.6], [-46.0, -58.0, 1.6], [-42.0, -36.0, 0.0],
+	[20.0, 60.0, 0.0], [20.0, 60.0, 3.1], [68.0, 75.0, 0.8], [-20.0, 100.0, 0.4], [150.0, 50.0, 1.6], [-120.0, 80.0, 1.6], [12.0, 140.0, 0.0]]
+func _tour_du_monde() -> void:
+	if DisplayServer.get_name() == "headless" or OS.has_environment("ZB_SANS_3D"): return
+	var t0 := Time.get_ticks_msec()
+	var P = G.player
+	get_viewport().disable_3d = false
+	var av := [P.x, P.y, P.z, G.weapons.vm_root.visible, P.torch.visible]
+	for v in TOUR:
+		if Time.get_ticks_msec() - t0 > 12000 and not "--zones" in OS.get_cmdline_user_args(): break      # vieux PC : on n'attend pas plus
+		P.x = v[0]; P.z = v[1]; P.y = Rues.floor_y(P.x, P.z)
+		var z := Grid.zone_at(P.x, P.z)
+		G.act2._ambience(99.0, P, z)
+		var dessous: bool = z in G.souterrain.SOUS
+		for n in [G.act2, G.batiments, G.campagne]: n.visible = not dessous
+		G.souterrain.root.visible = dessous
+		P.torch.visible = true; P.torch.light_energy = 5.0
+		cam.global_transform = Transform3D(Basis.from_euler(Vector3(0, v[2], 0)), Vector3(P.x, P.y + 1.62, P.z))
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+	for n in [G.act2, G.batiments, G.campagne]: n.visible = true
+	G.souterrain.root.visible = false; G.souterrain.under = false
+	P.x = av[0]; P.y = av[1]; P.z = av[2]; G.weapons.vm_root.visible = av[3]; P.torch.visible = av[4]
+	G.act2._ambience(99.0, P, Grid.zone_at(P.x, P.z))
+	print("CHARGEMENT tour du monde ", Time.get_ticks_msec() - t0, " ms")
 
 
 # ------------------------------------------------------------------ rendu : ambiance et qualité
@@ -507,7 +536,7 @@ func apply_settings() -> void:
 	G.player.torch.shadow_bias = 0.35 if gl else 0.03
 	G.player.torch.shadow_normal_bias = 2.2 if gl else 1.0
 	# OpenGL ne sait pas projeter le cache flou de la lampe : c'est le cône lui-même qui s'éteint en douceur
-	G.player.torch.spot_angle = 46.0 if gl else 40.0
+	G.player.torch.spot_angle = G.reg("lampe", "angle") + (2.0 if gl else 0.0)
 	G.player.torch.spot_angle_attenuation = 0.3 if gl else 0.75
 	G.weapons.muzzle_light.shadow_enabled = q >= 2 and not gl
 	# R3 : flou de profondeur en visée (HAUTE et ULTRA, pas en OpenGL)

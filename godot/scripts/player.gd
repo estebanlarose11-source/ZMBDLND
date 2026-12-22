@@ -471,7 +471,7 @@ func _torch_tick(dt: float, I) -> void:
 		vh.y = 0.0
 		var dh := vh.length()
 		if dh < 4.5 and dh > 0.1 and vh.dot(fwd) / dh > (0.8 if dh > 2.5 else 0.55): wd = minf(wd, maxf(0.9, dh * 0.7))
-	torch_near = G.damp(torch_near, clampf(pow(wd / 4.0, 1.6), 0.09, 1.0), 8.0, dt)
+	torch_near = G.damp(torch_near, clampf(pow(wd / 5.2, 1.6), 0.06, 1.0), 8.0, dt)
 	torch.light_energy = torch_e0 * torch_k * torch_near * G.reg("lampe", "force")
 	torch.visible = torch_k > 0.01
 	torch_fill.visible = torch_on

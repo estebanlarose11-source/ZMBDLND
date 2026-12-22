@@ -48,11 +48,32 @@ func build() -> void:
 
 ## Un coin libre pour un lit dans un bâtiment des quartiers, loin de l'axe des portes.
 func _coin(cx: float, cz: float) -> Variant:
+	var avant := _joints(cx, cz, Vector3(9999, 0, 9999))
 	for dx in [5.0, -5.0, 4.0, -4.0, 3.0, -3.0]:
 		for dz in [-2.5, 2.5, -1.5, 1.5, 0.0]:
 			var p := Vector3(cx + dx, 0.0, cz + dz)
-			if _free(p, 0.0) and not _gene(p): return p
+			if _free(p, 0.0) and not _gene(p) and _joints(cx, cz, p) >= avant: return p
 	return null
+
+## Combien de meubles à fouiller joint-on à pied, tout près, avec un lit posé en p ? (il ne doit pas fermer une porte)
+func _joints(cx: float, cz: float, p: Vector3) -> int:
+	if not Grid._mask_ok: Grid._build_mask()
+	var l := []
+	for s in Quartiers.data().get("spots", []):
+		if absf(s.avant_x - cx) < 14.0 and absf(s.avant_z - cz) < 14.0: l.append(Grid.cell_at(s.avant_x, s.avant_z))
+	var q := PackedInt32Array([Grid.cell_at(cx, cz + 14.0) if Grid.walkable(Grid.cell_at(cx, cz + 14.0)) else Grid.cell_at(cx, cz)])
+	var vu := {q[0]: true}
+	var h := 0
+	while h < q.size() and h < 4000:
+		var c := q[h]; h += 1
+		for k in 8:
+			if not Grid._mask[c] & (1 << k): continue
+			var n := c + Grid._off[k]
+			var x: float = Grid.OX + (n % Grid.NX) + 0.5
+			var z: float = Grid.OZ + (n / Grid.NX) + 0.5
+			if vu.has(n) or absf(x - cx) > 22.0 or absf(z - cz) > 22.0 or absf(x - p.x) < 0.75 and absf(z - p.z) < 1.35: continue
+			vu[n] = true; q.append(n)
+	return l.filter(func(c): return [0, 1, -1, Grid.NX, -Grid.NX].any(func(d): return vu.has(c + d))).size()
 
 ## Le lit boucherait-il l'accès à un meuble à fouiller ?
 func _gene(p: Vector3) -> bool:

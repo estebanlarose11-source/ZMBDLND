@@ -54,10 +54,35 @@ func _flux() -> void:
 		print("FLUIDE textures : %d images · médiane %.2f ms · 99%% %.1f · pire %.1f · %d envois · %s" % [t.size(), t[t.size() / 2] / 1000.0, t[int(t.size() * 0.99) - 1] / 1000.0, t[-1] / 1000.0, G.flux.envois - e0, G.flux.bilan()])
 	print("FLUIDE FIN")
 
+## Passer d'un lieu à l'autre, deux fois : l'image la plus lente juste après l'arrivée (calcul, puis image entière).
+func _zones() -> void:
+	G.cheat.noz = true; G.demo = true; G.act2.city_seen = true
+	var P = G.player
+	for i in 30: M._process(1.0 / 20.0)
+	for tour in 2:
+		var l := []; var tot := 0.0
+		for v in [["sas", 9.5, 12.0], ["galeries", 20.0, -14.0], ["labo", 48.0, -20.0], ["couloirs", 30.0, -62.0], ["metro", -46.0, -58.0], ["egouts", -42.0, -36.0], ["ville", 20.0, 60.0], ["hopital", 68.0, 75.0], ["bowling", 150.0, 50.0], ["ouest", -120.0, 80.0], ["camp", 12.0, 140.0], ["sas", 9.5, 12.0]]:
+			P.x = v[1]; P.z = v[2]; P.y = Rues.floor_y(P.x, P.z); Grid.flow_now(P.x, P.z)
+			var pc := 0; var pi := 0; var med := []
+			for i in 5:
+				var t0 := Time.get_ticks_usec()
+				M._process(1.0 / 60.0)
+				pc = maxi(pc, Time.get_ticks_usec() - t0)
+				await RenderingServer.frame_post_draw
+				await get_tree().process_frame
+				var t := Time.get_ticks_usec() - t0
+				med.append(t); pi = maxi(pi, t)
+			if DisplayServer.get_name() != "headless": print("  ", v[0], " ", med.map(func(e): return e / 1000))
+			med.sort(); tot += (pi - med[2]) / 1000.0
+			l.append("%s %d (calcul %d, normal %d)" % [v[0], pi / 1000, pc / 1000, med[2] / 1000])
+		print("FLUIDE zones, passage %d : %s · en trop %d ms" % [tour + 1, " · ".join(l), tot])
+	print("FLUIDE FIN")
+
 func lancer() -> void:
 	M = G.main; M.set_process(false)
 	M.start_game("normal", false)
 	G.quest.power_now(); M._open_doors(); G.act2.done_now(); G.cheat.god = true
+	if "--zones" in OS.get_cmdline_user_args(): await _zones(); get_tree().quit(); return
 	while Zombie.prepare_un(): pass
 	while not G.weapons._warm_q.is_empty(): G.weapons._process(0.0)
 	var P = G.player; P.x = 20.0; P.z = 60.0; P.yaw = 0.0
@@ -66,6 +91,7 @@ func lancer() -> void:
 		M._process(1.0 / 20.0); if i % 20 == 0: await get_tree().process_frame
 	P.x = 20.0; P.z = 60.0; print("mode ", G.mode)
 	if "--flux" in OS.get_cmdline_user_args(): await _flux(); get_tree().quit(); return
+	if "--zones" in OS.get_cmdline_user_args(): await _zones(); get_tree().quit(); return
 	await _souris()
 	if "--souris" in OS.get_cmdline_user_args(): get_tree().quit(); return
 	await _phase("calme", 240, func(_i): pass)

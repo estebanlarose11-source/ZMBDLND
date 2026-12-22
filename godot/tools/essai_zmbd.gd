@@ -23,7 +23,7 @@ func lancer() -> void:
 	Z.reset(); G.cheat.god = false; G.cheat.noz = true; M.clear_zombies(); G.mode = "play"
 	# god mode
 	P.hp = 100.0; Z.basculer("god"); var zb = _un(1.0); P.zombie_attack(zb)
-	dit("god mode", P.hp == 100.0); Z.basculer("god"); P.zombie_attack(zb); dit("et sans, ça fait mal", P.hp < 100.0); P.hp = 100.0
+	dit("god mode", P.hp == 100.0); Z.basculer("god"); P.coup_t = -99.0; P.zombie_attack(zb); dit("et sans, ça fait mal", P.hp < 100.0); P.hp = 100.0
 	# munitions
 	Z._donner("m4a1"); await pas(20); Z.basculer("infini")
 	for i in 60: G.inp.fire = true; G.weapons.fire(G.WEAPONS.m4a1, P.gun()); await pas(1)
