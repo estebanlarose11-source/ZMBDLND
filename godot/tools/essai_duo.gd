@@ -105,7 +105,7 @@ func _coupure() -> void:
 		if not await attend("retour dans la partie" if retour else "entré", func(): return R.ami_la() and G.mode == "play", 40.0): return
 		await sec(1.0)
 		if not retour:
-			print("DUO-invite coupé"); OS.kill(OS.get_process_id())
+			print("DUO-invite coupé ", Time.get_ticks_msec()); OS.kill(OS.get_process_id())
 			return
 		dit("porte ouverte avant la coupure", G.D.DOORS.any(func(d): return d.open))
 		poste("revenu")

@@ -155,7 +155,7 @@ func adresses() -> Array:
 func heberger() -> bool:
 	quitter()
 	pair = ENetMultiplayerPeer.new()
-	if pair.create_server(PORT, 1) != OK:
+	if pair.create_server(PORT, 2) != OK:
 		pair = null
 		etat = "Impossible d'ouvrir la partie : le jeu est peut-être déjà lancé une autre fois sur ce PC."
 		return false
@@ -262,9 +262,16 @@ func _adieu() -> void:
 	if invite: _hote_parti()
 	else: _part(multiplayer.get_remote_sender_id())
 
+var _vu := 0                            # la dernière fois qu'on a eu de ses nouvelles (ms)
 func _arrive(id: int) -> void:
 	if hote:
-		id_ami = id
+		if id_ami != 0 and id_ami != id:              # la place est prise : par un vivant, ou par quelqu'un dont le jeu a planté ?
+			if Time.get_ticks_msec() - _vu < 4000:
+				_refus.rpc_id(id, "Cette partie est déjà complète : on y joue à deux.")
+				return
+			var mort := id_ami
+			_part(mort); pair.disconnect_peer(mort, true)
+		id_ami = id; _vu = Time.get_ticks_msec()
 		net.entre()
 		pair.get_peer(id).set_timeout(0, 8000, 20000)
 		print("DUO connexion ", id)
@@ -301,7 +308,8 @@ func _bonjour(build: int, nom: String) -> void:
 	if build != G.BUILD:
 		_refus.rpc_id(id, "Les deux PC n'ont pas la même version du jeu (ici %d, chez toi %d). Installe la même sur les deux." % [G.BUILD, build])
 		return
-	id_ami = id
+	if id != id_ami: return
+	_vu = Time.get_ticks_msec()
 	ami.nom = nom.left(20) if nom.strip_edges() != "" else "Équipier"
 	if G.mode in ["title", "over", "dead", "fin"]:
 		_attends.rpc_id(id)                       # il entrera au prochain départ
@@ -445,7 +453,8 @@ func _envoyer_moi() -> void:
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 1)
 func _moi(a: PackedFloat32Array, arme: String, zone: String) -> void:
-	if a.size() < 8: return
+	if a.size() < 8 or (hote and multiplayer.get_remote_sender_id() != id_ami): return
+	_vu = Time.get_ticks_msec()
 	ami.cible = Vector3(a[0], a[1], a[2]); ami.yaw = a[3]; ami.pitch = a[4]; ami.v = a[5]; ami.vie = a[6]
 	var f := int(a[7])
 	var avant := ami.terre
