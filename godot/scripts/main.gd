@@ -1654,6 +1654,15 @@ func _check() -> void:
 	G.radio.skip(); G.inter.reset()
 	clear_zombies()
 	var sans := Mat.names().filter(func(n): return not ResourceLoader.exists(Mat.file(n)))
+	var muets := []                              # la version 12 est partie sans aucun son : plus jamais
+	for n in ["zdie", "zrun", "zatk", "groan", "step", "flesh", "flesh_head", "tranche", "arrache", "tronco_demarre", "tronco_ralenti", "tronco_fond", "tronco_coupe",
+			"golf_ping", "poele_gong", "amb_bunker", "amb_wind", "title", "tension", "helico", "thunder", "door", "clunk", "heart", "pickup", "mag_in", "ui_ok", "goutte"]:
+		if not Sfx.groups.has(n): muets.append(n)
+	for id in ["xd", "m4a1", "ak74", "spas12", "sniper", "deagle", "m134", "saiga", "scorpion"]:
+		if not Sfx.groups.has("shot_" + id): muets.append("shot_" + id)
+	for id in G.melee.ARMES:
+		if not Sfx.groups.has(G.melee.ARMES[id].son): muets.append(G.melee.ARMES[id].son)
+	print("CHECK sons : %d familles · manquants %s" % [Sfx.groups.size(), muets])
 	print("CHECK matières : %d dans la bibliothèque · fichiers absents %s · noms inconnus demandés %s" % [Mat.names().size(), sans, Mat.missing])
 	G.batiments.reset()
 

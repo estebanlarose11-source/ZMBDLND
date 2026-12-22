@@ -1500,6 +1500,16 @@ def _mouille(n, rng, k=14, f=(180, 900)):
     return x
 
 
+def make_gouttes():
+    """Une goutte dans une flaque, sous une grande voûte."""
+    rng = np.random.default_rng(77)
+    for i in range(4):
+        n = N(0.35); f = rng.uniform(850, 1250); t = tt(n)
+        x = np.sin(2 * np.pi * np.cumsum(f * (1 + 1.1 * np.exp(-t / 0.012) * -0.35 + 0.9 * t)) / SR) * env(n, 0.001, 0.035)
+        x += click(n, f * 2.6, 0.003, rng) * 0.25 + place(np.zeros(n), np.sin(2 * np.pi * f * 1.6 * tt(N(0.05))) * env(N(0.05), 0.001, 0.012), 0.055) * 0.35
+        write(f'goutte_{i}', verb(x, ir_bunker(rt60=1.9, seed=20 + i), 0.45, dur=1.6), 0.5)
+
+
 def make_melee():
     rng = np.random.default_rng(2612)
     for i in range(4):
@@ -1558,8 +1568,8 @@ def make_melee():
 
 if __name__ == '__main__':
     import sys
-    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction', 'bruit', 'fouille', 'souffle', 'vivant', 'melee']
+    only = sys.argv[1:] or ['guns', 'reloads', 'foley', 'zombies', 'world', 'loops', 'act2', 'wind', 'horror', 'craft', 'speciaux', 'tir', 'extraction', 'bruit', 'fouille', 'souffle', 'vivant', 'gouttes', 'melee']
     for k in only:
         print('…', k, flush=True)
-        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction, 'bruit': make_bruit, 'fouille': make_fouille, 'souffle': make_souffle, 'vivant': make_vivant, 'melee': make_melee}[k]()
+        {'guns': make_guns, 'reloads': make_reloads, 'foley': make_foley, 'zombies': make_zombies, 'world': make_world, 'loops': make_loops, 'act2': make_act2, 'wind': make_wind, 'horror': make_horror, 'craft': make_craft, 'speciaux': make_speciaux, 'tir': make_tir, 'extraction': make_extraction, 'bruit': make_bruit, 'fouille': make_fouille, 'souffle': make_souffle, 'vivant': make_vivant, 'gouttes': make_gouttes, 'melee': make_melee}[k]()
     print('ok', len(os.listdir(OUT)), 'fichiers')

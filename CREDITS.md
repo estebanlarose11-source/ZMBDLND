@@ -56,6 +56,29 @@
   La horde derrière le grillage de la ville (`unreal/Import/Sources/horde/`) reprend ces mêmes modèles (civil, femme, blouse,
   soldat, brute, costume, ouvrier, policier, employée), allégés et figés en textures d'animation par un outil maison (voir `historique/`) : même licence.
 
+## Armes de corps à corps et clubhouse (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
+
+- **Barcode Machete** par milacetious, Sketchfab, https://sketchfab.com/models/e3e3efb43edd4257afca9ee227c5299e → la machette.
+- **Lucille Bat** par KaiDevvy, Sketchfab, https://sketchfab.com/models/dc61bb833e8d497fb18501b613aa210f → la batte à barbelés.
+- **Golf wedge iron** par jollygolf, Sketchfab, https://sketchfab.com/models/567173a89da94e628a30bacb1ef1469f → le club de golf.
+- **Old Fire Axe** par Slayer4Demons, Sketchfab, https://sketchfab.com/models/81952c47d9484aa09adb5bebc327f3d5 → la hache de pompier.
+- **PBR Crowbar Game Ready** par Ericwallbank, Sketchfab, https://sketchfab.com/models/7be0661092ae444882d19814e5de2853 → le pied-de-biche.
+- **Katana** par SuperiorOne, Sketchfab, https://sketchfab.com/models/aec45be9d79d4c0885c2ec7fb106fd4b → le katana.
+- **Old Frying Pan** par GameDevNick, Sketchfab, https://sketchfab.com/models/dbac7c1a1a5f4b79a1cb8bdacdd42aff → la poêle.
+- **Dirty Shovel** par tediuminteractive, Sketchfab, https://sketchfab.com/models/7cf472435d454bbcad276fa4fc7ca832 → la pelle.
+- **Pipe Wrench** par topfrank2013, Sketchfab, https://sketchfab.com/models/bed49123b1f741d5a9ac0fd72deacfd6 → la clé serre-tube.
+- **Cleaver - Butcher's Best Friend** par 3dsofsan, Sketchfab, https://sketchfab.com/models/8b3a394b1e6741e187e15b8dc5075b54 → le hachoir.
+- **chainsaw** par EmanuelRestrepoVelez, Sketchfab, https://sketchfab.com/models/c416cedfb5bb4889a3374e01dbd021d5 → la tronçonneuse.
+- **Golf Bag** par mikethornley, Sketchfab, https://sketchfab.com/models/12113d34eca34f619dfcafaf9ae36a2a → le sac de golf.
+- **Golf Cart** par mikethornley, Sketchfab, https://sketchfab.com/models/c47ccbe5107d4d8f92b3caaf93f3d9cc → la voiturette.
+- **Antique Trophy Goblets** par Mad_Lobster_Workshop, Sketchfab, https://sketchfab.com/models/07b46238d3d34842af48ad817f38f341 → les coupes du salon.
+- **Pub counter** par chris_models, Sketchfab, https://sketchfab.com/models/e3fe5390541649a0bb4dee299e3b07e7 → le bar du clubhouse.
+- **Leather Armchair (gamedev)** par gluma, Sketchfab, https://sketchfab.com/models/b7235310a7a74d10b591b85a1b16437b → les fauteuils.
+
+  Modèles recentrés, remis à leur taille et allégés, textures réduites (WebP) ; ils restent sous licence CC BY 4.0.
+- Textures du clubhouse, Poly Haven (CC0) : herringbone_parquet, dark_wood, quatrefoil_jacquard_fabric, dirty_carpet, red_brick_03.
+- Hubert, le golfeur : Microsoft Rocketbox, « Male_Adult_13 » (MIT), vêtements repeints.
+
 ## La ville de l'acte 2 et ses épaves (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
 Tous sur Sketchfab ; textures réduites, modèles allégés pour le jeu (`unreal/Import/Sources/ville/`) ; la ville est salie par

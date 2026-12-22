@@ -30,6 +30,8 @@ var _la: Vector3
 var _lb: Vector3
 var _fov := 40.0
 var _fov2 := 40.0
+var objet: Node3D                      # un objet montré par la scène (la tronçonneuse)
+var boucle: AudioStreamPlayer
 var son: AudioStreamPlayer
 var cle: OmniLight3D
 var contre: OmniLight3D
@@ -56,6 +58,9 @@ func build() -> void:
 	son = AudioStreamPlayer.new()
 	son.bus = "Dialogue"
 	add_child(son)
+	boucle = AudioStreamPlayer.new()
+	boucle.bus = "SFX"; boucle.volume_db = -16.0
+	add_child(boucle)
 	for l in [0, 1]:
 		var o := OmniLight3D.new()
 		o.shadow_enabled = false
@@ -153,6 +158,12 @@ func _scene(id: String) -> Dictionary:
 				{"ligne": "jn_057_2", "sur": "hubert", "pres": true},
 				{"ligne": "jn_057_3", "sur": "julien", "humeur": "inquiet"},
 				{"ligne": "jn_057_4", "sur": "hubert", "humeur": "sourire", "queue": 0.5}]}
+		"tronco":                                         # dans le coffre du bijoutier : le coup de foudre
+			return {"acteurs": {"julien": [0, -0.2, 0.0, "inquiet"]}, "objet": "tronco", "plans": [
+				{"cam": [v(0.32, 0.95, 1.5), v(0.22, 1.12, 1.25)], "vise": [v(0, 1.5, -0.2), v(0, 1.56, -0.2)], "fov": 40, "ligne": "jn_028_1", "sur": "julien", "humeur": "sourire", "queue": 0.4},
+				{"cam": [v(-1.15, 1.15, 1.0), v(-0.8, 1.2, 1.05)], "vise": [v(0, 1.2, 0.2), v(0, 1.24, 0.2)], "fov": 38, "dur": 1.9, "son": "tronco_demarre", "tient": true},
+				{"cam": [v(0.55, 0.8, 1.75), v(0.35, 0.9, 1.5)], "vise": [v(0, 1.4, 0), v(0, 1.45, 0)], "fov": 42, "ligne": "jn_026_1", "sur": "julien", "humeur": "sourire", "tient": true, "boucle": "tronco_ralenti"},
+				{"ligne": "jn_027_1", "sur": "julien", "pres": true, "humeur": "sourire", "queue": 0.7, "tient": true, "boucle": "tronco_fond"}]}
 		"aveu":
 			return {"at": Vector2(39.2, 133.0), "yaw": 0.35, "acteurs": {"valcourt": [0, 0, 0.0, "inquiet"]}, "plans": [
 				{"cam": [v(1.5, 1.5, 3.1), v(1.1, 1.55, 2.3)], "vise": [v(0, 1.45, 0), v(0, 1.55, 0)], "fov": 42, "ligne": "aveu_1"},
@@ -252,6 +263,11 @@ func jouer(id: String, puis := Callable()) -> void:
 		h.humeur = e[3]
 		h.jouer(e[4] if e.size() > 4 else "repos", 0.0)
 		acteurs[nom] = h
+	if S.has("objet"):
+		objet = G.melee.modele(S.objet)
+		if objet:
+			add_child(objet)
+			objet.visible = false
 	if G.equipe:
 		for a in G.equipe.gens.values():
 			if a.visible and a.position.distance_to(plateau.origin) < 5.0: a.visible = false
@@ -324,6 +340,14 @@ func _suivant() -> void:
 	pdur = float(p.get("dur", 2.5))
 	if p.has("titre"): titre.text = p.titre
 	if p.has("son"): Sfx.play(p.son, -4.0)
+	if objet:                                          # tenu à deux mains devant lui
+		var t: bool = p.get("tient", false)
+		objet.visible = t
+		objet.global_transform = plateau * Transform3D(Basis(Vector3.BACK, 0.32) * Basis(Vector3.RIGHT, 0.55), v(-0.06, 1.08, 0.36))
+		if acteurs.has("julien"): acteurs.julien.vise = plateau * v(0.05, 1.12, 1.6) if t else null
+	var bo: String = p.get("boucle", "")
+	if bo != "" and Sfx.groups.has(bo): boucle.stream = Sfx.groups[bo][0]; boucle.play()
+	else: boucle.stop()
 	if p.get("poussiere", false):
 		for k in 6: G.fx.dust(plateau * Vector3(randf_range(-2, 2), 2.6, randf_range(-2, 2)), 8)
 	var nom := ""
@@ -435,7 +459,8 @@ func tick(dt: float) -> void:
 	if pt >= pdur: _suivant()
 
 func _nettoyer() -> void:
-	son.stop()
+	son.stop(); boucle.stop()
+	if objet: objet.queue_free(); objet = null
 	for n in acteurs: acteurs[n].queue_free()
 	acteurs.clear()
 	cle.visible = false; contre.visible = false

@@ -86,6 +86,9 @@ func _armes() -> void:
 	var it = Me.interact()
 	dit("elle est là", it != null and "Tronçonneuse" in it.text.call(), it.text.call() if it else "rien")
 	if it: it.use.call()
+	for i in 60:                                    # sa cinématique
+		if G.mode == "play" and Me.arme == "tronco": break
+		await pas(10)
 	dit("en main", Me.arme == "tronco" and Me.en_main)
 	aller(-150.0, 25.0)
 	Me.journal.clear()

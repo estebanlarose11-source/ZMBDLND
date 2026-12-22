@@ -203,7 +203,9 @@ func prendre(e: Dictionary) -> void:
 		essence = minf(100.0, essence + 60.0)
 		G.say("ESSENCE · %d %%" % int(essence), Color("#e8d8a8"))
 		return
-	donner(e.arme)
+	if e.arme == "tronco" and G.cine and not "tronco" in G.cine.vues and G.mode == "play":
+		G.cine.jouer("tronco", donner.bind("tronco"))
+	else: donner(e.arme)
 
 func donner(a: String) -> void:
 	if not a in possede: possede.append(a)
@@ -213,7 +215,7 @@ func donner(a: String) -> void:
 	if a == "tronco": essence = maxf(essence, 100.0)
 	G.say(String(ARMES[a].nom).to_upper(), Color("#ffd84a"))
 	G.hud.toast_melee(a)
-	if G.voix:
+	if G.voix and not (a == "tronco" and G.cine and "tronco" in G.cine.vues and DisplayServer.get_name() != "headless"):
 		G.voix.cd.erase("scie_prise"); G.voix.repos = 0.0
 		G.voix.dire("scie_prise" if a == "tronco" else "arme_trouvee")
 

@@ -141,7 +141,7 @@ func _lancer(f: Callable) -> void:
 func _prepare_hote(port: int) -> void:
 	var d := _stun(port)
 	_rouvre.call_deferred()
-	if not d.has("erreur") and OS.get_environment("ZMB_STUN") == "":
+	if not d.has("erreur") and OS.get_environment("ZMB_SANS_UPNP") == "":
 		var up := UPNP.new()
 		if up.discover(2000, 2, "InternetGatewayDevice") == UPNP.UPNP_RESULT_SUCCESS and up.get_gateway() and up.get_gateway().is_valid_gateway():
 			if up.add_port_mapping(port, port, "ZMBLAND", "UDP", 0) == UPNP.UPNP_RESULT_SUCCESS:

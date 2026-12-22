@@ -109,6 +109,7 @@ func _load() -> void:
 		if not groups.has(g):
 			groups[g] = []
 		groups[g].append(s)
+		if base != g: groups[base] = [s]                 # un son précis de la famille : « casier_0 »
 
 
 func _loop(n: String, bus: String) -> AudioStreamPlayer:
