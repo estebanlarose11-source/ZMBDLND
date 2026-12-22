@@ -1,6 +1,6 @@
 extends Node3D
 ## La campagne, quêtes 3 à 5 (demande du propriétaire du 15 décembre 2026) :
-##  Q3 · Le vaccin : la maison de la docteure Valcourt, bâtie ici sur le terrain libre de la ville (x 61–75, z 59–70),
+##  Q3 · Le vaccin : la maison du docteur Valcourt, bâtie ici sur le terrain libre de la ville (x 61–75, z 59–70),
 ##       et la glacière médicale du bureau du fond, où elle a laissé son vaccin.
 ##  Q4 · Livrer le vaccin : la « zone de recherche », le camp médical de l'armée au nord, contre le grillage : module
 ##       blanc, sas de dépôt, silhouettes des médecins derrière une vitre dépolie, tentes.
@@ -118,7 +118,7 @@ func build() -> void:
 		mi.layers = 1 | LAYER_OUT
 
 
-# ------------------------------------------------------------------ la maison de la docteure Valcourt
+# ------------------------------------------------------------------ la maison du docteur Valcourt
 func _house() -> void:
 	var g := Node3D.new(); g.name = "Maison"; add_child(g)
 	# R2 e : la coque refaite comme les maisons de la ville (valcourt.gd) : murs percés, toit, fenêtres, portes, kit
@@ -330,7 +330,9 @@ func interact() -> Variant:
 	if vaccine == 1 and me.distance_to(HATCH) < 1.9:
 		if G.quetes and not G.quetes.fini():
 			return {"text": func(): return "Sas de dépôt · la première dose ne suffit pas : il faut le vaccin fini", "use": func(): Sfx.play("deny", -4.0)}
-		return {"text": func(): return k + "  Déposer le vaccin dans le sas", "use": deliver}
+		var non: String = G.cendres.depot_ok()
+		if non != "": return {"text": func(): return non, "use": func(): Sfx.play("deny", -4.0)}
+		return {"text": func(): return k + "  Remettre la mallette dans le sas", "use": remettre}
 	return null
 
 func take_vaccine() -> void:
@@ -346,6 +348,18 @@ func take_vaccine() -> void:
 	G.say("PREMIÈRE DOSE DU VACCIN · IL MANQUE LE STABILISANT", Color("#6fd0ff"))
 	G.director.spike(1.5, "vaccin")
 
+## La mallette est remise : Roussel tend son piège (cendres.gd), puis le combat commence.
+func remettre() -> void:
+	if vaccine != 1 or final != 0: return
+	vaccine = 2
+	final = 1
+	final_left = FINAL_N.get(G.diff, 14)
+	final_t = 1e9; boss_t = 1e9              # rien n'arrive avant que l'issue soit ouverte
+	G.director.final = true
+	hatch_lamp.material_override = M.led_g
+	Sfx.play("pickup", -2.0)
+	G.cendres.trahison(func(): final_t = 6.0; boss_t = 5.0)
+
 ## Le vaccin est livré : la dernière bataille commence (le Colosse et une dernière vague, plus d'autres arrivées).
 func deliver() -> void:
 	if vaccine != 1: return
@@ -358,7 +372,6 @@ func deliver() -> void:
 	hatch_lamp.material_override = M.led_g
 	Sfx.play("pickup", -2.0)
 	G.say("VACCIN LIVRÉ", Color("#8cff5c"))
-	G.radio.say("depot_ok")
 
 func give_vaccine() -> void:
 	if vaccine == 0: take_vaccine()
@@ -425,6 +438,7 @@ func _spawn_boss(px: float, pz: float) -> void:
 	G.director.spike(3.0, "colosse")
 	G.player.rumble(0.6, 0.5, 0.6)
 	G.say("LE COLOSSE", Color("#ff4a3a"))
+	G.cendres.colosse_sorti()
 
 ## Phase enragée du Colosse (moitié de sa vie) : 5 zombies (8 en Compliqué) arrivent en courant.
 func boss_rage(b) -> void:

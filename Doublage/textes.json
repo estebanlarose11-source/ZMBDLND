@@ -800,7 +800,7 @@
 {
 "id": "cam_3",
 "role": "Camille",
-"txt": "Ça, c'est ce que disait le directeur.",
+"txt": "C'est ce qu'ils disent tous. Juste avant.",
 "filtre": null,
 "fichier": "radio/cam_3.ogg"
 },
@@ -821,7 +821,7 @@
 {
 "id": "marc_2",
 "role": "Marc",
-"txt": "Que l'amour-propre. Plombier, trente ans de métier, et je me fais enfermer par une porte.",
+"txt": "Que l'amour-propre. Trente ans que je ferme cette réserve à clé, et c'est elle qui m'enferme.",
 "filtre": null,
 "fichier": "radio/marc_2.ogg"
 },

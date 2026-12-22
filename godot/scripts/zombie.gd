@@ -48,12 +48,46 @@ const MODELS := {
 	"hazmat": {"id": "zombies3d/hazmat", "idle": "Zombie_Idle", "walk": "Zombie_Walk_Root", "walk_v": 0.45,
 		"run": "", "run_v": 1.0, "attack": "Zombie_Skill", "atk_from": 0.55, "atk_speed": 1.6, "death": "", "death_from": 0.0, "death_speed": 1.0, "r": 0.3},
 }
+## Les infectés réalistes (tools/infectes.py : avatars Microsoft Rocketbox, licence MIT, peints et animés) : plusieurs
+## personnes par type, chacune avec trois démarches d'acteurs filmés (ivrogne, blessé, boiteux) et leurs miroirs.
+const REELS := {
+	"civil": ["civil", "civil_b", "civil_c"], "femme": ["femme", "femme_b", "femme_c"], "blouse": ["blouse", "blouse_b", "blouse_c"],
+	"costume": ["costume", "costume_b"], "ouvrier": ["ouvrier", "ouvrier_b"], "policier": ["policier", "policier_b"],
+	"soldat": ["soldat_b", "soldat_c"], "employee": ["employee", "employee_b"],
+}
+static var _reels := {}                # type → modèles présents (« r_civil »…)
+
+static func reels(id: String) -> Array:
+	if not _reels.has(id):
+		var l := []
+		for n in REELS.get(id, []):
+			if Cat.has("zombies3d/r_" + n): l.append("r_" + n)
+		if int(G.settings.quality) == 0 and l.size() > 2: l.resize(2)
+		_reels[id] = l
+	return _reels[id]
+
+## La fiche d'un modèle : MODELS, ou celle d'un infecté réaliste (« r_<nom> »).
+static func fiche(k: String) -> Dictionary:
+	if MODELS.has(k): return MODELS[k]
+	if not _fiches.has(k):
+		var v := {"marche": 0.82, "marche_b": 0.8, "marche_c": 1.15, "course": 3.0}
+		var j = JSON.parse_string(FileAccess.get_file_as_string("res://data/infectes.json"))
+		if j is Dictionary and j.has(k): v = j[k]
+		var ty := k.trim_prefix("r_").get_slice("_", 0)
+		_fiches[k] = {"id": "zombies3d/" + k, "type": ty, "idle": "repos", "walk": "marche", "walk_v": v.marche, "walkb": "marche_b", "walkb_v": v.marche_b,
+			"walkc": "marche_c", "walkc_v": v.marche_c, "run": "course", "run_v": v.course, "attack": "attaque", "atk_from": 0.15, "atk_speed": 1.85,
+			"death": "mort", "death_from": 0.35, "death_speed": 2.0, "r": 0.23 if ty in ["femme", "employee"] else 0.26, "tint": Color.WHITE, "reel": true}
+	return _fiches[k]
+static var _fiches := {}
+
 const ATK_AT := 0.6        # modèles 3D : le coup porte à 0,6 s (geste plus ample)
 const ATK_3D := 1.15
 
 static func build_shared() -> void:
-	for id in G.D.ZTYPES:
-		SHARED[id] = _model_info(id)          # chaque type a son modèle 3D animé (MODELS)
+	for id in G.D.ZTYPES:                     # chaque type a son modèle 3D animé (réaliste, sinon MODELS)
+		var l := reels(id)
+		if l.is_empty(): SHARED[id] = _model_info(id)
+		for k in l: SHARED[k] = _model_info(k)
 	SHARED["colosse"] = _model_info("colosse")       # le boss : prêt dès le début (pas d'à-coup quand il sort)
 
 static func _chain(root: Node, n: Node) -> Transform3D:
@@ -72,13 +106,13 @@ static func _bone(sk: Skeleton3D, part: String) -> int:
 
 ## Modèle 3D : boucles des animations, marche sur place (le bassin n'avance plus), taille ramenée à celle du type.
 static func _model_info(id: String) -> Dictionary:
-	var M: Dictionary = MODELS[id]
+	var M: Dictionary = fiche(id)
 	var ps: PackedScene = Cat.scene(M.id)
 	var root: Node3D = ps.instantiate()
 	var sk: Skeleton3D = root.find_children("*", "Skeleton3D", true, false)[0]
 	var ap: AnimationPlayer = root.find_children("*", "AnimationPlayer", true, false)[0]
-	for k in ["idle", "walk", "run"]:
-		if M[k] != "":
+	for k in ["idle", "walk", "walkb", "walkc", "run"]:
+		if M.get(k, "") != "":
 			var an := ap.get_animation(M[k])
 			an.loop_mode = Animation.LOOP_LINEAR
 			# l'animation avance d'elle-même (bassin qui part devant) : on retire la dérive, le jeu déplace le zombie
@@ -97,7 +131,7 @@ static func _model_info(id: String) -> Dictionary:
 					var f := an.track_get_key_time(tr, i) / an.length
 					an.track_set_key_value(tr, i, Vector3(v.x - drift.x * f, v.y, v.z - drift.z * f))
 	# R4 : deuxième marche, deuxième coup, deuxième chute : les mêmes gestes en miroir (miroir.gd)
-	for k in ["walk", "attack", "death"]:
+	for k in ["walk", "walkb", "walkc", "attack", "death"]:
 		if M.get(k, "") != "":
 			Miroir.make(ap, sk, M[k], M[k] + "_miroir")
 	# un peu moins clairs que sur Sketchfab : ils se fondent dans la pénombre du complexe comme les autres
@@ -107,6 +141,9 @@ static func _model_info(id: String) -> Dictionary:
 			if mat:
 				mat.albedo_color = M.get("tint", Color(0.8, 0.8, 0.8))   # la brute : peau de cadavre (tools/blender/zombies/peau.py)
 				mat.emission_enabled = false        # le policier : sa texture servait aussi de lumière
+				if M.has("reel") and mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+					mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR      # cheveux découpés
+					mat.alpha_scissor_threshold = 0.35; mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 				mat.metallic = 0.0                  # peau et tissu (costume, employée : métal 1 dans leur fichier, ils brillaient)
 	var head := _bone(sk, "Head")
 	var neck := _bone(sk, "Neck")
@@ -118,7 +155,7 @@ static func _model_info(id: String) -> Dictionary:
 	var head_y := (st * sk.get_bone_global_pose(head)).origin.y
 	var neck_y := (st * sk.get_bone_global_pose(neck)).origin.y
 	root.free()
-	var H: float = M.h if M.has("h") else G.D.ZTYPES[id].h
+	var H: float = M.h if M.has("h") else G.D.ZTYPES[M.get("type", id)].h
 	var k := H / (head_y + 0.17)
 	return {"scene": ps, "k": k, "H": H, "head": head, "neck": neck, "body_r": M.r, "neck_y": neck_y * k,
 		"head_off": 0.1 * k}
@@ -250,6 +287,7 @@ var mkey := ""                        # modèle montré (le type, ou « colosse 
 var ap: AnimationPlayer
 var model: Node3D
 var cur_anim := ""
+var gait_v := 0.9
 var gait := "walk"                    # R4 : sa façon de marcher (walk ou walk2, le miroir)
 var atk_var := "attack"               # R4 : le bras qui frappe cette fois
 var death_var := "death"
@@ -293,6 +331,7 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 		speed = minf(speed, randf_range(1.05, 1.5) * Z.speed)
 	groan_t = randf_range(0.5, 4.0)
 	mkey = "colosse" if boss else type
+	if not boss and not reels(type).is_empty(): mkey = reels(type).pick_random()
 	if not SHARED.has(mkey): SHARED[mkey] = _model_info(mkey)      # le Colosse : chargé à sa première sortie
 	var info: Dictionary = SHARED[mkey]
 	scale_k = BOSS_K if boss else randf_range(0.95, 1.05)
@@ -329,6 +368,7 @@ func setup(px: float, pz: float, stats: Dictionary) -> void:
 		return
 	position = Vector3(x, -H, z)
 	G.fx.rise_dust(Vector3(x, 0, z))
+	if G.voix and Vector2(x - G.player.x, z - G.player.z).length() < 11.0: G.voix.dire("rise")
 	Sfx.play3d("vent", Vector3(x, 0.3, z), -2.0)
 
 func _setup_model(info: Dictionary) -> void:
@@ -350,20 +390,24 @@ func _setup_model(info: Dictionary) -> void:
 	atk_at = ATK_AT
 	atk_len = ATK_3D
 	# contrôleur commun (anim.gd) : repos, marche, course, coup, mort, en fondus
-	var M: Dictionary = MODELS[mkey]
+	var M: Dictionary = fiche(mkey)
 	var st := {"idle": [M.idle, -1.0, -1.0, true], "walk": [M.walk, -1.0, -1.0, true],
 		"attack": [M.attack, M.atk_from, -1.0, false]}
 	if M.run != "": st["run"] = [M.run, -1.0, -1.0, true]
 	if M.death != "": st["death"] = [M.death, M.death_from, -1.0, false]
 	# R4 : les variantes en miroir (si le squelette en a donné)
-	for k in ["walk", "attack", "death"]:
+	for k in ["walkb", "walkc"]:
+		if M.get(k, "") != "": st[k] = [M[k], -1.0, -1.0, true]
+	for k in ["walk", "walkb", "walkc", "attack", "death"]:
 		if st.has(k) and ap.has_animation(String(M[k]) + "_miroir"):
 			var v: Array = st[k].duplicate()
 			v[0] = String(M[k]) + "_miroir"
 			st[k + "2"] = v
 	anim = Anim.make(ap, "zombie_" + mkey, st, {"attack": 0.1, "death": 0.1, "idle": 0.3, "walk": 0.3, "run": 0.3,
-		"attack2": 0.1, "death2": 0.1, "walk2": 0.3})
-	gait = "walk2" if (st.has("walk2") and randf() < 0.5) else "walk"
+		"attack2": 0.1, "death2": 0.1, "walk2": 0.3, "walkb": 0.3, "walkb2": 0.3, "walkc": 0.3, "walkc2": 0.3})
+	var allures := ["walk", "walk2", "walkb", "walkb2", "walkc", "walkc2"].filter(func(k): return st.has(k))
+	gait = allures.pick_random()
+	gait_v = float(M.get(gait.trim_suffix("2") + "_v", M.walk_v))
 	anim.go("idle")
 	anim.step(randf() * float(anim.lengths.idle))      # chacun à un moment différent de son attente
 	cur_anim = "idle"
@@ -764,7 +808,7 @@ func _q(rx: float, ry: float, rz: float) -> Quaternion:
 
 ## Modèle 3D : l'animation qui va avec ce qu'il fait, à la vitesse de ses pas.
 func _animate_model(dt: float, v: float, run: bool) -> void:
-	var M: Dictionary = MODELS[mkey]
+	var M: Dictionary = fiche(mkey)
 	if dead_t < 0.0:
 		rotation.y = yaw
 	p_flinch = maxf(0.0, p_flinch - dt * 5.0)
@@ -788,7 +832,7 @@ func _animate_model(dt: float, v: float, run: bool) -> void:
 		if (run or v > 1.7 * scale_k) and M.run != "":
 			want = "run"; spd = clampf(v / (M.run_v * scale_k), 0.7, 2.3)
 		else:
-			want = gait; spd = clampf(v / (M.walk_v * scale_k), 0.6, 2.2)
+			want = gait; spd = clampf(v / (gait_v * scale_k), 0.6, 2.2)
 	anim.go(want, spd)
 	cur_anim = want
 	# touché : il part en arrière d'un bloc ; il titube : buste rejeté en arrière puis il se rattrape ; il boite
@@ -1060,9 +1104,10 @@ func _lay_body() -> void:
 ## Un corps couché (étapes 20 et 21) : le modèle du type id dans la dernière image de sa chute, le bassin en tgt.
 ## La pose n'est vraiment posée qu'après une image : fix_corpse le recale pendant les premières images.
 static func corpse(parent: Node, id: String, tgt: Vector3, ry: float) -> Node3D:
+	if not reels(id).is_empty(): id = reels(id)[absi(int(tgt.x * 7.0 + tgt.z * 13.0)) % reels(id).size()]
 	if not SHARED.has(id): SHARED[id] = _model_info(id)
 	var info: Dictionary = SHARED[id]
-	var M: Dictionary = MODELS[id]
+	var M: Dictionary = fiche(id)
 	var b := Node3D.new()
 	parent.add_child(b)
 	var m: Node3D = info.scene.instantiate()

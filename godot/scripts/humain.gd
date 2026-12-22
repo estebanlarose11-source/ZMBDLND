@@ -28,6 +28,9 @@ var formes := {}                     # nom → numéro de la forme du visage
 var humeur := "neutre"
 var regarde = null                   # Vector3 : ce qu'il regarde (null : droit devant)
 var geste := ""
+var vise = null                      # Vector3 : il pointe son arme vers ce point (les deux bras)
+var _vise_k := 0.0
+var arme: Node3D
 var _w := {}                         # poids actuels des formes
 var _clin := 2.0
 var _clin_t := -1.0
@@ -174,7 +177,77 @@ func _process(dt: float) -> void:
 		_w[k] = v
 		if k == "clin_g" or k == "clin_d": v = maxf(v, ferme)
 		corps.set_blend_shape_value(formes[k], v)
-	_tourner_tete.call_deferred()
+	_vise_k = move_toward(_vise_k, 1.0 if vise is Vector3 else 0.0, dt * 4.5)
+	_corriger.call_deferred()
+
+func _corriger() -> void:
+	if not is_inside_tree(): return
+	_tourner_tete()
+	if _vise_k > 0.01: _viser()
+	if arme != null: _tenir_arme()
+
+## L'arme suit la main : canon vers la cible quand il vise, sinon dans le prolongement de l'avant-bras.
+func _tenir_arme() -> void:
+	var h := _bp(skel.find_bone("Bip01 R Hand"))
+	var f := _bp(skel.find_bone("Bip01 R Finger2"))
+	var bras := (h - _bp(skel.find_bone("Bip01 R Forearm"))).normalized()
+	var dir := bras.lerp(_but, G.smooth(_vise_k)).normalized()
+	var haut := Vector3.UP if absf(dir.y) < 0.92 else global_transform.basis.z
+	arme.global_transform = Transform3D(Basis.looking_at(dir, haut), h.lerp(f, 0.75))
+
+## Met une arme dans sa main droite (modèle du jeu, sans bras).
+func armer(gun_id: String) -> void:
+	if arme != null: return
+	arme = Node3D.new()
+	arme.top_level = true
+	add_child(arme)
+	var m: Dictionary = G.weapons.gun_instance(gun_id, false)
+	arme.add_child(m.g)
+	# la poignée au creux de la main : arrière bas de l'arme (repère de l'arme posée : canon vers -Z, centrée)
+	var pg: Vector3 = m.a.rh if m.has("a") and m.a.has("rh") else Vector3(0.0, -0.035, absf(m.muzzle.z) * 0.62)
+	m.g.position = -pg
+	for g in m.g.find_children("*", "GeometryInstance3D", true, false):
+		(g as GeometryInstance3D).layers = 4
+		(g as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+## Les bras se tendent vers la cible, l'arme aussi, par-dessus le geste en cours.
+var _but := Vector3.FORWARD
+func _viser() -> void:
+	var o := global_transform * Vector3(0, 1.42, 0)
+	if vise is Vector3: _but = ((vise as Vector3) - o).normalized()
+	var k := G.smooth(_vise_k)
+	var rt := _but.cross(Vector3.UP).normalized()
+	var main := o + _but * 0.5 - Vector3(0, 0.05, 0) + rt * 0.03
+	for c in [["Bip01 R", 1.0], ["Bip01 L", -1.0]]:
+		var ep := skel.find_bone(c[0] + " UpperArm"); var co := skel.find_bone(c[0] + " Forearm"); var ma := skel.find_bone(c[0] + " Hand")
+		if ep < 0 or co < 0 or ma < 0: continue
+		var tgt: Vector3 = main + rt * 0.035 * float(c[1])
+		var a := _bp(ep); var b := _bp(co); var h := _bp(ma)
+		var l1 := a.distance_to(b); var l2 := b.distance_to(h)
+		var v := tgt - a
+		var d := clampf(v.length(), 0.1, (l1 + l2) * 0.985)
+		var dir := v.normalized()
+		var x := (d * d + l1 * l1 - l2 * l2) / (2.0 * d)
+		var hh := sqrt(maxf(0.0, l1 * l1 - x * x))
+		var pole: Vector3 = Vector3.DOWN + rt * float(c[1]) * 0.45
+		pole = (pole - dir * pole.dot(dir)).normalized()
+		_diriger(ep, co, a + dir * x + pole * hh, k)
+		_diriger(co, ma, a + dir * d, k)
+
+func _bp(i: int) -> Vector3:
+	return skel.global_transform * skel.get_bone_global_pose(i).origin
+
+## Tourne l'os « b » pour que l'os suivant arrive sur « but » (fondu k).
+func _diriger(b: int, enfant: int, but: Vector3, k: float) -> void:
+	var inv := skel.global_transform.affine_inverse()
+	var g := skel.get_bone_global_pose(b)
+	var de := (skel.get_bone_global_pose(enfant).origin - g.origin).normalized()
+	var vers := (inv * but - g.origin).normalized()
+	if de.length() < 0.5 or vers.length() < 0.5: return
+	var q := Quaternion.IDENTITY.slerp(Quaternion(de, vers), k)
+	var pa := skel.get_bone_parent(b)
+	var pb := skel.get_bone_global_pose(pa).basis.orthonormalized() if pa >= 0 else Basis.IDENTITY
+	skel.set_bone_pose_rotation(b, (pb.inverse() * (Basis(q) * g.basis.orthonormalized())).get_rotation_quaternion())
 
 ## La tête et le cou se tournent vers ce qu'il regarde (par-dessus le geste).
 func _tourner_tete() -> void:

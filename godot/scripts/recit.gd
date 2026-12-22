@@ -9,7 +9,7 @@ extends Node3D
 ##   - la traînée de sang du labo : de la porte des galeries jusqu'au médecin couché dans le coin ;
 ##   - le dernier carré du métro : trois soldats tombés autour des caisses, douilles, boîtes de munitions vides, le
 ##     dictaphone du sergent ;
-##   - la porte défoncée de l'intérieur, chez la docteure Valcourt : la porte du bureau du fond couchée dans le séjour,
+##   - la porte défoncée de l'intérieur, chez le docteur Valcourt : la porte du bureau du fond couchée dans le séjour,
 ##     échardes, traces de sang.
 
 var bodies: Array = []
@@ -235,7 +235,7 @@ func _dernier_carre() -> void:
 	_put("ph/ammo_box", c.x - 0.9, c.y - 1.1, 2.2)
 	_put("ph/old_gas_mask", c.x + 0.4, c.y - 1.6, 1.0, 0.1, Vector3(PI / 2, 0, 0))
 
-## La porte défoncée de l'intérieur : la porte du bureau du fond de la docteure Valcourt, couchée dans le séjour.
+## La porte défoncée de l'intérieur : la porte du bureau du fond du docteur Valcourt, couchée dans le séjour.
 func _porte() -> void:
 	var x := 72.1; var z := 65.2                   # le battant lui-même est couché par valcourt.gd (passage du bureau)
 	scenes.porte = Vector3(x, 0, z)

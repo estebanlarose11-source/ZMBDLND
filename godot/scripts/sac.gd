@@ -299,6 +299,7 @@ func _pick(e: Dictionary) -> void:
 	G.say(String(info(e.id)[2]).to_upper(), Color("#e8d8a8"))
 
 func full_msg() -> void:
+	if G.voix: G.voix.dire("bag")
 	G.say("SAC PLEIN · %s POUR FAIRE DE LA PLACE" % ("SELECT" if G.inp.dev == "pad" else G.key_name("inventaire")), Color("#ffb070"))
 
 func reset() -> void:

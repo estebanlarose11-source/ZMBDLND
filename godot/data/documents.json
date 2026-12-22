@@ -84,8 +84,8 @@
     "sur"
    ],
    "voix": "valcourt",
-   "titre": "Dictaphone de la docteure Valcourt",
-   "entete": "Dictaphone · docteure Valcourt, journal de recherche",
+   "titre": "Dictaphone du docteur Valcourt",
+   "entete": "Dictaphone · docteur Valcourt, journal de recherche",
    "texte": "« Journal de recherche, 4 novembre. Aubertin refuse d'arrêter l'essai. L'armée paie, l'armée décide. Le sujet 01 ne dort plus. Il fait plus de 2,50 m maintenant, et il ne répond plus à son nom. Ils l'ont descendu dans la cuve du secteur technique. Je travaille sur un vaccin, à partir du sang du sujet 06, le seul qui a résisté. Si je n'arrive pas à le finir ici, je le finirai chez moi. »",
    "dur": 26.96
   },
@@ -291,7 +291,7 @@
    ],
    "titre": "Compte rendu du lieutenant Roussel",
    "entete": "CAMP MÉDICAL · BARRAGE NORD\nCompte rendu · Lt Roussel · 12 novembre 2026",
-   "texte": "1. Barrage tenu. Ordre maintenu : tir sans sommation sur toute cible à moins de 50 m.\n\n2. Le Colosse (sujet 01 du centre de recherche) est localisé dans le réseau d'égouts, côté métro. Résiste aux armes légères. **Viser la tête.**\n\n3. La docteure Valcourt est au camp. Elle affirme qu'un vaccin existe, resté en ville. Je demande l'autorisation d'aider un civil à le récupérer.\n\n4. Groupe électrogène à sec. Projecteurs éteints."
+   "texte": "1. Barrage tenu. Ordre maintenu : tir sans sommation sur toute cible à moins de 50 m.\n\n2. Le Colosse (sujet 01 du centre de recherche) est localisé dans le réseau d'égouts, côté métro. Résiste aux armes légères. **Viser la tête.**\n\n3. La docteur Valcourt est au camp. Elle affirme qu'un vaccin existe, resté en ville. Je demande l'autorisation d'aider un civil à le récupérer.\n\n4. Groupe électrogène à sec. Projecteurs éteints."
   },
   {
    "id": "d20",

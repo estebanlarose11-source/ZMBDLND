@@ -14,7 +14,7 @@ var boss_lag: ColorRect
 var boss_name: Label
 var boss_shown := 0.0
 var docs_b: Button                      # étape 22 : « Documents 7/20 » dans la pause
-var sub_who: Label                     # qui parle à la radio (Roussel ou la docteure Valcourt)
+var sub_who: Label                     # qui parle à la radio (Roussel ou le docteur Valcourt)
 var root: Control
 var hud: Control
 var screens := {}
@@ -762,6 +762,7 @@ func _pick_mode(k: String) -> void:
 	else:
 		sel_mode = k
 		G.main.start_game(k, false)
+		G.cendres.commencer()
 
 func _focus_mode(k: String) -> void:
 	sel_mode = k
@@ -1612,12 +1613,14 @@ func tick(dt: float, prompt) -> void:
 	var hp := false
 	if st == "" and G.vivant:                  # étape 24 : le haut-parleur de l'armée
 		st = G.vivant.subtitle(); hp = st != ""
+	var vj: String = G.voix.sous_titre() if st == "" or hp else ""      # Julien et ses compagnons
+	if vj != "": st = vj; hp = false
 	if st != "":
 		if sub_l.text != st:
 			sub_l.text = st
-			var who: String = "HP" if hp else G.radio.speaker()
-			sub_who.text = {"VALCOURT": "DR VALCOURT · ZONE DE RECHERCHE", "SURVIVANT": "UN SURVIVANT · GYMNASE DE L'ÉCOLE"}.get(who, "ROUSSEL · RADIO")
-			sub_who.label_settings.font_color = {"VALCOURT": Color("#6fd0ff"), "SURVIVANT": Color("#c8c0a8")}.get(who, Color("#f0b040"))
+			var who: String = G.voix.parleur() if vj != "" else ("HP" if hp else G.radio.speaker())
+			sub_who.text = {"VALCOURT": "DR VALCOURT · RADIO", "ROUSSEL": "LIEUTENANT ROUSSEL · RADIO", "PILOTE": "PILOTE · RADIO"}.get(who, who)
+			sub_who.label_settings.font_color = G.cine.COUL.get(who, Color("#f0b040"))
 			if who.begins_with("DICTA:"):          # étape 22 : un dictaphone trouvé
 				sub_who.text = "DICTAPHONE · " + who.trim_prefix("DICTA:").to_upper()
 				sub_who.label_settings.font_color = Color("#b8c0a0")

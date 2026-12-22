@@ -13,11 +13,13 @@ const LZ_R := 8.0
 const HOLD := {"normal": 90.0, "hard": 120.0}
 const ROTOR_R := 5.8
 const EPILOGUE := [
-	"Le vaccin VX-26 est arrivé au laboratoire de l'armée à l'aube.",
-	"Trois semaines plus tard, les premiers habitants de la ville recevaient leur dose.",
-	"Le complexe souterrain a été scellé. Officiellement, il n'a jamais existé.",
-	"Mais sous la ville, dans les égouts, quelque chose respire encore.",
+	"Au matin, l'Opération Cendres effaçait Bellevigne des cartes.",
+	"Officiellement, il n'y avait plus personne à sauver.",
+	"%s ont quitté la ville cette nuit-là, avec le vaccin et les preuves.",
+	"Sans le savoir, ils emportaient aussi le virus.",
+	"FIN DU CHAPITRE 1",
 ]
+const NOMBRES := ["", "Un survivant", "Deux survivants", "Trois survivants", "Quatre survivants", "Cinq survivants", "Six survivants", "Sept survivants"]
 
 var st := 0                            # 0 rien, 1 rejoindre la zone, 2 tenir, 3 posé (monter), 4 à bord (fin)
 var hold := 0.0                        # temps tenu dans la zone
@@ -30,6 +32,7 @@ var t := 0.0
 # l'hélicoptère
 var heli: Node3D
 var body: Node3D
+var cabine: Cabine                     # l'intérieur, pour la scène finale
 var rotor: Node3D
 var rotor_t: Node3D
 var spot: SpotLight3D
@@ -81,6 +84,7 @@ func reset() -> void:
 	st = 0; hold = 0.0; spawn_t = 0.0; out_t = 0.0; out_cd = 0.0; wave_said = false
 	phase = ""; fin_t = 0.0; fin_part = 0; part_t = 0.0
 	if heli: heli.queue_free(); heli = null
+	if cabine: cabine.queue_free(); cabine = null
 	if zone: zone.queue_free(); zone = null
 	if ui: ui.queue_free(); ui = null
 	if G.weapons and G.weapons.vm_root: G.weapons.vm_root.visible = true
@@ -486,9 +490,25 @@ func board() -> void:
 ## Passer : la cabine → l'épilogue → le générique → l'écran de fin.
 func skip() -> void:
 	if st != 4: return
-	if fin_part == 0: _to_part(1)
+	if fin_part == 0: _cabine()
 	elif fin_part == 1: _to_part(2)
 	else: _finish()
+
+## Dans la cabine : la dernière scène (cine.gd « final »), puis l'épilogue.
+func _cabine() -> void:
+	if cabine: return
+	fin_part = 1; part_t = 0.0
+	heli.visible = false
+	cabine = Cabine.new()
+	add_child(cabine)
+	cabine.position = Vector3(20.0, 62.0, 20.0)          # au-dessus de la ville, le nez au sud-ouest
+	cabine.rotation.y = -0.5
+	black.modulate.a = 0.0
+	G.cine.jouer("final", _apres_cabine)
+
+func _apres_cabine() -> void:
+	if cabine: cabine.queue_free(); cabine = null
+	_to_part(1)
 
 func _to_part(p: int) -> void:
 	fin_part = p; part_t = 0.0
@@ -519,8 +539,12 @@ func outro(dt: float) -> void:
 	fin_t += dt
 	part_t += dt
 	t += dt
-	for zb in G.zombies:
-		zb.tick(dt, false)
+	for i in range(G.zombies.size() - 1, -1, -1):
+		var zb = G.zombies[i]
+		if zb.gone:                          # tombé pendant la scène : on l'oublie (sinon le jeu plantait)
+			zb.queue_free()
+			G.zombies.remove_at(i)
+		else: zb.tick(dt, false)
 	G.fx.tick(dt)
 	if fin_part == 0:
 		_heli_tick(dt)
@@ -530,13 +554,12 @@ func outro(dt: float) -> void:
 		var look_yaw := -PI / 2.0 - 0.45 + 0.3 * sin(fin_t * 0.21)  # par la porte (côté droit), vers l'avant, la tête qui tourne
 		var pitch := -0.15 - 0.3 * clampf(fin_t / 7.0, 0.0, 1.0)
 		var b := Basis(Vector3.UP, look_yaw) * Basis(Vector3.RIGHT, pitch)
-		var sh := Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * 0.004
-		cam.global_transform = Transform3D(bt.basis * b, bt * Vector3(0.72, 2.0, 0.3)).translated_local(sh)
+		cam.global_transform = Transform3D(bt.basis * b, bt * Vector3(0.72, 2.0, 0.3))
 		cam.fov = 72.0
 		# fondu au noir
 		black.modulate.a = clampf((fin_t - 9.5) / 2.0, 0.0, 1.0)
 		if snd: snd.volume_db = 3.0 - clampf((fin_t - 9.0) / 3.0, 0.0, 1.0) * 30.0
-		if fin_t > 12.0: _to_part(1)
+		if fin_t > 12.0: _cabine()
 	elif fin_part == 1:
 		# l'épilogue : une phrase à la fois, 4,5 s chacune
 		var i := int(part_t / 4.5)
@@ -544,7 +567,7 @@ func outro(dt: float) -> void:
 			_to_part(2)
 			return
 		var u := fmod(part_t, 4.5)
-		epi_l.text = EPILOGUE[i]
+		epi_l.text = EPILOGUE[i] % NOMBRES[clampi(G.equipe.passagers(), 1, 7)] if EPILOGUE[i].contains("%s") else EPILOGUE[i]
 		epi_l.modulate.a = clampf(u / 0.8, 0.0, 1.0) * clampf((4.5 - u) / 0.8, 0.0, 1.0)
 	else:
 		cred.position.y -= dt * 62.0

@@ -1,5 +1,5 @@
 extends Node3D
-## Étape 14 bis f : les quêtes de la carte agrandie (G.quetes), entre la maison de la docteure et le camp médical.
+## Étape 14 bis f : les quêtes de la carte agrandie (G.quetes), entre la maison du docteur et le camp médical.
 ##  Quête 4 · la pharmacie : la clé de la réserve est sur le pharmacien (un zombie en blouse blanche, plus coriace) ;
 ##    tué, il la lâche ; la réserve s'ouvre avec, le stabilisant est sur les cartons.
 ##  Quête 5 · l'hôpital : on entre par le quai de livraison ; au labo de recherche, la première dose et le stabilisant
@@ -273,7 +273,7 @@ func interact() -> Variant:
 	if survivor == 0 and me.distance_to(GYM) < 1.6:
 		return {"text": func(): return k + "  Frapper à la porte du gymnase", "use": _knock}
 	if survivor >= 1 and me.distance_to(GYM) < 1.6:      # H2 : il troque à travers la porte (troc.gd)
-		return {"text": func(): return k + "  Troquer avec le survivant · à travers la porte", "use": func(): G.main.open_troc("gymnase")}
+		return {"text": func(): return k + "  Troquer · la réserve du gymnase", "use": func(): G.main.open_troc("gymnase")}
 	if survivor >= 1 and not B.unlocked.has("ARMURERIE") and me.distance_to(ARMORY) < 1.6:
 		return {"text": func(): return k + "  Taper le code " + CODE + " · ouvrir l'armurerie", "use": func(): Sfx.play("tick", -6.0); B.open_lock("ARMURERIE"); G.say("ARMURERIE OUVERTE", Color("#8cff5c"))}
 	if jerrican == 0 and me.distance_to(Vector2(JERRY.x, JERRY.z)) < 1.4:
@@ -320,7 +320,7 @@ func _take_plan() -> void:
 func _knock() -> void:
 	survivor = 1
 	Sfx.play3d("horror_coups", Vector3(GYM.x, 1.2, GYM.y), -8.0)
-	G.radio.say("survivant")
+	G.cendres.sauver_camille()
 	G.say("CODE DE L'ARMURERIE : " + CODE, Color("#ffd84a"))
 
 func _take_jerry() -> void:

@@ -1,5 +1,5 @@
 class_name Valcourt extends Maisons
-## R2 e : la maison de la docteure Valcourt (campagne.gd, quête 1), refaite comme les maisons de la ville (R2 c) :
+## R2 e : la maison du docteur Valcourt (campagne.gd, quête 1), refaite comme les maisons de la ville (R2 c) :
 ## murs de planches percés (embrasures sur toute l'épaisseur), plâtre sale dedans, cloison du bureau, toit d'ardoises à
 ## deux pans avec débords, rives, gouttières et cheminée ; fenêtres condamnées (cadre du kit, vitre cassée, planches
 ## clouées dehors), porte d'entrée à deux battants (l'un pend, l'autre est enfoncé par terre), passage du bureau au battant

@@ -49,7 +49,7 @@ const SPOTS := [
 	["labo_classeur", "classeur", 35.31, 1.35, -30.5, PI / 2], ["labo_casier", "casier", 57.74, 1.1, -22.0, -PI / 2], ["plan_bureau", "bureau", 53.7, 0.85, -64.2, 0.0],
 	["plan_casier", "casier", 61.74, 1.1, -58.5, -PI / 2], ["forte_caisse", "caisse_mil", 39.0, 0.6, -67.4, 0.0],
 	["tech_outils", "outils", 22.5, 0.7, 14.9, 0.0], ["tech_soldat", "corps_soldat", 27.0, 0.3, 10.0, 2.4],
-	# quête 3 · la maison de la docteure Valcourt (séjour au nord, bureau du fond au sud)
+	# quête 3 · la maison du docteur Valcourt (séjour au nord, bureau du fond au sud)
 	["maison_bureau", "bureau", 63.6, 0.85, 60.6, 0.0], ["maison_armoire", "armoire", 72.5, 1.1, 60.0, 0.0],
 	["maison_commode", "commode", 73.77, 0.9, 66.0, -PI / 2], ["maison_trousse", "trousse", 64.5, 1.45, 65.07, 0.0],
 	["maison_classeur", "classeur", 73.69, 1.35, 62.3, -PI / 2], ["maison_medecin", "corps_medecin", 68.5, 0.3, 61.8, 0.4],
@@ -350,6 +350,10 @@ func search(sp: Dictionary) -> void:
 	if paper != null:                            # étape 22 : un document rangé là
 		G.docs.read(paper)
 		return
+	if G.voix:
+		if String(sp.kind).begins_with("corps"): G.voix.dire("body")
+		elif "munitions" in got or "trousse" in got: G.voix.dire("find")
+		elif not got.is_empty(): G.voix.dire("loot")
 	if got.is_empty():
 		G.say("RIEN", Color(0.72, 0.7, 0.66))
 		return

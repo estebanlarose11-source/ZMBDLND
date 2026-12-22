@@ -2102,5 +2102,6 @@ func interact() -> Variant:
 	return null
 
 func _locked() -> void:
+	if G.voix: G.voix.dire("door")
 	Sfx.play("deny", -4.0)
 	G.say("FERMÉ", Color("#e0a050"))

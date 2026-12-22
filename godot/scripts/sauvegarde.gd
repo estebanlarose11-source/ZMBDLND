@@ -62,6 +62,7 @@ func write(why := "") -> bool:
 		"act2": {"valves": G.act2.valves.map(func(v): return v.open), "turbine": G.act2.turbine, "city": G.act2.city_seen},
 		"camp": {"vaccine": G.campagne.vaccine, "house": G.campagne.house_in, "final": G.campagne.final},
 		"quetes": G.quetes.state(),
+		"equipe": G.equipe.state(), "cendres": G.cendres.state(),
 		"craft": {"made": G.craft.made.duplicate(), "parts": {}},
 		"director": {"level": G.director.level, "base": G.director.base}}
 	for one in G.D.ITEMS:
@@ -174,6 +175,8 @@ func load_game() -> bool:
 	G.director.level = float(d.director.level); G.director.base = float(d.director.base)
 	Grid.flow_now(P.x, P.z)
 	G.main.clear_zombies()
+	G.cendres.restore(d.get("cendres"))
+	G.equipe.restore(d.get("equipe"))
 	G.radio.skip()
 	G.hud.map_dirty = true
 	G.say("PARTIE REPRISE", Color("#8cff5c"))

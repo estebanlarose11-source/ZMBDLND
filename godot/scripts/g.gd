@@ -65,6 +65,10 @@ var souterrain: Node3D                # étape 14 bis e : égouts et métro (sou
 var quetes: Node3D                    # étape 14 bis f : quêtes 4 à 8, objets à trouver, machine du labo (quetes.gd)
 var campagne: Node3D                  # quêtes 3 à 5 : maison du docteur, vaccin, camp médical, le Colosse (campagne.gd)
 var craft: Node                       # pièces de craft et établi (craft.gd)
+var voix: Node                        # réactions de Julien et conversations (voix_jeu.gd)
+var equipe: Node3D                    # Camille, Marc, Inès, Sami, Élise (equipe.gd)
+var cine: Node3D                      # cinématiques (cine.gd)
+var cendres: Node                     # l'histoire : Opération Cendres (cendres.gd)
 var sauve: Node                       # sauvegarde de la partie (sauvegarde.gd)
 var bricole: Node                     # les 8 armes bricolées : modèles et effets (bricole.gd)
 var bruit: Node3D                     # étape 20 : objets à lancer, alarmes de voiture (bruit.gd)
@@ -93,7 +97,7 @@ const KEYS := {
 	"utiliser": ["Utiliser, acheter", KEY_E], "recharger": ["Recharger", KEY_R], "couteau": ["Couteau", KEY_V],
 	"soin": ["Trousse de soin", KEY_H], "lampe": ["Lampe torche", KEY_L],
 	"lancer": ["Lancer (bouteille, brique)", KEY_G], "secouer": ["Secouer la lampe", KEY_T],
-	"inventaire": ["Sac (inventaire)", KEY_TAB],
+	"inventaire": ["Sac (inventaire)", KEY_TAB], "ordre": ["Ordre aux compagnons", KEY_N],
 }
 ## Records par mode (user://records.cfg) : meilleur score, meilleur temps de victoire (0 = pas encore gagné).
 var records := {}

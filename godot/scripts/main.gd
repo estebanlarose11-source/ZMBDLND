@@ -88,6 +88,11 @@ func _ready() -> void:
 			preload("res://tools/export_ue5.gd").run(self, a.substr(13) if a.begins_with("--export-ue5=") else "", a.begins_with("--export-ue5="))
 			get_tree().quit()
 			return
+	if "--histoire" in OS.get_cmdline_user_args():
+		var eh: Node = load("res://tools/essai_histoire.gd").new()
+		add_child(eh)
+		eh.jouer()
+		return
 	if "--tris" in OS.get_cmdline_user_args():
 		_tris()
 		get_tree().quit()
@@ -260,6 +265,21 @@ func _build() -> void:
 	add_child(G.vivant)
 	G.vivant.build()
 	await _ml("G.vivant.build")
+	G.equipe = preload("res://scripts/equipe.gd").new()
+	G.equipe.name = "Equipe"
+	add_child(G.equipe)
+	G.equipe.build()
+	G.voix = preload("res://scripts/voix_jeu.gd").new()
+	G.voix.name = "VoixJeu"
+	add_child(G.voix)
+	G.cine = preload("res://scripts/cine.gd").new()
+	G.cine.name = "Cine"
+	add_child(G.cine)
+	G.cine.build()
+	G.cendres = preload("res://scripts/cendres.gd").new()
+	G.cendres.name = "Cendres"
+	add_child(G.cendres)
+	await _ml("histoire")
 	# optimisation : les petits objets du décor ne sont plus dessinés quand ils ne font plus que quelques pixels
 	# (ZB_SANS_OPTIM=1 : sans occlusion ni distances, pour comparer les images avant / après)
 	var nc := 0
@@ -508,6 +528,10 @@ func start_game(diff: String, demo: bool) -> void:
 	G.craft.reset()
 	G.bricole.reset()
 	G.radio.reset()
+	G.cine.reset()
+	G.equipe.reset()
+	G.cendres.reset()
+	G.voix.reset()
 	hud.map_dirty = true
 	G.weapons.vm_model(G.D.START_WEAPON)
 	G.mode = "play"
@@ -584,6 +608,9 @@ func to_title() -> void:
 	clear_zombies()
 	G.fx.clear()
 	G.extraction.reset()
+	G.cine.reset()
+	G.equipe.reset()
+	G.voix.taire()
 	hud.show_screen("title")
 	Sfx.music("title")
 	_capture(false)
@@ -706,6 +733,8 @@ func clear_zombies() -> void:
 
 func _interact() -> Variant:
 	var it = G.shop.near_interact()
+	if it == null:
+		it = G.cendres.interact()            # les survivants, le registre, Élise : avant le reste
 	if it == null:
 		it = G.quest.interact()
 	if it == null:
@@ -884,8 +913,10 @@ func _process(delta: float) -> void:
 		"title":
 			if I.one:
 				start_game("normal", false)
+				G.cendres.commencer()
 			elif I.two:
 				start_game("hard", false)
+				G.cendres.commencer()
 			elif I.three:
 				start_game("normal", true)
 			elif I.cont and G.sauve.exists():
@@ -970,9 +1001,18 @@ func _process(delta: float) -> void:
 		G.peur.tick(dt)
 		G.speciaux.tick(dt)
 		G.extraction.tick(dt)
+		if G.mode == "play" or G.mode == "dead":
+			G.equipe.tick(dt)
+			G.cendres.tick(dt)
+			G.voix.tick(dt)
 		G.fx.tick(dt)
-		P.update_camera(dt)
-		hud.tick(raw, prompt)
+		if G.mode != "cine":                 # une cinématique vient de commencer : elle a la caméra
+			P.update_camera(dt)
+			hud.tick(raw, prompt)
+	elif G.mode == "cine":
+		G.cine.tick(raw)
+		G.fx.tick(raw)
+		G.vivant.tick(raw)
 	elif G.mode == "fin":
 		G.extraction.outro(raw)
 	elif G.mode == "title":

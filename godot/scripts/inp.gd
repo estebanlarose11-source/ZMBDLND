@@ -24,6 +24,7 @@ var knife_p := false
 var heal_p := false               # H ou croix bas : trousse de soin
 var torch_p := false              # L ou croix haut : lampe torche
 var throw_p := false              # G ou LB : lancer une bouteille, une brique (étape 20)
+var ordre_p := false              # N ou croix droite : ordre aux compagnons
 var sac_p := false                # Tab ou Select : le sac (H4)
 var shake_p := false              # T ou gauche de la croix : secouer la lampe (étape 23)
 var hold_pad := false             # clic du stick gauche maintenu : retenir son souffle à la lunette (étape 23)
@@ -175,6 +176,7 @@ func poll() -> void:
 	knife_p = kv or pb or prb or prs
 	heal_p = kh or pdd
 	torch_p = kl or pdu
+	ordre_p = _ke(G.key_of("ordre"))
 	throw_p = kg or _be(JOY_BUTTON_LEFT_SHOULDER)
 	shake_p = kt or pdl
 	hold_pad = _b(JOY_BUTTON_LEFT_STICK)

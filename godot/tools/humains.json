@@ -89,6 +89,20 @@
   "julien": [
    "Adults/Male_Adult_07",
    {}
+  ],
+  "ines": [
+   "Professions/Medical_Female_03",
+   {}
+  ],
+  "sami": [
+   "Adults/Male_Adult_04",
+   {}
+  ],
+  "soldat": [
+   "Professions/Military_Male_04",
+   {
+    "treillis": 1
+   }
   ]
  },
  "anims": {
@@ -121,6 +135,7 @@
   },
   "saccroupir": "*_crouch_in",
   "se_relever": "*_crouch_out",
-  "signe": "*_wave_01"
+  "signe": "*_wave_01",
+  "assis": "*_sit_chair_idle_neutral_01"
  }
 }

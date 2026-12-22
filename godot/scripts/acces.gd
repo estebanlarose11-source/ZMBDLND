@@ -163,6 +163,7 @@ func door_it(d: Dictionary) -> Variant:
 	return null
 
 func _deny() -> void:
+	if G.voix: G.voix.dire("door")
 	Sfx.play("deny", -6.0)
 
 func _at(d: Dictionary) -> Vector3:

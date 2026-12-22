@@ -448,7 +448,7 @@ func shot_bricole() -> void:
 	turn = 2.0
 	await _wait(1.2)
 
-## Quête 3 : la maison de la docteure Valcourt, puis le vaccin dans la glacière du bureau.
+## Quête 3 : la maison du docteur Valcourt, puis le vaccin dans la glacière du bureau.
 ## (Maison : x 61 → 75, z 59 → 70, porte côté rue en x 67-68 ; glacière : x 64,6, z 60,55.)
 func shot_maison() -> void:
 	_game()

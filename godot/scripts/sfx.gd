@@ -59,7 +59,7 @@ func _buses() -> void:
 	var lim := AudioEffectHardLimiter.new()
 	lim.ceiling_db = -0.5
 	AudioServer.add_bus_effect(0, lim)
-	for b in [["SFX", -2.0], ["Armes", 0.0], ["Voix", -1.0], ["Amb", -6.0], ["Musique", -8.0], ["UI", -6.0], ["Radio", 1.0]]:
+	for b in [["SFX", -2.0], ["Armes", 0.0], ["Voix", -1.0], ["Amb", -6.0], ["Musique", -8.0], ["UI", -6.0], ["Radio", 1.0], ["Dialogue", 1.5]]:
 		var i := AudioServer.bus_count
 		AudioServer.add_bus(i)
 		AudioServer.set_bus_name(i, b[0])

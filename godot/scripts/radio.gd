@@ -53,9 +53,9 @@ func _door(id: String) -> Variant:
 ## Les 8 quêtes (carte agrandie, étape 14 bis f ; HISTOIRE.md). « act » = numéro de la quête (titres dans QUESTS).
 ## Une étape n'est faite que si celles dont elle dépend le sont (on peut faire les choses dans le désordre, mais
 ## l'objectif montre toujours ce qui manque vraiment : le plan des égouts ne sert à rien sans le vaccin fini).
-const QUESTS := ["", "QUÊTE 1 · SORTIR DU CONFINEMENT", "QUÊTE 2 · LA PURGE DU RÉACTEUR", "QUÊTE 3 · LA MAISON DE LA DOCTEURE",
+const QUESTS := ["", "QUÊTE 1 · SORTIR DU CONFINEMENT", "QUÊTE 2 · LA PURGE DU RÉACTEUR", "QUÊTE 3 · LA MAISON DU DOCTEUR",
 	"QUÊTE 4 · LA PHARMACIE", "QUÊTE 5 · L'HÔPITAL", "QUÊTE 6 · LE COMMISSARIAT", "QUÊTE 7 · LE SOUTERRAIN",
-	"QUÊTE 8 · LE CAMP ET LE COLOSSE"]
+	"QUÊTE 8 · OPÉRATION CENDRES"]
 const LAST_ACT := 8
 
 func _steps() -> Array:
@@ -100,12 +100,12 @@ func _steps() -> Array:
 		{"act": 2, "t": "Tenir 60 secondes pendant la purge du réacteur",
 			"obj": func(): return "Tenir pendant la purge du réacteur · %d s" % ceili(A.turbine_left()),
 			"done": func(): return A.turbine >= 2, "say": "tenir", "re": func(): return "", "at": A.turbine_at},
-		# ---- Q3 · La maison de la docteure
+		# ---- Q3 · La maison du docteur
 		{"act": 3, "t": "Sortir dans la ville par le grand portail",
 			"obj": func(): return "Sortir dans la ville par le grand portail",
 			"done": func(): return A.city_seen, "say": "portail", "re": func(): return "r_portail", "at": A.portal_at},
-		{"act": 3, "t": "Entrer dans la maison de la docteure Valcourt",
-			"obj": func(): return "Entrer dans la maison de la docteure Valcourt (repère sur la carte)",
+		{"act": 3, "t": "Entrer dans la maison du docteur Valcourt",
+			"obj": func(): return "Entrer dans la maison du docteur Valcourt (repère sur la carte)",
 			"done": func(): return C.house_in or C.vaccine > 0, "say": "ville", "re": func(): return "r_maison", "at": C.house_at},
 		{"act": 3, "t": "Prendre le vaccin dans la glacière médicale du bureau",
 			"obj": func(): return "Prendre le vaccin dans la glacière médicale du bureau",
@@ -145,9 +145,16 @@ func _steps() -> Array:
 			"obj": func(): return "Traverser la station · le seul escalier ouvert remonte derrière le barrage",
 			"done": func(): return X.sous >= 3 and X.fini(), "say": "metro", "re": func(): return "r_metro", "at": X.stairs_at},
 		# ---- Q8 · Le camp et le Colosse
-		{"act": 8, "t": "Déposer le vaccin dans le sas du camp médical",
-			"obj": func(): return "Déposer le vaccin dans le sas de dépôt du camp médical",
-			"done": func(): return C.vaccine >= 2, "say": "camp", "re": func(): return "r_depot", "at": C.depot_at},
+		{"act": 8, "t": "Libérer Élise, enfermée à l'infirmerie du camp",
+			"obj": func(): return "Libérer Élise · la radio du camp médical déverrouille l'infirmerie",
+			"done": func(): return G.equipe.elise > 0, "say": "camp", "re": func(): return "camp",
+			"at": func(): return Vector2(G.refuges.at("camp").p.x, G.refuges.at("camp").p.z)},
+		{"act": 8, "t": "Remettre la mallette dans le sas de dépôt",
+			"obj": func(): return "Remettre la mallette dans le sas de dépôt du camp",
+			"done": func(): return C.vaccine >= 2, "say": "r_depot", "re": func(): return "r_depot", "at": C.depot_at},
+		{"act": 8, "t": "Sortir du piège de Roussel",
+			"obj": func(): return "Roussel t'a piégé · trouver l'issue de secours du sas",
+			"done": func(): return C.vaccine >= 2 and G.cendres.sortie, "say": "", "re": func(): return "", "at": func(): return G.cendres.DEPOT},
 		{"act": 8, "t": "Abattre le Colosse et les derniers zombies",
 			"obj": _final_obj,
 			"done": func(): return C.final >= 2, "say": "colosse", "re": func(): return "r_colosse", "at": C.boss_at},
