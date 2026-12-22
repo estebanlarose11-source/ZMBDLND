@@ -31,14 +31,22 @@ void vertex() {
 
 void fragment() {
 	// deux lectures mélangées par grandes taches : le motif ne se répète plus d'un bout à l'autre du mur
-	vec2 dx = dFdx(UV);
-	vec2 dy = dFdy(UV);
-	float q = texture(t_bruit, (abs(v_mn.y) > 0.5 ? v_m.xz : vec2(v_m.x + v_m.z, v_m.y)) * 0.11).r;
-	float k = smoothstep(0.42, 0.58, q);
-	vec2 d = vec2(0.0, 0.5);
-	vec3 c = mix(textureGrad(t_col, UV, dx, dy).rgb, textureGrad(t_col, UV + d, dx, dy).rgb, k);
-	NORMAL_MAP = mix(textureGrad(t_nor, UV, dx, dy).rgb, textureGrad(t_nor, UV + d, dx, dy).rgb, k);
-	vec3 arm = mix(textureGrad(t_arm, UV, dx, dy).rgb, textureGrad(t_arm, UV + d, dx, dy).rgb, k);
+	vec3 c;
+	vec3 arm;
+	if (leger) {
+		c = texture(t_col, UV).rgb;
+		NORMAL_MAP = texture(t_nor, UV).rgb;
+		arm = texture(t_arm, UV).rgb;
+	} else {
+		vec2 dx = dFdx(UV);
+		vec2 dy = dFdy(UV);
+		float q = texture(t_bruit, (abs(v_mn.y) > 0.5 ? v_m.xz : vec2(v_m.x + v_m.z, v_m.y)) * 0.11).r;
+		float k = smoothstep(0.42, 0.58, q);
+		vec2 d = vec2(0.0, 0.5);
+		c = mix(textureGrad(t_col, UV, dx, dy).rgb, textureGrad(t_col, UV + d, dx, dy).rgb, k);
+		NORMAL_MAP = mix(textureGrad(t_nor, UV, dx, dy).rgb, textureGrad(t_nor, UV + d, dx, dy).rgb, k);
+		arm = mix(textureGrad(t_arm, UV, dx, dy).rgb, textureGrad(t_arm, UV + d, dx, dy).rgb, k);
+	}
 	c = mix(c, vec3(dot(c, vec3(0.3, 0.59, 0.11))), gris) * teinte.rgb;
 	if (sommets) c *= COLOR.rgb;
 	float r = arm.g * rug;

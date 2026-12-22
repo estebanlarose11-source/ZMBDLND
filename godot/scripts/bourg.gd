@@ -14,17 +14,17 @@ static var _ici := []                  # [modèle, place] : pas deux pareilles c
 
 static func pret() -> bool:
 	if D.is_empty() and FileAccess.file_exists("res://data/bourg.json"): D = JSON.parse_string(FileAccess.get_file_as_string("res://data/bourg.json"))
-	return not D.is_empty() and Cat.has("bourg/" + String(D.keys()[0])) and not "--murs-code" in OS.get_cmdline_user_args()
+	return not D.is_empty() and Cat.has("bourg/" + String(D.keys()[0])) and not "--ancien-bourg" in OS.get_cmdline_user_args()
 
 static func patine(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("t_bruit", G.level.NOISE)
 	m.set_shader_parameter("t_grain", load("res://assets/ph/tex/white_plaster_rough_01_nor.jpg"))
-	if int(G.settings.get("quality", 2)) == 0: m.set_shader_parameter("grain", 0.0)
+	if int(G.settings.get("quality", 2)) == 0: m.set_shader_parameter("grain", 0.0); m.set_shader_parameter("leger", true)
 
 ## Une matière de la bibliothèque, vieillie et sans répétition visible (shaders/facade.gdshader) : les murs et les toits dehors.
 static var _fac := {}
 static func facade(src: Material, vieux := 1.0, clair := 1.0) -> Material:
-	if not src is StandardMaterial3D or "--murs-code" in OS.get_cmdline_user_args(): return src
+	if not src is StandardMaterial3D or "--ancien-bourg" in OS.get_cmdline_user_args(): return src
 	var s := src as StandardMaterial3D
 	if s.albedo_texture == null or s.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or (s.uv1_triplanar and not s.uv1_world_triplanar): return src
 	if _fac.has(s): return _fac[s]

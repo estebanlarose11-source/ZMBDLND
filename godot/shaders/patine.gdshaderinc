@@ -4,6 +4,7 @@ uniform sampler2D t_bruit : hint_default_white, filter_linear_mipmap, repeat_ena
 uniform sampler2D t_grain : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float vieux = 1.0;
 uniform float grain = 1.0;
+uniform bool leger = false;         // « PC léger » : moitié moins de lectures d'images
 
 float pt_rampe(float t) {
 	t = clamp(t, 0.0, 1.0);
@@ -22,13 +23,13 @@ void patine(vec3 w, vec3 n, float dist, inout vec3 alb, inout float rug, inout v
 	bool mur = a.y < 0.35;
 	vec2 p = !mur ? w.xz : (a.x > a.z ? w.zy : w.xy);
 	float n1 = texture(t_bruit, p * 0.047 + w.xz * 0.013).r;
-	float n2 = texture(t_bruit, p * 0.19 + vec2(0.37, 0.71)).r;
+	float n2 = leger ? n1 : texture(t_bruit, p * 0.19 + vec2(0.37, 0.71)).r;
 	float tache = n1 * 0.6 + n2 * 0.4;
 	alb *= mix(1.0, mix(0.74, 1.16, tache), vieux);
 	if (mur) {
 		float haut = w.y - pt_sol(w.xz);
 		float n3 = texture(t_bruit, vec2(p.x * 0.83, p.y * 0.045)).r;
-		float n5 = texture(t_bruit, vec2(p.x * 2.7, p.y * 0.11) + 0.3).r;
+		float n5 = leger ? n3 : texture(t_bruit, vec2(p.x * 2.7, p.y * 0.11) + 0.3).r;
 		float coule = smoothstep(0.5, 0.78, n3 * 0.65 + n5 * 0.35) * smoothstep(0.25, 0.65, tache);
 		alb *= mix(vec3(1.0), vec3(0.6, 0.58, 0.54), coule * 0.7 * vieux);
 		float pied = 1.0 - smoothstep(0.05, 0.45 + n3 * 1.5, haut);

@@ -162,6 +162,7 @@ func _kit(n: Node3D) -> Kit.Batch:
 	return _kb[n]
 
 func _kit_commit() -> void:
+	_joint_commit()
 	for n in _kb:
 		(_kb[n] as Kit.Batch).commit(n)
 	_kb = {}
@@ -494,7 +495,7 @@ func _relief_mur(g: Node3D, axis: String, outer: float, osign: float, s_lo: floa
 	var rng := RandomNumberGenerator.new(); rng.seed = hash(str(axis) + str(outer) + str(s_lo) + "relief")
 	var bloc := func(s: float, w: float, y0: float, y1: float, e: float, m: Material) -> void:
 		var a := minf(outer, outer + osign * e); var b := maxf(outer, outer + osign * e)
-		_piece(axis, a, b, s - w * 0.5, s + w * 0.5, y0, y1, m, g)
+		_joint(g, _piece(axis, a, b, s - w * 0.5, s + w * 0.5, y0, y1, m, g))
 	var libre := func(s: float, w: float) -> bool:
 		for h in holes:
 			if s + w * 0.5 > float(h[0]) - 0.22 and s - w * 0.5 < float(h[1]) + 0.22: return false
@@ -516,13 +517,13 @@ func _relief_mur(g: Node3D, axis: String, outer: float, osign: float, s_lo: floa
 		elif bas and top > 3.6: tuyaux.append(s)
 		s += 3.0; i += 1
 	# bandeau à la hauteur du plancher de l'étage
-	if upper: _piece(axis, minf(outer, outer + osign * 0.12), maxf(outer, outer + osign * 0.12), s_lo, s_hi, H + 0.08, H + 0.3, M.base, g)
+	if upper: _joint(g, _piece(axis, minf(outer, outer + osign * 0.12), maxf(outer, outer + osign * 0.12), s_lo, s_hi, H + 0.08, H + 0.3, M.base, g))
 	# une descente d'eau par façade, avec ses colliers
 	if tuyaux.size() > 0:
 		var q: float = tuyaux[rng.randi() % tuyaux.size()]
 		var cyl := CylinderMesh.new(); cyl.top_radius = 0.045; cyl.bottom_radius = 0.045; cyl.height = top - 0.3; cyl.radial_segments = 10; cyl.rings = 1
 		var haut := (top - 0.3) * 0.5
-		_mi(cyl, M.steel, _at(axis, outer + osign * 0.16, q, haut), Vector3.ZERO, g)
+		_joint(g, _mi(cyl, M.steel, _at(axis, outer + osign * 0.16, q, haut), Vector3.ZERO, g))
 		for y in [0.5, 1.9, 3.3, 5.0, 7.0, 9.0]:
 			if y < top - 0.6: bloc.call(q, 0.13, y, y + 0.035, 0.21, M.steel)
 	# climatiseurs sur la façade, au-dessus de la portée de la main
@@ -535,6 +536,25 @@ func _relief_mur(g: Node3D, axis: String, outer: float, osign: float, s_lo: floa
 		if absf(fposmod(u - s_lo - 0.2, 3.0) - 0.0) < 0.75: continue           # pas sur un pilier
 		_clim(g, _at(axis, outer, u, y), n)
 		poses += 1
+
+## Le relief d'une façade : toutes ses pièces d'une même matière en un seul maillage par nœud (sinon plus de mille objets
+## à dessiner en ville) ; commis par _kit_commit.
+var _rel := {}
+func _joint(g: Node3D, mi: MeshInstance3D) -> void:
+	if mi == null: return
+	if not _rel.has(g): _rel[g] = {}
+	var m: Material = mi.material_override
+	if not _rel[g].has(m): _rel[g][m] = SurfaceTool.new()
+	_rel[g][m].append_from(mi.mesh, 0, mi.transform)
+	mi.free()
+
+func _joint_commit() -> void:
+	for g: Node3D in _rel:
+		for c in g.get_children():                # les pans de mur aussi : même matière, même bâtiment
+			if c is MeshInstance3D and c.get_child_count() == 0 and c.visible and c.visibility_range_end == 0.0 and c.mesh is ArrayMesh and c.mesh.get_surface_count() == 1 and str(c.name).begins_with("@") \
+				and c.material_override is ShaderMaterial and str(c.material_override.shader.resource_path).begins_with("res://shaders/facade"): _joint(g, c)
+		for m in _rel[g]: _mi(_rel[g][m].commit(), m, Vector3.ZERO, Vector3.ZERO, g).name = "Relief"
+	_rel = {}
 
 ## Un climatiseur vissé au mur (Poly Haven), sur ses deux équerres.
 func _clim(g: Node3D, p: Vector3, n: Vector3) -> void:
@@ -551,7 +571,7 @@ func _clim(g: Node3D, p: Vector3, n: Vector3) -> void:
 	var t := Vector3(n.z, 0, -n.x)
 	for k: float in [-1.0, 1.0]:
 		var c := p + t * k * bb.size.x * 0.32 + n * (bb.size.z * 0.5 + 0.03)
-		_mi(_box(0.03 if absf(n.z) > 0.5 else bb.size.z + 0.06, 0.03, bb.size.z + 0.06 if absf(n.z) > 0.5 else 0.03), M.steel, c + Vector3(0, -0.015, 0), Vector3.ZERO, g)
+		_joint(g, _mi(_box(0.03 if absf(n.z) > 0.5 else bb.size.z + 0.06, 0.03, bb.size.z + 0.06 if absf(n.z) > 0.5 else 0.03), M.steel, c + Vector3(0, -0.015, 0), Vector3.ZERO, g))
 
 ## Une fenêtre d'étage posée sur une façade pleine : c = centre sur la face du mur, t = le long du mur, n = dehors.
 func _upper_window(g: Node3D, kb: Kit.Batch, c: Vector3, t: Vector3, n: Vector3, w: float, h: float, rng: RandomNumberGenerator) -> void:

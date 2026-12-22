@@ -37,6 +37,16 @@ func lancer() -> void:
 			L2.sort_custom(func(a, b): return a[0] > b[0])
 			for r in L2.slice(0, 14): print("LOT ", r)
 			continue
+		if nom == "compte":                      # objets affichés par matière et nom, pour un groupe : compte:Batiments
+			var par := {}
+			for n in get_tree().root.find_child(str(p[0]), true, false).find_children("*", "GeometryInstance3D", true, false):
+				if not n.is_visible_in_tree(): continue
+				var m2: Material = n.material_override
+				var cle := "%s/%s · %s" % [str(n.get_parent().name).rstrip("0123456789"), str(n.name).trim_prefix("@").get_slice("@", 0).rstrip("0123456789"), (m2.resource_path.get_file() if m2.resource_path else (m2.shader.resource_path.get_file() if m2 is ShaderMaterial else str(m2.get_instance_id()))) if m2 else "-"]
+				par[cle] = par.get(cle, 0) + 1
+			var ks := par.keys(); ks.sort_custom(func(a, b): return par[a] > par[b])
+			for k in ks.slice(0, 25): print("COMPTE ", par[k], " ", k)
+			continue
 		if nom == "mesure":
 			await _mesure()
 			continue
