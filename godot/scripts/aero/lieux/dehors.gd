@@ -134,7 +134,7 @@ func _hangars() -> void:
 			for yy in [2.4, 4.8]: M.d.boite("bois", x - 1.0, yy, z - 2.5, x + 1.0, yy + 0.08, z + 2.5, 7)
 			for q in [-1.0, 1.0]: for w in [-2.4, 2.4]: M.d.poutre("alu", Vector3(x + q, 0, z + w), Vector3(x + q, 6.2, z + w), 0.06, 0.06)
 			M.d.poutre("alu", Vector3(x - 1, 0, z - 2.4), Vector3(x + 1, 2.4, z - 2.4), 0.05, 0.05)
-	M.repere("petit_avion", 1005, -438, PI); M.o("aero/citerne", 1028, -430, PI); M.o("ph/tool_cart", 1009.5, -442, 0.5); M.o("ph/metal_tool_chest", 1000, -443, 1.2); M.o("ph/flood_lights", 1012, -436, PI + 0.6); M.lampe(Vector3(1005, 5, -436), Color(1.0, 0.85, 0.6), 3.0, 18.0)
+	M.repere("petit_avion", 1005, -438, PI); M.o("aero/citerne", 1028, -430, PI); M.o("ph/tool_cart", 1009.5, -442, 0.5); M.o("ph/metal_tool_chest", 1000, -443, 1.2); M.o("ph/flood_lights", 1012, -436, PI + 0.6); M.lampe(Vector3(1007, 7, -434), Color(1.0, 0.85, 0.6), 2.0, 18.0)
 
 # ------------------------------------------------------------------ le fret
 func _fret() -> void:

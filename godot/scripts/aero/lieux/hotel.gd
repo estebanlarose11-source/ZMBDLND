@@ -225,7 +225,6 @@ func _chambres() -> void:
 			q = P.call(1.4, 13.6); M.o("aero/fauteuil", q.x, q.y, PI / 4 if s < 0 else PI * 0.75); q = P.call(0.5, 6.0); M.o("ph/painted_wooden_cabinet", q.x, q.y, PI / 2)
 			q = P.call(4.0, 12.6); if M.alea.randf() < 0.7: M.o(M.choix(["aero/valise_rouge", "rue/valise", "aero/valises_bleues"]), q.x, q.y, M.al(0, 6), 1.0, 0.0); if i % 3 == 0: M.fouiller(q.x, q.y, "valise", 0.4)
 			if i % 4 == 1: q = P.call(1.5, 9.0); M.fouiller(q.x, q.y, "chambre", 0.8)
-			M.d.teinte = Color("#7d6a58"); M.d.boite_r("drap", Vector3(x0 + 7.38, y + 1.5, zc + s * 9.0), Vector3(0.03, 0.8, 1.2), 0, 7); M.d.teinte = Color.WHITE
 	for i in 14: M.neon(X0 + 6 + i * 12.6, h - 0.02, 170, 1.2, 0.3, i % 4 != 2, 2.4, 13, "lampe_chaude", 1.0 if i == 7 else 0.0)
 	M.d.plan("moquette_rouge", X0, 168.9, 282, 171.1, y + 0.008)
 	M.repere("couloir_hotel", 286, 170, PI / 2, null, a1)

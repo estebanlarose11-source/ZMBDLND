@@ -69,5 +69,5 @@ func ambiance() -> void:
 	var int_e: float = {"hotel": 0.95, "chambres": 0.9}.get(lieu, 0.72 if sous_terre else lerpf(0.95, 1.15, smoothstep(0.36, 0.55, m[1])))
 	env.ambient_light_color = (m[0] as Color).lerp(int_c, dedans); env.ambient_light_energy = lerpf(m[1], int_e, dedans) * (1.0 if GL else 0.75)
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_exposure = m[2] * expo * lerpf(1.0, 0.78 if lieu in ["hotel", "chambres"] else 1.12, dedans)
+	env.tonemap_exposure = m[2] * expo * lerpf(1.0, 0.7 if lieu in ["hotel", "chambres"] else 1.12, dedans)
 static var GL := RenderingServer.get_current_rendering_method() == "gl_compatibility"

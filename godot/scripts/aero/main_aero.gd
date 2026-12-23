@@ -488,5 +488,5 @@ func _ambiance(dt: float, o: Vector3) -> void:
 	ci.dedans = move_toward(ci.dedans, fond, dt * 1.6) if _ciel_h >= 0.0 else fond
 	if absf(histoire.heure - _ciel_h) > 0.004: _ciel_h = histoire.heure; ci.regler(_ciel_h)
 	ci.ambiance()
-	lum.gain = 1.0 + ci.nuit() * (0.2 if ci.lieu in ["hotel", "chambres"] else 0.55)      # l'hôtel a ses propres lampes : la nuit ne doit pas les brûler
+	lum.gain = 1.0 + ci.nuit() * (0.2 if ci.lieu in ["hotel", "chambres"] else 0.3)      # l'hôtel a ses propres lampes : la nuit ne doit pas les brûler
 	lum.suivre(o, dt)
