@@ -10,7 +10,8 @@
    graphique, utiliser `--rendering-method gl_compatibility` (Forward+ dépasse 13 Go de mémoire en rendu logiciel).
 5. Version Windows : `sh tools/windows.sh` (modèles d'export 4.8 et makensis). **Toujours relancer `--check` sur le .pck
    exporté** (`--main-pack`) : le dossier `tools/` n'y est pas, un `preload` vers lui empêche le jeu de démarrer.
-6. Personnages : `tools/humains.py`, `tools/infectes.py` (Microsoft Rocketbox, MIT). Quartiers : `tools/quartiers.py`.
+6. Personnages : `tools/humains.py`, `tools/infectes.py` (Microsoft Rocketbox, MIT). Quartiers : fabriqués par un outil retiré avec la
+   version Unreal (résultat dans `assets/quartiers` et `data/quartiers.json` ; outil et sources : commit `d05192a`).
    Voix : `Doublage/textes.py` → `Doublage/produire.py` → `tools/voix.py`.
 7. Vitesse (version 16, PC visé : GTX 1050 Ti 4 Go, disque dur) :
    - **À-coups en jeu** : `sh tools/fluide.sh main.gd:_process melee.gd:tick …` joue calme / sprint / tir / couteau / combat et dit les pires lignes (chronomètres posés sur une copie). Règle : **jamais de `load()` pendant la partie** (disque dur) ; `ResourceLoader.load_threaded_request` ou préparé au menu
