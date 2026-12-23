@@ -16,7 +16,7 @@ func lancer(f: String) -> void:
 	for e in l:
 		if G.cine and G.cine.actif: G.cine._fin(); await _im(2)
 		m.start_game("normal", false)
-		G.cheat = {"god": true, "noz": not e.has("z") and not e.get("vivant", false), "see": false}
+		G.cheat = {"god": true, "noz": not (e.get("z") is Array) and not e.get("vivant", false), "see": false}
 		await _im(2)
 		var P = G.player
 		if e.has("etape"):
@@ -35,7 +35,7 @@ func lancer(f: String) -> void:
 			if r.n != AeroNiveau.actuel: m.changer(r.n)
 		if e.has("niv"):
 			for n in m.M.niveaux: if n.nom == e.niv: m.changer(n)
-		if e.has("x"): P.x = e.x; P.z = e.z
+		if e.has("x"): P.x = e.x; P.z = e.get("pz", e.get("z", 0.0))
 		if e.has("yaw"): P.yaw = float(e.yaw)
 		P.pitch = float(e.get("pitch", 0.0)); P.vx = 0.0; P.vz = 0.0
 		P.y = Rues.floor_y(P.x, P.z)
@@ -65,7 +65,7 @@ func lancer(f: String) -> void:
 			if e.debug == "Ombres":
 				for lu in m.find_children("*", "Light3D", true, false): lu.shadow_enabled = false
 			await _im(3)
-		if e.has("z"):
+		if e.get("z") is Array:
 			for k in e.z: m.spawn_front(float(k[0]), float(k[1]), "walk", 0.8, String(k[2]) if k.size() > 2 else "")
 			await _im(int(e.get("zt", 24)))
 		if e.has("tir"): G.inp.fire = true; G.inp.fire_p = true
@@ -87,5 +87,6 @@ func lancer(f: String) -> void:
 			for i in 14: m._ambiance(0.1, o); await get_tree().process_frame
 			await _clic(e.nom); m.set_process(true); G.hud.visible = true; continue
 		G.hud.visible = bool(e.get("hud", true))
+		G.hud.zone_t = 60.0; G.hud.msg_t = 60.0; await _im(2)
 		await _clic(e.nom); G.hud.visible = true
 	print("PHOTOS FINIES"); get_tree().quit()

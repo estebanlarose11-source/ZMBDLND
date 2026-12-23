@@ -441,7 +441,7 @@ func _process(delta: float) -> void:
 	for f in feux: f.tick(dt, o)
 	_ambiance(dt, o)
 	# de jour, la lampe n'éblouit pas ce qui est juste devant
-	P.torch.light_energy *= lerpf(0.16, lerpf(0.62, 0.34, ci.dedans), maxf(ci.nuit(), ci.dedans))
+	P.torch.light_energy *= lerpf(0.16, lerpf(0.62, 0.34, ci.dedans), maxf(ci.nuit(), ci.dedans)) * (0.5 if ci.lieu in ["hotel", "chambres"] else 1.0)
 	P.torch.spot_angle_attenuation = 1.5
 
 func _ambiance(dt: float, o: Vector3) -> void:

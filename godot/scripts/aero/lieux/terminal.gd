@@ -508,7 +508,7 @@ func _dessous() -> void:
 	var r := rect(X0, 0, X1, 120)
 	bas.zone_rect(r[0], r[1], r[2], r[3], Z, h)
 	var trous := _puits()
-	for q in [[20.0, 0.0, 210.0, 72.0, "granit", "plafond"], [210.0, 0.0, 336.0, 72.0, "lino", "plafond"], [20.0, 72.0, 336.0, 120.0, "beton_sale", "beton"], [336.0, 0.0, 480.0, 120.0, "carreau_blanc", "plafond"]]:
+	for q in [[20.0, 0.0, 210.0, 72.0, "terrazzo", "plafond"], [210.0, 0.0, 336.0, 72.0, "lino", "plafond"], [20.0, 72.0, 336.0, 120.0, "beton", "beton"], [336.0, 0.0, 480.0, 120.0, "carreau_blanc", "plafond"]]:
 		var a := rect(q[0], q[1], q[2], q[3]); M.d.plan(q[4], a[0], a[1], a[2], a[3], 0.008); M.plan_troue(q[5], a[0], a[1], a[2], a[3], h, trous, true, M.d)
 	# murs du tour, avec le sas des arrivées (ouest) et le quai des bagages (pistes)
 	M.cloison(X0 + 0.3, r[1], X0 + 0.3, r[3], 0, h, [[z(60), 5.0, 3.0]], "platre", 0.1)

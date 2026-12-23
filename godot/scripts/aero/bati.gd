@@ -8,11 +8,11 @@ const PH := "res://assets/ph/tex/"
 const MATS := {
 	"terrazzo": ["=terrazzo", 2.4, "#ffffff", 1.0, 0.0, 0.0], "granit": ["=granit", 2.4, "#ffffff", 1.0, 0.0, 0.0], "marbre": ["=marbre", 2.4, "#ffffff", 0.9, 0.0, 0.0],
 	"carreau_blanc": ["Tiles040", 2.4, "#eceeed", 0.5, 0.0, 0.6], "carreau_mur": ["Tiles133A", 1.2, "#ffffff", 0.5, 0.0, 0.8],
-	"moquette": ["rough_linen", 0.6, "#8b919a", 1.0, 0.0, 0.8, 0.9], "moquette_rouge": ["rough_linen", 0.6, "#c05238", 1.0, 0.0, 0.8, 0.8],
-	"moquette_or": ["rough_linen", 0.6, "#d8a860", 1.0, 0.0, 0.8, 0.9], "lino": ["PaintedPlaster017", 2.0, "#b4b6ae", 0.45, 0.0, 0.3],
+	"moquette": ["rough_linen", 0.6, "#8b919a", 1.0, 0.0, 0.8, 0.9], "moquette_rouge": ["rough_linen", 0.6, "#b8665a", 1.0, 0.0, 0.8, 0.85],
+	"moquette_or": ["rough_linen", 0.6, "#c4ab88", 1.0, 0.0, 0.8, 0.95], "lino": ["PaintedPlaster017", 2.0, "#b4b6ae", 0.45, 0.0, 0.3],
 	"platre": ["PaintedPlaster017", 2.4, "#e4e1d8", 1.0, 0.0, 0.5], "platre_bleu": ["PaintedPlaster017", 2.4, "#8fa3ae", 1.0, 0.0, 0.5],
 	"platre_vert": ["PaintedPlaster017", 2.4, "#a9b8a4", 1.0, 0.0, 0.5], "platre_use": ["worn_cracked_plaster", 3.0, "#d8d2c4", 1.0, 0.0, 1.0],
-	"papier": ["rough_linen", 0.8, "#f0d0a0", 1.0, 0.0, 0.5, 1.2], "bois": ["wood_cabinet_worn_long", 1.6, "#c9b49a", 0.85, 0.0, 0.6],
+	"papier": ["rough_linen", 0.8, "#e6d4b8", 1.0, 0.0, 0.5, 1.1], "bois": ["plywood", 2.0, "#d4e0f2", 0.8, 0.0, 0.4],
 	"bois_clair": ["plywood", 2.0, "#e2cfae", 0.8, 0.0, 0.4], "beton": ["Concrete034", 3.0, "#c2c1bb", 1.0, 0.0, 0.8],
 	"beton_brut": ["concrete_wall_006", 3.0, "#bdbbb3", 1.0, 0.0, 1.0], "beton_sale": ["concrete_floor_worn_001", 4.0, "#a9a79e", 1.0, 0.0, 1.0],
 	"beton_casse": ["damaged_concrete_floor", 4.0, "#b3b0a6", 1.0, 0.0, 1.0], "parpaing": ["concrete_block_wall", 2.6, "#c9c6bc", 1.0, 0.0, 1.0],
@@ -200,7 +200,7 @@ func poser(parent: Node3D, loin := 0.0, calque := 1, ombres := true, groupes := 
 		var mi := MeshInstance3D.new(); mi.mesh = me; mi.layers = calque
 		if not ombres or mn.begins_with("verre") or mn == "garde" or mn.begins_with("d_") or mn in ["papiers", "affiches"] or mn == "fenetre" or mn.begins_with("lampe") or (loin > 0.0 and mn in ["terrazzo", "moquette", "granit", "lino", "marbre", "moquette_or", "moquette_rouge"]): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif loin == 0.0 and mn in ["terrazzo", "beton_sale", "marbre", "moquette_or", "moquette_rouge", "gravier"]: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
-		if loin > 0.0: mi.visibility_range_end = loin; mi.visibility_range_end_margin = loin * 0.08
+		if loin > 0.0: mi.visibility_range_end = loin + me.get_aabb().size.length() * 0.5; mi.visibility_range_end_margin = loin * 0.08
 		mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 		var g: String = k.get_slice("|", 3)
 		if not ou.has(g):

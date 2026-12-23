@@ -65,9 +65,9 @@ func ambiance() -> void:
 	var m: Array = get_meta("amb")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	# dedans, la pénombre reste lisible : on devine la salle sans la lampe ; l'hôtel habité est plus chaud et plus clair
-	var int_c: Color = {"hotel": Color("#a08468"), "chambres": Color("#94795f")}.get(lieu, Color("#6c7888") if not sous_terre else Color("#66706e"))
-	var int_e: float = {"hotel": 1.25, "chambres": 1.05}.get(lieu, 0.72 if sous_terre else lerpf(0.95, 1.15, smoothstep(0.36, 0.55, m[1])))
+	var int_c: Color = {"hotel": Color("#94877a"), "chambres": Color("#8a7c6e")}.get(lieu, Color("#6c7888") if not sous_terre else Color("#66706e"))
+	var int_e: float = {"hotel": 0.95, "chambres": 0.9}.get(lieu, 0.72 if sous_terre else lerpf(0.95, 1.15, smoothstep(0.36, 0.55, m[1])))
 	env.ambient_light_color = (m[0] as Color).lerp(int_c, dedans); env.ambient_light_energy = lerpf(m[1], int_e, dedans) * (1.0 if GL else 0.75)
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_exposure = m[2] * expo * lerpf(1.0, 1.12, dedans)
+	env.tonemap_exposure = m[2] * expo * lerpf(1.0, 0.78 if lieu in ["hotel", "chambres"] else 1.12, dedans)
 static var GL := RenderingServer.get_current_rendering_method() == "gl_compatibility"

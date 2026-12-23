@@ -148,11 +148,14 @@ func _poser_objets() -> void:
 			groupes[gn]["Objets"] = ou[gn]
 		var t := taille(id)
 		var gr := t.size.length()
-		var vis := clampf(gr * 55.0, 45.0, 700.0)
+		# la distance se mesure au milieu du lot : on ajoute sa demi-largeur, sinon un petit objet disparaît sous nos yeux
+		var bb := AABB((lots[k][0] as Transform3D).origin, Vector3.ZERO)
+		for xf in lots[k]: bb = bb.expand((xf as Transform3D).origin)
+		var vis := clampf(gr * 36.0, 26.0, 700.0) + bb.size.length() * 0.5
 		for p in parts(id):
 			var l := []
 			for xf in lots[k]: l.append(xf * (p[1] as Transform3D))
-			var mmi := Kit.multi(ou[gn], p[0], l, vis, gr > 0.9)
+			var mmi := Kit.multi(ou[gn], p[0], l, vis, gr > 1.2)
 			if mmi == null: continue
 			nb += l.size()
 			if p[2].any(func(m): return m != null) and p[2].size() == 1: mmi.material_override = p[2][0]

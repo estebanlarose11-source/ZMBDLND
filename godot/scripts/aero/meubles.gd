@@ -70,7 +70,7 @@ static func etagere(M, x: float, zz: float, a: float, l: float, h: float, nb: in
 	for i in nb:
 		var yy := 0.12 + i * pas
 		M.d.boite_r(m, o + B * Vector3(0, yy, 0), Vector3(l - 0.06, 0.025, prof), a, 7)
-		if style in ["blanc", "noir", "acier"]:                       # le rail des prix, et ses étiquettes
+		if style in ["blanc", "noir"]:                       # le rail des prix, et ses étiquettes
 			M.p.boite_r("jaune" if style == "blanc" and i % 2 == 0 else ("blanc" if style != "noir" else "alu"), o + B * Vector3(0, yy - 0.012, prof / 2 + 0.006), Vector3(l - 0.06, 0.042, 0.008), a, 4)
 			var n := int(l / 0.34)
 			for j in n: if M.alea.randf() < 0.8: M.p.boite_r("papier_blanc", o + B * Vector3(-l / 2 + 0.2 + j * 0.34, yy - 0.006, prof / 2 + 0.012), Vector3(0.065, 0.032, 0.004), a, 4)
@@ -158,6 +158,7 @@ static func habiller(M) -> void:
 			if not (nom.begins_with("terminal") or nom.begins_with("jetee") or nom.begins_with("sous") or nom in ["hotel", "chambres", "satellite", "gare", "depot"]): continue
 			if nom.begins_with("terminal") and z[2] - z[0] < 100: continue        # les boutiques, déjà comptées dans le hall
 			_sol(M, z, nom)
+	_ilots(M)
 	for q in M.corps:
 		if M.alea.randf() < 0.85: M.n = q.n; tache(M, ["d_sang0", "d_sang1"][M.alea.randi() % 2], q.x + M.al(-0.3, 0.3), q.z + M.al(-0.3, 0.3), M.al(0.7, 1.3), M.al(0, TAU), 0.016)
 		if M.alea.randf() < 0.25: tache(M, "d_traine", q.x + M.al(-1, 1), q.z + M.al(-1, 1), 1.4, M.al(0, TAU), 0.015)
@@ -218,3 +219,149 @@ static func _sol(M, z: Array, nom: String) -> void:
 			for k in am: papier(M, Vector3(x + M.al(-0.9, 0.9), y0 + 0.02 + k * 0.002, q + M.al(-0.9, 0.9)), Basis(Vector3.UP, M.al(0, TAU)) * Basis(Vector3.RIGHT, -PI / 2 + M.al(-0.05, 0.05)), [0.21, 0.42, 0.13, 0.4, 0.21, 0.21, 0.1, 0.24][(k + i) % 8], (k + i) % 8)
 		elif g > 0.0: tache(M, ["d_sale0", "d_sale1"][M.alea.randi() % 2], x, q, M.al(0.8, 2.2), M.al(0, TAU), 0.013)
 		else: tache(M, ["d_sang0", "d_sang1", "d_traine"][M.alea.randi() % 3], x, q, M.al(0.5, 1.2), M.al(0, TAU), 0.015)
+
+# ------------------------------------------------------------------ les grandes salles ne restent pas vides
+## [niveau, x0, t0, x1, t1, genre, surface par îlot] : des tas d'objets, posés seulement là où il reste 1,7 m de passage tout autour.
+const SALLES := [
+	["sous1", 22, 2, 208, 70, "arrivees", 30], ["sous2", 22, 2, 208, 70, "arrivees", 30], ["sous1", 24, 74, 334, 118, "tri", 28], ["sous2", 24, 74, 334, 118, "tri", 28],
+	["sous1", 338, 64, 478, 118, "archives", 34], ["sous1", 338, 2, 402, 60, "labo", 50], ["sous1", 406, 30, 478, 60, "labo", 40], ["sous2", 338, 2, 478, 118, "nid", 30],
+	["sous1", 212, 26, 334, 46, "couloir", 34], ["sous2", 212, 26, 334, 46, "couloir", 34],
+	["ville1", 24, 4, 476, 76, "hall", 52], ["ville2", 24, 4, 476, 76, "hall", 52], ["ville1", 24, 82, 476, 118, "embarquement", 52], ["ville2", 24, 82, 476, 118, "embarquement", 52],
+]
+static func _ilots(M) -> void:
+	var nb := 0
+	for s in SALLES:
+		var no := int(String(s[0]).right(1)); var v = null
+		for q in M.niveaux: if q.nom == ("ville" if String(s[0]).begins_with("ville") else s[0]): v = q
+		if v == null: continue
+		M.n = v
+		var zc := -140.0 if no == 1 else 140.0; var sg := 1.0 if no == 1 else -1.0
+		var za := minf(zc - sg * float(s[2]), zc - sg * float(s[4])); var zb := maxf(zc - sg * float(s[2]), zc - sg * float(s[4]))
+		var y0: float = AeroMonde.NIV if v.nom == "ville" else 0.0
+		# les murs et les points à laisser libres, rangés par carrés de 6 m
+		var cases := {}
+		for w in v.murs:
+			if w[2] < s[1] - 4 or w[0] > s[3] + 4 or w[3] < za - 4 or w[1] > zb + 4: continue
+			if v.nom == "ville" and w[4] < 40.0 and w[4] > 5.0: pass
+			for j in range(floori((w[1] - 5.4) / 6.0), floori((w[3] + 5.4) / 6.0) + 1):
+				for i in range(floori((w[0] - 5.4) / 6.0), floori((w[2] + 5.4) / 6.0) + 1):
+					var k := Vector2i(i, j)
+					if not cases.has(k): cases[k] = []
+					cases[k].append(w)
+		var pts: Array = []
+		for l in [M.infectes, M.butin, M.corps]:
+			for q in l: if q.n == v and q.x > s[1] - 3 and q.x < s[3] + 3 and q.z > za - 3 and q.z < zb + 3: pts.append(Vector3(q.x, q.z, 2.2))
+		for q in M.reperes.values(): if q.n == v: pts.append(Vector3(q.x, q.z, 5.0))
+		var pc := {}
+		var poser := func(p: Vector3) -> void:
+			for j in range(floori((p.y - 7.3) / 12.0), floori((p.y + 7.3) / 12.0) + 1):
+				for i in range(floori((p.x - 7.3) / 12.0), floori((p.x + 7.3) / 12.0) + 1):
+					var k := Vector2i(i, j)
+					if not pc.has(k): pc[k] = []
+					pc[k].append(p)
+		for p in pts: poser.call(p)
+		var pas: float = {"arrivees": 17.0, "tri": 15.0, "archives": 9.5, "nid": 13.0}.get(s[5], 0.0)
+		if pas > 0.0:                                                # de grandes pièces, à peu près alignées : elles coupent la vue
+			var ix := 0; var gx: float = s[1] + pas * 0.5
+			while gx < s[3] - 3.0:
+				var gz := za + pas * 0.45
+				while gz < zb - 3.0:
+					for e in 6:                                      # on cherche une place libre près du point
+						var x: float = gx + M.al(-pas, pas) * 0.32 * minf(e, 1.0); var q: float = gz + M.al(-pas, pas) * 0.32 * minf(e, 1.0); var ok := true
+						for w in cases.get(Vector2i(floori(x / 6.0), floori(q / 6.0)), []):
+							if Vector2(maxf(maxf(w[0] - x, x - w[2]), 0.0), maxf(maxf(w[1] - q, q - w[3]), 0.0)).length() < 4.6: ok = false; break
+						for p in pc.get(Vector2i(floori(x / 12.0), floori(q / 12.0)), []): if Vector2(p.x - x, p.y - q).length() < p.z + 1.6: ok = false; break
+						for d in [Vector2(3.6, 0), Vector2(-3.6, 0), Vector2(0, 3.6), Vector2(0, -3.6)]: if absf(v.sol(x + d.x, q + d.y) - y0) > 0.03: ok = false
+						if not ok: continue
+						poser.call(Vector3(x, q, 5.6)); _grand(M, x, q, y0, s[5], ix); ix += 1; break
+					gz += pas
+				gx += pas
+		for i in int((float(s[3]) - float(s[1])) * (zb - za) / float(s[6])):
+			var x: float = M.al(s[1] + 2.0, s[3] - 2.0); var q: float = M.al(za + 2.0, zb - 2.0); var libre := true
+			for w in cases.get(Vector2i(floori(x / 6.0), floori(q / 6.0)), []):
+				if Vector2(maxf(maxf(w[0] - x, x - w[2]), 0.0), maxf(maxf(w[1] - q, q - w[3]), 0.0)).length() < 3.1: libre = false; break
+			if not libre: continue
+			for e in pc.get(Vector2i(floori(x / 12.0), floori(q / 12.0)), []): if Vector2(e.x - x, e.y - q).length() < e.z: libre = false; break
+			if not libre: continue
+			for d in [Vector2(1.6, 0), Vector2(-1.6, 0), Vector2(0, 1.6), Vector2(0, -1.6)]: if absf(v.sol(x + d.x, q + d.y) - y0) > 0.03: libre = false
+			if not libre: continue
+			poser.call(Vector3(x, q, 4.3)); nb += 1; _ilot(M, x, q, y0, s[5])
+	print("AEROPORT îlots : ", nb)
+
+static func _ilot(M, x: float, z: float, y: float, genre: String) -> void:
+	var a: float = M.al(0, TAU); var B := Basis(Vector3.UP, a)
+	var o := func(id: String, dx: float, dz: float, ry := 0.0, s := 1.0, h := -1.0, dy := 0.0) -> void:
+		var q: Vector3 = Vector3(x, y, z) + B * Vector3(dx, 0, dz); M.o(id, q.x, q.z, a + ry, s, h, y + dy)
+	var va := func(n: int, r: float) -> void:
+		for i in n: o.call(M.choix(["aero/valise_rouge", "aero/valises_bleues", "rue/valise", "rue/valise_cuir", "aero/valise_coque"]), M.al(-r, r), M.al(-r, r), M.al(0, TAU), 1.0, 0.0)
+	var t: int = M.alea.randi() % 6
+	match genre:
+		"arrivees", "hall", "embarquement":
+			match t:
+				0: o.call("aero/chariot_bagages" if genre == "arrivees" else "ph/industrial_storage_cart", 0, 0); va.call(4, 1.5)          # un chariot laissé là
+				1: # un campement de voyageurs bloqués : couvertures, valises, bouteilles, journaux
+					for i in 3: M.p.boite_r("drap" if i % 2 else "tissu", Vector3(x, y, z) + B * Vector3(-1.1 + i * 1.1, 0.0, M.al(-0.2, 0.2)), Vector3(0.8, 0.05, 1.8), a + M.al(-0.2, 0.2), 7)
+					va.call(3, 1.6); eboulis(M, x, z, 1.3, 7, "boisson"); o.call("rue/cartons", 1.5, 1.2, 0.4, 0.8, 0.0)
+				2: # une file d'attente : potelets
+					for i in 6: o.call("aero/potelet", -1.5 + (i % 3) * 1.5, -0.7 + (i / 3) * 1.4, 0.0, 1.0, 0.0)
+					va.call(2, 1.4)
+				3: for i in 2: o.call("aero/banc3", 0, -0.7 + i * 1.4, PI * i)
+				4: o.call("aero/plante" if genre != "arrivees" else "ph/metal_trash_can", 0, 0); o.call("ph/trashbag", 1.0, 0.3, 1.0, 1.0, 0.0); o.call("ph/trashbag", 0.7, -0.7, 2.0, 1.0, 0.0); eboulis(M, x, z, 1.4, 9, "encas")
+				5: # une barricade improvisée
+					o.call("ph/metal_office_desk", -0.7, 0, 0.1); o.call("aero/banc3", 0.6, 1.0, 0.15); o.call("ph/plastic_monobloc_chair_01", 1.3, -0.3, 0.8, 1.0, 0.0); va.call(4, 1.4)
+		"tri":
+			match t:
+				0, 1:
+					o.call("rue/palette", 0, 0, 0, 1.0, 0.0)
+					for i in 4: o.call("ph/cardboard_box_01" if i % 2 else "ph/wooden_crate_01", -0.3 + (i % 2) * 0.6, -0.25 + (i / 2) * 0.5, M.al(-0.2, 0.2), 1.0, 1.0 if i == 0 else 0.0, 0.16)
+					o.call("ph/hand_truck", 1.4, 0.4, 1.2)
+				2: o.call("aero/chariot_bagages", 0, 0); va.call(5, 1.6)
+				3: for i in 3: o.call("ph/Barrel_01" if i else "ph/barrel_03", -0.5 + i * 0.7, 0.2 * (i % 2), M.al(0, 6)); o.call("ph/plastic_crate_02", 0.3, 1.0, 0.3)
+				4: o.call("ph/wooden_crate_02", 0, 0); o.call("ph/wooden_crate_01", 1.0, 0.5, 0.5); o.call("ph/tool_cart", -1.1, 0.4, 0.2)
+				5: o.call("ph/industrial_storage_cart", 0, 0); va.call(3, 1.4); o.call("rue/cartons", 0.2, 1.4, 0.3, 0.8)
+		"archives", "couloir":
+			match t:
+				0, 1: o.call("rue/cartons", 0, 0); for i in 5: papier(M, Vector3(x + M.al(-1.4, 1.4), y + 0.021 + i * 0.001, z + M.al(-1.4, 1.4)), Basis(Vector3.UP, M.al(0, 6)) * Basis(Vector3.RIGHT, -PI / 2), 0.21, i % 8)
+				2: o.call("bureau/classeur", -0.5, 0); o.call("bureau/classeur", 0.4, 0.1, 0.1); o.call("ph/cardboard_box_01", 1.2, 0.3, 0.4)
+				3: o.call("ph/metal_office_desk", 0, 0); o.call("labo/chaise_bureau", 0.3, 1.1, 0.5, 1.0, 0.0); o.call("ph/stationery_supplies", 0.3, 0, 0, 1.0, 0.0, 0.79)
+				4: o.call("ph/worn_metal_rack", 0, 0); o.call("ph/plastic_crate_03", 0.9, 0.5, 0.3)
+				5: o.call("ph/hand_truck", 0, 0); o.call("ph/cardboard_box_01", 0.8, 0.2, 0.3); o.call("ph/trashbag", -0.8, 0.5, 0.3, 1.0, 0.0)
+		"labo":
+			match t:
+				0, 1: o.call("hopital/brancard", 0, 0); o.call("hopital/perfusion", 1.2, 0.5, 0, 1.0, 0.0)
+				2: o.call("ph/industrial_pastic_container", 0, 0); o.call("ph/industrial_pastic_container", 0.9, 0.2, 0.4)
+				3: o.call("ph/tool_cart", 0, 0); o.call("ph/medical_box", 0.9, 0.3, 0.4, 1.0, 0.0); o.call("ph/trashbag", -0.8, 0.5, 0.3, 1.0, 0.0)
+				4: o.call("ph/wheelchair_01", 0, 0); o.call("ph/medical_tape", 0.7, 0.3, 0, 1.0, 0.0)
+				5: o.call("labo/armoire_labo", 0, 0); eboulis(M, x, z, 1.4, 10, "pharma")
+		"nid":
+			match t:
+				0: o.call("rue/gravats", 0, 0, 0, 0.9, 0.6); o.call("rue/debris", 0.5, 0.8, 0.8, 0.8, 0.0)
+				1: o.call("aero/lit", 0, 0); o.call("ph/trashbag", 1.3, 0.3, 0.3, 1.0, 0.0)
+				2, 3: o.call("rue/palette_usee", 0, 0, 0, 1.0, 0.0); o.call("ph/wooden_crate_02", 0.2, 0.1, 0.3, 1.0, 0.9, 0.15); o.call("ph/Barrel_01", 1.2, 0.3)
+				4: o.call("rue/briques", 0, 0, 0, 0.8, 0.6); va.call(3, 1.5)
+				5: o.call("aero/tables", 0, 0, 0.4); eboulis(M, x, z, 1.5, 12, "encas")
+
+const STANDS := [["LOCATION DE VOITURES", "jaune", "#17191a"], ["CHANGE", "bleu", "#f2f0e8"], ["OBJETS TROUVÉS", "blanc", "#1d2326"], ["INFORMATION", "bleu", "#f2f0e8"], ["TAXIS", "jaune", "#17191a"], ["HÔTELS", "rouge", "#f2f0e8"], ["BAGAGES PERDUS", "blanc", "#a5281f"]]
+static func _grand(M, x: float, z: float, y: float, genre: String, k: int) -> void:
+	var a: float = [0.0, PI / 2, PI, -PI / 2][M.alea.randi() % 4]; var B := Basis(Vector3.UP, a); var o := Vector3(x, y, z)
+	match genre:
+		"arrivees":
+			if k % 5 == 4: totem(M, x, z, a, k, k % 2 == 0); return
+			var S: Array = STANDS[k % STANDS.size()]
+			M.d.boite_r("platre", o - B.z * 1.3, Vector3(3.8, 2.7, 0.14), a, 7); M.d.boite_r(S[1], o - B.z * 1.22 + Vector3(0, 2.05, 0), Vector3(3.8, 0.55, 0.04), a, 7); M.texte(S[0], o - B.z * 1.19 + Vector3(0, 2.32, 0), a, 0.26, Color(S[2]))
+			for e in [-1.9, 1.9]: M.d.boite_r("alu", o + B.x * e - B.z * 0.6, Vector3(0.08, 2.7, 1.5), a, 7)
+			M.d.boite_r("bois_clair", o + B.z * 0.7, Vector3(3.4, 1.05, 0.65), a, 7); M.d.boite_r("blanc", o + B.z * 0.7 + Vector3(0, 1.05, 0), Vector3(3.6, 0.05, 0.85), a, 7)
+			M.n.boite(Vector2(x - B.z.x * 0.4, z - B.z.z * 0.4), Vector2(3.8, 3.0), a, 2.4)
+			affiche(M, o - B.z * 1.21 + B.x * 1.1 + Vector3(0, 1.25, 0), B, 0.8, 1.2, k % 4); affiche(M, o - B.z * 1.21 - B.x * 1.1 + Vector3(0, 1.25, 0), B, 0.8, 1.2, (k + 3) % 8)
+			affiche(M, o - B.z * 1.39 + Vector3(0, 1.3, 0), B * Basis(Vector3.UP, PI), 1.24, 1.86, (k + 1) % 4)
+			var q := o + B.z * 0.7 + B.x * 0.7; M.o("labo/ordinateur", q.x, q.z, a + PI, 0.7, 0.0, y + 1.1); q = o - B.z * 0.4; M.o("labo/chaise_bureau", q.x, q.z, a + 0.5, 1.0, 0.0)
+			for i in 5: papier(M, o + B.z * 0.7 + B.x * M.al(-1.5, 1.5) + Vector3(0, 1.105 + i * 0.001, 0), Basis(Vector3.UP, M.al(0, 6)) * Basis(Vector3.RIGHT, -PI / 2), 0.21, (i + k) % 8)
+			if k % 2 == 0: M.lampe(o + Vector3(0, 2.5, 0) + B.z * 0.4, Color(1.0, 0.9, 0.75), 1.3, 6.5, false, 1.0 if k % 6 == 0 else 0.0); M.d.boite_r("lampe", o - B.z * 0.4 + Vector3(0, 2.66, 0), Vector3(2.4, 0.05, 0.16), a, 7)
+			M.fouiller(x + B.z.x * 1.4, z + B.z.z * 1.4, "caisse", 0.9) if k % 3 == 0 else null
+		"tri": gondole(M, x, z, 0.0 if k % 3 else PI / 2, 7.2, 3.3, ["stock", "stock", "souvenir", "stock"], "", "acier", 0.62)
+		"archives": gondole(M, x, z, PI / 2, 6.4, 2.5, ["livres", "stock", "livres", "stock", "livres"], "", "acier", 0.75)
+		"nid":
+			if k % 2 == 0: gondole(M, x, z, a, 5.6, 2.3, ["stock", "encas", "stock"], "", "acier", 0.3); return
+			for i in 5: M.d.boite_r(["plafond", "panneau", "tole"][i % 3], o + Vector3(M.al(-1.6, 1.6), M.al(0.1, 0.9), M.al(-1.6, 1.6)), Vector3(M.al(1.2, 2.6), 0.06, M.al(1.0, 2.0)), M.al(0, 6), 7, M.al(-0.6, 0.6))
+			for i in 3: M.d.poutre("rouille", o + Vector3(M.al(-2, 2), 0.05, M.al(-2, 2)), o + Vector3(M.al(-2, 2), M.al(2.0, 4.3), M.al(-2, 2)), 0.1, 0.1)
+			M.o("rue/gravats", x, z, a, 1.1, 0.7); M.n.mur(x - 1.6, z - 1.6, x + 1.6, z + 1.6, 1.4)
