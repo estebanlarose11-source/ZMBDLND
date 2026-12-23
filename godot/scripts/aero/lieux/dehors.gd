@@ -86,7 +86,7 @@ func _tour() -> void:
 	for i in 24:
 		var a := TAU * i / 24; var b := TAU * (i + 1) / 24; var am := (a + b) / 2
 		var p := c + Vector2(cos(a), sin(a)) * R; var q := c + Vector2(cos(b), sin(b)) * R; var P := Vector3(p.x, y, p.y); var Q := Vector3(q.x, y, q.y); var O := Vector3(c.x, y, c.y)
-		M.d.quad("moquette", O, P, Q, O + (P - O) * 0.001 + (Q - O) * 0.001); M.d.quad("plafond", O + Vector3(0, 4.4, 0), Q + Vector3(0, 4.4, 0), P + Vector3(0, 4.4, 0), O + Vector3(0, 4.4, 0) + (P - O) * 0.001 + (Q - O) * 0.001)
+		M.d.quad("moquette", O, P, Q, O + (P - O) * 0.001 + (Q - O) * 0.001); M.d.teinte = Color("#6d7278"); M.d.quad("plafond", O + Vector3(0, 4.4, 0), Q + Vector3(0, 4.4, 0), P + Vector3(0, 4.4, 0), O + Vector3(0, 4.4, 0) + (P - O) * 0.001 + (Q - O) * 0.001); M.d.teinte = Color.WHITE
 		M.d.quad("panneau", Q + Vector3(0, 0.9, 0), P + Vector3(0, 0.9, 0), P, Q); M.d.quad("alu_noir", Q + Vector3(0, 4.4, 0), P + Vector3(0, 4.4, 0), P + Vector3(0, 3.6, 0), Q + Vector3(0, 3.6, 0)); M.d.poutre("alu_noir", P + Vector3(0, 0.9, 0), P + Vector3(0, 3.6, 0), 0.1, 0.1)
 		if M.alea.randf() < 0.85: M.d.quad("verre", Q + Vector3(0, 3.6, 0), P + Vector3(0, 3.6, 0), P + Vector3(0, 0.9, 0), Q + Vector3(0, 0.9, 0))
 		vg.mur_biais(p, q, 0.3, 40.0)
@@ -95,8 +95,8 @@ func _tour() -> void:
 			M.o("aero/console" if i % 4 == 0 else "ph/metal_office_desk", t.x, t.y, ry, 1.0, 1.0); 
 			if i % 4: M.o("labo/ordinateur", t.x, t.y, ry, 0.9, 0.0, y + 0.78)
 			var s := c + Vector2(cos(am), sin(am)) * 4.7; M.o("labo/chaise_bureau", s.x, s.y, ry + M.al(-0.6, 0.6), 1.0, 0.0)
-			M.d.boite_r("lampe_verte" if i % 8 == 0 else "lampe_bleue", Vector3(t.x, y + 1.25, t.y) - Vector3(cos(am), 0, sin(am)) * 0.1, Vector3(0.6, 0.36, 0.02), ry, 7); M.lampe(Vector3(s.x, y + 1.5, s.y), Color(0.45, 0.9, 0.7) if i % 8 == 0 else Color(0.5, 0.75, 1.0), 0.7, 4.0)
-	M.lampe(Vector3(c.x, y + 3.9, 1.5), Color(1.0, 0.7, 0.45), 1.1, 8.0); M.d.boite("lampe_chaude", c.x - 0.6, y + 4.3, 1.4, c.x + 0.6, y + 4.36, 1.6, 7)
+			M.d.boite_r("lampe_verte" if i % 8 == 0 else "lampe_bleue", Vector3(t.x, y + 1.25, t.y) - Vector3(cos(am), 0, sin(am)) * 0.1, Vector3(0.6, 0.36, 0.02), ry, 7); M.lampe(Vector3(s.x, y + 1.5, s.y), Color(0.45, 0.9, 0.7) if i % 8 == 0 else Color(0.5, 0.75, 1.0), 0.32, 3.2)
+	M.lampe(Vector3(c.x, y + 2.9, 1.5), Color(1.0, 0.7, 0.45), 0.6, 8.0); M.d.boite("lampe_chaude", c.x - 0.6, y + 4.3, 1.4, c.x + 0.6, y + 4.36, 1.6, 7)
 	M.o("ph/vintage_radio_transceiver", c.x + 2.6, 5.2, PI, 1.4, 0.0, y + 0.8); M.mort("costume", c.x + 3.0, 1.6); M.repere("vigie", c.x, 2.0, -PI / 2); M.repere("radio_tour", c.x + 2.6, 4.2, 0.0); M.fouiller(c.x - 4.2, 3.4, "bureau", 0.9)
 	M.n = n
 	_s().mat_lumiere(-60, 36, 10, true); _s().mat_lumiere(-160, 36, 10, false)

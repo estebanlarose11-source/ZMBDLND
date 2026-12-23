@@ -87,6 +87,6 @@ func lancer(f: String) -> void:
 			for i in 14: m._ambiance(0.1, o); await get_tree().process_frame
 			await _clic(e.nom); m.set_process(true); G.hud.visible = true; continue
 		G.hud.visible = bool(e.get("hud", true))
-		G.hud.zone_t = 60.0; G.hud.msg_t = 60.0; await _im(2)
+		G.hud.zone_t = 60.0; G.hud.msg_t = 60.0; G.time = maxf(G.time, 20.0); await _im(2)
 		await _clic(e.nom); G.hud.visible = true
 	print("PHOTOS FINIES"); get_tree().quit()

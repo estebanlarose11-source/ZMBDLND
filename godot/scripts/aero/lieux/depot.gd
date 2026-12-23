@@ -84,7 +84,7 @@ func _cour() -> void:
 	M.b.boite("alu", X - 7.2, 5.2, 329.8, X + 7.2, 5.6, 330.2, 7)
 	M.panneau("SATELLITE  ·  TERMINAUX  ↑", Vector3(X, 4.6, 329.6), 0, 9.0, 1.0, "bleu", Color("#f0efe8"), 0.0, false, true); M.panneau("DÉPÔT NAVETTES", Vector3(X, 4.6, 329.4), PI, 9.0, 1.0, "bleu", Color("#f0efe8"), 0.0, false, true)
 	for e in [-1.0, 1.0]: M.o("camp/barriere", X + e * 11.0, 330, 0.0); M.o("camp/barriere", X + e * 14.6, 330, 0.0)
-	for i in 6: S.mat_lumiere(X + (-90 if i % 2 else 90), 350 + (i / 2) * 44, 10.0, i % 3 != 1)
+	for i in 6: S.mat_lumiere(X + (-82 if i % 2 else 82), 350 + (i / 2) * 44, 10.0, i % 3 != 1)
 	for i in 10: M.infecte(X + M.al(-90, 90), M.al(350, 470), "depot")
 	for i in 5: M.mort(M.choix(["ouvrier", "employee", "civil"]), X + M.al(-80, 80), M.al(345, 470))
 	for i in 6: M.bagages(X + M.al(-80, 80), M.al(345, 350), 5, 2.0)

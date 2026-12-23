@@ -147,9 +147,13 @@ static func habiller(M) -> void:
 		var hx := absf(f[3] - f[1]) > absf(f[4] - f[2]); var e: float = f[9] / 2.0
 		for k in 2:
 			var m: String = f[7] if k == 0 else f[8]
-			if not m in INTERIEUR: continue
+			var brut: bool = m in ["brique", "tole", "tole_bleue", "beton", "panneau"]
+			if not brut and not m in INTERIEUR: continue
 			var B := Basis(Vector3.UP, (0.0 if k == 0 else PI) if hx else (PI / 2 if k == 0 else -PI / 2))
 			var c := Vector3((f[1] + f[3]) / 2, f[5], (f[2] + f[4]) / 2) + B.z * e
+			if brut:                                                  # un mur brut ne s'habille que du côté abrité
+				var zo: Array = f[0].zone_de(c.x + B.z.x * 0.8, c.z + B.z.z * 0.8)
+				if f[5] > 0.5 or zo.is_empty() or float(zo[5]) == 0.0 or not (String(zo[4]).left(4) in ["hang", "fret", "depo", "tour", "pomp", "gare"]): continue
 			M.n = f[0]; _mur(M, c, B, maxf(absf(f[3] - f[1]), absf(f[4] - f[2])), f[6] - f[5], m)
 	for v in M.niveaux:
 		M.n = v
@@ -171,6 +175,15 @@ static func _mur(M, c: Vector3, B: Basis, l: float, h: float, m: String) -> void
 	if hotel:                                                    # boiserie à mi-hauteur, corniche
 		M.d.boite_r("bois", ici.call(0, 0, 0.015), Vector3(l, 0.95, 0.03), a); M.d.boite_r("bois", ici.call(0, 0.95, 0.025), Vector3(l, 0.05, 0.06), a, 7); M.d.boite_r("bois", ici.call(0, h - 0.12, 0.03), Vector3(l, 0.12, 0.06), a, 7)
 		for i in int(l / 1.2): M.p.boite_r("bois", ici.call(-l / 2 + 0.6 + i * 1.2, 0.14, 0.034), Vector3(0.9, 0.68, 0.012), a, 7)
+	elif m in ["brique", "tole", "tole_bleue", "beton", "panneau"]:   # hangars, ateliers : bas de mur peint, chemin de câbles, établis et armoires
+		M.d.boite_r("gris", ici.call(0, 0, 0.012), Vector3(l, 1.1, 0.02), a); M.d.boite_r("jaune", ici.call(0, 1.1, 0.014), Vector3(l, 0.08, 0.024), a, 7)
+		if h > 3.0: M.d.poutre("alu", ici.call(-l / 2, 2.9, 0.12), ici.call(l / 2, 2.9, 0.12), 0.1, 0.1)
+		var xx = -l / 2 + M.al(2.0, 4.0)
+		while xx < l / 2 - 2.0 and h > 4.0:
+			var q: Vector3 = ici.call(xx, 0, 0.55)
+			if M.n.murs.all(func(w): return Vector2(maxf(maxf(w[0] - q.x, q.x - w[2]), 0.0), maxf(maxf(w[1] - q.z, q.z - w[3]), 0.0)).length() > 1.3 or w[4] > 12.0 or w[4] < 0.0 or (absf(w[2] - w[0]) > 5.0 or absf(w[3] - w[1]) > 5.0)):
+				M.o(["ph/worn_metal_rack", "ph/metal_tool_chest", "bureau/vestiaire", "ph/painted_wooden_cabinet", "ph/tool_cart", "ph/metal_office_desk", "bureau/armoire_ouverte"][M.alea.randi() % 7], q.x, q.z, a)
+			xx += M.al(4.0, 9.0)
 	elif m != "carreau_mur":
 		M.d.boite_r("alu_noir", ici.call(0, 0, 0.012), Vector3(l, 0.12, 0.024), a)
 		if bas: M.d.boite_r("bleu" if m == "platre" else "gris", ici.call(0, 0.12, 0.006), Vector3(l, 1.0, 0.008), a); M.d.boite_r("alu", ici.call(0, 0.92, 0.03), Vector3(l, 0.14, 0.04), a, 7)
@@ -223,6 +236,9 @@ static func _sol(M, z: Array, nom: String) -> void:
 # ------------------------------------------------------------------ les grandes salles ne restent pas vides
 ## [niveau, x0, t0, x1, t1, genre, surface par îlot] : des tas d'objets, posés seulement là où il reste 1,7 m de passage tout autour.
 const SALLES := [
+	["hangar", 684, -496, 786, -414, "atelier", 70], ["hangar", 819, -496, 921, -414, "atelier", 70], ["hangar", 954, -496, 1056, -414, "atelier", 70], ["ext", -1008, 368, -968, 394, "atelier", 26],
+	["ext", -1122, -464, -978, -396, "tri", 46], ["ext", -952, -464, -808, -396, "tri", 46], ["ext", -1125, -391, -805, -350, "cour", 70], ["ext", 90, -35, 134, 35, "hall", 40], ["ext", -139, -20, -81, 20, "hall", 40],
+	["ext", 662, 442, 738, 468, "atelier", 40], ["ext", 640, 474, 760, 500, "cour", 60], ["terrasse", 122, 154, 298, 186, "terrasse", 34], ["ext", 327, -35, 453, 35, "parking", 70], ["ext", 640, -404, 1100, -380, "cour", 150],
 	["sous1", 22, 2, 208, 70, "arrivees", 30], ["sous2", 22, 2, 208, 70, "arrivees", 30], ["sous1", 24, 74, 334, 118, "tri", 28], ["sous2", 24, 74, 334, 118, "tri", 28],
 	["sous1", 338, 64, 478, 118, "archives", 34], ["sous1", 338, 2, 402, 60, "labo", 50], ["sous1", 406, 30, 478, 60, "labo", 40], ["sous2", 338, 2, 478, 118, "nid", 30],
 	["sous1", 212, 26, 334, 46, "couloir", 34], ["sous2", 212, 26, 334, 46, "couloir", 34],
@@ -232,12 +248,14 @@ static func _ilots(M) -> void:
 	var nb := 0
 	for s in SALLES:
 		var no := int(String(s[0]).right(1)); var v = null
-		for q in M.niveaux: if q.nom == ("ville" if String(s[0]).begins_with("ville") else s[0]): v = q
+		for q in M.niveaux: if q.nom == ("ville" if String(s[0]).left(5) in ["ville", "hanga", "ext"] else s[0]): v = q
 		if v == null: continue
 		M.n = v
+		var abso: bool = no == 0
 		var zc := -140.0 if no == 1 else 140.0; var sg := 1.0 if no == 1 else -1.0
 		var za := minf(zc - sg * float(s[2]), zc - sg * float(s[4])); var zb := maxf(zc - sg * float(s[2]), zc - sg * float(s[4]))
-		var y0: float = AeroMonde.NIV if v.nom == "ville" else 0.0
+		if abso: za = s[2]; zb = s[4]
+		var y0: float = AeroMonde.NIV if v.nom == "ville" and not abso else (v.base if v.nom == "terrasse" else 0.0)
 		# les murs et les points à laisser libres, rangés par carrés de 6 m
 		var cases := {}
 		for w in v.murs:
@@ -282,6 +300,7 @@ static func _ilots(M) -> void:
 				if Vector2(maxf(maxf(w[0] - x, x - w[2]), 0.0), maxf(maxf(w[1] - q, q - w[3]), 0.0)).length() < 3.1: libre = false; break
 			if not libre: continue
 			for e in pc.get(Vector2i(floori(x / 12.0), floori(q / 12.0)), []): if Vector2(e.x - x, e.y - q).length() < e.z: libre = false; break
+			if s[0] == "hangar" and absf(x - (s[1] + s[3]) / 2.0) < 23.0 and q > za + 8.0: continue      # l'avion et son allée
 			if not libre: continue
 			for d in [Vector2(1.6, 0), Vector2(-1.6, 0), Vector2(0, 1.6), Vector2(0, -1.6)]: if absf(v.sol(x + d.x, q + d.y) - y0) > 0.03: libre = false
 			if not libre: continue
@@ -333,6 +352,34 @@ static func _ilot(M, x: float, z: float, y: float, genre: String) -> void:
 				3: o.call("ph/tool_cart", 0, 0); o.call("ph/medical_box", 0.9, 0.3, 0.4, 1.0, 0.0); o.call("ph/trashbag", -0.8, 0.5, 0.3, 1.0, 0.0)
 				4: o.call("ph/wheelchair_01", 0, 0); o.call("ph/medical_tape", 0.7, 0.3, 0, 1.0, 0.0)
 				5: o.call("labo/armoire_labo", 0, 0); eboulis(M, x, z, 1.4, 10, "pharma")
+		"atelier":
+			match t:
+				0: o.call("ph/metal_tool_chest", 0, 0); o.call("ph/tool_cart", 1.2, 0.3, 0.4); o.call("ph/metal_jerrycan", -0.9, 0.4, 0.4, 1.0, 0.0)
+				1: for i in 4: o.call("ph/old_tyre", -0.5 + (i % 2) * 0.9, 0.3 * (i / 2), 0, 1.0, 0.0, 0.0)
+				2: o.call("ph/portable_generator", 0, 0); o.call("ph/flood_lights", 1.0, 1.0, 0.6); M.lampe(Vector3(x, y + 1.6, z), Color(1.0, 0.86, 0.66), 1.4, 8.0)
+				3: o.call("rue/palette", 0, 0, 0, 1.0, 0.0); o.call("ph/wooden_crate_02", 0, 0, 0.1, 1.0, 1.0, 0.16); o.call("ph/hand_truck", 1.4, 0.4, 1.0)
+				4: for i in 3: o.call("ph/Barrel_01" if i else "ph/barrel_03", -0.6 + i * 0.7, 0.25 * (i % 2)); o.call("ph/plastic_bottle_gallon", 0.2, 1.0, 0.0, 1.0, 0.0)
+				5: o.call("ph/metal_office_desk", 0, 0); o.call("ph/ladder_sectioned_01", 1.5, 0.5); o.call("ph/propane_tank", -1.4, 0.2, 0, 1.0, 0.0)
+		"cour":
+			match t:
+				0, 1: o.call("rue/palette", 0, 0, 0, 1.0, 0.0); for i in 4: o.call("ph/wooden_crate_01", -0.3 + (i % 2) * 0.6, -0.25 + (i / 2) * 0.5, 0.1 * i, 1.0, 1.0 if i == 0 else 0.0, 0.16)
+				2: o.call("aero/chariot_bagages", 0, 0); va.call(3, 1.6)
+				3: o.call("ph/concrete_road_barrier", 0, 0); o.call("ph/concrete_road_barrier", 1.7, 0.2, 0.2)
+				4: o.call("ph/industrial_pastic_container", 0, 0); o.call("ph/trashbag", 1.0, 0.3, 1.0, 1.0, 0.0); o.call("rue/palette_usee", -1.3, 0.3, 0.6, 1.0, 0.0)
+				5: o.call("rue/debris", 0, 0, 0, 1.0, 0.0); o.call("ph/metal_trash_can", 1.2, 0.4)
+		"parking": 
+			if t < 3: va.call(3, 1.2); eboulis(M, x, z, 1.4, 6, "encas")
+			else: o.call("ph/concrete_road_barrier" if t == 3 else "ph/trashbag", 0, 0, 0.0, 1.0, -1.0 if t == 3 else 0.0); o.call("rue/cartons", 0.4, 1.2, 0.4, 0.8, 0.0)
+		"terrasse":
+			match t:
+				0: o.call("aero/plante", 0, 0); o.call("aero/plante", 1.2, 0.4, 1.0); o.call("ph/watering_can_metal_01", 0.6, 1.0, 0, 1.0, 0.0)
+				1: # un coin repas : table, chaises, vaisselle
+					o.call("aero/tables", 0, 0); eboulis(M, x, z, 1.3, 5, "boisson")
+				2: o.call("ph/wooden_crate_02", 0, 0); o.call("ph/plastic_crate_02", 0.9, 0.4, 0.4); o.call("ph/plastic_crate_03", 0.8, -0.4, 0.2)
+				3: # un lit de camp sous une bâche
+					o.call("camp/tente3", 0, 0, 0, 1.0); va.call(2, 1.6)
+				4: o.call("ph/painted_wooden_bench", 0, 0); o.call("ph/barrel_03", 1.3, 0.3); M.d.boite_r("lampe_chaude", Vector3(x, y + 0.9, z) + B * Vector3(1.3, 0, 0.3), Vector3(0.14, 0.2, 0.14), a, 7); M.lampe(Vector3(x, y + 1.5, z), Color(1.0, 0.72, 0.42), 1.5, 7.0)
+				5: for i in 4: o.call("rue/sac_sable", -1.2 + i * 0.8, 0, 0.05 * i); o.call("ph/plastic_monobloc_chair_01", 0.2, -1.0, 0.4, 1.0, 0.0)
 		"nid":
 			match t:
 				0: o.call("rue/gravats", 0, 0, 0, 0.9, 0.6); o.call("rue/debris", 0.5, 0.8, 0.8, 0.8, 0.0)
