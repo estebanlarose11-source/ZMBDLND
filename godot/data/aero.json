@@ -1,0 +1,513 @@
+{
+ "_aide": "Chapitre 2 : répliques (voix dans assets/radio/<id>.ogg) et documents. « at » d'un document : repère du monde, décalage x, z.",
+ "lignes": [
+  {
+   "id": "c2_vol1",
+   "who": "PILOTE",
+   "txt": "Je vois l'aéroport du Pont aérien… On y est presque. Je… j'ai froid. J'ai tellement froid.",
+   "dur": 6.21
+  },
+  {
+   "id": "c2_vol2",
+   "who": "ÉLISE",
+   "txt": "Julien… regarde son bras. Elle a été mordue. Elle a été mordue avant de décoller !",
+   "dur": 5.66
+  },
+  {
+   "id": "c2_vol3",
+   "who": "JULIEN",
+   "txt": "Accroche-toi ! Accroche-toi !",
+   "dur": 2.0
+  },
+  {
+   "id": "c2_cr1",
+   "who": "JULIEN",
+   "txt": "Élise… Élise, réponds-moi. Ouvre les yeux.",
+   "dur": 2.9
+  },
+  {
+   "id": "c2_cr2",
+   "who": "ÉLISE",
+   "txt": "Je suis là. Ma jambe… C'est la tôle, ça m'a ouvert la cuisse. Où sont Camille et Marc ?",
+   "dur": 6.0
+  },
+  {
+   "id": "c2_cr3",
+   "who": "JULIEN",
+   "txt": "Ne regarde pas. Ils n'ont pas souffert.",
+   "dur": 2.69
+  },
+  {
+   "id": "c2_cr4",
+   "who": "ÉLISE",
+   "txt": "Ils avaient tenu jusque-là… Ils y étaient presque.",
+   "dur": 3.45
+  },
+  {
+   "id": "c2_cr5",
+   "who": "JULIEN",
+   "txt": "On pleurera plus tard. Le bruit va attirer tout ce qui marche encore ici. Appuie-toi sur moi.",
+   "dur": 6.41
+  },
+  {
+   "id": "c2_fret",
+   "who": "ÉLISE",
+   "txt": "Les hangars du fret, là-bas. L'armée y stockait ses caisses. Il restera peut-être une arme.",
+   "dur": 6.28
+  },
+  {
+   "id": "c2_fret2",
+   "who": "JULIEN",
+   "txt": "Reste derrière moi. Et si je te dis de courir, tu cours.",
+   "dur": 3.86
+  },
+  {
+   "id": "c2_fret3",
+   "who": "ÉLISE",
+   "txt": "Avec cette jambe ? Je vais boiter très vite, promis.",
+   "dur": 3.59
+  },
+  {
+   "id": "c2_dep1",
+   "who": "JULIEN",
+   "txt": "Les navettes électriques. Le personnel traversait le tarmac avec ça.",
+   "dur": 4.69
+  },
+  {
+   "id": "c2_dep2",
+   "who": "ÉLISE",
+   "txt": "Les clés sont au bureau d'accueil. Il y en a toujours une qui a fini sa charge.",
+   "dur": 5.45
+  },
+  {
+   "id": "c2_dep3",
+   "who": "JULIEN",
+   "txt": "Celle-là démarre. Monte, je conduis.",
+   "dur": 2.48
+  },
+  {
+   "id": "c2_dep4",
+   "who": "ÉLISE",
+   "txt": "Suis les lignes vertes au sol. C'est la route des voiturettes, elle va jusqu'au Satellite.",
+   "dur": 6.21
+  },
+  {
+   "id": "c2_rou1",
+   "who": "ÉLISE",
+   "txt": "Tous ces avions… Ils attendaient des gens qui ne sont jamais montés.",
+   "dur": 4.69
+  },
+  {
+   "id": "c2_rou2",
+   "who": "JULIEN",
+   "txt": "Des milliers de familles ici. Et pas un moteur en marche.",
+   "dur": 3.93
+  },
+  {
+   "id": "c2_rou3",
+   "who": "ÉLISE",
+   "txt": "Si on en trouve un qui vole encore, tu sais piloter ?",
+   "dur": 3.66
+  },
+  {
+   "id": "c2_rou4",
+   "who": "JULIEN",
+   "txt": "Non. Mais je sais écouter quelqu'un qui sait.",
+   "dur": 3.1
+  },
+  {
+   "id": "c2_sat1",
+   "who": "ÉLISE",
+   "txt": "Le Satellite. Les gens dormaient ici en attendant leur vol.",
+   "dur": 4.07
+  },
+  {
+   "id": "c2_sat2",
+   "who": "JULIEN",
+   "txt": "Fouillons les bagages. Il nous faut des balles, et de quoi refaire ton pansement.",
+   "dur": 5.59
+  },
+  {
+   "id": "c2_lum1",
+   "who": "ÉLISE",
+   "txt": "Julien… Éteins ta lampe. Viens voir.",
+   "dur": 2.48
+  },
+  {
+   "id": "c2_lum2",
+   "who": "JULIEN",
+   "txt": "Quoi ?",
+   "dur": 1.6
+  },
+  {
+   "id": "c2_lum3",
+   "who": "ÉLISE",
+   "txt": "Là-bas, au-dessus du terminal deux. Il y a de la lumière. À toutes les fenêtres.",
+   "dur": 5.52
+  },
+  {
+   "id": "c2_lum4",
+   "who": "JULIEN",
+   "txt": "Les groupes électrogènes sont morts depuis des semaines. Quelqu'un entretient ça.",
+   "dur": 5.59
+  },
+  {
+   "id": "c2_lum5",
+   "who": "ÉLISE",
+   "txt": "Des survivants. Julien, il y a des gens vivants, là-haut !",
+   "dur": 4.0
+  },
+  {
+   "id": "c2_lum6",
+   "who": "JULIEN",
+   "txt": "Alors on traverse. Terminal deux.",
+   "dur": 2.28
+  },
+  {
+   "id": "c2_t21",
+   "who": "JULIEN",
+   "txt": "Terminal deux. Garde un œil sur les escaliers.",
+   "dur": 3.17
+  },
+  {
+   "id": "c2_ph1",
+   "who": "ÉLISE",
+   "txt": "Une pharmacie ! Il me faut des compresses et de quoi recoudre.",
+   "dur": 4.28
+  },
+  {
+   "id": "c2_ph2",
+   "who": "JULIEN",
+   "txt": "Serre les dents. Voilà. Ça ne saigne plus.",
+   "dur": 2.9
+  },
+  {
+   "id": "c2_ph3",
+   "who": "ÉLISE",
+   "txt": "Merci. Tu n'as pas demandé si c'était une morsure.",
+   "dur": 3.45
+  },
+  {
+   "id": "c2_ph4",
+   "who": "JULIEN",
+   "txt": "J'ai vu la tôle. Je n'ai pas besoin de demander.",
+   "dur": 3.31
+  },
+  {
+   "id": "c2_as1",
+   "who": "ÉLISE",
+   "txt": "L'ascenseur marche encore. Ils ont du courant, là-haut.",
+   "dur": 3.79
+  },
+  {
+   "id": "c2_ho1",
+   "who": "KERVEN",
+   "txt": "Plus un pas ! Les mains loin de votre arme.",
+   "dur": 2.97
+  },
+  {
+   "id": "c2_ho2",
+   "who": "JULIEN",
+   "txt": "On vient de l'hélicoptère. Il est tombé au bout de la piste nord.",
+   "dur": 4.48
+  },
+  {
+   "id": "c2_ho3",
+   "who": "KERVEN",
+   "txt": "On l'a vu tomber. Yves Kerven. J'ai guidé des avions pendant vingt-six ans depuis cette tour.",
+   "dur": 6.41
+  },
+  {
+   "id": "c2_ho4",
+   "who": "KERVEN",
+   "txt": "Vous, vous pouvez entrer. Elle, non. Elle saigne, et je n'ouvre pas ma porte à quelqu'un qui saigne.",
+   "dur": 6.9
+  },
+  {
+   "id": "c2_ho5",
+   "who": "ÉLISE",
+   "txt": "C'est une coupure ! Regardez vous-même !",
+   "dur": 2.76
+  },
+  {
+   "id": "c2_ho6",
+   "who": "KERVEN",
+   "txt": "C'est ce que disait ma femme.",
+   "dur": 2.0
+  },
+  {
+   "id": "c2_ho7",
+   "who": "JULIEN",
+   "txt": "Elle reste avec moi. Qu'est-ce qu'il faut pour vous prouver qu'elle est saine ?",
+   "dur": 5.45
+  },
+  {
+   "id": "c2_ho8",
+   "who": "KERVEN",
+   "txt": "L'armée testait tout le monde au sous-sol du terminal un. Les résultats y sont encore. Remettez le courant là-bas, rapportez son dossier, et on parlera de l'avion.",
+   "dur": 11.24
+  },
+  {
+   "id": "c2_ho9",
+   "who": "JULIEN",
+   "txt": "Quel avion ?",
+   "dur": 1.6
+  },
+  {
+   "id": "c2_ho10",
+   "who": "KERVEN",
+   "txt": "Hangar trois. Un petit bimoteur. Il vole. Il lui manque juste du carburant, et quelqu'un d'assez fou pour aller le chercher.",
+   "dur": 8.55
+  },
+  {
+   "id": "c2_ss1",
+   "who": "ÉLISE",
+   "txt": "Les tapis à bagages. On dirait qu'ils bougent dans le noir.",
+   "dur": 4.07
+  },
+  {
+   "id": "c2_ss2",
+   "who": "JULIEN",
+   "txt": "Le tableau électrique d'abord. Ensuite, le laboratoire.",
+   "dur": 3.79
+  },
+  {
+   "id": "c2_ss3",
+   "who": "JULIEN",
+   "txt": "Et voilà le courant. Tout l'aéroport a dû l'entendre.",
+   "dur": 3.66
+  },
+  {
+   "id": "c2_do1",
+   "who": "ÉLISE",
+   "txt": "Ils avaient tout classé… Kerjean, Lacroix, Lambert… Me voilà.",
+   "dur": 4.21
+  },
+  {
+   "id": "c2_do2",
+   "who": "ÉLISE",
+   "txt": "Exposée trois fois. Trois fois, Julien. Aucune infection.",
+   "dur": 3.93
+  },
+  {
+   "id": "c2_do3",
+   "who": "JULIEN",
+   "txt": "Qu'est-ce que ça veut dire ?",
+   "dur": 1.93
+  },
+  {
+   "id": "c2_do4",
+   "who": "ÉLISE",
+   "txt": "Immunisée. C'est pour ça que Roussel me gardait enfermée. Le vaccin de la mallette… il vient de mon sang.",
+   "dur": 7.24
+  },
+  {
+   "id": "c2_do5",
+   "who": "JULIEN",
+   "txt": "Alors on ne dit ce mot à personne. Pas ici.",
+   "dur": 2.97
+  },
+  {
+   "id": "c2_to1",
+   "who": "KERVEN",
+   "txt": "Ici Kerven, je vous vois sur le tarmac. Montez à la vigie et rallumez la radio, je pourrai vous guider.",
+   "dur": 7.1
+  },
+  {
+   "id": "c2_to2",
+   "who": "JULIEN",
+   "txt": "La vigie est à nous. Kerven, vous m'entendez ?",
+   "dur": 3.17
+  },
+  {
+   "id": "c2_to3",
+   "who": "KERVEN",
+   "txt": "Cinq sur cinq. Le dépôt de carburant est à l'est. Ouvrez la vanne, remplissez la citerne. Le bruit va les réveiller, tenez bon.",
+   "dur": 8.76
+  },
+  {
+   "id": "c2_ca1",
+   "who": "JULIEN",
+   "txt": "Ça coule. Allez, plus vite… Ils arrivent !",
+   "dur": 2.9
+  },
+  {
+   "id": "c2_ca2",
+   "who": "ÉLISE",
+   "txt": "La citerne est pleine ! Au hangar trois, vite !",
+   "dur": 3.24
+  },
+  {
+   "id": "c2_de1",
+   "who": "KERVEN",
+   "txt": "J'ai lu le dossier, mademoiselle. Je vous dois des excuses.",
+   "dur": 4.07
+  },
+  {
+   "id": "c2_de2",
+   "who": "ÉLISE",
+   "txt": "Montez avec nous.",
+   "dur": 1.6
+  },
+  {
+   "id": "c2_de3",
+   "who": "KERVEN",
+   "txt": "J'ai quarante personnes là-haut. Et il faut quelqu'un dans la tour pour allumer la piste. Tenez le cap au sud, je vous parlerai jusqu'au bout.",
+   "dur": 9.79
+  },
+  {
+   "id": "c2_de4",
+   "who": "JULIEN",
+   "txt": "Merci, Kerven.",
+   "dur": 1.6
+  },
+  {
+   "id": "c2_de5",
+   "who": "KERVEN",
+   "txt": "Piste nord, vent calme. Vous êtes autorisés au décollage. Bon vol, les enfants.",
+   "dur": 5.45
+  },
+  {
+   "id": "c2_de6",
+   "who": "ÉLISE",
+   "txt": "Le soleil se lève.",
+   "dur": 1.6
+  },
+  {
+   "id": "c2_de7",
+   "who": "JULIEN",
+   "txt": "Alors on va voir ce qu'il reste dessous.",
+   "dur": 2.76
+  },
+  {
+   "id": "c2_sv1",
+   "who": "SURVIVANTE",
+   "txt": "Vous venez de dehors ? Vous avez croisé une petite fille avec un manteau jaune ?",
+   "dur": 5.52
+  },
+  {
+   "id": "c2_sv2",
+   "who": "SURVIVANT",
+   "txt": "On fait pousser des tomates sur le toit. Ça a l'air bête, mais ça tient les gens debout.",
+   "dur": 6.07
+  },
+  {
+   "id": "c2_sv3",
+   "who": "SURVIVANTE",
+   "txt": "Le soir, on allume toutes les chambres. Yves dit qu'un jour, quelqu'un verra la lumière.",
+   "dur": 6.07
+  },
+  {
+   "id": "c2_bat",
+   "who": "JULIEN",
+   "txt": "Batterie vide. Il y en a une autre qui clignote vert.",
+   "dur": 3.66
+  }
+ ],
+ "docs": [
+  {
+   "id": "a01",
+   "kind": "rapport",
+   "quete": 1,
+   "at": [
+    "satellite",
+    2.0,
+    0.0
+   ],
+   "titre": "Ordre d'évacuation",
+   "entete": "OPÉRATION PONT AÉRIEN · COMMANDEMENT\nOrdre n° 14 · 2 décembre 2026",
+   "texte": "Les vols civils sont suspendus. Tous les appareils au sol sont réquisitionnés.\n\nPriorité 1 : personnel médical et familles des militaires.\nPriorité 2 : civils testés négatifs, dans l'ordre des numéros.\n\nLes numéros au-delà de **6 400** ne partiront pas. Ne pas l'annoncer.\n\nLes personnes qui saignent sont orientées vers le sous-sol du terminal 1."
+  },
+  {
+   "id": "a02",
+   "kind": "carnet",
+   "quete": 1,
+   "at": [
+    "avion_B2",
+    0.0,
+    0.0
+   ],
+   "titre": "Carnet d'une hôtesse",
+   "entete": "Carnet de Nour, équipage du vol de 21 h 40",
+   "texte": "Jour 3. On nous a demandé de sourire en salle d'embarquement. Je leur sers de l'eau et je dis que l'avion arrive.\n\nJour 5. Un petit garçon m'a demandé si les avions dormaient. J'ai dit oui.\n\nJour 6. Les pilotes sont partis cette nuit avec le dernier plein. Sans nous.\n\nJour 7. On a fermé la porte de la cabine. On entend marcher sur l'aile."
+  },
+  {
+   "id": "a03",
+   "kind": "rapport",
+   "quete": 1,
+   "at": [
+    "bureau_navettes",
+    0.0,
+    0.0
+   ],
+   "titre": "Registre des navettes",
+   "entete": "DÉPÔT DES NAVETTES ÉLECTRIQUES\nRegistre de service",
+   "texte": "Autonomie : 38 km. Vitesse bridée à 30 km/h.\n\n**La route verte** est la seule autorisée : dépôt, route sud, Satellite, viaduc, terminal 2. Ne jamais couper par les places d'avion.\n\n5 décembre : 11 navettes pour amener les gens au Satellite. 11 allers. Aucun retour.\n\n6 décembre : je laisse les clés au tableau. Si vous lisez ça, prenez-en une."
+  },
+  {
+   "id": "a04",
+   "kind": "fiche",
+   "quete": 1,
+   "at": [
+    "labo",
+    0.0,
+    0.0
+   ],
+   "titre": "Dossier médical 0611",
+   "entete": "CELLULE MÉDICALE DU PONT AÉRIEN · SOUS-SOL T1\nDossier 0611 · Élise",
+   "texte": "Sujet féminin. Transférée depuis le camp de Bellevigne.\n\nExposition 1 : négatif.\nExposition 2 : négatif.\nExposition 3 (directe) : **négatif**.\n\nLe sérum du sujet détruit la souche en 40 minutes. Le vaccin de la mallette en est issu.\n\nConclusion : **IMMUNITÉ NATURELLE**. À transférer vivante, par tous les moyens."
+  },
+  {
+   "id": "a05",
+   "kind": "carnet",
+   "quete": 1,
+   "at": [
+    "radio_tour",
+    0.0,
+    0.0
+   ],
+   "titre": "Journal de Kerven",
+   "entete": "Journal d'Yves Kerven, contrôleur aérien",
+   "texte": "J'ai fait atterrir 61 avions en une nuit. J'en ai fait repartir 9.\n\nLe 6, ma femme est montée me rejoindre à la vigie. Elle avait un pansement au poignet. Elle a dit que c'était une vitre. Je l'ai crue.\n\nNous sommes quarante au-dessus du terminal 2. J'ai fait allumer toutes les chambres : vu du ciel, ça ressemble à une piste."
+  },
+  {
+   "id": "a06",
+   "kind": "lettre",
+   "quete": 1,
+   "at": [
+    "hotel",
+    1.5,
+    0.0
+   ],
+   "titre": "Mot sur le mur des disparus",
+   "entete": "Hôtel Le Zénith · mur des disparus",
+   "texte": "Papa,\n\nOn t'a attendu porte C 14 jusqu'à ce qu'ils éteignent. Maman dit que tu as pris la navette d'après.\n\nOn dort à l'hôtel tout en haut. Il y a des tomates sur le toit et un monsieur qui parle aux avions.\n\nJe laisse mon dessin ici pour que tu saches quel étage.\n\nLina, 7 ans"
+  },
+  {
+   "id": "a07",
+   "kind": "rapport",
+   "quete": 1,
+   "at": [
+    "carburant",
+    0.0,
+    0.0
+   ],
+   "titre": "Consigne du dépôt de carburant",
+   "entete": "DÉPÔT DE CARBURANT · CONSIGNE\nProcédure manuelle",
+   "texte": "En cas de coupure :\n1. Ouvrir la vanne rouge.\n2. Brancher la citerne.\n3. Attendre **60 secondes**.\n\nLa pompe manuelle s'entend jusqu'aux hangars. Ne pas l'utiliser de nuit."
+  },
+  {
+   "id": "a08",
+   "kind": "carnet",
+   "quete": 1,
+   "at": [
+    "petit_avion",
+    0.0,
+    0.0
+   ],
+   "titre": "Fiche du mécanicien",
+   "entete": "HANGAR 3 · Bimoteur léger",
+   "texte": "Moteur gauche révisé. Moteur droit révisé. Train : OK. Radio : OK.\n\nRéservoirs : **vides**. Ils ont tout pris pour les gros.\n\nIl lui faut 300 litres et 700 mètres de piste. J'ai laissé la clé sur le tableau de bord. Quelqu'un finira bien par s'en servir."
+  }
+ ]
+}

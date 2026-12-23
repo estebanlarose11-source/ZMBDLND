@@ -53,7 +53,7 @@ func _door(id: String) -> Variant:
 ## Les 8 quêtes (carte agrandie, étape 14 bis f ; HISTOIRE.md). « act » = numéro de la quête (titres dans QUESTS).
 ## Une étape n'est faite que si celles dont elle dépend le sont (on peut faire les choses dans le désordre, mais
 ## l'objectif montre toujours ce qui manque vraiment : le plan des égouts ne sert à rien sans le vaccin fini).
-const QUESTS := ["", "QUÊTE 1 · SORTIR DU CONFINEMENT", "QUÊTE 2 · LA PURGE DU RÉACTEUR", "QUÊTE 3 · LA MAISON DU DOCTEUR",
+static var QUESTS := ["", "QUÊTE 1 · SORTIR DU CONFINEMENT", "QUÊTE 2 · LA PURGE DU RÉACTEUR", "QUÊTE 3 · LA MAISON DU DOCTEUR",
 	"QUÊTE 4 · LA PHARMACIE", "QUÊTE 5 · L'HÔPITAL", "QUÊTE 6 · LE COMMISSARIAT", "QUÊTE 7 · LE SOUTERRAIN",
 	"QUÊTE 8 · OPÉRATION CENDRES"]
 const LAST_ACT := 8

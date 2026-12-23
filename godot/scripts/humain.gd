@@ -47,8 +47,17 @@ var _oeil := Vector2.ZERO
 var _oeil_t := 0.0
 var _dehors := false
 
+## Chapitre 2 : un personnage de plus à partir d'un corps du jeu (autres couleurs d'habits, autre taille) : nom → [corps, teinte des habits,
+## taille, teinte de la tête].
+const VARIANTES := {
+	"kerven": ["valcourt", Color(0.34, 0.42, 0.56), 1.02, Color(1.0, 0.95, 0.9)],
+	"sv_a": ["ines", Color(0.95, 0.72, 0.5), 0.98, Color(1, 1, 1)], "sv_b": ["sami", Color(0.6, 0.75, 0.55), 1.0, Color(1, 0.96, 0.92)],
+	"sv_c": ["camille", Color(0.55, 0.7, 0.95), 0.96, Color(0.92, 0.85, 0.8)], "sv_d": ["marc", Color(0.85, 0.55, 0.45), 1.01, Color(0.95, 0.88, 0.82)],
+	"sv_e": ["hubert", Color(0.65, 0.68, 0.8), 0.99, Color(1, 1, 1)],
+}
+
 static func existe(nom: String) -> bool:
-	return ResourceLoader.exists("res://assets/humains/%s.glb" % nom)
+	return VARIANTES.has(nom) or ResourceLoader.exists("res://assets/humains/%s.glb" % nom)
 
 static func creer(nom: String) -> Humain:
 	var h := Humain.new()
@@ -61,8 +70,10 @@ func _enter_tree() -> void: tous.append(self)
 func _exit_tree() -> void: tous.erase(self)
 
 func _monter() -> void:
-	var sc := load("res://assets/humains/%s.glb" % id) as PackedScene
+	var va: Array = VARIANTES.get(id, [])
+	var sc := load("res://assets/humains/%s.glb" % (va[0] if va else id)) as PackedScene
 	var m: Node3D = sc.instantiate()
+	if va: m.scale *= float(va[2])
 	add_child(m)
 	skel = m.find_children("*", "Skeleton3D", true, false)[0]
 	corps = m.find_children("*", "MeshInstance3D", true, false)[0]
@@ -84,10 +95,18 @@ func _monter() -> void:
 			mt.subsurf_scatter_enabled = true
 			mt.subsurf_scatter_strength = 0.22
 			mt.subsurf_scatter_skin_mode = true
+	if va:                                            # ses habits à lui
+		for i in corps.mesh.get_surface_count():
+			var b := corps.mesh.surface_get_material(i) as BaseMaterial3D
+			if b == null: continue
+			var c := b.duplicate() as BaseMaterial3D
+			var tete: bool = b.resource_name.ends_with("_head") or b.resource_name.ends_with("_opacity")
+			c.albedo_color = b.albedo_color * (va[3] if tete else va[1])
+			corps.set_surface_override_material(i, c)
 	ap = AnimationPlayer.new()
 	m.add_child(ap)
 	ap.root_node = ap.get_path_to(m)
-	var g: String = PERSOS.get(id, "h")
+	var g: String = PERSOS.get(va[0] if va else id, "h")
 	if not _libs.has(g): _libs[g] = _lib(g)
 	ap.add_animation_library("", _libs[g])
 	jouer("repos")

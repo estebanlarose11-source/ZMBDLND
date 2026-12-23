@@ -31,6 +31,7 @@ var chariots: Array = []         # voiturettes : {x, z, ry, etat} (0 = en marche
 var seuls: PackedStringArray = []   # essais : ne construire que ces lieux
 var ascenseurs: Array = []       # {nom, x, z, bas, yb, haut, yh, ry, e1, e2}
 var feux: Array = []             # [Vector3, taille]
+var vitres: Array = []           # les vitres droites : elles cassent (scripts/vitres.gd)
 var alea := RandomNumberGenerator.new()
 var _tailles := {}
 var _parts := {}
@@ -46,7 +47,7 @@ func niveau(nom: String, x0: int, z0: int, x1: int, z1: int, y := 0.0) -> AeroNi
 	return v
 
 func construire(pas: Callable) -> void:
-	dehors = niveau("tarmac", X0, Z0, X1, Z1)
+	dehors = niveau("ville", X0, Z0, X1, Z1)
 	set_meta("ouvertes", ["B2", "D2", "S04"])
 	n = dehors
 	for l in [["sol", "Le tarmac et les pistes"], ["terminal", "Les terminaux"], ["satellite", "Le Satellite"], ["hotel", "L'hôtel"], ["dehors", "Les hangars et le fret"], ["depot", "Le dépôt des voiturettes"], ["cabines", "Les avions"]]:
@@ -394,6 +395,7 @@ func vitrage(x0: float, z0: float, x1: float, z1: float, y0: float, y1: float, p
 				if k == 0: eclats(((a + c) * 0.5).x, ((a + c) * 0.5).z, y0)
 				continue
 			b.quad(verre, a + Vector3(0, y + rh, 0), c + Vector3(0, y + rh, 0), c + Vector3(0, y, 0), a + Vector3(0, y, 0))
+			if droit: vitres.append([minf(a.x, c.x) - 0.02, y, minf(a.z, c.z) - 0.02, maxf(a.x, c.x) + 0.02, y + rh, maxf(a.z, c.z) + 0.02])
 		if not tr:
 			if droit: n.mur(minf(a.x, c.x) - 0.08, minf(a.z, c.z) - 0.08, maxf(a.x, c.x) + 0.08, maxf(a.z, c.z) + 0.08, 40.0)
 			else: n.mur_biais(Vector2(a.x, a.z), Vector2(c.x, c.z), 0.2, 40.0)

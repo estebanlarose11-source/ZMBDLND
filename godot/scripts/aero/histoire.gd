@@ -1,0 +1,201 @@
+class_name AeroHistoire
+extends Node3D
+## Le chapitre 2, étape par étape : l'épave → le fret → les voiturettes → la route verte → le Satellite (la lumière) → le terminal 2 →
+## l'hôtel des survivants → le sous-sol → la tour → le carburant → le petit avion de l'aube.
+
+## [quête, objectif, repère visé, heure du ciel]
+const ETAPES := [
+	[1, "Aide Élise à se relever", "elise", 18.3],
+	[1, "Cherche une arme dans les hangars du fret", "fret1", 18.45],
+	[2, "Rejoins le dépôt des voiturettes", "voiturettes", 18.6],
+	[2, "Prends une clé au bureau d'accueil", "bureau_navettes", 18.7],
+	[2, "Monte dans une voiturette qui roule encore (voyant vert)", "voiturettes", 18.75],
+	[2, "Suis la route verte jusqu'au Satellite", "rampe_satellite", 19.3],
+	[3, "Traverse le Satellite jusqu'aux baies vitrées de l'est", "vue_t2", 20.4],
+	[4, "Rejoins le terminal 2", "pharmacie2", 20.6],
+	[4, "Soigne la jambe d'Élise à la pharmacie", "pharmacie2", 20.8],
+	[5, "Prends l'ascenseur de l'hôtel Le Zénith", "ascenseur_hotel", 21.0],
+	[5, "Parle au chef des survivants", "chef", 21.4],
+	[6, "Remets le courant au sous-sol du terminal 1", "courant1", 23.0],
+	[6, "Trouve le dossier médical d'Élise au laboratoire", "labo", 24.0],
+	[7, "Monte à la vigie et rallume la radio", "radio_tour", 26.0],
+	[8, "Remplis les jerricans au dépôt de carburant", "carburant", 27.4],
+	[8, "Rapporte le carburant au petit avion du hangar 3", "petit_avion", 29.0],
+	[8, "Décolle", "petit_avion", 30.0],
+]
+const PLEIN := 60.0                    # secondes de pompe
+static var _donnees := {}
+
+var M: AeroMonde
+var main
+var etape := 0
+var vus := {}
+var heure := 18.3
+var heure_but := 18.3
+var pompe := 0.0                       # temps restant à pomper (0 = arrêtée)
+var kerven: Humain
+var gens: Array = []                   # survivants de l'hôtel {h, ligne}
+var _dit_t := 0.0
+var _parle := 0
+var _bidons: Node3D
+
+static func donnees() -> Dictionary:
+	if _donnees.is_empty(): _donnees = JSON.parse_string(FileAccess.get_file_as_string("res://data/aero.json"))
+	return _donnees
+
+func batir() -> void:
+	# les survivants de l'hôtel
+	var noms := ["sv_a", "sv_b", "sv_c", "sv_d", "sv_e"]
+	var gestes := ["repos", "regarde", "assis", "parler", "nerveux"]
+	for i in 5:
+		if not M.reperes.has("survivant%d" % i): continue
+		var h := _humain(noms[i], "survivant%d" % i, "repos" if gestes[i] == "assis" else gestes[i])
+		gens.append({"h": h, "ligne": ["c2_sv1", "c2_sv2", "c2_sv3", "c2_sv2", "c2_sv3"][i], "rep": "survivant%d" % i})
+	kerven = _humain("kerven", "chef", "repos", 1.7)
+
+func _humain(id: String, rep: String, geste: String, devant := 0.0) -> Humain:
+	var r: Dictionary = M.reperes[rep]
+	var h := Humain.creer(id); add_child(h)
+	var f := Vector2(-sin(r.yaw), -cos(r.yaw))
+	h.position = Vector3(r.x + f.x * devant, r.y, r.z + f.y * devant); h.rotation.y = float(r.yaw) + (0.0 if devant > 0.0 else PI)
+	h.jouer(geste, 0.0); h.set_meta("n", r.n)
+	return h
+
+func reset() -> void:
+	etape = 0; vus.clear(); pompe = 0.0; _dit_t = 0.0; _parle = 0
+	heure = ETAPES[0][3]; heure_but = heure
+
+## Le début : la scène du crash, puis Julien debout près de l'épave.
+func lever() -> void:
+	if G.demo or main.essai != null: return
+	G.cine.jouer("c2_ouverture")
+
+func occupe() -> bool: return G.radio.playing != "" or not G.radio.queue.is_empty() or G.cine.actif
+
+## Passe à l'étape i (jamais en arrière).
+func va(i: int) -> void:
+	if i <= etape: return
+	etape = i
+	heure_but = ETAPES[mini(i, ETAPES.size() - 1)][3]
+	G.hud.map_dirty = false
+
+func dit(l: Array) -> void:
+	for id in l: G.radio.say(id)
+
+func une_fois(k: String) -> bool:
+	if vus.has(k): return false
+	vus[k] = true; return true
+
+func pres(rep: String, r: float) -> bool:
+	if not M.reperes.has(rep): return false
+	var q: Dictionary = M.reperes[rep]
+	return q.n == AeroNiveau.actuel and Vector2(G.player.x - q.x, G.player.z - q.z).length() < r and absf(G.player.y - q.y) < 3.0
+
+## Où aller : le repère, ou le passage (ascenseur, escalier) qui mène à son niveau.
+func cible() -> Variant:
+	var e: Array = ETAPES[mini(etape, ETAPES.size() - 1)]
+	if etape == 4:
+		var b = main.voiturette_proche(false, 400.0)
+		if b: return Vector2(b.x, b.z)
+	if not M.reperes.has(e[2]): return null
+	var q: Dictionary = M.reperes[e[2]]
+	if q.n == AeroNiveau.actuel: return Vector2(q.x, q.z)
+	for vise in [q.n, M.dehors]:
+		var best = null; var bd := 1e9
+		var l := []
+		for p in M.portes:
+			if vise in [p.bas, p.haut] and AeroNiveau.actuel in [p.bas, p.haut]: l.append(Vector2((p.r[0] + p.r[2]) * 0.5, (p.r[1] + p.r[3]) * 0.5))
+		for a in M.ascenseurs:
+			if vise in [a.bas, a.haut] and AeroNiveau.actuel in [a.bas, a.haut]: l.append(Vector2(a.x, a.z))
+		for c in l:
+			var d: float = c.distance_to(Vector2(G.player.x, G.player.z))
+			if d < bd: bd = d; best = c
+		if best != null: return best
+	return Vector2(q.x, q.z)
+
+# ------------------------------------------------------------------ parler, prendre, allumer
+func _act(t: String, f: Callable, hold := 0.0, id := "") -> Dictionary:
+	var k: String = G.shop.key()
+	var d := {"text": func(): return (k if hold <= 0.0 else "[b]Maintenir %s[/b]" % ("X" if G.inp.dev == "pad" else G.key_name("utiliser"))) + "  " + t, "use": f}
+	if hold > 0.0: d.hold = hold; d.id = id; d.start = func(): Sfx.play("tick", -10.0)
+	return d
+
+func interact() -> Variant:
+	if G.cine.actif: return null
+	match etape:
+		0: if pres("elise", 4.0): return _act("Aider Élise", _relever)
+		3: if pres("bureau_navettes", 3.2): return _act("Prendre la clé des navettes", func(): Sfx.play("pickup"); G.say("CLÉ DES NAVETTES", Color("#e8d8a8")); va(4); dit(["c2_dep2"]))
+		8: if pres("pharmacie2", 4.5): return _act("Soigner Élise", _soigner)
+		10: if pres("chef", 4.0): return _act("Parler à Kerven", func(): G.cine.jouer("c2_kerven", func(): va(11)))
+		11: if pres("courant1", 3.2): return _act("Remettre le courant", _courant, 2.5, "courant")
+		12: if pres("labo", 4.0): return _act("Ouvrir le dossier 0611", func(): G.cine.jouer("c2_dossier", func(): va(13); dit(["c2_to1"])))
+		13: if pres("radio_tour", 3.5) or pres("vigie", 4.0): return _act("Rallumer la radio", func(): Sfx.play("clunk"); dit(["c2_to2", "c2_to3"]); va(14))
+		14: if pompe <= 0.0 and pres("carburant", 5.0): return _act("Ouvrir la vanne", _vanne, 1.5, "vanne")
+		15: if pres("petit_avion", 6.0): return _act("Faire le plein du petit avion", _plein, 2.0, "plein")
+	if AeroNiveau.actuel != M.dehors and not occupe():
+		for g in gens:
+			if g.h.get_meta("n") == AeroNiveau.actuel and Vector2(g.h.position.x - G.player.x, g.h.position.z - G.player.z).length() < 2.0:
+				return _act("Parler", func(): g.h.dire(g.ligne, float(G.radio.lines[g.ligne].dur)); dit([g.ligne]))
+	return null
+
+func _relever() -> void:
+	G.equipe.sauver("elise", Vector2(M.reperes.elise.x, M.reperes.elise.z))
+	va(1); dit(["c2_fret", "c2_fret2", "c2_fret3"])
+func _soigner() -> void:
+	G.cine.jouer("c2_pharmacie", func(): G.equipe.boite = false; va(9); dit(["c2_as1"]))
+func _courant() -> void:
+	Sfx.play("clunk", 2.0); main.courant(); va(12); dit(["c2_ss3"])
+	G.noise(Vector3(G.player.x, G.player.y + 1.0, G.player.z), 60.0, "cri"); G.director.spike_v += 1.5
+func _vanne() -> void:
+	pompe = PLEIN; dit(["c2_ca1"]); Sfx.play3d("clunk", Vector3(G.player.x, 1.0, G.player.z), 2.0)
+func _plein() -> void:
+	G.cine.jouer("c2_depart", func(): main.envol.commencer())
+
+const ELISE := ["c2_rou1", "c2_rou3", "c2_sat1", "c2_ph3", "c2_ss1"]
+func parler_elise() -> void:
+	var id: String = ["c2_fret", "c2_dep4", "c2_rou1", "c2_sat1", "c2_lum5", "c2_as1", "c2_ss1", "c2_do4"][clampi(etape / 2, 0, 7)]
+	dit([id])
+	var a = G.equipe.gens.elise
+	if a.h: a.h.dire(id, float(G.radio.lines[id].dur))
+
+# ------------------------------------------------------------------ les déclencheurs
+func tick(dt: float) -> void:
+	heure = move_toward(heure, heure_but, dt * 0.02)
+	var P = G.player
+	var z: String = Grid.zone_at(P.x, P.z)
+	var v = main.voit
+	match etape:
+		1:
+			if pres("fret1", 16.0) or P.guns.size() > 1: va(2)
+		2:
+			if pres("voiturettes", 34.0): dit(["c2_dep1"]); va(3)
+		4:
+			if v: dit(["c2_dep3", "c2_dep4"]); va(5)
+		5:
+			if v and v.parcours > 140.0 and une_fois("rou1"): dit(["c2_rou1", "c2_rou2"])
+			if v and v.parcours > 520.0 and une_fois("rou2"): dit(["c2_rou3", "c2_rou4"])
+			if z == "satellite": dit(["c2_sat1", "c2_sat2"]); va(6)
+		6:
+			if pres("vue_t2", 9.0) and une_fois("lumiere"):
+				heure = 20.4; heure_but = 20.4; main.ciel_force()
+				G.cine.jouer("c2_lumiere", func(): va(7))
+		7:
+			if z == "terminal2" or pres("pharmacie2", 30.0): dit(["c2_t21", "c2_ph1"]); va(8)
+		9:
+			if AeroNiveau.actuel != M.dehors and M.reperes.chef.n == AeroNiveau.actuel: va(10)
+		11:
+			if M.reperes.courant1.n == AeroNiveau.actuel and une_fois("ss"): dit(["c2_ss1", "c2_ss2"])
+		14:
+			if pompe > 0.0:
+				pompe = maxf(0.0, pompe - dt)
+				G.hud.lieu("Jerricans · %d %%" % int((1.0 - pompe / PLEIN) * 100.0))
+				if int(pompe / 6.0) != int((pompe + dt) / 6.0): G.noise(Vector3(P.x, 1.0, P.z), 45.0, "cri")
+				if pompe <= 0.0: dit(["c2_ca2"]); va(15); G.say("JERRICANS PLEINS", Color("#cfe0c0"))
+	# ceux de l'hôtel regardent qui passe
+	for g in gens + [{"h": kerven}]:
+		var h: Humain = g.h
+		if h == null: continue
+		var d := h.position.distance_to(Vector3(P.x, P.y, P.z))
+		h.visible = d < 90.0 and not (h == kerven and G.cine.actif)
+		h.process_mode = Node.PROCESS_MODE_INHERIT if d < 30.0 else Node.PROCESS_MODE_DISABLED
+		h.regarde = Vector3(P.x, P.y + 1.6, P.z) if d < 5.0 else null

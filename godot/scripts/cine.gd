@@ -8,9 +8,9 @@ extends Node3D
 signal finie(id: String)
 
 const RADIOS := ["ROUSSEL", "VALCOURT", "PILOTE", "OPÉRATEUR", "ROUSSEL · CANAL INTERNE"]
-const QUI := {"JULIEN": "julien", "ÉLISE": "elise", "CAMILLE": "camille", "MARC": "marc", "ROUSSEL": "roussel",
+var QUI := {"JULIEN": "julien", "ÉLISE": "elise", "CAMILLE": "camille", "MARC": "marc", "ROUSSEL": "roussel",
 	"VALCOURT": "valcourt", "PILOTE": "pilote", "INÈS": "ines", "HUBERT": "hubert", "SAMI": "sami", "ROUSSEL · CANAL INTERNE": "roussel"}
-const COUL := {"JULIEN": Color("#e8e0c8"), "ÉLISE": Color("#9fd8e8"), "CAMILLE": Color("#e8b8a0"), "MARC": Color("#b8d8a0"),
+var COUL := {"JULIEN": Color("#e8e0c8"), "ÉLISE": Color("#9fd8e8"), "CAMILLE": Color("#e8b8a0"), "MARC": Color("#b8d8a0"),
 	"VALCOURT": Color("#8fc8f0"), "PILOTE": Color("#d0c0f0"), "HUBERT": Color("#e0c070")}
 
 var actif := false

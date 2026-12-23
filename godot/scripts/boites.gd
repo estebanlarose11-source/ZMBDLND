@@ -21,6 +21,9 @@ static func stamp() -> void:
 		var a: float = (TAILLE.z if tourne else TAILLE.x) * 0.5; var b: float = (TAILLE.x if tourne else TAILLE.z) * 0.5
 		Grid.add_mince(l[1] - a, l[2] - b, l[1] + a, l[2] + b, 0.8)
 
+## Où elles sont (à l'aéroport : une seule, boites_aero.gd).
+func lieux() -> Array: return LIEUX
+
 func build() -> void:
 	var bois := StandardMaterial3D.new(); bois.albedo_texture = load("res://assets/ph/tex/weathered_plank_siding_diff.jpg") if ResourceLoader.exists("res://assets/ph/tex/weathered_plank_siding_diff.jpg") else null
 	bois.albedo_color = Color(0.42, 0.27, 0.16) if bois.albedo_texture == null else Color(0.8, 0.66, 0.5); bois.roughness = 0.72; bois.uv1_triplanar = true; bois.uv1_scale = Vector3.ONE * 1.1
@@ -28,7 +31,7 @@ func build() -> void:
 	var lueur := StandardMaterial3D.new(); lueur.albedo_color = Color(0.5, 0.28, 0.02); lueur.emission_enabled = true; lueur.emission = Color(1.0, 0.62, 0.12); lueur.emission_energy_multiplier = 1.5
 	var rayon := ShaderMaterial.new(); rayon.shader = Shader.new()
 	rayon.shader.code = "shader_type spatial;\nrender_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled, fog_disabled;\nuniform float k = 1.0;\nvoid fragment(){ float f = pow(abs(dot(NORMAL, VIEW)), 2.5); float d = clamp((length(VERTEX) - 5.0) / 14.0, 0.0, 1.0); ALBEDO = vec3(1.0, 0.72, 0.28); ALPHA = f * pow(UV.y, 1.6) * 0.16 * d * k * (0.88 + 0.12 * sin(TIME * 2.0)); }"
-	for l in LIEUX:
+	for l in lieux():
 		var n := Node3D.new(); n.position = Vector3(l[1], Rues.floor_y(l[1], l[2]), l[2]); n.rotation.y = l[3]; add_child(n)
 		var vrai := Cat.has("objet/coffre") and Cat.has("objet/coffre_couvercle")
 		if vrai: n.add_child(Cat.inst("objet/coffre"))
