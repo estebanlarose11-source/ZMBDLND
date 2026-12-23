@@ -24,11 +24,27 @@ func commencer() -> void:
 	t = 0.0; _l = 0; G.mode = "fin"
 	G.main.histoire.heure = 30.0; G.main.histoire.heure_but = 30.0; G.main.ciel_force()
 	G.main.changer(M.dehors, false)
-	avion = Cat.inst("aero/petit"); add_child(avion)
+	avion = Cat.inst("aero/petit"); add_child(avion); _en_vol()
 	ui.visible = true; noir.modulate.a = 1.0; titre.text = ""
 	G.hud.visible = false; G.weapons.vm_root.visible = false; G.player.torch.visible = false
 	if ResourceLoader.exists("res://assets/sfx/bimoteur.ogg"):
 		son.stream = load("res://assets/sfx/bimoteur.ogg"); son.stream.loop = true; son.volume_db = -4.0; son.play()
+
+## Prêt à voler : sans les sangles ni les plots qui l'attachaient au sol, et l'hélice tourne (pales floues, disque léger).
+var _pales: Array = []
+func _en_vol() -> void:
+	_pales = []
+	for n in ["Object_72", "Object_116"]:
+		var a = avion.find_child(n, true, false)
+		if a: a.visible = false
+	var h = avion.find_child("Object_39", true, false)
+	if h == null or not h is MeshInstance3D: return
+	h.transparency = 0.6; _pales.append(h)
+	for i in 2:
+		var g: MeshInstance3D = h.duplicate(); h.get_parent().add_child(g); g.transparency = 0.78 + 0.08 * i; g.rotate_object_local(Vector3.BACK, -0.3 * (i + 1)); _pales.append(g)
+	var d := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = 0.36; c.bottom_radius = 0.36; c.height = 0.002; c.radial_segments = 40; d.mesh = c
+	var m := StandardMaterial3D.new(); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color = Color(0.2, 0.2, 0.22, 0.16); m.roughness = 0.4; m.cull_mode = BaseMaterial3D.CULL_DISABLED; d.material_override = m
+	d.position = h.position; d.rotation.x = PI / 2; h.get_parent().add_child(d)
 
 ## La place de l'avion à l'instant s (vers +z du modèle = vers l'avant ; la piste nord file vers l'est).
 func place(s: float) -> Transform3D:
@@ -42,10 +58,11 @@ func outro(dt := 0.0) -> void:
 	t += dt
 	var a := place(t)
 	avion.global_transform = a
+	for p in _pales: p.rotate_object_local(Vector3.BACK, dt * 41.0)
 	var cam: Camera3D = G.camera
 	var o: Vector3; var v: Vector3; var f := 50.0
 	if t < 6.0: o = a * Vector3(-7.0, 2.6, 15.0 - t); v = a * Vector3(0, 1.4, 1.0); f = 46.0
-	elif t < 13.0: o = Vector3(-250.0, 2.0, -742.0); v = a.origin + Vector3(0, 1.5, 0); f = lerpf(38.0, 26.0, (t - 6.0) / 7.0)
+	elif t < 13.0: o = Vector3(-250.0, 2.0, -742.0); v = a.origin + Vector3(0, 1.5, 0); f = clampf(rad_to_deg(2.0 * atan(8.0 / o.distance_to(v))), 5.0, 46.0)
 	elif t < 20.0: o = a * Vector3(9.0, 3.2, -15.0); v = a * Vector3(0, 1.0, 8.0); f = 58.0
 	else: o = a * Vector3(-10.0, 1.2, 12.0); v = a * Vector3(0, 1.3, 0); f = 48.0
 	cam.global_transform = Transform3D(Basis.looking_at(v - o, Vector3.UP), o); cam.fov = f
