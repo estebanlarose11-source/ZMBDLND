@@ -39,4 +39,5 @@ personnages aux vrais visages ; plusieurs voix, et la voix de Julien quand il r�
 
 ## Ensuite
 
-- [ ] Chapitre 2 (`CHAPITRE-2.md`) : le crash à l'aéroport
+- [x] Version 19 (23 décembre 2026) : le chapitre 2 est dans le jeu (menu, raccourci, suite du chapitre 1) ; fichiers Unreal supprimés
+- [ ] Chapitre 2 (`CHAPITRE-2.md`) : ses retours, les voix, la vitesse sur sa GTX 1050 Ti. À l'origine : le crash à l'aéroport

@@ -2,9 +2,9 @@
 
 Suite directe du chapitre 1. Nouvelle carte (un grand aéroport), nouvelle ambiance. À la fin, on décolle : départ du chapitre 3.
 
-**État (23 décembre 2026)** : construit et jouable du début à la fin dans le projet, mais **pas dans le jeu installable** : le propriétaire
-regarde d'abord les captures, puis décide. Lancer : `godot --path godot res://scenes/aero.tscn`. Les voix n'existent pas encore
-(sous-titres seulement).
+**État (23 décembre 2026)** : **dans le jeu depuis la version 19**, à la demande du propriétaire : ligne « Chapitre 2 : Le Pont aérien » du menu,
+raccourci « The Last Breath (chapitre 2) », ou bouton à la fin du chapitre 1. Dans le projet : `godot --path godot -- --chapitre=2`.
+Les voix n'existent pas encore (sous-titres seulement).
 
 Plan demandé le 22 décembre : **plus de camp de quarantaine** (remplacé par le dépôt des voiturettes électriques) ; **crash de
 l'hélicoptère à l'autre bout du site** ; **Satellite** avec butin, petite boîte mystère et courte scène ; **hôtel des survivants

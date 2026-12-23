@@ -35,11 +35,17 @@
    - **Tas dans les rues** : `encombre.gd`, quantité `ville.encombre` ; `-- --tas` donne leur place.
    - Photos `--vite` : les lampes sont éteintes ; pour juger la torche, sans `--vite` (4 min).
    - `compte:Batiments` et `mesure:0` dans `--vues` : ce qui coûte à dessiner.
-9. Chapitre 2 (construit la nuit du 23 décembre 2026, **pas dans le menu ni dans l'installateur** tant que le propriétaire ne l'a pas demandé) :
+9. Chapitre 2 (construit la nuit du 23 décembre 2026, **dans le menu et l'installateur depuis la version 19**, à sa demande) :
    - Lancer : `godot --path godot res://scenes/aero.tscn` (`-- --quality=2`). Code : `scripts/aero/` (`lieux/` = les bâtiments, `histoire.gd` = les
      17 étapes, `scenes.gd` = les cinématiques, `voiturette.gd`, `reseau_aero.gd` = à deux, `sauvegarde_aero.gd` = son propre fichier).
    - Essais sans écran : `res://scenes/aero.tscn -- --essai=histoire` (36), `portes` (30), `butin` (58), `route` (16), `sauve` (21) ; à deux :
      `--essai=duo_hote` et `--essai=duo_invite` en même temps avec `ZMB_DUO=<dossier vide>` (35 et 33). `--essai=carte` refait la petite carte.
    - Images : `-- --photos=<liste.json>` (`tools/aero/photos_jeu.gd`). Une seule image à la fois (10 Go de mémoire en rendu logiciel).
-   - À faire s'il est inséré : bouton dans le menu, fichiers dans l'export (`fluide.py`, ordre du .pck, shaders), voix (sous-titres seulement
-     pour l'instant), essai de vitesse sur la GTX 1050 Ti (3 000 à 4 500 dessins par image à l'hôtel et au terminal 1).
+   - Changer de chapitre = relancer le jeu (`G.ouvrir_chapitre(n)`, `--chapitre=2` ; un chapitre à la fois en mémoire). Le dernier chapitre
+     ouvert est retenu (`user://chapitre.txt`, `G.chapitre_voulu()`) ; raccourci « The Last Breath (chapitre 2) ». Écran titre : `chapitre`
+     dans `hud.gd` / `hud_aero.gd`. Fin du chapitre 1 gagnée : bouton « Continuer : chapitre 2 ». Records et sauvegardes séparés. À deux, il
+     faut être dans le même chapitre (`reseau.version()`). Essai : `--essai=chapitre` (5).
+   - Export : `tools/ordre_aero.txt` (ordre de lecture, fait par `tools/ordre.sh`), morceaux `suite` de `data/hd.json` lus au lancement
+     (`Precharge.start(2)`), matières par `ZB_MATIERES=1` pendant un essai. **Limite : l'installateur doit rester sous 2 147 483 648 octets**.
+   - Reste : les voix (sous-titres seulement), l'essai de vitesse sur la GTX 1050 Ti (3 000 à 4 500 dessins par image à l'hôtel et au
+     terminal 1).

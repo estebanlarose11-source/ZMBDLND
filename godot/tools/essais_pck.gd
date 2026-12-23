@@ -4,6 +4,6 @@ extends SceneTree
 func _init() -> void:
 	var p := PCKPacker.new()
 	p.pck_start("res://../build/essais.pck")
-	for f in DirAccess.get_files_at("res://tools"):
-		if f.ends_with(".gd"): p.add_file("res://tools/" + f, "res://tools/" + f)
+	for d in ["res://tools/", "res://tools/aero/"]:
+		for f in DirAccess.get_files_at(d): if f.ends_with(".gd"): p.add_file(d + f, d + f)
 	p.flush(); quit()
