@@ -153,8 +153,11 @@ static func habiller(M) -> void:
 			var c := Vector3((f[1] + f[3]) / 2, f[5], (f[2] + f[4]) / 2) + B.z * e
 			if brut:                                                  # un mur brut ne s'habille que du côté abrité
 				var zo: Array = f[0].zone_de(c.x + B.z.x * 0.8, c.z + B.z.z * 0.8)
+				if zo.is_empty() and f[5] < 0.5 and f[0] == M.dehors and f[6] > 3.0:
+					M.n = f[0]; _facade(M, c, B, maxf(absf(f[3] - f[1]), absf(f[4] - f[2])), f[6] - f[5], m); continue
 				if f[5] > 0.5 or zo.is_empty() or float(zo[5]) == 0.0 or not (String(zo[4]).left(4) in ["hang", "fret", "depo", "tour", "pomp", "gare"]): continue
 			M.n = f[0]; _mur(M, c, B, maxf(absf(f[3] - f[1]), absf(f[4] - f[2])), f[6] - f[5], m)
+	var t1 := Time.get_ticks_msec()
 	for v in M.niveaux:
 		M.n = v
 		for z in v.zones:
@@ -162,12 +165,42 @@ static func habiller(M) -> void:
 			if not (nom.begins_with("terminal") or nom.begins_with("jetee") or nom.begins_with("sous") or nom in ["hotel", "chambres", "satellite", "gare", "depot"]): continue
 			if nom.begins_with("terminal") and z[2] - z[0] < 100: continue        # les boutiques, déjà comptées dans le hall
 			_sol(M, z, nom)
-	_ilots(M)
+	var t2 := Time.get_ticks_msec(); _ilots(M); print("AEROPORT décor temps : murs %d, sols %d, îlots %d ms" % [t1 - t0, t2 - t1, Time.get_ticks_msec() - t2])
 	for q in M.corps:
 		if M.alea.randf() < 0.85: M.n = q.n; tache(M, ["d_sang0", "d_sang1"][M.alea.randi() % 2], q.x + M.al(-0.3, 0.3), q.z + M.al(-0.3, 0.3), M.al(0.7, 1.3), M.al(0, TAU), 0.016)
 		if M.alea.randf() < 0.25: tache(M, "d_traine", q.x + M.al(-1, 1), q.z + M.al(-1, 1), 1.4, M.al(0, TAU), 0.015)
 	M.n = garde; M.alea.state = alea
 	print("AEROPORT décor : %d murs, %d ms" % [M.faces.size(), Time.get_ticks_msec() - t0]); M.faces.clear()
+
+## Le pied d'une façade, côté tarmac : soubassement, descentes d'eau, portes de service, grilles, coffrets, lampes, coulures.
+static func _facade(M, c: Vector3, B: Basis, l: float, h: float, m: String) -> void:
+	if l < 7.0: return
+	var a := B.get_euler().y; var ici := func(x: float, y: float, z: float) -> Vector3: return c + B * Vector3(x, y, z)
+	M.d.boite_r("beton_sale", ici.call(0, 0, 0.03), Vector3(l, 0.45, 0.06), a); M.d.boite_r("gris", ici.call(0, 3.35, 0.03), Vector3(l, 0.1, 0.06), a, 7)
+	var x = -l / 2 + M.al(1.5, 3.0); var i = M.alea.randi() % 7
+	while x < l / 2 - 1.5:
+		var ou: Vector3 = ici.call(x, 0, 0)
+		if M.quais.any(func(q): return q.distance_to(Vector2(ou.x, ou.z)) < 4.2): x += 1.5; continue
+		match i % 7:
+			0, 4:                                                 # porte de service, marche, applique
+				M.d.boite_r("alu_noir", ici.call(x, 0.0, 0.05), Vector3(1.24, 2.26, 0.1), a, 7); M.d.boite_r("gris" if m != "panneau" else "bleu", ici.call(x, 0.06, 0.09), Vector3(1.06, 2.1, 0.06), a, 7); M.d.boite_r("alu", ici.call(x + 0.4, 1.0, 0.14), Vector3(0.05, 0.16, 0.06), a, 7)
+				M.d.boite_r("beton", ici.call(x, 0.0, 0.5), Vector3(1.5, 0.06, 0.9), a); M.d.boite_r("jaune", ici.call(x, 1.35, 0.125), Vector3(0.44, 0.3, 0.012), a, 7); M.texte("ACCÈS\nRÉSERVÉ", ici.call(x, 1.5, 0.136), a, 0.09, Color("#1b1c1d"))
+				var on: bool = M.alea.randf() < 0.4
+				M.d.boite_r("alu_noir", ici.call(x, 2.5, 0.1), Vector3(0.44, 0.2, 0.18), a, 7); M.d.boite_r("lampe_chaude" if on else "lampe_eteinte", ici.call(x, 2.47, 0.12), Vector3(0.36, 0.03, 0.12), a)
+				if on: M.lampe(ici.call(x, 2.3, 0.7), Color(1.0, 0.8, 0.55), 1.5, 8.0)
+			1, 5:                                                 # descente d'eau, regard, coulure
+				M.d.poutre("alu", ici.call(x, 0.2, 0.12), ici.call(x, h - 0.1, 0.12), 0.14, 0.14); for k in int(h / 1.6): M.p.boite_r("alu_noir", ici.call(x, 0.8 + k * 1.6, 0.1), Vector3(0.22, 0.06, 0.2), a, 7)
+				tache_mur(M, "d_fuite0", ici.call(x + 0.7, minf(h - 1.2, 2.6), 0.035), B, 1.8, 2.4)
+			2:                                                    # grille de ventilation
+				M.d.boite_r("alu_noir", ici.call(x, 1.9, 0.03), Vector3(1.8, 1.0, 0.06), a, 7); for k in 9: M.p.boite_r("alu", ici.call(x, 1.96 + k * 0.1, 0.075), Vector3(1.7, 0.05, 0.03), a, 7)
+				tache_mur(M, "d_sale0", ici.call(x, 1.4, 0.036), B, 2.6, 1.8)
+			3:                                                    # coffrets, câbles, extincteur
+				M.o("ph/power_box_01", ici.call(x, 0, 0.12).x, ici.call(x, 0, 0.12).z, a, 1.0, 0.0, c.y + 1.0); M.d.poutre("noir", ici.call(x, 1.6, 0.07), ici.call(x, 3.3, 0.07), 0.04, 0.04); _extincteur(M, ici.call(x + 0.9, 0, 0.12), a, B)
+				M.d.boite_r("blanc", ici.call(x - 1.1, 1.3, 0.02), Vector3(0.5, 0.7, 0.02), a, 7); papier(M, ici.call(x - 1.1, 1.65, 0.036), B, 0.4, 5)
+			6:                                                    # numéro de secteur, bande jaune et noire
+				M.texte("S%02d" % (M.alea.randi() % 40 + 1), ici.call(x, 2.1, 0.035), a, 0.9, Color("#c9ccca"), null, false)
+				for k in 8: M.d.boite_r("jaune" if k % 2 else "noir", ici.call(x - 1.4 + k * 0.4, 0.5, 0.066), Vector3(0.4, 0.14, 0.012), a, 7)
+		i += 1; x += M.al(3.2, 6.5)
 
 static func _mur(M, c: Vector3, B: Basis, l: float, h: float, m: String) -> void:
 	var a := B.get_euler().y; var bas: bool = String(M.n.nom).begins_with("sous"); var hotel: bool = M.n.nom in ["hotel", "chambres"]
@@ -179,9 +212,13 @@ static func _mur(M, c: Vector3, B: Basis, l: float, h: float, m: String) -> void
 		M.d.boite_r("gris", ici.call(0, 0, 0.012), Vector3(l, 1.1, 0.02), a); M.d.boite_r("jaune", ici.call(0, 1.1, 0.014), Vector3(l, 0.08, 0.024), a, 7)
 		if h > 3.0: M.d.poutre("alu", ici.call(-l / 2, 2.9, 0.12), ici.call(l / 2, 2.9, 0.12), 0.1, 0.1)
 		var xx = -l / 2 + M.al(2.0, 4.0)
+		var pres := []; var g0: Vector3 = ici.call(-l / 2, 0, 0.55); var g1: Vector3 = ici.call(l / 2, 0, 0.55)
+		if h > 4.0:
+			for w in M.n.murs:
+				if w[2] > minf(g0.x, g1.x) - 1.5 and w[0] < maxf(g0.x, g1.x) + 1.5 and w[3] > minf(g0.z, g1.z) - 1.5 and w[1] < maxf(g0.z, g1.z) + 1.5: pres.append(w)
 		while xx < l / 2 - 2.0 and h > 4.0:
 			var q: Vector3 = ici.call(xx, 0, 0.55)
-			if M.n.murs.all(func(w): return Vector2(maxf(maxf(w[0] - q.x, q.x - w[2]), 0.0), maxf(maxf(w[1] - q.z, q.z - w[3]), 0.0)).length() > 1.3 or w[4] > 12.0 or w[4] < 0.0 or (absf(w[2] - w[0]) > 5.0 or absf(w[3] - w[1]) > 5.0)):
+			if pres.all(func(w): return Vector2(maxf(maxf(w[0] - q.x, q.x - w[2]), 0.0), maxf(maxf(w[1] - q.z, q.z - w[3]), 0.0)).length() > 1.3 or w[4] > 12.0 or w[4] < 0.0 or (absf(w[2] - w[0]) > 5.0 or absf(w[3] - w[1]) > 5.0)):
 				M.o(["ph/worn_metal_rack", "ph/metal_tool_chest", "bureau/vestiaire", "ph/painted_wooden_cabinet", "ph/tool_cart", "ph/metal_office_desk", "bureau/armoire_ouverte"][M.alea.randi() % 7], q.x, q.z, a)
 			xx += M.al(4.0, 9.0)
 	elif m != "carreau_mur":
@@ -278,7 +315,7 @@ static func _ilots(M) -> void:
 					if not pc.has(k): pc[k] = []
 					pc[k].append(p)
 		for p in pts: poser.call(p)
-		var pas: float = {"arrivees": 17.0, "tri": 15.0, "archives": 9.5, "nid": 13.0}.get(s[5], 0.0)
+		var pas: float = {"arrivees": 17.0, "tri": 19.0, "archives": 11.0, "nid": 15.0}.get(s[5], 0.0)
 		if pas > 0.0:                                                # de grandes pièces, à peu près alignées : elles coupent la vue
 			var ix := 0; var gx: float = s[1] + pas * 0.5
 			while gx < s[3] - 3.0:

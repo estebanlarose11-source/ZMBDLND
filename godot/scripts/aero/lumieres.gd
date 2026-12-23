@@ -31,14 +31,14 @@ func suivre(o: Vector3, dt: float) -> void:
 	t -= dt; temps += dt
 	if t <= 0.0:
 		t = 0.3
-		var l := []
+		var l := []; var ici: String = AeroNiveau.actuel.nom if AeroNiveau.actuel else ""
 		var c := Vector2i(floori(o.x / 24.0), floori(o.z / 24.0))
 		for j in range(-3, 4):
 			for i in range(-3, 4):
 				for n in cases.get(c + Vector2i(i, j), []):
 					var a: Dictionary = M.lampes[n]
 					var dv: Vector3 = a.p - o; dv.y *= 1.6
-					l.append([dv.length() - a.r * 0.8, n])
+					l.append([dv.length() - a.r * 0.8 + (24.0 if a.get("n", "") != ici else 0.0), n])      # d'abord celles de l'étage
 		l.sort_custom(func(a, b): return a[0] < b[0])
 		var veut := {}
 		var no := 0; var ns := 0; var mo := 0; var ms := 0

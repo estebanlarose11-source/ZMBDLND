@@ -50,10 +50,10 @@ var _dehors := false
 ## Chapitre 2 : un personnage de plus à partir d'un corps du jeu (autres couleurs d'habits, autre taille) : nom → [corps, teinte des habits,
 ## taille, teinte de la tête].
 const VARIANTES := {
-	"kerven": ["valcourt", Color(0.34, 0.42, 0.56), 1.02, Color(1.0, 0.95, 0.9)],
+	"kerven": ["hubert", Color(0.42, 0.5, 0.66), 1.02, Color(1.0, 0.95, 0.9)],
 	"sv_a": ["ines", Color(0.95, 0.72, 0.5), 0.98, Color(1, 1, 1)], "sv_b": ["sami", Color(0.6, 0.75, 0.55), 1.0, Color(1, 0.96, 0.92)],
 	"sv_c": ["camille", Color(0.55, 0.7, 0.95), 0.96, Color(0.92, 0.85, 0.8)], "sv_d": ["marc", Color(0.85, 0.55, 0.45), 1.01, Color(0.95, 0.88, 0.82)],
-	"sv_e": ["hubert", Color(0.65, 0.68, 0.8), 0.99, Color(1, 1, 1)],
+	"sv_e": ["sami", Color(0.8, 0.55, 0.4), 1.03, Color(0.82, 0.7, 0.62)],
 }
 
 static func existe(nom: String) -> bool:

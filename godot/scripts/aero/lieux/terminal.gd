@@ -50,8 +50,7 @@ func _hall() -> void:
 	for x in range(30, 476, 14):
 		if absf(x - 300) < 14: continue
 		var za := z(120.27)
-		if x % 28 == 2: M.d.boite("rideau_fer", x - 2.2, 0, za - 0.06, x + 2.2, 3.6, za + 0.06); M.d.boite("jaune", x - 2.5, 0, za - 0.1, x - 2.2, 3.8, za + 0.1); M.d.boite("jaune", x + 2.2, 0, za - 0.1, x + 2.5, 3.8, za + 0.1)
-		else: M.d.boite("acier", x - 0.6, 0, za - 0.05, x + 0.6, 2.2, za + 0.05)
+		if x % 28 == 2: M.quais.append(Vector2(x, za)); M.d.boite("rideau_fer", x - 2.2, 0, za - 0.06, x + 2.2, 3.6, za + 0.06); M.d.boite("jaune", x - 2.5, 0, za - 0.1, x - 2.2, 3.8, za + 0.1); M.d.boite("jaune", x + 2.2, 0, za - 0.1, x + 2.5, 3.8, za + 0.1)
 	# façades
 	var portes := []
 	for i in 9: portes.append([24.0 + 52.0 * i, 5.0])

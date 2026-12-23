@@ -111,17 +111,21 @@ func _salon() -> void:
 	M.d.teinte = Color.WHITE; M.texte("ILS NOUS CHERCHENT", Vector3(195.86, y + 2.75, 159), -PI / 2, 0.24, Color("#7e2318"))
 	# le restaurant
 	M.mur(262, Z0, 262, 166, y, h, "papier", 0.2); M.mur(262, 174, 262, Z1, y, h, "papier", 0.2)
-	for i in 7:
-		for j in 4:
-			if j == 1 and i > 3: continue
-			var p := Vector2(202 + i * 8.0, 156.5 + j * 8.4); M.o("aero/tables", p.x, p.y, M.al(-0.1, 0.1), 1.0, 0.85)
-			if (i + j) % 2 == 0: M.lampe(Vector3(p.x, y + 2.1, p.y), Color(1.0, 0.7, 0.4), 2.4, 9.5); M.d.fut("alu_noir", Vector3(p.x, y + 2.2, p.y), 0.26, 0.05, 0.22, 14); M.d.fut("lampe_chaude", Vector3(p.x, y + 2.17, p.y), 0.2, 0.2, 0.04, 14); M.d.poutre("alu_noir", Vector3(p.x, y + 2.4, p.y), Vector3(p.x, h, p.y), 0.02, 0.02)
-			if M.alea.randf() < 0.6: M.d.fut("blanc", Vector3(p.x + 0.2, y + 0.9, p.y), 0.13, 0.13, 0.02, 12); M.d.fut("verre_sale", Vector3(p.x - 0.2, y + 0.9, p.y + 0.1), 0.035, 0.04, 0.12, 8)
+	var pris := [[208.0, 162.0, 216.0, 162.0], [222.0, 178.0, 230.0, 178.0], [240.0, 155.0, 260.0, 158.0], [240.0, 162.0, 248.0, 162.0], [250.0, 178.0, 258.0, 178.0], [195.0, 175.0, 197.5, 186.0]]
+	for i in 10:
+		for j in 6:
+			var p := Vector2(200.5 + i * 6.2, [156.2, 161.2, 166.2, 173.8, 178.8, 183.6][j])
+			if pris.any(func(q): return p.x > q[0] - 1.9 and p.x < q[2] + 1.9 and p.y > q[1] - 1.7 and p.y < q[3] + 1.7) or M.alea.randf() < 0.1: continue
+			M.o("aero/tables", p.x, p.y, M.al(-0.1, 0.1) + (PI / 2 if M.alea.randf() < 0.3 else 0.0), 1.0, 0.85)
+			if (i + j) % 3 == 0: M.lampe(Vector3(p.x, y + 1.95, p.y), Color(1.0, 0.7, 0.4), 3.0, 8.0); M.d.fut("alu_noir", Vector3(p.x, y + 2.2, p.y), 0.26, 0.05, 0.22, 14); M.d.fut("lampe_chaude", Vector3(p.x, y + 2.17, p.y), 0.2, 0.2, 0.04, 14); M.d.poutre("alu_noir", Vector3(p.x, y + 2.4, p.y), Vector3(p.x, h, p.y), 0.02, 0.02)
+			for k in M.alea.randi_range(0, 3):                     # assiettes, verres, carafes, bougies
+				var g := p + Vector2(M.al(-0.28, 0.28), M.al(-0.28, 0.28)); M.p.fut("blanc", Vector3(g.x, y + 0.9, g.y), 0.12, 0.12, 0.018, 12); M.p.fut("verre_sale", Vector3(g.x + 0.17, y + 0.9, g.y + 0.06), 0.032, 0.038, 0.12, 8)
+			if M.alea.randf() < 0.35: M.p.fut("blanc", Vector3(p.x, y + 0.9, p.y), 0.03, 0.03, 0.12, 8); M.p.fut("lampe_chaude", Vector3(p.x, y + 1.02, p.y), 0.008, 0.002, 0.03, 6)
 	M.d.boite("bois", 240, y, 155, 260, y + 1.1, 155.7); M.d.boite("marbre", 239.9, y + 1.1, 154.9, 260.1, y + 1.16, 155.9, 7); a0.mur(240, 155, 260, 155.8, 1.15); M.o("aero/cafe", 244, 155.3, 0, 1.0, 0.0, y + 1.16); M.fouiller(250, 153.9, "cuisine", 1.0); M.o("magasin/frigo", 258, 153, 0)
 	# l'infirmerie et la salle radio
 	M.cloison(262, 166, X1, 166, y, h, [[270, 1.6, 2.3], [287, 5.0, 2.8], [296.5, 4.0, 2.8]], "platre", 0.2); M.cloison(262, 174, X1, 174, y, h, [[270, 1.6, 2.3], [290, 1.6, 2.3]], "platre", 0.2); M.mur(279, Z0, 279, 166, y, h, "platre", 0.2); M.mur(280, 174, 280, Z1, y, h, "platre", 0.2)
 	for i in 3: M.o("hopital/lit", 264.6 + i * 5, 155.4, PI / 2, 0.75, 0.9); M.o("hopital/perfusion", 266.6 + i * 5, 153.4, 0)
-	M.o("labo/armoire_labo", 277.6, 160, -PI / 2); M.fouiller(276.4, 160, "medic", 1.0); M.lampe(Vector3(270, y + 2.8, 159), Color(1.0, 0.93, 0.82), 2.2, 11.0); M.d.boite("lampe", 268, h - 0.05, 158.8, 272, h - 0.02, 159.2, 7); M.texte("INFIRMERIE", Vector3(270, y + 2.6, 166.12), 0, 0.26, Color("#8f2a1e")); M.repere("infirmerie", 271, 163, 0.0, null, a0)
+	M.o("labo/armoire_labo", 277.6, 160, -PI / 2); M.fouiller(276.4, 160, "medic", 1.0); M.lampe(Vector3(270, y + 2.1, 159), Color(1.0, 0.93, 0.82), 1.2, 11.0); M.d.boite("lampe", 268, h - 0.05, 158.8, 272, h - 0.02, 159.2, 7); M.texte("INFIRMERIE", Vector3(270, y + 2.6, 166.12), 0, 0.26, Color("#8f2a1e")); M.repere("infirmerie", 271, 163, 0.0, null, a0)
 	for i in 3: M.o("ph/metal_office_desk", 283 + i * 4.4, 186, PI, 1.0); M.o("labo/ordinateur" if i != 1 else "ph/vintage_radio_transceiver", 283 + i * 4.4, 186, PI, 0.9 if i != 1 else 1.4, 0.0, y + 0.78); M.o("labo/chaise_bureau", 283 + i * 4.4, 184.6, 0.3, 1.0, 0.0)
 	M.d.boite("noir", 281, y + 1.4, Z1 - 1.05, 299, y + 2.9, Z1 - 0.95, 7); M.d.boite("lampe_verte", 286, y + 1.6, Z1 - 1.08, 292, y + 2.7, Z1 - 1.05, 7); M.lampe(Vector3(288, y + 2.0, 185), Color(0.5, 1.0, 0.7), 1.4, 7.0); M.texte("SALLE RADIO", Vector3(290, y + 2.6, 173.88), PI, 0.26, Color("#2b3a44")); M.repere("radio_hotel", 288, 182, 0.0, null, a0); M.fouiller(297, 180, "bureau", 0.9)
 	_vie(y, h)

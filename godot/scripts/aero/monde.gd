@@ -23,6 +23,7 @@ var b := AeroBati.new()          # grands volumes, visibles de loin
 var d := AeroBati.new()          # détails (disparaissent au loin)
 var p := AeroBati.new()          # petites choses : produits, papiers, affiches (on ne les voit que de près)
 var groupes := {}                # niveau → {Gros, Details, Petits, Objets} : ce qui se cache d'un coup
+var quais: Array = []            # rideaux de quai déjà posés sur une façade (Vector2) : _facade les laisse libres
 var faces: Array = []            # murs intérieurs à habiller (AeroMeubles.habiller)
 var niveaux: Array[AeroNiveau] = []
 var portes: Array = []           # passages d'un niveau à l'autre
@@ -318,7 +319,7 @@ func _large(s: String) -> float:
 # ------------------------------------------------------------------ lampes
 ## Une lampe : s'allume pour de vrai quand on est près (réserve de lumières), son verre brille toujours.
 func lampe(p: Vector3, c := Color(1.0, 0.93, 0.82), e := 2.0, r := 12.0, spot := false, vit := 0.0) -> void:
-	lampes.append({"p": p, "c": c, "e": e, "r": r, "spot": spot, "vit": vit, "k": al(0, 9)})
+	lampes.append({"p": p, "c": c, "e": e, "r": r, "spot": spot, "vit": vit, "k": al(0, 9), "n": n.nom if n else ""})
 
 ## Dalle lumineuse au plafond + sa lampe ; allumee = false : éteinte.
 func neon(x: float, y: float, z: float, l := 2.4, w := 0.3, allumee := true, e := 1.6, r := 11.0, c := "lampe", vit := 0.0) -> void:
@@ -331,7 +332,7 @@ func neon(x: float, y: float, z: float, l := 2.4, w := 0.3, allumee := true, e :
 func mur(x0: float, z0: float, x1: float, z1: float, y0: float, y1: float, m := "platre", ep := 0.2, m2 := "", solide := true, B: AeroBati = null) -> void:
 	if B == null: B = b
 	if m2 == "": m2 = m
-	if solide and y1 - y0 > 2.6 and maxf(absf(x1 - x0), absf(z1 - z0)) > 2.4: faces.append([n, x0, z0, x1, z1, y0, y1, m, m2, ep])
+	if (solide or m == "beton") and y1 - y0 > 2.6 and maxf(absf(x1 - x0), absf(z1 - z0)) > 2.4: faces.append([n, x0, z0, x1, z1, y0, y1, m, m2, ep])
 	var e := ep / 2
 	if absf(x1 - x0) > absf(z1 - z0):
 		var a := minf(x0, x1); var c := maxf(x0, x1)

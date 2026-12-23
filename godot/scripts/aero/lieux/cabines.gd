@@ -55,6 +55,7 @@ func _cabine(p: Dictionary) -> void:
 	bloc("strie", 3.0, Y - 0.06, ez + 0.1, Vector3(3.2, 0.05, 2.6)); bloc("panneau", 3.0, Y + 2.25, ez + 0.1, Vector3(3.2, 0.05, 2.6), 7); bloc("panneau", 3.0, Y, ez + 1.4, Vector3(3.2, 2.3, 0.05)); bloc("panneau", 3.0, Y, ez - 1.25, Vector3(3.2, 2.3, 0.05))
 	mur(1.75, ez + 1.2, 5.4, ez + 1.45); mur(1.75, ez - 1.35, 3.2, ez - 1.15); mur(5.2, ez - 0.2, 5.4, ez + 1.4)
 	# --- la cabine : planche, parois à hublots, coffres à bagages
+	M.d.teinte = Color("#a3a5a4")
 	var za := -14.4; var zb := 15.4; var N := 34; var pas := (zb - za) / N
 	q("moquette", Vector3(-1.36, Y, za), Vector3(-1.36, Y, zb), Vector3(1.36, Y, zb), Vector3(1.36, Y, za)); q("moquette", Vector3(1.36, Y, za), Vector3(1.36, Y, zb), Vector3(-1.36, Y, zb), Vector3(-1.36, Y, za))
 	for i in N:
@@ -71,7 +72,18 @@ func _cabine(p: Dictionary) -> void:
 				_pli("blanc" if k != 1 else "gris", pa, pb, pc, pd)
 			if z < 11.4 and z > za + 1.4: bloc("blanc", s * 1.28, Y + 1.62, z + pas / 2, Vector3(0.62, 0.36, pas - 0.02), 7)
 		if i % 3 == 0 and z < 14: q("lampe" if i % 9 else "lampe_eteinte", Vector3(-0.12, Y + 2.14, z + 0.8), Vector3(0.12, Y + 2.14, z + 0.8), Vector3(0.12, Y + 2.14, z), Vector3(-0.12, Y + 2.14, z)); q("lampe" if i % 9 else "lampe_eteinte", Vector3(-0.12, Y + 2.14, z), Vector3(0.12, Y + 2.14, z), Vector3(0.12, Y + 2.14, z + 0.8), Vector3(-0.12, Y + 2.14, z + 0.8))
-		if i % 6 == 3 and z < 14: var l := w(0, z, Y + 1.9); M.lampe(l, Color(1.0, 0.86, 0.68), 1.0, 6.0, false, 1.0 if i == 21 else 0.0)
+		if i % 6 == 3 and z < 14: var l := w(0, z, Y + 1.45); M.lampe(l, Color(1.0, 0.86, 0.68), 0.42, 6.0, false, 1.0 if i == 21 else 0.0)
+	for i in N:                                                   # stores à demi baissés, plinthe, filets lumineux au sol, panneaux des rangs
+		var z := za + i * pas; if z > 11.0 or z < za + 1.4: continue
+		for s in [-1.0, 1.0]:
+			var store: float = [0.0, 0.12, 0.3, 0.42][M.alea.randi() % 4]
+			if store > 0.0: M.d.teinte = Color("#8f9294"); _pli("blanc", Vector3(1.77 * s, Y + 1.4, z + pas * 0.33), Vector3(lerpf(1.77, 1.83, store / 0.45) * s, Y + 1.4 - store, z + pas * 0.33), Vector3(lerpf(1.77, 1.83, store / 0.45) * s, Y + 1.4 - store, z + pas * 0.67), Vector3(1.77 * s, Y + 1.4, z + pas * 0.67)); M.d.teinte = Color("#a3a5a4")
+			bloc("lampe_jaune" if i % 5 else "lampe_eteinte", s * 0.27, Y + 0.005, z + pas / 2, Vector3(0.02, 0.012, pas * 0.7)); bloc("alu_noir", s * 1.0, Y + 1.6, z + pas / 2, Vector3(0.3, 0.025, 0.2)); bloc("lampe_chaude" if (i * 7 + int(s)) % 5 == 0 else "lampe_eteinte", s * 0.92, Y + 1.594, z + pas / 2, Vector3(0.05, 0.01, 0.05))
+			if M.alea.randf() < 0.14: bloc("noir", s * 1.0, Y + 1.66, z + pas / 2, Vector3(0.1, 0.3, pas - 0.1), 7); M.o(M.choix(["rue/valise", "aero/valise_rouge"]), w(s * 1.1, z + pas / 2).x, w(s * 1.1, z + pas / 2).z, ry + PI / 2, 0.45, 0.0, Y + 1.7)
+	M.d.teinte = Color.WHITE
+	bloc("bleu", 0, Y + 1.98, 11.3, Vector3(0.5, 0.16, 0.05), 7); M.texte("SORTIE", w(0, 11.27, Y + 2.06), ry + PI, 0.1, Color("#f0efe8"))
+	for i in 26:                                                  # ce que les gens ont laissé
+		var a := w(M.al(-1.5, 1.5), M.al(za + 2, 11.0)); AeroMeubles.papier(M, Vector3(a.x, Y + 0.016 + i * 0.0004, a.z), Basis(Vector3.UP, M.al(0, 6)) * Basis(Vector3.RIGHT, -PI / 2), M.al(0.18, 0.28), M.alea.randi() % 8)
 	mur(-2.0, za - 0.2, -1.5, zb); mur(1.5, za - 0.2, 2.0, ez - 0.72); mur(1.5, ez + 0.72, 2.0, zb); mur(-2, za - 0.3, 2, za)
 	bloc("blanc", 0, Y, za, Vector3(3.6, 2.2, 0.06), 7)
 	# les rangs de sièges
@@ -83,7 +95,7 @@ func _cabine(p: Dictionary) -> void:
 		if i % 4 == 1: var a := w(M.al(-0.2, 0.2), z + 0.4); M.o(M.choix(["aero/valise_rouge", "rue/valise", "rue/valise_cuir"]), a.x, a.z, M.al(0, 6), 0.75, 0.0, Y + 0.12, PI / 2)
 		if i % 5 == 2: var a := w(0.0, z); M.infecte(a.x, a.z, "avion")
 		if i % 6 == 3: var a := w(1.0 if i % 2 else -1.0, z + 0.2); M.fouiller(a.x, a.z, "valise", 0.6, Y)
-		if M.alea.randf() < 0.4: var b := w(M.al(-1.4, 1.4), z, Y + 1.62); M.d.boite_r("jaune", b - Vector3(0, 0.5, 0), Vector3(0.09, 0.12, 0.09), ry, 7); M.d.poutre("blanc", b, b - Vector3(0, 0.4, 0), 0.01, 0.01)    # masques à oxygène tombés
+		if M.alea.randf() < 0.4: var b := w(M.al(-1.4, 1.4), z, Y + 1.62); M.d.fut("jaune", b - Vector3(0, 0.42, 0), 0.035, 0.045, 0.07, 10); M.d.poutre("blanc", b, b - Vector3(0, 0.36, 0), 0.006, 0.006)    # masques à oxygène tombés
 	# l'office avant et arrière, les toilettes, la porte du cockpit
 	bloc("alu", -1.1, Y, 12.6, Vector3(1.0, 1.9, 1.3)); mur(-1.7, 11.95, -0.6, 13.25); bloc("alu", 1.15, Y, 12.0, Vector3(0.9, 1.9, 0.8)); mur(0.7, 11.6, 1.7, 12.4)
 	for k in 6: bloc("blanc" if k % 2 else "bleu", -0.59, Y + 0.15 + (k % 3) * 0.55, 12.3 + (k / 3) * 0.6, Vector3(0.02, 0.48, 0.5), 7)
