@@ -40,7 +40,7 @@ func lancer(f: String) -> void:
 		P.pitch = float(e.get("pitch", 0.0)); P.vx = 0.0; P.vz = 0.0
 		P.y = Rues.floor_y(P.x, P.z)
 		Grid.flow_now(P.x, P.z)
-		if e.has("arme"): m.film_gun(e.arme) if m.has_method("film_gun") else null
+		if e.has("arme"): G.weapons.take_gun(e.arme); await _im(24)
 		P.torch_on = bool(e.get("lampe", m.histoire.heure > 19.8))
 		if int(e.get("etape", 0)) >= 1: G.equipe.suivre_niveau()
 		if e.has("voiture"):
@@ -49,6 +49,7 @@ func lancer(f: String) -> void:
 			P.yaw = v.cap; m._asseoir()
 		if e.has("equipe"): var q = G.equipe.gens.get("elise"); if q: q.x = P.x - sin(P.yaw) * float(e.equipe[0]) + cos(P.yaw) * float(e.equipe[1]); q.z = P.z - cos(P.yaw) * float(e.equipe[0]) - sin(P.yaw) * float(e.equipe[1])
 		await _im(int(e.get("attend", 9)))
+		for i in 4: m.lum.suivre(m.cam.global_position, 0.4)      # les lampes du lieu, tout de suite à pleine lumière
 		if e.has("debug"):
 			m.set_process(false); m._vus = "x"
 			for nom in m.M.groupes:
@@ -78,11 +79,23 @@ func lancer(f: String) -> void:
 				if t >= float(e.a[k]): await _clic("%s_%d" % [e.nom, k]); k += 1
 			if G.mode == "cine": G.cine._fin()
 			await _im(3); continue
+		if e.has("envol"):                                       # le décollage : [secondes…]
+			m.set_process(false); m.envol.commencer()
+			for i in e.envol.size():
+				m.envol.t = float(e.envol[i]); m.envol._l = 2
+				for j in 10: m.envol.outro(0.0); m._ambiance(0.1, m.cam.global_position); await get_tree().process_frame
+				m.envol.titre.text = ""
+				await _clic("%s_%d" % [e.nom, i])
+			m.set_process(true); continue
 		if e.has("cam"):
 			var c: Array = e.cam
 			m.set_process(false)
 			G.hud.visible = false; G.weapons.vm_root.visible = false
 			var o := Vector3(c[0], c[1], c[2])
+			if e.has("voiture") and m.voit:                       # vue de l'extérieur : les coordonnées partent de la voiturette
+				var T: Transform3D = m.voit.global_transform; o = T * o; var w := T * Vector3(c[3], c[4], c[5]); c = [0, 0, 0, w.x, w.y, w.z]
+				var ju := Humain.creer("julien"); m.add_child(ju); var he: Node3D = G.equipe.gens.elise.h      # Julien au volant (en jeu on ne se voit pas)
+				ju.global_transform = m.voit.siege(0) * G.equipe.gens.elise.global_transform.affine_inverse() * he.global_transform; ju.jouer("assis", 0.0)
 			m.cam.global_transform = Transform3D(Basis.looking_at(Vector3(c[3], c[4], c[5]) - o, Vector3.UP), o); m.cam.fov = float(e.get("fov", 60.0))
 			for i in 14: m._ambiance(0.1, o); await get_tree().process_frame
 			await _clic(e.nom); m.set_process(true); G.hud.visible = true; continue

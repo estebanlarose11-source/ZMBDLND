@@ -7,16 +7,17 @@ extends Node
 ## Pas de sauvegarde en mode démo ; effacée à la victoire.
 
 const PATH := "user://sauvegarde.json"
+var chemin := PATH                     # le chapitre 2 a la sienne (aero/sauvegarde_aero.gd)
 const VERSION := 2                    # H7 : v2 = écrite à un refuge (« refuge ») ; les v1 se lisent encore
 ## armes remplacées : une ancienne sauvegarde reçoit la nouvelle (le Benelli M4 → le SPAS-12, 16 décembre 2026)
 const OLD_IDS := {"benelli": "spas12", "m134": "m4a1", "fulg": "ak74", "souffleur": "spas12"}   # H3 : armes retirées
 const RADIO := preload("res://scripts/radio.gd")
 
 func exists() -> bool:
-	return FileAccess.file_exists(PATH)
+	return FileAccess.file_exists(chemin)
 
 func erase() -> void:
-	if exists(): DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	if exists(): DirAccess.remove_absolute(ProjectSettings.globalize_path(chemin))
 
 ## Quelques mots pour le bouton « Continuer » : quête, temps de jeu.
 func summary() -> String:
@@ -30,7 +31,7 @@ func summary() -> String:
 
 func _read() -> Variant:
 	if not exists(): return null
-	var f := FileAccess.open(PATH, FileAccess.READ)
+	var f := FileAccess.open(chemin, FileAccess.READ)
 	if f == null: return null
 	var d = JSON.parse_string(f.get_as_text())
 	if typeof(d) != TYPE_DICTIONARY or not int(d.get("v", 0)) in [1, VERSION]: return null
@@ -46,7 +47,7 @@ func write(why := "") -> bool:
 		return G.reseau.demander_sauvegarde() if why.begins_with("refuge") else false
 	var d := etat(why)
 	if G.reseau and not G.reseau.perso_ami.is_empty(): d.ami = G.reseau.perso_ami
-	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	var f := FileAccess.open(chemin, FileAccess.WRITE)
 	if f == null: return false
 	f.store_string(JSON.stringify(d, "\t"))
 	f.close()

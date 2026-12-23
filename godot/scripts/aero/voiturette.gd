@@ -95,9 +95,12 @@ func rouler(dt: float, gaz: float, dir: float) -> void:
 		v = fait
 	x = np.x; z = np.y; parcours += p.distance_to(np)
 	poser(dt)
-	moteur.pitch_scale = 0.7 + absf(v) / VMAX * 0.9; moteur.volume_db = lerpf(-20.0, -7.0, clampf(absf(v) / 4.0, 0.0, 1.0))
+	bruit_moteur()
 	if absf(v) > 3.2: _percuter(f)
 	if absf(v) > 4.0 and int(parcours / 6.0) != int((parcours - absf(v) * dt) / 6.0): G.noise(position, 13.0, "pas")
+
+func bruit_moteur() -> void:
+	moteur.pitch_scale = 0.7 + absf(v) / VMAX * 0.9; moteur.volume_db = lerpf(-20.0, -7.0, clampf(absf(v) / 4.0, 0.0, 1.0))
 
 func _percuter(f: Vector2) -> void:
 	for zb in G.zombies:
@@ -126,8 +129,9 @@ func poser(dt: float) -> void:
 	rotation = Vector3(0, cap - PI / 2.0, 0)
 	get_child(0).rotation = Vector3(_tang.y, 0, -_tang.x)
 
-## Une place assise dans le monde : 0 = conducteur (à gauche), 1 = passager.
+## Une place assise dans le monde : 0 = conducteur (à gauche), 1 = passager, 2 = à l'arrière, dos à la route (Élise, quand on est deux).
 func siege(i: int) -> Transform3D:
+	if i == 2: return (global_transform * Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(0.62, 0.3, 0.0))).orthonormalized()
 	var t := global_transform * Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(0.16, 0.32, 0.33 if i == 0 else -0.33))
 	return t.orthonormalized()
 

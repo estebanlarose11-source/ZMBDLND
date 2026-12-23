@@ -88,6 +88,10 @@ func _ready() -> void:
 	multiplayer.connection_failed.connect(_rate)
 	multiplayer.server_disconnected.connect(_hote_parti)
 
+## Ce que le chapitre 2 change (aero/reseau_aero.gd).
+var ouverture := "prologue"
+func version() -> int: return G.BUILD
+
 func _rate() -> void:
 	if net.reessaie(): return
 	_fermer(); etat = "Impossible de rejoindre cette partie. Vérifie l'adresse et le pare-feu de l'autre PC."
@@ -284,7 +288,7 @@ func _connecte() -> void:
 	net.entre()
 	pair.get_peer(1).set_timeout(0, 8000, 20000)
 	etat = "Connecté, la partie arrive…"
-	_bonjour.rpc_id(1, G.BUILD, mon_nom())
+	_bonjour.rpc_id(1, version(), mon_nom())
 
 func _part(id: int) -> void:
 	if not hote or id != id_ami: return
@@ -308,8 +312,8 @@ func _hote_parti() -> void:
 func _bonjour(build: int, nom: String) -> void:
 	if not hote: return
 	var id := multiplayer.get_remote_sender_id()
-	if build != G.BUILD:
-		_refus.rpc_id(id, "Les deux PC n'ont pas la même version du jeu (ici %d, chez toi %d). Installe la même sur les deux." % [G.BUILD, build])
+	if build != version():
+		_refus.rpc_id(id, "Les deux PC n'ont pas la même version du jeu (ici %d, chez toi %d). Installe la même sur les deux." % [version(), build])
 		return
 	if id != id_ami: return
 	_vu = Time.get_ticks_msec()
@@ -357,7 +361,7 @@ func _envoyer_monde() -> void:
 	var q: Vector2 = G.equipe.libre(Vector2(P.x, P.z), 1.0, 4.0)
 	d.player.x = q.x; d.player.z = q.y; d.player.yaw = P.yaw
 	d.erase("ami")
-	_monde.rpc_id(id_ami, JSON.stringify(d), gen, mon_nom(), G.time < 3.0 and G.cine.vues.has("prologue"))
+	_monde.rpc_id(id_ami, JSON.stringify(d), gen, mon_nom(), G.time < 3.0 and G.cine.vues.has(ouverture))
 
 @rpc("authority", "call_remote", "reliable")
 func _monde(txt: String, g: int, nom: String, debut: bool) -> void:
@@ -372,8 +376,8 @@ func _monde(txt: String, g: int, nom: String, debut: bool) -> void:
 	G.hud.visible = true
 	G.sauve.charger(d)
 	if debut:
-		G.cine.vues.erase("prologue")
-		G.cine.jouer("prologue")
+		G.cine.vues.erase(ouverture)
+		G.cine.jouer(ouverture)
 	ami.pret = true; ami.vu = _t
 	_pret.rpc_id(1)
 	G.say("TU REJOINS " + nom.to_upper(), Color("#58c8ff"))
@@ -1001,9 +1005,14 @@ func _tick_cine() -> void:
 	if G.mode != "play": G.hud.show_screen(""); G.mode = "play"      # un menu ouvert : il se ferme
 	var lieu: Transform3D = _cine_att[1]
 	_cine_att = []
-	var K = G.cendres
 	_de_loin = true
 	G.cine.lieu = lieu
+	_jouer_loin(id)
+	G.cine.lieu = null
+	_de_loin = false
+
+func _jouer_loin(id: String) -> void:
+	var K = G.cendres
 	match id:
 		"camille": if G.quetes.survivor == 0: G.quetes._knock()
 		"marc": K.sauver_marc()
@@ -1012,8 +1021,6 @@ func _tick_cine() -> void:
 		"trahison": if G.campagne.final == 0: G.campagne.vaccine = 1; G.campagne.remettre()
 		"aveu": K.aveu = true; G.cine.jouer(id)
 		"ville": K.ville = true; G.cine.jouer(id)
-	G.cine.lieu = null
-	_de_loin = false
 
 # ------------------------------------------------------------------ à terre, relever
 ## Zéro de vie (main._on_dead) : renvoie true si on tombe à terre au lieu de mourir.

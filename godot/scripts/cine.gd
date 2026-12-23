@@ -303,7 +303,8 @@ func jouer(id: String, puis := Callable()) -> void:
 	if _attend <= 0.0: _suivant()
 
 ## À deux, ces scènes se regardent ensemble (reseau.gd) : départ au même moment, et il faut être deux pour les passer.
-const A_DEUX := ["camille", "marc", "ines", "sami", "hubert", "elise", "trahison", "aveu", "ville"]
+const A_DEUX := ["camille", "marc", "ines", "sami", "hubert", "elise", "trahison", "aveu", "ville",
+	"c2_lumiere", "c2_pharmacie", "c2_kerven", "c2_dossier", "c2_depart"]
 const ATTENTE := 5.0                    # secondes au plus derrière le noir
 var lieu = null                         # Transform3D : là où l'autre joue la scène
 var ami_pret := ""                      # la scène qu'il a préparée

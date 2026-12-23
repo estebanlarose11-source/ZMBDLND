@@ -10,6 +10,8 @@ var histoire: AeroHistoire
 var envol: AeroEnvol
 var voitures: Array = []
 var voit: AeroVoiturette = null        # celle que l'on conduit
+var passager: AeroVoiturette = null    # celle où l'on est passager (à deux : l'autre conduit)
+var _pcap := 0.0
 var asc := {}                          # ascenseur en marche {q, sens, t}
 var cabines := {}                      # nom → cabine
 var feux: Array = []
@@ -100,7 +102,7 @@ func _build() -> void:
 	G.craft = _aj(preload("res://scripts/aero/craft_aero.gd").new(), "Craft"); G.craft.build()
 	histoire = AeroHistoire.new(); histoire.M = M; histoire.main = self; _aj(histoire, "Histoire")
 	G.radio = _aj(preload("res://scripts/aero/radio_aero.gd").new(), "Radio")
-	G.sauve = _aj(preload("res://scripts/sauvegarde.gd").new(), "Sauvegarde")
+	G.sauve = _aj(preload("res://scripts/aero/sauvegarde_aero.gd").new(), "Sauvegarde")
 	G.bricole = _aj(preload("res://scripts/bricole.gd").new(), "Bricole")
 	G.barricades = _aj(Muet.new("barricades"), "Barricades")
 	G.fouille = preload("res://scripts/aero/fouille_aero.gd").new(); G.fouille.M = M; _aj(G.fouille, "Fouille"); G.fouille.build()
@@ -118,7 +120,7 @@ func _build() -> void:
 	G.voix = _aj(preload("res://scripts/voix_jeu.gd").new(), "VoixJeu")
 	var vi = preload("res://scripts/aero/vitres_aero.gd").new(); vi.M = M; G.vitres = _aj(vi, "Vitres")
 	var sc = preload("res://scripts/aero/scenes.gd").new(); sc.M = M; G.cine = _aj(sc, "Cine"); G.cine.build()
-	G.reseau = _aj(preload("res://scripts/reseau.gd").new(), "Reseau")
+	G.reseau = _aj(preload("res://scripts/aero/reseau_aero.gd").new(), "Reseau")
 	await _ml("l'histoire")
 	_objets()
 	histoire.batir()
@@ -197,7 +199,7 @@ func courant() -> void: courant_ok = true
 
 # ------------------------------------------------------------------ partie
 func start_game(diff: String, demo: bool) -> void:
-	if voit: voit = null
+	voit = null; passager = null
 	asc = {}; courant_ok = false
 	M.dehors.entrer(); _apparitions(); _lieu = ""
 	_vider()
@@ -224,13 +226,16 @@ func attract(dt: float) -> void:
 	histoire.heure = 18.6
 
 func _interact() -> Variant:
-	if voit: return {"text": func(): return G.shop.key() + "  Descendre de la voiturette", "use": descendre}
+	if voit or passager: return {"text": func(): return G.shop.key() + "  Descendre de la voiturette", "use": descendre}
 	if not asc.is_empty(): return null
 	var P = G.player
 	for q in M.ascenseurs:
 		if Vector2(P.x - q.x, P.z - q.z).length() < 1.15 and (AeroNiveau.actuel in [q.bas, q.haut]):
 			var monte: bool = P.y < (float(q.yb) + float(q.yh)) * 0.5
 			return {"text": func(): return G.shop.key() + ("  Monter · " + String(q.etage) if monte else "  Redescendre"), "use": prendre_ascenseur.bind(q, monte)}
+	var c: AeroVoiturette = G.reseau.conduit()
+	if c and AeroNiveau.actuel == M.dehors and Vector2(P.x - c.x, P.z - c.z).length() < 2.4 and absf(c.v) < 2.0:
+		return {"text": func(): return "%s  Monter à côté de %s" % [G.shop.key(), G.reseau.ami.nom], "use": monter_passager.bind(c)}
 	var it = histoire.interact()
 	if it != null: return it
 	it = super()
@@ -247,7 +252,7 @@ func voiturette_proche(toutes: bool, r: float) -> Variant:
 	if AeroNiveau.actuel != M.dehors: return null
 	var best = null
 	for v in voitures:
-		if not toutes and v.batterie <= 0.0: continue
+		if not toutes and v.batterie <= 0.0 or v.occupee and v != voit: continue
 		var d := Vector2(G.player.x - v.x, G.player.z - v.z).length()
 		if d < r and absf(v.position.y - G.player.y) < 1.5: r = d; best = v
 	return best
@@ -257,7 +262,16 @@ func monter(v: AeroVoiturette) -> void:
 	G.player.yaw = v.cap; G.player.pitch = -0.04; G.player.vx = 0.0; G.player.vz = 0.0
 	G.hud.lieu("Avancer, reculer, tourner : les touches de marche")
 
+func monter_passager(v: AeroVoiturette) -> void:
+	passager = v; _pcap = v.cap
+	G.player.yaw = v.cap; G.player.pitch = -0.04; G.player.vx = 0.0; G.player.vz = 0.0
+	Sfx.play3d("clunk", v.position + Vector3(0, 0.6, 0), -8.0, 1.4)
+
 func descendre() -> void:
+	if passager:
+		var p := passager.a_cote(); passager = null
+		G.player.x = p.x; G.player.z = p.y; G.player.y = Rues.floor_y(p.x, p.y); G.player.vx = 0.0; G.player.vz = 0.0
+		return
 	if voit == null: return
 	var q := voit.a_cote()
 	voit.descendre(); voit = null
@@ -275,17 +289,37 @@ func commandes_aero(I, dt: float) -> void:
 		_asseoir()
 		I.mx = 0.0; I.mz = 0.0
 		for k in ["jump_p", "sprint_p", "sprint_k", "fire", "fire_p", "ads", "reload_p", "swap_p", "knife_p", "melee_p", "throw_p"]: I.set(k, false)
+	elif passager:
+		if not G.player.alive or G.reseau.terre: descendre(); return
+		G.player.yaw += wrapf(passager.cap - _pcap, -PI, PI); _pcap = passager.cap
+		_asseoir()
+		I.mx = 0.0; I.mz = 0.0
+		for k in ["jump_p", "sprint_p", "sprint_k", "knife_p", "melee_p"]: I.set(k, false)
 	elif not asc.is_empty(): I.jump_p = false; I.sprint_k = false
 
 func _asseoir() -> void:
-	var s := voit.siege(0).origin
-	G.player.x = s.x; G.player.z = s.z; G.player.y = voit.position.y; G.player.vx = 0.0; G.player.vz = 0.0
-	G.weapons.vm_root.visible = false
+	var v := voit if voit else passager
+	var s := v.siege(0 if voit else 1).origin
+	G.player.x = s.x; G.player.z = s.z; G.player.y = v.position.y; G.player.vx = 0.0; G.player.vz = 0.0
+	if voit: G.weapons.vm_root.visible = false
+
+## Élise monte avec celui qu'elle suit (Julien, l'hôte à deux) : à côté de lui, ou à l'arrière quand la place est prise.
+func _elise_en_voiture() -> void:
+	var R = G.reseau
+	var v: AeroVoiturette = null; var s := 1
+	if R.invite and R.ami_la():
+		if R.voit_ami >= 0: v = voitures[R.voit_ami]; s = 2 if R.siege_ami == 1 or passager == v else 1
+	elif voit: v = voit; s = 2 if R.passager_de(v) else 1
+	elif passager: v = passager; s = 2
+	if v: G.equipe.asseoir(v.siege(s))
+	elif G.equipe.assise: G.equipe.lever()
 
 # ------------------------------------------------------------------ étages : escaliers, ascenseurs, cabines
 func changer(n: AeroNiveau, peuple := true) -> void:
 	if n == AeroNiveau.actuel: return
+	if G.reseau: G.reseau.quitte_niveau()
 	n.entrer(); _apparitions(); _vider(); _visibles()
+	if G.reseau: G.reseau.nouveau_niveau()
 	Grid.flow_now(G.player.x, G.player.z)
 	G.equipe.suivre_niveau()
 	if peuple: _pt = 0.0
@@ -374,7 +408,7 @@ func _peupler() -> void:
 	for i in _peuple.keys():
 		var zb = _peuple[i]
 		if not is_instance_valid(zb) or zb.gone or zb.dead: _peuple.erase(i); _tues[i] = G.time; continue
-		if Vector2(zb.x - P.x, zb.z - P.z).length() > 105.0: G.zombies.erase(zb); zb.remove(); zb.queue_free(); _peuple.erase(i)
+		if Vector2(zb.x - P.x, zb.z - P.z).length() > 105.0 and not G.reseau.pres_ami(zb.x, zb.z, 80.0): G.zombies.erase(zb); zb.remove(); zb.queue_free(); _peuple.erase(i)
 	if G.t_on("noz") or G.mode != "play" or G.zone in ["hotel", "chambres", "terrasse"]: return
 	var cap: int = [8, 11, 14, 16][clampi(int(G.settings.quality), 0, 3)]
 	if _peuple.size() >= cap: return
@@ -383,7 +417,7 @@ func _peupler() -> void:
 		var e: Dictionary = M.infectes[i]
 		if e.n != AeroNiveau.actuel or _peuple.has(i) or G.time - float(_tues.get(i, -999.0)) < 260.0: continue
 		var d := Vector2(e.x - P.x, e.z - P.z).length()
-		if d < bd and d > 20.0:
+		if d < bd and d > 20.0 and G.reseau.peupler(Vector2(e.x, e.z)):
 			if d < 45.0 and Grid.line_of_sight(cam.global_position, Vector3(e.x, e.n.sol(e.x, e.z) + 1.2, e.z)): continue
 			bd = d; best = i
 	if best < 0: return
@@ -420,8 +454,10 @@ func _process(delta: float) -> void:
 	var o := cam.global_position
 	if G.mode == "play" or G.mode == "dead":
 		if not asc.is_empty(): _ascenseur(dt); P.update_camera(0.0)
-		elif voit == null: _portes()
-		if voit: _asseoir(); G.equipe.asseoir(voit.siege(1)); P.update_camera(0.0); cam.position.y -= 0.2; G.weapons.vm_root.visible = false; P.torch.visible = false
+		elif voit == null and passager == null: _portes()
+		_elise_en_voiture()
+		if passager: _asseoir(); P.update_camera(0.0); cam.position.y -= 0.2
+		elif voit: _asseoir(); P.update_camera(0.0); cam.position.y -= 0.2; G.weapons.vm_root.visible = false; P.torch.visible = false
 		else:
 			for v in voitures:
 				if absf(v.x - P.x) < 3.0 and absf(v.z - P.z) < 3.0 and AeroNiveau.actuel == M.dehors:

@@ -196,7 +196,7 @@ func _chambres() -> void:
 			M.texte(str(num), Vector3(x0 + 2.25, y + 1.6, zc - s * 0.1), 0.0 if s < 0 else PI, 0.13, Color("#d9b06a"))
 			M.mur(x1, minf(zc, zf), x1, maxf(zc, zf), y, h, "papier", 0.16)
 			if not ouverte: continue
-			if s > 0 and i >= 7 and not M.reperes.has("chambre"): M.repere("chambre", x0 + 2.2, zc + 5.6, PI + 0.5, null, a1)
+			if s > 0 and i >= 7 and (i + num) % 3 and not M.reperes.has("chambre"): M.repere("chambre", x0 + 2.2, zc + 5.6, PI + 0.5, null, a1)
 			var P := func(dx: float, dz: float) -> Vector2: return Vector2(x0 + dx, zc + s * dz)
 			var av := PI if s > 0 else 0.0
 			# la salle de bains
@@ -205,7 +205,7 @@ func _chambres() -> void:
 			var q: Vector2 = P.call(6.9, 1.2); M.o("aero/wc", q.x, q.y, -PI / 2, 1.0); q = P.call(6.9, 2.9); M.o("aero/lavabo", q.x, q.y, -PI / 2, 1.0, 0.9, y + 0.42); q = P.call(4.4, 0.9); M.d.boite_r("blanc", Vector3(q.x, y, q.y), Vector3(1.7, 0.55, 0.8), 0); a1.boite(q, Vector2(1.7, 0.8), 0, 0.6)
 			M.neon(x0 + 5, h - 0.02, zc + s * 2.4, 0.9, 0.3, (i * 3 + num) % 4 == 0, 1.3, 5.0)
 			# la chambre
-			q = P.call(5.9, 9.0); M.o("aero/lit", q.x, q.y, PI, 1.0, 0.6)
+			q = P.call(5.9, 9.0); M.o("aero/lit", q.x, q.y, -PI / 2, 1.0, 0.6)
 			for dz in [7.6, 10.4]: q = P.call(7.0, dz); M.d.boite_r("bois", Vector3(q.x, y, q.y), Vector3(0.5, 0.5, 0.5), 0); M.d.fut("lampe_chaude" if (i + num) % 3 else "gris", Vector3(q.x, y + 0.62, q.y), 0.13, 0.09, 0.2, 12); M.d.poutre("alu_noir", Vector3(q.x, y + 0.5, q.y), Vector3(q.x, y + 0.64, q.y), 0.03, 0.03)
 			if (i + num) % 3: q = P.call(6.6, 7.6); M.lampe(Vector3(q.x, y + 1.0, q.y), Color(1.0, 0.68, 0.38), 1.6, 6.5)
 			q = P.call(0.7, 9.0); M.d.boite_r("bois", Vector3(q.x, y, q.y), Vector3(0.6, 0.72, 2.2), 0); a1.boite(q, Vector2(0.6, 2.2), 0, 0.75); M.d.boite_r("noir", Vector3(q.x - 0.2, y + 0.85, q.y), Vector3(0.05, 0.7, 1.2), 0, 7); q = P.call(1.5, 9.2); M.o("labo/chaise_bureau", q.x, q.y, M.al(0, 6), 1.0, 0.0)

@@ -39,6 +39,98 @@ func lancer(q: String) -> void:
 	await call("_" + q)
 	print("ESSAI %s : %d / %d" % [q, ok, ok + ko]); get_tree().quit(0 if ko == 0 else 1)
 
+# ------------------------------------------------------------------ à deux : --essai=duo_hote et --essai=duo_invite, en même temps
+var _dos := OS.get_environment("ZMB_DUO")
+var _qui := ""
+func att(t: String, f: Callable, s := 15.0) -> bool:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < s * 1000.0:
+		if f.call(): dit(true, t); return true
+		await im(1)
+	dit(false, t); return false
+func rdv(n: String) -> void:
+	FileAccess.open(_dos.path_join(_qui + "_" + n), FileAccess.WRITE).store_string("ok")
+	var p := _dos.path_join(("invite" if _qui == "hote" else "hote") + "_" + n)
+	await att("rendez-vous " + n, func(): return FileAccess.file_exists(p), 90.0)
+func _duo(q: String) -> void:
+	_qui = q; m.fixed_dt = 0.0; Engine.max_fps = 60; G.settings.pseudo = "Karim" if q == "hote" else "Nadia"
+func _pres_de(v, d := 1.4) -> void:
+	G.player.x = v.x + cos(v.cap) * d; G.player.z = v.z - sin(v.cap) * d; G.player.y = Rues.floor_y(G.player.x, G.player.z); await im(4)
+func _vivants() -> int: return G.zombies.filter(func(z): return not z.dead and not z.gone).size()
+func _poser_morts(n: int) -> void:
+	for i in n: G.director.spawn(G.player.x + 6.0 + i * 0.8, G.player.z + 4.0, {"kind": "walk", "speed": 1.0, "hp": 300.0, "level": 2.0})
+
+func _duo_hote() -> void:
+	_duo("hote"); var R = G.reseau; var H = m.histoire
+	dit(R.heberger(), "héberge")
+	await pose("elise", -1.5); await agit("Aider")
+	H.va(4)
+	await rdv("ouvert")
+	if not await att("l'invité est là", func(): return R.ami_la(), 60.0): return
+	await rdv("dedans")
+	var v = m.voiturette_proche(false, 900.0)
+	await _pres_de(v); m.monter(v); await im(10)
+	dit(m.voit == v and G.equipe.assise, "au volant, Élise à côté")
+	await rdv("volant")
+	await att("l'invité est assis à côté", func(): return R.passager_de(v))
+	await im(5)
+	dit(G.equipe.gens.elise.position.distance_to(v.siege(2).origin) < 0.3, "Élise est passée à l'arrière")
+	var x0 = v.x; var z0 = v.z
+	for i in 90: v.v = 7.0; await im(1)
+	dit(Vector2(v.x - x0, v.z - z0).length() > 3.0, "la voiturette a roulé de %.1f m" % Vector2(v.x - x0, v.z - z0).length())
+	v.v = 0.0
+	await rdv("roule")
+	await rdv("descendu"); m.descendre(); await im(10)
+	await rdv("a_pied")
+	await att("l'invité conduit", func(): return R.conduit() != null)
+	var c = R.conduit(); await _pres_de(c)
+	var it = m._interact(); dit(it != null and str(it.text.call()).contains("côté de Nadia"), "« Monter à côté de Nadia »"); if it: it.use.call()
+	await im(15); dit(m.passager == c and G.equipe.assise, "passager, Élise à l'arrière")
+	await rdv("inverse"); m.descendre(); await rdv("fini_v")
+	await pose("satellite"); await im(5); H.va(6); await rdv("sat")
+	await pose("vue_t2"); await att("la scène de la lumière", func(): return "c2_lumiere" in G.cine.vues); await fin_scene(); etape(7)
+	await rdv("lumiere")
+	_poser_morts(5); await im(120); dit(_vivants() == 5, "5 morts ici (%d)" % _vivants()); await rdv("morts")
+	await rdv("parti")                               # l'invité a changé d'étage
+	await att("il est à l'hôtel", func(): return not R.meme_niveau()); await im(30)
+	dit(_vivants() == 5 and G.zombies.all(func(z): return z.dead or not z.loin), "les 5 morts sont restés ici, menés par l'hôte (%d)" % _vivants())
+	await rdv("seul"); await rdv("revenu"); await im(60)
+	await rdv("compte")
+	H.va(10); m.changer(m.M.reperes.chef.n); await pose("chef"); await agit("Kerven"); etape(11)
+	await rdv("kerven")
+	var d: Dictionary = G.sauve.etat("essai"); G.sauve.charger(JSON.parse_string(JSON.stringify(d))); await im(5)
+	dit(H.etape == 11 and AeroNiveau.actuel.nom == "hotel" and absf(G.player.y - 24.0) < 0.3, "partie rechargée : étape %d, %s, %.1f m" % [H.etape, AeroNiveau.actuel.nom, G.player.y])
+	await rdv("recharge")
+
+func _duo_invite() -> void:
+	_duo("invite"); var R = G.reseau; var H = m.histoire
+	m.to_title(); await rdv("ouvert")
+	R.rejoindre("127.0.0.1")
+	if not await att("entré dans la partie", func(): return R.ami_la() and G.mode == "play", 60.0): return
+	G.cheat = {"god": true, "noz": true, "see": false}
+	etape(4); await att("Élise est là", func(): return G.equipe.gens.elise.etat == 2)
+	await rdv("dedans"); await rdv("volant")
+	await att("l'hôte conduit", func(): return R.conduit() != null)
+	var c = R.conduit(); await _pres_de(c)
+	var it = m._interact(); dit(it != null and str(it.text.call()).contains("côté de Karim"), "« Monter à côté de Karim »"); if it: it.use.call()
+	await im(20); dit(m.passager == c, "assis à côté")
+	var x0 = c.x; var z0 = c.z
+	await rdv("roule"); await im(20)
+	dit(Vector2(c.x - x0, c.z - z0).length() > 3.0 and Vector2(G.player.x - c.x, G.player.z - c.z).length() < 1.0, "emmené par l'hôte sur %.1f m" % Vector2(c.x - x0, c.z - z0).length())
+	m.descendre(); await im(5); await rdv("descendu"); await rdv("a_pied"); await im(15)
+	await _pres_de(c); m.monter(c); await im(5); dit(m.voit == c, "au volant à mon tour")
+	await rdv("inverse"); await rdv("fini_v"); m.descendre()
+	await rdv("sat"); await att("étape rattrapée", func(): return H.etape >= 6)
+	await att("la même scène ici", func(): return "c2_lumiere" in G.cine.vues, 30.0); await fin_scene(); await att("étape 7", func(): return H.etape == 7)
+	await rdv("lumiere"); await rdv("morts"); await att("5 morts vus ici", func(): return _vivants() == 5)
+	m.changer(m.M.reperes.hotel.n); await pose("hotel"); await rdv("parti"); await im(30)
+	dit(_vivants() == 0, "aucun mort d'en bas à l'hôtel (%d)" % _vivants())
+	await rdv("seul"); m.changer(m.M.dehors); await pose("vue_t2"); await rdv("revenu")
+	await att("les 5 morts retrouvés", func(): return _vivants() == 5); await rdv("compte")
+	await att("la scène de Kerven ici, au bon étage", func(): return "c2_kerven" in G.cine.vues and AeroNiveau.actuel.nom == "hotel", 40.0); await fin_scene()
+	await rdv("kerven"); await rdv("recharge")
+	await att("reparti avec l'hôte", func(): return R.ami_la() and G.mode == "play" and H.etape == 11 and AeroNiveau.actuel.nom == "hotel", 20.0)
+
 func _histoire() -> void:
 	G.cine.jouer("c2_ouverture"); await fin_scene()
 	etape(0)
@@ -70,6 +162,26 @@ func _histoire() -> void:
 	await pose("petit_avion"); await agit("plein"); await im(30)
 	dit(G.mode == "fin", "le décollage joue (mode %s)" % G.mode)
 	await im(1150); dit(G.mode == "over", "écran de fin (mode %s)" % G.mode)
+
+## La sauvegarde : écrite, relue, sans toucher à celle du chapitre 1.
+func _sauve() -> void:
+	var avant := FileAccess.file_exists("user://sauvegarde.json")
+	var H = m.histoire
+	await pose("elise", -1.5); await agit("Aider"); H.va(12); m.courant(); G.equipe.boite = false
+	var v = m.voitures[1]; v.x += 30.0; v.cap = 1.0
+	G.weapons.take_gun("m4a1")
+	for q in [["sous1", "bas1"], ["hotel", "chef"], ["vigie", "vigie"], ["ville", "satellite"]]:
+		await pose(q[1])
+		var p := Vector3(G.player.x, G.player.y, G.player.z)
+		dit(G.sauve.write("essai"), "écrite (%s) : %s" % [q[0], G.sauve.summary()])
+		m.start_game("normal", false); await im(3); dit(H.etape == 0, "partie neuve entre les deux")
+		dit(G.sauve.load_game(), "relue"); await im(8)
+		dit(H.etape == 12 and AeroNiveau.actuel.nom == q[0] and Vector3(G.player.x, G.player.y, G.player.z).distance_to(p) < 0.6, "étape %d, %s, à %.2f m" % [H.etape, AeroNiveau.actuel.nom, Vector3(G.player.x, G.player.y, G.player.z).distance_to(p)])
+	dit(m.courant_ok and not G.equipe.boite and G.equipe.gens.elise.etat == 2, "courant, jambe soignée, Élise")
+	dit(absf(v.cap - 1.0) < 0.02 and absf(v.x - v._dep[0] - 30.0) < 0.1, "la voiturette est restée où on l'a laissée")
+	dit(G.player.guns.any(func(g): return g.id == "m4a1"), "l'arme aussi")
+	dit(FileAccess.file_exists("user://sauvegarde.json") == avant, "sauvegarde du chapitre 1 pas touchée")
+	G.sauve.erase()
 
 func _portes() -> void:
 	m.histoire.va(16)

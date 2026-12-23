@@ -37,6 +37,7 @@ var kerven: Humain
 var gens: Array = []                   # survivants de l'hôtel {h, ligne}
 var _dit_t := 0.0
 var _parle := 0
+var reprise := false                    # une partie rechargée : pas de scène d'ouverture
 var _bidons: Node3D
 
 static func donnees() -> Dictionary:
@@ -67,7 +68,7 @@ func reset() -> void:
 
 ## Le début : la scène du crash, puis Julien debout près de l'épave.
 func lever() -> void:
-	if G.demo or main.essai != null: return
+	if G.demo or main.essai != null or reprise: return
 	G.cine.jouer("c2_ouverture")
 
 func occupe() -> bool: return G.radio.playing != "" or not G.radio.queue.is_empty() or G.cine.actif
@@ -78,9 +79,32 @@ func va(i: int) -> void:
 	etape = i
 	heure_but = ETAPES[mini(i, ETAPES.size() - 1)][3]
 	G.hud.map_dirty = false
+	if main.essai == null: G.sauve.write.call_deferred("étape")
 
 func dit(l: Array) -> void:
-	for id in l: G.radio.say(id)
+	var R = G.reseau
+	for id in l: if not R.deja_dit(id): G.radio.say(id)
+	R.dit(l)
+
+## À deux : l'autre en est à l'étape e, on le rejoint (les scènes, elles, se regardent ensemble).
+func rattrape(e: int, ici: Vector2) -> void:
+	if e <= etape: return
+	if e >= 1 and G.equipe.gens.elise.etat != 2: G.equipe.sauver("elise", ici)
+	if e >= 9: G.equipe.boite = false
+	if e >= 12 and not main.courant_ok: main.courant()
+	va(e)
+
+## Les scènes qui font avancer l'histoire.
+func scene(id: String) -> void:
+	match id:
+		"c2_lumiere":
+			vus["lumiere"] = true
+			heure = 20.4; heure_but = 20.4; main.ciel_force()
+			G.cine.jouer(id, func(): va(7))
+		"c2_pharmacie": G.cine.jouer(id, func(): G.equipe.boite = false; va(9); dit(["c2_as1"]))
+		"c2_kerven": G.cine.jouer(id, func(): va(11))
+		"c2_dossier": G.cine.jouer(id, func(): va(13); dit(["c2_to1"]))
+		"c2_depart": G.cine.jouer(id, func(): main.envol.commencer())
 
 func une_fois(k: String) -> bool:
 	if vus.has(k): return false
@@ -126,9 +150,9 @@ func interact() -> Variant:
 		0: if pres("elise", 4.0): return _act("Aider Élise", _relever)
 		3: if pres("bureau_navettes", 3.2): return _act("Prendre la clé des navettes", func(): Sfx.play("pickup"); G.say("CLÉ DES NAVETTES", Color("#e8d8a8")); va(4); dit(["c2_dep2"]))
 		8: if pres("pharmacie2", 4.5): return _act("Soigner Élise", _soigner)
-		10: if pres("chef", 4.0): return _act("Parler à Kerven", func(): G.cine.jouer("c2_kerven", func(): va(11)))
+		10: if pres("chef", 4.0): return _act("Parler à Kerven", scene.bind("c2_kerven"))
 		11: if pres("courant1", 3.2): return _act("Remettre le courant", _courant, 2.5, "courant")
-		12: if pres("labo", 4.0): return _act("Ouvrir le dossier 0611", func(): G.cine.jouer("c2_dossier", func(): va(13); dit(["c2_to1"])))
+		12: if pres("labo", 4.0): return _act("Ouvrir le dossier 0611", scene.bind("c2_dossier"))
 		13: if pres("radio_tour", 3.5) or pres("vigie", 4.0): return _act("Rallumer la radio", func(): Sfx.play("clunk"); dit(["c2_to2", "c2_to3"]); va(14))
 		14: if pompe <= 0.0 and pres("carburant", 5.0): return _act("Ouvrir la vanne", _vanne, 1.5, "vanne")
 		15: if pres("petit_avion", 6.0): return _act("Faire le plein du petit avion", _plein, 2.0, "plein")
@@ -142,14 +166,14 @@ func _relever() -> void:
 	G.equipe.sauver("elise", Vector2(M.reperes.elise.x, M.reperes.elise.z))
 	va(1); dit(["c2_fret", "c2_fret2", "c2_fret3"])
 func _soigner() -> void:
-	G.cine.jouer("c2_pharmacie", func(): G.equipe.boite = false; va(9); dit(["c2_as1"]))
+	scene("c2_pharmacie")
 func _courant() -> void:
 	Sfx.play("clunk", 2.0); main.courant(); va(12); dit(["c2_ss3"])
 	G.noise(Vector3(G.player.x, G.player.y + 1.0, G.player.z), 60.0, "cri"); G.director.spike_v += 1.5
 func _vanne() -> void:
 	pompe = PLEIN; dit(["c2_ca1"]); Sfx.play3d("clunk", Vector3(G.player.x, 1.0, G.player.z), 2.0)
 func _plein() -> void:
-	G.cine.jouer("c2_depart", func(): main.envol.commencer())
+	scene("c2_depart")
 
 const ELISE := ["c2_rou1", "c2_rou3", "c2_sat1", "c2_ph3", "c2_ss1"]
 func parler_elise() -> void:
@@ -176,9 +200,7 @@ func tick(dt: float) -> void:
 			if v and v.parcours > 520.0 and une_fois("rou2"): dit(["c2_rou3", "c2_rou4"])
 			if z == "satellite": dit(["c2_sat1", "c2_sat2"]); va(6)
 		6:
-			if pres("vue_t2", 9.0) and une_fois("lumiere"):
-				heure = 20.4; heure_but = 20.4; main.ciel_force()
-				G.cine.jouer("c2_lumiere", func(): va(7))
+			if pres("vue_t2", 9.0) and une_fois("lumiere"): scene("c2_lumiere")
 		7:
 			if z == "terminal2" or pres("pharmacie2", 30.0): dit(["c2_t21", "c2_ph1"]); va(8)
 		9:

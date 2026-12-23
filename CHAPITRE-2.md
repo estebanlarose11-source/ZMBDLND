@@ -68,7 +68,7 @@ Fouiller donne : bandages, munitions, piles, bouteilles, objets à troquer, comm
 
 ## La scène du Satellite
 
-Déclencheur : zone de 5 m devant les baies vitrées de l'est (repère `vue_t2` : x −370,7 · z 70,9 · étage 5,2 m), à l'étape 3, une seule
+Déclencheur : cercle de 9 m devant les baies vitrées de l'est (repère `vue_t2` : x −370,7 · z 70,9 · étage 5,2 m), à l'étape 3, une seule
 fois, dès qu'aucun infecté n'est au contact. La scène dure une vingtaine de secondes : Élise appelle Julien, il éteint sa lampe, plan long sur
 les fenêtres éclairées au-dessus du Terminal 2, « Des survivants ! ». Les infectés attendent. Ensuite : objectif **Terminal 2**.
 
@@ -78,7 +78,8 @@ les fenêtres éclairées au-dessus du Terminal 2, « Des survivants ! ». Les i
 - 5 au dépôt, dont 3 chargées (voyant vert) ; d'autres au Satellite, à la tour (2), au carburant et au hangar 2.
 - **Route verte** : 1,3 km, du dépôt au Satellite puis à la tour ; 9 m de large, sans obstacle, plots lumineux tous les 25 m.
 - Passage minimum 1,6 m ; marche de 40 cm au plus ; **interdites dans les bâtiments** (terminaux, Satellite, hôtel, tour, cabines).
-- À plus de 11 km/h, elles renversent les infectés ; le bruit en attire d'autres. Le passager peut tirer.
+- À plus de 11 km/h, elles renversent les infectés ; le bruit en attire d'autres.
+- À deux : l'un conduit, l'autre monte à côté (il peut regarder autour et tirer) ; Élise passe à l'arrière.
 
 ## Idées écartées par le propriétaire (ne pas reproposer)
 
