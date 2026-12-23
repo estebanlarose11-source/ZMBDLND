@@ -6,24 +6,24 @@ extends RefCounted
 const PH := "res://assets/ph/tex/"
 ## matière : [texture, taille d'une répétition (m), teinte, rugosité ×, métal, relief]
 const MATS := {
-	"terrazzo": ["Concrete048", 3.0, "#d6d2c8", 0.42, 0.0, 0.25], "granit": ["granite_tile_02", 2.4, "#c9c7c2", 0.5, 0.0, 0.5],
+	"terrazzo": ["=terrazzo", 2.4, "#ffffff", 1.0, 0.0, 0.0], "granit": ["=granit", 2.4, "#ffffff", 1.0, 0.0, 0.0], "marbre": ["=marbre", 2.4, "#ffffff", 0.9, 0.0, 0.0],
 	"carreau_blanc": ["Tiles040", 2.4, "#eceeed", 0.5, 0.0, 0.6], "carreau_mur": ["Tiles133A", 1.2, "#ffffff", 0.5, 0.0, 0.8],
-	"moquette": ["hessian_230", 0.9, "#4a5a6b", 1.0, 0.0, 0.8], "moquette_rouge": ["hessian_230", 0.9, "#6b3a34", 1.0, 0.0, 0.8],
-	"moquette_or": ["hessian_230", 0.9, "#8c7650", 1.0, 0.0, 0.8], "lino": ["linoleum_brown", 2.0, "#b9b2a4", 0.8, 0.0, 0.5],
+	"moquette": ["rough_linen", 0.6, "#8b919a", 1.0, 0.0, 0.8, 0.9], "moquette_rouge": ["rough_linen", 0.6, "#c05238", 1.0, 0.0, 0.8, 0.8],
+	"moquette_or": ["rough_linen", 0.6, "#d8a860", 1.0, 0.0, 0.8, 0.9], "lino": ["PaintedPlaster017", 2.0, "#b4b6ae", 0.45, 0.0, 0.3],
 	"platre": ["PaintedPlaster017", 2.4, "#e4e1d8", 1.0, 0.0, 0.5], "platre_bleu": ["PaintedPlaster017", 2.4, "#8fa3ae", 1.0, 0.0, 0.5],
 	"platre_vert": ["PaintedPlaster017", 2.4, "#a9b8a4", 1.0, 0.0, 0.5], "platre_use": ["worn_cracked_plaster", 3.0, "#d8d2c4", 1.0, 0.0, 1.0],
-	"papier": ["rough_linen", 0.8, "#c8b796", 1.0, 0.0, 0.5], "bois": ["wood_cabinet_worn_long", 1.6, "#c9b49a", 0.85, 0.0, 0.6],
+	"papier": ["rough_linen", 0.8, "#f0d0a0", 1.0, 0.0, 0.5, 1.2], "bois": ["wood_cabinet_worn_long", 1.6, "#c9b49a", 0.85, 0.0, 0.6],
 	"bois_clair": ["plywood", 2.0, "#e2cfae", 0.8, 0.0, 0.4], "beton": ["Concrete034", 3.0, "#c2c1bb", 1.0, 0.0, 0.8],
 	"beton_brut": ["concrete_wall_006", 3.0, "#bdbbb3", 1.0, 0.0, 1.0], "beton_sale": ["concrete_floor_worn_001", 4.0, "#a9a79e", 1.0, 0.0, 1.0],
 	"beton_casse": ["damaged_concrete_floor", 4.0, "#b3b0a6", 1.0, 0.0, 1.0], "parpaing": ["concrete_block_wall", 2.6, "#c9c6bc", 1.0, 0.0, 1.0],
-	"tole": ["box_profile_metal_sheet", 3.0, "#d3d6d6", 0.8, 0.4, 1.0], "tole_bleue": ["box_profile_metal_sheet", 3.0, "#8fa9b8", 0.8, 0.4, 1.0],
-	"alu": ["Metal009", 1.6, "#c4c8c9", 0.75, 0.75, 0.4], "alu_noir": ["Metal009", 1.6, "#3a3e41", 0.8, 0.6, 0.4], "acier": ["blue_metal_plate", 2.0, "#a8adaf", 0.9, 0.5, 0.8],
-	"rouille": ["rusty_metal_02", 2.0, "#c0a894", 1.0, 0.3, 1.0], "strie": ["MetalPlates017A", 1.5, "#b4b6b4", 0.8, 0.6, 1.0], "grille_metal": ["metal_grate_rusty", 1.2, "#a6a39c", 1.0, 0.5, 1.0],
-	"plafond": ["OfficeCeiling003", 2.4, "#eceae4", 1.0, 0.0, 0.6], "panneau": ["exterior_wall_cladding", 3.0, "#e2e2dc", 0.8, 0.1, 0.8],
+	"tole": ["painted_metal_shutter", 4.0, "#d6d6d2", 0.8, 0.3, 1.0, 1.0], "tole_bleue": ["painted_metal_shutter", 4.0, "#7f9cb0", 0.8, 0.3, 1.0],
+	"alu": ["Metal009", 1.6, "#c4c8c9", 0.75, 0.75, 0.4], "alu_noir": ["Metal009", 1.6, "#3a3e41", 0.8, 0.6, 0.4], "acier": ["Metal009", 2.0, "#8d9598", 0.9, 0.35, 0.8],
+	"rouille": ["rusty_metal_02", 2.0, "#c0a894", 1.0, 0.3, 1.0], "strie": ["exterior_wall_cladding", 1.1, "#a9adb0", 0.7, 0.55, 1.0], "grille_metal": ["metal_grate_rusty", 1.2, "#a6a39c", 1.0, 0.5, 1.0],
+	"plafond": ["OfficeCeiling003", 2.4, "#eceae4", 1.0, 0.0, 0.6], "panneau": ["concrete_wall_004", 3.6, "#e8e8f0", 0.7, 0.0, 0.5, 1.5],
 	"caoutchouc": ["rubber_tiles", 1.5, "#4b4d4e", 1.0, 0.0, 0.8], "noir": ["Plastic010", 1.0, "#1f2224", 0.8, 0.0, 0.5], "gris": ["Plastic010", 1.0, "#8d9293", 0.8, 0.0, 0.5],
 	"blanc": ["Plastic010", 1.0, "#e9eae6", 0.7, 0.0, 0.4], "jaune": ["Plastic010", 1.0, "#e0ad1e", 0.8, 0.0, 0.4], "rouge": ["Plastic010", 1.0, "#a5281f", 0.8, 0.0, 0.4],
 	"bleu": ["Plastic010", 1.0, "#2c4d68", 0.8, 0.0, 0.4], "cuir": ["fabric_leather_02", 1.0, "#5a3d2e", 0.9, 0.0, 0.8], "tissu": ["rough_linen", 0.7, "#5d6b78", 1.0, 0.0, 0.8],
-	"rideau": ["rough_linen", 1.0, "#8d3b33", 1.0, 0.0, 0.7], "drap": ["rough_linen", 1.0, "#d9d5c9", 1.0, 0.0, 0.6], "brique": ["red_brick", 2.0, "#ffffff", 1.0, 0.0, 1.0],
+	"rideau": ["rough_linen", 1.0, "#c0422f", 1.0, 0.0, 0.7, 0.9], "drap": ["rough_linen", 1.0, "#ffeccc", 1.0, 0.0, 0.6, 1.4], "brique": ["red_brick", 2.0, "#ffffff", 1.0, 0.0, 1.0],
 	"facade_hotel": ["Facade022A", 12.0, "#ffffff", 1.0, 0.0, 0.6], "facade_a": ["Facade021A", 12.0, "#ffffff", 1.0, 0.0, 0.6], "facade_b": ["Facade023A", 12.0, "#ffffff", 1.0, 0.0, 0.6],
 	"facade_c": ["Facade024A", 12.0, "#ffffff", 1.0, 0.0, 0.6], "facade_d": ["Facade025A", 12.0, "#ffffff", 1.0, 0.0, 0.6], "gravier": ["gravel_floor", 3.0, "#c5c1b8", 1.0, 0.0, 1.0],
 	"rideau_fer": ["painted_metal_shutter", 2.4, "#c9cbc8", 0.9, 0.4, 1.0], "toile": ["hessian_230", 1.4, "#b9b7a6", 1.0, 0.0, 0.6],
@@ -42,6 +42,9 @@ static func mat(n: String) -> Material:
 		m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 		if n == "verre_sale":
 			m.albedo_texture = _salissure(); m.uv1_scale = Vector3.ONE / 4.0
+	elif n == "fenetre":                                          # une fenêtre habitée, vue de dehors : rideau éclairé par derrière
+		var d0: Array = MATS.drap
+		m.albedo_texture = load(PH + String(d0[0]) + "_diff.jpg"); m.albedo_color = Color("#d9a860"); m.emission_enabled = true; m.emission_texture = m.albedo_texture; m.emission = Color("#ff9a3c"); m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY; m.emission_energy_multiplier = 7.0; m.vertex_color_use_as_albedo = true
 	elif n.begins_with("lampe"):
 		var c: Color = {"lampe": Color(1.0, 0.95, 0.86), "lampe_eteinte": Color(0.62, 0.64, 0.62), "lampe_rouge": Color(1.0, 0.16, 0.08), "lampe_verte": Color(0.25, 1.0, 0.5),
 			"lampe_jaune": Color(1.0, 0.78, 0.15), "lampe_bleue": Color(0.45, 0.8, 1.0), "lampe_chaude": Color(1.0, 0.72, 0.42)}.get(n, Color.WHITE)
@@ -50,8 +53,8 @@ static func mat(n: String) -> Material:
 			m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = 2.2
 	else:
 		var d: Array = MATS.get(n, MATS.beton)
-		var f := PH + String(d[0])
-		m.albedo_texture = load(f + "_diff.jpg"); m.albedo_color = Color(d[2])
+		var f := PH + String(d[0]) if not String(d[0]).begins_with("=") else "res://assets/aero_tex/" + String(d[0]).substr(1)
+		m.albedo_texture = load(f + "_diff.jpg"); m.albedo_color = Color(d[2]) * (float(d[6]) if d.size() > 6 else 1.0); m.albedo_color.a = 1.0
 		var nor: Texture2D = load(f + "_nor.jpg") if ResourceLoader.exists(f + "_nor.jpg") else null
 		if nor: m.normal_enabled = true; m.normal_texture = nor; m.normal_scale = d[5]
 		if ResourceLoader.exists(f + "_arm.jpg"):
@@ -185,7 +188,8 @@ func poser(parent: Node3D, loin := 0.0, calque := 1, ombres := true) -> int:
 		var mn: String = k.get_slice("|", 0)
 		me.surface_set_material(0, mat(mn))
 		var mi := MeshInstance3D.new(); mi.mesh = me; mi.layers = calque
-		if not ombres or mn.begins_with("verre") or mn == "garde" or mn.begins_with("lampe") or mn in ["terrazzo", "moquette", "granit", "lino"]: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if not ombres or mn.begins_with("verre") or mn == "garde" or mn == "fenetre" or mn.begins_with("lampe") or (loin > 0.0 and mn in ["terrazzo", "moquette", "granit", "lino", "marbre", "moquette_or", "moquette_rouge"]): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		elif loin == 0.0 and mn in ["terrazzo", "beton_sale", "marbre", "moquette_or", "moquette_rouge", "gravier"]: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 		if loin > 0.0: mi.visibility_range_end = loin; mi.visibility_range_end_margin = loin * 0.08
 		mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
 		parent.add_child(mi); n += 1

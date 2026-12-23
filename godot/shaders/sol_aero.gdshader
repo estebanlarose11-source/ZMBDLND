@@ -32,7 +32,7 @@ void fragment() {
 	float dal = fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453);
 	float loin = smoothstep(12.0, 60.0, -VERTEX.z);
 	vec3 bc = deux(beton_c, u / 3.2, 0.35 + 0.4 * loin) * mix(0.86, 1.06, dal) * vec3(0.8, 0.81, 0.82);
-	float tache = smoothstep(0.56, 0.8, n2) * 0.38 + smoothstep(0.62, 0.85, n3) * 0.22;
+	float tache = smoothstep(0.6, 0.86, n2) * 0.26 + smoothstep(0.68, 0.9, n3) * 0.14;
 	bc *= 1.0 - tache * (0.4 + m.b); bc = mix(bc, vec3(0.05, 0.048, 0.045), joint * 0.72);
 	vec3 tc = deux(bitume_c, u / 3.6, 0.35 + 0.4 * loin) * mix(0.75, 1.15, n1) * 0.92;
 	tc *= 1.0 - m.b * 0.45 * (0.6 + 0.4 * n3);          // gomme des atterrissages

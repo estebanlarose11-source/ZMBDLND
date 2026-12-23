@@ -8,8 +8,8 @@ const T := [
 	[17.0, 16.0, 250.0, "#ffd9a6", 2.1, "#5b86b0", "#e9c79a", "#ffe6c4", "#8f93a0", "#ffb066", 0.9, 0.0, "#b9c2cf", 0.62, "#d8b88e", 0.00035, 1.0],
 	[18.4, 6.0, 256.0, "#ffab66", 1.9, "#456a99", "#f0a566", "#ffb98a", "#776f86", "#ff8a3c", 1.3, 0.0, "#a9a6b8", 0.5, "#d99a66", 0.00055, 1.05],
 	[19.2, 2.0, 260.0, "#ff7d42", 0.95, "#283d66", "#c9663c", "#e0705a", "#4a4560", "#ff6a2c", 1.2, 0.15, "#6f749a", 0.42, "#8a5a56", 0.0007, 1.15],
-	[20.4, 34.0, 120.0, "#8fb0e6", 0.32, "#0a1430", "#1c2a48", "#34456a", "#0c1426", "#5f86c8", 0.25, 1.0, "#43587f", 0.34, "#1a2742", 0.0008, 1.35],
-	[27.0, 46.0, 190.0, "#8fb0e6", 0.34, "#070f26", "#142140", "#2b3b5e", "#0a1120", "#5f86c8", 0.25, 1.0, "#3d5178", 0.34, "#152038", 0.0009, 1.35],
+	[20.4, 34.0, 120.0, "#a9bfe0", 0.34, "#101a30", "#26344c", "#34456a", "#0c1426", "#5f86c8", 0.25, 1.0, "#566680", 0.36, "#222d42", 0.0008, 1.35],
+	[27.0, 46.0, 190.0, "#a9bfe0", 0.36, "#0d1528", "#1d2a42", "#2b3b5e", "#0a1120", "#5f86c8", 0.25, 1.0, "#505f78", 0.36, "#1b2638", 0.0009, 1.35],
 	[29.6, 3.0, 84.0, "#ff9a66", 0.55, "#33548a", "#d98a6a", "#ef9f8a", "#454a66", "#ff8a4c", 1.0, 0.1, "#7a86ac", 0.42, "#a98a86", 0.0012, 1.2],
 	[31.0, 12.0, 92.0, "#ffd2a0", 1.9, "#5a8cc0", "#f0cfa4", "#fff0da", "#96a0b2", "#ffc27a", 0.9, 0.0, "#bcc8d8", 0.6, "#dcc6a4", 0.0008, 1.0]]
 var h := 18.4
@@ -54,11 +54,13 @@ func regler(heure: float) -> void:
 	env.fog_light_color = q.call(14); env.fog_density = f.call(15); env.fog_light_energy = 1.0
 	set_meta("amb", [q.call(12), f.call(13), f.call(16)]); ambiance()
 
+func nuit() -> float: return smoothstep(18.9, 20.2, h) * (1.0 - smoothstep(28.6, 30.0, h))
+
 func ambiance() -> void:
 	if not has_meta("amb"): return
 	var m: Array = get_meta("amb")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = m[0]; env.ambient_light_energy = m[1] * lerpf(1.0, 0.42, dedans) * (1.0 if GL else 0.8)
+	env.ambient_light_color = m[0]; env.ambient_light_energy = m[1] * lerpf(1.0, lerpf(0.42, 0.85, smoothstep(0.34, 0.55, m[1])), dedans) * (1.0 if GL else 0.8)
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_exposure = m[2] * expo * lerpf(1.0, 1.12, dedans)
 static var GL := RenderingServer.get_current_rendering_method() == "gl_compatibility"

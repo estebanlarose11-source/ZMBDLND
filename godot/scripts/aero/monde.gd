@@ -27,6 +27,9 @@ var butin: Array = []            # endroits à fouiller {x, z, y, k, n}
 var corps: Array = []            # morts au sol {id, p, ry}
 var infectes: Array = []         # points d'apparition des infectés {x, z, zone, n(iveau)}
 var reperes := {}                # lieux nommés (scénario, photos) : nom → Vector3
+var chariots: Array = []         # voiturettes : {x, z, ry, etat} (0 = en marche, 1 = batterie vide)
+var seuls: PackedStringArray = []   # essais : ne construire que ces lieux
+var ascenseurs: Array = []       # {nom, x, z, bas, yb, haut, yh, ry, e1, e2}
 var feux: Array = []             # [Vector3, taille]
 var alea := RandomNumberGenerator.new()
 var _tailles := {}
@@ -44,10 +47,11 @@ func niveau(nom: String, x0: int, z0: int, x1: int, z1: int, y := 0.0) -> AeroNi
 
 func construire(pas: Callable) -> void:
 	dehors = niveau("tarmac", X0, Z0, X1, Z1)
+	set_meta("ouvertes", ["B2", "D2", "S04"])
 	n = dehors
 	for l in [["sol", "Le tarmac et les pistes"], ["terminal", "Les terminaux"], ["satellite", "Le Satellite"], ["hotel", "L'hôtel"], ["dehors", "Les hangars et le fret"], ["depot", "Le dépôt des voiturettes"], ["cabines", "Les avions"]]:
 		n = dehors
-		if not ResourceLoader.exists("res://scripts/aero/lieux/%s.gd" % l[0]): continue
+		if not ResourceLoader.exists("res://scripts/aero/lieux/%s.gd" % l[0]) or (seuls.size() > 0 and l[0] != "sol" and not l[0] in seuls): continue
 		var c = load("res://scripts/aero/lieux/%s.gd" % l[0]).new()
 		c.batir(self)
 		await pas.call(l[1])
@@ -90,6 +94,21 @@ func parts(id: String) -> Array:
 			r.free()
 		_parts[id] = l
 	return _parts[id]
+
+## Retire d'un modèle les triangles dont le centre répond oui à « test » (une vitre de la tour, les hublots d'un avion).
+func percer(id: String, test: Callable) -> void:
+	for p in parts(id):
+		var am := ArrayMesh.new(); var mm: Mesh = p[0]; var xf: Transform3D = p[1]
+		for s in mm.get_surface_count():
+			var a: Array = mm.surface_get_arrays(s); var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]; var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] else PackedInt32Array(range(v.size()))
+			var o2 := PackedInt32Array()
+			for i in range(0, ix.size(), 3):
+				if not test.call((xf * v[ix[i]] + xf * v[ix[i + 1]] + xf * v[ix[i + 2]]) / 3.0): o2.append(ix[i]); o2.append(ix[i + 1]); o2.append(ix[i + 2])
+			a[Mesh.ARRAY_INDEX] = o2
+			for k in range(Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM3 + 1): a[k] = null
+			if o2.is_empty(): continue
+			am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a); am.surface_set_material(am.get_surface_count() - 1, mm.surface_get_material(s))
+		p[0] = am
 
 ## Pose un modèle du catalogue : centre au sol en (x, z), tourné de ry, échelle s ; y = null → sur le sol du niveau.
 ## h = hauteur de l'obstacle (−1 : celle du modèle ; 0 : on passe à travers).
@@ -252,6 +271,27 @@ func plan_troue(m: String, x0: float, z0: float, x1: float, z1: float, y: float,
 			if trous.any(func(t): return c.x > t[0] and c.x < t[2] and c.y > t[1] and c.y < t[3]): continue
 			B.plan(m, X[i], Z[j], X[i + 1], Z[j + 1], y, plafond)
 
+## Un poste d'avion : w = point du mur en face du nez, d2 = direction vers le tarmac. La passerelle part de la porte
+## d'embarquement (11 m sur le côté) et descend jusqu'à la porte avant gauche de l'avion.
+func poste(w: Vector2, d2: Vector2, num: String, plein := true, sale := 0.45) -> Dictionary:
+	var t2 := Vector2(-d2.y, d2.x)
+	var S := w + t2 * 11.0; var E := w + d2 * 25.2 + t2 * 4.6; var c := w + d2 * 39.0
+	var ouvre: bool = num in get_meta("ouvertes", [])
+	var q := {"num": num, "w": w, "d": d2, "t": t2, "S": S, "E": E, "c": c, "ry": atan2(-d2.x, -d2.y), "ouvre": ouvre, "plein": plein}
+	if not has_meta("postes"): set_meta("postes", {})
+	get_meta("postes")[num] = q
+	get_meta("peintre").place(w + d2 * 20.2, -d2, 37.6, num)
+	var id := "aero/passerelle"; var ta := taille(id); var v := E - S
+	var B := Basis(Vector3.UP, atan2(v.x, v.y)) * Basis(Vector3.RIGHT, asin(2.3 / 25.5))
+	var m := (S + E) * 0.5
+	var cc := ta.position + ta.size * 0.5; cc.y = 0.0; cc.x = 0.0
+	var k := "%s|%d|%d" % [id, floori(m.x / 64.0), floori(m.y / 64.0)]
+	if not lots.has(k): lots[k] = []
+	lots[k].append(Transform3D(B, Vector3(m.x, -1.15, m.y) - B * cc))
+	n.mur_biais(S, S + v * 0.12, 3.0, 40.0); var p := S + v * 0.62; n.mur(p.x - 1.5, p.y - 1.5, p.x + 1.5, p.y + 1.5, 2.6)
+	if plein: avion("avion", c.x, c.y, q.ry, 1.0, -1, sale)
+	return q
+
 func _large(s: String) -> float:
 	var m := 0
 	for q in s.split("\n"): m = maxi(m, q.length())
@@ -390,6 +430,25 @@ func escalier(x0: float, z0: float, x1: float, z1: float, axe: int, ya: float, y
 ## axe "y" : sous le seuil → bas, au-dessus → haut ; axe "x" ou "z" : avant le seuil → bas, après → haut.
 func passage(r: Array, axe: String, seuil: float, bas: AeroNiveau, haut: AeroNiveau) -> void:
 	portes.append({"r": r, "axe": axe, "s": seuil, "bas": bas, "haut": haut})
+
+## Un ascenseur : cabine de 2,4 × 2,4 m, ouverte du côté ry (+z tourné). Le joueur y entre, appuie : la cabine l'emmène.
+func ascenseur(nom: String, x: float, z: float, bas: AeroNiveau, yb: float, haut: AeroNiveau, yh: float, ry := 0.0, etage := "") -> void:
+	var q := {"nom": nom, "x": x, "z": z, "bas": bas, "yb": yb, "haut": haut, "yh": yh, "ry": ry, "etage": etage}
+	for v in [[bas, yb, "e1"], [haut, yh, "e2"]]:
+		var niv: AeroNiveau = v[0]
+		var e := [0, x - 1.25, z - 1.25, x + 1.25, z + 1.25, v[1]]; niv._entree(e[1], e[2], e[3], e[4], e); q[v[2]] = e
+		var B := Basis(Vector3.UP, ry)
+		for w in [Vector3(-1.4, 0, 0), Vector3(1.4, 0, 0), Vector3(0, 0, -1.4)]:
+			var c: Vector3 = Vector3(x, 0, z) + B * w; var lx: bool = absf((B * Vector3(1, 0, 0)).x) > 0.5
+			var long: bool = (w.x != 0.0) == lx
+			niv.mur(c.x - (0.08 if long else 1.4), c.z - (1.4 if long else 0.08), c.x + (0.08 if long else 1.4), c.z + (1.4 if long else 0.08), 40.0)
+		# l'encadrement et le palier
+		var f: Vector3 = Vector3(x, v[1], z) + B * Vector3(0, 0, 1.45)
+		for e2 in [-1.35, 1.35]: d.boite_r("alu", f + B * Vector3(e2, 0, 0), Vector3(0.3, 2.5, 0.3), ry)
+		d.boite_r("alu", f + Vector3(0, 2.5, 0), Vector3(3.0, 0.5, 0.3), ry, 7); d.boite_r("lampe_chaude", f + Vector3(0, 2.7, 0) + B * Vector3(0, 0, 0.16), Vector3(0.7, 0.16, 0.02), ry, 7)
+		texte("ASCENSEUR", f + Vector3(0, 2.94, 0) + B * Vector3(0, 0, 0.17), ry, 0.16, Color("#20262a"))
+		lampe(Vector3(x, v[1] + 2.2, z), Color(1.0, 0.88, 0.7), 1.6, 6.0)
+	ascenseurs.append(q)
 
 func repere(nom: String, x: float, z: float, yaw := 0.0, y: Variant = null, niv: AeroNiveau = null) -> void:
 	if niv == null: niv = n

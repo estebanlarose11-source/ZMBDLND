@@ -426,26 +426,11 @@ func _porte(cx: float, e: float, pz: float, num: String, k: int, i: int) -> void
 	if k % 2 == 0: M.o("souterrain/distributeur", x - e * 0.9, jz + 3.4 * 1.0, face); M.fouiller(x - e * 2.0, jz + 3.4, "distributeur", 1.0)
 	# dehors : la passerelle et l'avion
 	var vide: bool = ruine and (k * 2 + i) % 5 == 3
-	var ax := cx + e * 73.0
-	M.get_meta("peintre").place(Vector2(cx + e * 54.0, pz), Vector2(-e, 0), 37.6, num)
-	passerelle(x, jz, e, ouvre)
-	if not vide: M.avion("avion", ax, pz, -PI / 2 * e, 1.0, -1, 0.85 if ruine else 0.45); M.set_meta("avion" + num, {"x": ax, "z": pz, "e": e, "jx": x, "jz": jz})
-	if k == 1: M.o("aero/traiteur", cx + e * 58.0, pz - e * 7.5, PI if e > 0 else 0.0)
-	if k == 3: M.get_meta("sol").call("x") if false else null
-	if k % 2 == 1: M.o("aero/repousseur", cx + e * 46.0, pz, -PI / 2 * e)
-	if k % 3 == 0: M.o("aero/tracteur", cx + e * 62.0, pz + e * 9.0, 1.0); M.o("aero/chariot_bagages", cx + e * 66.0, pz + e * 9.6, 1.2); M.o("aero/chariot_bagages", cx + e * 69.8, pz + e * 10.0, 1.5)
-
-## La passerelle télescopique, du mur de la jetée à la porte avant de l'avion (elle descend de 5,2 à 2,9 m).
-func passerelle(x: float, jz: float, e: float, ouverte: bool) -> void:
-	var id := "aero/passerelle"; var t := M.taille(id)
-	var a := asin(2.0 / 25.0)
-	var B := Basis(Vector3.UP, PI / 2 * e) * Basis(Vector3.RIGHT, a)
-	var p := Vector3(x + e * 12.9, -1.1, jz)
-	var c := t.position + t.size * 0.5; c.y = 0.0; c.x = 0.0
-	var k := "%s|%d|%d" % [id, floori(p.x / 64.0), floori(p.z / 64.0)]
-	if not M.lots.has(k): M.lots[k] = []
-	M.lots[k].append(Transform3D(B, p - B * c))
-	niv.mur(minf(x, x + e * 3), jz - 1.6, maxf(x, x + e * 3), jz + 1.6, 40.0); niv.mur(x + e * 15.6 - 1.2, jz - 2.0, x + e * 15.6 + 1.2, jz + 2.0, 2.4)
+	M.poste(Vector2(x, pz), Vector2(e, 0), num, not vide, 0.85 if ruine else 0.45)
+	if k % 5 == 1: M.o("aero/traiteur", x + e * 47.0, pz - e * 6.6, PI if e > 0 else 0.0)
+	if k % 2 == 1: M.o("aero/repousseur", x + e * 13.0, pz, -PI / 2 * e)
+	if k % 3 == 0: M.o("aero/tracteur", x + e * 34.0, pz - e * 7.0, 1.0); M.o("aero/chariot_bagages", x + e * 38.0, pz - e * 7.4, 1.2); M.o("aero/chariot_bagages", x + e * 41.8, pz - e * 8.0, 1.5); M.bagages(x + e * 40.0, pz - e * 5.0, 6, 3.0)
+	if k % 4 == 2: M.o("aero/escalier_avion", x + e * 52.0, pz + e * 5.6, PI if e > 0 else 0.0, 1.0)
 
 func _kiosque(x: float, t: float, k: String) -> void:
 	var zz := z(t)

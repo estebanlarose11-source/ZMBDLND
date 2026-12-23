@@ -9,6 +9,7 @@ var pool: Array = []             # {l: lumière, i: lampe ou -1, k: intensité}
 var cases := {}                  # carré de 24 m → lampes
 var t := 0.0
 var temps := 0.0
+var gain := 1.0                  # plus fort la nuit
 
 func _init(m: AeroMonde) -> void:
 	M = m
@@ -66,7 +67,7 @@ func suivre(o: Vector3, dt: float) -> void:
 		e.k = move_toward(e.k, 0.0 if e.get("fin", false) else 1.0, dt * 3.0)
 		var v := 1.0
 		if a.vit > 0.0: v = 0.15 + 0.85 * step(sin(temps * 13.0 * a.vit + a.k) + sin(temps * 5.1 * a.vit + a.k * 3.0), 0.7)
-		e.l.light_energy = a.e * e.k * v
+		e.l.light_energy = a.e * e.k * v * gain
 		if e.k <= 0.0 and e.get("fin", false): e.i = -1; e.l.visible = false; e.fin = false
 
 func step(x: float, s: float) -> float: return 1.0 if x < s else 0.0
