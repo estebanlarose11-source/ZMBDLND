@@ -58,10 +58,11 @@ func _build() -> void:
 	G.D.ZONES = {"ville": {"name": "Le tarmac"}, "sas": {"name": ""}, "depot": {"name": "Dépôt des voiturettes"}, "gare": {"name": "Gare de l'aéroport"},
 		"parking": {"name": "Parking"}, "satellite": {"name": "Le Satellite"}, "tour": {"name": "Tour de contrôle"}, "vigie": {"name": "La vigie"}, "avion": {"name": "À bord"},
 		"hotel": {"name": "Hôtel Le Zénith"}, "chambres": {"name": "Hôtel · les chambres"}, "terrasse": {"name": "Hôtel · la terrasse"},
-		"terminal1": {"name": "Terminal 1"}, "terminal2": {"name": "Terminal 2"}, "sous1": {"name": "Sous-sol du terminal 1"}, "sous2": {"name": "Sous-sol du terminal 2"}}
+		"terminal1": {"name": "Terminal 1"}, "terminal2": {"name": "Terminal 2"}, "viaduc": {"name": "Dépose des départs"}, "sous1": {"name": "Sous-sol du terminal 1"}, "sous2": {"name": "Sous-sol du terminal 2"}}
+	for i in 3: G.D.ZONES["hangar%d" % (i + 1)] = {"name": "Hangar %d" % (i + 1)}; G.D.ZONES["fret%d" % (i + 1)] = {"name": "Hangars du fret"}
 	for l in "ABCDE": G.D.ZONES["jetee" + l] = {"name": "Jetée " + l}
 	var we := WorldEnvironment.new()
-	env = make_env(); we.environment = env; add_child(we); G.world_env = env
+	env = make_env(); we.environment = env; add_child(we); G.world_env = we
 	cam = Camera3D.new(); cam.fov = 75.0; cam.near = 0.03; cam.far = 3200.0; cam.current = true; add_child(cam); G.camera = cam
 	# l'aéroport
 	M = AeroMonde.new(); M.name = "Monde"; add_child(M)
@@ -293,7 +294,7 @@ func _portes() -> void:
 	for p in M.portes:
 		if AeroNiveau.actuel != p.bas and AeroNiveau.actuel != p.haut: continue
 		if P.x < p.r[0] or P.x > p.r[2] or P.z < p.r[1] or P.z > p.r[3]: continue
-		var v: float = {"x": P.x, "z": P.z, "y": P.y}[p.axe]
+		var v: float = (Vector2(P.x, P.z) - p.o).dot(p.u) if p.axe == "u" else {"x": P.x, "z": P.z, "y": P.y}[p.axe]
 		if v < p.s - 0.12 and AeroNiveau.actuel == p.haut: changer(p.bas); return
 		if v > p.s + 0.12 and AeroNiveau.actuel == p.bas: changer(p.haut); return
 

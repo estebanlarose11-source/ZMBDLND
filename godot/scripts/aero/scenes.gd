@@ -3,8 +3,7 @@ extends "res://scripts/cine.gd"
 var M: AeroMonde
 var P2 := {}
 
-func _ready() -> void:
-	super()
+func _init() -> void:
 	QUI["KERVEN"] = "kerven"; COUL["KERVEN"] = Color("#f0c890")
 	COUL["SURVIVANT"] = Color("#c8d0b0"); COUL["SURVIVANTE"] = Color("#e0c0b0")
 

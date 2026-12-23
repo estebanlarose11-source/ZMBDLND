@@ -55,8 +55,7 @@ func _plan() -> void:
 		im.set_pixel(int(x - AeroMonde.X0), int(z - AeroMonde.Z0), Color(0, 0, 1))
 
 ## La route des voiturettes, du dépôt au Satellite puis au viaduc du Terminal 2 (rectangles de bitume, 8 m de large).
-const ROUTE := [[-879, 250, -871, 330], [-879, 170, -600, 178], [-879, 170, -871, 256], [-608, 60, -600, 178], [-608, 0, -600, 66], [-250, -4, -130, 4], [-138, -4, -130, 100], [-138, 93, -70, 101],
-	[-608, 150, -200, 158], [-208, -4, -200, 158], [-262, -4, -200, 4]]
+const ROUTE := [[-879, 250, -871, 330], [-879, 170, -600, 178], [-879, 170, -871, 256], [-608, 0, -600, 216], [-608, 208, -200, 216], [-208, -4, -200, 216], [-262, -4, -146, 4], [-208, 93, -70, 101]]
 
 func _terrain() -> void:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/sol_aero.gdshader")
@@ -161,7 +160,7 @@ func _peintures() -> void:
 			var p := a + u * k
 			ligne(p, p + u * 2.4, 0.28, W); _q(p + u * 4.0, p + u * 2.2 + v * 0.8, p + u * 2.2 - v * 0.8, p + u * 4.0, W)
 			k += 34.0
-	ecrit("VOITURETTES", -875, 232, 0, 1.5, W); ecrit("SATELLITE", -604, 100, 0, 1.6, W); ecrit("TERMINAL 2", -170, 0, -PI / 2, 1.6, W); ecrit("TERMINAL 2", -134, 60, PI, 1.6, W)
+	ecrit("VOITURETTES", -875, 232, 0, 1.5, W); ecrit("SATELLITE", -604, 100, 0, 1.6, W); ecrit("TERMINAL 2", -170, 97, -PI / 2, 1.6, W); ecrit("TERMINAL 2", -204, 150, PI, 1.6, W)
 	# places de parking de la ville
 	for j in 6:
 		for i in 60: 
@@ -174,8 +173,14 @@ func _peintures() -> void:
 	for i in 7: ligne(Vector2(200, -58 + i * 1.8), Vector2(206, -58 + i * 1.8), 0.8, W); ligne(Vector2(200, 47 + i * 1.8), Vector2(206, 47 + i * 1.8), 0.8, W)
 	M.set_meta("peintre", self)
 
-const CHEMIN := [[Vector2(-875, 330), Vector2(-875, 174)], [Vector2(-875, 174), Vector2(-604, 174)], [Vector2(-604, 174), Vector2(-604, 154)], [Vector2(-604, 154), Vector2(-204, 154)],
-	[Vector2(-204, 154), Vector2(-204, 0)], [Vector2(-262, 0), Vector2(-134, 0)], [Vector2(-134, 0), Vector2(-134, 97)], [Vector2(-134, 97), Vector2(-70, 97)]]
+const CHEMIN := [[Vector2(-875, 330), Vector2(-875, 174)], [Vector2(-875, 174), Vector2(-604, 174)], [Vector2(-604, 174), Vector2(-604, 212)], [Vector2(-604, 212), Vector2(-204, 212)],
+	[Vector2(-204, 212), Vector2(-204, 0)], [Vector2(-204, 0), Vector2(-262, 0)], [Vector2(-204, 97), Vector2(-70, 97)]]
+
+## Rien ne traîne en travers de la route verte (la voiturette doit passer).
+func sur_route(x: float, z: float, r := 7.5) -> bool:
+	for s in CHEMIN:
+		if Geometry2D.get_closest_point_to_segment(Vector2(x, z), s[0], s[1]).distance_to(Vector2(x, z)) < r: return true
+	return false
 
 ## Une place d'avion : ligne d'axe, T d'arrêt, numéro, zone rouge.
 func place(nez: Vector2, dir: Vector2, L: float, num: String) -> void:
@@ -270,17 +275,17 @@ func choix_num() -> int: _num += 1; return _num
 
 func _vie() -> void:
 	# ce que la fuite a laissé sur le tarmac : trains de bagages, tracteurs, camions, escabeaux, valises, morts
-	for t in [[-90, -300, 0.3], [-560, 210, 1.2], [-330, 120, 2.0], [-130, 300, 0.2], [530, -420, 0.1], [-800, 60, 1.5], [-700, -230, -0.4], [180, -590, 1.5], [530, 420, 0.4], [330, 590, 1.6], [-420, -560, 0.2]]: train(t[0], t[1], t[2], M.alea.randi_range(2, 4))
-	for t in [["aero/repousseur", -560, -300, 0.4], ["aero/repousseur", -120, 440, 2.4], ["aero/repousseur", 200, -565, 1.0], ["aero/traiteur", -345, -345, 2.3], ["aero/traiteur", -640, 230, 0.4], ["aero/traiteur", 520, -480, 0.2], ["aero/traiteur", -100, 150, 1.2], ["aero/citerne", -520, -520, 1.4],
+	for t in [[-90, -300, 0.3], [-560, 245, 1.2], [-330, 120, 2.0], [-130, 300, 0.2], [530, -420, 0.1], [-800, 60, 1.5], [-700, -230, -0.4], [180, -590, 1.5], [530, 420, 0.4], [330, 590, 1.6], [-420, -560, 0.2]]: train(t[0], t[1], t[2], M.alea.randi_range(2, 4))
+	for t in [["aero/repousseur", -560, -300, 0.4], ["aero/repousseur", -120, 440, 2.4], ["aero/repousseur", 200, -565, 1.0], ["aero/traiteur", -345, -345, 2.3], ["aero/traiteur", -640, 262, 0.4], ["aero/traiteur", 520, -480, 0.2], ["aero/traiteur", -100, 150, 1.2], ["aero/citerne", -520, -520, 1.4],
 		["aero/citerne", 540, 520, 0.3], ["aero/citerne", -1040, 180, 0.2], ["ville/bus", -300, 60, 0.6], ["ville/bus", -90, -90, 2.9], ["ville/bus", 510, 300, 0.1], ["ville/ambulance", -240, -120, 0.8], ["ville/ambulance", 60, 270, 2.0], ["ville/pompiers", -500, -640, 0.6], ["ville/pompiers", 300, 610, 1.9], ["ville/police", -40, -270, 1.0], ["ville/police", -640, 0, 0.3], ["ville/suv", -960, -300, 1.0], ["ville/pickup", -780, -340, 2.0], ["ville/pickup", 640, -200, 0.2]]: M.o(t[0], t[1], t[2], t[3])
 	for t in [[-582, -318, 0.4], [-245, 352, 0.7], [-340, -362, 2.2], [240, 640, 0.0]]: M.o("aero/escalier_avion", t[0], t[1], t[2])
 	for i in 46:
 		var x := M.al(-1050, 560); var z := M.al(-560, 560)
-		if absf(z) < 240 and x > -20 or Vector2(x, z).distance_to(AeroMonde.SAT) < 180: continue
+		if absf(z) < 240 and x > -20 or Vector2(x, z).distance_to(AeroMonde.SAT) < 180 or sur_route(x, z): continue
 		M.bagages(x, z, M.alea.randi_range(2, 6), 3.0, i % 3 == 0)
 	for i in 60: 
 		var x := M.al(-1050, 560); var z := M.al(-560, 560)
-		if absf(z) < 240 and x > -20 or Vector2(x, z).distance_to(AeroMonde.SAT) < 180: continue
+		if absf(z) < 240 and x > -20 or Vector2(x, z).distance_to(AeroMonde.SAT) < 180 or sur_route(x, z): continue
 		M.o(M.choix(["ph/concrete_road_barrier", "camp/barriere", "rue/palette", "rue/cartons", "ph/old_tyre", "aero/chariot_bagages", "rue/debris", "rue/cageots"]), x, z, M.al(0, TAU))
 	for i in 90:
 		var x := M.al(-1100, 1100); var z := M.al(-700, 700)

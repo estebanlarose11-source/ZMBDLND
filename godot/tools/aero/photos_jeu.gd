@@ -1,0 +1,71 @@
+extends Node
+## Photos du chapitre 2 en vraie partie (écran de jeu, arme, infectés) : liste JSON de scènes.
+##   {"nom", "rep" ou "x"+"z"+"niv", "yaw", "pitch", "etape", "heure", "arme", "hud", "z":[[dist,côté,type]…], "voiture":1, "cine":"id","a":[s,s…], "cam":[ox,oy,oz,vx,vy,vz], "t":s, "attend":images}
+const SORTIE := "/tmp/dl/ph/"
+var m
+func _im(n: int) -> void:
+	for i in n: await get_tree().process_frame
+func _clic(nom: String) -> void:
+	await RenderingServer.frame_post_draw
+	var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.save_png(SORTIE + nom + ".png")
+	print("photo ", nom, " ", G.zone, " niveau ", AeroNiveau.actuel.nom, " objets ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+func lancer(f: String) -> void:
+	m = G.main
+	var l: Array = JSON.parse_string(FileAccess.get_file_as_string(f))
+	for e in l:
+		m.start_game("normal", false)
+		G.cheat = {"god": true, "noz": not e.has("z") and not e.get("vivant", false), "see": false}
+		await _im(2)
+		var P = G.player
+		if e.has("etape"):
+			for i in range(1, int(e.etape) + 1): m.histoire.va(i)
+			if int(e.etape) >= 1: G.equipe.sauver("elise", Vector2(P.x + 1.5, P.z + 1.0))
+			if int(e.etape) >= 9: G.equipe.boite = false
+			G.radio.queue.clear(); G.radio.playing = ""; G.radio.sub_left = 0.0
+		if e.has("heure"): m.histoire.heure = float(e.heure); m.histoire.heure_but = float(e.heure); m.ciel_force()
+		var r = null
+		if e.has("rep"):
+			r = m.M.reperes[e.rep]
+			P.x = r.x; P.z = r.z; P.yaw = r.yaw
+			if e.has("av"): P.x += -sin(r.yaw) * float(e.av); P.z += -cos(r.yaw) * float(e.av)
+			if e.has("cote"): P.x += cos(r.yaw) * float(e.cote); P.z -= sin(r.yaw) * float(e.cote)
+			if r.n != AeroNiveau.actuel: m.changer(r.n)
+		if e.has("niv"):
+			for n in m.M.niveaux: if n.nom == e.niv: m.changer(n)
+		if e.has("x"): P.x = e.x; P.z = e.z
+		if e.has("yaw"): P.yaw = float(e.yaw)
+		P.pitch = float(e.get("pitch", 0.0)); P.vx = 0.0; P.vz = 0.0
+		P.y = Rues.floor_y(P.x, P.z)
+		Grid.flow_now(P.x, P.z)
+		if e.has("arme"): m.film_gun(e.arme) if m.has_method("film_gun") else null
+		if e.has("lampe"): P.torch_on = bool(e.lampe)
+		if int(e.get("etape", 0)) >= 1: G.equipe.suivre_niveau()
+		if e.has("voiture"):
+			var v = m.voiturette_proche(false, 60.0)
+			if v: m.monter(v); if e.has("vx"): v.x = e.vx; v.z = e.vz; v.cap = e.vyaw; v.poser(9.0)
+			P.yaw = v.cap; m._asseoir()
+		await _im(int(e.get("attend", 20)))
+		if e.has("z"):
+			for k in e.z: m.spawn_front(float(k[0]), float(k[1]), "walk", 0.8, String(k[2]) if k.size() > 2 else "")
+			await _im(int(e.get("zt", 24)))
+		if e.has("tir"): G.inp.fire = true; G.inp.fire_p = true
+		if e.has("cine"):
+			G.hud.visible = true
+			G.cine.jouer(e.cine)
+			var t := 0.0; var k := 0
+			while k < e.a.size() and G.mode == "cine":
+				await get_tree().process_frame; t += m.fixed_dt
+				if t >= float(e.a[k]): await _clic("%s_%d" % [e.nom, k]); k += 1
+			if G.mode == "cine": G.cine._fin()
+			await _im(3); continue
+		if e.has("cam"):
+			var c: Array = e.cam
+			m.set_process(false)
+			G.hud.visible = false; G.weapons.vm_root.visible = false
+			var o := Vector3(c[0], c[1], c[2])
+			m.cam.global_transform = Transform3D(Basis.looking_at(Vector3(c[3], c[4], c[5]) - o, Vector3.UP), o); m.cam.fov = float(e.get("fov", 60.0))
+			for i in 14: m._ambiance(0.1, o); await get_tree().process_frame
+			await _clic(e.nom); m.set_process(true); G.hud.visible = true; continue
+		G.hud.visible = bool(e.get("hud", true))
+		await _clic(e.nom); G.hud.visible = true
+	print("PHOTOS FINIES"); get_tree().quit()

@@ -37,7 +37,7 @@ func place(s: float) -> Transform3D:
 	var p := 0.0 if s < 9.0 else -0.16 * clampf((s - 9.0) / 2.0, 0.0, 1.0)
 	return Transform3D(Basis(Vector3.UP, PI / 2.0) * Basis(Vector3.RIGHT, p) * Basis(Vector3.BACK, 0.12 * smoothstep(15.0, 21.0, s)), Vector3(x, y, -770.0 + 6.0 * smoothstep(15.0, 24.0, s) * (s - 15.0)))
 
-func outro(dt: float) -> void:
+func outro(dt := 0.0) -> void:
 	if t < 0.0: return
 	t += dt
 	var a := place(t)

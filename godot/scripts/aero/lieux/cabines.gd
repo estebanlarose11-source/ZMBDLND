@@ -38,8 +38,8 @@ func _cabine(p: Dictionary) -> void:
 		niv.bande(S + u * 0.8, E, 2.9, AeroMonde.NIV, Y)
 	for s in [1.0, -1.0]: n.mur_biais(S - u * 2.0 + g * s, E - u * 0.6 + g * s, 0.2, 40)
 	n.mur_biais(S - u * 2.4 - g, S - u * 2.4 + g, 0.3, 40)
-	var hx: bool = absf(d2.x) > 0.5; var m0 := S + d2 * 1.6
-	M.passage([minf(S.x, S.x + d2.x * 4) - (0.0 if hx else 1.6), minf(S.y, S.y + d2.y * 4) - (1.6 if hx else 0.0), maxf(S.x, S.x + d2.x * 4) + (0.0 if hx else 1.6), maxf(S.y, S.y + d2.y * 4) + (1.6 if hx else 0.0)], "x" if hx else "z", m0.x if hx else m0.y, dh, n)
+	var S4 := S + u * 4.0
+	M.portes.append({"r": [minf(S.x, S4.x) - 1.5, minf(S.y, S4.y) - 1.5, maxf(S.x, S4.x) + 1.5, maxf(S.y, S4.y) + 1.5], "axe": "u", "s": 1.6, "o": S, "u": u, "bas": dh, "haut": n})
 	for s in [1.0, -1.0]: dh.mur_biais(S + g * s, S + u * 4 + g * s, 0.2, 40)
 	dh.mur_biais(S + u * 4 - g, S + u * 4 + g, 0.3, 40)
 	var A := Vector3(S.x, AeroMonde.NIV, S.y) - Vector3(u.x, 0, u.y) * 0.4; var Z := Vector3(E.x, Y, E.y) + Vector3(u.x, 0, u.y) * 0.3; var G := Vector3(g.x, 0, g.y); var H := Vector3(0, 2.25, 0)
