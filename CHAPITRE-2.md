@@ -55,3 +55,10 @@ l'aéroport est tombé. Style totalement différent du chapitre 1 :
 Centre de tri dans une vallée thermale avec barrage ; port en quarantaine avec marées et Roussel qui enlève Élise ;
 préquelle « La Nuit zéro » ; « Contaminé » ; « La Route » ; campagne en canicule (champs de maïs, ferme, village en
 fête) ; Roussel allié ou Roussel cause de l'accident.
+
+## Maquette 3D de l'aéroport (23 décembre 2026, à valider par le propriétaire)
+
+`maquettes/aeroport/index.html` (à ouvrir par un petit serveur local) ; `aeroport.js` = tout l'aéroport en mètres (x : est, z : sud),
+`visite.js` = caméra, boutons, marche à pied. Rien n'est encore construit dans le jeu.
+Clôture 2,6 × 1,7 km : 2 pistes de 2,5 km, terminal 1 (460 × 120 m, 3 salles d'embarquement de 315 m, sous-sol à −11 m), terminal 2
+éventré, satellite rond (256 m), tour de 88 m reliée par une passerelle, gare, hôtel, parkings, hangars, fret, carburant, pompiers, camp.
