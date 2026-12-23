@@ -1,18 +1,17 @@
-# The Last Breath · chapitre 1, La Brèche · chapitre 2, Le Pont aérien
+# The Last Breath
 
-(Le jeu s'appelait ZMBLAND jusqu'à la version 13.)
+Jeu de survie et d'horreur pour PC (Windows), en français. Version 19, 23 décembre 2026.
 
-FPS solo de survie et d'horreur réaliste, en français : un complexe scientifique et militaire en brèche, la ville
-autour, une population de zombies fixe, la fouille, le troc, les blessures, et une campagne qui mène à l'extraction.
-Puis l'aéroport, du crash de l'hélicoptère au décollage. On choisit son chapitre dans le menu.
-PC, manette ou clavier + souris. Moteur : **Godot 4.8** (dossier `godot/`).
+- **Chapitre 1 : La Brèche**
+- **Chapitre 2 : Le Pont aérien** (l'aéroport)
 
-- **Ce qui reste à faire** : `A-FAIRE.md` ; **reprendre le travail** : `REPRENDRE.md`
-- **Histoire** : `HISTOIRE.md`, suite : `CHAPITRE-2.md` ; **voix** : `Doublage/` ; **crédits** : `CREDITS.md`
-- **Fabriquer la version Windows** : `sh godot/tools/windows.sh`
+## Installer
 
-## Dossiers
+1. Ouvrir le dossier [`telechargement`](telechargement), puis `TheLastBreath-installation.exe`.
+2. Cliquer sur le bouton de téléchargement (2,1 Go).
+3. Lancer le fichier. Il s'installe par-dessus l'ancienne version, les sauvegardes restent.
 
-    godot/              le jeu (scripts, assets, data, tools)
-    Doublage/           textes et production des voix
-    historique/         trace de l'ancienne version (fichiers, documents de travail)
+Chapitre 2 directement : le raccourci « The Last Breath (chapitre 2) » du bureau, ou la ligne « Chapitre 2 » du menu.
+
+Le projet du jeu (Godot 4.8 : code, modèles, documents) est dans la branche `claude/cool-allen-rdsu7i`.
+Les auteurs des modèles 3D et des sons sont dans [`CREDITS.md`](CREDITS.md).

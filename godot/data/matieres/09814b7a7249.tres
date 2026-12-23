@@ -1,7 +1,0 @@
-[gd_resource type="StandardMaterial3D" format=3]
-
-[resource]
-vertex_color_use_as_albedo = true
-roughness_texture_channel = 1
-ao_enabled = true
-texture_filter = 5
