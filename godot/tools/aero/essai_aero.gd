@@ -237,3 +237,79 @@ func _carte() -> void:
 			var p: Vector2 = s[0].lerp(s[1], k / (L * 2.0)) - Vector2(M.X0, M.Z0)
 			for a in range(-1, 2): for b in range(-1, 2): i2.set_pixel(int(p.x) + a, int(p.y) + b, Color(0.25, 0.62, 0.34))
 	i2.save_png("res://assets/aero_tex/carte.png"); dit(true, "carte %d x %d" % [W, H])
+
+## Inventaire pour les documents : fouilles, corps, infectés, avions, vitres par zone.
+func _liste() -> void:
+	var M = m.M; var r := {}
+	var ou := func(e: Dictionary) -> String:
+		var n = e.get("n", M.dehors); var z: Array = n.zone_de(e.x, e.z)
+		return n.nom + "/" + (String(z[4]) if not z.is_empty() else "-")
+	for q in [["butin", M.butin], ["corps", M.corps], ["infectes", M.infectes]]:
+		for e in q[1]:
+			var k: String = ou.call(e); if not r.has(k): r[k] = {}
+			var c: String = q[0] + (":" + str(e.k) if q[0] == "butin" else ""); r[k][c] = int(r[k].get(c, 0)) + 1
+	var gen := {}
+	for a in M.avions: var g := str(a.get("genre", a.get("id"))); gen[g] = int(gen.get(g, 0)) + 1
+	var rep := {}
+	for k in M.reperes: var q = M.reperes[k]; rep[k] = [snappedf(q.x, 0.1), snappedf(q.z, 0.1), snappedf(q.y, 0.1)]
+	var f := FileAccess.open("/tmp/dl/liste.json", FileAccess.WRITE); f.store_string(JSON.stringify({"zones": r, "avions": gen, "reperes": rep, "vitres": M.vitres.size(), "lampes": M.lampes.size()}, " ")); f.close()
+	dit(true, "inventaire écrit")
+
+## Rien de démesuré : un sommet perdu à l'infini cache tout le décor.
+func _tailles() -> void:
+	var pire := 0
+	for q in m.M.find_children("*", "MeshInstance3D", true, false):
+		if q.mesh == null: continue
+		var a: AABB = q.get_aabb()
+		if a.size.length() > 3400.0 or a.position.y < -30.0 or a.end.y > 140.0 or not a.is_finite():
+			pire += 1; if pire < 30: print("  démesuré : ", q.get_path(), " ", a, " ", q.material_override)
+	dit(pire == 0, "aucun maillage démesuré (%d)" % pire)
+
+## Ce que l'œil touche en premier (ZB_REP=repère,recul,site) : matière et maillage.
+func _regard() -> void:
+	var a := OS.get_environment("ZB_REP").split(",")
+	pose(a[0], float(a[1])); await im(3)
+	var P = G.player; var o := Vector3(P.x, m.M.reperes[a[0]].y + 1.68, P.z)
+	for e in [[0.0, 0.0], [0.5, 0.0], [-0.5, 0.0], [0.0, -0.5], [0.0, 0.5]]:
+		var d := Vector3(-sin(P.yaw + e[0]) * cos(e[1]), sin(e[1]), -cos(P.yaw + e[0]) * cos(e[1])); var l := []
+		for q in m.M.find_children("*", "MeshInstance3D", true, false):
+			if q.mesh == null or not q.is_visible_in_tree(): continue
+			var bx: AABB = q.global_transform * q.get_aabb()
+			if bx.intersects_ray(o, d) == null and not bx.has_point(o): continue
+			var tm: TriangleMesh = q.mesh.generate_triangle_mesh()
+			if tm == null: continue
+			var inv: Transform3D = q.global_transform.affine_inverse(); var r := tm.intersect_ray(inv * o, (inv.basis * d).normalized())
+			if not r.is_empty():
+				var ma = q.mesh.surface_get_material(0); var nom := str(q.get_path())
+				for k in AeroBati._m: if AeroBati._m[k] == ma: nom = k + " " + nom
+				l.append([o.distance_to(q.global_transform * (r.position as Vector3)), nom.left(90), r.normal])
+		l.sort_custom(func(u, v): return u[0] < v[0]); print("  regard ", e, " ", l.slice(0, 5))
+	dit(true, "regardé")
+
+## Couleurs des sommets et textures de chaque matière : rien de noir.
+func _couleurs() -> void:
+	var r := {}
+	for q in m.M.find_children("*", "MeshInstance3D", true, false):
+		if q.mesh == null or not String(q.get_path()).contains("/Gros/") and not String(q.get_path()).contains("/Details/"): continue
+		var ma = q.mesh.surface_get_material(0); var nom := "?"
+		for k in AeroBati._m: if AeroBati._m[k] == ma: nom = k
+		var c: PackedColorArray = q.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR]; var s := 0.0; var np := 0
+		for i in range(0, c.size(), 7): s += c[i].get_luminance(); np += 1
+		if not r.has(nom): r[nom] = [0, 0.0, 9.0, 0.0]
+		r[nom][0] += 1; r[nom][1] += s / maxi(np, 1); r[nom][2] = minf(r[nom][2], s / maxi(np, 1))
+	for k in r:
+		var ma = AeroBati._m.get(k); var t := ""
+		if ma is StandardMaterial3D and ma.albedo_texture:
+			var im: Image = ma.albedo_texture.get_image(); if im: im = im.duplicate(); im.decompress(); im.resize(1, 1, Image.INTERPOLATE_TRILINEAR if im.has_mipmaps() else Image.INTERPOLATE_LANCZOS); t = str(im.get_pixel(0, 0))
+		print("  couleur %s lots %d moyenne %.2f mini %.2f albedo %s texture %s" % [k, r[k][0], r[k][1] / r[k][0], r[k][2], ma.albedo_color if ma is StandardMaterial3D else "-", t])
+	dit(true, "vu")
+
+## Taille réelle de chaque objet posé (le plus grand exemplaire).
+func _objets() -> void:
+	for id in FileAccess.get_file_as_string("/tmp/dl/ids.txt").split("\n"):
+		var i: Node3D = Cat.inst(id); add_child(i); var a := AABB(); var pr := true
+		for q in i.find_children("*", "MeshInstance3D", true, false):
+			var b: AABB = q.global_transform * q.get_aabb(); a = b if pr else a.merge(b); pr = false
+		print("  objet %s %.2f x %.2f x %.2f bas %.2f" % [id, a.size.x, a.size.y, a.size.z, a.position.y]); i.queue_free()
+	dit(true, "vu")
+

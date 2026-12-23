@@ -199,7 +199,7 @@ static func _mur(M, c: Vector3, B: Basis, l: float, h: float, m: String) -> void
 		x += M.al(2.0, 4.8) if bas else M.al(2.6, 6.0)
 
 static func _extincteur(M, p: Vector3, a: float, B: Basis) -> void:
-	M.o("labo/extincteur", p.x, p.z, a, 1.0, 0.0, p.y + 0.55)
+	M.o("labo/extincteur", p.x, p.z, a, 0.0058, 0.0, p.y + 0.55)   # ce modèle est en centimètres
 	M.p.boite_r("rouge", p + Vector3(0, 1.7, 0) - B.z * 0.1, Vector3(0.24, 0.24, 0.01), a, 7); M.p.boite_r("blanc", p + Vector3(0, 1.76, 0) - B.z * 0.094, Vector3(0.07, 0.14, 0.004), a, 7)
 
 static func _sol(M, z: Array, nom: String) -> void:

@@ -327,7 +327,7 @@ func _visibles() -> void:
 	var g = M.get_node_or_null("Avions"); if g: g.visible = not dessous or pres.ville.Gros
 	ci.soleil.shadow_enabled = not dessous
 	ci.soleil.directional_shadow_max_distance = 110.0 if a in ["hotel", "chambres", "vigie"] or a.begins_with("cabine") else 260.0
-	ci.sous_terre = dessous
+	ci.sous_terre = dessous; ci.lieu = a; ci.ambiance()
 
 func _portes() -> void:
 	var P = G.player

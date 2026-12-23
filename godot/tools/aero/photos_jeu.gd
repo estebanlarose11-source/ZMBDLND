@@ -8,6 +8,7 @@ func _im(n: int) -> void:
 func _clic(nom: String) -> void:
 	await RenderingServer.frame_post_draw
 	var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.save_png(SORTIE + nom + ".png")
+	if OS.has_environment("ZB_LUM"): var ee = m.world_env.environment if "world_env" in m else G.world_env.environment; print("LUM amb %s %.3f src %d expo %.2f dedans %.2f ssao %s adj %s %.2f %.2f ciel %.2f" % [ee.ambient_light_color, ee.ambient_light_energy, ee.ambient_light_source, ee.tonemap_exposure, m.ci.dedans, ee.ssao_enabled, ee.adjustment_enabled, ee.adjustment_brightness, ee.adjustment_contrast, m.ci.h])
 	print("photo ", nom, " ", G.zone, " niveau ", AeroNiveau.actuel.nom, " objets ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 func lancer(f: String) -> void:
 	m = G.main
@@ -48,6 +49,22 @@ func lancer(f: String) -> void:
 			P.yaw = v.cap; m._asseoir()
 		if e.has("equipe"): var q = G.equipe.gens.get("elise"); if q: q.x = P.x - sin(P.yaw) * float(e.equipe[0]) + cos(P.yaw) * float(e.equipe[1]); q.z = P.z - cos(P.yaw) * float(e.equipe[0]) - sin(P.yaw) * float(e.equipe[1])
 		await _im(int(e.get("attend", 9)))
+		if e.has("debug"):
+			m.set_process(false); m._vus = "x"
+			for nom in m.M.groupes:
+				for k in m.M.groupes[nom]: m.M.groupes[nom][k].visible = not String(e.debug).contains(k)
+			if e.debug == "Brume": m.ci.env.fog_enabled = false
+			if e.debug == "Reflet": m.ci.env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+			if e.debug == "Torche": G.player.torch.visible = false
+			if e.debug == "Lampes": m.lum.visible = false
+			if e.debug == "SSAO": m.ci.env.ssao_enabled = false; m.ci.env.glow_enabled = false
+			if e.debug == "Noir": G.player.torch.visible = false; m.lum.visible = false; m.ci.soleil.visible = false; m.set_process(false)
+			if e.debug == "Ambiance": m.ci.env.ambient_light_energy = 6.0
+			if e.debug == "Lut": m.ci.env.adjustment_enabled = false
+			if e.debug == "Soleil": m.ci.soleil.visible = false
+			if e.debug == "Ombres":
+				for lu in m.find_children("*", "Light3D", true, false): lu.shadow_enabled = false
+			await _im(3)
 		if e.has("z"):
 			for k in e.z: m.spawn_front(float(k[0]), float(k[1]), "walk", 0.8, String(k[2]) if k.size() > 2 else "")
 			await _im(int(e.get("zt", 24)))
