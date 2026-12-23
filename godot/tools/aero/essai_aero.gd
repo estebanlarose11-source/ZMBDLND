@@ -204,15 +204,16 @@ func _carte() -> void:
 	var M = m.M
 	var W := int(M.X1 - M.X0); var H := int(M.Z1 - M.Z0)
 	var i2 := Image.create(W, H, false, Image.FORMAT_RGBA8)
+	var plan: Image = M.get_meta("plan")
 	for j in H:
 		for i in W:
 			var x: float = M.X0 + i + 0.5; var z: float = M.Z0 + j + 0.5
 			var c := Color(0.12, 0.155, 0.11)
 			var e: Array = M.dehors.zone_de(x, z)
 			var q := Grid.cell_at(x, z)
-			var s: int = M.surface(x, z) if M.has_method("surface") else 0
-			if s == 1: c = Color(0.3, 0.3, 0.3)
-			elif s == 2: c = Color(0.38, 0.38, 0.37)
+			var pl: Color = plan.get_pixel(i, j)
+			if pl.r > 0.5: c = Color(0.2, 0.205, 0.21)
+			elif pl.g < 0.5: c = Color(0.31, 0.31, 0.3)
 			if not e.is_empty() and float(e[5]) > 0.0: c = Color(0.46, 0.44, 0.38)
 			var mur := false
 			if q >= 0 and Grid.solid[q] > 1.0 and Grid.solid[q] < 90.0: mur = true
@@ -220,4 +221,19 @@ func _carte() -> void:
 				for g in Grid.minces[q]: if g[4] > 1.6: mur = true
 			if mur: c = Color(0.72, 0.7, 0.62)
 			i2.set_pixel(i, j, c)
+	# la route verte et les avions
+	for v in M.avions:
+		var u := Vector2(sin(v.ry), cos(v.ry)) if v.id != "jet" else Vector2(-cos(v.ry), sin(v.ry))
+		var t: Vector3 = M.taille("aero/" + v.id).size; var L: float = maxf(t.x, t.z) * float(v.s); var o := Vector2(v.x - M.X0, v.z - M.Z0); var w := Vector2(-u.y, u.x)
+		var bl := Color(0.86, 0.87, 0.88)
+		for k in int(L * 2.0):
+			var a := (k / (L * 2.0) - 0.5) * L
+			for q in [-1.0, -0.5, 0.0, 0.5, 1.0]: var p: Vector2 = o + u * a + w * q * L * 0.045; i2.set_pixel(clampi(int(p.x), 0, W - 1), clampi(int(p.y), 0, H - 1), bl)
+			for sg in [-1.0, 1.0]:
+				for ep in 7: var p: Vector2 = o + u * (L * 0.08 - absf(a) * 0.55 - ep * 0.6) + w * sg * absf(a) * 0.95; i2.set_pixel(clampi(int(p.x), 0, W - 1), clampi(int(p.y), 0, H - 1), bl)
+	for s in load("res://scripts/aero/lieux/sol.gd").CHEMIN:
+		var L: float = s[0].distance_to(s[1])
+		for k in int(L * 2.0):
+			var p: Vector2 = s[0].lerp(s[1], k / (L * 2.0)) - Vector2(M.X0, M.Z0)
+			for a in range(-1, 2): for b in range(-1, 2): i2.set_pixel(int(p.x) + a, int(p.y) + b, Color(0.25, 0.62, 0.34))
 	i2.save_png("res://assets/aero_tex/carte.png"); dit(true, "carte %d x %d" % [W, H])

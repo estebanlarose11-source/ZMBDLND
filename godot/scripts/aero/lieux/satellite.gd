@@ -78,11 +78,24 @@ func _jardin() -> void:
 			var p := C + u * lerpf(16, 79, j / 4.0); var q := C + u * lerpf(16, 79, (j + 1) / 4.0)
 			M.d.quad("gravier", Vector3(p.x + w.x, 0.05, p.y + w.y), Vector3(p.x - w.x, 0.05, p.y - w.y), Vector3(q.x - w.x, 0.05, q.y - w.y), Vector3(q.x + w.x, 0.05, q.y + w.y))
 	M.o("rue/fontaine", C.x, C.y, 0.0, 2.4)
-	for i in 74:
-		var a := M.al(0, TAU); var r := 90.0 * sqrt(M.al(0.05, 0.94)); var p := pt(a, r)
-		if absf(sin(a * 2)) * r < 9 or absf(r - 42.5) < 4 or r < 19: continue
-		var id: String = M.choix(["nature/pin", "nature/sapin2", "nature/sapin", "ph/shrub_01", "ph/shrub_02", "ph/shrub_03", "nature/buisson", "aero/palmier", "aero/palmier", "ph/shrub_04", "nature/fougere"])
-		if Cat.has(id): M.o(id, p.x, p.y, M.al(0, TAU), M.al(1.2, 2.2), 1.8 if not id.begins_with("ph/") and id != "nature/fougere" else 0.0)
+	# un vrai jardin d'hiver : bosquets d'arbres, palmiers le long des allées, haies, massifs
+	var plante := func(id: String, p: Vector2, h: float, mur: float) -> void:
+		if Cat.has(id): M.o(id, p.x, p.y, M.al(0, TAU), h / maxf(0.1, M.taille(id).size.y), mur)
+	for i in 16:                                                 # bosquets
+		var c := pt(TAU * (i + 0.5) / 16 + M.al(-0.08, 0.08), [30.0, 58.0, 72.0][i % 3])
+		if absf(c.x - C.x) < 9 or absf(c.y - C.y) < 9: continue
+		for k in 4: plante.call(M.choix(["nature/pin", "nature/sapin2", "nature/sapin", "nature/pin"]), c + Vector2(M.al(-6, 6), M.al(-6, 6)), M.al(5.0, 11.0), 1.8)
+		for k in 9: plante.call(M.choix(["ph/shrub_01", "ph/shrub_02", "ph/shrub_03", "ph/shrub_04", "nature/fougere", "nature/fougere2", "nature/buisson"]), c + Vector2(M.al(-8, 8), M.al(-8, 8)), M.al(0.7, 1.7), 0.0)
+		if i % 4 == 1: M.o("nature/rocher2", c.x, c.y, M.al(0, TAU), 1.0, 1.0)
+	for k in 4:                                                  # palmiers et haies de part et d'autre des quatre allées
+		var a := k * PI / 2; var u := Vector2(cos(a), sin(a)); var w := Vector2(-u.y, u.x)
+		for e in [-1.0, 1.0]:
+			for j in 5: plante.call("aero/palmier", C + u * (22.0 + j * 13.5) + w * e * 5.2, M.al(3.4, 5.6), 1.8)
+			for j in 14:
+				if (j + k) % 5 != 0 and not (24 + j * 4 > 37 and 24 + j * 4 < 48): plante.call(["ph/shrub_03", "ph/shrub_04", "nature/buisson"][j % 3], C + u * (24.0 + j * 4.0) + w * e * 4.0, M.al(0.6, 1.0), 0.0)
+	for i in 6:                                                  # ceux qui ont dormi là en attendant un vol
+		var c := pt(TAU * (i + 0.2) / 6, M.al(26, 34)); M.bagages(c.x, c.y, 6, 2.4)
+		for k in 3: M.o(M.choix(["aero/valise_coque", "rue/cartons", "ph/concrete_road_barrier", "aero/chariot_bagages", "rue/cageots"]), c.x + M.al(-3, 3), c.y + M.al(-3, 3), M.al(0, TAU))
 	for i in 12: var a := TAU * (i + 0.5) / 12; var p := pt(a, 47.5); M.o("aero/banc3", p.x, p.y, -a - PI / 2); var q := pt(a + 0.1, 38.0); M.lampe(Vector3(q.x, 2.6, q.y), Color(1.0, 0.8, 0.55), 1.6, 11.0); M.d.poutre("alu_noir", Vector3(q.x, 0, q.y), Vector3(q.x, 2.5, q.y), 0.08, 0.08); M.d.fut("lampe_chaude", Vector3(q.x, 2.5, q.y), 0.16, 0.16, 0.3, 10)
 	for i in 10: var p := pt(M.al(0, TAU), M.al(20, 84)); M.infecte(p.x, p.y, "jardin")
 	for i in 5: var p := pt(M.al(0, TAU), M.al(20, 84)); M.mort(M.choix(["civil", "femme"]), p.x, p.y); M.bagages(p.x + 1, p.y, 4, 2.0)
@@ -177,21 +190,18 @@ func _meubles() -> void:
 		M.texte(k[1], c + B * Vector3(0, 3.75, 3.23), ry, 0.46, Color("#f1e2bd"), null, false); M.texte(k[1], c + B * Vector3(0, 3.75, -3.23), ry + PI, 0.46, Color("#f1e2bd"), null, false)
 		for e in [-1.0, 1.0]: M.d.boite_r("lampe_chaude", c + B * Vector3(e * 3, 3.36, 0), Vector3(2.4, 0.04, 0.12), ry, 7)
 		M.lampe(c + Vector3(0, 3.0, 0), Color(1.0, 0.78, 0.5), 2.0, 9.0)
-		for i in 4:                                               # étagères du fond
-			M.d.boite_r("bois_clair", c + B * Vector3(0, 0.5 + i * 0.6, -2.5), Vector3(L - 0.4, 0.04, 0.4), ry, 7)
-			var x: float = -L / 2 + 0.5
-			while x < L / 2 - 0.5:
-				if M.alea.randf() < 0.7:
-					M.d.teinte = Color(M.choix(["#a8b4b8", "#8c3a33", "#3e5f78", "#b89a4a", "#5e7a5a", "#d6d2c4", "#6a4d6e", "#b36a3c", "#2f3a40"])); var h := M.al(0.12, 0.34)
-					M.d.boite_r("blanc", c + B * Vector3(x, 0.54 + i * 0.6, -2.5), Vector3(M.al(0.08, 0.2), h, 0.14), ry)
-				x += 0.24
-		M.d.teinte = Color.WHITE
-		if k[2] == "cafe": var q := c + B * Vector3(-3, 1.15, 2.4); M.o("aero/cafe", q.x, q.z, ry + PI, 1.0, 0.0, q.y); var f := c + B * Vector3(4.2, 0, -2.0); M.o("magasin/frigo", f.x, f.z, ry)
+		var gg: Array = {"CAFÉ DU JARDIN": ["encas", "encas", "boisson", "boisson"], "BOULANGERIE": ["encas", "encas", "encas", "boisson"], "BAR": ["boisson"], "PRESSE": ["livres", "livres", "presse", "presse"], "PHARMACIE": ["pharma"], "SOUVENIRS": ["souvenir"], "JOUETS": ["souvenir", "stock"], "CHANGE": ["livres", "stock"]}[k[1]]
+		for i in 3: var q := c + B * Vector3(-3.6 + i * 3.6, 0, -2.45); AeroMeubles.etagere(M, q.x, q.z, ry, 3.5, 2.5, 5, 0.42, gg, "bois" if k[1] != "PHARMACIE" else "blanc", 0.72, false, Y, i == 1)
+		if k[2] == "presse":
+			for e in [-1.0, 1.0]: var q := c + B * Vector3(e * 4.6, 0, 5.4); AeroMeubles.gondole(M, q.x, q.z, ry + PI / 2, 2.4, 1.4, gg, "", "bois", 0.7)
+		var eb := c + B * Vector3(1.0, 0, 4.4); AeroMeubles.eboulis(M, eb.x, eb.z, 1.8, 22, gg[0] if gg[0] != "boisson" else "encas")
+		if k[2] == "cafe": var q := c + B * Vector3(-3, 1.15, 2.4); M.o("aero/cafe", q.x, q.z, ry + PI, 1.0, 0.0, q.y); var f := c + B * Vector3(4.7, 0, -1.6); AeroMeubles.frigo(M, f.x, f.z, ry)
 		var cz := c + B * Vector3(1.6, 1.15, 2.4); M.o("magasin/caisse", cz.x, cz.z, ry + PI, 0.5, 0.0, cz.y)
 		var g := c + B * Vector3(0, 0, 0.4); M.fouiller(g.x, g.z, "cuisine" if k[2] == "cafe" else ("caisse" if k[2] == "bureau" else ("medic" if k[1] == "PHARMACIE" else "papier")), 0.9)
 		if k[2] == "cafe":
 			for i in 4: var t := c + B * Vector3(-6 + i * 4, 0, 6.0 + (i % 2) * 2.4); M.o("aero/tables", t.x, t.z, M.al(0, 6), 1.0, 0.8)
 	for i in 6: var a := [0.35, 1.55, 2.25, 3.45, 4.0, 5.4][i] as float; var p := pt(a, 93.6); M.o("souterrain/distributeur", p.x, p.y, -a + PI / 2); var q := pt(a, 95.0); M.fouiller(q.x, q.y, "distributeur", 1.0)
+	for i in 12: var ta := TAU * (i + 0.35) / 12; var tp := pt(ta, 103.0); if absf(sin(ta / 2)) > 0.1 and absf(cos(ta / 2)) > 0.1: AeroMeubles.totem(M, tp.x, tp.y, -ta, i, i % 3 != 1)
 	M.repere("satellite", C.x + R - 8, C.y, PI / 2); M.repere("rampe_satellite", C.x + R + 66, C.y + 4, PI / 2)
 	var b := pt(PI, 88); M.repere("boite", C.x - 60, C.y - 7, 0.0)
 	var v := pt(0.62, 122); M.repere("vue_t2", v.x, v.y, -PI / 2 - 0.62)

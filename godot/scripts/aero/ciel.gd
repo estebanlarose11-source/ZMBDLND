@@ -8,8 +8,8 @@ const T := [
 	[17.0, 16.0, 250.0, "#ffd9a6", 2.1, "#5b86b0", "#e9c79a", "#ffe6c4", "#8f93a0", "#ffb066", 0.9, 0.0, "#b9c2cf", 0.62, "#d8b88e", 0.00035, 1.0],
 	[18.4, 6.0, 256.0, "#ffab66", 1.9, "#456a99", "#f0a566", "#ffb98a", "#776f86", "#ff8a3c", 1.3, 0.0, "#a9a6b8", 0.5, "#d99a66", 0.00055, 1.05],
 	[19.2, 2.0, 260.0, "#ff7d42", 0.95, "#283d66", "#c9663c", "#e0705a", "#4a4560", "#ff6a2c", 1.2, 0.15, "#6f749a", 0.42, "#8a5a56", 0.0007, 1.15],
-	[20.4, 34.0, 120.0, "#a9bfe0", 0.34, "#101a30", "#26344c", "#34456a", "#0c1426", "#5f86c8", 0.25, 1.0, "#566680", 0.36, "#222d42", 0.0008, 1.35],
-	[27.0, 46.0, 190.0, "#a9bfe0", 0.36, "#0d1528", "#1d2a42", "#2b3b5e", "#0a1120", "#5f86c8", 0.25, 1.0, "#505f78", 0.36, "#1b2638", 0.0009, 1.35],
+	[20.4, 34.0, 120.0, "#b9c4d6", 0.34, "#12161f", "#2c323d", "#3b424f", "#0f131b", "#74859f", 0.25, 1.0, "#646c78", 0.36, "#292e38", 0.0008, 1.35],
+	[27.0, 46.0, 190.0, "#b9c4d6", 0.36, "#0e1219", "#232932", "#323a47", "#0c1017", "#74859f", 0.25, 1.0, "#5d6570", 0.36, "#21262f", 0.0009, 1.35],
 	[29.6, 3.0, 84.0, "#ff9a66", 0.55, "#33548a", "#d98a6a", "#ef9f8a", "#454a66", "#ff8a4c", 1.0, 0.1, "#7a86ac", 0.42, "#a98a86", 0.0012, 1.2],
 	[31.0, 12.0, 92.0, "#ffd2a0", 1.9, "#5a8cc0", "#f0cfa4", "#fff0da", "#96a0b2", "#ffc27a", 0.9, 0.0, "#bcc8d8", 0.6, "#dcc6a4", 0.0008, 1.0]]
 var h := 18.4
@@ -17,6 +17,9 @@ var soleil: DirectionalLight3D
 var env: Environment
 var ciel: ShaderMaterial
 var dedans := 0.0                # 0 = dehors, 1 = au fond d'un bâtiment (l'ambiance baisse)
+var sous_terre := false:          # au sous-sol, ni soleil ni lune
+	set(v):
+		if v != sous_terre: sous_terre = v; soleil.visible = soleil.light_energy > 0.01 and not v
 var expo := 1.0                  # réglage du joueur
 
 func _init(e: Environment) -> void:
@@ -47,7 +50,7 @@ func regler(heure: float) -> void:
 		if k < 0.5: el = lerpf(a[1], -3.0 if a[0] == 19.2 else a[1], k * 2); az = a[2]; en = lerpf(a[4], 0.0, k * 2)
 		else: el = c[1]; az = c[2]; en = lerpf(0.0, c[4], k * 2 - 1)
 	soleil.rotation = Vector3(-deg_to_rad(maxf(el, 0.5)), -deg_to_rad(az) + PI, 0)
-	soleil.light_color = q.call(3); soleil.light_energy = en * (1.0 - dedans * 0.0); soleil.visible = en > 0.01
+	soleil.light_color = q.call(3); soleil.light_energy = en * (1.0 - dedans * 0.0); soleil.visible = en > 0.01 and not sous_terre
 	for t in [["haut", 5], ["bas", 6], ["nuage", 7], ["ombre", 8], ["lueur", 9]]: ciel.set_shader_parameter(t[0], q.call(t[1]))
 	ciel.set_shader_parameter("lueur_k", f.call(10)); ciel.set_shader_parameter("etoiles", f.call(11))
 	ambiance()

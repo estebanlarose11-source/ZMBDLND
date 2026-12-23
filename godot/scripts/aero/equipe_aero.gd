@@ -43,7 +43,7 @@ func suivre_niveau() -> void:
 	var P = G.player
 	for n in gens:
 		var a: Allie = gens[n]
-		if a.etat == 2 and not assise: _poser(a, libre(Vector2(P.x, P.z), 0.6, 4.0))
+		if a.etat == 2 and not assise: _poser(a, libre(Vector2(P.x + sin(P.yaw) * 1.9 + cos(P.yaw) * 0.8, P.z + cos(P.yaw) * 1.9 - sin(P.yaw) * 0.8), 0.0, 4.0))
 
 ## Assise à une place (transformation du siège, dans le monde).
 func asseoir(t: Transform3D) -> void:

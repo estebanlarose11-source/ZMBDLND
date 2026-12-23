@@ -29,8 +29,8 @@ const V2 := [282.0, 153.0, 286.0, 162.0]      # escalier 28,4 → 32,8
 func _enveloppe() -> void:
 	M.b.boite("beton", X0 - 1, Y0 - 0.9, Z0 - 1, X1 + 1, Y0 - 0.02, Z1 + 1, 6)
 	M.b.plan("marbre", X0, Z0, 214, Z1, Y0); M.b.plan("bois", 214, Z0, 262, Z1, Y0); M.b.plan("lino", 262, Z0, X1, Z1, Y0)
-	M.plan_troue("plafond", X0, Z0, X1, Z1, Y1 - 0.5, [V1], true); M.plan_troue("moquette_or", X0, Z0, X1, Z1, Y1, [V1])
-	M.plan_troue("plafond", X0, Z0, X1, Z1, Y2 - 0.5, [V2], true); M.plan_troue("gravier", X0, Z0, X1, Z1, Y2, [V2])
+	M.plan_troue("platre", X0, Z0, X1, Z1, Y1 - 0.5, [V1], true); M.plan_troue("moquette_or", X0, Z0, X1, Z1, Y1, [V1])
+	M.plan_troue("platre", X0, Z0, X1, Z1, Y2 - 0.5, [V2], true); M.plan_troue("gravier", X0, Z0, X1, Z1, Y2, [V2])
 	# façades : grandes baies, bandeaux clairs, balcons
 	for k in 2:
 		var y := [Y0, Y1][k] as float; var n := [a0, a1][k] as AeroNiveau; M.n = n
@@ -124,9 +124,57 @@ func _salon() -> void:
 	M.o("labo/armoire_labo", 277.6, 160, -PI / 2); M.fouiller(276.4, 160, "medic", 1.0); M.lampe(Vector3(270, y + 2.8, 159), Color(1.0, 0.93, 0.82), 2.2, 11.0); M.d.boite("lampe", 268, h - 0.05, 158.8, 272, h - 0.02, 159.2, 7); M.texte("INFIRMERIE", Vector3(270, y + 2.6, 166.12), 0, 0.26, Color("#8f2a1e")); M.repere("infirmerie", 271, 163, 0.0, null, a0)
 	for i in 3: M.o("ph/metal_office_desk", 283 + i * 4.4, 186, PI, 1.0); M.o("labo/ordinateur" if i != 1 else "ph/vintage_radio_transceiver", 283 + i * 4.4, 186, PI, 0.9 if i != 1 else 1.4, 0.0, y + 0.78); M.o("labo/chaise_bureau", 283 + i * 4.4, 184.6, 0.3, 1.0, 0.0)
 	M.d.boite("noir", 281, y + 1.4, Z1 - 1.05, 299, y + 2.9, Z1 - 0.95, 7); M.d.boite("lampe_verte", 286, y + 1.6, Z1 - 1.08, 292, y + 2.7, Z1 - 1.05, 7); M.lampe(Vector3(288, y + 2.0, 185), Color(0.5, 1.0, 0.7), 1.4, 7.0); M.texte("SALLE RADIO", Vector3(290, y + 2.6, 173.88), PI, 0.26, Color("#2b3a44")); M.repere("radio_hotel", 288, 182, 0.0, null, a0); M.fouiller(297, 180, "bureau", 0.9)
+	_vie(y, h)
 	M.repere("hotel", 150, 168, -PI / 2, null, a0); M.repere("chef", 172, 170, PI / 2, null, a0); M.repere("restaurant", 230, 170, -PI / 2, null, a0)
 	for i in 5: M.repere("survivant%d" % i, [156.0, 166.0, 210.0, 226.0, 270.0][i], [172.0, 180.0, 164.0, 178.0, 162.0][i], M.al(0, 6), null, a0)
 	for i in 4: M.neon(268 + i * 8, h - 0.02, 170, 1.6, 0.4, i != 2, 1.5, 9, "lampe_chaude")
+
+## Tout ce qui fait qu'on habite là : poutres, coins cloisonnés, livres, vivres, plantes, linge, cuisine.
+func _vie(y: float, h: float) -> void:
+	for i in 32:                                                  # un plafond à poutres
+		var x := X0 + 2.0 + i * 5.7
+		if x > V1[0] - 1.0 and x < V1[2] + 1.0: M.d.boite("bois", x - 0.12, h - 0.26, 163.0, x + 0.12, h, Z1); continue
+		M.d.boite("bois", x - 0.12, h - 0.26, Z0, x + 0.12, h, Z1, 6)
+	for z in [161.0, 170.0, 179.0]: M.d.boite("bois", X0, h - 0.34, z - 0.16, 262.0, h, z + 0.16, 6)
+	# claustras de bois : ils découpent le hall en salons
+	var claustra := func(x0: float, z0: float, x1: float, z1: float) -> void:
+		var a := Vector3(x0, y, z0); var b := Vector3(x1, y, z1); var n := int(a.distance_to(b) / 0.22)
+		for i in n + 1: var p := a.lerp(b, float(i) / n); M.d.boite("bois", p.x - 0.03, y, p.z - 0.05, p.x + 0.03, y + 2.5, p.z + 0.05) if absf(x1 - x0) > absf(z1 - z0) else M.d.boite("bois", p.x - 0.05, y, p.z - 0.03, p.x + 0.05, y + 2.5, p.z + 0.03)
+		for yy in [0.02, 0.9, 2.46]: M.d.poutre("bois", a + Vector3(0, yy, 0), b + Vector3(0, yy, 0), 0.1, 0.08)
+		a0.mur(minf(x0, x1) - 0.06, minf(z0, z1) - 0.06, maxf(x0, x1) + 0.06, maxf(z0, z1) + 0.06, 2.4)
+	for q in [[138.0, 172.0, 138.0, 181.5], [143.6, 172.4, 143.6, 180.0], [157.0, 173.4, 157.0, 181.0], [171.0, 173.4, 171.0, 181.0], [180.0, 156.0, 180.0, 164.0], [208.0, 162.0, 216.0, 162.0], [222.0, 178.0, 230.0, 178.0], [240.0, 162.0, 248.0, 162.0], [250.0, 178.0, 258.0, 178.0]]: claustra.call(q[0], q[1], q[2], q[3])
+	# bibliothèques, vivres et eau, bien rangés par les survivants
+	for i in 4: AeroMeubles.etagere(M, 182.0 + i * 2.2, Z0 + 0.6, 0.0, 2.1, 2.4, 6, 0.34, ["livres"], "bois", 0.86)
+	for i in 3: AeroMeubles.etagere(M, 147.0 + i * 3.0, Z1 - 1.1, PI, 2.4, 1.1, 3, 0.34, ["livres", "livres", "souvenir"], "bois", 0.7)
+	for i in 3: AeroMeubles.etagere(M, 195.6, 177.0 + i * 3.1, -PI / 2, 2.9, 2.2, 5, 0.5, ["stock", "encas", "encas", "boisson", "encas"], "acier", 0.8)
+	M.texte("RÉSERVE · UNE PART CHACUN", Vector3(195.5, y + 2.75, 180), -PI / 2, 0.18, Color("#2b3a44"))
+	for i in 5: M.o(M.choix(["ph/plastic_crate_02", "ph/plastic_crate_03", "ph/plastic_bottle_gallon", "ph/cardboard_box_01"]), 193.6 + M.al(-0.5, 0.5), 176.0 + i * 2.1, M.al(0, 6))
+	# le dortoir : couvertures, sacs, petites affaires au pied des lits
+	for i in 8:
+		var x := 126.0 + (i % 4) * 2.2; var z := 172.0 + (i / 4) * 6.0
+		M.d.teinte = Color(["#6f4a3a", "#4a5f73", "#7a7050", "#5a6b52"][i % 4]); M.d.boite_r("drap", Vector3(x, y + 0.47, z + (0.35 if i < 4 else -0.35)), Vector3(0.82, 0.05, 1.3), M.al(-0.05, 0.05), 7); M.d.teinte = Color.WHITE
+		AeroMeubles.papier(M, Vector3(x + 0.9, y + 0.02, z), Basis(Vector3.UP, M.al(0, 6)) * Basis(Vector3.RIGHT, -PI / 2), 0.21, [4, 1, 5, 0][i % 4])
+		if i % 3 == 0: M.lampe(Vector3(x + 1.0, y + 0.7, z), Color(1.0, 0.68, 0.38), 1.0, 4.5); M.d.fut("lampe_chaude", Vector3(x + 1.0, y + 0.02, z), 0.07, 0.07, 0.2, 10); M.d.fut("alu_noir", Vector3(x + 1.0, y + 0.22, z), 0.09, 0.05, 0.05, 10)
+	# le salon : tapis de jeu, tables basses occupées, plantes, tableau d'organisation
+	M.o("ph/standing_chalkboard_01", 176.0, 166.0, PI * 0.85); M.o("ph/vintage_radio_transceiver", 186.0, 159.0, 0.6, 1.0, 0.0, y + 0.76)
+	for q in [[150, 176], [164, 177], [178, 175]]:
+		for i in 4: AeroMeubles.papier(M, Vector3(q[0] + M.al(-1.8, 1.8), y + 0.022 + i * 0.002, q[1] + M.al(0.9, 2.6)), Basis(Vector3.UP, M.al(0, 6)) * Basis(Vector3.RIGHT, -PI / 2), 0.26, M.alea.randi() % 5)
+		M.o("aero/palmier", q[0] - 3.6, q[1] - 2.2, M.al(0, 6)); M.o("ph/plastic_crate_02", q[0] + 4.4, q[1] + 2.0, M.al(0, 6))
+	# le restaurant : buffet, bouteilles, vaisselle, nappes, fourneaux de fortune
+	for i in 4: AeroMeubles.etagere(M, 241.5 + i * 3.4, Z0 + 0.35, 0.0, 3.3, 2.5, 6, 0.36, ["boisson", "boisson", "boisson", "encas", "boisson", "boisson"], "bois", 0.78, true, null, i % 2 == 0)
+	for i in 10: var x := M.al(241, 259); M.d.fut("blanc", Vector3(x, y + 1.16, 155.2 + M.al(-0.2, 0.3)), 0.12, 0.13, 0.015, 12); AeroMeubles.bouteille(M, Vector3(x + 0.3, y + 1.16, 155.4), M.al(0.24, 0.32), 0.037, i)
+	for i in 3: AeroMeubles.frigo(M, 256.0 + i * 1.35, 157.6 + 0.0 * i, 0.0) if false else null
+	for i in 5: M.lampe(Vector3(242 + i * 4.2, y + 2.2, 155.6), Color(1.0, 0.72, 0.42), 1.3, 6.0) if i % 2 == 0 else null; M.d.fut("alu_noir", Vector3(242 + i * 4.2, y + 2.35, 155.4), 0.2, 0.05, 0.22, 14); M.d.fut("lampe_chaude", Vector3(242 + i * 4.2, y + 2.32, 155.4), 0.15, 0.15, 0.03, 14); M.d.poutre("noir", Vector3(242 + i * 4.2, y + 2.5, 155.4), Vector3(242 + i * 4.2, h, 155.4), 0.02, 0.02)
+	for i in 7:
+		for j in 4:
+			if j == 1 and i > 3: continue
+			var p := Vector2(202 + i * 8.0, 156.5 + j * 8.4); AeroMeubles.bouteille(M, Vector3(p.x, y + 0.9, p.y - 0.15), 0.28, 0.036, i + j) if (i + j) % 3 else null
+			if (i * j) % 3 == 0: M.d.plan("moquette_rouge", p.x - 1.8, p.y - 1.8, p.x + 1.8, p.y + 1.8, y + 0.012)
+	for i in 6: M.o("aero/palmier" if i % 2 else "aero/plante", 199.0 + i * 11.0, Z1 - 1.3, M.al(0, 6)); M.o("aero/plante", 204.0 + i * 9.0, 170.0 + (3.8 if i % 2 else -3.8), M.al(0, 6))
+	AeroMeubles.affiche(M, Vector3(196.11, y + 1.8, 158), Basis(Vector3.UP, PI / 2), 1.0, 1.5, 7); AeroMeubles.affiche(M, Vector3(196.11, y + 1.8, 181), Basis(Vector3.UP, PI / 2), 1.0, 1.5, 1)
+	# l'infirmerie : paravents, médicaments
+	for i in 2: AeroMeubles.etagere(M, 263.0 + i * 0.0 + 0.0, 159.0 + i * 3.0, PI / 2, 2.6, 2.0, 5, 0.36, ["pharma"], "blanc", 0.6)
+	for i in 2: var x := 267.2 + i * 5.0; M.d.teinte = Color("#a9c0b8"); M.d.boite("drap", x - 0.02, y + 0.3, Z0 + 1.0, x + 0.02, y + 2.0, Z0 + 5.0, 7); M.d.teinte = Color.WHITE; M.d.poutre("alu", Vector3(x, y + 2.02, Z0 + 0.6), Vector3(x, y + 2.02, Z0 + 5.2), 0.03, 0.03)
 
 func _chambres() -> void:
 	M.n = a1; var y := Y1; var h := Y2 - 0.5

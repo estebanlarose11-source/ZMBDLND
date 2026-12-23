@@ -26,8 +26,10 @@ const MATS := {
 	"rideau": ["rough_linen", 1.0, "#c0422f", 1.0, 0.0, 0.7, 0.9], "drap": ["rough_linen", 1.0, "#ffeccc", 1.0, 0.0, 0.6, 1.4], "brique": ["red_brick", 2.0, "#ffffff", 1.0, 0.0, 1.0],
 	"facade_hotel": ["Facade022A", 12.0, "#ffffff", 1.0, 0.0, 0.6], "facade_a": ["Facade021A", 12.0, "#ffffff", 1.0, 0.0, 0.6], "facade_b": ["Facade023A", 12.0, "#ffffff", 1.0, 0.0, 0.6],
 	"facade_c": ["Facade024A", 12.0, "#ffffff", 1.0, 0.0, 0.6], "facade_d": ["Facade025A", 12.0, "#ffffff", 1.0, 0.0, 0.6], "gravier": ["gravel_floor", 3.0, "#c5c1b8", 1.0, 0.0, 1.0],
+	"papier_blanc": ["Plastic010", 1.0, "#f6f5ef", 0.9, 0.0, 0.2], "verre_plein": ["Plastic010", 1.0, "#ffffff", 0.12, 0.0, 0.2],
 	"rideau_fer": ["painted_metal_shutter", 2.4, "#c9cbc8", 0.9, 0.4, 1.0], "toile": ["hessian_230", 1.4, "#b9b7a6", 1.0, 0.0, 0.6],
 }
+const DECALS := {"d_sang0": "blood_floor_0", "d_sang1": "blood_floor_1", "d_traine": "blood_drag", "d_mur0": "blood_wall_0", "d_mur1": "blood_wall_1", "d_sale0": "dirt_0", "d_sale1": "dirt_1", "d_fuite0": "leak_0", "d_fuite1": "leak_1", "d_fissure": "crack_1"}
 static var _m := {}
 
 static func mat(n: String) -> Material:
@@ -42,6 +44,12 @@ static func mat(n: String) -> Material:
 		m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 		if n == "verre_sale":
 			m.albedo_texture = _salissure(); m.uv1_scale = Vector3.ONE / 4.0
+	elif n in ["produits", "affiches", "papiers", "affiches_lum"]:                      # planches d'images (tools/aero/produits.py, affiches.py)
+		m.albedo_texture = load("res://assets/aero_tex/%s.jpg" % n.replace("_lum", "")); m.roughness = 0.55; m.vertex_color_use_as_albedo = true
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		if n == "affiches_lum": m.emission_enabled = true; m.emission_texture = m.albedo_texture; m.emission_energy_multiplier = 0.9; m.emission = Color.WHITE; m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+	elif n in DECALS:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_texture = load("res://assets/decals/%s.png" % DECALS[n]); m.roughness = 0.9; m.vertex_color_use_as_albedo = true
 	elif n == "fenetre":                                          # une fenêtre habitée, vue de dehors : rideau éclairé par derrière
 		var d0: Array = MATS.drap
 		m.albedo_texture = load(PH + String(d0[0]) + "_diff.jpg"); m.albedo_color = Color("#d9a860"); m.emission_enabled = true; m.emission_texture = m.albedo_texture; m.emission = Color("#ff9a3c"); m.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY; m.emission_energy_multiplier = 7.0; m.vertex_color_use_as_albedo = true
@@ -92,8 +100,9 @@ var teinte := Color.WHITE        # couleur (usure) des prochaines faces
 var ombre := {}                  # matières sans ombre portée
 var quads := 0
 
+var groupe := "ville"          # étage en cours : ce qui n'est pas visible d'où l'on est se cache d'un coup
 func _lot(m: String, p: Vector3) -> Lot:
-	var k := "%s|%d|%d" % [m, floori(p.x / maille), floori(p.z / maille)]
+	var k := "%s|%d|%d|%s" % [m, floori(p.x / maille), floori(p.z / maille), groupe]
 	var l: Lot = lots.get(k)
 	if l == null: l = Lot.new(); lots[k] = l
 	return l
@@ -178,8 +187,9 @@ func plan(m: String, x0: float, z0: float, x1: float, z1: float, y: float, plafo
 			if plafond: quad(m, Vector3(a, y, d), Vector3(b, y, d), Vector3(b, y, c), Vector3(a, y, c))
 			else: quad(m, Vector3(a, y, c), Vector3(b, y, c), Vector3(b, y, d), Vector3(a, y, d))
 
-func poser(parent: Node3D, loin := 0.0, calque := 1, ombres := true) -> int:
+func poser(parent: Node3D, loin := 0.0, calque := 1, ombres := true, groupes := {}) -> int:
 	var n := 0
+	var ou := {}
 	for k in lots:
 		var l: Lot = lots[k]
 		var a := []; a.resize(Mesh.ARRAY_MAX)
@@ -188,10 +198,15 @@ func poser(parent: Node3D, loin := 0.0, calque := 1, ombres := true) -> int:
 		var mn: String = k.get_slice("|", 0)
 		me.surface_set_material(0, mat(mn))
 		var mi := MeshInstance3D.new(); mi.mesh = me; mi.layers = calque
-		if not ombres or mn.begins_with("verre") or mn == "garde" or mn == "fenetre" or mn.begins_with("lampe") or (loin > 0.0 and mn in ["terrazzo", "moquette", "granit", "lino", "marbre", "moquette_or", "moquette_rouge"]): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if not ombres or mn.begins_with("verre") or mn == "garde" or mn.begins_with("d_") or mn in ["papiers", "affiches"] or mn == "fenetre" or mn.begins_with("lampe") or (loin > 0.0 and mn in ["terrazzo", "moquette", "granit", "lino", "marbre", "moquette_or", "moquette_rouge"]): mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		elif loin == 0.0 and mn in ["terrazzo", "beton_sale", "marbre", "moquette_or", "moquette_rouge", "gravier"]: mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 		if loin > 0.0: mi.visibility_range_end = loin; mi.visibility_range_end_margin = loin * 0.08
 		mi.gi_mode = GeometryInstance3D.GI_MODE_STATIC
-		parent.add_child(mi); n += 1
+		var g: String = k.get_slice("|", 3)
+		if not ou.has(g):
+			ou[g] = Node3D.new(); ou[g].name = g; parent.add_child(ou[g])
+			if not groupes.has(g): groupes[g] = {}
+			groupes[g][String(parent.name)] = ou[g]
+		ou[g].add_child(mi); n += 1
 	lots.clear()
 	return n

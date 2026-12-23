@@ -141,7 +141,7 @@ func _escaliers() -> void:
 			var id := "aero/escalator"; var ts := M.taille(id)
 			var B := Basis(Vector3.UP, 0.0 if sg > 0 else PI).scaled(Vector3(1.0, 5.2 / 3.96, 1.0))
 			M.o(id, x + e, z(t + 6), 0.0 if sg > 0 else PI, 1.0, 0.0, 0.0)
-			var k := "%s|%d|%d" % [id, floori((x + e) / 64.0), floori(z(t + 6) / 64.0)]
+			var k := "%s|%d|%d|%s" % [id, floori((x + e) / 64.0), floori(z(t + 6) / 64.0), M.n.nom]
 			var c := ts.position + ts.size * 0.5; c.y = 0
 			M.lots[k][-1] = Transform3D(B, Vector3(x + e, 0.02, z(t + 6)) - B * c)
 		# la trémie : murs du dessous, garde-corps du dessus
@@ -221,6 +221,7 @@ func _enregistrement() -> void:
 	# le comptoir d'information, sous le tableau
 	M.o("aero/accueil", 246, z(47.5), ry(PI / 2), 1.0, 1.0); M.panneau("INFORMATION", Vector3(250, NIV + 3.6, z(48.4)), ry(0), 4.4, 0.8, "bleu", Color("#f2f0e8"), 0.0)
 	M.fouiller(248, z(46), "bureau", 0.9)
+	for i in 14: AeroMeubles.totem(M, 57.0 + i * 30.0 + (3.0 if i % 2 else 0.0), z(50.0 if i % 2 else 80.5), PI / 2 if i % 3 == 0 else 0.0, i, not ruine or i % 3 == 1)
 
 func borne(x: float, zz: float, a: float) -> void:
 	M.d.boite_r("blanc", Vector3(x, M.n.sol(x, zz), zz), Vector3(0.55, 1.15, 0.4), a); M.d.boite_r("noir", Vector3(x, M.n.sol(x, zz) + 1.05, zz), Vector3(0.5, 0.5, 0.12), a, 7, -0.35)
@@ -293,20 +294,21 @@ func boutique(q: Array) -> void:
 		for j in nt: M.neon(lerpf(x0, x1, (i + 0.5) / nx), h - 0.02, z(lerpf(t0, t1, (j + 0.5) / nt)), 2.4, 0.5, (M.alea.randf() < (0.35 if ruine else 0.6)), 1.4, 9.0, "lampe", 1.0 if M.alea.randf() < 0.2 else 0.0)
 	match k:
 		"pharma", "presse", "parfum", "stock":
-			var nb := int((x1 - x0 - 6) / 4.0)
+			var nb := int((x1 - x0 - 6) / 4.0) if k != "pharma" else int((x1 - x0 - 6) / 5.0)
 			for i in nb:
-				for j in 2:
+				for j in (2 if k != "pharma" else 1):
 					if absf(lerpf(x0 + 4, x1 - 4, float(i) / maxi(1, nb - 1)) - x1 + 3) < 1.4 and j == 1: continue
 					rayon(lerpf(x0 + 4, x1 - 4, float(i) / maxi(1, nb - 1)), z(t0 + 6 + j * (t1 - t0 - 9) * 0.55), k)
 			for i in int((x1 - x0) / 3.0):
 				if x0 + 1.8 + i * 3.0 > x1 - 5: break
 				rayon_mur(x0 + 1.8 + i * 3.0, z(t1 - 0.45), ry(0), k)
 			comptoir(x0 + 2.6, z(t0 + 3.4), k)
+			if k == "pharma": pharmacie(x0, x1, t0, t1)
 			if k == "pharma": M.o("butin/trousse", x0 + 2.6, z(t0 + 3.0), 0.4, 1.0, 0.0, NIV + 1.12); M.repere("pharmacie%d" % no, mi, z(t0 + 3), ry(0))
 			if k == "stock": M.bagages(mi, z((t0 + t1) / 2), 26, 7.0)
 		"cafe":
 			M.d.boite_r("bois", Vector3(mi, NIV, z(t1 - 4.0)), Vector3((x1 - x0) * 0.6, 1.1, 0.7), 0); M.d.boite_r("granit", Vector3(mi, NIV + 1.1, z(t1 - 4.0)), Vector3((x1 - x0) * 0.6 + 0.2, 0.05, 0.9), 0, 7); niv.boite(Vector2(mi, z(t1 - 4.0)), Vector2((x1 - x0) * 0.6, 0.7), 0, 1.15)
-			M.o("aero/cafe", mi - 3, z(t1 - 4.0), ry(PI), 1.0, 0.0, NIV + 1.15); M.o("magasin/caisse", mi + 4, z(t1 - 4.0) , ry(0), 0.5, 0.0, NIV + 1.15); M.o("magasin/frigo", mi - 6, z(t1 - 0.8), ry(0)); M.o("magasin/frigo", mi - 4.4, z(t1 - 0.8), ry(0)); M.o("magasin/vitrine_frais", mi + 7, z(t1 - 4), ry(0))
+			M.o("aero/cafe", mi - 3, z(t1 - 4.0), ry(PI), 1.0, 0.0, NIV + 1.15); _bar(mi, t1, x1 - x0)
 			for i in int((x1 - x0 - 4) / 3.4):
 				for j in 3:
 					var p := Vector2(x0 + 3 + i * 3.4 + M.al(-0.3, 0.3), z(t0 + 3.2 + j * 3.6) + M.al(-0.3, 0.3))
@@ -327,35 +329,57 @@ func boutique(q: Array) -> void:
 			M.d.boite_r("bois", Vector3(x0 + 5, NIV, z(t0 + 3.2)), Vector3(5, 1.1, 0.6), 0); niv.boite(Vector2(x0 + 5, z(t0 + 3.2)), Vector2(5, 0.6), 0, 1.1); M.fouiller(x0 + 5, z(t0 + 4.4), "bar", 1.0)
 	M.infecte(mi, z((t0 + t1) / 2 + 1), "terminal%d" % no)
 
-## Une gondole de magasin, vraiment garnie : boîtes, bouteilles, livres, flacons selon le rayon.
+## Derrière le comptoir du café : frigos, étagère à bouteilles, carte au mur, vaisselle.
+func _bar(mi: float, t1: float, l: float) -> void:
+	for i in 3: AeroMeubles.frigo(M, mi - l * 0.28 + i * 1.32, z(t1 - 0.55), ry(0), 1.25, not ruine or i == 1)
+	AeroMeubles.etagere(M, mi + 1.6, z(t1 - 0.4), ry(0), 3.6, 2.2, 5, 0.34, ["encas", "encas", "boisson", "boisson", "boisson"], "bois", 0.75, true, null, true)
+	M.d.boite_r("noir", Vector3(mi + 6.0, NIV + 1.3, z(t1 - 0.2)), Vector3(3.4, 1.5, 0.06), 0, 7)
+	var B := Basis(Vector3.UP, ry(0)); var o := Vector3(mi + 6.0, NIV + 2.6, z(t1 - 0.24)); M.texte("LA CARTE", o, ry(0), 0.2, Color("#e8cf94"), null, false)
+	var L := ["Café  2,40", "Thé  2,90", "Tartine beurrée  3,20", "Soupe du jour  6,50", "Croque-monsieur  8,90", "Tarte aux pommes  5,50"]
+	for i in 6: M.texte(L[i], o + Vector3(0, -0.26 - i * 0.17, 0), ry(0), 0.1, Color("#f2f0e8"), null, false)
+	for i in 14: var x: float = mi + M.al(-l * 0.28, l * 0.28); M.d.fut("blanc", Vector3(x, NIV + 1.15, z(t1 - 4.0) + M.al(-0.3, 0.3)), 0.12, 0.13, 0.015, 12); M.d.fut("blanc", Vector3(x, NIV + 1.165, z(t1 - 4.0)), 0.035, 0.045, 0.08, 10, false) if i % 2 else null
+	for i in 8: AeroMeubles.bouteille(M, Vector3(mi + 1.0 + i * 0.22, NIV + 1.15, z(t1 - 4.0) + M.al(-0.2, 0.2)), M.al(0.22, 0.32), 0.037, i)
+	AeroMeubles.eboulis(M, mi + 2, z(t1 - 2.4), 2.0, 14, "encas"); M.o("ph/plastic_crate_03", mi - l * 0.1, z(t1 - 2.4), 0.4); M.o("ph/cardboard_box_01", mi + l * 0.2, z(t1 - 1.6), 1.2)
+	for i in 4: M.lampe(Vector3(mi - l * 0.24 + i * l * 0.16, NIV + 2.3, z(t1 - 4.0)), Color(1.0, 0.76, 0.48), 1.5, 6.0) if i % 2 == 0 or not ruine else null; M.d.fut("alu_noir", Vector3(mi - l * 0.24 + i * l * 0.16, NIV + 2.5, z(t1 - 4.0)), 0.2, 0.05, 0.2, 12); M.d.fut("lampe_chaude", Vector3(mi - l * 0.24 + i * l * 0.16, NIV + 2.47, z(t1 - 4.0)), 0.15, 0.15, 0.03, 12); M.d.poutre("noir", Vector3(mi - l * 0.24 + i * l * 0.16, NIV + 2.7, z(t1 - 4.0)), Vector3(mi - l * 0.24 + i * l * 0.16, NIV + 4.0, z(t1 - 4.0)), 0.02, 0.02)
+
+## Une gondole de magasin garnie sur ses deux faces, dans l'axe de l'allée.
 func rayon(x: float, zz: float, k: String) -> void:
-	if M.alea.randf() < 0.12: return
-	M.o("magasin/gondole_basse", x, zz, PI / 2, 1.0, 1.0); garnir(x, zz, 0.5, 1.0, [0.92], k); 
-	if M.alea.randf() < 0.4: M.fouiller(x, zz, {"pharma": "medic", "presse": "papier", "parfum": "bar", "stock": "valise"}[k], 0.9)
+	if M.alea.randf() < 0.06: AeroMeubles.eboulis(M, x, zz, 2.0, 26, k); return
+	var T: Array = {"pharma": ["DOULEUR", "SOINS", "BÉBÉ", "VOYAGE", "HYGIÈNE"], "presse": ["ROMANS", "MAGAZINES", "JEUX", "GUIDES"], "parfum": ["POUR ELLE", "POUR LUI", "COFFRETS", "SOLAIRES"], "stock": [""]}[k]
+	var g: Array = {"pharma": ["pharma"], "presse": ["livres", "presse", "presse"] if M.alea.randf() < 0.6 else ["encas", "souvenir", "souvenir"], "parfum": ["parfum"] if M.alea.randf() < 0.7 else ["souvenir", "encas"], "stock": ["stock"]}[k]
+	AeroMeubles.gondole(M, x, zz, PI / 2, 4.2, {"pharma": 1.55, "presse": 1.45, "parfum": 1.35, "stock": 1.9}[k], g, M.choix(T), {"pharma": "blanc", "presse": "bois", "parfum": "noir", "stock": "acier"}[k], 0.5 if ruine else 0.78, k == "parfum")
+	if M.alea.randf() < 0.75: AeroMeubles.eboulis(M, x + M.choix([-1.3, 1.3]), zz + M.al(-1.6, 1.6), 1.1, M.alea.randi_range(8, 22), k)
+	if M.alea.randf() < 0.4: M.fouiller(x + 0.7, zz, {"pharma": "medic", "presse": "papier", "parfum": "bar", "stock": "valise"}[k], 0.9)
 
 func rayon_mur(x: float, zz: float, a: float, k: String) -> void:
-	var y := M.n.sol(x, zz); var B := Basis(Vector3.UP, a)
-	M.d.boite_r("blanc" if k != "presse" else "bois", Vector3(x, y, zz), Vector3(2.8, 2.2, 0.06), a); M.n.boite(Vector2(x, zz), Vector2(2.8, 0.6), a, 2.2)
-	for i in 5: M.d.boite_r("blanc" if k != "presse" else "bois", Vector3(x, y + 0.15 + i * 0.45, zz) + B * Vector3(0, 0, 0.2), Vector3(2.8, 0.03, 0.42), a, 7)
-	for i in 4: garnir(x, zz + (B * Vector3(0, 0, 0.2)).z, 1.3, 0.12, [0.18 + i * 0.45], k, a)
-
-## Des produits posés sur une étagère (petites boîtes, couleurs passées, noms inventés illisibles de loin).
-const COUL := ["#a8b4b8", "#8c3a33", "#3e5f78", "#b89a4a", "#5e7a5a", "#d6d2c4", "#6a4d6e", "#b36a3c", "#2f3a40"]
-func garnir(x: float, zz: float, dx: float, dz: float, hs: Array, k: String, a := 0.0) -> void:
-	var y := M.n.sol(x, zz)
-	for h in hs:
-		var p := -dx
-		while p < dx:
-			if M.alea.randf() < 0.24: p += M.al(0.15, 0.5); continue
-			var s: Vector3 = {"pharma": Vector3(M.al(0.05, 0.1), M.al(0.08, 0.16), 0.07), "presse": Vector3(M.al(0.03, 0.2), M.al(0.18, 0.27), 0.16), "parfum": Vector3(M.al(0.06, 0.12), M.al(0.12, 0.3), 0.08), "stock": Vector3(0.2, 0.18, 0.2)}.get(k, Vector3(0.1, 0.15, 0.1))
-			M.d.teinte = Color(M.choix(COUL)).lerp(Color.WHITE, M.al(0, 0.35))
-			M.d.boite_r("blanc", Vector3(x + p, y + h, zz + M.al(-dz, dz) * 0.6), s, a + M.al(-0.15, 0.15))
-			p += s.x + 0.015
-	M.d.teinte = Color.WHITE
+	var g: Array = {"pharma": ["pharma"], "presse": ["livres", "livres", "presse", "presse"], "parfum": ["parfum"], "stock": ["stock"]}[k]
+	AeroMeubles.etagere(M, x, zz, a, 2.96, 2.3, 6 if k != "stock" else 4, 0.45, g, {"pharma": "blanc", "presse": "bois", "parfum": "noir", "stock": "acier"}[k], 0.55 if ruine else 0.84, true, null, k == "parfum")
+	if k != "stock": M.d.boite_r("lampe" if not ruine or M.alea.randf() < 0.4 else "lampe_eteinte", Vector3(x, NIV + 2.42, zz), Vector3(2.9, 0.05, 0.3), a, 7)
 
 func comptoir(x: float, zz: float, k: String) -> void:
 	M.d.boite_r("bois_clair" if k != "parfum" else "noir", Vector3(x, NIV, zz), Vector3(3.2, 1.05, 0.8), 0); M.d.boite_r("blanc", Vector3(x, NIV + 1.05, zz), Vector3(3.4, 0.05, 1.0), 0, 7); M.n.boite(Vector2(x, zz), Vector2(3.2, 0.8), 0, 1.1)
 	M.o("labo/ordinateur", x + 0.8, zz, ry(PI), 0.7, 0.0, NIV + 1.1); M.fouiller(x, zz + sg * -1.0, "caisse", 0.9)
+	var a := ry(0); var G: String = "encas" if k in ["presse", "stock"] else k
+	AeroMeubles.etagere(M, x - 1.0, zz + sg * 0.1, a, 0.8, 0.5, 2, 0.26, [G], "blanc" if k != "parfum" else "noir", 0.9, false, NIV + 1.1)
+	AeroMeubles.affiche(M, Vector3(x, NIV + 0.52, zz + sg * 0.405), Basis(Vector3.UP, a), 0.62, 0.93, {"pharma": 5, "parfum": 3}.get(k, 0), false, false)
+	M.o("ph/stationery_supplies", x + 0.1, zz, 0.4, 1.0, 0.0, NIV + 1.1)
+
+## La pharmacie : le grand comptoir au fond, ses armoires vitrées, la croix verte.
+func pharmacie(x0: float, x1: float, t0: float, t1: float) -> void:
+	var a := ry(0); var tc := t1 - 4.4
+	for i in 3:
+		var x := lerpf(x0 + 6.0, x1 - 8.0, i / 2.0); M.d.boite_r("blanc", Vector3(x, NIV, z(tc)), Vector3(3.4, 1.05, 0.75), 0); M.d.boite_r("marbre", Vector3(x, NIV + 1.05, z(tc)), Vector3(3.6, 0.05, 0.95), 0, 7); M.n.boite(Vector2(x, z(tc)), Vector2(3.4, 0.75), 0, 1.1)
+		M.d.boite_r("lampe_verte", Vector3(x, NIV + 0.9, z(tc - 0.39)), Vector3(3.2, 0.03, 0.02), 0, 7)
+		M.o("labo/ordinateur", x + 1.0, z(tc), ry(PI), 0.7, 0.0, NIV + 1.1); AeroMeubles.etagere(M, x - 0.9, z(tc - 0.1), a, 1.0, 0.5, 2, 0.26, ["pharma"], "blanc", 0.9, false, NIV + 1.1); M.o("ph/medical_box", x + 0.1, z(tc), 0.5, 1.0, 0.0, NIV + 1.1)
+		M.texte(["ORDONNANCES", "CONSEIL", "URGENCES"][i], Vector3(x, NIV + 0.55, z(tc - 0.385)), a, 0.2, Color("#1d7a4a"))
+	for i in 4: M.o("labo/armoire_labo", x0 + 5.0 + i * 1.6, z(t1 - 1.3), a)
+	for e in [0.0, PI]:                                           # la croix, au-dessus de l'entrée
+		var c := Vector3((x0 + x1) / 2 - 6.0, NIV + 3.55, z(t0 - 0.9)); var B := Basis(Vector3.UP, PI / 2 + e)
+		M.d.boite_r("lampe_verte", c + B * Vector3(0, -0.16, 0.05), Vector3(0.95, 0.32, 0.08), PI / 2 + e, 7); M.d.boite_r("lampe_verte", c + B * Vector3(0, -0.475, 0.05), Vector3(0.32, 0.95, 0.08), PI / 2 + e, 7)
+	M.d.poutre("alu_noir", Vector3((x0 + x1) / 2 - 6.0, NIV + 3.55, z(t0)), Vector3((x0 + x1) / 2 - 6.0, NIV + 3.55, z(t0 - 0.9)), 0.06, 0.06); M.lampe(Vector3((x0 + x1) / 2 - 6.0, NIV + 3.0, z(t0 - 1.6)), Color(0.3, 1.0, 0.55), 1.8, 8.0)
+	M.o("ph/wheelchair_01", x1 - 5.0, z(t0 + 2.6), 0.8); M.o("ph/vintage_crutches_01", x1 - 1.0, z(t0 + 4.6), ry(PI / 2)); M.o("bat/pharmacie", x0 + 0.3, z(t0 + 8.0), PI / 2, 1.0, 0.0, NIV + 1.4)
+	for p in [[x0 + 7, t0 + 4.0], [x1 - 9, t0 + 3.4], [x0 + 12, tc - 1.6], [x1 - 6, tc - 1.4]]: AeroMeubles.eboulis(M, p[0], z(p[1]), 1.5, 26, "pharma")
+	M.o("hopital/perfusion", x1 - 6.4, z(t0 + 3.0), 0.0); M.o("ph/plastic_monobloc_chair_01", x1 - 7.4, z(t0 + 2.6), 2.4); M.o("ph/medical_tape", x0 + 8, z(tc), 0, 1.0, 0.0, NIV + 1.1)
 
 # ------------------------------------------------------------------ jetées d'embarquement
 func _jetee(cx: float, i: int) -> void:
@@ -397,6 +421,7 @@ func _jetee(cx: float, i: int) -> void:
 		if tt > t1 - 2: break
 		for e in [-10.0, 10.0]: M.neon(cx + e, h - 0.02, z(tt), 0.35, 4.0, (k + (1 if e > 0 else 0)) % 3 != 1 and not (ruine and M.alea.randf() < 0.55), 1.4, 11.0, "lampe", 1.0 if M.alea.randf() < 0.12 else 0.0)
 		if k % 3 == 0: M.infecte(cx + M.al(-13, 13), z(tt + 4), "jetee%s" % l)
+	for k in 9: AeroMeubles.totem(M, cx + (4.6 if k % 2 else -4.6), z(136.0 + k * 34.0), 0.0, k + i, not ruine or k % 3 == 0)
 	M.repere("jetee%s" % l, cx - 6, z(126), ry(PI))
 
 func _porte(cx: float, e: float, pz: float, num: String, k: int, i: int) -> void:
@@ -440,9 +465,9 @@ func _kiosque(x: float, t: float, k: String) -> void:
 		for c in [-3.2, 3.2]: M.d.poutre("alu_noir", Vector3(x + a, NIV, zz + c), Vector3(x + a, NIV + 2.9, zz + c), 0.12, 0.12)
 	niv.mur(x - 2.7, zz - 3.3, x + 2.7, zz + 3.3, 1.2)
 	for a in [0.0, PI]: M.texte("CAFÉ · SANDWICHS" if k == "cafe" else "PRESSE · TABAC", Vector3(x, NIV + 3.15, zz + (3.42 if a == 0.0 else -3.42)), a, 0.36, Color("#f1e2bd"), null, false)
-	if k == "cafe": M.o("aero/cafe", x, zz, 0, 1.0, 0.0, NIV + 1.16); M.o("ph/CoffeeCart_01", x + 4.6, zz + 1.0, 0.4)
+	if k == "cafe": M.o("aero/cafe", x, zz, 0, 1.0, 0.0, NIV + 1.16); M.o("ph/CoffeeCart_01", x + 4.6, zz + 1.0, 0.4); AeroMeubles.etagere(M, x + 1.2, zz, PI / 2, 3.0, 1.2, 3, 0.4, ["encas", "boisson", "boisson"], "bois", 0.7, false, NIV + 1.16)
 	else:
-		for i in 6: garnir(x + M.al(-1.5, 1.5), zz + M.al(-2.4, 2.4), 0.8, 0.3, [1.16], "presse")
+		for e in [-1.0, 1.0]: AeroMeubles.etagere(M, x, zz + e * 1.0, 0.0 if e > 0 else PI, 4.0, 1.5, 4, 0.5, ["encas", "livres", "presse", "presse"], "bois", 0.8, false, NIV + 1.16)
 	for c in [-5.0, 5.0]: M.o("aero/tables", x + M.al(-0.6, 0.6), zz + c, M.al(-0.4, 0.4), 1.0, 0.8)
 	M.lampe(Vector3(x, NIV + 2.7, zz), Color(1.0, 0.8, 0.55), 1.8, 8.0); M.d.boite("lampe_chaude", x - 1.5, NIV + 2.86, zz - 0.1, x + 1.5, NIV + 2.9, zz + 0.1, 7)
 	M.fouiller(x + 3.2, zz, "cuisine" if k == "cafe" else "papier", 1.0)
@@ -584,6 +609,7 @@ func _salle(x0: float, t0: float, x1: float, t1: float, k: String) -> void:
 	M.neon(mx, 4.38, z(mt), 2.4, 0.4, M.alea.randf() < 0.65, 1.4, 10, "lampe", 1.0 if M.alea.randf() < 0.25 else 0.0)
 	var ft := t0 + 1.2 if t0 < 10 else t1 - 1.2                   # le mur du fond (loin du couloir)
 	var av := ry(PI) if t0 < 10 else ry(0)                        # les meubles regardent le couloir
+	for i in 3: M.o(M.choix(["ph/cardboard_box_01", "ph/trashbag", "ph/plastic_crate_02", "ph/metal_trash_can", "rue/cartons", "ph/plastic_broom"]), x0 + 1.0 + M.al(0, 0.4), z(minf(mt, ft) + 2.0 + i * 2.6), M.al(0, 6)) if k != "surete" else null
 	if sg > 0: av = PI if t0 < 10 else 0.0
 	M.infecte(mx, z(mt), Z) if k != "surete" else null
 	match k:
@@ -596,6 +622,8 @@ func _salle(x0: float, t0: float, x1: float, t1: float, k: String) -> void:
 		"bureau", "surete":
 			for i in 3:
 				var p := Vector2(x0 + 4 + i * 8, z(mt)); M.o("ph/metal_office_desk", p.x, p.y, av); M.o("labo/ordinateur", p.x, p.y, av, 0.8, 0.0, 0.78); M.o("labo/chaise_bureau", p.x, p.y - 1.1, 0.4, 1.0, 0.0); M.o("bureau/armoire_tiroirs", p.x + 2.0, z(ft), av)
+			AeroMeubles.etagere(M, x1 - 0.45, z(mt), -PI / 2, 4.0, 2.2, 5, 0.4, ["stock", "livres", "livres", "livres"], "acier", 0.7)
+			for i in 14: AeroMeubles.papier(M, Vector3(x0 + 4 + (i % 3) * 8 + M.al(-0.7, 0.7), 0.785 + i * 0.0004, z(mt) + M.al(-0.3, 0.3)), Basis(Vector3.UP, M.al(0, 6)) * Basis(Vector3.RIGHT, -PI / 2), 0.21, i % 8)
 			M.fouiller(x0 + 4, z(mt) + 1.2, "bureau", 0.8); M.fouiller(x0 + 20, z(mt) + 1.2, "bureau", 0.8)
 			if k == "surete":
 				for i in 5: M.d.boite_r("noir", Vector3(x0 + 3 + i * 4.4, 1.5, z(ft + (-0.9 if t0 < 10 else 0.9))), Vector3(3.6, 1.6, 0.1), 0, 7); M.d.boite_r("lampe_bleue" if i in [1, 3] else "gris", Vector3(x0 + 3 + i * 4.4, 1.6, z(ft + (-0.83 if t0 < 10 else 0.83))), Vector3(3.3, 1.4, 0.02), 0, 7)
@@ -604,7 +632,8 @@ func _salle(x0: float, t0: float, x1: float, t1: float, k: String) -> void:
 			for i in 6: M.o("ph/power_box_01" if i % 2 else "labo/baie_serveurs", x0 + 2.5 + i * 3.4, z(ft), av, 1.6 if i % 2 else 1.0)
 			M.o("ph/portable_generator", mx, z(mt), 0.6); M.d.boite_r("jaune", Vector3(mx, 0, z(ft)), Vector3(0.1, 0.1, 0.1), 0); M.repere("courant%d" % no, mx, z(mt), 0)
 		"stock", "atelier":
-			for i in 4: M.o("magasin/gondole", x0 + 3 + i * 4.6, z(ft), av)
+			for i in 4: AeroMeubles.etagere(M, x0 + 3 + i * 4.6, z(ft), av, 4.2, 2.6, 5, 0.6, ["stock", "stock", "souvenir", "stock", "stock"], "acier", 0.75)
+			AeroMeubles.gondole(M, mx, z(mt), 0.0, 6.0, 2.2, ["stock", "encas", "stock", "souvenir"], "", "acier", 0.6)
 			for i in 9: M.o(M.choix(["rue/cartons", "camp/caisses", "ph/Barrel_01", "ph/metal_tool_chest", "rue/palette", "ph/cardboard_box_01", "ph/plastic_crate_02"]), M.al(x0 + 2, x1 - 2), z(M.al(minf(mt, ft) + 1, maxf(mt, ft) - 1)), M.al(0, 6))
 			M.fouiller(mx, z(ft + (1.3 if t0 < 10 else -1.3)), "outils", 1.0)
 		"infirmerie":
@@ -620,6 +649,25 @@ func _labo(h: float) -> void:
 			var p := Vector2(348 + i * 18, z(10 + j * 17)); M.d.boite_r("blanc", Vector3(p.x, 0, p.y), Vector3(4.4, 0.9, 1.3), 0); M.d.boite_r("alu", Vector3(p.x, 0.9, p.y), Vector3(4.6, 0.04, 1.5), 0, 7); M.n.boite(p, Vector2(4.4, 1.3), 0, 0.95)
 			M.o("labo/microscope", p.x - 1.2, p.y, M.al(0, 6), 0.3, 0.0, 0.94); M.o("ph/chemistry_set", p.x + 0.8, p.y, M.al(0, 6), 0.8, 0.0, 0.94); M.o("labo/ordinateur", p.x + 1.8, p.y, 0, 0.7, 0.0, 0.94); M.neon(p.x, h - 0.02, p.y, 2.4, 0.4, (i + j) % 3 != 0, 1.7, 9)
 	for i in 5: M.o("labo/baie_serveurs", 401 - i * 0.8, z(2), ry(PI)); M.o("labo/armoire_labo", 340 + i * 2.0, z(59), ry(0))
+	# cloisons de verre entre les paillasses, hottes, armoires, réfrigérateurs à échantillons, combinaisons
+	for x in [357.0, 375.0, 393.0]: M.vitrage(x, minf(z(3), z(40)), x, maxf(z(3), z(40)), 0, h, 2.4, [[18.0, 1.6]], 0.12 if x < 390.0 else 0.4, 0.95, "verre", 4.4)
+	for i in 11: M.o("labo/armoire_labo", 338.0 + i * 1.7, z(1.0), ry(PI)) if i != 5 else null
+	for i in 6: AeroMeubles.etagere(M, 337.0, z(8.0 + i * 4.4), PI / 2, 4.0, 2.3, 5, 0.5, ["stock", "pharma", "pharma", "boisson", "pharma"], "acier", 0.7)
+	for i in 3:
+		var x := 364.0 + i * 13.0; M.d.boite_r("alu", Vector3(x, 0, z(60.9)), Vector3(3.0, 0.92, 0.9), 0); M.d.boite_r("blanc", Vector3(x, 0.92, z(60.9)), Vector3(3.0, 0.04, 0.9), 0, 7); M.d.boite_r("gris", Vector3(x, 2.1, z(61.1)), Vector3(3.0, 2.3, 0.6), 0, 7); M.d.boite_r("lampe_bleue", Vector3(x, 2.06, z(60.9)), Vector3(2.7, 0.03, 0.4), 0, 7); M.n.boite(Vector2(x, z(60.9)), Vector2(3.0, 0.9), 0, 2.2)
+		M.d.quad("verre", Vector3(x - 1.5, 2.1, z(60.42)), Vector3(x + 1.5, 2.1, z(60.42)), Vector3(x + 1.5, 1.35, z(60.42)), Vector3(x - 1.5, 1.35, z(60.42))); M.lampe(Vector3(x, 1.7, z(60.0)), Color(0.6, 0.85, 1.0), 1.2, 5.0)
+		for j in 5: AeroMeubles.bouteille(M, Vector3(x - 1.1 + j * 0.5, 0.96, z(60.9)), 0.24, 0.05, j); 
+		M.o("ph/bunsen_burner", x + 0.9, z(60.8), 0, 1.0, 0.0, 0.96); M.o("labo/chaise_bureau", x, z(59.4), M.al(0, 6), 1.0, 0.0)
+	M.o("labo/panneaux_virus", 372.0, z(1.2), ry(PI)); M.o("ph/standing_chalkboard_01", 384.0, z(44.0), ry(0.4))
+	for i in 3:
+		for j in 3:                                                  # au-dessus des paillasses : potences, flacons ; dessous : tabourets, papiers
+			var p := Vector2(348 + i * 18, z(10 + j * 17))
+			for e in [-1.9, 1.9]: M.d.poutre("alu", Vector3(p.x + e, 0.94, p.y), Vector3(p.x + e, 1.75, p.y), 0.04, 0.04)
+			M.d.boite_r("blanc", Vector3(p.x, 1.45, p.y), Vector3(4.0, 0.025, 0.34), 0, 7); AeroMeubles.planche(M, Vector3(p.x, 1.476, p.y), Basis(), 3.9, 0.34, 0.34, "boisson" if (i + j) % 2 else "pharma", 0.6)
+			for k in 4: AeroMeubles.papier(M, Vector3(p.x + M.al(-1.8, 1.8), 0.946 + k * 0.001, p.y + M.al(-0.5, 0.5)), Basis(Vector3.UP, M.al(0, 6)) * Basis(Vector3.RIGHT, -PI / 2), 0.21, [0, 3, 0, 7][k])
+			for e in [-1.2, 1.2]: M.o("labo/chaise_bureau", p.x + e, p.y + 1.3, M.al(0, 6), 1.0, 0.0)
+			if (i * j) % 2: AeroMeubles.eboulis(M, p.x + 2.8, p.y + 1.0, 1.0, 12, "pharma")
+	for i in 5: M.o(["ph/Barrel_01", "ph/industrial_pastic_container", "ph/small_lpg_tank", "ph/propane_tank", "ph/trashbag"][i], 398.0 + M.al(-2, 2), z(46.0 + i * 2.6), M.al(0, 6))
 	# les cellules vitrées
 	for i in 3:
 		var x := 410 + i * 23.0
@@ -627,7 +675,7 @@ func _labo(h: float) -> void:
 		M.o("hopital/lit", x + 6, z(8), PI / 2, 0.75, 0.9); M.o("hopital/perfusion", x + 9, z(5), 0); M.o("aero/wc", x + 1.2, z(3), PI / 2); M.neon(x + 10, h - 0.02, z(14), 2.4, 0.4, i != 1, 1.8, 11, "lampe" if i != 2 else "lampe_rouge", 1.0 if i == 2 else 0.0); M.texte("SUJET %d" % (i + 7), Vector3(x + 4, 2.6, z(28.2)), ry(PI), 0.24, Color("#a5281f")); M.mort("medecin" if false else "blouse", x + 11, z(16))
 	# les archives
 	for i in 7:
-		for j in 3: M.o("magasin/gondole", 346 + i * 7.0, z(86 + j * 12), PI / 2); M.o("rue/cartons", 348.4 + i * 7.0, z(88 + j * 12), M.al(0, 6)) if (i + j) % 3 == 0 else null
+		for j in 3: AeroMeubles.gondole(M, 346 + i * 7.0, z(86 + j * 12), PI / 2, 8.0, 2.4, ["stock", "livres", "stock", "livres", "livres"], "", "acier", 0.72); M.o("rue/cartons", 348.4 + i * 7.0, z(88 + j * 12), M.al(0, 6)) if (i + j) % 3 == 0 else null
 	for i in 4: M.o("bureau/classeur", 400 + i * 1.6, z(118), ry(0)); M.o("bureau/armoire_ouverte", 410 + i * 1.2, z(118), ry(0))
 	for i in 6: M.neon(352 + i * 20, h - 0.02, z(98), 2.4, 0.3, i % 2 == 0, 1.3, 11)
 	M.o("ph/metal_office_desk", 440, z(92), 0); M.o("labo/ordinateur", 440, z(92), 0, 0.8, 0.0, 0.78); M.o("recit/pile_papiers", 439.2, z(92), 0.4, 1.0, 0.0, 0.78); M.lampe(Vector3(440, 2.0, z(92)), Color(1.0, 0.75, 0.45), 1.6, 7.0)

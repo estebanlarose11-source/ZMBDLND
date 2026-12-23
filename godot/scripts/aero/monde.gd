@@ -15,9 +15,15 @@ const Z0 := -880
 const Z1 := 880
 
 var dehors: AeroNiveau
-var n: AeroNiveau                # le niveau en cours de construction
+var n: AeroNiveau:               # le niveau en cours de construction
+	set(v):
+		n = v
+		if v: b.groupe = v.nom; d.groupe = v.nom; p.groupe = v.nom
 var b := AeroBati.new()          # grands volumes, visibles de loin
 var d := AeroBati.new()          # détails (disparaissent au loin)
+var p := AeroBati.new()          # petites choses : produits, papiers, affiches (on ne les voit que de près)
+var groupes := {}                # niveau → {Gros, Details, Petits, Objets} : ce qui se cache d'un coup
+var faces: Array = []            # murs intérieurs à habiller (AeroMeubles.habiller)
 var niveaux: Array[AeroNiveau] = []
 var portes: Array = []           # passages d'un niveau à l'autre
 var lampes: Array = []           # {p, c, e, r, spot, vit}
@@ -56,10 +62,13 @@ func construire(pas: Callable) -> void:
 		var c = load("res://scripts/aero/lieux/%s.gd" % l[0]).new()
 		c.batir(self)
 		await pas.call(l[1])
+	if seuls.is_empty() or "decor" in seuls: AeroMeubles.habiller(self)
+	n = dehors
 	get_meta("peintre").finir()
 	var t0 := Time.get_ticks_msec()
-	var g := Node3D.new(); g.name = "Gros"; add_child(g); var ng := b.poser(g)
-	var dd := Node3D.new(); dd.name = "Details"; add_child(dd); var nd := d.poser(dd, 420.0)
+	var g := Node3D.new(); g.name = "Gros"; add_child(g); var ng := b.poser(g, 0.0, 1, true, groupes)
+	var dd := Node3D.new(); dd.name = "Details"; add_child(dd); var nd := d.poser(dd, 420.0, 1, true, groupes)
+	var pp := Node3D.new(); pp.name = "Petits"; add_child(pp); nd += p.poser(pp, 60.0, 1, false, groupes)
 	await pas.call("Les murs")
 	_poser_objets()
 	await pas.call("Les objets")
@@ -120,7 +129,7 @@ func o(id: String, x: float, z: float, ry := 0.0, s := 1.0, h := -1.0, y: Varian
 	var B := Basis.from_euler(Vector3(rx, ry, rz)).scaled(Vector3.ONE * s)
 	var c := t.position + t.size * 0.5; c.y = t.position.y
 	var xf := Transform3D(B, Vector3(x, yy, z) - B * c)
-	var k := "%s|%d|%d" % [id, floori(x / 64.0), floori(z / 64.0)]
+	var k := "%s|%d|%d|%s" % [id, floori(x / 64.0), floori(z / 64.0), n.nom]
 	if not lots.has(k): lots[k] = []
 	lots[k].append(xf)
 	if h != 0.0:
@@ -130,15 +139,20 @@ func o(id: String, x: float, z: float, ry := 0.0, s := 1.0, h := -1.0, y: Varian
 func _poser_objets() -> void:
 	var g := Node3D.new(); g.name = "Objets"; add_child(g)
 	var nb := 0
+	var ou := {}
 	for k in lots:
-		var id: String = k.get_slice("|", 0)
+		var id: String = k.get_slice("|", 0); var gn: String = k.get_slice("|", 3)
+		if not ou.has(gn):
+			ou[gn] = Node3D.new(); ou[gn].name = gn; g.add_child(ou[gn])
+			if not groupes.has(gn): groupes[gn] = {}
+			groupes[gn]["Objets"] = ou[gn]
 		var t := taille(id)
 		var gr := t.size.length()
 		var vis := clampf(gr * 55.0, 45.0, 700.0)
 		for p in parts(id):
 			var l := []
 			for xf in lots[k]: l.append(xf * (p[1] as Transform3D))
-			var mmi := Kit.multi(g, p[0], l, vis, gr > 0.9)
+			var mmi := Kit.multi(ou[gn], p[0], l, vis, gr > 0.9)
 			if mmi == null: continue
 			nb += l.size()
 			if p[2].any(func(m): return m != null) and p[2].size() == 1: mmi.material_override = p[2][0]
@@ -314,6 +328,7 @@ func neon(x: float, y: float, z: float, l := 2.4, w := 0.3, allumee := true, e :
 func mur(x0: float, z0: float, x1: float, z1: float, y0: float, y1: float, m := "platre", ep := 0.2, m2 := "", solide := true, B: AeroBati = null) -> void:
 	if B == null: B = b
 	if m2 == "": m2 = m
+	if solide and y1 - y0 > 2.6 and maxf(absf(x1 - x0), absf(z1 - z0)) > 2.4: faces.append([n, x0, z0, x1, z1, y0, y1, m, m2, ep])
 	var e := ep / 2
 	if absf(x1 - x0) > absf(z1 - z0):
 		var a := minf(x0, x1); var c := maxf(x0, x1)

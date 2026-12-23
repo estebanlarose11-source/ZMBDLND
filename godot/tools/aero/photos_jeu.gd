@@ -13,6 +13,7 @@ func lancer(f: String) -> void:
 	m = G.main
 	var l: Array = JSON.parse_string(FileAccess.get_file_as_string(f))
 	for e in l:
+		if G.cine and G.cine.actif: G.cine._fin(); await _im(2)
 		m.start_game("normal", false)
 		G.cheat = {"god": true, "noz": not e.has("z") and not e.get("vivant", false), "see": false}
 		await _im(2)
@@ -22,6 +23,7 @@ func lancer(f: String) -> void:
 			if int(e.etape) >= 1: G.equipe.sauver("elise", Vector2(P.x + 1.5, P.z + 1.0))
 			if int(e.etape) >= 9: G.equipe.boite = false
 			G.radio.queue.clear(); G.radio.playing = ""; G.radio.sub_left = 0.0
+		m.histoire.heure = m.histoire.heure_but; m.ciel_force()
 		if e.has("heure"): m.histoire.heure = float(e.heure); m.histoire.heure_but = float(e.heure); m.ciel_force()
 		var r = null
 		if e.has("rep"):
@@ -38,13 +40,14 @@ func lancer(f: String) -> void:
 		P.y = Rues.floor_y(P.x, P.z)
 		Grid.flow_now(P.x, P.z)
 		if e.has("arme"): m.film_gun(e.arme) if m.has_method("film_gun") else null
-		if e.has("lampe"): P.torch_on = bool(e.lampe)
+		P.torch_on = bool(e.get("lampe", m.histoire.heure > 19.8))
 		if int(e.get("etape", 0)) >= 1: G.equipe.suivre_niveau()
 		if e.has("voiture"):
 			var v = m.voiturette_proche(false, 60.0)
 			if v: m.monter(v); if e.has("vx"): v.x = e.vx; v.z = e.vz; v.cap = e.vyaw; v.poser(9.0)
 			P.yaw = v.cap; m._asseoir()
-		await _im(int(e.get("attend", 20)))
+		if e.has("equipe"): var q = G.equipe.gens.get("elise"); if q: q.x = P.x - sin(P.yaw) * float(e.equipe[0]) + cos(P.yaw) * float(e.equipe[1]); q.z = P.z - cos(P.yaw) * float(e.equipe[0]) - sin(P.yaw) * float(e.equipe[1])
+		await _im(int(e.get("attend", 9)))
 		if e.has("z"):
 			for k in e.z: m.spawn_front(float(k[0]), float(k[1]), "walk", 0.8, String(k[2]) if k.size() > 2 else "")
 			await _im(int(e.get("zt", 24)))

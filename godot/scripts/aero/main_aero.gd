@@ -209,6 +209,7 @@ func start_game(diff: String, demo: bool) -> void:
 	G.shop.zones["sas"] = true
 	for k in G.D.ZONES: G.shop.zones[k] = true
 	_ciel_h = -1.0
+	G.player.torch_on = false
 	histoire.lever()
 
 func _vider() -> void:
@@ -284,10 +285,49 @@ func _asseoir() -> void:
 # ------------------------------------------------------------------ étages : escaliers, ascenseurs, cabines
 func changer(n: AeroNiveau, peuple := true) -> void:
 	if n == AeroNiveau.actuel: return
-	n.entrer(); _apparitions(); _vider()
+	n.entrer(); _apparitions(); _vider(); _visibles()
 	Grid.flow_now(G.player.x, G.player.z)
 	G.equipe.suivre_niveau()
 	if peuple: _pt = 0.0
+
+## Ce qui ne peut pas se voir d'où l'on est n'est pas dessiné : les sous-sols depuis les pistes, l'hôtel depuis les sous-sols…
+var _vus := ""
+func _visibles() -> void:
+	var a: String = AeroNiveau.actuel.nom; var P = G.player; var o := Vector2(P.x, P.z)
+	var pres := {}
+	for n in M.niveaux:
+		var nom: String = n.nom; var v := {"Gros": true, "Details": true, "Petits": true, "Objets": true}
+		var haut: bool = nom in ["hotel", "chambres", "terrasse"]; var dans: bool = a in ["hotel", "chambres", "terrasse"]
+		if nom == a: pass
+		elif nom.begins_with("sous"):
+			var ok := false
+			if a == "ville":
+				for p in M.portes: if (p.bas == n or p.haut == n) and o.distance_to(Vector2((p.r[0] + p.r[2]) / 2, (p.r[1] + p.r[3]) / 2)) < 46.0: ok = true
+			for k in v: v[k] = ok
+		elif nom.begins_with("cabine"):
+			var c := Vector2(1e6, 1e6)
+			for p in M.portes: if p.bas == n or p.haut == n: c = Vector2((p.r[0] + p.r[2]) / 2, (p.r[1] + p.r[3]) / 2) if o.distance_to(Vector2((p.r[0] + p.r[2]) / 2, (p.r[1] + p.r[3]) / 2)) < o.distance_to(c) else c
+			for k in v: v[k] = a == "ville" and o.distance_to(c) < 90.0
+		elif a.begins_with("sous"):
+			var ok := false
+			if nom == "ville":
+				for p in M.portes: if (p.bas == AeroNiveau.actuel or p.haut == AeroNiveau.actuel) and o.distance_to(Vector2((p.r[0] + p.r[2]) / 2, (p.r[1] + p.r[3]) / 2)) < 40.0: ok = true
+			for k in v: v[k] = ok
+		elif haut and not dans: v.Objets = false; v.Petits = false
+		elif nom == "vigie" and a != "vigie": v.Objets = o.distance_to(Vector2(-110, 0)) < 160.0; v.Petits = false
+		elif haut and dans: v.Objets = absf(n.base - AeroNiveau.actuel.base) < 6.0 and nom != "terrasse"; v.Petits = v.Objets
+		elif nom == "ville" and dans: v.Petits = false
+		pres[nom] = v
+	var cle := str(pres)
+	if cle == _vus: return
+	_vus = cle
+	for nom in M.groupes:
+		for k in M.groupes[nom]: M.groupes[nom][k].visible = pres.get(nom, {}).get(k, true)
+	var dessous := a.begins_with("sous")
+	var g = M.get_node_or_null("Avions"); if g: g.visible = not dessous or pres.ville.Gros
+	ci.soleil.shadow_enabled = not dessous
+	ci.soleil.directional_shadow_max_distance = 110.0 if a in ["hotel", "chambres", "vigie"] or a.begins_with("cabine") else 260.0
+	ci.sous_terre = dessous
 
 func _portes() -> void:
 	var P = G.player
@@ -381,14 +421,14 @@ func _process(delta: float) -> void:
 	if G.mode == "play" or G.mode == "dead":
 		if not asc.is_empty(): _ascenseur(dt); P.update_camera(0.0)
 		elif voit == null: _portes()
-		if voit: _asseoir(); G.equipe.asseoir(voit.siege(1)); P.update_camera(0.0); G.weapons.vm_root.visible = false
+		if voit: _asseoir(); G.equipe.asseoir(voit.siege(1)); P.update_camera(0.0); cam.position.y -= 0.2; G.weapons.vm_root.visible = false; P.torch.visible = false
 		else:
 			for v in voitures:
 				if absf(v.x - P.x) < 3.0 and absf(v.z - P.z) < 3.0 and AeroNiveau.actuel == M.dehors:
 					var q: Vector2 = v.repousser(Vector2(P.x, P.z)); P.x = q.x; P.z = q.y
 		if G.mode == "play": histoire.tick(dt)
 		_pt -= dt
-		if _pt <= 0.0: _pt = 0.35; _peupler()
+		if _pt <= 0.0: _pt = 0.35; _peupler(); _visibles()
 	elif G.mode == "cine": histoire.tick(0.0)
 	_ct -= dt
 	if _ct <= 0.0:
@@ -400,6 +440,9 @@ func _process(delta: float) -> void:
 		if c[1] <= 0 or not is_instance_valid(c[0]): _recale.remove_at(i)
 	for f in feux: f.tick(dt, o)
 	_ambiance(dt, o)
+	# de jour, la lampe n'éblouit pas ce qui est juste devant
+	P.torch.light_energy *= lerpf(0.16, lerpf(0.62, 0.34, ci.dedans), maxf(ci.nuit(), ci.dedans))
+	P.torch.spot_angle_attenuation = 1.5
 
 func _ambiance(dt: float, o: Vector3) -> void:
 	var e: Array = AeroNiveau.actuel.zone_de(o.x, o.z)

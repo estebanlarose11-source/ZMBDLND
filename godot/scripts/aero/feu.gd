@@ -13,7 +13,7 @@ func prepare() -> void:
 	if taille < 2.2: return
 	fumee = CPUParticles3D.new(); fumee.amount = 34; fumee.lifetime = 15.0; fumee.preprocess = 15.0; fumee.local_coords = false
 	var q := QuadMesh.new(); q.size = Vector2(1, 1)
-	var m := StandardMaterial3D.new(); m.albedo_texture = G.fx._smoke_tex(128); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	var m := StandardMaterial3D.new(); m.albedo_texture = G.fx._smoke_tex(128); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES; m.billboard_keep_scale = true
 	m.vertex_color_use_as_albedo = true; m.roughness = 1.0; m.metallic_specular = 0.0; m.shading_mode = BaseMaterial3D.SHADING_MODE_PER_VERTEX
 	q.material = m; fumee.mesh = q
 	fumee.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE; fumee.emission_sphere_radius = taille * 0.35; fumee.position.y = taille * 0.9

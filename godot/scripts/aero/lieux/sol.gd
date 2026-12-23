@@ -59,6 +59,7 @@ const ROUTE := [[-879, 250, -871, 330], [-879, 170, -600, 178], [-879, 170, -871
 
 func _terrain() -> void:
 	var m := ShaderMaterial.new(); m.shader = load("res://shaders/sol_aero.gdshader")
+	M.set_meta("plan", im.duplicate())
 	im.generate_mipmaps()
 	m.set_shader_parameter("plan", ImageTexture.create_from_image(im))
 	m.set_shader_parameter("cadre", Vector4(AeroMonde.X0, AeroMonde.Z0, AeroMonde.X1 - AeroMonde.X0, AeroMonde.Z1 - AeroMonde.Z0))
@@ -267,7 +268,7 @@ func _avions() -> void:
 			place(p + dir * 18.8, dir, 37.6, str(choix_num())) 
 			if i == 1 and r[4] == 1: continue
 			M.avion("avion" if (i + int(r[4])) % 4 != 3 else "turbo", p.x, p.y, r[3], 1.0)
-	for a in [[-1000, 60, 0.5, "jet"], [-960, 95, 0.7, "jet"], [900, -300, -0.6, "jet"], [945, -290, -0.5, "jet"], [990, -300, -0.6, "jet"], [840, -560, 1.2, "turbo"], [1060, 470, 2.0, "turbo"], [600, 420, 1.0, "turbo"]]: M.avion(a[3], a[0], a[1], a[2])
+	for a in [[-1000, 60, 0.5, "jet"], [-960, 95, 0.7, "jet"], [900, -300, -0.6, "jet"], [945, -290, -0.5, "jet"], [990, -300, -0.6, "jet"], [840, -560, 1.2, "turbo"], [590, 560, 2.0, "turbo"], [600, 420, 1.0, "turbo"]]: M.avion(a[3], a[0], a[1], a[2])
 	for i in 5: M.avion("petit", 640 + 26 * i, -365, 0.25, 1.0, 0, 0.5)
 
 var _num := 60
