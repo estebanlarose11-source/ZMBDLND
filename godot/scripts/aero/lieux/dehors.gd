@@ -38,14 +38,20 @@ func halle(x0: float, z0: float, x1: float, z1: float, h: float, f: float, ouv: 
 func _crash() -> void:
 	var c := Vector2(-585, -690)
 	# la traînée : terre arrachée, puis l'épave
-	for i in 34:
-		var t := i / 33.0; var p := c + Vector2(-62 + t * 58, -16 + t * 14 + sin(i) * 0.7)
-		M.d.teinte = Color("#5a4a3a").lerp(Color("#1d1916"), t); M.d.boite_r("gravier", Vector3(p.x, -0.05, p.y), Vector3(M.al(1.6, 3.4), M.al(0.1, 0.26), M.al(1.4, 3.0)), M.al(0, 6))
-	for i in 26: var a := M.al(0, TAU); var r := M.al(2, 9); M.d.teinte = Color("#1a1715"); M.d.boite_r("gravier", Vector3(c.x + cos(a) * r, -0.03, c.y + sin(a) * r), Vector3(M.al(1, 3), 0.07, M.al(1, 3)), a)
+	for i in 64:                                              # le sillon : la terre rejetée des deux côtés
+		var t := i / 63.0; var e := -1.0 if i % 2 else 1.0; var p := c + Vector2(-64 + t * 58, -16 + t * 14) + Vector2(-0.24, 0.97) * e * M.al(1.0, 2.4)
+		M.d.teinte = Color("#d8c4ae").lerp(Color("#8a7a6c"), t); M.d.motte("terre", Vector3(p.x, 0, p.y), M.al(0.9, 1.9), M.al(0.5, 0.9), M.al(0.16, 0.46), 0.24 + M.al(-0.4, 0.4), M.al)
+	for i in 16:                                              # le fond du sillon, presque plat
+		var t := i / 15.0; var p := c + Vector2(-64 + t * 60, -16 + t * 14.5)
+		M.d.teinte = Color("#a8947f").lerp(Color("#5c524a"), t); M.d.motte("terre", Vector3(p.x, 0, p.y), M.al(2.8, 3.8), M.al(1.0, 1.5), 0.07, 0.24, M.al)
+	for i in 22:                                              # autour de l'épave : terre noircie
+		var a := TAU * i / 22.0 + M.al(-0.2, 0.2); var r := M.al(3.4, 8.0)
+		M.d.teinte = Color("#6a5c50").lerp(Color("#2c2724"), M.al(0, 1)); M.d.motte("terre", Vector3(c.x + cos(a) * r, 0, c.y + sin(a) * r * 0.8), M.al(0.7, 1.7), M.al(0.5, 1.1), M.al(0.08, 0.34), a, M.al)
+	M.d.teinte = Color("#4a413a"); M.d.motte("terre", Vector3(c.x, 0, c.y), 6.4, 4.4, 0.09, 0.3, M.al)
 	M.d.teinte = Color.WHITE
 	M.o("camp/helico", c.x, c.y, 1.25, 1.0, 2.2, -0.35, 0.1, 0.34)
 	M.o("camp/helico_queue", c.x - 13, c.y - 6, 0.5, 1.0, 1.0, 0.0, 0.0, 0.5); M.o("camp/helico_rotor", c.x + 9, c.y + 5, 0.3, 1.0, 0.0, 0.25, 0.15, 0.1); M.o("camp/helico_porte", c.x + 4.6, c.y - 4.4, 1.0, 1.0, 0.0, 0.1, 1.4, 0.0)
-	for i in 28: M.o(M.choix(["ville/gravats", "camp/caisses", "ph/metal_jerrycan", "rue/debris", "ph/old_military_crate", "ph/medical_box"]) if i % 4 == 0 else "rue/debris", c.x + M.al(-18, 14), c.y + M.al(-12, 12), M.al(0, 6), M.al(0.5, 1.0), 0.0)
+	for i in 14: M.o(["camp/caisses", "ph/metal_jerrycan", "ph/old_military_crate", "ph/medical_box", "rue/valise", "ph/metal_jerrycan", "ph/medical_box"][i % 7], c.x + M.al(-18, 14), c.y + M.al(-12, 12), M.al(0, 6), M.al(0.5, 1.0), 0.0)
 	for i in 10: var p := c + Vector2(M.al(-16, 12), M.al(-9, 9)); M.d.boite_r("noir" if i % 2 else "acier", Vector3(p.x, 0.05, p.y), Vector3(M.al(0.4, 1.6), 0.04, M.al(0.3, 0.9)), M.al(0, 6), 7, M.al(-0.6, 0.6))
 	M.feux.append([Vector3(c.x - 3.0, 0.5, c.y - 1.4), 2.6]); M.feux.append([Vector3(c.x - 13.4, 0.3, c.y - 6.4), 1.5]); M.feux.append([Vector3(c.x + 7, 0.1, c.y + 7), 0.9])
 	M.mort("soldat", c.x + 5.4, c.y + 2.6, 0.7); M.mort("costume", c.x - 7.0, c.y + 4.0, 2.2); M.mort("femme", c.x + 1.0, c.y + 6.4, 4.0)

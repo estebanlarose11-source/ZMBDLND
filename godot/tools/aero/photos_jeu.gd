@@ -5,13 +5,18 @@ const SORTIE := "/tmp/dl/ph/"
 var m
 func _im(n: int) -> void:
 	for i in n: await get_tree().process_frame
-func _clic(nom: String) -> void:
+## Entre deux photos, rien n'est dessiné (20 fois plus rapide sans carte graphique) ; quelques images avant chacune.
+func _clic(nom: String, n := 5) -> void:
+	RenderingServer.render_loop_enabled = true
+	await _im(n)
 	await RenderingServer.frame_post_draw
 	var im := get_viewport().get_texture().get_image(); im.convert(Image.FORMAT_RGB8); im.save_png(SORTIE + nom + ".png")
 	if OS.has_environment("ZB_LUM"): var ee = m.world_env.environment if "world_env" in m else G.world_env.environment; print("LUM amb %s %.3f src %d expo %.2f dedans %.2f ssao %s adj %s %.2f %.2f ciel %.2f" % [ee.ambient_light_color, ee.ambient_light_energy, ee.ambient_light_source, ee.tonemap_exposure, m.ci.dedans, ee.ssao_enabled, ee.adjustment_enabled, ee.adjustment_brightness, ee.adjustment_contrast, m.ci.h])
+	RenderingServer.render_loop_enabled = false
 	print("photo ", nom, " ", G.zone, " niveau ", AeroNiveau.actuel.nom, " objets ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), " triangles ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 func lancer(f: String) -> void:
 	m = G.main
+	RenderingServer.render_loop_enabled = false
 	var l: Array = JSON.parse_string(FileAccess.get_file_as_string(f))
 	for e in l:
 		if G.cine and G.cine.actif: G.cine._fin(); await _im(2)
@@ -71,8 +76,7 @@ func lancer(f: String) -> void:
 			await _im(int(e.get("zt", 24)))
 		if e.has("tir"): G.inp.fire = true; G.inp.fire_p = true
 		if e.has("cine"):
-			G.hud.visible = true
-			G.cine.jouer(e.cine)
+			if not G.cine.actif: G.hud.visible = true; G.cine.jouer(e.cine)      # parfois l'histoire l'a déjà lancée
 			var t := 0.0; var k := 0
 			while k < e.a.size() and G.mode == "cine":
 				await get_tree().process_frame; t += m.fixed_dt

@@ -62,11 +62,24 @@ func _enveloppe() -> void:
 		for i in 8: M.b.poutre("alu_noir", Vector3(190 + i * 5.8, Y2, z), Vector3(190 + i * 5.8, Y2 + 5.4, z), 0.12, 0.12)
 	# côté ouest, face au Satellite : les fenêtres du pignon, que l'on voit de l'autre bout du tarmac
 	for k in 2:
-		for i in 6:
-			var z := Z0 + 4 + i * 5.4; var y := [Y0, Y1][k] as float + 0.9
-			M.b.quad("fenetre" if (i + k) % 3 != 1 else "verre_sale", Vector3(X0 - 0.75, y + 2.0, z - 1.3), Vector3(X0 - 0.75, y + 2.0, z + 1.3), Vector3(X0 - 0.75, y, z + 1.3), Vector3(X0 - 0.75, y, z - 1.3))
+		for i in 8:
+			var z := Z0 + 4.3 + i * 3.9; var y := [Y0, Y1][k] as float + 0.9
+			M.b.quad("fenetre" if i * 3 + k != 7 else "verre_sale", Vector3(X0 - 0.75, y + 2.0, z - 1.3), Vector3(X0 - 0.75, y + 2.0, z + 1.3), Vector3(X0 - 0.75, y, z + 1.3), Vector3(X0 - 0.75, y, z - 1.3))
 			for e in [-1.3, 0.0, 1.3]: M.d.boite("alu_noir", X0 - 0.8, y, z + e - 0.05, X0 - 0.2, y + 2.05, z + e + 0.05, 7)
 	M.set_meta("lueur", Vector3(X0 - 2, 30, 170))
+
+## Le grand écran de la salle radio : un radar de tour vu de face (il regarde vers -z), ses pistes, trois échos et les consignes.
+func _radar(c: Vector3) -> void:
+	M.d.boite("alu_noir", c.x - 1.5, c.y - 0.72, c.z - 0.005, c.x + 1.5, c.y + 0.72, c.z + 0.02, 7)
+	for r in [0.2, 0.4, 0.6]:
+		for i in 40:
+			var a := TAU * i / 40.0; var b := TAU * (i + 1) / 40.0
+			M.d.poutre("lampe_verte", c + Vector3(cos(a) * r - 0.7, sin(a) * r, -0.01), c + Vector3(cos(b) * r - 0.7, sin(b) * r, -0.01), 0.006, 0.006)
+	for q in [[-0.6, 0.0, 0.6, 0.0], [0.0, -0.6, 0.0, 0.6], [0.0, 0.0, 0.42, 0.42], [-0.3, 0.16, 0.34, 0.1], [-0.3, -0.2, 0.34, -0.26]]:
+		M.d.poutre("lampe_verte", c + Vector3(q[0] - 0.7, q[1], -0.012), c + Vector3(q[2] - 0.7, q[3], -0.012), 0.008, 0.008)
+	for q in [[0.22, 0.33], [-0.31, 0.12], [0.12, -0.4]]: M.d.boite("lampe_jaune", c.x - 0.72 + q[0], c.y + q[1] - 0.02, c.z - 0.02, c.x - 0.68 + q[0], c.y + q[1] + 0.02, c.z - 0.01, 7)
+	var l := ["RADAR DE TOUR", "PISTE NORD : LIBRE", "PISTE SUD : BLOQUÉE", "TRAFIC : AUCUN", "FRÉQUENCE 121,5"]
+	for i in l.size(): M.texte(l[i], c + Vector3(0.75, 0.48 - i * 0.24, -0.02), PI, 0.13 if i == 0 else 0.1, Color(0.3, 1.1, 0.55), null, false)
 
 func _volees() -> void:
 	for q in [[V1, Y0, Y1, a0, a1], [V2, Y1, Y2, a1, a2]]:
@@ -93,7 +106,7 @@ func _salon() -> void:
 	for i in 8: M.o("camp/lit_camp", 126 + (i % 4) * 2.2, 172 + (i / 4) * 6.0, 0.0 if i < 4 else PI); M.o(M.choix(["aero/valise_rouge", "rue/valise", "camp/caisses", "rue/valise_cuir"]), 127.1 + (i % 4) * 2.2, 175 + (i / 4) * 6.0, M.al(0, 6), 0.8, 0.0)
 	for i in 5: var x := 126.0 + i * 2.6; M.d.boite("drap", x, y + 1.0, 179.2, x + 2.1, y + 2.6, 179.24, 7); M.d.poutre("noir", Vector3(124, y + 2.6, 179.22), Vector3(137, y + 2.6, 179.22), 0.015, 0.015) if i == 0 else null
 	for i in 9: M.o("aero/palmier" if i % 3 == 0 else "aero/plante", 146 + i * 7.6, Z1 - 1.4, M.al(0, 6))
-	for i in 6: M.neon(150 + i * 11, h - 0.02, 169, 1.4, 0.5, i % 3 != 1, 2.4, 13, "lampe_chaude")
+	for i in 6: M.neon(150 + i * 11, h - 0.02, 169, 1.4, 0.5, i % 3 != 1, 1.5, 13, "lampe_chaude")
 	for i in 6:                                                   # colonnes, tapis, bibliothèques : un hall habité
 		for z in [161.0, 179.0]:
 			if i == 1 and z < 170: continue
@@ -129,7 +142,7 @@ func _salon() -> void:
 	for i in 3: M.o("hopital/lit", 264.6 + i * 5, 155.4, PI / 2, 0.75, 0.9); M.o("hopital/perfusion", 266.6 + i * 5, 153.4, 0)
 	M.o("labo/armoire_labo", 277.6, 160, -PI / 2); M.fouiller(276.4, 160, "medic", 1.0); M.lampe(Vector3(270, y + 2.1, 159), Color(1.0, 0.93, 0.82), 1.2, 11.0); M.d.boite("lampe", 268, h - 0.05, 158.8, 272, h - 0.02, 159.2, 7); M.texte("INFIRMERIE", Vector3(270, y + 2.6, 166.12), 0, 0.26, Color("#8f2a1e")); M.repere("infirmerie", 271, 163, 0.0, null, a0)
 	for i in 3: M.o("ph/metal_office_desk", 283 + i * 4.4, 186, PI, 1.0); M.o("labo/ordinateur" if i != 1 else "ph/vintage_radio_transceiver", 283 + i * 4.4, 186, PI, 0.9 if i != 1 else 1.4, 0.0, y + 0.78); M.o("labo/chaise_bureau", 283 + i * 4.4, 184.6, 0.3, 1.0, 0.0)
-	M.d.boite("noir", 281, y + 1.4, Z1 - 1.05, 299, y + 2.9, Z1 - 0.95, 7); M.d.boite("lampe_verte", 286, y + 1.6, Z1 - 1.08, 292, y + 2.7, Z1 - 1.05, 7); M.lampe(Vector3(288, y + 2.0, 185), Color(0.5, 1.0, 0.7), 1.4, 7.0); M.texte("SALLE RADIO", Vector3(290, y + 2.6, 173.88), PI, 0.26, Color("#2b3a44")); M.repere("radio_hotel", 288, 182, 0.0, null, a0); M.fouiller(297, 180, "bureau", 0.9)
+	M.d.boite("noir", 281, y + 1.4, Z1 - 1.05, 299, y + 2.9, Z1 - 0.95, 7); _radar(Vector3(288, y + 2.15, Z1 - 1.07)); M.lampe(Vector3(288, y + 2.0, 185), Color(0.5, 1.0, 0.7), 1.4, 7.0); M.texte("SALLE RADIO", Vector3(290, y + 2.6, 173.88), PI, 0.26, Color("#2b3a44")); M.repere("radio_hotel", 288, 182, 0.0, null, a0); M.fouiller(297, 180, "bureau", 0.9)
 	_vie(y, h)
 	M.repere("hotel", 150, 168, -PI / 2, null, a0); M.repere("chef", 172, 170, PI / 2, null, a0); M.repere("restaurant", 230, 170, -PI / 2, null, a0)
 	for i in 5: M.repere("survivant%d" % i, [156.0, 166.0, 210.0, 226.0, 270.0][i], [172.0, 180.0, 164.0, 178.0, 162.0][i], M.al(0, 6), null, a0)

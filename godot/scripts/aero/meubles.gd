@@ -84,7 +84,9 @@ static func gondole(M, x: float, zz: float, a: float, l: float, h: float, genres
 	var B := Basis(Vector3.UP, a); var nb := maxi(2, roundi(h / 0.38))
 	for e in [1.0, -1.0]:
 		var p := Vector3(x, 0, zz) + B * Vector3(0, 0, e * 0.21); etagere(M, p.x, p.z, a if e > 0 else a + PI, l, h, nb, 0.42, genres, style, plein, false, null, lum)
-	M.n.boite(Vector2(x, zz), Vector2(l, 0.86), a, h)
+	for e in [1.0, -1.0]:                                         # les têtes de gondole : une petite étagère à chaque bout
+		var p := Vector3(x, 0, zz) + B * Vector3(e * (l / 2 + 0.14), 0, 0); etagere(M, p.x, p.z, a + e * PI / 2, 0.84, h, nb, 0.28, genres, style, plein, false, null, false)
+	M.n.boite(Vector2(x, zz), Vector2(l + 0.56, 0.86), a, h)
 	var y: float = M.n.sol(x, zz)
 	if titre != "":
 		for e in [-1.0, 1.0]: M.d.poutre("alu", Vector3(x, y + h, zz) + B * Vector3(e * 0.5, 0, 0), Vector3(x, y + h + 0.5, zz) + B * Vector3(e * 0.5, 0, 0), 0.02, 0.02)

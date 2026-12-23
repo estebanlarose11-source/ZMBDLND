@@ -84,10 +84,28 @@ func taille(id: String) -> AABB:
 	if not _tailles.has(id):
 		var box := AABB(); var pr := true
 		for p in parts(id):
-			var bb: AABB = p[1] * (p[0] as Mesh).get_aabb()
+			var bb: AABB = _boite(p[0], p[1])
 			box = bb if pr else box.merge(bb); pr = false
+		if OS.has_environment("ZB_BOITE"):
+			var g := AABB()
+			for p in parts(id): g = (p[1] * (p[0] as Mesh).get_aabb()) if g.size == Vector3.ZERO else g.merge(p[1] * (p[0] as Mesh).get_aabb())
+			if absf(g.position.y - box.position.y) > 0.02: print("FLOTTAIT %s de %.2f m" % [id, box.position.y - g.position.y])
 		_tailles[id] = box
 	return _tailles[id]
+
+## La vraie boîte d'un morceau. Un morceau tourné de travers dans son modèle donnerait une boîte trop grande, et l'objet flotterait :
+## on mesure alors ses vrais points.
+func _boite(me: Mesh, xf: Transform3D) -> AABB:
+	var B := xf.basis; var droit := true
+	for v in [B.x, B.y, B.z]:
+		var a: Vector3 = v.abs(); if a[a.max_axis_index()] < 0.999 * v.length(): droit = false
+	if droit: return xf * me.get_aabb()
+	var am := ArrayMesh.new()
+	for i in me.get_surface_count():
+		var arr := []; arr.resize(Mesh.ARRAY_MAX); arr[Mesh.ARRAY_VERTEX] = xf * (me.surface_get_arrays(i)[Mesh.ARRAY_VERTEX] as PackedVector3Array)
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_POINTS, arr)
+	var b := am.get_aabb()
+	return b
 
 ## Les morceaux d'un modèle : [maillage, place dans le modèle, matières changées].
 func parts(id: String) -> Array:
@@ -227,11 +245,14 @@ func _poser_avions() -> void:
 	for a in avions:
 		var r := Node3D.new(); r.name = "Avion"
 		var B := Basis(Vector3.UP, a.ry) * Basis(Vector3.RIGHT, a.rx) * Basis(Vector3.BACK, a.rz)
-		var t := taille("aero/" + a.id)
-		r.transform = Transform3D(B.scaled(Vector3.ONE * a.s), Vector3(a.x, a.y - (0.0 if a.id != "petit" else t.position.y * a.s), a.z))
+		r.transform = Transform3D(B.scaled(Vector3.ONE * a.s), Vector3(a.x, a.y + (0.03 if a.id == "petit" else 0.0), a.z))
 		g.add_child(r); a.noeud = r
 		for p in parts("aero/" + a.id):
 			var mi := MeshInstance3D.new(); mi.mesh = p[0]; mi.transform = p[1]
+			if a.id == "petit":                                   # les rubans de sécurité : rouges, sans leur texte en anglais
+				for i in p[0].get_surface_count():
+					var ma: Material = p[0].surface_get_material(i)
+					if ma and ma.resource_name.contains("remove_before"): mi.set_surface_override_material(i, AeroBati.mat("rouge"))
 			if a.id in ["avion", "gros"]:
 				for i in p[0].get_surface_count(): mi.set_surface_override_material(i, livree(a.id, a.g, p[0].surface_get_material(i) as BaseMaterial3D, a.sale, p[1]))
 			elif a.id in ["cargo", "cargo2"]:

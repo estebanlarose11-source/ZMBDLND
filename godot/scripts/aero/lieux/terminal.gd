@@ -236,7 +236,14 @@ func _surete() -> void:
 	M.panneau("SÛRETÉ  ·  TOUTES LES PORTES", Vector3(260, NIV + 5.2, z(57)), ry(0), 16.0, 1.1, "bleu", Color("#f2f0e8"), 5.0)
 	for i in 9:
 		var x := 180.0 + 20.0 * i
-		if i < 8: M.mur(x + 10, z(58), x + 10, z(70), NIV, NIV + 1.4, "verre_sale" if false else "blanc", 0.08, "", true, M.d)
+		if i < 8:                                             # séparation entre deux files : bardage, main courante, vitre, affiches de consignes
+			var r := rect(x + 9.95, 58, x + 10.05, 70); niv.mur(r[0], r[1], r[2], r[3], 1.5)
+			M.d.boite("strie", r[0], NIV + 0.08, r[1], r[2], NIV + 0.92, r[3], 7); M.d.boite("noir", r[0] - 0.02, NIV, r[1], r[2] + 0.02, NIV + 0.08, r[3], 7); M.d.boite("alu", r[0] - 0.05, NIV + 0.92, r[1], r[2] + 0.05, NIV + 0.98, r[3], 7)
+			for k in 7: M.d.poutre("alu", Vector3(x + 10, NIV, z(58 + k * 2.0)), Vector3(x + 10, NIV + 1.5, z(58 + k * 2.0)), 0.06, 0.06)
+			for k in 6:
+				if not (ruine and (i + k) % 3 == 0): M.d.boite("verre", x + 9.99, NIV + 0.98, minf(z(58.05 + k * 2.0), z(59.95 + k * 2.0)), x + 10.01, NIV + 1.46, maxf(z(58.05 + k * 2.0), z(59.95 + k * 2.0)), 4)
+			for e in [-1.0, 1.0]:
+				for k in 2: AeroMeubles.affiche(M, Vector3(x + 10 + e * 0.07, NIV + 0.5, z(61.0 + k * 6.0)), Basis(Vector3.UP, PI / 2 * e), 0.5, 0.7, i + k * 3)
 		M.o("aero/portique", x, z(66), 0, 1.0, 0.0)
 		for e in [-0.52, 0.52]: niv.mur(x + e - 0.1, z(66) - 0.28, x + e + 0.1, z(66) + 0.28, 2.2)
 		for k in 4: M.o("aero/convoyeur", x + 3.2, z(60.6 + k * 2.0), 0, 1.0, 0.75)

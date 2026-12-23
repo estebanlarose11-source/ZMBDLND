@@ -25,7 +25,7 @@ const MATS := {
 	"bleu": ["Plastic010", 1.0, "#2c4d68", 0.8, 0.0, 0.4], "cuir": ["fabric_leather_02", 1.0, "#5a3d2e", 0.9, 0.0, 0.8], "tissu": ["rough_linen", 0.7, "#5d6b78", 1.0, 0.0, 0.8],
 	"rideau": ["rough_linen", 1.0, "#c0422f", 1.0, 0.0, 0.7, 0.9], "drap": ["rough_linen", 1.0, "#ffeccc", 1.0, 0.0, 0.6, 1.4], "brique": ["red_brick", 2.0, "#ffffff", 1.0, 0.0, 1.0],
 	"facade_hotel": ["Facade022A", 12.0, "#ffffff", 1.0, 0.0, 0.6], "facade_a": ["Facade021A", 12.0, "#ffffff", 1.0, 0.0, 0.6], "facade_b": ["Facade023A", 12.0, "#ffffff", 1.0, 0.0, 0.6],
-	"facade_c": ["Facade024A", 12.0, "#ffffff", 1.0, 0.0, 0.6], "facade_d": ["Facade025A", 12.0, "#ffffff", 1.0, 0.0, 0.6], "gravier": ["gravel_floor", 3.0, "#c5c1b8", 1.0, 0.0, 1.0],
+	"facade_c": ["Facade024A", 12.0, "#ffffff", 1.0, 0.0, 0.6], "facade_d": ["Facade025A", 12.0, "#ffffff", 1.0, 0.0, 0.6], "terre": ["rocky_terrain_02", 2.4, "#a08468", 1.0, 0.0, 1.2], "gravier": ["gravel_floor", 3.0, "#c5c1b8", 1.0, 0.0, 1.0],
 	"papier_blanc": ["Plastic010", 1.0, "#f6f5ef", 0.9, 0.0, 0.2], "verre_plein": ["Plastic010", 1.0, "#ffffff", 0.12, 0.0, 0.2],
 	"rideau_fer": ["painted_metal_shutter", 2.4, "#c9cbc8", 0.9, 0.4, 1.0], "toile": ["hessian_230", 1.4, "#b9b7a6", 1.0, 0.0, 0.6],
 }
@@ -187,6 +187,35 @@ func plan(m: String, x0: float, z0: float, x1: float, z1: float, y: float, plafo
 			var c := lerpf(z0, z1, float(j) / nz); var d := lerpf(z0, z1, float(j + 1) / nz)
 			if plafond: quad(m, Vector3(a, y, d), Vector3(b, y, d), Vector3(b, y, c), Vector3(a, y, c))
 			else: quad(m, Vector3(a, y, c), Vector3(b, y, c), Vector3(b, y, d), Vector3(a, y, d))
+
+## Une motte de terre retournée : bords irréguliers qui s'enfoncent dans l'herbe, surface arrondie. al = le hasard (de a à b).
+func motte(m: String, c: Vector3, rx: float, rz: float, h: float, ry: float, al: Callable) -> void:
+	var N := 14; var anneaux := [0.0, 0.45, 0.78, 1.0]
+	var P := []
+	var bord := []
+	for i in N: bord.append(al.call(0.68, 1.12))
+	for j in anneaux.size():
+		var r: float = anneaux[j]
+		for i in N:
+			var a := TAU * i / N; var k: float = r * lerpf(1.0, bord[i], r)
+			var y := h * (1.0 - r * r) * float(al.call(0.65, 1.25)) if j > 0 and j < 3 else (h if j == 0 else -0.06)
+			P.append(c + Vector3(cos(a) * k * rx, y, sin(a) * k * rz).rotated(Vector3.UP, ry))
+	var nor := []; nor.resize(P.size()); nor.fill(Vector3.ZERO)
+	var tri := []
+	for j in anneaux.size() - 1:
+		for i in N:
+			var a0 := j * N + i; var a1 := j * N + (i + 1) % N; var b0 := a0 + N; var b1 := a1 + N
+			for t in [[a0, b0, b1], [a0, b1, a1]]:
+				var f: Vector3 = (P[t[2]] - P[t[0]]).cross(P[t[1]] - P[t[0]])
+				if f.y < 0.0: t = [t[0], t[2], t[1]]; f = -f
+				tri.append_array(t)
+				for q in t: nor[q] += f
+	var l := _lot(m, c); var b := l.v.size()
+	for i in P.size():
+		l.v.append(P[i]); l.n.append((nor[i] as Vector3).normalized() if (nor[i] as Vector3).length() > 0.0 else Vector3.UP); l.u.append(Vector2(P[i].x, P[i].z)); l.c.append(teinte)
+		l.t.append_array(PackedFloat32Array([1.0, 0.0, 0.0, 1.0]))
+	for q in tri: l.i.append(b + q)
+	quads += tri.size() / 6
 
 func poser(parent: Node3D, loin := 0.0, calque := 1, ombres := true, groupes := {}) -> int:
 	var n := 0
