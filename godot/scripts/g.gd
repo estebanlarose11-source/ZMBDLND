@@ -14,8 +14,8 @@ signal player_hurt(z)
 signal player_dead
 
 ## Numéro de la version PC (+1 à chaque installateur mis en ligne dans telechargement/, avec version.json).
-const BUILD := 18
-const BUILD_DATE := "22 décembre 2026"
+const BUILD := 19
+const BUILD_DATE := "23 décembre 2026"
 const UPDATE_URL := "https://raw.githubusercontent.com/estebanlarose11-source/ZMBDLND/main/telechargement/version.json"
 
 var D: Dictionary                     # données brutes
@@ -159,6 +159,36 @@ func load_records() -> void:
 			records[k] = {"score": int(c.get_value(k, "score", 0)), "time": float(c.get_value(k, "time", 0.0))}
 
 ## Fin de partie : met à jour le record du mode. Renvoie {score, new_score, new_time, ok} (ok = record possible).
+## Change de chapitre : le jeu se ferme et se rouvre aussitôt sur l'autre. Repartir de zéro rend toute la mémoire (celle de la
+## carte graphique surtout : 4 Go, un chapitre y tient, pas deux).
+func ouvrir_chapitre(n: int) -> void:
+	if reseau: reseau.quitter()
+	save_settings()
+	if hud: hud.show_screen("load")
+	var f := FileAccess.open("user://chapitre.txt", FileAccess.WRITE)          # la prochaine fois, le jeu s'ouvre là
+	if f: f.store_string(str(n)); f.close()
+	OS.set_restart_on_exit(true, args_chapitre(n))
+	get_tree().quit()
+
+## Le chapitre à ouvrir : celui demandé (menu, raccourci « chapitre 2 »), sinon le dernier joué. Les essais : toujours le 1.
+func chapitre_voulu() -> int:
+	var a := OS.get_cmdline_user_args()
+	for u in a: if u.begins_with("--chapitre="): return int(u.substr(11))
+	for u in a: if not u.begins_with("--quality="): return 1
+	return 2 if FileAccess.get_file_as_string("user://chapitre.txt").strip_edges() == "2" else 1
+
+func args_chapitre(n: int) -> PackedStringArray:
+	var a := PackedStringArray()
+	if RenderingServer.get_current_rendering_method() == "gl_compatibility": a.append_array(["--rendering-method", "gl_compatibility"])
+	if not OS.has_feature("template"): a.append_array(["--path", ProjectSettings.globalize_path("res://")])
+	a.append("--")
+	for u in OS.get_cmdline_user_args(): if not u.begins_with("--chapitre="): a.append(u)
+	a.append("--chapitre=%d" % n)
+	return a
+
+## Les records du chapitre 2 ne se mélangent pas à ceux du chapitre 1.
+func cle_record() -> String: return diff if hud == null or hud.chapitre.n == 1 else "%s_c%d" % [diff, hud.chapitre.n]
+
 func end_records() -> Dictionary:
 	var sc := score()
 	var any_cheat := cheated
@@ -166,10 +196,10 @@ func end_records() -> Dictionary:
 		if cheat[k]: any_cheat = true
 	var out := {"score": sc, "new_score": false, "new_time": false, "ok": not demo and not any_cheat}
 	if not out.ok: return out
-	var r: Dictionary = records.get(diff, {"score": 0, "time": 0.0})
+	var r: Dictionary = records.get(cle_record(), {"score": 0, "time": 0.0})
 	if sc > int(r.score): r.score = sc; out.new_score = true
 	if win and (float(r.time) <= 0.0 or time < float(r.time)): r.time = time; out.new_time = true
-	records[diff] = r
+	records[cle_record()] = r
 	var c := ConfigFile.new()
 	for k in records:
 		c.set_value(k, "score", records[k].score); c.set_value(k, "time", records[k].time)

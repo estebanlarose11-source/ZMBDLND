@@ -164,6 +164,21 @@ func _histoire() -> void:
 	await im(1150); dit(G.mode == "over", "écran de fin (mode %s)" % G.mode)
 
 ## La sauvegarde : écrite, relue, sans toucher à celle du chapitre 1.
+## Le menu des chapitres : les lignes, les textes, puis on passe pour de vrai au chapitre 1 (le jeu se relance).
+func _chapitre() -> void:
+	m.to_title(); await im(3)
+	var t := []
+	for l in G.hud.find_children("*", "Label", true, false): t.append(l.text)
+	dit("CHAPITRE 2" in t and "Le Pont aérien" in t, "le titre annonce le chapitre 2")
+	var b := []
+	for x in G.hud.find_children("*", "Button", true, false): b.append(x.text)
+	dit("Chapitre 1 : La Brèche" in b, "une ligne mène au chapitre 1")
+	var a: PackedStringArray = G.args_chapitre(1)
+	dit("--chapitre=1" in a and not "--chapitre=2" in a, "arguments : %s" % " ".join(a))
+	dit(G.cle_record() == "normal_c2", "records à part")
+	G.win = true; G.hud.show_over(); dit(not G.hud.over_suite.visible and G.hud.over_title.text == "FIN DU CHAPITRE 2", "écran de fin du chapitre 2")
+	G.win = false; G.hud._pick_mode("chap")
+
 func _sauve() -> void:
 	var avant := FileAccess.file_exists("user://sauvegarde.json")
 	var H = m.histoire

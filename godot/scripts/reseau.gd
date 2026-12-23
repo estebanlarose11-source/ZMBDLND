@@ -192,7 +192,7 @@ func _tick_recherche(dt: float) -> void:
 			var m := _udp.get_packet().get_string_from_utf8()
 			if m != CODE + "?": continue
 			_udp.set_dest_address(_udp.get_packet_ip(), _udp.get_packet_port())
-			_udp.put_packet(JSON.stringify({"c": CODE, "nom": mon_nom(), "build": G.BUILD, "plein": id_ami != 0,
+			_udp.put_packet(JSON.stringify({"c": CODE, "nom": mon_nom(), "build": version(), "plein": id_ami != 0,
 				"quoi": _quoi()}).to_utf8_buffer())
 		return
 	_cherche_t -= dt
@@ -313,7 +313,8 @@ func _bonjour(build: int, nom: String) -> void:
 	if not hote: return
 	var id := multiplayer.get_remote_sender_id()
 	if build != version():
-		_refus.rpc_id(id, "Les deux PC n'ont pas la même version du jeu (ici %d, chez toi %d). Installe la même sur les deux." % [version(), build])
+		if absi(build - version()) == 20000: _refus.rpc_id(id, "Vous n'êtes pas dans le même chapitre : ici c'est le chapitre %d. Ouvre-le depuis le menu, puis rejoins la partie." % (2 if version() > 20000 else 1))
+		else: _refus.rpc_id(id, "Les deux PC n'ont pas la même version du jeu (ici %d, chez toi %d). Installe la même sur les deux." % [version(), build])
 		return
 	if id != id_ami: return
 	_vu = Time.get_ticks_msec()

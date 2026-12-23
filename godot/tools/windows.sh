@@ -20,10 +20,14 @@ xvfb-run -a "$GODOT" --path . --rendering-driver vulkan --editor --export-releas
 "$GODOT" --headless --path . --export-pack "Windows textures" $B/TheLastBreath_textures.pck >/dev/null 2>&1
 rm -f $B/*.bin; python3 tools/fluide.py $B
 # le paquet exporté doit démarrer (tools/ n'y est pas : un preload oublié et le jeu ne se lance plus)
-"$GODOT" --headless --main-pack $B/TheLastBreath.pck -- --check --hd="$PWD/$B" > ../build/essai.log 2>&1 || true
-if grep -q "SCRIPT ERROR\|Failed to load" ../build/essai.log || ! grep -q "^CHECK" ../build/essai.log || ! grep -q "fichiers absents \[\]" ../build/essai.log; then
-	grep -A2 "SCRIPT ERROR\|Failed to load" ../build/essai.log | head -20; echo "le jeu exporté ne démarre pas : arrêt"; exit 1; fi
-if ! grep -q "^CHECK sons .* manquants \[\]" ../build/essai.log; then grep "^CHECK sons" ../build/essai.log; echo "il manque des sons : arrêt"; exit 1; fi
+for c in 1 2; do "$GODOT" --headless --main-pack $B/TheLastBreath.pck -- --check --chapitre=$c --hd="$PWD/$B" > ../build/essai$c.log 2>&1 & done; wait
+for E in ../build/essai1.log ../build/essai2.log; do
+	if grep -q "SCRIPT ERROR\|Failed to load" $E || ! grep -q "^CHECK" $E || ! grep -q "fichiers absents \[\]" $E; then
+		grep -A2 "SCRIPT ERROR\|Failed to load" $E | head -20; echo "le jeu exporté ne démarre pas ($E) : arrêt"; exit 1; fi
+done
+if ! grep -q "^CHECK sons .* manquants \[\]" ../build/essai1.log; then grep "^CHECK sons" ../build/essai1.log; echo "il manque des sons : arrêt"; exit 1; fi
 [ -n "$SANS_INSTALLATEUR" ] && exit 0
 cd installer && makensis -V2 -DSRC=../../build/windows jeu.nsi
+# 2 Go : la limite de l'installateur et de GitHub (LFS) pour un seul fichier
+[ "$(stat -c %s ../../build/TheLastBreath-installation.exe)" -lt 2147483648 ] || { echo "installateur trop gros (plus de 2 Go) : arrêt"; exit 1; }
 ls -la ../../build

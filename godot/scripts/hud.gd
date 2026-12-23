@@ -651,7 +651,7 @@ func _hover() -> void:
 
 
 ## Écran titre : le nom du jeu et une colonne de choix à gauche, le lieu qui vit derrière. Rien d'autre.
-const MENU := [["cont", "Continuer"], ["normal", "Nouvelle partie"], ["hard", "Nouvelle partie, difficile"], ["duo", "Jouer à deux"], ["demo", "Visite libre"],
+const MENU := [["cont", "Continuer"], ["normal", "Nouvelle partie"], ["hard", "Nouvelle partie, difficile"], ["chap", ""], ["duo", "Jouer à deux"], ["demo", "Visite libre"],
 	["options", "Options et touches"], ["credits", "Crédits"], ["quit", "Quitter"]]
 const MENU_TXT := {"normal": "Le chapitre 1, de l'arrivée au complexe à l'Opération Cendres. On sauvegarde aux refuges.",
 	"hard": "Moins de munitions pour se tromper : les infectés sont plus nombreux, plus rapides et frappent plus fort.",
@@ -659,6 +659,10 @@ const MENU_TXT := {"normal": "Le chapitre 1, de l'arrivée au complexe à l'Opé
 	"demo": "Se promener sans danger : invincible, sans infectés. L'histoire n'est pas jouée.",
 	"options": "Image, son, sensibilité, sous-titres et touches du clavier.", "credits": "Les auteurs des modèles, des sons et des décors.",
 	"quit": "Revenir à Windows."}
+
+## Le chapitre de cet écran titre (aero/hud_aero.gd : le chapitre 2) et celui où mène la ligne « chap » du menu.
+var chapitre := {"n": 1, "nom": "La Brèche", "autre": 2, "vers": "Chapitre 2 : Le Pont aérien",
+	"chap": "Commencer directement à l'aéroport, après l'accident de l'hélicoptère. Le jeu se relance ; tes parties du chapitre 1 restent là."}
 
 func _build_title() -> void:
 	var v := _screen("title", 0.34)
@@ -676,17 +680,17 @@ func _build_title() -> void:
 	screens.title.add_child(om)
 	screens.title.move_child(om, v.get_index())
 	v.offset_left = 130; v.offset_right = -130; v.offset_top = 40; v.offset_bottom = -70
-	_label(v, "CHAPITRE 1", _ls("inter_s", 19, Color("#d8b46a"), 1))
+	_label(v, "CHAPITRE %d" % chapitre.n, _ls("inter_s", 19, Color("#d8b46a"), 1))
 	var lg := _ls("bebas", 168, Color("#ece6d8"), 3)
 	lg.shadow_size = 12
 	lg.line_spacing = 0
 	var tt := _label(v, "THE LAST BREATH", lg)
 	tt.material = _souffle()
-	_label(v, "La Brèche", _ls("inter", 34, Color("#b9b2a2"), 1))
+	_label(v, chapitre.nom, _ls("inter", 34, Color("#b9b2a2"), 1))
 	_gap(v, 58)
 	for m in MENU:
 		var b := Button.new()
-		b.text = m[1]
+		b.text = m[1] if m[0] != "chap" else chapitre.vers
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.focus_mode = Control.FOCUS_ALL
 		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -817,6 +821,8 @@ func _pick_mode(k: String) -> void:
 		G.main.start_game("normal", true)
 	elif k == "options":
 		show_screen("pause")
+	elif k == "chap":
+		G.ouvrir_chapitre(chapitre.autre)
 	elif k == "duo":
 		show_screen("duo")
 	elif k == "credits":
@@ -1006,15 +1012,15 @@ func _paint_duo() -> void:
 		_label(duo_liste, "Recherche en cours…", _ls("inter_s", 18, Color("#8f897b"), 0))
 	for j in G.reseau.jeux:
 		var t: String = "Partie de %s · %s" % [j.nom, j.quoi]
-		if j.build != G.BUILD: t += " · autre version du jeu"
+		if j.build != G.reseau.version(): t += " · autre chapitre : ouvre-le depuis le menu" if absi(j.build - G.reseau.version()) == 20000 else " · autre version du jeu"
 		elif j.plein: t += " · complète"
 		var b := _btn(duo_liste, t, _duo_rejoint.bind(j.ip), true)
-		b.disabled = j.plein or j.build != G.BUILD
+		b.disabled = j.plein or j.build != G.reseau.version()
 		if sur or duo_liste.get_child_count() == 1 and garde == null: b.grab_focus.call_deferred(); sur = false
 
 func _focus_mode(k: String) -> void:
 	sel_mode = k
-	cont_desc.text = ("Reprendre au dernier refuge.\n" + G.sauve.summary()) if k == "cont" else str(MENU_TXT.get(k, ""))
+	cont_desc.text = ("Reprendre au dernier refuge.\n" + G.sauve.summary()) if k == "cont" else str(chapitre.get(k, MENU_TXT.get(k, "")))
 	_hover()
 
 
@@ -1412,6 +1418,7 @@ func _quit() -> void:
 
 # ------------------------------------------------------------------ fin de partie
 var over_rej: Button
+var over_suite: Button                # le chapitre 1 est fini : on passe au 2
 var over_duo: Label
 func _build_over() -> void:
 	var v := _screen("over", 0.78)
@@ -1426,6 +1433,7 @@ func _build_over() -> void:
 	var b := _center(v)
 	b.add_theme_constant_override("separation", 14)
 	over_ref = _btn(b, "Dernier refuge", func(): G.sauve.load_game())
+	over_suite = _btn(b, "Continuer : chapitre 2", func(): G.ouvrir_chapitre(2))
 	over_rej = _btn(b, "Rejouer", _restart)
 	_btn(b, "Changer de mode", _to_title)
 	over_duo = _label(v, "", _ls("inter_s", 20, Color("#58c8ff"), 1), HORIZONTAL_ALIGNMENT_CENTER)
@@ -1619,6 +1627,7 @@ func paint_sac() -> void:
 func show_over() -> void:
 	over_ref.visible = not G.win and not G.demo and G.sauve != null and G.sauve.exists() and not G.reseau.invite
 	over_rej.visible = not G.reseau.invite
+	over_suite.visible = G.win and chapitre.n == 1
 	over_duo.text = "L'hôte relance la partie quand il veut : tu repartiras avec lui." if G.reseau.invite else ("%s repart avec toi." % G.reseau.ami.nom if G.reseau.ami_la() else "")
 	over_title.text = "ZONE LIBÉRÉE · VICTOIRE" if G.win else ("VOUS ÊTES TOMBÉS" if G.reseau.ami_la() else "TU ES MORT")
 	over_title.label_settings.font_color = Color("#7fd36a") if G.win else Color("#b10d0a")
@@ -1639,7 +1648,7 @@ func show_over() -> void:
 	]
 	# score et records du mode (étape 14)
 	var R: Dictionary = G.end_records()
-	var rec: Dictionary = G.records.get(G.diff, {})
+	var rec: Dictionary = G.records.get(G.cle_record(), {})
 	rows.append(["Score", _thousands(int(R.score)) + ("   NOUVEAU RECORD !" if R.new_score else "")])
 	if R.ok:
 		rows.append(["Record du mode", _thousands(int(rec.get("score", 0)))])
@@ -1741,7 +1750,7 @@ func show_screen(nm: String) -> void:
 		_paint_duo()
 		(duo_cont if duo_cont.visible else duo_cont.get_parent().get_child(3)).grab_focus.call_deferred()
 	elif nm == "over":
-		_grab(screens.over, "Changer de mode" if G.reseau.invite else "Rejouer")
+		_grab(screens.over, over_suite.text if over_suite.visible else ("Changer de mode" if G.reseau.invite else "Rejouer"))
 	elif nm == "etabli":
 		paint_bench()
 	elif nm == "troc":

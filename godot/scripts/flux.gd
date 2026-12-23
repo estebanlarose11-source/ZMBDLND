@@ -5,7 +5,7 @@ extends Node
 ## qu'envoyer l'image prête à la carte graphique, un peu par image. Quand la place prévue est pleine, les plus loin
 ## redeviennent légères. Depuis l'éditeur (pas de data/hd.json) : rien à faire, tout est déjà en grand.
 
-const CASE := 12.0                    # le monde en cases : où sert chaque texture
+static var CASE := 12.0                    # le monde en cases : où sert chaque texture
 const BUDGET := [800, 1100, 1800, 6000]           # Mo de grandes textures selon la qualité
 const TOUJOURS := ["assets/armes", "assets/melee", "assets/game"]
 ## Les personnages bougent : tout de suite s'ils sont à l'écran ou pas loin, sinon quand il reste de la place.
@@ -13,6 +13,7 @@ const PERSOS := {"assets/humains": 40.0, "assets/zombies3d": 80.0}
 
 static var index := {}                # texture → [fichier HD, place, octets, l, h, l légère, h légère, format, .ctex]
 static var debut := 0                 # octets de TheLastBreath.pck lus au lancement, d'un seul trait
+static var suite: Array = []           # chapitre 2 : les morceaux du paquet qu'il lit au lancement [de, à]
 static var _lu := false
 
 var T: Array = []                     # {tex, e, cases, d, hd, dem, sur}
@@ -44,7 +45,7 @@ static func lire_index() -> void:
 	_lu = true
 	if not FileAccess.file_exists("res://data/hd.json"): return
 	var j = JSON.parse_string(FileAccess.get_file_as_string("res://data/hd.json"))
-	if j is Dictionary: index = j.textures; debut = int(j.debut)
+	if j is Dictionary: index = j.textures; debut = int(j.debut); suite = j.get("suite", [])
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS

@@ -38,6 +38,9 @@ var _clock := 0.0                 # horloge du jeu (clignotements) : suit le tem
 func _ready() -> void:
 	G.main = self
 	if OS.has_environment("ZB_ESSAIS"): ProjectSettings.load_resource_pack(OS.get_environment("ZB_ESSAIS"))      # tools/essais_pck.gd
+	if G.chapitre_voulu() == 2:      # menu « Chapitre 2 » ou raccourci du bureau (G.ouvrir_chapitre)
+		set_process(false); set_physics_process(false)
+		get_tree().change_scene_to_file.call_deferred("res://scenes/aero.tscn"); return
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tour="):
 			tour = a.substr(7)

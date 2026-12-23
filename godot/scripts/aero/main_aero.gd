@@ -39,17 +39,31 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_chrono_start()
+	Flux.CASE = 36.0                      # l'aéroport est quatre fois plus grand que la ville
+	Precharge.start(2)
 	get_tree().paused = true
 	get_viewport().disable_3d = true
 	await _build()
-	get_viewport().disable_3d = false
+	get_viewport().disable_3d = OS.has_environment("ZB_SANS_3D")
+	Precharge.finish()
 	get_tree().paused = false
 	ready_done = true
+	if OS.has_environment("ZB_MATIERES"): add_child(load("res://tools/matieres.gd").new())
+	if "--check" in OS.get_cmdline_user_args(): _check_aero(); get_tree().quit(); return
+	if OS.get_environment("ZB_SANS_OPTIM") != "1": Occ.alleger(self, true)
+	G.flux = Flux.new(); G.flux.name = "Flux"; add_child(G.flux)
 	to_title()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--photos="): essai = load("res://tools/aero/photos_jeu.gd").new(); add_child(essai); essai.lancer(a.substr(9)); return
 		if a.begins_with("--essai="): essai = load("res://tools/aero/essai_aero.gd").new(); add_child(essai); essai.lancer(a.substr(8)); return
 	if "--jouer" in OS.get_cmdline_user_args(): start_game("normal", false)
+
+## tools/windows.sh : le chapitre 2 exporté se construit-il en entier ? (et la liste de ce qu'il lit, dans l'ordre)
+func _check_aero() -> void:
+	while Zombie.prepare_un(): pass
+	while not G.weapons._warm_q.is_empty(): G.weapons._process(0.0)
+	print("CHECK chapitre 2 : %d voiturettes, %d lampes, %d vitres, %d fouilles, %d infectés · fichiers absents %s" % [voitures.size(), M.lampes.size(), M.vitres.size(),
+		G.fouille.spots.size(), M.infectes.size(), Cat.missing + Mat.missing])
 
 func _aj(n: Node, nom: String) -> Node:
 	n.name = nom; add_child(n); return n

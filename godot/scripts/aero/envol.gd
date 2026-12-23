@@ -86,4 +86,5 @@ func skip() -> void:
 	if t < 2.0: return
 	t = -1.0; ui.visible = false; son.stop()
 	if avion: avion.queue_free(); avion = null
+	if not G.reseau.invite: G.sauve.erase()
 	G.win = true; G.mode = "over"; G.hud.visible = true; G.hud.show_over(); G.main._capture(false)

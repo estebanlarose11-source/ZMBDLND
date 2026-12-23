@@ -13,7 +13,7 @@ import hashlib, json, os, re, struct, sys
 D = sys.argv[1]; LEGER = 256; MAX = 1_900_000_000
 BLOC = {17: 8, 18: 16, 19: 16, 20: 8, 21: 16, 22: 16}          # octets par carré de 4 × 4 (Image.Format)
 # lues point par point par le jeu, ou dessinées à plat : jamais coupées
-ENTIER = re.compile(r'assets/(decals|docs|repliques|radio|quartiers_|nature/pelouse|rues|horde|ui|police)|_carte|height|relief')
+ENTIER = re.compile(r'assets/(decals|docs|repliques|radio|quartiers_|nature/pelouse|aero_tex/carte|rues|horde|ui|police)|_carte|height|relief')
 ICI = os.path.dirname(os.path.abspath(__file__))
 
 def paquet(f):
@@ -40,7 +40,9 @@ for p, e in F.items():
     if p.endswith('.import'):
         for m in re.finditer(r'path[^=\n]*="res://([^"]+\.ctex)"', lire(e).decode('utf8', 'ignore')): origine[m.group(1)] = p[:-7]
 
-ordre = [l.strip() for l in open(ICI + '/ordre.txt')]; rang = {p: i for i, p in enumerate(ordre)}
+ordre = [l.strip() for l in open(ICI + '/ordre.txt')]
+suite = [l.strip() for l in open(ICI + '/ordre_aero.txt')]            # le chapitre 2, rangé juste après le 1
+vus = set(ordre); ordre += [p for p in suite if p not in vus]; chap2 = {p for p in suite if p not in vus}; rang = {p: i for i, p in enumerate(ordre)}
 def cle(p):
     q = re.sub(r'\.gdc$', '.gd', p)
     petit = '.godot/exported/' in p or '/shader_cache/' in p or F[p][1] < 65536 and not p.endswith(('.ctex', '.scn', '.res', '.sample', '.oggvorbisstr'))
@@ -72,14 +74,20 @@ def ajoute(p, x, opt=0):
 base = 0
 for p in noms:
     ajoute(p, coupe(p, lire(F[p])) if p.endswith('.ctex') else lire(F[p]), F[p][3])
-    if cle(p)[0] < 2: debut = s.tell()
+    if cle(p)[0] < 2 and re.sub(r'\.gdc$', '.gd', p) not in chap2: debut = s.tell()
 if hd: hd.close()
 # shaders que l'export ne sait pas compiler (matières du moteur, écrans) : pris dans une partie jouée ici (tools/shaders.sh)
 for d_, _, fs in os.walk(ICI + '/shaders'):
     for f in sorted(fs):
         q = '.godot/shader_cache/' + os.path.relpath(d_ + '/' + f, ICI + '/shaders').replace(os.sep, '/')
         if f.endswith('.cache') and q not in F: ajoute(q, open(d_ + '/' + f, 'rb').read())
-ajoute('data/hd.json', json.dumps({'debut': debut, 'textures': index}, separators=(',', ':')).encode())
+# ce que le chapitre 2 lit au lancement : les morceaux du paquet, ceux qui se touchent presque réunis
+lus = set(suite); M = []
+for p, o, t, _, _ in R:
+    if re.sub(r'\.gdc$', '.gd', p) in lus or cle(p)[0] == 0 if p in F else False:
+        if M and o - M[-1][1] < 2_000_000: M[-1][1] = o + t
+        else: M.append([o, o + t])
+ajoute('data/hd.json', json.dumps({'debut': debut, 'suite': M, 'textures': index}, separators=(',', ':')).encode())
 s.write(b'\0' * (-s.tell() % 32)); rep = s.tell(); s.write(struct.pack('<I', len(R)))
 opt, = struct.unpack('<I', tete[20:24])
 for p, o, t, m, f in R:
