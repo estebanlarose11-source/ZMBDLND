@@ -62,6 +62,7 @@ public:
 	UPROPERTY(VisibleAnywhere) TObjectPtr<UZVoituretteMovement> Conduite;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> SiegeConducteur;   // gauche
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> SiegePassager;     // droite
+	UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> SiegeArriere;      // compagnon, quand les deux sièges sont pris
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> SortieGauche;
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USceneComponent> SortieDroite;
 	UPROPERTY(VisibleAnywhere) TArray<TObjectPtr<USpotLightComponent>> Phares;
@@ -113,6 +114,7 @@ protected:
   arme de poing et pistolet-mitrailleur autorisés. Rien n'est envoyé à la conduite.
 - **Passager compagnon** : `UBTTask_MonterVoiturette` : quand le joueur est au volant et le siège libre, le compagnon marche vers
   `SortieDroite` (rayon 120 cm), puis s'attache. S'il est à plus de 25 m ou bloqué 6 s : replacé sur le siège hors de la vue.
+- **À trois** (deux joueurs + le compagnon) : le compagnon laisse le siège droit et passe sur la plage arrière (`SiegeArriere`, dos à la route).
 - **Descendre** : essayer le côté du siège, puis l'autre côté, puis l'arrière (balayage de capsule). Aucun côté libre : on reste assis
   avec le message « Pas la place de descendre ». Interdit au-dessus de 150 cm/s.
 - **Réseau** : l'hôte fait foi. Mouvement simulé chez le conducteur et corrigé par l'hôte (`FSavedMove` maison : gaz, volant, dt).
@@ -173,6 +175,9 @@ les voir tout seul depuis le tarmac.
 - **Ascenseur de l'hôtel** : portes fermées (1,2 s), activation de `DL_Hotel`, déplacement de la cabine, portes ouvertes quand
   `IsStreamingCompleted()` répond vrai. Pas d'écran de chargement.
 - Le compagnon et l'autre joueur suivent : s'ils sont à moins de 6 m, ils passent ensemble ; sinon ils arrivent par le même passage.
+- **Duo sur deux étages** : l'infecté mené par le joueur qui part est confié à l'autre s'il reste (`SetOwner`), sinon supprimé ; ceux d'un autre
+  étage ne sont pas répliqués (`IsNetRelevantFor` compare l'étage). L'histoire (`Etape`) est commune, les scènes se lancent ensemble : le joueur
+  resté ailleurs est amené sur place derrière le fondu.
 - Les voiturettes ne passent jamais d'un étage à l'autre.
 - Coupures utiles : au sous-sol, `DL_Hotel`, `DL_Chambres` et `DL_Terrasse` déchargés, soleil sans ombres ; à l'hôtel, sous-sols déchargés.
 

@@ -39,12 +39,17 @@ func _en_vol() -> void:
 		if a: a.visible = false
 	var h = avion.find_child("Object_39", true, false)
 	if h == null or not h is MeshInstance3D: return
-	h.transparency = 0.6; _pales.append(h)
+	_floue(h, 0.42); _pales.append(h)
 	for i in 2:
-		var g: MeshInstance3D = h.duplicate(); h.get_parent().add_child(g); g.transparency = 0.78 + 0.08 * i; g.rotate_object_local(Vector3.BACK, -0.3 * (i + 1)); _pales.append(g)
+		var g: MeshInstance3D = h.duplicate(); h.get_parent().add_child(g); _floue(g, 0.2 - 0.08 * i); g.rotate_object_local(Vector3.BACK, -0.3 * (i + 1)); _pales.append(g)
 	var d := MeshInstance3D.new(); var c := CylinderMesh.new(); c.top_radius = 0.36; c.bottom_radius = 0.36; c.height = 0.002; c.radial_segments = 40; d.mesh = c
 	var m := StandardMaterial3D.new(); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color = Color(0.2, 0.2, 0.22, 0.16); m.roughness = 0.4; m.cull_mode = BaseMaterial3D.CULL_DISABLED; d.material_override = m
 	d.position = h.position; d.rotation.x = PI / 2; h.get_parent().add_child(d)
+
+func _floue(h: MeshInstance3D, a: float) -> void:
+	var m = h.get_active_material(0)
+	m = m.duplicate() if m is BaseMaterial3D else StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color.a = a; h.material_override = m; h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 ## La place de l'avion à l'instant s (vers +z du modèle = vers l'avant ; la piste nord file vers l'est).
 func place(s: float) -> Transform3D:
