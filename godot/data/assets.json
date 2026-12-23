@@ -1,4 +1,735 @@
 {
+ "aero/accueil": {
+  "adresse": "https://sketchfab.com/models/e249711a3f8747baaaa37d606bc36d82",
+  "auteur": "CG Lads",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/accueil.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.379,
+   0.787,
+   4.6
+  ],
+  "titre": "Modern Reception Desk | Marble, Wood & Metal Tri",
+  "triangles": 3015
+ },
+ "aero/ascenseur": {
+  "adresse": "https://sketchfab.com/models/6704273f7f9644bfb875d978486494eb",
+  "auteur": "1-3D.com",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/ascenseur.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.857,
+   2.45,
+   0.215
+  ],
+  "titre": "elevator-door",
+  "triangles": 222
+ },
+ "aero/avion": {
+  "adresse": "https://sketchfab.com/models/c078f9af15884a6b820c7e778831b110",
+  "auteur": "Dlourine",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/avion.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   35.538,
+   11.216,
+   37.6
+  ],
+  "titre": "Airbus A320-200 V2",
+  "triangles": 29998
+ },
+ "aero/banc3": {
+  "adresse": "https://sketchfab.com/models/f6ee7ec22b5e409db2d99db1a09f9053",
+  "auteur": "OscarLomas3D",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/banc3.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.15,
+   0.938,
+   0.578
+  ],
+  "titre": "Bench with three seats",
+  "triangles": 2600
+ },
+ "aero/cafe": {
+  "adresse": "https://sketchfab.com/models/0ae2f96f14a64a429a0a295c39468514",
+  "auteur": "Mayurkoli0610",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/cafe.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.749,
+   0.463,
+   0.75
+  ],
+  "titre": "CoffeeMachine",
+  "triangles": 3997
+ },
+ "aero/canape": {
+  "adresse": "https://sketchfab.com/models/064993e362914bd2b1419c45089bfdb7",
+  "auteur": "richardweiner279",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/canape.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.0,
+   0.937,
+   0.901
+  ],
+  "titre": "Grey Sofa",
+  "triangles": 11813
+ },
+ "aero/canape_cuir": {
+  "adresse": "https://sketchfab.com/models/20865e74c69a4a77b0fa81bc8d852906",
+  "auteur": "victorberdugo1",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/canape_cuir.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.2,
+   0.885,
+   0.885
+  ],
+  "titre": "Couch",
+  "triangles": 2214
+ },
+ "aero/cargo": {
+  "adresse": "https://sketchfab.com/models/b9abff4873334401bb204c0d2fc052fd",
+  "auteur": "42manako",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/cargo.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   50.5,
+   14.181,
+   45.765
+  ],
+  "titre": "Ilyushin Il-76 - full interior",
+  "triangles": 141755
+ },
+ "aero/cargo2": {
+  "adresse": "https://sketchfab.com/models/df3d6b1359144a459d170abef262211d",
+  "auteur": "42manako",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/cargo2.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   29.2,
+   8.714,
+   23.801
+  ],
+  "titre": "Antonov An-26 - full interior",
+  "triangles": 93947
+ },
+ "aero/chaises": {
+  "adresse": "https://sketchfab.com/models/76c028f787e049e4b6c3b8550f015f23",
+  "auteur": "creative_beast",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/chaises.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.31,
+   0.947,
+   0.821
+  ],
+  "titre": "Waiting Chair",
+  "triangles": 2600
+ },
+ "aero/chariot_bagages": {
+  "adresse": "https://sketchfab.com/models/7ae8444bb5044376a04ee7bb0664ff39",
+  "auteur": "propmaker1",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/chariot_bagages.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.7,
+   2.301,
+   3.4
+  ],
+  "titre": "Airport baggage equipment (cart) lowpoly",
+  "triangles": 1972
+ },
+ "aero/citerne": {
+  "adresse": "https://sketchfab.com/models/443da3cd0f4547c980e52168bfbe7b76",
+  "auteur": "simonthedigger",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/citerne.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.798,
+   3.059,
+   14.8
+  ],
+  "titre": "Fuel Truck",
+  "triangles": 16494
+ },
+ "aero/console": {
+  "adresse": "https://sketchfab.com/models/40caf9969e8244d49803666eaef9fc0c",
+  "auteur": "Anaïs3Dcraft",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/console.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.2,
+   1.86,
+   1.241
+  ],
+  "titre": "Low Poly Control Console",
+  "triangles": 4600
+ },
+ "aero/convoyeur": {
+  "adresse": "https://sketchfab.com/models/0819b51c59c3407cb98f0e2c75029e30",
+  "auteur": "scailman",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/convoyeur.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.942,
+   0.744,
+   2.0
+  ],
+  "titre": "Simple rubber conveyor",
+  "triangles": 3986
+ },
+ "aero/escalator": {
+  "adresse": "https://sketchfab.com/models/fefdcde9c4b84026ba11bc82f2f56f10",
+  "auteur": "local.yany",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/escalator.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.955,
+   5.013,
+   12.3
+  ],
+  "titre": "Escalator",
+  "triangles": 6174
+ },
+ "aero/escalier_avion": {
+  "adresse": "https://sketchfab.com/models/613826c7a684416ab3649cf6fbf8c459",
+  "auteur": "freemodelsforanything",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/escalier_avion.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.813,
+   4.6,
+   7.442
+  ],
+  "titre": "Unmotorised airstairs(less detailed)",
+  "triangles": 2648
+ },
+ "aero/fauteuil": {
+  "adresse": "https://sketchfab.com/models/00cc50baac2b4a639c6c080877e3d04a",
+  "auteur": "CEOHive",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/fauteuil.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.837,
+   0.85,
+   0.807
+  ],
+  "titre": "Stylish & Luxury Cushioned Couch Relax  Sofa",
+  "triangles": 3000
+ },
+ "aero/gros": {
+  "adresse": "https://sketchfab.com/models/15bf2a45aa2c4676b658ac43c8a1137b",
+  "auteur": "hakai315",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/gros.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   79.8,
+   21.291,
+   68.891
+  ],
+  "titre": "Airbus A380-800 Model (Without Landing Gear)",
+  "triangles": 25999
+ },
+ "aero/jet": {
+  "adresse": "https://sketchfab.com/models/7a750c3fabaa40feab078f56a0f086e0",
+  "auteur": "Epicplayz",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/jet.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   20.3,
+   5.579,
+   17.884
+  ],
+  "titre": "G280 private jet without Door",
+  "triangles": 9082
+ },
+ "aero/lavabo": {
+  "adresse": "https://sketchfab.com/models/73bda35b6e7a499a80427fc1b049b192",
+  "auteur": "Andrew.Mischenko",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/lavabo.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.594,
+   0.599,
+   0.6
+  ],
+  "titre": "Simple Sink",
+  "triangles": 2498
+ },
+ "aero/lit": {
+  "adresse": "https://sketchfab.com/models/b868bac832a249569364c12473b26d7c",
+  "auteur": "Eve",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/lit.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.15,
+   0.922,
+   1.378
+  ],
+  "titre": "Wooden Bed with Pillows and Sheets",
+  "triangles": 4999
+ },
+ "aero/lit_simple": {
+  "adresse": "https://sketchfab.com/models/233b33c65a684cafaae1e526aa55b77b",
+  "auteur": "ziad",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/lit_simple.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.05,
+   0.71,
+   1.103
+  ],
+  "titre": "bed",
+  "triangles": 4542
+ },
+ "aero/palmier": {
+  "adresse": "https://sketchfab.com/models/fc5680053bb54ff6bacae64be12200ad",
+  "auteur": "SomeKevin",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/palmier.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.546,
+   1.7,
+   1.534
+  ],
+  "titre": "Palm Plant",
+  "triangles": 3500
+ },
+ "aero/passerelle": {
+  "adresse": "https://sketchfab.com/models/4c5dba38480449f8982e21734d133bc9",
+  "auteur": "vishnevsky.yaroslav",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/passerelle.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   4.545,
+   9.194,
+   25.5
+  ],
+  "titre": "Jetway",
+  "triangles": 12009
+ },
+ "aero/petit": {
+  "adresse": "https://sketchfab.com/models/c9cadc2f026946da8cf9715a683739e9",
+  "auteur": "NLM",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/petit.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   11.0,
+   7.143,
+   8.23
+  ],
+  "titre": "FREE Cessna 172SP",
+  "triangles": 42407
+ },
+ "aero/plante": {
+  "adresse": "https://sketchfab.com/models/63355803f8ec4f4e84ebae2fb7d7265a",
+  "auteur": "ouadierifi",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/plante.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.997,
+   2.1,
+   0.894
+  ],
+  "titre": "bird of paradise plant ( Potted Indoor Plant )",
+  "triangles": 3009
+ },
+ "aero/portique": {
+  "adresse": "https://sketchfab.com/models/c8d1a4bc680a4a398d2540f42d73b244",
+  "auteur": "Combinators",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/portique.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.045,
+   2.254,
+   0.539
+  ],
+  "titre": "Metal Detector (FBX) 1K 342KB",
+  "triangles": 1832
+ },
+ "aero/potelet": {
+  "adresse": "https://sketchfab.com/models/81aba00852ed4e60a3c860a2428fc69f",
+  "auteur": "Ellis Fossett",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/potelet.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.246,
+   0.98,
+   0.243
+  ],
+  "titre": "Airport Que Manager",
+  "triangles": 1400
+ },
+ "aero/radar": {
+  "adresse": "https://sketchfab.com/models/bc37c812cb4e4177897a86f270fba9a1",
+  "auteur": "captaj0987",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/radar.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   9.0,
+   1.053,
+   9.0
+  ],
+  "titre": "Radar",
+  "triangles": 6999
+ },
+ "aero/repousseur": {
+  "adresse": "https://sketchfab.com/models/250a1ba9d6774abe895069a49cbdd07d",
+  "auteur": "Swissport Academy",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/repousseur.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   3.098,
+   1.587,
+   7.2
+  ],
+  "titre": "Towing Tractor",
+  "triangles": 16985
+ },
+ "aero/salon": {
+  "adresse": "https://sketchfab.com/models/7806c2e5146f471c98a561fc245f07c6",
+  "auteur": "Studio 23",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/salon.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   4.4,
+   0.776,
+   2.236
+  ],
+  "titre": "Couch Complete Set",
+  "triangles": 5998
+ },
+ "aero/siege": {
+  "adresse": "https://sketchfab.com/models/8336f7cd7d1d438182d349e8e7bdb085",
+  "auteur": "maximmus",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/siege.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.59,
+   1.17,
+   0.681
+  ],
+  "titre": "Seat",
+  "triangles": 2597
+ },
+ "aero/sonnette": {
+  "adresse": "https://sketchfab.com/models/5d754602e590417b889e500a06b67146",
+  "auteur": "Rylae Shylna",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/sonnette.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.14,
+   0.077,
+   0.14
+  ],
+  "titre": "Reception Bell. Wood, shiny copper",
+  "triangles": 1200
+ },
+ "aero/tables": {
+  "adresse": "https://sketchfab.com/models/cc6fe7d048cf4ab8975ba6ab50a949e2",
+  "auteur": "Snowism",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/tables.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.9,
+   0.887,
+   1.217
+  ],
+  "titre": "Table Set",
+  "triangles": 2668
+ },
+ "aero/tour": {
+  "adresse": "https://sketchfab.com/models/84f215391662453680e646649d42b264",
+  "auteur": "abass20",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/tour.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   22.449,
+   88.0,
+   22.449
+  ],
+  "titre": "Air Traffic Control Tower",
+  "triangles": 5178
+ },
+ "aero/tracteur": {
+  "adresse": "https://sketchfab.com/models/2e9a078c365243c888f4c70f85be7b85",
+  "auteur": "propmaker1",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/tracteur.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.517,
+   1.282,
+   2.9
+  ],
+  "titre": "Aircraft tractor lowpoly model",
+  "triangles": 3044
+ },
+ "aero/traiteur": {
+  "adresse": "https://sketchfab.com/models/289f4e2cfa3f4722b0476b1fc37681d8",
+  "auteur": "rwy00",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/traiteur.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.675,
+   3.406,
+   9.1
+  ],
+  "titre": "Airport Catering Truck",
+  "triangles": 9755
+ },
+ "aero/turbo": {
+  "adresse": "https://sketchfab.com/models/cc46a844f194450384eb59187a6efd46",
+  "auteur": "Zihan Chi",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/turbo.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   29.0,
+   8.463,
+   25.737
+  ],
+  "titre": "Fokker aircraft with interior",
+  "triangles": 21596
+ },
+ "aero/valise_coque": {
+  "adresse": "https://sketchfab.com/models/c976c7342d0849d2bb66a66ed07192c5",
+  "auteur": "F3NCR",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/valise_coque.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.58,
+   0.226,
+   0.339
+  ],
+  "titre": "Hand Luggage",
+  "triangles": 10133
+ },
+ "aero/valise_rouge": {
+  "adresse": "https://sketchfab.com/models/2f6a7100f287455c9c8283f7d812e094",
+  "auteur": "Ellis Fossett",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/valise_rouge.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.399,
+   0.72,
+   0.16
+  ],
+  "titre": "Luggage / Suitcase",
+  "triangles": 2134
+ },
+ "aero/valises_bleues": {
+  "adresse": "https://sketchfab.com/models/ffc0b25a331d4aedaed707a476ab627d",
+  "auteur": "Sousinho",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/valises_bleues.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.72,
+   0.492,
+   0.483
+  ],
+  "titre": "Suitcase pair",
+  "triangles": 1598
+ },
+ "aero/voiturette": {
+  "adresse": "https://sketchfab.com/models/5fd13a5303af4f3bbbba993dad35f788",
+  "auteur": "maxdragonn",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/voiturette.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.55,
+   1.88,
+   1.377
+  ],
+  "titre": "area 9 golf cart",
+  "triangles": 11462
+ },
+ "aero/wc": {
+  "adresse": "https://sketchfab.com/models/2f9aa44245864ad29c4b79e0a6837d68",
+  "auteur": "GameDevMoot",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/wc.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.488,
+   0.8,
+   0.672
+  ],
+  "titre": "Toilet",
+  "triangles": 2596
+ },
  "armes/ak74": {
   "adresse": "https://sketchfab.com/models/94be8385c402474cacd39bc096c6ca14",
   "animations": 8,

@@ -33,6 +33,7 @@ static func _map() -> Image:
 ## Hauteur du sol de la ville en (x, z) : H sur les trottoirs et les parcelles, 0 sur la chaussée, dans les bâtiments et
 ## hors de la ville. Fondu sur un demi-pixel de la carte (12 cm) : on monte sur la bordure sans à-coup.
 static func floor_y(x: float, z: float) -> float:
+	if Relief.monde: return Relief.monde.sol(x, z)
 	if Quartiers.contient(x, z): return Quartiers.floor_y(x, z)
 	if x <= BOX.position.x or z <= BOX.position.y or x >= BOX.end.x or z >= BOX.end.y:
 		return 0.0

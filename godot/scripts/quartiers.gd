@@ -61,6 +61,7 @@ static func _monte(t: Array, penche: bool) -> void:
 			t[k] = v.x; t[k + 1] = v.y; t[k + 2] = v.z
 
 static func contient(x: float, z: float) -> bool:
+	if Relief.monde: return false
 	return ZONE.has_point(Vector2(x, z)) and not BOURG.has_point(Vector2(x, z))
 
 static func breche(x: float, z: float) -> bool:

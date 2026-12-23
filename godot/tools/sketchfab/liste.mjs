@@ -13,10 +13,11 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { NodeIO, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { metalRough, prune, dedup, textureCompress, cloneDocument, weld, simplify, flatten, join, compactPrimitive } from '@gltf-transform/functions';
+import { metalRough, prune, dedup, textureCompress, cloneDocument, weld, simplify, flatten, join, compactPrimitive, palette } from '@gltf-transform/functions';
 import { MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 import { OBJETS } from './objets.mjs';
+import { AEROPORT } from './aeroport.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ASSETS = path.resolve(HERE, '../../assets');
@@ -29,6 +30,7 @@ const CACHE = path.resolve(HERE, '.cache');
 // teinte = [r, g, b, lueur] de la matière, nojoin = garder les morceaux à part (portes qui s'ouvrent)
 export const LISTE = {
   ...OBJETS,
+  ...AEROPORT,
   // ── 1. le craft : les pièces (≈ 15 à 40 cm, posées sur l'établi)
   'craft/ferraille': ['1e57de80d46442a38c8c5b2fb06888f4', { l: 0.45, tri: 12000 }],   // Scrap Metal, rurre
   'craft/ressort': ['fc3784f48d824164b76693ab01f9d092', { l: 0.16, tri: 8000 }],
@@ -255,6 +257,7 @@ export async function make(id, raw, o, outFile) {
   const doc = cloneDocument(await io.read(raw));
   cut(doc, o.keep, o.drop);
   if (o.efface) await efface(doc, o.efface, o.effaceMat);                 // effaceMat = seulement cette matière
+  if (o.effaces) for (const k in o.effaces) await efface(doc, o.effaces[k], k);   // par matière
   if (o.lisse) for (const m of doc.getRoot().listMaterials()) m.setNormalTexture(null).setMetallicRoughnessTexture(null).setRoughnessFactor(0.45).setMetallicFactor(0.6);   // lisse = sans relief (marque gravée)
   if (o.teinte) for (const m of doc.getRoot().listMaterials()) {
     const [r, g, b, e] = o.teinte;
@@ -265,6 +268,7 @@ export async function make(id, raw, o, outFile) {
     for (const s of doc.getRoot().listSkins()) s.dispose();
   }
   await doc.transform(metalRough(), dedup(), prune());
+  if (o.palette) { for (const m of doc.getRoot().listMaterials()) m.setDoubleSided(false); await doc.transform(palette({ min: 1 })); }
   if (!o.anim) await doc.transform(flatten(), ...(o.nojoin ? [] : [join()]), prune());
   const t0 = tris(doc), max = o.tri || 20000;
   if (t0 > max) {

@@ -214,6 +214,7 @@ func is_wall(c: int) -> bool:
 	return c < 0 or solid[c] >= WALL
 
 func zone_at(x: float, z: float) -> String:
+	if Relief.monde: return Relief.monde.zone(x, z)
 	var c := cell_at(x, z)
 	return zone_of[c] if c >= 0 else ""
 
@@ -358,12 +359,13 @@ func secteurs_joints(a: int, b: int) -> bool:
 ## Distance parcourue par un rayon (balle) avant de toucher un mur, un obstacle, le sol ou le plafond (DDA).
 ## Le rayon s'arrête aussi sur les sols hauts et les plafonds du bowling (bowling.gd), que la grille ne connaît pas.
 func ray_t(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
+	if Relief.monde: return _ray(o, d, Relief.monde.rayon(o, d, mx), thru_fence)
 	return Bowling.rayon(o, d, _ray(o, d, Relief.rayon(o, d, mx), thru_fence))
 
 func _ray(o: Vector3, d: Vector3, mx: float, thru_fence := false) -> float:
 	var best := mx
 	var _trou: bool = G.vitres != null and not G.vitres.cassees.is_empty()
-	if d.y < -1e-6:
+	if d.y < -1e-6 and Relief.monde == null:
 		best = minf(best, -o.y / d.y)
 	var i := floori(o.x - OX)
 	var j := floori(o.z - OZ)
@@ -479,12 +481,27 @@ var _qh := 0
 var _qt := 0
 
 func invalidate_nav() -> void:
+	_abandon()
 	_nav_cell = -2
 	_mask_ok = false
+
+func _abandon() -> void:
+	if _building and not _sale.is_empty(): _vus2.append_array(_queue.slice(0, _qt))
 	_building = false
+
+## Grande carte (chapitre 2) : _sale[c] = 1 → les passages de cette case restent à calculer, au moment où l'on en a besoin.
+var _sale := PackedByteArray()
+var _vus := PackedInt32Array()         # cases écrites dans « dist », pour ne vider qu'elles
+var _vus2 := PackedInt32Array()        # pareil pour « _work »
+func _passages(c: int) -> int:
+	if _sale[c]:
+		_sale[c] = 0
+		_mask_case(c % NX, c / NX, c)
+	return _mask[c]
 
 func _build_mask() -> void:
 	_mask_ok = true
+	if not _sale.is_empty(): return
 	var tout := _prev.size() != NX * NZ
 	if tout:
 		_mask.resize(NX * NZ)
@@ -501,25 +518,26 @@ func _build_mask() -> void:
 	_prev = solid.duplicate()
 
 func _mask_row(j: int) -> void:
-	for i in NX:
-		var c := j * NX + i
-		var m := 0
-		if solid[c] < 0.3 and nav_no[c] == 0:
-			var x := OX + i + 0.5
-			var z := OZ + j + 0.5
-			for k in 8:
-				var di: int = N8[k][0]
-				var dj: int = N8[k][1]
-				var n := idx(i + di, j + dj)
-				if not walkable(n): continue
-				if di != 0 and dj != 0:
-					var a := idx(i + di, j)
-					var b := idx(i, j + dj)
-					if solid[a] >= 0.3 or solid[b] >= 0.3: continue
-					if _mc[a] and _coupe(a, x, z, x + di, z + dj) or _mc[b] and _coupe(b, x, z, x + di, z + dj): continue
-				if _mc[c] and _coupe(c, x, z, x + di, z + dj) or _mc[n] and _coupe(n, x, z, x + di, z + dj): continue
-				m |= 1 << k
-		_mask[c] = m
+	for i in NX: _mask_case(i, j, j * NX + i)
+
+func _mask_case(i: int, j: int, c: int) -> void:
+	var m := 0
+	if solid[c] < 0.3 and nav_no[c] == 0:
+		var x := OX + i + 0.5
+		var z := OZ + j + 0.5
+		for k in 8:
+			var di: int = N8[k][0]
+			var dj: int = N8[k][1]
+			var n := idx(i + di, j + dj)
+			if not walkable(n): continue
+			if di != 0 and dj != 0:
+				var a := idx(i + di, j)
+				var b := idx(i, j + dj)
+				if solid[a] >= 0.3 or solid[b] >= 0.3: continue
+				if _mc[a] and _coupe(a, x, z, x + di, z + dj) or _mc[b] and _coupe(b, x, z, x + di, z + dj): continue
+			if _mc[c] and _coupe(c, x, z, x + di, z + dj) or _mc[n] and _coupe(n, x, z, x + di, z + dj): continue
+			m |= 1 << k
+	_mask[c] = m
 
 ## Les cases où l'on peut aller depuis un point dont la case n'a pas de passage (contre un mur, un poteau).
 func _sorties(x: float, z: float) -> Array:
@@ -540,16 +558,21 @@ func update_flow(px: float, pz: float, budget := BUDGET) -> void:
 		return
 	if not _mask_ok:
 		_build_mask()
+	var grande := not _sale.is_empty()
 	if not _building:
 		if start == _nav_cell:
 			return
 		_nav_cell = start
-		if _work.size() != NX * NZ: _work.resize(NX * NZ)
-		_work.fill(-1)
+		if grande:
+			for v in _vus2: _work[v] = -1
+			_vus2.clear()
+		else:
+			if _work.size() != NX * NZ: _work.resize(NX * NZ)
+			_work.fill(-1)
 		_work[start] = 0
 		_qh = 0; _qt = 0
 		_queue[_qt] = start; _qt += 1
-		if _mask[start] == 0:
+		if (_passages(start) if grande else _mask[start]) == 0:
 			for n in _sorties(px, pz):
 				_work[n] = 10
 				_queue[_qt] = n; _qt += 1
@@ -561,7 +584,7 @@ func update_flow(px: float, pz: float, budget := BUDGET) -> void:
 		if budget == BUDGET and n_done & 63 == 63 and n_done > 200 and Time.get_ticks_usec() > t_fin: break
 		var c := _queue[_qh]; _qh += 1
 		n_done += 1
-		var m := _mask[c]
+		var m := _passages(c) if grande else _mask[c]
 		if m == 0: continue
 		var dc := _work[c]
 		for k in 8:
@@ -577,11 +600,14 @@ func update_flow(px: float, pz: float, budget := BUDGET) -> void:
 		var t := dist
 		dist = _work
 		_work = t
+		if grande:
+			_vus2 = _vus
+			_vus = _queue.slice(0, _qt)
 		_building = false
 
 ## Tout le champ d'un coup (début de partie, téléportation de la démo).
 func flow_now(px: float, pz: float) -> void:
-	_building = false
+	_abandon()
 	_nav_cell = -2
 	update_flow(px, pz, 1 << 30)
 
@@ -593,7 +619,7 @@ func next_step(x: float, z: float) -> Variant:
 	var best := 1000000000 if dist[c] < 0 else dist[c]
 	var bi := -1
 	if not _mask_ok: _build_mask()
-	var m := _mask[c]
+	var m := _mask[c] if _sale.is_empty() else _passages(c)
 	if m == 0:
 		for n in _sorties(x, z):
 			if dist[n] >= 0 and dist[n] < best:
@@ -630,10 +656,10 @@ func mat_at(p: Vector3, n: Vector3) -> int:
 	if n.y > 0.5:
 		var cf := cell_at(p.x, p.z)
 		if cf >= 0 and solid[cf] > 0.0 and absf(p.y - solid[cf]) < 0.05 and solid[cf] < WALL: return mat[cf]
-		return M_BOIS if (cf >= 0 and mat[cf] == M_BOIS and zone_of[cf] == "ville" and solid[cf] == 0.0) else M_BETON
+		return M_BOIS if (cf >= 0 and cf < zone_of.size() and mat[cf] == M_BOIS and zone_of[cf] == "ville" and solid[cf] == 0.0) else M_BETON
 	var c := cell_at(p.x - n.x * 0.05, p.z - n.z * 0.05)
 	if c < 0: return M_BETON
-	if door_of[c] != null: return M_METAL
+	if c < door_of.size() and door_of[c] != null: return M_METAL
 	return mat[c]
 
 # ------------------------------------------------------------------ étape 20 : le bruit
@@ -666,7 +692,7 @@ func sound_field(x: float, z: float, R: float) -> Dictionary:
 	while h < q.size():
 		var c := q[h]
 		h += 1
-		var m := _mask[c]
+		var m := _mask[c] if _sale.is_empty() else _passages(c)
 		if m == 0:
 			continue
 		var dc: int = out[c]
@@ -691,7 +717,7 @@ func field_step(f: Dictionary, x: float, z: float) -> Variant:
 	var best: int = f[c]
 	var bi := -1
 	if not _mask_ok: _build_mask()
-	var m := _mask[c]
+	var m := _mask[c] if _sale.is_empty() else _passages(c)
 	for k in 8:
 		if m & (1 << k) == 0: continue
 		var n := c + _off[k]
