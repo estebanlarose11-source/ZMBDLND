@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://vt40tufcxt4n"
-path="res://.godot/imported/carte.png-bfb53138322e9d65e4a5c91138bc863f.ctex"
+path.s3tc="res://.godot/imported/carte.png-bfb53138322e9d65e4a5c91138bc863f.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/aero_tex/carte.png"
-dest_files=["res://.godot/imported/carte.png-bfb53138322e9d65e4a5c91138bc863f.ctex"]
+dest_files=["res://.godot/imported/carte.png-bfb53138322e9d65e4a5c91138bc863f.s3tc.ctex"]
 
 [params]
 

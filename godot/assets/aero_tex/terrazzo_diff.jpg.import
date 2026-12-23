@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://n1xhetmm7lb6"
-path="res://.godot/imported/terrazzo_diff.jpg-5f810e3c38b1b2d83e10d7b56dd3d175.ctex"
+path.s3tc="res://.godot/imported/terrazzo_diff.jpg-5f810e3c38b1b2d83e10d7b56dd3d175.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/aero_tex/terrazzo_diff.jpg"
-dest_files=["res://.godot/imported/terrazzo_diff.jpg-5f810e3c38b1b2d83e10d7b56dd3d175.ctex"]
+dest_files=["res://.godot/imported/terrazzo_diff.jpg-5f810e3c38b1b2d83e10d7b56dd3d175.s3tc.ctex"]
 
 [params]
 

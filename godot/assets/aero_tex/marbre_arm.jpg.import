@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dmu2n4ydd48sx"
-path="res://.godot/imported/marbre_arm.jpg-730f1f5d1378399acae414499c3a08b9.ctex"
+path.s3tc="res://.godot/imported/marbre_arm.jpg-730f1f5d1378399acae414499c3a08b9.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/aero_tex/marbre_arm.jpg"
-dest_files=["res://.godot/imported/marbre_arm.jpg-730f1f5d1378399acae414499c3a08b9.ctex"]
+dest_files=["res://.godot/imported/marbre_arm.jpg-730f1f5d1378399acae414499c3a08b9.s3tc.ctex"]
 
 [params]
 

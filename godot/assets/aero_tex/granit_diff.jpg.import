@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1sa8trhwtj8"
-path="res://.godot/imported/granit_diff.jpg-7e78bf1d7c2563d0a6c3059e6a1c939b.ctex"
+path.s3tc="res://.godot/imported/granit_diff.jpg-7e78bf1d7c2563d0a6c3059e6a1c939b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/aero_tex/granit_diff.jpg"
-dest_files=["res://.godot/imported/granit_diff.jpg-7e78bf1d7c2563d0a6c3059e6a1c939b.ctex"]
+dest_files=["res://.godot/imported/granit_diff.jpg-7e78bf1d7c2563d0a6c3059e6a1c939b.s3tc.ctex"]
 
 [params]
 

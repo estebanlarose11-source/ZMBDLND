@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dycsalqob50b2"
-path="res://.godot/imported/marbre_diff.jpg-64288b572df270d0252d9bf87d1015ed.ctex"
+path.s3tc="res://.godot/imported/marbre_diff.jpg-64288b572df270d0252d9bf87d1015ed.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/aero_tex/marbre_diff.jpg"
-dest_files=["res://.godot/imported/marbre_diff.jpg-64288b572df270d0252d9bf87d1015ed.ctex"]
+dest_files=["res://.godot/imported/marbre_diff.jpg-64288b572df270d0252d9bf87d1015ed.s3tc.ctex"]
 
 [params]
 

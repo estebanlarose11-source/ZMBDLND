@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cyqdhbdaosbry"
-path="res://.godot/imported/terrazzo_arm.jpg-3c54ba7dd14e0aa6f2da08461cef8549.ctex"
+path.s3tc="res://.godot/imported/terrazzo_arm.jpg-3c54ba7dd14e0aa6f2da08461cef8549.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/aero_tex/terrazzo_arm.jpg"
-dest_files=["res://.godot/imported/terrazzo_arm.jpg-3c54ba7dd14e0aa6f2da08461cef8549.ctex"]
+dest_files=["res://.godot/imported/terrazzo_arm.jpg-3c54ba7dd14e0aa6f2da08461cef8549.s3tc.ctex"]
 
 [params]
 

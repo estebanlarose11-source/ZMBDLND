@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c503apppkb6lo"
-path="res://.godot/imported/granit_arm.jpg-dc42c148a9455fd2c266f07c710cfc81.ctex"
+path.s3tc="res://.godot/imported/granit_arm.jpg-dc42c148a9455fd2c266f07c710cfc81.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/aero_tex/granit_arm.jpg"
-dest_files=["res://.godot/imported/granit_arm.jpg-dc42c148a9455fd2c266f07c710cfc81.ctex"]
+dest_files=["res://.godot/imported/granit_arm.jpg-dc42c148a9455fd2c266f07c710cfc81.s3tc.ctex"]
 
 [params]
 

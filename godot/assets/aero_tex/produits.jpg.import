@@ -3,15 +3,16 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c5wfniw3p5iyo"
-path="res://.godot/imported/produits.jpg-7edf879380a2f63576ab5ef2e1a7cbff.ctex"
+path.s3tc="res://.godot/imported/produits.jpg-7edf879380a2f63576ab5ef2e1a7cbff.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/aero_tex/produits.jpg"
-dest_files=["res://.godot/imported/produits.jpg-7edf879380a2f63576ab5ef2e1a7cbff.ctex"]
+dest_files=["res://.godot/imported/produits.jpg-7edf879380a2f63576ab5ef2e1a7cbff.s3tc.ctex"]
 
 [params]
 
