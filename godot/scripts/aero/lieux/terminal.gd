@@ -627,9 +627,26 @@ func _salle(x0: float, t0: float, x1: float, t1: float, k: String) -> void:
 			if k == "surete":
 				for i in 5: M.d.boite_r("noir", Vector3(x0 + 3 + i * 4.4, 1.5, z(ft + (-0.9 if t0 < 10 else 0.9))), Vector3(3.6, 1.6, 0.1), 0, 7); M.d.boite_r("lampe_bleue" if i in [1, 3] else "gris", Vector3(x0 + 3 + i * 4.4, 1.6, z(ft + (-0.83 if t0 < 10 else 0.83))), Vector3(3.3, 1.4, 0.02), 0, 7)
 				M.repere("surete%d" % no, mx, z(mt), 0)
+				for i in 3:                                       # les armoires fortes, un comptoir de tri, des gilets et des caisses
+					M.o("ph/metal_tool_chest" if i == 1 else "bureau/vestiaire", x0 + 5 + i * 7, z(49.4), av + PI); M.o(["ph/old_military_crate", "camp/caisses", "ph/plastic_crate_02"][i], x0 + 6 + i * 6, z(mt + 5.0 + (i % 2)), 0.3 * i)
+				M.o("camp/barriere", x0 + 9, z(mt - 4.6), 0.1); M.o("camp/barriere", x0 + 12.4, z(mt - 4.4), -0.1); M.o("aero/chaises", x1 - 6, z(mt - 5), av)
 		"elec":
 			for i in 6: M.o("ph/power_box_01" if i % 2 else "labo/baie_serveurs", x0 + 2.5 + i * 3.4, z(ft), av, 1.6 if i % 2 else 1.0)
-			M.o("ph/portable_generator", mx, z(mt), 0.6); M.d.boite_r("jaune", Vector3(mx, 0, z(ft)), Vector3(0.1, 0.1, 0.1), 0); M.repere("courant%d" % no, mx, z(mt), 0)
+			M.o("ph/portable_generator", mx, z(mt), 0.6)
+			# deux rangées d'armoires électriques à voyants, câbles au plafond, bande jaune et noire au sol
+			for r in 2:
+				var zr := z(mt + (5.2 if r else -5.4))
+				for i in 9:
+					var ax := x0 + 4.2 + i * 1.9
+					M.d.boite_r("gris" if (i + r) % 4 else "bleu", Vector3(ax, 0, zr), Vector3(1.84, 2.2, 0.8), 0); M.d.boite_r("alu_noir", Vector3(ax, 2.2, zr), Vector3(1.86, 0.08, 0.84), 0, 7)
+					for e in [-1.0, 1.0]:
+						M.d.boite_r("alu_noir", Vector3(ax, 1.35, zr + e * 0.405), Vector3(1.3, 0.55, 0.02), 0, 7); M.d.boite_r("alu", Vector3(ax + 0.78, 0.95, zr + e * 0.42), Vector3(0.05, 0.22, 0.05), 0, 7)
+						for v in 5: M.p.boite_r(["lampe_verte", "lampe_rouge", "lampe_eteinte", "lampe_jaune", "lampe_eteinte"][M.alea.randi() % 5], Vector3(ax - 0.48 + v * 0.24, 1.66, zr + e * 0.418), Vector3(0.05, 0.05, 0.02), 0, 7)
+						if i % 3 == 1: M.d.boite_r("jaune", Vector3(ax, 0.75, zr + e * 0.41), Vector3(0.3, 0.3, 0.012), 0, 7); M.texte("DANGER\n400 V", Vector3(ax, 0.9, zr + e * 0.42), 0.0 if e > 0 else PI, 0.07, Color("#1b1c1d"))
+					M.d.poutre("noir", Vector3(ax, 2.28, zr), Vector3(ax, 4.3, zr), 0.08, 0.08)
+				M.n.mur(x0 + 3.2, zr - 0.45, x0 + 20.4, zr + 0.45, 2.3); M.d.poutre("alu", Vector3(x0 + 2, 4.2, zr), Vector3(x1 - 2, 4.2, zr), 0.5, 0.1)
+				for i in 22: M.d.boite_r("jaune" if i % 2 else "noir", Vector3(x0 + 3.4 + i * 0.78, 0.004, zr + (0.9 if r == 0 else -0.9)), Vector3(0.78, 0.012, 0.16), 0, 1)
+			M.repere("courant%d" % no, mx, z(mt), 0)
 		"stock", "atelier":
 			for i in 4: AeroMeubles.etagere(M, x0 + 3 + i * 4.6, z(ft), av, 4.2, 2.6, 5, 0.6, ["stock", "stock", "souvenir", "stock", "stock"], "acier", 0.75)
 			AeroMeubles.gondole(M, mx, z(mt), 0.0, 6.0, 2.2, ["stock", "encas", "stock", "souvenir"], "", "acier", 0.6)

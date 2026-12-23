@@ -117,7 +117,9 @@ func _salon() -> void:
 			var p := Vector2(200.5 + i * 6.2, [156.2, 161.2, 166.2, 173.8, 178.8, 183.6][j])
 			if pris.any(func(q): return p.x > q[0] - 1.9 and p.x < q[2] + 1.9 and p.y > q[1] - 1.7 and p.y < q[3] + 1.7) or M.alea.randf() < 0.1: continue
 			M.o("aero/tables", p.x, p.y, M.al(-0.1, 0.1) + (PI / 2 if M.alea.randf() < 0.3 else 0.0), 1.0, 0.85)
-			if (i + j) % 3 == 0: M.lampe(Vector3(p.x, y + 1.95, p.y), Color(1.0, 0.7, 0.4), 3.0, 8.0); M.d.fut("alu_noir", Vector3(p.x, y + 2.2, p.y), 0.26, 0.05, 0.22, 14); M.d.fut("lampe_chaude", Vector3(p.x, y + 2.17, p.y), 0.2, 0.2, 0.04, 14); M.d.poutre("alu_noir", Vector3(p.x, y + 2.4, p.y), Vector3(p.x, h, p.y), 0.02, 0.02)
+			if (i + j) % 3 == 0:
+				if i % 3 == 1 or j in [0, 5]: M.lampe(Vector3(p.x, y + 1.95, p.y), Color(1.0, 0.7, 0.4), 3.4, 10.0)
+				M.d.fut("alu_noir", Vector3(p.x, y + 2.2, p.y), 0.26, 0.05, 0.22, 14); M.d.fut("lampe_chaude", Vector3(p.x, y + 2.17, p.y), 0.2, 0.2, 0.04, 14); M.d.poutre("alu_noir", Vector3(p.x, y + 2.4, p.y), Vector3(p.x, h, p.y), 0.02, 0.02)
 			for k in M.alea.randi_range(0, 3):                     # assiettes, verres, carafes, bougies
 				var g := p + Vector2(M.al(-0.28, 0.28), M.al(-0.28, 0.28)); M.p.fut("blanc", Vector3(g.x, y + 0.9, g.y), 0.12, 0.12, 0.018, 12); M.p.fut("verre_sale", Vector3(g.x + 0.17, y + 0.9, g.y + 0.06), 0.032, 0.038, 0.12, 8)
 			if M.alea.randf() < 0.35: M.p.fut("blanc", Vector3(p.x, y + 0.9, p.y), 0.03, 0.03, 0.12, 8); M.p.fut("lampe_chaude", Vector3(p.x, y + 1.02, p.y), 0.008, 0.002, 0.03, 6)
@@ -194,6 +196,7 @@ func _chambres() -> void:
 			M.texte(str(num), Vector3(x0 + 2.25, y + 1.6, zc - s * 0.1), 0.0 if s < 0 else PI, 0.13, Color("#d9b06a"))
 			M.mur(x1, minf(zc, zf), x1, maxf(zc, zf), y, h, "papier", 0.16)
 			if not ouverte: continue
+			if s > 0 and i >= 7 and not M.reperes.has("chambre"): M.repere("chambre", x0 + 2.2, zc + 5.6, PI + 0.5, null, a1)
 			var P := func(dx: float, dz: float) -> Vector2: return Vector2(x0 + dx, zc + s * dz)
 			var av := PI if s > 0 else 0.0
 			# la salle de bains
@@ -212,7 +215,7 @@ func _chambres() -> void:
 			M.d.teinte = Color("#7d6a58"); M.d.boite_r("drap", Vector3(x0 + 7.38, y + 1.5, zc + s * 9.0), Vector3(0.03, 0.8, 1.2), 0, 7); M.d.teinte = Color.WHITE
 	for i in 14: M.neon(X0 + 6 + i * 12.6, h - 0.02, 170, 1.2, 0.3, i % 4 != 2, 2.4, 13, "lampe_chaude", 1.0 if i == 7 else 0.0)
 	M.d.plan("moquette_rouge", X0, 168.9, 282, 171.1, y + 0.008)
-	M.repere("couloir_hotel", 286, 170, PI / 2, null, a1); M.repere("chambre", X0 + 7.5 * 9 + 2.0, 171.6 + 6.0, PI, null, a1)
+	M.repere("couloir_hotel", 286, 170, PI / 2, null, a1)
 
 func _terrasse() -> void:
 	M.n = a2; var y := Y2

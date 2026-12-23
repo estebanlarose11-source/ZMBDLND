@@ -102,7 +102,8 @@ var quads := 0
 
 var groupe := "ville"          # étage en cours : ce qui n'est pas visible d'où l'on est se cache d'un coup
 func _lot(m: String, p: Vector3) -> Lot:
-	var k := "%s|%d|%d|%s" % [m, floori(p.x / maille), floori(p.z / maille), groupe]
+	var cote := maille if not groupe in ["hotel", "sous1", "sous2", "chambres"] else 32.0      # plus fin dedans : 8 lampes au plus éclairent un maillage
+	var k := "%s|%d|%d|%s" % [m, floori(p.x / cote), floori(p.z / cote), groupe]
 	var l: Lot = lots.get(k)
 	if l == null: l = Lot.new(); lots[k] = l
 	return l
