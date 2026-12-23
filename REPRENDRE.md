@@ -37,7 +37,7 @@
 9. Chapitre 2 (construit la nuit du 23 décembre 2026, **pas dans le menu ni dans l'installateur** tant que le propriétaire ne l'a pas demandé) :
    - Lancer : `godot --path godot res://scenes/aero.tscn` (`-- --quality=2`). Code : `scripts/aero/` (`lieux/` = les bâtiments, `histoire.gd` = les
      17 étapes, `scenes.gd` = les cinématiques, `voiturette.gd`, `reseau_aero.gd` = à deux, `sauvegarde_aero.gd` = son propre fichier).
-   - Essais sans écran : `res://scenes/aero.tscn -- --essai=histoire` (36), `portes` (30), `butin` (57), `route` (16), `sauve` (21) ; à deux :
+   - Essais sans écran : `res://scenes/aero.tscn -- --essai=histoire` (36), `portes` (30), `butin` (58), `route` (16), `sauve` (21) ; à deux :
      `--essai=duo_hote` et `--essai=duo_invite` en même temps avec `ZMB_DUO=<dossier vide>` (35 et 33). `--essai=carte` refait la petite carte.
    - Images : `-- --photos=<liste.json>` (`tools/aero/photos_jeu.gd`). Une seule image à la fois (10 Go de mémoire en rendu logiciel).
    - À faire s'il est inséré : bouton dans le menu, fichiers dans l'export (`fluide.py`, ordre du .pck, shaders), voix (sous-titres seulement
