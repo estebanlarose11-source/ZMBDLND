@@ -49,3 +49,11 @@
      (`Precharge.start(2)`), matières par `ZB_MATIERES=1` pendant un essai. **Limite : l'installateur doit rester sous 2 147 483 648 octets**.
    - Reste : les voix (sous-titres seulement), l'essai de vitesse sur la GTX 1050 Ti (3 000 à 4 500 dessins par image à l'hôtel et au
      terminal 1).
+
+## Les deux branches (23 décembre 2026, à sa demande)
+
+- `claude/cool-allen-rdsu7i` : **le jeu entier** (code, modèles, documents). C'est ici qu'on travaille. **Ne jamais la supprimer.**
+- `main` : seulement de quoi installer (`telechargement/TheLastBreath-installation.exe`, `version.json`, README, crédits). À chaque nouvelle
+  version, y remplacer l'installateur et monter `build` et `date` dans `telechargement/version.json` : les jeux déjà installés
+  l'annoncent dans leur menu.
+- Son jeu de braquage est ailleurs : dépôt `bling-casino`, branche `claude/pensive-allen-k9sq45`. Ne pas y toucher.
