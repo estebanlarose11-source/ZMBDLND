@@ -2,7 +2,7 @@
 """Toutes les répliques du chapitre 1 → Doublage/textes.json (id, rôle, texte, filtre, fichier) et godot/data/{radio,julien,scenes}.json"""
 import json, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
-U = R / 'unreal/ZMBLAND/Content/Data'; G = R / 'godot/data'
+U = R / 'Doublage/sources'; G = R / 'godot/data'
 ROLE = {'ROUSSEL': 'Roussel', 'VALCOURT': 'Valcourt', 'JULIEN': 'Julien', 'ÉLISE': 'Elise', 'CAMILLE': 'Camille', 'MARC': 'Marc', 'PILOTE': 'Pilote',
         'OPÉRATEUR': 'Operateur', 'INÈS': 'Ines', 'SAMI': 'Sami'}
 # dit face à face (pas de filtre radio)

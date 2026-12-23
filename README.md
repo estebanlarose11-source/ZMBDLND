@@ -14,9 +14,4 @@ PC, manette ou clavier + souris. Moteur : **Godot 4.8** (dossier `godot/`).
 
     godot/              le jeu (scripts, assets, data, tools)
     Doublage/           textes et production des voix
-    unreal/ZMBLAND/     l'essai Unreal, gardé à part (Source/ en C++, Content/Data en JSON, Content/Python pour l'éditeur)
-    unreal/Import/      ce que les scripts de l'éditeur importent (carte, textures, sons, documents, sources)
-    unreal/A-PORTER/    référence des systèmes pas encore écrits en C++
-    unreal/Outils/      registre des modèles (hors d'Unreal)
-    GraphicsV3/         pack de textures PBR de la direction artistique (Poly Haven, CC0)
     historique/         trace de l'ancienne version (fichiers, documents de travail)

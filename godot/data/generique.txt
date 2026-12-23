@@ -144,9 +144,6 @@ Desert Eagle | First Person Animations	1Matzh
 Scorpion | First Person Animations (2026 Remake)	1Matzh
 Minigun M-134 | First Person Animations	1Matzh
 
-# Animations de zombie de la version Unreal
-« Undead businessman | Zombie businessman » par UndeadWorld, Sketchfab, https://sketchfab.com/3d-models/undead-businessman-zombie-businessman-66c454fa8eb84ee099197f2ffdc6b5cd — adaptation de son squelette et de sa pose par la direction artistique	textures et modèles libres (CC0)
-
 # Établi et armes bricolées
 Old Work Bench	Oliver Triplett
 Silent Nail Gun	kutejnikov
@@ -191,14 +188,23 @@ Gestes des armes et FPS animations FN 502 Tactical et FPS Arms saiga animations 
 # Voix de la radio
 Voix « pierre » (fr_FR-upmc-medium), synthèse Piper	Université Pierre-et-Marie-Curie
 Voix « pierre » (fr_FR-upmc-medium), synthèse Piper	Université Pierre-et-Marie-Curie
-Le haut-parleur de l'armée de l'étape 24 (`unreal/Import/Sources/vivant/hautparleur.ogg`, fabriqué par un outil maison (voir `historique/`))	textures et modèles libres (CC0)
-Les 4 dictaphones de l'étape 22 (`unreal/Import/Sources/dicta/`, fabriqués par un outil maison (voir `historique/`))	textures et modèles libres (CC0)
+Le haut-parleur de l'armée de l'étape 24 (`godot/assets/vivant/hautparleur.ogg`, fabriqué par un outil maison (voir `historique/`))	textures et modèles libres (CC0)
+Les 4 dictaphones de l'étape 22 (`godot/assets/dicta/`, fabriqués par un outil maison (voir `historique/`))	textures et modèles libres (CC0)
 
 # Décors, textures et éclairage
 Poly Haven	textures et modèles libres (CC0)
-Icônes du sac et du HUD (`unreal/Import/Icones`, 29 dessins vectoriels et leurs rendus PNG)	textures et modèles libres (CC0)
+Icônes du sac et du HUD (29 dessins vectoriels et leurs rendus PNG)	textures et modèles libres (CC0)
 ambientCG	textures et modèles libres (CC0)
 Ambiances du souterrain (eau, tunnel, gouttes)	textures et modèles libres (CC0)
+
+# Version 18 : les maisons et la rue
+Les maisons du bourg et Lost Gecko	**Lost Gecko**
+La rue après la fuite	txnomod
+
+# Chapitre 2 : l'aéroport
+CC BY 4.0	Dlourine
+Sols (terrazzo, marbre, granit), affiches, papiers et boîtes de produits de l'aéroport (`godot/assets/aero_tex`)	textures et modèles libres (CC0)
+Affiches, papiers, emballages, plan, sons de la voiturette et du bimoteur	textures et modèles libres (CC0)
 
 
 # Merci d'avoir joué

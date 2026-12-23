@@ -15,10 +15,10 @@
 
 - **Zombie Soldier** par Peter_D (https://sketchfab.com/better_peter), Sketchfab,
   https://sketchfab.com/models/176e930e63d144cc8f615b8dd3a8c74f
-  → le zombie « soldat » (`unreal/Import/Sources/zombies3d/soldat.glb`). Utilisé tel quel, un peu assombri dans le jeu.
+  → le zombie « soldat » (`godot/assets/zombies3d/soldat.glb`). Utilisé tel quel, un peu assombri dans le jeu.
 - **Zombie Hazmat** par LxNazarov (https://sketchfab.com/LxNazarov), Sketchfab,
   https://sketchfab.com/models/49b3b4307f6a4d2386fdb02354158d04
-  → le zombie en combinaison (`unreal/Import/Sources/zombies3d/hazmat.glb`). Utilisé tel quel, un peu assombri, marche
+  → le zombie en combinaison (`godot/assets/zombies3d/hazmat.glb`). Utilisé tel quel, un peu assombri, marche
   rejouée sur place dans le jeu.
 - **Zombie (Male 1)** et **Zombie (Female 1)** par LokitoBlu (https://sketchfab.com/martinezequielgorno), Sketchfab,
   https://sketchfab.com/3d-models/zombie-male-1-f40dda49b8b94f2faedf58679f676763 et
@@ -53,7 +53,7 @@
   squelette et animés avec ses animations (marche, course, attaque, mort) par un outil maison (voir `historique/`) (Blender).
   Les modèles ainsi modifiés restent sous licence CC BY 4.0.
 
-  La horde derrière le grillage de la ville (`unreal/Import/Sources/horde/`) reprend ces mêmes modèles (civil, femme, blouse,
+  La horde derrière le grillage de la ville (`godot/assets/horde/`) reprend ces mêmes modèles (civil, femme, blouse,
   soldat, brute, costume, ouvrier, policier, employée), allégés et figés en textures d'animation par un outil maison (voir `historique/`) : même licence.
 
 ## Le bowling, les esprits et l'Aspire Z (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ ; modèles allégés)
@@ -159,7 +159,7 @@
 
 ## La ville de l'acte 2 et ses épaves (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
-Tous sur Sketchfab ; textures réduites, modèles allégés pour le jeu (`unreal/Import/Sources/ville/`) ; la ville est salie par
+Tous sur Sketchfab ; textures réduites, modèles allégés pour le jeu (`godot/assets/ville/`) ; la ville est salie par
 le jeu (pelouses jaunies, poussière, suie) ; des fenêtres s'allument avec le courant
 (carte des vitres faite par un outil maison (voir `historique/`)).
 
@@ -175,7 +175,7 @@ le jeu (pelouses jaunies, poussière, suie) ; des fenêtres s'allument avec le c
 ## Forêts et rochers de la vallée (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
 Tous sur Sketchfab ; chaque arbre réuni en un seul objet, tronc allégé, textures en WebP, et une image de face de chaque
-sapin pour les forêts au loin (un outil maison (voir `historique/`), `loin.py`) → `unreal/Import/Sources/nature/`.
+sapin pour les forêts au loin (un outil maison (voir `historique/`), `loin.py`) → `godot/assets/nature/`.
 
 - **Pine Tree [Game-ready]** par Oskar « K1TT3N » Adamczyk (https://sketchfab.com/K1TT3N),
   https://sketchfab.com/3d-models/pine-tree-game-ready-dc3fbd9205cf4027a4455d1f415e0478 → le grand sapin (`sapin.glb`).
@@ -187,7 +187,7 @@ sapin pour les forêts au loin (un outil maison (voir `historique/`), `loin.py`)
 ## Armes en main de 2026 : bras, armes et animations (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
 Tous sur Sketchfab ; allégés pour le jeu par un outil maison (voir `historique/`) (textures réduites, animations allégées,
-décor des packs enlevé) → `unreal/Import/Sources/armes/`.
+décor des packs enlevé) → `godot/assets/armes/`.
 
 - **FPS pistol animations** par Cransh (https://sketchfab.com/ccransh), https://sketchfab.com/models/0d7a343dcb6f401197a73c91aee93f6d
   (pistolet Springfield Armory XD par raimeiyonke, bras « FP Arms » par DJMaesen) → le Springfield XD (`xd.glb`).
@@ -212,17 +212,10 @@ décor des packs enlevé) → `unreal/Import/Sources/armes/`.
 - **Minigun M-134 | First Person Animations** par 1Matzh, https://sketchfab.com/models/be0238198a6742faaac6055dd24ef90e
   (Minigun M-134 par nik_vega, bras par NoneCG) → la minigun (`m134.glb`).
 
-## Animations de zombie de la version Unreal (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
-
-- « Undead businessman | Zombie businessman » par UndeadWorld (https://sketchfab.com/pythonbass.py), Sketchfab,
-  https://sketchfab.com/3d-models/undead-businessman-zombie-businessman-66c454fa8eb84ee099197f2ffdc6b5cd —
-  adaptation de son squelette et de sa pose par la direction artistique : cinq nouvelles animations (`unreal/Import/Animations` :
-  coup reçu, saisie, chute, ramper, dévorer), elles aussi sous CC BY 4.0.
-
 ## Établi et armes bricolées (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
 Tous sur Sketchfab ; allégés, tournés et mis à l'échelle par un outil maison (voir `historique/`) (textures en WebP,
-maillages fusionnés, animations enlevées) → `unreal/Import/Sources/bricole/`.
+maillages fusionnés, animations enlevées) → `godot/assets/bricole/`.
 
 - **Old Work Bench** par Oliver Triplett (https://sketchfab.com/OliverTriplett),
   https://sketchfab.com/3d-models/old-work-bench-9fbc30ba31a546fe9370e6de2dcc0707 → l'établi de la salle forte (`etabli.glb`).
@@ -250,7 +243,7 @@ maillages fusionnés, animations enlevées) → `unreal/Import/Sources/bricole/`
 
 ## Véhicules de 2026 et mobilier du laboratoire (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
-Tous sur Sketchfab ; découpés et allégés par un outil maison (voir `historique/`) → `unreal/Import/Sources/ville/` et `unreal/Import/Sources/labo/`.
+Tous sur Sketchfab ; découpés et allégés par un outil maison (voir `historique/`) → `godot/assets/ville/` et `godot/assets/labo/`.
 
 - **Generic passenger car pack** par Comrade1280 (https://sketchfab.com/comrade1280), https://sketchfab.com/models/20f9af9b8a404d5cb022ac6fe87f21f5
   → berline, SUV, citadine, pick-up, monospace, familiale, compacte, tout-terrain, coupé.
@@ -274,13 +267,13 @@ Tous sur Sketchfab ; découpés et allégés par un outil maison (voir `historiq
 
 - **Subway Car (R62A)** par subink (https://sketchfab.com/subink), https://sketchfab.com/models/eeccd33aab144e76937c1ebdbc1faa74
   (récupéré par le jeu de données Objaverse, licence d'origine conservée) → les deux voitures arrêtées à la station
-  Bellevigne (`unreal/Import/Sources/souterrain/rame.glb`). Modifiées : les deux images d'origine (affiches réelles, plan en anglais)
+  Bellevigne (`godot/assets/souterrain/rame.glb`). Modifiées : les deux images d'origine (affiches réelles, plan en anglais)
   sont retirées du fichier et remplacées par nos images en français (outil maison, voir `historique/`), deux portes
   arrachées (triangles retirés au chargement), inox terni, vitres salies, éclairage éteint (outil maison, voir `historique/`).
 
 ## La liste « En attente de Sketchfab » (décembre 2026) (licence CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 
-Tous sur Sketchfab ; découpés, remis à leur vraie taille, allégés par un outil maison (voir `historique/`) → `unreal/Import/Sources/<dossier>/`
+Tous sur Sketchfab ; découpés, remis à leur vraie taille, allégés par un outil maison (voir `historique/`) → `godot/assets/<dossier>/`
 (quelques-uns récupérés par le jeu de données Objaverse, même modèle, licence d'origine conservée). Modifiés : textes et marques
 effacés des textures (`efface` dans `liste.mjs` : condensateur, batterie, moteur, charge, piles, abribus, boîte aux lettres),
 pièces trop lourdes simplifiées. Gestes des armes : course et sortie empruntées à d'autres packs du même auteur
@@ -372,15 +365,15 @@ pièces trop lourdes simplifiées. Gestes des armes : course et sortie emprunté
 ## Voix de la radio (licence CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
 
 - Voix française « pierre » du modèle `fr_FR-upmc-medium` (Université Pierre-et-Marie-Curie), synthèse Piper
-  (https://github.com/rhasspy/piper). Les phrases de Roussel (`unreal/Import/Sources/radio/`, fabriquées par
+  (https://github.com/rhasspy/piper). Les phrases de Roussel (`godot/assets/radio/`, fabriquées par
   un outil maison (voir `historique/`)) passent dans un filtre « radio » ; elles sont sous la même licence CC BY-SA 4.0.
 - Voix « jessica » du même modèle pour Valcourt (voix de femme d'avant la correction : Valcourt est un homme, le
-  docteur Henri Valcourt ; à réenregistrer, voir `unreal/A-ENVOYER-CHATGPT.md`) ; le survivant du gymnase est la voix « pierre » baissée
+  docteur Henri Valcourt) ; le survivant du gymnase est la voix « pierre » baissée
   et ralentie (ffmpeg), même licence.
-- Le haut-parleur de l'armée de l'étape 24 (`unreal/Import/Sources/vivant/hautparleur.ogg`, fabriqué par
+- Le haut-parleur de l'armée de l'étape 24 (`godot/assets/vivant/hautparleur.ogg`, fabriqué par
   un outil maison (voir `historique/`)) : voix « pierre » du même modèle, un peu ralentie, filtre « mégaphone » et échos sur les
   façades ; même licence CC BY-SA 4.0.
-- Les 4 dictaphones de l'étape 22 (`unreal/Import/Sources/dicta/`, fabriqués par un outil maison (voir `historique/`)) : voix « pierre »
+- Les 4 dictaphones de l'étape 22 (`godot/assets/dicta/`, fabriqués par un outil maison (voir `historique/`)) : voix « pierre »
   et « jessica » du même modèle (Marchal, Valcourt, l'infirmière Moreau, le sergent Ferrand), filtre « petit
   haut-parleur » ; même licence CC BY-SA 4.0.
 
@@ -403,21 +396,20 @@ pièces trop lourdes simplifiées. Gestes des armes : course et sortie emprunté
   bleach_bottle, multi_cleaner_bottle, plastic_bottle_gallon, plastic_container, stationery_supplies,
   plastic_broom, dustpan, painted_wooden_cabinet, wooden_bookshelf_worn, projector_screen, portable_searchlight ;
   tissus : rough_linen, fabric_leather_02, hessian_230 — CC0
-  ; version Unreal, pack V4 de la direction artistique (`GraphicsV3/ZMBLAND/Sources.csv`) : blue_metal_plate, brown_leather,
+  ; matières des quartiers : blue_metal_plate, brown_leather,
   brown_mud_02, brown_planks_04 (Rob Tuytel), chipped_concrete, concrete_panels, damaged_plaster (Amal Kumar),
   concrete_block_wall (Charlotte Baglioni), concrete_floor_damaged_01, distressed_painted_planks, factory_brick,
   green_metal_rust, denim_fabric (Rob Tuytel), concrete_wall_004 (Dario Barresi, Charlotte Baglioni),
   dirty_tiles (Matterfield, Jenelle van Heerden) — CC0
-  ; version Unreal : les objets Poly Haven du jeu repris en pleine qualité (glTF, textures 2K) par
-  `zmb_import_polyhaven.py`, plus caged_hanging_light, concrete_road_barrier_02, hanging_industrial_lamp,
+  ; et aussi : caged_hanging_light, concrete_road_barrier_02, hanging_industrial_lamp,
   industrial_wall_lamp, korean_fire_extinguisher_01, ladder_sectioned_01, metal_jerrycan_green, metal_toolbox,
   modular_airduct_rectangular_01, modular_chainlink_fence, modular_electric_cables, modular_industrial_pipes_01,
   modular_pipes, modular_street_seating, mounted_fluorescent_lights, pipe_wrench, plastic_crate_03,
   retro_multimeter, rollershutter_window_01, shrub_01, stick_grenade, street_lamp_02, vintage_flashlight,
   wooden_crate_02 et le panorama debris_basement_corridor — CC0
-  ; livraison AtelierUE5 : asphalt_02 (Rob Tuytel), concrete_debris (Amal Kumar), gravel_floor (Jenelle van Heerden,
+  ; asphalt_02 (Rob Tuytel), concrete_debris (Amal Kumar), gravel_floor (Jenelle van Heerden,
   Matterfield) — CC0
-- Icônes du sac et du HUD (`unreal/Import/Icones`, 29 dessins vectoriels et leurs rendus PNG) : création originale de
+- Icônes du sac et du HUD (29 dessins vectoriels et leurs rendus PNG) : création originale de
   la direction artistique, mise à disposition sous CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
 - ambientCG (https://ambientcg.com) : textures, décalcomanies et façades des tours de bureaux au loin (Facade021A, 022A, 024A, 025A) ;
   carrelage du métro (Tiles133D, Tiles134D) ; feuilles de lierre (LeafSet029, LeafSet017) pour un outil maison (voir `historique/`) ; LeafSet017 aussi pour les feuilles mortes que

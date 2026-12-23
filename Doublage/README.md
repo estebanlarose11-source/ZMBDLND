@@ -4,7 +4,7 @@ Ce dossier ne contient aucun enregistrement vocal. Il prépare le remplacement d
 
 ## Écarts contrôlés
 
-Les 66 noms radio, les quatre dictaphones et le haut-parleur ont été vérifiés dans la branche ue5. Chaque champ source du JSON est l’identifiant Git de l’ancienne prise, pour comparaison uniquement. Les textes viennent des données de jeu radio.json et documents.json et de l’écoute des sources. Les durées renseignées correspondent aux anciens fichiers. Recaler les sous-titres après production.
+Les 66 noms radio, les quatre dictaphones et le haut-parleur ont été vérifiés avec les anciennes prises. Chaque champ source du JSON est l’identifiant Git de l’ancienne prise, pour comparaison uniquement. Les textes viennent des données de jeu radio.json et documents.json et de l’écoute des sources. Les durées renseignées correspondent aux anciens fichiers. Recaler les sous-titres après production.
 
 - Le registre radio contient 65 entrées. Le fichier technique.ogg existe aussi. Sa dernière phrase « Deux mille points » est conservée. Vérifier sa pertinence avant réactivation, car le scénario actuel prévoit le badge du technicien.
 - Valcourt a 17 répliques radio et un dictaphone. Utiliser une voix masculine pour les 18, notamment ville.ogg et d05.ogg. La formule « le docteur » reprend la correction du texte du jeu.

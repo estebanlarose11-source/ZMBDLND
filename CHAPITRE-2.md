@@ -8,7 +8,7 @@ regarde d'abord les captures, puis décide. Lancer : `godot --path godot res://s
 
 Plan demandé le 22 décembre : **plus de camp de quarantaine** (remplacé par le dépôt des voiturettes électriques) ; **crash de
 l'hélicoptère à l'autre bout du site** ; **Satellite** avec butin, petite boîte mystère et courte scène ; **hôtel des survivants
-au-dessus du Terminal 2**. Notes pour Unreal : `CHAPITRE-2-UE5.md`.
+au-dessus du Terminal 2**.
 
 ## Le chemin
 
