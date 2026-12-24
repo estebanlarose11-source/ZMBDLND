@@ -65,6 +65,6 @@ export const AEROPORT = {
   'aero/armoire_elec': ['383a234d6d80421fbe67080048cbbc70', { h: 1.45, tri: 6000, err: 0.01, tex: 1024 }],
   'aero/cage_chien': ['9d993bfd70724cafb5d17823ecb6b6cf', { h: 1.05, tri: 6000, err: 0.01, tex: 512, nojoin: 1 }],
   'aero/camera': ['ac8af9a9330346d2a1b1436476bd9010', { l: 0.15, tri: 5000, err: 0.02, tex: 512 }],
-  'aero/futs_bleus': ['69a8bf23d8d841299045bf2f8001cf84', { l: 6.56, tri: 60000, err: 0.0005, tex: 1024, bout: (a, b) => b[0] < -2.6 && a[2] > 0.4 }],
+  'aero/futs_bleus': ['69a8bf23d8d841299045bf2f8001cf84', { l: 6.56, tri: 60000, err: 0.0005, tex: 1024, bout: (a, b) => b[0] < -1.8 && a[2] > 0.4 }],
   'aero/pile_palettes': ['69a8bf23d8d841299045bf2f8001cf84', { l: 6.56, tri: 60000, tex: 1024, bout: (a, b, n, m) => m === 'Wood' && a[0] < -0.3 && b[0] < -0.2 && b[2] < -0.5 }],
 };

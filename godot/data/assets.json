@@ -467,9 +467,13 @@
   "lod": true,
   "qualite_min": 0,
   "source": "Sketchfab",
-  "taille": null,
+  "taille": [
+   1.21,
+   1.177,
+   1.209
+  ],
   "titre": "Pallets and plastic barrels",
-  "triangles": 0
+  "triangles": 3464
  },
  "aero/gros": {
   "adresse": "https://sketchfab.com/models/15bf2a45aa2c4676b658ac43c8a1137b",
