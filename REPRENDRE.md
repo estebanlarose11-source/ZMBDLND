@@ -50,6 +50,10 @@
    - Reste : les voix (sous-titres seulement), l'essai de vitesse sur la GTX 1050 Ti (3 000 à 4 500 dessins par image à l'hôtel et au
      terminal 1).
 
+10. Version 20 : `final.gd` (vagues de l'hôtel, épaves, balisage), `missions_aero.gd` (dix quêtes), `suiveur.gd` (Lina, Rex), `camion.gd`,
+   `epave.gd`, `lieux/quetes.gd` (décor ajouté, bâti en dernier : ne pas changer les tirages `M.alea` des autres lieux). Les sauvegardes de la
+   version 19 sont converties (`sauvegarde_aero.gd`, `v: 2`). Essais : `--essai=quetes`, `boum`, `passage`, `histoire`.
+
 ## Les deux branches (23 décembre 2026, à sa demande)
 
 - `claude/cool-allen-rdsu7i` : **le jeu entier** (code, modèles, documents). C'est ici qu'on travaille. **Ne jamais la supprimer.**

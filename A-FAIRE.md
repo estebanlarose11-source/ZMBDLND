@@ -40,4 +40,6 @@ personnages aux vrais visages ; plusieurs voix, et la voix de Julien quand il r�
 ## Ensuite
 
 - [x] Version 19 (23 décembre 2026) : le chapitre 2 est dans le jeu (menu, raccourci, suite du chapitre 1) ; fichiers Unreal supprimés
+- [x] Version 20 (24 décembre 2026), à sa demande : dix quêtes au chapitre 2, journal (J) et repères à l'écran, voiturette près du crash,
+  défense de l'hôtel, camion de pompiers, piste à dégager et à rallumer ; rayonnages du fret et bornes du dépôt en vrais modèles
 - [ ] Chapitre 2 (`CHAPITRE-2.md`) : ses retours, les voix, la vitesse sur sa GTX 1050 Ti. À l'origine : le crash à l'aéroport

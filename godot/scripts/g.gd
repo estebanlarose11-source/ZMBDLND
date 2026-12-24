@@ -14,8 +14,8 @@ signal player_hurt(z)
 signal player_dead
 
 ## Numéro de la version PC (+1 à chaque installateur mis en ligne dans telechargement/, avec version.json).
-const BUILD := 19
-const BUILD_DATE := "23 décembre 2026"
+const BUILD := 20
+const BUILD_DATE := "24 décembre 2026"
 const UPDATE_URL := "https://raw.githubusercontent.com/estebanlarose11-source/ZMBDLND/main/telechargement/version.json"
 
 var D: Dictionary                     # données brutes

@@ -279,6 +279,11 @@ func _quetes() -> void:
 	# la sauvegarde garde tout
 	G.sauve.write("essai"); m.start_game("normal", false); await im(3); dit(Q.recus.is_empty() and not Q.rex.suit and v.bricole.is_empty(), "partie neuve : rien n'est fait")
 	G.sauve.load_game(); await im(5); dit(Q.recus.size() == 10 and Q.rex.suit and v.bricole.size() == 3 and P.hp_max == 125.0, "partie relue : tout est là")
+	var vieux: Dictionary = JSON.parse_string(JSON.stringify(G.sauve.etat("essai")))
+	var trouve := false
+	for k in vieux: if vieux[k] is Dictionary and vieux[k].has("suivie"): trouve = true; for z in ["v", "epaves", "recus", "suivie"]: vieux[k].erase(z)
+	if trouve: for k in vieux: if vieux[k] is Dictionary and vieux[k].has("etape"): vieux[k].etape = 14
+	G.sauve.charger(vieux); await im(5); dit(trouve and H.etape == AeroHistoire.CARBURANT and m.final.epaves[0].reste() > 0.0, "partie de la version 19 relue (étape %d)" % H.etape)
 	G.sauve.erase(); G.hud.sac_scr.set_tab("quetes"); await im(3); dit(true, "journal dessiné")
 
 ## Le grand boum pour de vrai : les morts viennent-ils à la citerne ?
