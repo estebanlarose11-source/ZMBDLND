@@ -5,7 +5,7 @@ var M: AeroMonde
 
 func batir(m: AeroMonde) -> void:
 	M = m; M.n = M.dehors
-	_abri(); _balises(); _hall(); _prix(); _toit(); _reperes()
+	_abri(); _balises(); _hall(); _prix(); _toit(); _reperes(); _fret(); _chenil()
 
 ## L'abri des agents de piste, à quarante mètres de l'épave : une lampe, un établi, une voiturette devant.
 func _abri() -> void:
@@ -52,7 +52,7 @@ func _prix() -> void:
 	var P: Object = M.get_meta("peintre"); var B := Color("#e9e6da"); var N := Color("#17181a")
 	for q in [[Vector2(-875, 322), Vector2(1, 0), Vector2(0, 1)], [Vector2(-86, 97), Vector2(0, 1), Vector2(1, 0)]]:
 		for i in 10: for j in 3: var c: Vector2 = q[0] + q[1] * (i - 4.5) * 0.8 + q[2] * (j - 1) * 0.8; P.ligne(c - q[2] * 0.4, c + q[2] * 0.4, 0.8, B if (i + j) % 2 else N, 0, 0, 0.0)
-	M.panneau("GRAND PRIX DU TARMAC\nRECORD  ·  2 MIN 20", Vector3(-882.5, 2.5, 322), PI / 2, 5.6, 1.2, "blanc", Color("#8f2a1e")); M.d.poutre("alu", Vector3(-882.6, 0, 319.6), Vector3(-882.6, 3.1, 319.6), 0.08, 0.08); M.d.poutre("alu", Vector3(-882.6, 0, 324.4), Vector3(-882.6, 3.1, 324.4), 0.08, 0.08)
+	M.panneau("GRAND PRIX DU TARMAC\nRECORD  ·  2 MIN 20", Vector3(-882.5, 2.5, 322), PI / 2, 6.4, 1.2, "blanc", Color("#8f2a1e")); M.d.poutre("alu", Vector3(-882.6, 0, 319.6), Vector3(-882.6, 3.1, 319.6), 0.08, 0.08); M.d.poutre("alu", Vector3(-882.6, 0, 324.4), Vector3(-882.6, 3.1, 324.4), 0.08, 0.08)
 	M.repere("depart_prix", -875, 324, 0.0); M.repere("arrivee_prix", -86, 97, -PI / 2)
 
 ## Un tapis vert, un seau de balles : le practice du toit.
@@ -62,6 +62,19 @@ func _toit() -> void:
 	M.d.fut("alu", Vector3(197.4, y, 186.4), 0.17, 0.21, 0.32, 18, false)
 	for i in 14: var a := i * 2.4; M.d.fut("papier_blanc", Vector3(197.4 + cos(a) * 0.1 * (i % 3) * 0.6, y + 0.27 + (i % 4) * 0.014, 186.4 + sin(a) * 0.1 * (i % 3) * 0.6), 0.021, 0.021, 0.042, 8)
 	M.o("ph/plastic_monobloc_chair_01", 201.6, 185.2, 2.6); M.repere("swing", 199.2, 186.2, PI, null, h); M.n = M.dehors
+
+## Des chariots élévateurs, des palettes et des fûts dans les allées des deux halles de fret.
+func _fret() -> void:
+	for x in [-1050.0, -880.0]:
+		M.o("aero/fenwick", x - 22.0, -434.0, PI / 2.0 + 0.12); M.o("aero/fenwick", x + 47.0, -420.0, -PI / 2.0 - 0.2); M.o("aero/fenwick", x - 52.0, -403.0, 0.7)
+		for q in [[-12.0, -436.6, 0.1], [30.0, -450.4, 1.5], [60.0, -431.5, 0.2], [-60.0, -417.4, 0.0]]: M.o("aero/pile_palettes", x + q[0], q[1], q[2])
+		for q in [[8.0, -417.0, 0.3], [9.4, -417.3, 1.1], [-40.0, -445.6, 0.6], [66.0, -402.0, 0.2]]: M.o("aero/futs_bleus", x + q[0], q[1], q[2])
+
+## Les cages de la brigade cynophile, au poste de sûreté du terminal 1 (Rex dort à côté).
+func _chenil() -> void:
+	var r: Dictionary = M.reperes.surete1; M.n = r.n
+	for i in 2: M.o("aero/cage_chien", r.x - 5.2, r.z - 3.0 - i * 2.3, PI / 2.0)
+	M.n = M.dehors
 
 func _reperes() -> void:
 	M.repere("boum", 951, 541, 0.0)

@@ -33,7 +33,7 @@ for imp in ROOT.glob('assets/**/*.import'):
     # Le PC du propriétaire a 4 Go de mémoire vidéo : 2048 points au plus, et 1024 pour les cartes de rugosité (on ne
     # voit pas la différence, et le jeu ne saccade plus en changeant de lieu).
     want['process/size_limit'] = '1024' if re.search(r'(_arm|_orm|_rough|_ao|_metal)\b', os.path.splitext(src)[0]) else '2048'
-    if 'tex4k' in str(imp): want['process/size_limit'] = '0'          # seulement en ULTRA (level.gd)
+    if 'tex4k' in str(imp): want['process/size_limit'] = '2048' if '_nor' in imp.name else '0'          # seulement en ULTRA (level.gd) ; reliefs en 2K (place)
     if re.search(r'loin_col|herbe_col|TreeAtlas_baseColor|BranchMat_diffuse|fern_02|shrub_0\d|grass_medium|moss_01', src):
         # aiguilles des sapins (transparence découpée) : les petites versions gardent autant d'aiguilles (sinon les
         # arbres maigrissent et deviennent transparents au loin)

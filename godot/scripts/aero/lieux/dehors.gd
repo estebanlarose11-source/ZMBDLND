@@ -149,7 +149,7 @@ func _fret() -> void:
 			var z := z0 + 12 + r * 14.0
 			for s in 2:
 				var a := x0 + 8 + s * 72.0; var L := 58.0; n.mur(a, z - 0.7, a + L, z + 0.7, 40)
-				for q in 80: if M.alea.randf() >= 0.3: for w in 4: M.alea.randf()      # (le même tirage qu'avant : rien d'autre ne bouge)
+				for q in 80: if M.alea.randf() >= 0.3: M.choix([0, 1, 2, 3, 4]); for w in 3: M.al(0, 1)      # (le même tirage qu'avant : rien d'autre ne bouge)
 				_rayonnage(a, z, L)
 		for k in 10: M.neon(x0 + 12 + (k % 5) * 31, 11.0, z0 + 20 + (k / 5) * 28, 3.0, 0.4, k % 3 != 1, 3.4, 22, "lampe", 1.0 if k == 6 else 0.0)
 		for k in 16: M.o(M.choix(["rue/palette", "camp/caisses", "ph/wooden_crate_02", "rue/cartons", "ph/hand_truck", "aero/chariot_bagages"]), M.al(x0 + 4, x1 - 4), M.al(z1 - 9, z1 - 4), M.al(0, 6)); 

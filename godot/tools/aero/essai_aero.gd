@@ -262,7 +262,7 @@ func _quetes() -> void:
 	for p in Q.PORTES: v.x = p.x; v.z = p.y; v.v = 0.0; await im(20)
 	dit(Q.finie("prix") and Q.a("prix:0"), "arrivé, médaille d'or"); m.descendre()
 	# 9 le golf
-	await pose("swing"); await agit("club"); dit(Q.golf, "club en main")
+	await pose("swing"); await agit("club"); await im(10); dit(Q.golf and not G.weapons.vm_root.visible, "club en main, arme rangée (golf %s, arme %s, %s / %s)" % [Q.golf, G.weapons.vm_root.visible, AeroNiveau.actuel.nom, m.M.reperes.swing.n.nom])
 	for c in Q.CIBLES:
 		var gagne := false
 		for f in range(4, 40):

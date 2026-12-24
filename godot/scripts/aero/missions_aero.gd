@@ -69,7 +69,7 @@ func batir() -> void:
 	var bo := [Vector2(-52, -640), Vector2(262, 668), Vector2(-1030, -528), Vector2(-948, 84), Vector2(548, 726)]
 	for i in 5: _prise("boites:%d" % i, "aero/boite_orange", bo[i], "Prendre l'enregistreur de vol", _boite.bind(i, D.boites[i]))
 	# 5. les pièces de la navette
-	for k in PIECES: _prise("navette:" + k, {"pare": "aero/cage_chien", "phares": "aero/carton_grand", "moteur": "craft/batterie_l"}[k], PIECES[k].slice(1), "Prendre " + PIECES[k][0], _piece.bind(k), 0.6)
+	for k in PIECES: _prise("navette:" + k, {"pare": "ph/old_military_crate", "phares": "aero/carton_grand", "moteur": "craft/batterie_l"}[k], PIECES[k].slice(1), "Prendre " + PIECES[k][0], _piece.bind(k), 0.6)
 	# 7. les douanes : trois papiers et le coffre
 	var pa := [["fret1", 6.0, 6.0], ["bureau_navettes", 1.6, 1.2], ["labo", -1.6, 1.6]]
 	for i in 3: _prise("douanes:%d" % i, "", pa[i], "Lire : " + String(D.douanes[i].titre), _papier.bind(i, D.douanes[i]))
