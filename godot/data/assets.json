@@ -16,6 +16,23 @@
   "titre": "Modern Reception Desk | Marble, Wood & Metal Tri",
   "triangles": 3015
  },
+ "aero/armoire_elec": {
+  "adresse": "https://sketchfab.com/models/383a234d6d80421fbe67080048cbbc70",
+  "auteur": "Mathieu Godard",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/armoire_elec.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.784,
+   1.45,
+   0.452
+  ],
+  "titre": "Electrical box - FREE",
+  "triangles": 1475
+ },
  "aero/ascenseur": {
   "adresse": "https://sketchfab.com/models/6704273f7f9644bfb875d978486494eb",
   "auteur": "1-3D.com",
@@ -50,6 +67,23 @@
   "titre": "Airbus A320-200 V2",
   "triangles": 29998
  },
+ "aero/avion_jouet": {
+  "adresse": "https://sketchfab.com/models/7de2ecbc0acb4b1886c3df3d196c366b",
+  "auteur": "berilbasak",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/avion_jouet.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.34,
+   0.288,
+   0.366
+  ],
+  "titre": "Vintage Toy Airplane",
+  "triangles": 4997
+ },
  "aero/banc3": {
   "adresse": "https://sketchfab.com/models/f6ee7ec22b5e409db2d99db1a09f9053",
   "auteur": "OscarLomas3D",
@@ -67,6 +101,40 @@
   "titre": "Bench with three seats",
   "triangles": 2600
  },
+ "aero/boite_orange": {
+  "adresse": "https://sketchfab.com/models/7d2a9c048ac947fd9abc5e7d1b7de666",
+  "auteur": "haddly Anand Kumar S",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/boite_orange.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.42,
+   0.142,
+   0.114
+  ],
+  "titre": "black_box",
+  "triangles": 5395
+ },
+ "aero/borne": {
+  "adresse": "https://sketchfab.com/models/a11e4043c6224aff98efac4097103466",
+  "auteur": "cedric4296",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/borne.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.62,
+   1.5,
+   0.834
+  ],
+  "titre": "Electric charging station",
+  "triangles": 3500
+ },
  "aero/cafe": {
   "adresse": "https://sketchfab.com/models/0ae2f96f14a64a429a0a295c39468514",
   "auteur": "Mayurkoli0610",
@@ -83,6 +151,40 @@
   ],
   "titre": "CoffeeMachine",
   "triangles": 3997
+ },
+ "aero/cage_chien": {
+  "adresse": "https://sketchfab.com/models/9d993bfd70724cafb5d17823ecb6b6cf",
+  "auteur": "re1monsen",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/cage_chien.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.942,
+   1.05,
+   2.061
+  ],
+  "titre": "Dog Cage",
+  "triangles": 6179
+ },
+ "aero/camera": {
+  "adresse": "https://sketchfab.com/models/ac8af9a9330346d2a1b1436476bd9010",
+  "auteur": "Tom Seddon",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/camera.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.053,
+   0.117,
+   0.15
+  ],
+  "titre": "Retro Camera",
+  "triangles": 3924
  },
  "aero/canape": {
   "adresse": "https://sketchfab.com/models/064993e362914bd2b1419c45089bfdb7",
@@ -152,6 +254,40 @@
   "titre": "Antonov An-26 - full interior",
   "triangles": 93947
  },
+ "aero/carton_grand": {
+  "adresse": "https://sketchfab.com/models/4433c02e5d224bf998617ec8f282aa11",
+  "auteur": "Arsen Ismailov",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/carton_grand.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.503,
+   0.5,
+   0.502
+  ],
+  "titre": "Worn Warehouse Shelf",
+  "triangles": 48
+ },
+ "aero/carton_haut": {
+  "adresse": "https://sketchfab.com/models/4433c02e5d224bf998617ec8f282aa11",
+  "auteur": "Arsen Ismailov",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/carton_haut.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.455,
+   0.56,
+   0.451
+  ],
+  "titre": "Worn Warehouse Shelf",
+  "triangles": 32
+ },
  "aero/chaises": {
   "adresse": "https://sketchfab.com/models/76c028f787e049e4b6c3b8550f015f23",
   "auteur": "creative_beast",
@@ -202,6 +338,23 @@
   ],
   "titre": "Fuel Truck",
   "triangles": 16494
+ },
+ "aero/coffre": {
+  "adresse": "https://sketchfab.com/models/196cf0d3d5094b50874dbf51064a7d3e",
+  "auteur": "pixelgrapher",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/coffre.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.79,
+   1.25,
+   1.042
+  ],
+  "titre": "Antique Iron Safe",
+  "triangles": 2490
  },
  "aero/console": {
   "adresse": "https://sketchfab.com/models/40caf9969e8244d49803666eaef9fc0c",
@@ -288,6 +441,36 @@
   "titre": "Stylish & Luxury Cushioned Couch Relax  Sofa",
   "triangles": 3000
  },
+ "aero/fenwick": {
+  "adresse": "https://sketchfab.com/models/060f3f8bc7de4e6ca2f348d414702e9d",
+  "auteur": "louis-muir",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/fenwick.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.209,
+   2.076,
+   3.3
+  ],
+  "titre": "Forklift Truck",
+  "triangles": 9627
+ },
+ "aero/futs_bleus": {
+  "adresse": "https://sketchfab.com/models/69a8bf23d8d841299045bf2f8001cf84",
+  "auteur": "HGowl",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/futs_bleus.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": null,
+  "titre": "Pallets and plastic barrels",
+  "triangles": 0
+ },
  "aero/gros": {
   "adresse": "https://sketchfab.com/models/15bf2a45aa2c4676b658ac43c8a1137b",
   "auteur": "hakai315",
@@ -304,6 +487,40 @@
   ],
   "titre": "Airbus A380-800 Model (Without Landing Gear)",
   "triangles": 25999
+ },
+ "aero/guitare": {
+  "adresse": "https://sketchfab.com/models/cde0bdc8936e4a909cdf5a2798445ded",
+  "auteur": "Obi-Wanya",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/guitare.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   1.0,
+   0.37,
+   0.122
+  ],
+  "titre": "Simple acoustic guitar",
+  "triangles": 5000
+ },
+ "aero/haut_parleur": {
+  "adresse": "https://sketchfab.com/models/74ed4efc03b64919bb185beae1ab34ef",
+  "auteur": "Mehdi Shahsavan",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/haut_parleur.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.42,
+   0.127,
+   0.252
+  ],
+  "titre": "Loudspeakers_Horn_Speaker_17_MB",
+  "triangles": 2498
  },
  "aero/jet": {
   "adresse": "https://sketchfab.com/models/7a750c3fabaa40feab078f56a0f086e0",
@@ -373,6 +590,40 @@
   "titre": "bed",
   "triangles": 4542
  },
+ "aero/montre": {
+  "adresse": "https://sketchfab.com/models/814c1fa7c1894789b91b6884102d1f90",
+  "auteur": "Bogdan Georgescu",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/montre.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.087,
+   0.093,
+   0.007
+  ],
+  "titre": "Pocket watch",
+  "triangles": 4498
+ },
+ "aero/ours": {
+  "adresse": "https://sketchfab.com/models/cb81496a28ba423eb5e3bd2149143bc8",
+  "auteur": "Hannah Eliason",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/ours.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.284,
+   0.379,
+   0.205
+  ],
+  "titre": "Craft Teddy Bear Photogrammetry",
+  "triangles": 4999
+ },
  "aero/palmier": {
   "adresse": "https://sketchfab.com/models/fc5680053bb54ff6bacae64be12200ad",
   "auteur": "SomeKevin",
@@ -424,6 +675,23 @@
   "titre": "FREE Cessna 172SP",
   "triangles": 42407
  },
+ "aero/pile_palettes": {
+  "adresse": "https://sketchfab.com/models/69a8bf23d8d841299045bf2f8001cf84",
+  "auteur": "HGowl",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/pile_palettes.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   3.047,
+   1.655,
+   1.19
+  ],
+  "titre": "Pallets and plastic barrels",
+  "triangles": 6000
+ },
  "aero/plante": {
   "adresse": "https://sketchfab.com/models/63355803f8ec4f4e84ebae2fb7d7265a",
   "auteur": "ouadierifi",
@@ -474,6 +742,23 @@
   ],
   "titre": "Airport Que Manager",
   "triangles": 1400
+ },
+ "aero/rack": {
+  "adresse": "https://sketchfab.com/models/4433c02e5d224bf998617ec8f282aa11",
+  "auteur": "Arsen Ismailov",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/rack.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   2.9,
+   2.879,
+   2.848
+  ],
+  "titre": "Worn Warehouse Shelf",
+  "triangles": 450
  },
  "aero/radar": {
   "adresse": "https://sketchfab.com/models/bc37c812cb4e4177897a86f270fba9a1",
@@ -695,6 +980,23 @@
   ],
   "titre": "Suitcase pair",
   "triangles": 1598
+ },
+ "aero/violon": {
+  "adresse": "https://sketchfab.com/models/06f60e7f2ccb48d1a6dbf15fbb1cebfb",
+  "auteur": "RafalTlalka",
+  "collision": "aucune",
+  "fichier": "res://assets/aero/violon.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "taille": [
+   0.6,
+   0.086,
+   0.254
+  ],
+  "titre": "Violin",
+  "triangles": 5000
  },
  "aero/voiturette": {
   "adresse": "https://sketchfab.com/models/5fd13a5303af4f3bbbba993dad35f788",
@@ -1123,6 +1425,25 @@
   ],
   "titre": "Baroque Framed Moonlight Painting",
   "triangles": 16634
+ },
+ "betes/chien": {
+  "adresse": "https://sketchfab.com/models/414a3970c7674bc0bedbab32350f56b6",
+  "animations": 8,
+  "auteur": "Chenchanchong",
+  "collision": "aucune",
+  "fichier": "res://assets/betes/chien.glb",
+  "licence": "CC BY 4.0",
+  "lod": true,
+  "qualite_min": 0,
+  "source": "Sketchfab",
+  "squelette": true,
+  "taille": [
+   1.32,
+   0.9,
+   0.898
+  ],
+  "titre": "Police Dog",
+  "triangles": 16717
  },
  "bijou/bagues": {
   "adresse": "https://sketchfab.com/models/ea5e0c11f2e046c993239ea1a3efcad7",

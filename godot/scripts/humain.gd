@@ -7,7 +7,7 @@ extends Node3D
 
 const PERSOS := {
 	"julien": "h", "marc": "h", "valcourt": "h", "roussel": "h", "sami": "h", "hubert": "h", "soldat": "h",
-	"elise": "f", "camille": "f", "pilote": "f", "ines": "f",
+	"elise": "f", "camille": "f", "pilote": "f", "ines": "f", "lina": "f",
 }
 const HUMEURS := {
 	"neutre": {}, "inquiet": {"inquiet": 0.55, "triste_g": 0.25, "triste_d": 0.25, "plisse_g": 0.1, "plisse_d": 0.1},

@@ -114,6 +114,11 @@ def retouche(a, base, opt):
         a[..., :3] = a[..., :3] * (1 - k) + np.clip(l * c * .82, 0, 1) * k
     a = a[::-1].copy()                                          # coordonnées de haut en bas pour les insignes
     if opt.get('golfeur'): golfeur(a, base)
+    if opt.get('pull') and base == 'body':                      # Lina : le haut magenta devient jaune
+        h, w = a.shape[:2]; yy, xx = np.mgrid[0:h, 0:w] / np.array([h, w], np.float32)[:, None, None]
+        k = np.clip((np.minimum(a[..., 0], a[..., 2]) - a[..., 1] - .06) * 9, 0, 1) * (yy < .9) * (xx > .32) * (xx < .68)
+        v = np.maximum(a[..., 0], a[..., 2])[..., None] / .75
+        a[..., :3] = a[..., :3] * (1 - k[..., None]) + np.clip(v * np.array(opt['pull'], np.float32), 0, 1) * k[..., None]
     for x0, y0, x1, y1, dx, dy in opt.get('effacer_' + base, []):  # insigne : recouvert par le tissu pris à (dx, dy)
         h, w = a.shape[:2]; X0, X1, Y0, Y1 = int(x0*w), int(x1*w), int(y0*h), int(y1*h); DX, DY = int(dx*w), int(dy*h)
         yy, xx = np.mgrid[Y0:Y1, X0:X1]

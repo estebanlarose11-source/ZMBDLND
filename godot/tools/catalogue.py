@@ -55,6 +55,7 @@ DOSSIERS = {
     "bijou":      (SKF, CC_BY, "aucune", 0),
     "bat":        (SKF, CC_BY, "aucune", 0),
     "bowling":    (SKF, CC_BY, "aucune", 0),
+    "betes":      (SKF, CC_BY, "aucune", 0),             # Rex, le chien (tools/chien.py)
     "aero":       (SKF, CC_BY, "aucune", 0),             # l'aéroport du chapitre 2 (tools/sketchfab/aeroport.mjs)
     "game":       ("ancien jeu web (à remplacer, R3)", "maison", "aucune", 0),
     "kit":        ("fait pour le jeu (Blender, tools/blender/kit/kit.py)", "maison", "grille", 0),

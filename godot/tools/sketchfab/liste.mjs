@@ -198,8 +198,9 @@ function normalize(doc, o) {
   return d.map((v) => +(v * s).toFixed(3));
 }
 // texte ou marque effacé : chaque rectangle est repeint de sa couleur médiane, avec un léger grain
-async function efface(doc, rects, mat) {
+async function efface(doc, rects, mat, toutes = false) {
   const tex = new Set();
+  if (toutes) for (const t of doc.getRoot().listTextures()) tex.add(t);         // gravé aussi dans le relief et la brillance
   for (const m of doc.getRoot().listMaterials()) { const t = m.getBaseColorTexture(); if (t && (!mat || new RegExp(mat).test(m.getName()))) tex.add(t); }
   for (const t of tex) {
     const img = sharp(Buffer.from(t.getImage()));
@@ -256,7 +257,7 @@ function morceaux(doc, bout) {
 export async function make(id, raw, o, outFile) {
   const doc = cloneDocument(await io.read(raw));
   cut(doc, o.keep, o.drop);
-  if (o.efface) await efface(doc, o.efface, o.effaceMat);                 // effaceMat = seulement cette matière
+  if (o.efface) await efface(doc, o.efface, o.effaceMat, o.effaceTout);                 // effaceMat = seulement cette matière
   if (o.effaces) for (const k in o.effaces) await efface(doc, o.effaces[k], k);   // par matière
   if (o.lisse) for (const m of doc.getRoot().listMaterials()) m.setNormalTexture(null).setMetallicRoughnessTexture(null).setRoughnessFactor(0.45).setMetallicFactor(0.6);   // lisse = sans relief (marque gravée)
   if (o.teinte) for (const m of doc.getRoot().listMaterials()) {
