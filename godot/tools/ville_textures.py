@@ -56,9 +56,9 @@ def pompiers():
     im = Image.open(SRC / "pompiers_4.webp").convert("RGBA").transpose(FLIP)
     W = (240, 240, 240, 255)
     K = (0, 0, 0, 255)
-    for box, text in [((12, 22, 500, 88), "INCENDIE"), ((240, 124, 500, 238), "18"),
-                      ((12, 296, 500, 350), "SAPEURS-POMPIERS"), ((12, 424, 500, 482), "SECOURS")]:
-        clear(im, box)
+    for box, text in [((14, 26, 240, 80), "INCENDIE"), ((240, 124, 500, 238), "18"),
+                      ((12, 296, 500, 350), "SAPEURS-POMPIERS"), ((14, 426, 350, 480), "SECOURS")]:
+        clear(im, (12, box[1], 500, box[3]) if box[0] < 20 else box)
         d = ImageDraw.Draw(im)
         x0, y0, x1, y1 = box
         fit(d, (x0 + 6, y0 + 5, x1 - 6, y1 - 5), text, W, 3, K)

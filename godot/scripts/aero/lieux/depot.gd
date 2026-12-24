@@ -30,7 +30,7 @@ func _auvents() -> void:
 				if x > b - 1: break
 				for e in [-1.0, 1.0]:
 					M.get_meta("peintre").ligne(Vector2(x - 2, z + e * 1.0), Vector2(x - 2, z + e * 6.4), 0.1, Color("#d9d8cf"), 0, 0, 0.0)
-					M.d.boite_r("blanc", Vector3(x, 0, z + e * 0.62), Vector3(0.34, 1.35, 0.24), 0); M.d.boite_r("bleu", Vector3(x, 1.0, z + e * 0.745), Vector3(0.26, 0.26, 0.01), 0, 7); M.d.boite_r("lampe_verte" if M.alea.randf() < 0.55 else "lampe_rouge", Vector3(x, 1.27, z + e * 0.745), Vector3(0.12, 0.03, 0.01), 0, 7); n.mur(x - 0.17, z + e * 0.62 - 0.12, x + 0.17, z + e * 0.62 + 0.12, 1.35)
+					M.alea.randf(); M.o("aero/borne", x, z + e * 0.55, 0.0 if e > 0 else PI, 0.85, 0.0); n.mur(x - 0.17, z + e * 0.62 - 0.12, x + 0.17, z + e * 0.62 + 0.12, 1.35)
 					var v := M.alea.randf()
 					var ry := PI / 2 if e > 0 else -PI / 2                 # l'avant (−x) vers l'allée
 					if v < 0.42: M.o("aero/voiturette", x, z + e * 3.6, ry + M.al(-0.05, 0.05), 1.0, 1.0); M.d.poutre("noir", Vector3(x, 0.9, z + e * 0.8), Vector3(x + 0.3, 0.1, z + e * 1.4), 0.03, 0.03); M.d.poutre("noir", Vector3(x + 0.3, 0.1, z + e * 1.4), Vector3(x, 0.6, z + e * 2.3), 0.03, 0.03)

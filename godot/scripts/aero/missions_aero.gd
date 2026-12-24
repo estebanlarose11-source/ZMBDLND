@@ -19,7 +19,7 @@ const LISTE := {
 const BUTIN := {"pull": "+25 VIE MAXIMUM", "objets": "UN PISTOLET-MITRAILLEUR", "rex": "REX TE SUIT", "boites": "TROUSSES ET MUNITIONS", "navette": "LA NAVETTE EST PRÊTE", "prix": "MUNITIONS",
 	"douanes": "UNE ARBALÈTE", "infirmerie": "SOINS GRATUITS À L'INFIRMERIE", "swing": "TROUSSES ET CIGARETTES", "boum": "MUNITIONS"}
 const PIECES := {"pare": ["le pare-buffle", "hangar2", -9.0, 14.0], "phares": ["les gros phares", "fret2", 10.0, 12.0], "moteur": ["le moteur gonflé", "hangar1", 8.0, 12.0]}
-const CIBLES := [Vector2(214, 286), Vector2(168, 300), Vector2(246, 318)]
+const CIBLES := [Vector2(218, 372), Vector2(252, 392), Vector2(268, 352)]
 const MEDAILLES := [[140.0, "OR"], [165.0, "ARGENT"], [200.0, "BRONZE"]]
 const BOUM := Vector2(951.0, 535.0)
 
@@ -58,7 +58,7 @@ func batir() -> void:
 	var pl: Dictionary = main.place("jeteeC", 1.5, 3.0)
 	lina = AeroSuiveur.new("lina"); add_child(lina); lina.set_meta("d", [Vector2(pl.p.x, pl.p.z), pl.n, M.reperes.jeteeC.yaw + PI])
 	# 3. Rex
-	pl = main.place("surete1", -1.6, 2.4)
+	pl = main.place("surete1", -1.8, 4.0)
 	rex = AeroSuiveur.new("rex"); add_child(rex); rex.set_meta("d", [Vector2(pl.p.x, pl.p.z), pl.n, M.reperes.surete1.yaw + PI])
 	# 2. les objets trouvés
 	var ou := [["jeteeB", 2.0, 5.0], ["satellite", 3.0, 6.0], ["jeteeA", -2.0, 5.0], ["bas1", 2.5, 4.0], ["vue_t2", 2.4, 1.6], ["jardin", 3.4, 3.2]]
@@ -79,10 +79,12 @@ func batir() -> void:
 	for i in 3: _prise("infirmerie:%d" % i, "ph/medical_box", ca[i], "Prendre la caisse médicale", _caisse.bind(i))
 	# 9. les fûts du practice
 	for c in CIBLES:
-		var f := M.modele("aero/futs_bleus"); f.position = Vector3(c.x, M.dehors.sol(c.x, c.y), c.y); add_child(f)
+		var f := M.modele("aero/futs_bleus", 1.0, 350.0); f.position = Vector3(c.x, M.dehors.sol(c.x, c.y), c.y); add_child(f)
 		var l := OmniLight3D.new(); l.position.y = 2.4; l.omni_range = 9.0; l.light_energy = 2.5; l.light_color = Color(1.0, 0.75, 0.25); f.add_child(l)
 		var b := MeshInstance3D.new(); var s := SphereMesh.new(); s.radius = 0.16; s.height = 0.32; b.mesh = s; b.position.y = 1.4; var mt := StandardMaterial3D.new(); mt.emission_enabled = true; mt.emission = l.light_color; mt.emission_energy_multiplier = 8.0; b.material_override = mt; f.add_child(b)
-		_cible_n.append([l, mt])
+		var ha := MeshInstance3D.new(); var qh := QuadMesh.new(); qh.size = Vector2(9, 9); ha.mesh = qh; ha.position.y = 1.8; ha.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; ha.visibility_range_end = 320.0
+		var mh := StandardMaterial3D.new(); mh.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; mh.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; mh.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; mh.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED; mh.albedo_texture = main.final.lueur; ha.material_override = mh; f.add_child(ha)      # on les voit du toit
+		_cible_n.append([l, mt, mh])
 	_bnode = MeshInstance3D.new(); var sp := SphereMesh.new(); sp.radius = 0.05; sp.height = 0.1; _bnode.mesh = sp; var mb := StandardMaterial3D.new(); mb.emission_enabled = true; mb.emission = Color.WHITE; mb.emission_energy_multiplier = 1.5; _bnode.material_override = mb; _bnode.visible = false; add_child(_bnode)
 	# 10. la citerne pleine
 	citerne = M.modele("aero/citerne"); citerne.position = Vector3(BOUM.x, M.dehors.sol(BOUM.x, BOUM.y), BOUM.y); add_child(citerne); M.dehors.boite(BOUM, Vector2(2.8, 14.8), 0.0, 3.0)
@@ -149,7 +151,7 @@ func partager() -> void:
 	if finie("pull"):
 		lina.suit = false; var r: Dictionary = M.reperes.survivant0; lina.poser(Vector2(r.x - cos(r.yaw) * 0.9, r.z + sin(r.yaw) * 0.9), r.n, r.yaw + PI)
 	if finie("rex"): rex.suit = true
-	for i in 3: var ok := a("swing:%d" % i); _cible_n[i][0].light_color = Color(0.2, 1.0, 0.4) if ok else Color(1.0, 0.75, 0.25); _cible_n[i][1].emission = _cible_n[i][0].light_color
+	for i in 3: var ok := a("swing:%d" % i); _cible_n[i][0].light_color = Color(0.2, 1.0, 0.4) if ok else Color(1.0, 0.75, 0.25); _cible_n[i][1].emission = _cible_n[i][0].light_color; _cible_n[i][2].albedo_color = _cible_n[i][0].light_color
 	for k in v:
 		if String(k).begins_with("m:navette:m:"):
 			var e := String(k).split(":"); main.voitures[int(e[4])].monter_piece(e[3])

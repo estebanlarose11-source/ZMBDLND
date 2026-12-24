@@ -13,6 +13,7 @@ var navette: AeroVoiturette            # celle de l'épave du début
 var camion: AeroCamion
 var epaves: Array = []
 var _feux: Array = []                  # les trois tiers de la piste [lampes, halos]
+var lueur: GradientTexture2D           # le point lumineux flou (feux de piste, cibles du golf)
 var _allume := [0.0, 0.0, 0.0]
 var vague := 0                         # 0 = pas commencée
 var a_venir := 0
@@ -147,7 +148,7 @@ func _allumer(i: int) -> void:
 ## Les feux de la piste nord : un point brillant et sa lueur au sol tous les 25 m, en trois tiers. Deux dessins par tiers.
 func _balisage() -> void:
 	var gt := GradientTexture2D.new(); gt.width = 64; gt.height = 64; gt.fill = GradientTexture2D.FILL_RADIAL; gt.fill_from = Vector2(0.5, 0.5); gt.fill_to = Vector2(1.0, 0.5)
-	var gr := Gradient.new(); gr.offsets = PackedFloat32Array([0.0, 0.12, 0.4, 1.0]); gr.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.75), Color(1, 1, 1, 0.14), Color(1, 1, 1, 0)]); gt.gradient = gr
+	var gr := Gradient.new(); gr.offsets = PackedFloat32Array([0.0, 0.12, 0.4, 1.0]); gr.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.75), Color(1, 1, 1, 0.14), Color(1, 1, 1, 0)]); gt.gradient = gr; lueur = gt
 	for t in 3:
 		var x0: float = [-1250.0, -400.0, 400.0][t]; var x1: float = [-400.0, 400.0, 1250.0][t]; var l := []
 		for k in range(ceili(x0 / 25.0), ceili(x1 / 25.0)):
@@ -158,11 +159,11 @@ func _balisage() -> void:
 		var f := []
 		for q in 2:
 			var mm := MultiMesh.new(); mm.transform_format = MultiMesh.TRANSFORM_3D; mm.use_colors = true
-			var qm := QuadMesh.new(); qm.size = Vector2(1.5, 1.5) if q == 0 else Vector2(9, 9); mm.mesh = qm; mm.instance_count = l.size()
-			for i in l.size(): mm.set_instance_transform(i, Transform3D(Basis() if q == 0 else Basis(Vector3.RIGHT, -PI / 2.0), l[i][0] + Vector3(0, 0.3 if q == 0 else 0.05, 0))); mm.set_instance_color(i, l[i][1])
+			var qm := QuadMesh.new(); qm.size = Vector2(3.4, 3.4) if q == 0 else Vector2(17, 17); mm.mesh = qm; mm.instance_count = l.size()
+			for i in l.size(): mm.set_instance_transform(i, Transform3D(Basis() if q == 0 else Basis(Vector3.RIGHT, -PI / 2.0), l[i][0] + Vector3(0, 0.35 if q == 0 else 0.06, 0))); mm.set_instance_color(i, l[i][1])
 			mm.visible_instance_count = 0
 			var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD; m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			m.albedo_texture = gt; m.vertex_color_use_as_albedo = true; m.albedo_color = Color(2.2, 2.2, 2.2, 1.0) if q == 0 else Color(1, 1, 1, 0.3); m.disable_receive_shadows = true
+			m.albedo_texture = gt; m.vertex_color_use_as_albedo = true; m.albedo_color = Color(2.2, 2.2, 2.2, 1.0) if q == 0 else Color(1, 1, 1, 0.55); m.disable_receive_shadows = true
 			if q == 0: m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
 			var n := MultiMeshInstance3D.new(); n.multimesh = mm; n.material_override = m; n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; n.visible = false; add_child(n); f.append(n)
 		_feux.append(f)

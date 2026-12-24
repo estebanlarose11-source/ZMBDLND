@@ -283,8 +283,20 @@ export async function make(id, raw, o, outFile) {
   }
   await doc.transform(textureCompress({ encoder: sharp, targetFormat: 'webp', quality: 86, resize: [o.tex || 1024, o.tex || 1024] }), prune());
   fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  if (o.trou) { trouer(doc, o.trou); await doc.transform(prune()); }
   await io.write(outFile, doc);
   console.log(`${id} : ${(fs.statSync(outFile).size / 1e6).toFixed(2)} Mo, ${t0} → ${tris(doc)} tri, ${dims.join(' × ')} m`);
+}
+// Retire les triangles tout entiers dans une boîte [x0, y0, z0, x1, y1, z1] du modèle fini (l'écusson d'une marque).
+function trouer(doc, b) {
+  let nb = 0;
+  for (const n of doc.getRoot().listNodes()) if (n.getMesh()) for (const p of n.getMesh().listPrimitives()) {
+    const a = p.getAttribute('POSITION'), m = n.getWorldMatrix(), ix = p.getIndices().getArray(), out = [], v = [];
+    const dans = (i) => { a.getElement(i, v); for (let k = 0; k < 3; k++) { const w = m[k] * v[0] + m[4 + k] * v[1] + m[8 + k] * v[2] + m[12 + k]; if (w < b[k] || w > b[k + 3]) return false; } return true; };
+    for (let t = 0; t < ix.length; t += 3) if (dans(ix[t]) && dans(ix[t + 1]) && dans(ix[t + 2])) nb++; else out.push(ix[t], ix[t + 1], ix[t + 2]);
+    if (out.length < ix.length) p.setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(out)).setBuffer(doc.getRoot().listBuffers()[0]));
+  }
+  console.log(`  ${nb} triangles retirés`);
 }
 export async function info(id, raw) {
   const doc = await io.read(raw), r = doc.getRoot();

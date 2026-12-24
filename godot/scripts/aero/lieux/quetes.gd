@@ -31,8 +31,8 @@ func _balises() -> void:
 	for i in 3:
 		var x: float = [-420.0, 100.0, 620.0][i]; var z := -731.0
 		M.d.boite("beton", x - 1.6, 0, z - 0.8, x + 1.6, 0.16, z + 0.8, 5); M.o("aero/armoire_elec", x, z, 0.0, 1.0, -1.0, 0.16); M.dehors.boite(Vector2(x, z), Vector2(1.9, 0.7), 0.0, 1.6)
-		M.panneau("BALISAGE NORD  ·  SECTEUR %d" % (i + 1), Vector3(x, 2.35, z - 0.1), 0, 2.8, 0.42, "jaune", Color("#17191a"))
-		for e in [-1.5, 1.5]: M.d.poutre("alu", Vector3(x + e, 0, z - 0.14), Vector3(x + e, 2.75, z - 0.14), 0.07, 0.07)
+		M.panneau("BALISAGE NORD  ·  SECTEUR %d" % (i + 1), Vector3(x, 2.4, z - 0.1), 0, 3.5, 0.42, "jaune", Color("#17191a"))
+		for e in [-1.5, 1.5]: M.d.poutre("alu", Vector3(x + e, 0, z - 0.2), Vector3(x + e, 2.75, z - 0.2), 0.07, 0.07)
 		M.d.fut("lampe_rouge", Vector3(x - 1.5, 2.75, z - 0.14), 0.09, 0.09, 0.16, 10); M.lampe(Vector3(x - 1.5, 3.0, z + 0.3), Color(1.0, 0.25, 0.12), 2.2, 13.0, false, 1.0)
 		M.repere("balise%d" % i, x, z + 1.7, 0.0)
 		for q in [[4.0, 1.0, 0.3], [5.4, 1.6, 1.4]]: M.o("aero/futs_bleus" if q[2] > 1.0 else "aero/pile_palettes", x + q[0], z + q[1], q[2])
@@ -52,7 +52,7 @@ func _prix() -> void:
 	var P: Object = M.get_meta("peintre"); var B := Color("#e9e6da"); var N := Color("#17181a")
 	for q in [[Vector2(-875, 322), Vector2(1, 0), Vector2(0, 1)], [Vector2(-86, 97), Vector2(0, 1), Vector2(1, 0)]]:
 		for i in 10: for j in 3: var c: Vector2 = q[0] + q[1] * (i - 4.5) * 0.8 + q[2] * (j - 1) * 0.8; P.ligne(c - q[2] * 0.4, c + q[2] * 0.4, 0.8, B if (i + j) % 2 else N, 0, 0, 0.0)
-	M.panneau("GRAND PRIX DU TARMAC\nRECORD DU PERSONNEL  ·  2 MIN 20", Vector3(-882.6, 2.5, 322), PI / 2, 3.6, 1.2, "blanc", Color("#8f2a1e")); M.d.poutre("alu", Vector3(-882.6, 0, 320.6), Vector3(-882.6, 3.1, 320.6), 0.08, 0.08); M.d.poutre("alu", Vector3(-882.6, 0, 323.4), Vector3(-882.6, 3.1, 323.4), 0.08, 0.08)
+	M.panneau("GRAND PRIX DU TARMAC\nRECORD  ·  2 MIN 20", Vector3(-882.5, 2.5, 322), PI / 2, 5.6, 1.2, "blanc", Color("#8f2a1e")); M.d.poutre("alu", Vector3(-882.6, 0, 319.6), Vector3(-882.6, 3.1, 319.6), 0.08, 0.08); M.d.poutre("alu", Vector3(-882.6, 0, 324.4), Vector3(-882.6, 3.1, 324.4), 0.08, 0.08)
 	M.repere("depart_prix", -875, 324, 0.0); M.repere("arrivee_prix", -86, 97, -PI / 2)
 
 ## Un tapis vert, un seau de balles : le practice du toit.

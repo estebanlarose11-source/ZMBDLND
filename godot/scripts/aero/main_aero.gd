@@ -9,6 +9,7 @@ var lum: AeroLumieres
 var histoire: AeroHistoire
 var envol: AeroEnvol
 var final: AeroFinal
+var _rangee := false                   # l'arme rangée (club de golf en main)
 var missions: AeroMissions
 var voitures: Array = []
 var voit: AeroVoiturette = null        # celle que l'on conduit
@@ -485,6 +486,8 @@ func _process(delta: float) -> void:
 		if not asc.is_empty(): _ascenseur(dt); P.update_camera(0.0)
 		elif voit == null and passager == null: _portes()
 		_elise_en_voiture()
+		if missions.golf: G.weapons.vm_root.visible = false; _rangee = true
+		elif _rangee: G.weapons.vm_root.visible = true; _rangee = false
 		if passager:
 			_asseoir(); P.update_camera(0.0); cam.position.y -= 0.2
 			if passager is AeroCamion: passager.camera(cam); G.weapons.vm_root.visible = false; P.torch.visible = false

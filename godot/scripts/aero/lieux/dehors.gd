@@ -149,14 +149,8 @@ func _fret() -> void:
 			var z := z0 + 12 + r * 14.0
 			for s in 2:
 				var a := x0 + 8 + s * 72.0; var L := 58.0; n.mur(a, z - 0.7, a + L, z + 0.7, 40)
-				for q in 11: for e in [-0.6, 0.6]: M.b.boite("bleu", a + q * 5.8 - 0.06, 0, z + e - 0.06, a + q * 5.8 + 0.06, 8.0, z + e + 0.06, 4)
-				for lv in 4:
-					var y := 0.15 + lv * 2.2
-					for e in [-0.6, 0.6]: M.b.boite("jaune", a, y - 0.12, z + e - 0.04, a + L, y, z + e + 0.04, 7)
-					for q in 20:
-						if M.alea.randf() < 0.3: continue
-						M.d.teinte = Color(M.choix(["#a8906c", "#9a8564", "#b8a683", "#7d8a94", "#d9d6cb"])); M.d.boite_r("platre_use", Vector3(a + 1.5 + q * 2.86, y, z), Vector3(M.al(1.4, 2.3), M.al(0.7, 1.8), 1.15), M.al(-0.04, 0.04))
-				M.d.teinte = Color.WHITE
+				for q in 80: if M.alea.randf() >= 0.3: for w in 4: M.alea.randf()      # (le même tirage qu'avant : rien d'autre ne bouge)
+				_rayonnage(a, z, L)
 		for k in 10: M.neon(x0 + 12 + (k % 5) * 31, 11.0, z0 + 20 + (k / 5) * 28, 3.0, 0.4, k % 3 != 1, 3.4, 22, "lampe", 1.0 if k == 6 else 0.0)
 		for k in 16: M.o(M.choix(["rue/palette", "camp/caisses", "ph/wooden_crate_02", "rue/cartons", "ph/hand_truck", "aero/chariot_bagages"]), M.al(x0 + 4, x1 - 4), M.al(z1 - 9, z1 - 4), M.al(0, 6)); 
 		for k in 8: M.infecte(M.al(x0 + 5, x1 - 5), M.al(z1 - 9, z1 - 3) if k % 2 else M.al(-450, -410), "fret%d" % (i + 1))
@@ -167,6 +161,25 @@ func _fret() -> void:
 		if M.alea.randf() < 0.35: continue
 		for k in M.alea.randi_range(1, 3): conteneur(x + M.al(-0.4, 0.4), z, k * 2.6, M.al(-0.03, 0.03), M.choix(["#8c3a2c", "#2f5570", "#4f6b52", "#a8a39a", "#b0803a", "#3b3f45"]))
 	M.avion("cargo", -1040, -545, 0.0, 1.0, -1, 0.7); M.avion("cargo", -900, -545, 0.12, 1.0, -1, 0.4)
+
+## Un rayonnage de fret : vrais racks de 4 m sur deux étages, chargés de caisses, de cartons et de palettes.
+func _rayonnage(a: float, z: float, L: float) -> void:
+	var R := RandomNumberGenerator.new(); R.seed = hash([roundi(a), roundi(z)]); var k := 1.4; var nb := int(L / 4.06)
+	for q in nb:
+		var x := a + L * (q + 0.5) / nb
+		for et in 2:
+			if et == 1 and R.randf() < 0.15: continue
+			var y := et * 2.076 * k; M.o("aero/rack", x, z, 0.0 if R.randf() < 0.5 else PI, k, 0.0, y)
+			for e in 3:
+				var h: float = y + [0.16, 0.95, 1.74][e] * k
+				if e == 2 and et == 0: continue
+				if R.randf() < 0.22: continue
+				match R.randi() % 5:
+					0: M.o("ph/wooden_crate_02", x - 0.9, z, R.randf_range(-0.1, 0.1), 0.9, 0.0, h); M.o("aero/carton_grand", x + 0.6, z, R.randf_range(-0.2, 0.2), 1.6, 0.0, h)
+					1: for j in 3: M.o("aero/carton_grand", x - 1.25 + j * 1.2, z + R.randf_range(-0.1, 0.1), R.randf_range(-0.15, 0.15), R.randf_range(1.4, 1.8), 0.0, h)
+					2: M.o("rue/cartons", x - 0.7, z, R.randf_range(-0.2, 0.2), 0.85, 0.0, h); M.o("aero/carton_haut", x + 1.1, z, R.randf_range(-0.6, 0.6), 1.5, 0.0, h)
+					3: for j in 4: M.o("ph/plastic_crate_02", x - 1.4 + j * 0.9, z, R.randf_range(-0.1, 0.1), 1.0, 0.0, h)
+					4: M.o("ph/old_military_crate", x - 0.6, z, PI / 2.0 * (R.randi() % 2), 0.9, 0.0, h); M.o("aero/carton_grand", x + 1.0, z, R.randf_range(-0.3, 0.3), 1.4, 0.0, h)
 
 func conteneur(x: float, z: float, y: float, ry: float, c: String) -> void:
 	M.b.teinte = Color(c).lerp(Color.WHITE, 0.15); M.b.boite_r("tole", Vector3(x, y, z), Vector3(12.2, 2.6, 2.44), ry, 5); M.b.teinte = Color.WHITE

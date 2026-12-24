@@ -76,6 +76,7 @@ func _process(_dt: float) -> void:
 func paint_objectives(list: VBoxContainer = null) -> void:
 	super(list)
 	var ol: VBoxContainer = list if list != null else obj_list
+	var deja := ol.get_child_count()
 	var m: AeroMissions = G.main.missions
 	if m == null: return
 	var fin: int = AeroMissions.LISTE.keys().filter(m.finie).size()
@@ -93,7 +94,10 @@ func paint_objectives(list: VBoxContainer = null) -> void:
 				var t := _label(v, m.etat(id)[0] if k == 1 else AeroMissions.LISTE[id][1], _ls("inter_s", 15, Color("#cfc7b6") if k == 1 else Color("#8d8778"), 1)); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.custom_minimum_size = Vector2(460, 0)
 			if k == 1 and list != null:
 				var b := Button.new(); b.text = "Ne plus suivre" if on else "Suivre"; b.focus_mode = Control.FOCUS_NONE; b.size_flags_vertical = Control.SIZE_SHRINK_CENTER; b.add_theme_font_size_override("font_size", 15); row.add_child(b)
+				for q in ["normal", "hover", "pressed"]: var bx := StyleBoxFlat.new(); bx.bg_color = Color("#6fc3ff", 0.34 if q == "hover" else 0.16); bx.set_corner_radius_all(4); bx.set_content_margin_all(7); bx.content_margin_left = 14; bx.content_margin_right = 14; b.add_theme_stylebox_override(q, bx)
 				b.pressed.connect(func(): m.changer_suivie(id); paint_objectives.call_deferred(list))
+	_gap(ol, 14)
+	for i in deja: ol.move_child(ol.get_child(0), -1)              # l'histoire passe dessous
 
 func show_over() -> void:
 	super()
