@@ -52,6 +52,10 @@ func lancer(f: String) -> void:
 			var v = m.voiturette_proche(false, 60.0)
 			if v: m.monter(v); if e.has("vx"): v.x = e.vx; v.z = e.vz; v.cap = e.vyaw; v.poser(9.0)
 			P.yaw = v.cap; m._asseoir()
+		if e.has("vus"): for k in e.vus: m.histoire.vus[k] = true
+		if e.has("vus"): m.missions.partager(); m.missions.suivie = e.get("suivie", ""); await _im(60)
+		if e.has("camion"): var c = m.final.camion; m.monter(c); c.x = e.camion[0]; c.z = e.camion[1]; c.cap = e.camion[2]; c.poser(9.0); c.sirene = 9.0 if "sirene" in c else 0.0; P.yaw = c.cap + float(e.get("dyaw", 0.0)); P.pitch = float(e.get("pitch", 0.0)); m._asseoir(); m._interact()
+		if e.has("golf"): m.missions.golf = true; m.missions.force = 0.6
 		if e.has("equipe"): var q = G.equipe.gens.get("elise"); if q: q.x = P.x - sin(P.yaw) * float(e.equipe[0]) + cos(P.yaw) * float(e.equipe[1]); q.z = P.z - cos(P.yaw) * float(e.equipe[0]) - sin(P.yaw) * float(e.equipe[1])
 		await _im(int(e.get("attend", 9)))
 		for i in 4: m.lum.suivre(m.cam.global_position, 0.4)      # les lampes du lieu, tout de suite à pleine lumière
@@ -105,5 +109,7 @@ func lancer(f: String) -> void:
 			await _clic(e.nom); m.set_process(true); G.hud.visible = true; continue
 		G.hud.visible = bool(e.get("hud", true))
 		G.hud.zone_t = 60.0; G.hud.msg_t = 60.0; G.time = maxf(G.time, 20.0); await _im(2)
+		if e.has("journal"): m.open_sac(); G.hud.sac_scr.set_tab("quetes"); await _im(4)
 		await _clic(e.nom); G.hud.visible = true
+		if e.has("journal"): m.close_sac()
 	print("PHOTOS FINIES"); get_tree().quit()

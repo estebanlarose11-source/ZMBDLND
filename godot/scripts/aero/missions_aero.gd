@@ -290,7 +290,7 @@ func interact() -> Variant:
 					vus()["m:navette:m:%s:%d" % [m[0], i]] = true; Sfx.play("horror_ferraille", -8.0, 1.3); partager()
 					if PIECES.keys().all(_monte): H.dit(["c2_na2"]); finir("navette"), 2.5, "piece")
 		if not finie("boum") and appat <= 0.0 and Vector2(P.x - BOUM.x, P.z - BOUM.y).length() < 8.5 and absf(P.x - BOUM.x) < 3.4:
-			return H._act("Accrocher l'alarme à la citerne", func(): H.dit(["c2_gb0", "c2_gb1"]); ouvrir("boum"); alarme(); Sfx.play("clunk"); if G.reseau.ami_la(): G.reseau.alarme(), 2.0, "alarme")
+			return H._act("Accrocher l'alarme à la citerne", func(): H.dit(["c2_gb0", "c2_gb1"]); ouvrir("boum"); alarme(); Sfx.play("clunk"); if G.reseau.ami_la(): G.reseau.citerne(), 2.0, "alarme")
 	var best = null; var bd := 1.9; var vue := Vector2(-sin(P.yaw), -cos(P.yaw))
 	for q in prises:
 		if q.n != AeroNiveau.actuel or a(q.cle): continue

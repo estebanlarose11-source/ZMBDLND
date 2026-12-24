@@ -101,6 +101,13 @@ func _duo_hote() -> void:
 	var d: Dictionary = G.sauve.etat("essai"); G.sauve.charger(JSON.parse_string(JSON.stringify(d))); await im(5)
 	dit(H.etape == 11 and AeroNiveau.actuel.nom == "hotel" and absf(G.player.y - 24.0) < 0.3, "partie rechargée : étape %d, %s, %.1f m" % [H.etape, AeroNiveau.actuel.nom, G.player.y])
 	await rdv("recharge")
+	# la fin et les quêtes, à deux
+	m.changer(m.M.dehors); H.va(16); var k = m.final.camion; await _pres_de(k, 2.6); m.monter(k); await im(5); etape(17); await rdv("camion")
+	await rdv("a_bord"); await _pousser(m.final.epaves[0]); await rdv("poussee")
+	m.descendre(); H.va(18); await att("l'invité a rallumé une armoire", func(): return H.vus.has("balise1")); await rdv("balise")
+	await att("Lina suit chez moi aussi", func(): return m.missions.lina.suit); await att("la quête de l'invité est finie ici", func(): return m.missions.finie("douanes"))
+	dit(G.player.guns.any(func(x): return x.id == "arbalete"), "l'hôte a sa récompense"); await rdv("quetes")
+	await pose("boum"); m.missions.appat = 0.0; await rdv("citerne"); await att("l'alarme de l'invité appelle les morts ici", func(): return m.missions.appat > 0.0 and _vivants() >= 5, 30.0); await rdv("fin")
 
 func _duo_invite() -> void:
 	_duo("invite"); var R = G.reseau; var H = m.histoire
@@ -130,6 +137,13 @@ func _duo_invite() -> void:
 	await att("la scène de Kerven ici, au bon étage", func(): return "c2_kerven" in G.cine.vues and AeroNiveau.actuel.nom == "hotel", 40.0); await fin_scene()
 	await rdv("kerven"); await rdv("recharge")
 	await att("reparti avec l'hôte", func(): return R.ami_la() and G.mode == "play" and H.etape == 11 and AeroNiveau.actuel.nom == "hotel", 20.0)
+	await rdv("camion"); m.changer(m.M.dehors); await att("le camion roule ici", func(): return R.conduit() is AeroCamion)
+	var k = m.final.camion; await _pres_de(k, 2.6); var w = m._interact(); dit(w != null and str(w.text.call()).contains("côté de"), "monter dans le camion"); if w: w.use.call()
+	await im(10); dit(m.passager == k, "passager du camion"); await rdv("a_bord"); await rdv("poussee"); await im(20)
+	dit(m.final.epaves[0].fini and absf(m.final.epaves[0].z + 770.0) > 20.0, "l'épave a bougé ici aussi (z %.0f)" % m.final.epaves[0].z); m.descendre()
+	await att("étape 18", func(): return H.etape == 18); await pose("balise1"); await agit("balisage"); await rdv("balise")
+	m.missions.noter("pull", "lina"); m.missions.finir("douanes"); await rdv("quetes")
+	await pose("boum"); G.player.x = 948.9; G.player.z = 535.0; await rdv("citerne"); await agit("alarme"); await rdv("fin")
 
 func _histoire() -> void:
 	G.cine.jouer("c2_ouverture"); await fin_scene()

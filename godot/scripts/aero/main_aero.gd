@@ -253,7 +253,7 @@ func _interact() -> Variant:
 			var monte: bool = P.y < (float(q.yb) + float(q.yh)) * 0.5
 			return {"text": func(): return G.shop.key() + ("  Monter · " + String(q.etage) if monte else "  Redescendre"), "use": prendre_ascenseur.bind(q, monte)}
 	var c: AeroVoiturette = G.reseau.conduit()
-	if c and AeroNiveau.actuel == M.dehors and Vector2(P.x - c.x, P.z - c.z).length() < 2.4 and absf(c.v) < 2.0:
+	if c and AeroNiveau.actuel == M.dehors and (Vector2(P.x - c.x, P.z - c.z).length() < 2.4 or c is AeroCamion and c.repousser(Vector2(P.x, P.z), 1.3) != Vector2(P.x, P.z)) and absf(c.v) < 2.0:
 		return {"text": func(): return "%s  Monter à côté de %s" % [G.shop.key(), G.reseau.ami.nom], "use": monter_passager.bind(c)}
 	var it = histoire.interact()
 	if it != null: return it

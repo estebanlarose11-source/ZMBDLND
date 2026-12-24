@@ -85,9 +85,9 @@ func _rattraper() -> void:
 	H.rattrape(int(D.etape), Vector2(ami.x, ami.z))
 
 ## L'alarme de la citerne, accrochée par l'un des deux.
-func alarme() -> void: _alarme.rpc_id(id_ami)
+func citerne() -> void: _citerne.rpc_id(id_ami)
 @rpc("any_peer", "call_remote", "reliable")
-func _alarme() -> void: G.main.missions.alarme()
+func _citerne() -> void: G.main.missions.alarme()
 
 ## Une épave que l'un pousse : l'autre la voit bouger.
 func epave(e: AeroEpave, fin: bool) -> void:
