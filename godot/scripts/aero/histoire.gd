@@ -19,10 +19,15 @@ const ETAPES := [
 	[6, "Remets le courant au sous-sol du terminal 1", "courant1", 23.0],
 	[6, "Trouve le dossier médical d'Élise au laboratoire", "labo", 24.0],
 	[7, "Monte à la vigie et rallume la radio", "radio_tour", 26.0],
-	[8, "Remplis les jerricans au dépôt de carburant", "carburant", 27.4],
-	[8, "Rapporte le carburant au petit avion du hangar 3", "petit_avion", 29.0],
-	[8, "Décolle", "petit_avion", 30.0],
+	[8, "Défends l'entrée de l'hôtel", "ascenseur_hotel", 26.4],
+	[9, "Remplis les jerricans au dépôt de carburant", "carburant", 27.0],
+	[9, "Prends le camion des pompiers à la caserne", "pompiers", 27.4],
+	[9, "Dégage la piste nord : pousse les trois épaves dans l'herbe", "pompiers", 27.9],
+	[9, "Rallume le balisage : trois armoires au bord de la piste nord", "balise1", 28.3],
+	[10, "Rapporte le carburant au petit avion du hangar 3", "petit_avion", 29.0],
+	[10, "Décolle", "petit_avion", 30.0],
 ]
+enum {RADIO = 13, DEFENSE, CARBURANT, CAMION, PISTE, BALISES, PLEIN_AVION, DECOLLE}
 const PLEIN := 60.0                    # secondes de pompe
 static var _donnees := {}
 
@@ -51,7 +56,7 @@ func batir() -> void:
 	for i in 5:
 		if not M.reperes.has("survivant%d" % i): continue
 		var h := _humain(noms[i], "survivant%d" % i, "repos" if gestes[i] == "assis" else gestes[i])
-		gens.append({"h": h, "ligne": ["c2_sv1", "c2_sv2", "c2_sv3", "c2_sv2", "c2_sv3"][i], "rep": "survivant%d" % i})
+		gens.append({"h": h, "ligne": ["c2_sv1", "c2_sv2", "c2_sv3", "c2_if0", "c2_sv4"][i], "rep": "survivant%d" % i})
 	kerven = _humain("kerven", "chef", "repos", 1.7)
 
 func _humain(id: String, rep: String, geste: String, devant := 0.0) -> Humain:
@@ -94,6 +99,19 @@ func rattrape(e: int, ici: Vector2) -> void:
 	if e >= 12 and not main.courant_ok: main.courant()
 	va(e)
 
+## L'objectif en toutes lettres : il suit ce que l'on fait.
+func objectif() -> String:
+	var F: AeroFinal = main.final
+	match etape:
+		1: if not vus.has("vc"): return "Prends la voiturette près de l'abri, puis cherche une arme au fret"
+		DEFENSE: return F.texte_defense()
+		CARBURANT: if pompe > 0.0: return "Tiens bon pendant que la pompe tourne"
+		PISTE:
+			if not main.voit is AeroCamion and G.reseau.conduit() == null: return "Remonte dans le camion des pompiers"
+			return "Pousse les épaves hors de la piste nord · %d sur 3" % F.degagees()
+		BALISES: return "Rallume le balisage de la piste nord · %d sur 3" % F.allumees()
+	return ETAPES[mini(etape, ETAPES.size() - 1)][1]
+
 ## Les scènes qui font avancer l'histoire.
 func scene(id: String) -> void:
 	match id:
@@ -102,7 +120,7 @@ func scene(id: String) -> void:
 			heure = 20.4; heure_but = 20.4; main.ciel_force()
 			G.cine.jouer(id, func(): va(7))
 		"c2_pharmacie": G.cine.jouer(id, func(): G.equipe.boite = false; va(9); dit(["c2_as1"]))
-		"c2_kerven": G.cine.jouer(id, func(): va(11))
+		"c2_kerven": G.cine.jouer(id, func(): va(11); dit(["c2_bo0"]); main.missions.ouvrir("boites"))
 		"c2_dossier": G.cine.jouer(id, func(): va(13); dit(["c2_to1"]))
 		"c2_depart": G.cine.jouer(id, func(): main.envol.commencer())
 
@@ -117,14 +135,29 @@ func pres(rep: String, r: float) -> bool:
 
 ## Où aller : le repère, ou le passage (ascenseur, escalier) qui mène à son niveau.
 func cible() -> Variant:
+	var F: AeroFinal = main.final
+	match etape:
+		1:
+			if not vus.has("vc") and not main.voit: return vers(F.navette.x, F.navette.z, M.dehors)
+		4:
+			var b = main.voiturette_proche(false, 400.0, true)
+			if b: return vers(b.x, b.z, M.dehors)
+		CAMION: return vers(F.camion.x, F.camion.z, M.dehors)
+		PISTE:
+			var e = F.epave_suivante()
+			if e and (main.voit is AeroCamion or G.reseau.conduit() is AeroCamion): return vers(e.x, e.z, M.dehors)
+			return vers(F.camion.x, F.camion.z, M.dehors)
+		BALISES:
+			var q = F.balise_suivante()
+			if q != null: return vers(q.x, q.y, M.dehors)
 	var e: Array = ETAPES[mini(etape, ETAPES.size() - 1)]
-	if etape == 4:
-		var b = main.voiturette_proche(false, 400.0)
-		if b: return Vector2(b.x, b.z)
 	if not M.reperes.has(e[2]): return null
 	var q: Dictionary = M.reperes[e[2]]
-	if q.n == AeroNiveau.actuel: return Vector2(q.x, q.z)
-	for vise in [q.n, M.dehors]:
+	return vers(q.x, q.z, q.n)
+
+func vers(x: float, z: float, n: AeroNiveau) -> Vector2:
+	if n == AeroNiveau.actuel: return Vector2(x, z)
+	for vise in [n, M.dehors]:
 		var best = null; var bd := 1e9
 		var l := []
 		for p in M.portes:
@@ -132,10 +165,11 @@ func cible() -> Variant:
 		for a in M.ascenseurs:
 			if vise in [a.bas, a.haut] and AeroNiveau.actuel in [a.bas, a.haut]: l.append(Vector2(a.x, a.z))
 		for c in l:
-			var d: float = c.distance_to(Vector2(G.player.x, G.player.z))
+			# le plus court en tout : jusqu'au passage, puis du passage au but
+			var d: float = c.distance_to(Vector2(G.player.x, G.player.z)) + c.distance_to(Vector2(x, z))
 			if d < bd: bd = d; best = c
 		if best != null: return best
-	return Vector2(q.x, q.z)
+	return Vector2(x, z)
 
 # ------------------------------------------------------------------ parler, prendre, allumer
 func _act(t: String, f: Callable, hold := 0.0, id := "") -> Dictionary:
@@ -153,18 +187,22 @@ func interact() -> Variant:
 		10: if pres("chef", 4.0): return _act("Parler à Kerven", scene.bind("c2_kerven"))
 		11: if pres("courant1", 3.2): return _act("Remettre le courant", _courant, 2.5, "courant")
 		12: if pres("labo", 4.0): return _act("Ouvrir le dossier 0611", scene.bind("c2_dossier"))
-		13: if pres("radio_tour", 3.5) or pres("vigie", 4.0): return _act("Rallumer la radio", func(): Sfx.play("clunk"); dit(["c2_to2", "c2_to3"]); va(14))
-		14: if pompe <= 0.0 and pres("carburant", 5.0): return _act("Ouvrir la vanne", _vanne, 1.5, "vanne")
-		15: if pres("petit_avion", 6.0): return _act("Faire le plein du petit avion", _plein, 2.0, "plein")
+		13: if pres("radio_tour", 3.5) or pres("vigie", 4.0): return _act("Rallumer la radio", func(): Sfx.play("clunk"); dit(["c2_to2", "c2_to3"]); va(DEFENSE))
+		CARBURANT: if pompe <= 0.0 and pres("carburant", 5.0): return _act("Ouvrir la vanne", _vanne, 1.5, "vanne")
+		PLEIN_AVION: if pres("petit_avion", 6.0): return _act("Faire le plein du petit avion", _plein, 2.0, "plein")
+	return null
+
+## Parler aux survivants de l'hôtel (après ce qu'il y a à faire tout près).
+func interact_gens() -> Variant:
 	if AeroNiveau.actuel != M.dehors and not occupe():
 		for g in gens:
 			if g.h.get_meta("n") == AeroNiveau.actuel and Vector2(g.h.position.x - G.player.x, g.h.position.z - G.player.z).length() < 2.0:
-				return _act("Parler", func(): g.h.dire(g.ligne, float(G.radio.lines[g.ligne].dur)); dit([g.ligne]))
+				return _act("Parler", func(): main.missions.parler(g))
 	return null
 
 func _relever() -> void:
 	G.equipe.sauver("elise", Vector2(M.reperes.elise.x, M.reperes.elise.z))
-	va(1); dit(["c2_fret", "c2_fret2", "c2_fret3"])
+	va(1); dit(["c2_fret", "c2_fret2", "c2_fret3", "c2_vc1"])
 func _soigner() -> void:
 	scene("c2_pharmacie")
 func _courant() -> void:
@@ -177,7 +215,7 @@ func _plein() -> void:
 
 const ELISE := ["c2_rou1", "c2_rou3", "c2_sat1", "c2_ph3", "c2_ss1"]
 func parler_elise() -> void:
-	var id: String = ["c2_fret", "c2_dep4", "c2_rou1", "c2_sat1", "c2_lum5", "c2_as1", "c2_ss1", "c2_do4"][clampi(etape / 2, 0, 7)]
+	var id: String = ["c2_fret", "c2_dep4", "c2_rou1", "c2_sat1", "c2_lum5", "c2_as1", "c2_ss1", "c2_do4"][clampi(etape / 2, 0, 7)] if etape <= RADIO else ["c2_df2", "c2_ca2", "c2_cm2", "c2_cm2", "c2_ba1", "c2_do4", "c2_do4"][etape - DEFENSE]
 	dit([id])
 	var a = G.equipe.gens.elise
 	if a.h: a.h.dire(id, float(G.radio.lines[id].dur))
@@ -190,11 +228,13 @@ func tick(dt: float) -> void:
 	var v = main.voit
 	match etape:
 		1:
-			if pres("fret1", 16.0) or P.guns.size() > 1: va(2)
+			if v and une_fois("vc"): dit(["c2_vc2"])
+			if pres("voiturettes", 34.0): va(2)
+			elif pres("fret1", 16.0) or P.guns.size() > 1: va(2)
 		2:
 			if pres("voiturettes", 34.0): dit(["c2_dep1"]); va(3)
 		4:
-			if v: dit(["c2_dep3", "c2_dep4"]); va(5)
+			if v and v != main.final.navette: dit(["c2_dep3", "c2_dep4"]); va(5)
 		5:
 			if v and v.parcours > 140.0 and une_fois("rou1"): dit(["c2_rou1", "c2_rou2"])
 			if v and v.parcours > 520.0 and une_fois("rou2"): dit(["c2_rou3", "c2_rou4"])
@@ -207,12 +247,15 @@ func tick(dt: float) -> void:
 			if AeroNiveau.actuel != M.dehors and M.reperes.chef.n == AeroNiveau.actuel: va(10)
 		11:
 			if M.reperes.courant1.n == AeroNiveau.actuel and une_fois("ss"): dit(["c2_ss1", "c2_ss2"])
-		14:
+		CARBURANT:
 			if pompe > 0.0:
 				pompe = maxf(0.0, pompe - dt)
 				G.hud.lieu("Jerricans · %d %%" % int((1.0 - pompe / PLEIN) * 100.0))
 				if int(pompe / 6.0) != int((pompe + dt) / 6.0): G.noise(Vector3(P.x, 1.0, P.z), 45.0, "cri")
-				if pompe <= 0.0: dit(["c2_ca2"]); va(15); G.say("JERRICANS PLEINS", Color("#cfe0c0"))
+				if pompe <= 0.0: dit(["c2_ca2", "c2_ca3", "c2_ca4"]); va(CAMION); G.say("JERRICANS PLEINS", Color("#cfe0c0"))
+	# arrivé au Satellite sans passer par le dépôt : l'histoire continue d'ici
+	if etape >= 1 and etape < 5 and z == "satellite": dit(["c2_sat1", "c2_sat2"]); va(6)
+	if v and v == main.final.navette and v.batterie < 0.05 and une_fois("vc3"): dit(["c2_vc3"])
 	# ceux de l'hôtel regardent qui passe
 	for g in gens + [{"h": kerven}]:
 		var h: Humain = g.h

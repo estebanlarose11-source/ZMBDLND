@@ -8,6 +8,8 @@ var ci: AeroCiel
 var lum: AeroLumieres
 var histoire: AeroHistoire
 var envol: AeroEnvol
+var final: AeroFinal
+var missions: AeroMissions
 var voitures: Array = []
 var voit: AeroVoiturette = null        # celle que l'on conduit
 var passager: AeroVoiturette = null    # celle où l'on est passager (à deux : l'autre conduit)
@@ -138,6 +140,9 @@ func _build() -> void:
 	await _ml("l'histoire")
 	_objets()
 	histoire.batir()
+	final = AeroFinal.new(); final.M = M; final.main = self; _aj(final, "Final"); final.batir()
+	missions = AeroMissions.new(); missions.M = M; missions.main = self; _aj(missions, "Missions"); missions.batir()
+	await _ml("les quêtes")
 	G.weapons.warm()
 	hud.make_icons()
 	G.player.reset(G.settings.mode if G.MODES.has(G.settings.mode) else "normal")
@@ -217,7 +222,7 @@ func start_game(diff: String, demo: bool) -> void:
 	asc = {}; courant_ok = false
 	M.dehors.entrer(); _apparitions(); _lieu = ""
 	_vider()
-	histoire.reset()
+	histoire.reset(); final.reset(); missions.reset()
 	for v in voitures: v.remettre()
 	for q in M.ascenseurs: q.e1[5] = q.yb; q.e2[5] = q.yh; cabines[q.nom].position.y = q.yb
 	super(diff, demo)
@@ -240,7 +245,7 @@ func attract(dt: float) -> void:
 	histoire.heure = 18.6
 
 func _interact() -> Variant:
-	if voit or passager: return {"text": func(): return G.shop.key() + "  Descendre de la voiturette", "use": descendre}
+	if voit or passager: return {"text": func(): return G.shop.key() + "  Descendre" + (" · Tir : la sirène" if voit is AeroCamion else " de la voiturette"), "use": descendre}
 	if not asc.is_empty(): return null
 	var P = G.player
 	for q in M.ascenseurs:
@@ -252,21 +257,29 @@ func _interact() -> Variant:
 		return {"text": func(): return "%s  Monter à côté de %s" % [G.shop.key(), G.reseau.ami.nom], "use": monter_passager.bind(c)}
 	var it = histoire.interact()
 	if it != null: return it
+	it = final.interact()
+	if it != null: return it
+	it = missions.interact()
+	if it != null: return it
+	it = histoire.interact_gens()
+	if it != null: return it
 	it = super()
 	if it != null: return it
 	var v = voiturette_proche(true, 2.1)
+	if v == null and AeroNiveau.actuel == M.dehors and final.camion.repousser(Vector2(P.x, P.z), 1.3) != Vector2(P.x, P.z) and not final.camion.occupee: v = final.camion
 	if v:
-		if histoire.etape < 4: return {"text": func(): return "Voiturette électrique · il faut la clé du bureau d'accueil", "use": func(): Sfx.play("deny", -6.0)}
+		if histoire.etape < 4 and not v.libre: return {"text": func(): return "Voiturette électrique · il faut la clé du bureau d'accueil", "use": func(): Sfx.play("deny", -6.0)}
 		if v.batterie <= 0.0: return {"text": func(): return "Voiturette électrique · batterie vide", "use": func(): Sfx.play("deny", -6.0); histoire.dit(["c2_bat"])}
-		return {"text": func(): return G.shop.key() + "  Conduire la voiturette", "use": monter.bind(v)}
+		return {"text": func(): return G.shop.key() + "  Conduire " + v.nom, "use": monter.bind(v)}
 	return null
 
 # ------------------------------------------------------------------ la voiturette
-func voiturette_proche(toutes: bool, r: float) -> Variant:
+func voiturette_proche(toutes: bool, r: float, navettes := false) -> Variant:
 	if AeroNiveau.actuel != M.dehors: return null
 	var best = null
 	for v in voitures:
 		if not toutes and v.batterie <= 0.0 or v.occupee and v != voit: continue
+		if navettes and v.libre: continue
 		var d := Vector2(G.player.x - v.x, G.player.z - v.z).length()
 		if d < r and absf(v.position.y - G.player.y) < 1.5: r = d; best = v
 	return best
@@ -298,6 +311,7 @@ func commandes_aero(I, dt: float) -> void:
 	if voit:
 		if not G.player.alive: descendre(); return
 		var av := voit.cap
+		if voit is AeroCamion and I.fire_p: voit.alarme()
 		voit.rouler(dt, clampf(I.mz, -1.0, 1.0), clampf(I.mx, -1.0, 1.0))
 		G.player.yaw += wrapf(voit.cap - av, -PI, PI)
 		_asseoir()
@@ -308,7 +322,8 @@ func commandes_aero(I, dt: float) -> void:
 		G.player.yaw += wrapf(passager.cap - _pcap, -PI, PI); _pcap = passager.cap
 		_asseoir()
 		I.mx = 0.0; I.mz = 0.0
-		for k in ["jump_p", "sprint_p", "sprint_k", "knife_p", "melee_p"]: I.set(k, false)
+		for k in ["jump_p", "sprint_p", "sprint_k", "knife_p", "melee_p"] + (["fire", "fire_p", "ads", "throw_p"] if passager is AeroCamion else []): I.set(k, false)
+	elif missions.commandes(I, dt): pass
 	elif not asc.is_empty(): I.jump_p = false; I.sprint_k = false
 
 func _asseoir() -> void:
@@ -423,7 +438,7 @@ func _peupler() -> void:
 		var zb = _peuple[i]
 		if not is_instance_valid(zb) or zb.gone or zb.dead: _peuple.erase(i); _tues[i] = G.time; continue
 		if Vector2(zb.x - P.x, zb.z - P.z).length() > 105.0 and not G.reseau.pres_ami(zb.x, zb.z, 80.0): G.zombies.erase(zb); zb.remove(); zb.queue_free(); _peuple.erase(i)
-	if G.t_on("noz") or G.mode != "play" or G.zone in ["hotel", "chambres", "terrasse"]: return
+	if G.t_on("noz") or G.mode != "play" or final.vague > 0 or G.zone in ["hotel", "chambres", "terrasse"]: return
 	var cap: int = [8, 11, 14, 16][clampi(int(G.settings.quality), 0, 3)]
 	if _peuple.size() >= cap: return
 	var best := -1; var bd := 70.0
@@ -470,13 +485,17 @@ func _process(delta: float) -> void:
 		if not asc.is_empty(): _ascenseur(dt); P.update_camera(0.0)
 		elif voit == null and passager == null: _portes()
 		_elise_en_voiture()
-		if passager: _asseoir(); P.update_camera(0.0); cam.position.y -= 0.2
-		elif voit: _asseoir(); P.update_camera(0.0); cam.position.y -= 0.2; G.weapons.vm_root.visible = false; P.torch.visible = false
+		if passager:
+			_asseoir(); P.update_camera(0.0); cam.position.y -= 0.2
+			if passager is AeroCamion: passager.camera(cam); G.weapons.vm_root.visible = false; P.torch.visible = false
+			else: G.weapons.vm_root.visible = true
+		elif voit: _asseoir(); P.update_camera(0.0); cam.position.y -= 0.2; G.weapons.vm_root.visible = false; P.torch.visible = false; if voit is AeroCamion: voit.camera(cam)
 		else:
 			for v in voitures:
-				if absf(v.x - P.x) < 3.0 and absf(v.z - P.z) < 3.0 and AeroNiveau.actuel == M.dehors:
+				var pr := 6.0 if v is AeroCamion else 3.0
+				if absf(v.x - P.x) < pr and absf(v.z - P.z) < pr and AeroNiveau.actuel == M.dehors:
 					var q: Vector2 = v.repousser(Vector2(P.x, P.z)); P.x = q.x; P.z = q.y
-		if G.mode == "play": histoire.tick(dt)
+		if G.mode == "play": histoire.tick(dt); final.tick(dt); missions.tick(dt)
 		_pt -= dt
 		if _pt <= 0.0: _pt = 0.35; _peupler(); _visibles()
 	elif G.mode == "cine": histoire.tick(0.0)

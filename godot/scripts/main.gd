@@ -1147,13 +1147,15 @@ func _process(delta: float) -> void:
 			if I.pause_p or I.b_p:
 				close_troc()
 		"sac":
-			if I.pause_p or I.b_p or I.sac_p:
+			if I.pause_p or I.b_p or I.sac_p or I.journal_p:
 				close_sac()
 		"play":
 			if I.pause_p:
 				pause()
 			elif I.sac_p:
 				open_sac()
+			elif I.journal_p:
+				open_sac(); hud.sac_scr.set_tab("quetes")
 		"fin":
 			if I.pause_p or I.b_p or I.a_p:
 				G.extraction.skip()

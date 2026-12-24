@@ -158,6 +158,8 @@ class Cross extends Control:
 ## Ce qui se dessine par-dessus la mini-carte : le joueur, les zombies proches, le repère de l'objectif, le nord.
 class MapOver extends Control:
 	var obj = null              # position (pixels) du repère, ou null
+	var obj2 = null             # la quête suivie (chapitre 2) : point bleu
+	var obj2_out := false
 	var obj_out := false        # repère hors de la carte : flèche sur le bord
 	var amis: Array = []        # à deux : [position, hors carte, cap à l'écran, à terre]
 	var north := Vector2.ZERO
@@ -180,6 +182,10 @@ class MapOver extends Control:
 		draw_colored_polygon(PackedVector2Array([p + d * 8.0, p - d * 4.0 + q * 6.0, p - d * 4.0 - q * 6.0]), col)
 
 	func _draw() -> void:
+		if obj2 != null:
+			var b := Color("#6fc3ff")
+			if obj2_out: _bord(obj2, b)
+			else: draw_circle(obj2, 7.0, Color(0, 0, 0, 0.6)); draw_circle(obj2, 5.0, b)
 		if obj != null:
 			var p: Vector2 = obj
 			var k := 0.5 + 0.5 * sin(t * 5.0)
@@ -2128,6 +2134,9 @@ func refresh_map() -> void:
 		map_tex.update(map_img)
 
 
+## Une deuxième cible sur la carte (la quête suivie au chapitre 2 : hud_aero.gd).
+func cible_quete() -> Variant: return null
+
 func _paint_map(dt: float) -> void:
 	if map_dirty: refresh_map()
 	var P = G.player
@@ -2167,6 +2176,12 @@ func _paint_map(dt: float) -> void:
 		map_over.obj = bord.call(q) if map_over.obj_out else q
 	else:
 		map_over.obj = null
+	var t2 = cible_quete()
+	map_over.obj2 = null
+	if t2 != null:
+		var q: Vector2 = to_px.call(t2)
+		map_over.obj2_out = not cadre.has_point(q)
+		map_over.obj2 = bord.call(q) if map_over.obj2_out else q
 	map_over.amis = []
 	if G.reseau and G.reseau.ami_la():
 		var A = G.reseau.ami

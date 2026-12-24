@@ -194,7 +194,7 @@ func _pompiers() -> void:
 	for k in 6: pt.append([x0 + 7 + k * 13.2, 5.6, 5.2])
 	halle(x0, 440, x1, 470, 8.0, 10.0, pt, "s", "brique", "pompiers", [[x0 + 5, 1.4, 2.3]])
 	M.texte("SAPEURS-POMPIERS DE L'AÉROPORT", Vector3(700, 6.7, 470.3), 0, 1.0, Color("#f0ece0"))
-	for k in 6: M.o("ville/pompiers", x0 + 7 + k * 13.2, 457 if k != 2 else 482, 2.56 + PI, 1.0) if k != 4 else null
+	for k in 6: M.o("ville/pompiers", x0 + 7 + k * 13.2, 457, PI, 1.0) if k != 4 and k != 2 else null
 	for k in 12: M.o(["bureau/vestiaire", "ph/korean_fire_extinguisher_01"][k % 2], x0 + 3 + k * 6, 441.4, 0); M.neon(x0 + 6 + k * 6.2, 7.4, 455, 2.0, 0.3, k % 3 == 0, 2.0, 12)
 	M.b.boite("brique", 742, 0, 446, 750, 24, 454, 5); n.mur(742, 446, 750, 454, 40)
 	M.fouiller(690, 443, "outils", 1.0); M.repere("pompiers", 700, 476, PI)

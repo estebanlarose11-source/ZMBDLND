@@ -69,7 +69,7 @@ func _dit(l: Array) -> void:
 
 func _ou_on_en_est() -> Dictionary:
 	var H: AeroHistoire = G.main.histoire
-	return {"etape": H.etape, "vus": H.vus.keys(), "pompe": snappedf(H.pompe, 1.0), "docs": G.docs.found.duplicate(), "vitres": G.vitres.state(), "objets": G.acces.items.keys()}
+	return {"etape": H.etape, "vus": H.vus.keys(), "pompe": snappedf(H.pompe, 1.0), "defense": [G.main.final.vague, G.main.final.reste()], "docs": G.docs.found.duplicate(), "vitres": G.vitres.state(), "objets": G.acces.items.keys()}
 
 func _rattraper() -> void:
 	var D := _distant
@@ -79,8 +79,28 @@ func _rattraper() -> void:
 	G.vitres.partager(D.get("vitres", []))
 	if G.cine.actif: return
 	for k in D.vus: H.vus[k] = true
-	if float(D.pompe) > 0.0 and H.pompe <= 0.0 and H.etape == 14: H.pompe = float(D.pompe)
+	G.main.missions.partager()
+	if invite: G.main.final._loin = D.get("defense", [0, 0])
+	if float(D.pompe) > 0.0 and H.pompe <= 0.0 and H.etape == AeroHistoire.CARBURANT: H.pompe = float(D.pompe)
 	H.rattrape(int(D.etape), Vector2(ami.x, ami.z))
+
+## L'alarme de la citerne, accrochée par l'un des deux.
+func alarme() -> void: _alarme.rpc_id(id_ami)
+@rpc("any_peer", "call_remote", "reliable")
+func _alarme() -> void: G.main.missions.alarme()
+
+## Une épave que l'un pousse : l'autre la voit bouger.
+func epave(e: AeroEpave, fin: bool) -> void:
+	if fin: _epave_fin.rpc_id(id_ami, e.num, e.x, e.z, e.ry)
+	else: _epave.rpc_id(id_ami, e.num, e.x, e.z, e.ry)
+@rpc("any_peer", "call_remote", "unreliable_ordered", 6)
+func _epave(i: int, x: float, z: float, ry: float) -> void:
+	var e: AeroEpave = G.main.final.epaves[clampi(i, 0, 2)]
+	if not e.fini: e.x = x; e.z = z; e.ry = ry; e.placer()
+@rpc("any_peer", "call_remote", "reliable")
+func _epave_fin(i: int, x: float, z: float, ry: float) -> void:
+	var e: AeroEpave = G.main.final.epaves[clampi(i, 0, 2)]
+	e.x = x; e.z = z; e.ry = ry; e.fini = true; e.placer()
 
 func _jouer_loin(id: String) -> void:
 	var m = G.main

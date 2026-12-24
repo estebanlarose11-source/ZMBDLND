@@ -50,6 +50,7 @@ func asseoir(t: Transform3D) -> void:
 	var a: Allie = gens.elise
 	if a.etat != 2: return
 	assise = true
+	if G.main.voit is AeroCamion or G.main.passager is AeroCamion or G.reseau.conduit() is AeroCamion: a.visible = false; a.x = t.origin.x; a.z = t.origin.z; a.position = t.origin; return
 	a.global_transform = t; a.x = t.origin.x; a.z = t.origin.z; a.visible = true; a.v = Vector2.ZERO
 	a.yaw = t.basis.get_euler().y
 	if a.h:

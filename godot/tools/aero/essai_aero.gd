@@ -28,7 +28,7 @@ func fin_scene() -> void:
 	while (G.cine.actif or G.mode == "cine") and n < 900: await im(1); n += 1
 	G.radio.queue.clear(); G.radio.playing = ""; G.radio.sub_left = 0.0
 	await im(2)
-func etape(i: int) -> void: dit(m.histoire.etape == i, "étape %d « %s » (est à %d)" % [i, AeroHistoire.ETAPES[mini(i, 16)][1], m.histoire.etape])
+func etape(i: int) -> void: dit(m.histoire.etape == i, "étape %d « %s » (est à %d)" % [i, AeroHistoire.ETAPES[mini(i, 20)][1], m.histoire.etape])
 
 func lancer(q: String) -> void:
 	m = G.main
@@ -158,10 +158,122 @@ func _histoire() -> void:
 	await pose("courant1"); await agit("courant"); etape(12)
 	await pose("labo"); await agit("dossier"); etape(13)
 	await pose("radio_tour"); await agit("radio"); etape(14)
-	await pose("carburant"); await agit("vanne"); await im(1900); etape(15)
+	dit(H_reste() == 0, "personne tant qu'on n'est pas à l'hôtel"); await pose("ascenseur_hotel"); await _vagues(); etape(15)
+	await pose("carburant"); await agit("vanne"); await im(1900); etape(16)
+	var c = m.final.camion; await _pres_de(c, 2.6); await agit("Conduire le camion"); await im(3); etape(17)
+	for e in m.final.epaves: await _pousser(e)
+	etape(18); await agit("Descendre")
+	for i in 3: await pose("balise%d" % i); await agit("balisage")
+	await im(100); etape(19); dit(m.final._feux[1][0].multimesh.visible_instance_count > 50, "la piste brille")
 	await pose("petit_avion"); await agit("plein"); await im(30)
 	dit(G.mode == "fin", "le décollage joue (mode %s)" % G.mode)
 	await im(1150); dit(G.mode == "over", "écran de fin (mode %s)" % G.mode)
+
+func H_reste() -> int: return m.final.reste()
+## Les trois vagues de l'hôtel : on tue tout ce qui arrive.
+func _vagues() -> void:
+	var total := 0; var maxi_ := 0; var n := 0
+	while m.histoire.etape == 14 and n < 5000:
+		await im(1); n += 1
+		var v := _vivants(); maxi_ = maxi(maxi_, v)
+		if n % 20 == 0:
+			for zb in G.zombies:
+				if not zb.dead: total += 1; G.weapons.damage_zombie(zb, 9999.0, false, "gun", Vector3(zb.x, zb.gy() + 1.0, zb.z)); break
+	dit(total >= 33, "%d morts en trois vagues (%d images)" % [total, n]); dit(maxi_ <= 11, "jamais plus de %d à la fois" % maxi_)
+## Le camion arrive droit sur l'épave et la sort de la piste.
+func _pousser(e) -> void:
+	var c = m.final.camion; var s := -1.0 if e.z > -770.0 else 1.0
+	c.x = e.x; c.z = e.z + s * 12.0; c.cap = 0.0 if s > 0.0 else PI; c.v = 0.0; c.poser(9.0)
+	for k in 1500:
+		G.inp.mz = 1.0; c.rouler(1.0 / 30.0, 1.0, clampf(wrapf(atan2(c.x - e.x, c.z - e.z) - c.cap, -PI, PI) * -2.0, -1.0, 1.0)); m.final.tick(1.0 / 30.0)
+		if k % 10 == 0: await im(1)
+		if e.fini: break
+	dit(e.fini, "épave %d hors de la piste (z %.0f, x %.0f)" % [e.num, e.z, e.x])
+
+## Le camion trouve-t-il un passage de la caserne à la piste nord ?
+func _passage() -> void:
+	var c = m.final.camion; var vu := {}; var f := [Vector2i(roundi(c.x / 3.0), roundi(c.z / 3.0))]; vu[f[0]] = f[0]; var i := 0; var but := Vector2i(roundi(480 / 3.0), roundi(-745 / 3.0)); var ok2 := false
+	var ouvert := func(q: Vector2) -> bool: return Grid.collide(q, 1.45).distance_to(q) < 0.02 and c._permis(q, 0.0)
+	dit(ouvert.call(Vector2(c.x, c.z)), "le camion n'est dans rien")
+	while i < f.size():
+		var k: Vector2i = f[i]; i += 1
+		if k == but: ok2 = true; break
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var w: Vector2i = k + d
+			if not vu.has(w) and ouvert.call(Vector2(w) * 3.0) and ouvert.call((Vector2(w) + Vector2(k)) * 1.5): vu[w] = k; f.append(w)
+	var l := 0; var t := ""
+	if ok2:
+		var k: Vector2i = but
+		while vu[k] != k: k = vu[k]; l += 3; if l % 90 == 0: t = "(%d,%d) " % [k.x * 3, k.y * 3] + t
+	dit(ok2, "chemin du camion : %d m, %d cases · %s" % [l, i, t])
+
+## Les quêtes de l'aéroport, une par une.
+func _quetes() -> void:
+	var Q = m.missions; var H = m.histoire; var P = G.player
+	await pose("elise", -1.5); await agit("Aider")
+	dit(Q.prises.size() == 6 + 5 + 3 + 4 + 3, "%d choses à trouver" % Q.prises.size())
+	for q in Q.prises:
+		if q.n != AeroNiveau.actuel: m.changer(q.n)
+		P.x = q.p.x; P.z = q.p.z; await im(1); Grid.flow_now(P.x, P.z)
+		var c := Grid.collide(Vector2(q.p.x, q.p.z), 0.2); var pres := false
+		for i in 12: var w := Vector2(q.p.x, q.p.z) + Vector2.from_angle(i * TAU / 12.0) * 1.3; pres = pres or Grid.walkable(Grid.cell_at(w.x, w.y)) and Grid.collide(w, 0.3).distance_to(w) < 0.05
+		dit(pres and (q.reste or c.distance_to(Vector2(q.p.x, q.p.z)) < 0.25), "%s posé au %s (%.0f, %.1f, %.0f)" % [q.cle, q.n.nom, q.p.x, q.p.y, q.p.z])
+	var va_a := func(q):
+		if q.n != AeroNiveau.actuel: m.changer(q.n)
+		P.x = q.p.x; P.z = q.p.z + 0.5; P.y = q.p.y; P.yaw = 0.0
+	# 1 Lina
+	m.changer(Q.lina.niv); P.x = Q.lina.x; P.z = Q.lina.z + 1.4; P.y = Q.lina.position.y; await im(3); await agit("petite fille"); dit(Q.lina.suit, "Lina suit")
+	await pose("survivant0", 1.0); await im(40); dit(Q.finie("pull") and P.hp_max == 125.0, "Lina rendue à sa mère, vie %d" % P.hp_max)
+	# 3 Rex
+	m.changer(Q.rex.niv); P.x = Q.rex.x + 1.2; P.z = Q.rex.z; P.y = Q.rex.position.y; await im(3); await agit("chien"); dit(Q.rex.suit, "Rex suit")
+	await pose("satellite"); await im(60); dit(Vector2(Q.rex.x - P.x, Q.rex.z - P.z).length() < 8.0 and Q.rex.niv == AeroNiveau.actuel, "Rex a suivi au Satellite")
+	# ce qui se ramasse
+	for q in Q.prises:
+		if q.reste: continue
+		va_a.call(q); await im(3); var it = m._interact(); var t: String = str(it.text.call()) if it else "rien"
+		dit(it != null and t.contains(q.t), "%s : %s" % [q.cle, t])
+		if it: it.use.call(); await im(1); if G.mode == "lire": G.docs.close()
+		await fin_scene()
+	dit(Q.finie("boites"), "les cinq enregistreurs")
+	var g = m.M.reperes.survivant2; await pose("survivant2", 1.0); await agit("Parler"); dit(Q.finie("objets") and P.guns.any(func(x): return x.id == "kdw"), "objets rapportés")
+	for q in Q.prises: if q.reste: va_a.call(q); P.z += 0.9; await im(3); await agit("4 · 1 · 7")
+	dit(Q.finie("douanes") and P.guns.any(func(x): return x.id == "arbalete"), "coffre ouvert")
+	await pose("infirmerie"); await agit("caisses"); dit(Q.finie("infirmerie"), "infirmerie servie"); P.hp = 30.0; await agit("soigner"); dit(P.hp == P.hp_max, "soigné")
+	# 5 la navette
+	var v = m.voitures[0]; await pose("atelier", -2.0); v.x = P.x + 4.0; v.z = P.z + 4.0; v.poser(9.0); await im(2)
+	for k in 3: await agit("Monter")
+	dit(Q.finie("navette") and v.bricole.size() == 3 and v.vmax > 12.0, "navette montée (%.1f m/s)" % v.vmax)
+	# 6 le grand prix
+	v.x = -875.0; v.z = 322.0; v.cap = 0.0; v.v = 0.0; v.poser(9.0); H.vus["vc"] = true; H.va(6); await _pres_de(v); m.monter(v); await im(130); dit(Q.course >= 0.0, "départ donné")
+	for p in Q.PORTES: v.x = p.x; v.z = p.y; v.v = 0.0; await im(20)
+	dit(Q.finie("prix") and Q.a("prix:0"), "arrivé, médaille d'or"); m.descendre()
+	# 9 le golf
+	await pose("swing"); await agit("club"); dit(Q.golf, "club en main")
+	for c in Q.CIBLES:
+		var gagne := false
+		for f in range(4, 40):
+			P.yaw = atan2(P.x - c.x, P.z - c.y); Q._frapper(f / 40.0)
+			while not Q.balle.is_empty(): Q._balle(1.0 / 60.0)
+			if Q.a("swing:%d" % Q.CIBLES.find(c)): gagne = true; print("    dose %.2f à %.0f m" % [f / 40.0, Vector2(P.x, P.z).distance_to(c)]); break
+		dit(gagne, "fût (%d, %d) à portée" % [c.x, c.y])
+	await im(3); dit(Q.finie("swing") and not Q.golf, "golf fini")
+	# 10 le grand boum
+	await pose("boum"); P.x = 948.9; P.z = 535.0; await im(3); await agit("alarme"); P.x = 951.0; P.z = 575.0; P.yaw = 0.0; P.pitch = 0.0; await im(500)
+	print("    morts autour : ", G.zombies.size(), " appat ", Q.appat); P.x = 951.0; P.z = 575.0; P.yaw = 0.0; P.pitch = 0.0; await im(2); G.shot_t = G.time; Q._boum(0.01); await im(3)
+	dit(Q.finie("boum") and Q.citerne.visible, "boum (%d morts)" % G.kills)
+	dit(Q.recus.size() == 10, "dix quêtes finies (%d)" % Q.recus.size())
+	# la sauvegarde garde tout
+	G.sauve.write("essai"); m.start_game("normal", false); await im(3); dit(Q.recus.is_empty() and not Q.rex.suit and v.bricole.is_empty(), "partie neuve : rien n'est fait")
+	G.sauve.load_game(); await im(5); dit(Q.recus.size() == 10 and Q.rex.suit and v.bricole.size() == 3 and P.hp_max == 125.0, "partie relue : tout est là")
+	G.sauve.erase(); G.hud.sac_scr.set_tab("quetes"); await im(3); dit(true, "journal dessiné")
+
+## Le grand boum pour de vrai : les morts viennent-ils à la citerne ?
+func _boum() -> void:
+	var Q = m.missions; var P = G.player; m.histoire.va(6)
+	await pose("boum"); P.x = 948.9; P.z = 535.0; await im(3); await agit("alarme"); P.x = 951.0; P.z = 579.0; P.yaw = 0.0
+	for k in 14:
+		await im(100); var pr := G.zombies.filter(func(z): return not z.dead and Vector2(z.x - 951, z.z - 535).length() < 17.0).size(); print("    %d s : %d morts, %d près de la citerne" % [k * 3.3 + 3, G.zombies.size(), pr])
+	G.shot_t = G.time; P.x = 951.0; P.z = 579.0; P.yaw = 0.0; P.pitch = 0.0; await im(2); G.shot_t = G.time; Q._boum(0.01); await im(2); dit(G.kills >= 8, "%d morts d'un coup" % G.kills)
 
 ## La sauvegarde : écrite, relue, sans toucher à celle du chapitre 1.
 ## Le menu des chapitres : les lignes, les textes, puis on passe pour de vrai au chapitre 1 (le jeu se relance).
@@ -199,7 +311,7 @@ func _sauve() -> void:
 	G.sauve.erase()
 
 func _portes() -> void:
-	m.histoire.va(16)
+	m.histoire.va(20)
 	for p in m.M.portes:
 		for sens in [1, -1]:
 			var de: AeroNiveau = p.bas if sens > 0 else p.haut

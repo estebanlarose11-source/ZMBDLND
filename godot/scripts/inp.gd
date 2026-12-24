@@ -26,6 +26,7 @@ var heal_p := false               # H ou croix bas : trousse de soin
 var torch_p := false              # L ou croix haut : lampe torche
 var throw_p := false              # G ou LB : lancer une bouteille, une brique (étape 20)
 var ordre_p := false              # N ou croix droite : ordre aux compagnons
+var journal_p := false            # J : le journal des quêtes
 var sac_p := false                # Tab ou Select : le sac (H4)
 var shake_p := false              # T ou gauche de la croix : secouer la lampe (étape 23)
 var hold_pad := false             # clic du stick gauche maintenu : retenir son souffle à la lunette (étape 23)
@@ -176,6 +177,7 @@ func poll() -> void:
 	swap_to = -1
 	swap_p = py or _wheel != 0 or k1 or k2 or k3
 	sac_p = _ke(G.key_of("inventaire")) or pback
+	journal_p = _ke(G.key_of("journal"))
 	if k1: swap_to = 0
 	elif k2: swap_to = 1
 	elif k3: swap_to = 2

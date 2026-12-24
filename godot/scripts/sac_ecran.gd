@@ -663,8 +663,9 @@ func _draw_map(o: Vector2) -> void:
 	layer.draw_colored_polygon(a, Color.WHITE)
 	var P = G.player
 	var R: float = 95.0 if G.zone == "ville" else 60.0
-	var tg = G.radio.target() if G.radio else null
-	if tg != null:
+	for cb in [[hud.cible_quete() if hud else null, Color("#6fc3ff")], [G.radio.target() if G.radio else null, Color("#ffd84a")]]:
+		var tg = cb[0]
+		if tg == null: continue
 		var fwd := Vector2(-sin(P.yaw), -cos(P.yaw))
 		var right := Vector2(cos(P.yaw), -sin(P.yaw))
 		var d: Vector2 = tg - Vector2(P.x, P.z)
@@ -672,7 +673,7 @@ func _draw_map(o: Vector2) -> void:
 		if q.length() > 320.0: q = q.normalized() * 320.0
 		var p := c + q
 		layer.draw_circle(p, 12.0, Color(0, 0, 0, 0.7))
-		layer.draw_circle(p, 8.0, Color("#ffd84a"))
+		layer.draw_circle(p, 8.0, cb[1])
 	_txt("CARTE", o + Vector2(440, 230), "bebas", 54, Color("#f3ece0"))
 	_wrap("Ce que tu as vu autour de toi, l'avant en haut. Le point jaune : l'objectif de la radio.\nLe plan complet de chaque zone est affiché aux bornes d'interphone.", o + Vector2(440, 280), "inter_s", 18, Color("#cfc7b6"), 340)
 	if G.radio:

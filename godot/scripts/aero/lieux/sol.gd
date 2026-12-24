@@ -247,7 +247,7 @@ func _mats() -> void:
 			for e in [-17.5, 17.5]: balise(x, z + e, "lampe_bleue" if M.alea.randf() < 0.7 else "lampe_eteinte")
 	for p in PISTES:
 		for x in range(-1240, 1241, 50):
-			for e in [-32.0, 32.0]: balise(x, p[1] + e, "lampe" if M.alea.randf() < 0.55 else "lampe_eteinte")
+			for e in [-32.0, 32.0]: balise(x, p[1] + e, "lampe" if M.alea.randf() < 0.55 and p[1] > 0 else "lampe_eteinte")      # la piste nord attend qu'on rallume (final.gd)
 		for k in 14:
 			for e in [-1.0, 1.0]: balise(1252 * e, p[1] - 26 + k * 4, "lampe_rouge" if e > 0 else "lampe_verte")
 

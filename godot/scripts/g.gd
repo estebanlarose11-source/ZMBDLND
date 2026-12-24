@@ -111,7 +111,7 @@ const KEYS := {
 	"utiliser": ["Utiliser, acheter", KEY_E], "recharger": ["Recharger", KEY_R], "couteau": ["Couteau", KEY_V],
 	"soin": ["Trousse de soin", KEY_H], "lampe": ["Lampe torche", KEY_L],
 	"lancer": ["Lancer (bouteille, brique)", KEY_G], "secouer": ["Secouer la lampe", KEY_T],
-	"inventaire": ["Sac (inventaire)", KEY_TAB], "ordre": ["Ordre aux compagnons", KEY_N], "menu": ["ZMBD menu", KEY_F1],
+	"inventaire": ["Sac (inventaire)", KEY_TAB], "ordre": ["Ordre aux compagnons", KEY_N], "journal": ["Journal des quêtes", KEY_J], "menu": ["ZMBD menu", KEY_F1],
 }
 ## Records par mode (user://records.cfg) : meilleur score, meilleur temps de victoire (0 = pas encore gagné).
 var records := {}

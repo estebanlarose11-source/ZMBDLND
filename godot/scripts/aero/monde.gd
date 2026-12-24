@@ -57,7 +57,7 @@ func construire(pas: Callable) -> void:
 	dehors = niveau("ville", X0, Z0, X1, Z1)
 	set_meta("ouvertes", ["B2", "D2", "S04"])
 	n = dehors
-	for l in [["sol", "Le tarmac et les pistes"], ["terminal", "Les terminaux"], ["satellite", "Le Satellite"], ["hotel", "L'hôtel"], ["dehors", "Les hangars et le fret"], ["depot", "Le dépôt des voiturettes"], ["cabines", "Les avions"]]:
+	for l in [["sol", "Le tarmac et les pistes"], ["terminal", "Les terminaux"], ["satellite", "Le Satellite"], ["hotel", "L'hôtel"], ["dehors", "Les hangars et le fret"], ["depot", "Le dépôt des voiturettes"], ["cabines", "Les avions"], ["quetes", "Les quêtes"]]:
 		n = dehors
 		if not ResourceLoader.exists("res://scripts/aero/lieux/%s.gd" % l[0]) or (seuls.size() > 0 and l[0] != "sol" and not l[0] in seuls): continue
 		var c = load("res://scripts/aero/lieux/%s.gd" % l[0]).new()
@@ -107,11 +107,35 @@ func _boite(me: Mesh, xf: Transform3D) -> AABB:
 	var b := am.get_aabb()
 	return b
 
+## Véhicules rangés de travers dans leur scène d'origine : l'angle qui met leur longueur sur +Z (mesuré pour le chapitre 1, act2.gd),
+## et ceux dont les inscriptions ont été refaites en français.
+const VEH_YAW := {"ville/police": -39.9, "ville/ambulance": -70.1, "ville/pompiers": -144.95, "ville/coupe": -107.9, "ville/suv": -104.75, "ville/taxi": -141.95,
+	"ville/familiale": -39.35, "ville/police_brulee": -14.1, "ville/police_retournee": -0.9, "ville/citadine": -36.75, "ville/compacte": -147.5,
+	"ville/berline": 1.6, "ville/tout_terrain": -72.1, "ville/monospace": -73.35, "ville/bus": -181.15}
+const FR := {"ville/police": "police_4", "ville/pompiers": "pompiers_4", "ville/bus": "bus_4"}
+func _franciser(r: Node3D, t: String) -> void:
+	for mi in r.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i) as BaseMaterial3D
+			if m and m.albedo_texture and m.albedo_texture.resource_path.get_file() == t + ".webp": m.albedo_texture = load("res://assets/ville_fr/%s_fr.webp" % t)
+
+## Un modèle à part, que l'on peut déplacer ou prendre (épave que l'on pousse, objet trouvé…) : centré, posé sur son point.
+func modele(id: String, s := 1.0, loin := 0.0) -> Node3D:
+	var g := Node3D.new(); var t := taille(id); var c := t.position + t.size * 0.5; c.y = t.position.y
+	for p in parts(id):
+		var mi := MeshInstance3D.new(); mi.mesh = p[0]; mi.transform = Transform3D(Basis().scaled(Vector3.ONE * s), -c * s) * (p[1] as Transform3D)
+		for i in (p[2] as Array).size(): if p[2][i]: mi.set_surface_override_material(i, p[2][i])
+		if loin > 0.0: mi.visibility_range_end = loin
+		g.add_child(mi)
+	return g
+
 ## Les morceaux d'un modèle : [maillage, place dans le modèle, matières changées].
 func parts(id: String) -> Array:
 	if not _parts.has(id):
 		var l := []
 		var r := Cat.inst(id)
+		var tour := Transform3D(Basis(Vector3.UP, deg_to_rad(float(VEH_YAW.get(id, 0.0)))), Vector3.ZERO)
+		if r and FR.has(id): _franciser(r, FR[id])
 		if r:
 			for mi in r.find_children("*", "MeshInstance3D", true, false):
 				if mi.has_meta("ombre_contact"): continue
@@ -119,7 +143,7 @@ func parts(id: String) -> Array:
 				if mm == null: continue
 				var ov := []
 				for i in mm.get_surface_count(): ov.append(mi.get_surface_override_material(i))
-				l.append([mm, Kit._chain(r, mi), ov])
+				l.append([mm, tour * Kit._chain(r, mi), ov])
 			r.free()
 		_parts[id] = l
 	return _parts[id]

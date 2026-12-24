@@ -1,7 +1,7 @@
 extends "res://scripts/radio.gd"
 ## Les objectifs du chapitre 2 (AeroHistoire les mène) et ses répliques (data/aero.json).
 const ACTES := ["", "CHAPITRE 2 · LE CRASH", "CHAPITRE 2 · LA ROUTE VERTE", "CHAPITRE 2 · LE SATELLITE", "CHAPITRE 2 · LE TERMINAL 2",
-	"CHAPITRE 2 · L'HÔTEL LE ZÉNITH", "CHAPITRE 2 · LE SOUS-SOL", "CHAPITRE 2 · LA TOUR", "CHAPITRE 2 · LE DERNIER AVION"]
+	"CHAPITRE 2 · L'HÔTEL LE ZÉNITH", "CHAPITRE 2 · LE SOUS-SOL", "CHAPITRE 2 · LA TOUR", "CHAPITRE 2 · L'ASSAUT", "CHAPITRE 2 · LA PISTE NORD", "CHAPITRE 2 · LE DERNIER AVION"]
 func _init() -> void: QUESTS = ACTES
 func _ready() -> void:
 	super()
@@ -12,7 +12,7 @@ func _steps() -> Array:
 	var l := []
 	for i in AeroHistoire.ETAPES.size():
 		var e: Array = AeroHistoire.ETAPES[i]
-		l.append({"act": e[0], "t": e[1], "obj": func(): return AeroHistoire.ETAPES[i][1],
+		l.append({"act": e[0], "t": e[1], "obj": func(): return G.main.histoire.objectif() if G.main.histoire and G.main.histoire.etape == i else AeroHistoire.ETAPES[i][1],
 			"done": func(): return G.main.histoire != null and G.main.histoire.etape > i, "say": "", "re": func(): return "",
 			"at": func(): return G.main.histoire.cible() if G.main.histoire else null})
 	return l

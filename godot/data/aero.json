@@ -322,8 +322,8 @@
   {
    "id": "c2_to3",
    "who": "KERVEN",
-   "txt": "Cinq sur cinq. Le dépôt de carburant est à l'est. Ouvrez la vanne, remplissez la citerne. Le bruit va les réveiller, tenez bon.",
-   "dur": 8.76
+   "txt": "Cinq sur cinq… Attendez. Ils sont des dizaines dans le terminal deux. Ils ont compris où on est ! Tenez l'entrée de l'ascenseur, je vous en supplie !",
+   "dur": 11.04
   },
   {
    "id": "c2_ca1",
@@ -334,8 +334,8 @@
   {
    "id": "c2_ca2",
    "who": "ÉLISE",
-   "txt": "La citerne est pleine ! Au hangar trois, vite !",
-   "dur": 3.24
+   "txt": "C'est plein ! Au hangar trois, vite !",
+   "dur": 3.04
   },
   {
    "id": "c2_de1",
@@ -352,8 +352,8 @@
   {
    "id": "c2_de3",
    "who": "KERVEN",
-   "txt": "J'ai quarante personnes là-haut. Et il faut quelqu'un dans la tour pour allumer la piste. Tenez le cap au sud, je vous parlerai jusqu'au bout.",
-   "dur": 9.79
+   "txt": "J'ai quarante personnes là-haut, et il faut quelqu'un à la radio pour vous guider. Tenez le cap au sud, je vous parlerai jusqu'au bout.",
+   "dur": 10.04
   },
   {
    "id": "c2_de4",
@@ -382,26 +382,320 @@
   {
    "id": "c2_sv1",
    "who": "SURVIVANTE",
-   "txt": "Vous venez de dehors ? Vous avez croisé une petite fille avec un manteau jaune ?",
-   "dur": 5.52
+   "txt": "Vous venez de dehors ? Vous avez croisé une petite fille avec un pull jaune ? Lina. Elle voulait attendre son père, porte C quatorze.",
+   "dur": 9.9
   },
   {
    "id": "c2_sv2",
    "who": "SURVIVANT",
-   "txt": "On fait pousser des tomates sur le toit. Ça a l'air bête, mais ça tient les gens debout.",
-   "dur": 6.07
+   "txt": "On fait pousser des tomates sur le toit. Et j'ai posé trois fûts sur le tarmac, avec un sac de balles de golf. Personne ne les a jamais touchés.",
+   "dur": 10.69
   },
   {
    "id": "c2_sv3",
    "who": "SURVIVANTE",
-   "txt": "Le soir, on allume toutes les chambres. Yves dit qu'un jour, quelqu'un verra la lumière.",
-   "dur": 6.07
+   "txt": "Le soir, on allume toutes les chambres. Je garde aussi une étagère d'objets trouvés. Si vous croisez quelque chose qui appartenait à quelqu'un, rapportez-le-moi.",
+   "dur": 11.9
   },
   {
    "id": "c2_bat",
    "who": "JULIEN",
    "txt": "Batterie vide. Il y en a une autre qui clignote vert.",
    "dur": 3.66
+  },
+  {
+   "id": "c2_vc1",
+   "who": "ÉLISE",
+   "dur": 6.54,
+   "txt": "Julien, regarde : une voiturette de piste, près de l'abri. Son voyant clignote encore."
+  },
+  {
+   "id": "c2_vc2",
+   "who": "JULIEN",
+   "dur": 6.9,
+   "txt": "Sa batterie est presque morte. Elle nous portera jusqu'au fret, peut-être un peu plus loin."
+  },
+  {
+   "id": "c2_vc3",
+   "who": "ÉLISE",
+   "dur": 5.19,
+   "txt": "Elle ralentit… Il nous faut une vraie navette. Le dépôt est au sud."
+  },
+  {
+   "id": "c2_df1",
+   "who": "JULIEN",
+   "dur": 5.54,
+   "txt": "Personne ne monte. Élise, dos au mur, et tu tires sur tout ce qui boite."
+  },
+  {
+   "id": "c2_df2",
+   "who": "ÉLISE",
+   "dur": 6.33,
+   "txt": "Il y a deux haut-parleurs dans le hall. Si on les allume, ça les attirera ailleurs."
+  },
+  {
+   "id": "c2_df3",
+   "who": "KERVEN",
+   "dur": 4.26,
+   "txt": "La deuxième vague ! Ils arrivent des tapis à bagages !"
+  },
+  {
+   "id": "c2_df4",
+   "who": "KERVEN",
+   "dur": 4.33,
+   "txt": "C'est la dernière, je vois le bout du hall. Tenez bon !"
+  },
+  {
+   "id": "c2_df5",
+   "who": "KERVEN",
+   "dur": 5.11,
+   "txt": "C'est fini… Il y a des enfants ici, Julien. Je ne l'oublierai pas."
+  },
+  {
+   "id": "c2_df6",
+   "who": "KERVEN",
+   "dur": 9.33,
+   "txt": "Maintenant, l'avion. Le dépôt de carburant est à l'est. Ouvrez la vanne, remplissez les jerricans. Le bruit va les réveiller."
+  },
+  {
+   "id": "c2_ca3",
+   "who": "KERVEN",
+   "dur": 8.4,
+   "txt": "Pas si vite. De ma fenêtre, je vois la piste nord : trois épaves en travers. Aucun avion ne décollera là-dedans."
+  },
+  {
+   "id": "c2_ca4",
+   "who": "KERVEN",
+   "dur": 8.4,
+   "txt": "La caserne des pompiers est juste à l'ouest. Leur camion pèse quatorze tonnes. Poussez-moi tout ça dans l'herbe."
+  },
+  {
+   "id": "c2_cm1",
+   "who": "JULIEN",
+   "dur": 2.83,
+   "txt": "J'ai toujours rêvé de conduire ça."
+  },
+  {
+   "id": "c2_cm2",
+   "who": "ÉLISE",
+   "dur": 3.76,
+   "txt": "Tu as aussi une sirène. Je dis ça, je dis rien."
+  },
+  {
+   "id": "c2_pi1",
+   "who": "KERVEN",
+   "dur": 4.61,
+   "txt": "Une de moins ! Continuez, vous me refaites une piste neuve."
+  },
+  {
+   "id": "c2_pi2",
+   "who": "KERVEN",
+   "dur": 4.76,
+   "txt": "Plus qu'une. Poussez-la bien sur le côté, l'aile doit passer."
+  },
+  {
+   "id": "c2_pi3",
+   "who": "KERVEN",
+   "dur": 10.19,
+   "txt": "La piste est libre ! Il reste le balisage : trois armoires électriques, au bord sud de la piste. Sans lumière, vous décollez à l'aveugle."
+  },
+  {
+   "id": "c2_ba1",
+   "who": "ÉLISE",
+   "dur": 2.69,
+   "txt": "Ça s'allume ! On dirait une rue."
+  },
+  {
+   "id": "c2_ba2",
+   "who": "JULIEN",
+   "dur": 2.69,
+   "txt": "Encore une, et on verra le bout."
+  },
+  {
+   "id": "c2_ba3",
+   "who": "KERVEN",
+   "dur": 9.26,
+   "txt": "Vingt-six ans que je fais ce métier, et je n'ai jamais vu une piste aussi belle. Au hangar trois, l'avion vous attend."
+  },
+  {
+   "id": "c2_pj1",
+   "who": "LINA",
+   "dur": 6.4,
+   "txt": "Vous êtes pas des méchants ? Papa doit arriver par là. Il a pris la navette d'après."
+  },
+  {
+   "id": "c2_pj2",
+   "who": "ÉLISE",
+   "dur": 5.19,
+   "txt": "Ta maman te cherche partout, tout en haut, à l'hôtel. On t'emmène ?"
+  },
+  {
+   "id": "c2_pj3",
+   "who": "LINA",
+   "dur": 2.69,
+   "txt": "D'accord. Mais je tiens ta main."
+  },
+  {
+   "id": "c2_pj4",
+   "who": "SURVIVANTE",
+   "dur": 6.83,
+   "txt": "Lina ! Lina… Merci. Merci. Prenez ça, c'était la médaille de son père. Elle porte bonheur."
+  },
+  {
+   "id": "c2_pj5",
+   "who": "LINA",
+   "dur": 3.83,
+   "txt": "Tu reviendras me voir quand l'avion sera grand ?"
+  },
+  {
+   "id": "c2_ob1",
+   "who": "JULIEN",
+   "dur": 2.9,
+   "txt": "Quelqu'un tenait à ça. Je le garde."
+  },
+  {
+   "id": "c2_ob2",
+   "who": "SURVIVANTE",
+   "dur": 6.83,
+   "txt": "Le violon de monsieur Achard… Il jouait dans le hall, le premier soir. Merci pour tout ça."
+  },
+  {
+   "id": "c2_rx1",
+   "who": "ÉLISE",
+   "dur": 4.9,
+   "txt": "Ne tire pas ! C'est un chien de la sûreté. Il garde son maître."
+  },
+  {
+   "id": "c2_rx2",
+   "who": "JULIEN",
+   "dur": 5.61,
+   "txt": "Rex. C'est écrit sur son collier. Allez, mon grand. C'est fini, ta garde."
+  },
+  {
+   "id": "c2_rx3",
+   "who": "ÉLISE",
+   "dur": 4.11,
+   "txt": "Il nous suit. Il entendra les morts bien avant nous."
+  },
+  {
+   "id": "c2_bo0",
+   "who": "KERVEN",
+   "dur": 10.19,
+   "txt": "Une chose, si vous passez près des avions écrasés. Leurs enregistreurs. Des boîtes orange. Je veux savoir ce qui s'est dit cette nuit-là."
+  },
+  {
+   "id": "c2_bo1",
+   "who": "JULIEN",
+   "dur": 3.9,
+   "txt": "Un enregistreur de vol. Kerven voudra l'entendre."
+  },
+  {
+   "id": "c2_bo2",
+   "who": "KERVEN",
+   "dur": 11.04,
+   "txt": "Vous avez les cinq… La dernière voix, c'est Hélène. Ma femme pilotait le vol de vingt-deux heures dix. Elle s'est posée. Elle s'est posée quand même."
+  },
+  {
+   "id": "c2_na0",
+   "who": "JULIEN",
+   "dur": 7.69,
+   "txt": "Un atelier complet. Avec les bonnes pièces, je peux faire de cette voiturette autre chose qu'un jouet."
+  },
+  {
+   "id": "c2_na1",
+   "who": "JULIEN",
+   "dur": 4.4,
+   "txt": "Ça, ça se monte sur la voiturette. À l'atelier du dépôt."
+  },
+  {
+   "id": "c2_na2",
+   "who": "ÉLISE",
+   "dur": 2.83,
+   "txt": "Tu te rends compte que tu souris ?"
+  },
+  {
+   "id": "c2_gp1",
+   "who": "ÉLISE",
+   "dur": 3.76,
+   "txt": "Tu veux vraiment faire la course ? Maintenant ?"
+  },
+  {
+   "id": "c2_gp2",
+   "who": "JULIEN",
+   "dur": 3.9,
+   "txt": "La route verte, jusqu'à la tour. Chronomètre-moi."
+  },
+  {
+   "id": "c2_gp3",
+   "who": "ÉLISE",
+   "dur": 4.97,
+   "txt": "Le record du personnel est battu ! Personne ne te croira jamais."
+  },
+  {
+   "id": "c2_do6",
+   "who": "JULIEN",
+   "dur": 7.04,
+   "txt": "Un coffre des douanes, fermé par trois chiffres. Les douaniers ont dû les noter quelque part."
+  },
+  {
+   "id": "c2_do7",
+   "who": "JULIEN",
+   "dur": 5.33,
+   "txt": "Une arbalète… Saisie sur un passager. Silencieuse. Merci les douanes."
+  },
+  {
+   "id": "c2_if0",
+   "who": "SURVIVANT",
+   "dur": 9.4,
+   "txt": "Je tiens l'infirmerie, au bout du couloir. Il me reste deux compresses. S'il y a des caisses médicales en bas, je prends tout."
+  },
+  {
+   "id": "c2_if1",
+   "who": "SURVIVANT",
+   "dur": 6.26,
+   "txt": "Trois caisses ! Passez quand vous voulez, je vous recoudrai toujours gratuitement."
+  },
+  {
+   "id": "c2_sw1",
+   "who": "SURVIVANT",
+   "dur": 5.4,
+   "txt": "Les trois ! J'ai perdu un paquet de cigarettes contre moi-même. Tenez."
+  },
+  {
+   "id": "c2_gb0",
+   "who": "JULIEN",
+   "dur": 5.33,
+   "txt": "Une citerne pleine, au milieu de rien. Si je les attire autour… boum."
+  },
+  {
+   "id": "c2_gb1",
+   "who": "ÉLISE",
+   "dur": 3.83,
+   "txt": "L'alarme marche. Recule, Julien. Recule encore !"
+  },
+  {
+   "id": "c2_gb2",
+   "who": "ÉLISE",
+   "dur": 3.04,
+   "txt": "Je crois qu'on t'a vu depuis la côte."
+  },
+  {
+   "id": "c2_gb3",
+   "who": "JULIEN",
+   "dur": 5.33,
+   "txt": "Il n'y avait presque personne autour. Dommage pour le feu d'artifice."
+  },
+  {
+   "id": "c2_sv4",
+   "who": "SURVIVANT",
+   "dur": 8.69,
+   "txt": "Au dépôt de carburant, à l'est, il reste une citerne pleine. Un jour, quelqu'un fera un beau feu d'artifice avec ça."
+  },
+  {
+   "id": "c2_sv5",
+   "who": "SURVIVANTE",
+   "dur": 5.19,
+   "txt": "Merci d'être revenus. Ici, ça fait du bien de voir des gens debout."
   }
  ],
  "docs": [
@@ -509,5 +803,83 @@
    "entete": "HANGAR 3 · Bimoteur léger",
    "texte": "Moteur gauche révisé. Moteur droit révisé. Train : OK. Radio : OK.\n\nRéservoirs : **vides**. Ils ont tout pris pour les gros.\n\nIl lui faut 300 litres et 700 mètres de piste. J'ai laissé la clé sur le tableau de bord. Quelqu'un finira bien par s'en servir."
   }
- ]
+ ],
+ "missions": {
+  "boites": [
+   {
+    "titre": "Enregistreur du vol 418",
+    "entete": "21 h 52 · cabine de pilotage",
+    "texte": "— Tour, ici quatre cent dix-huit. On a un passager qui a mordu une hôtesse. On demande un atterrissage prioritaire.\n\n— Quatre cent dix-huit, vous êtes le troisième à me dire ça ce soir. Piste nord, autorisé.\n\n— …Le troisième ?"
+   },
+   {
+    "titre": "Enregistreur du vol 73",
+    "entete": "22 h 04 · cabine de pilotage",
+    "texte": "— Les freins ne répondent plus ! Il y a des gens sur la voie !\n\n— Ce ne sont pas des gens, Marc. Regarde comment ils marchent.\n\n— Accroche-toi."
+   },
+   {
+    "titre": "Enregistreur du cargo 9",
+    "entete": "22 h 31 · cabine de pilotage",
+    "texte": "— L'armée veut qu'on embarque leurs caisses et qu'on parte sans passagers.\n\n— Il y a deux cents personnes au pied de l'échelle.\n\n— Alors on laisse les caisses.\n\n— …On laisse les caisses. Ouvre la rampe."
+   },
+   {
+    "titre": "Enregistreur de l'avion d'affaires",
+    "entete": "23 h 10 · cabine",
+    "texte": "— Décollez. Je vous donne ce que vous voulez.\n\n— La piste est noire de monde, monsieur.\n\n— Décollez !\n\n— Non, monsieur. Descendez aider."
+   },
+   {
+    "titre": "Enregistreur du vol 2210",
+    "entete": "22 h 10 · commandant Hélène Kerven",
+    "texte": "— Yves, c'est moi. J'ai cent quarante passagers et plus qu'un moteur.\n\n— Je te vois, Hélène. Piste sud. Tu descends un peu à gauche.\n\n— Tu m'as gardé une place à table ?\n\n— Toujours.\n\n— Alors j'arrive.\n\n*(bruit d'atterrissage, applaudissements)*\n\n— Tout le monde est vivant, Yves. **Tout le monde.**"
+   }
+  ],
+  "douanes": [
+   {
+    "titre": "Pense-bête d'un douanier",
+    "entete": "Fret · bureau des douanes",
+    "texte": "Le chef a encore changé le code du coffre. Il l'a coupé en trois « par sécurité ».\n\nMoi, j'ai le **premier** chiffre : le nombre de mes enfants.\n\n**4**\n\n(Oui, quatre. Priez pour moi.)"
+   },
+   {
+    "titre": "Ticket de navette",
+    "entete": "Au dos, au stylo rouge",
+    "texte": "Coffre des douanes, chiffre du **milieu** : comme le numéro de ma navette.\n\n**1**\n\nNe pas perdre ce ticket.\nNE PAS PERDRE CE TICKET."
+   },
+   {
+    "titre": "Post-it du laboratoire",
+    "entete": "Sous-sol, terminal 1",
+    "texte": "Les douanes m'ont confié le **dernier** chiffre. À moi ! Je ne sais même pas où est leur coffre.\n\n**7**\n\n(Terminal 1, arrivées, à côté des tapis à bagages, d'après Sophie.)"
+   }
+  ],
+  "objets": [
+   [
+    "ours",
+    "Un ours en peluche",
+    "« Pour Noé, qui a peur de l'avion. »"
+   ],
+   [
+    "montre",
+    "Une montre de poche",
+    "Gravée au dos : « Trente ans de ciel, M. »"
+   ],
+   [
+    "guitare",
+    "Une guitare",
+    "Un autocollant sur la caisse : « Rends-la-moi, Théo. »"
+   ],
+   [
+    "violon",
+    "Un violon",
+    "Une étiquette dans l'étui : « Achard, premier violon. »"
+   ],
+   [
+    "camera",
+    "Un appareil photo",
+    "La dernière photo : une famille devant la porte d'embarquement."
+   ],
+   [
+    "avion_jouet",
+    "Un avion en jouet",
+    "« Papa » écrit au feutre sur l'aile."
+   ]
+  ]
+ }
 }
