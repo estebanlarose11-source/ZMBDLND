@@ -164,6 +164,9 @@ func _photo(nom: String) -> void:
 		var t0 := Time.get_ticks_msec()
 		while Time.get_ticks_msec() - t0 < 9000: await get_tree().process_frame
 		print(nom, " ", G.flux.bilan())
+	if OS.has_environment("ZB_POSE"):                # rendu logiciel : le temps de fabriquer les programmes de la vue (ms)
+		var t1 := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - t1 < int(OS.get_environment("ZB_POSE")): await get_tree().process_frame
 	for i in (2 if vite else 8): await get_tree().process_frame
 	if DisplayServer.get_name() == "headless": return
 	await RenderingServer.frame_post_draw
