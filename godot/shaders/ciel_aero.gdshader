@@ -20,7 +20,7 @@ void sky() {
 	vec3 p = min(texture(pano, uv).rgb, vec3(6.0));
 	float l = dot(p, vec3(0.3, 0.55, 0.15)); float bleu = clamp((p.b - p.r) / max(l, 0.02), 0.0, 1.0);
 	float nu = (1.0 - smoothstep(0.12, 0.62, bleu)) * smoothstep(0.03, 0.22, d.y);
-	float sg = LIGHT0_ENABLED ? max(dot(d, LIGHT0_DIRECTION), 0.0) : 0.0;
+	float sg = LIGHT0_ENABLED && LIGHT0_ENERGY > 0.001 ? max(dot(d, LIGHT0_DIRECTION), 0.0) : 0.0;
 	vec3 nc = mix(ombre, nuage, clamp(l * 0.85 - 0.15, 0.0, 1.0)); nc += lueur * lueur_k * pow(sg, 6.0) * 0.4;
 	float st = 0.0;
 	if (etoiles > 0.0 && !AT_CUBEMAP_PASS) {
@@ -31,7 +31,7 @@ void sky() {
 	c += vec3(0.85, 0.92, 1.0) * st * etoiles;
 	c = mix(c, nc, nu * 0.82);
 	c += lueur * lueur_k * (pow(sg, 5.0) * 0.28 * (1.0 - y) + pow(sg, 60.0) * 0.8 + pow(sg, 700.0) * 3.0);
-	if (LIGHT0_ENABLED && !AT_CUBEMAP_PASS) { float a = acos(clamp(dot(d, LIGHT0_DIRECTION), -1.0, 1.0)); c += LIGHT0_COLOR * disque * (1.0 - smoothstep(0.0055, 0.0068, a)) * (1.0 - nu * 0.7); }
+	if (LIGHT0_ENABLED && LIGHT0_ENERGY > 0.001 && !AT_CUBEMAP_PASS) { float a = acos(clamp(dot(d, LIGHT0_DIRECTION), -1.0, 1.0)); c += LIGHT0_COLOR * disque * (1.0 - smoothstep(0.0055, 0.0068, a)) * (1.0 - nu * 0.7); }
 	c = mix(bas * 0.75, c, smoothstep(-0.02, 0.03, d.y)); c = mix(bas * 0.35, c, smoothstep(-0.35, 0.0, d.y));
 	COLOR = c * energie;
 }

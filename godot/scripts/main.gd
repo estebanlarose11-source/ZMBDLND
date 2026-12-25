@@ -405,7 +405,7 @@ func _build() -> void:
 
 ## Plus rien à fabriquer pendant la partie : toutes les armes, tous les infectés, la carte, puis toutes les matières dessinées une fois
 ## (scripts/chauffe.gd). C'était la cause des gels : première fois qu'on prend une arme, qu'on passe une porte, qu'on arrive au labo.
-func _tout_pret(ambiances: Array) -> void:
+func _tout_pret(ambiances: Array, partout := false) -> void:
 	hud.load_progress(0.97, "Les armes et les infectés")
 	await get_tree().process_frame
 	var t := Time.get_ticks_msec()
@@ -430,7 +430,8 @@ func _tout_pret(ambiances: Array) -> void:
 			for m in n.find_children("*", "MeshInstance3D", true, false): m.material_overlay = G.mains.sang()
 		for e in [[G.melee._sp, G.melee._chair], [G.melee._cy, G.melee._os]]:
 			var m := MeshInstance3D.new(); m.mesh = e[0]; m.material_override = e[1]; ech.add_child(m)
-	await Chauffe.tout(self, ambiances, func(k): hud.load_progress(0.97 + 0.03 * k, "La carte graphique se prépare · %d %%" % int(k * 100.0)))
+	var t1 := Time.get_ticks_msec()
+	await Chauffe.tout(self, ambiances, func(k): hud.load_progress(0.97 + 0.03 * k, "La carte graphique se prépare · %d %%%s" % [int(k * 100.0), " · long seulement la première fois" if Time.get_ticks_msec() - t1 > 6000 else ""]), partout)
 	ech.free()
 	await _ml("Chauffe.tout")
 
@@ -620,7 +621,8 @@ func apply_settings() -> void:
 		vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q <= 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 		vp.use_debanding = q >= 2
 	_cran = 0; _allege = false
-	vp.scaling_3d_scale = _echelle
+	if G.settings.get("auto", true) and G.settings.get("cran") is Dictionary: _cran = clampi(int(G.settings.cran.get(_cle_cran(), 0)), 0, CRANS.size() - 1)
+	vp.scaling_3d_scale = maxf(0.5, _echelle * CRANS[_cran])
 	RenderingServer.viewport_set_measure_render_time(vp.get_viewport_rid(), true)
 	RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q])
 	var fv: int = [64, 64, 96, 128][q]
@@ -651,6 +653,8 @@ var _fl_n := 0
 var _fl_ms := 0.0
 var _fl_calme := 0.0
 var _fl_pire := 0.0
+var _fl_lent := 0
+var _fl_rate := {}                        # cran → quand la taille juste au-dessus était trop lourde
 func _fluidite(dt: float) -> void:
 	if not G.settings.get("auto", true) or fixed_dt > 0.0: return
 	var vp := get_viewport()
@@ -664,8 +668,11 @@ func _fluidite(dt: float) -> void:
 	_fl_pire = 0.0
 	_fl_calme += _fl_t
 	_fl_t = 0.0; _fl_n = 0; _fl_ms = 0.0
-	if ms > 15.8 and image > 17.5:
+	var lent := ms > 15.8 and image > 17.5
+	_fl_lent = _fl_lent + 1 if lent else 0
+	if lent:
 		_fl_calme = 0.0
+		if _fl_lent < 2: return                   # une seule mesure lente (une porte, un chargement) : on ne touche à rien
 		if _cran < CRANS.size() - 1: _cran = mini(CRANS.size() - 1, _cran + (3 if ms > 28.0 else (2 if ms > 21.0 else 1)))
 		elif not _allege and ms > 20.0:
 			_allege = true
@@ -674,9 +681,20 @@ func _fluidite(dt: float) -> void:
 			G.player.torch.shadow_enabled = false
 			G.level.shadow_lights = mini(G.level.shadow_lights, 2); G.level._pool_t = 0.0
 		else: return
-	elif gpu > 0.5 and ms < 11.0 and _cran > 0 and _fl_calme > 20.0: _cran -= 1; _fl_calme = 0.0
+		_fl_rate[_cran] = Time.get_ticks_msec()
+	# changer de taille fait un petit accroc : on ne remonte que s'il y a vraiment de la marge à la taille du dessus, et jamais tout de suite
+	# à une taille qui vient d'être trop lourde
+	elif gpu > 0.5 and _cran > 0 and _fl_calme > 45.0 and ms * pow(CRANS[_cran - 1] / CRANS[_cran], 2.0) < 12.0 and Time.get_ticks_msec() - int(_fl_rate.get(_cran, -999999)) > 300000:
+		_cran -= 1; _fl_calme = 0.0
 	else: return
+	_fl_lent = 0
 	vp.scaling_3d_scale = maxf(0.5, _echelle * CRANS[_cran])
+	if not G.settings.cran is Dictionary: G.settings.cran = {}
+	G.settings.cran[_cle_cran()] = _cran; G.save_settings()
+
+## La taille de calcul qui va avec ce PC est gardée d'une partie à l'autre : le jeu ne la cherche plus à chaque lancement.
+func _cle_cran() -> String:
+	return "%d%s" % [int(G.settings.quality), "g" if RenderingServer.get_current_rendering_method() == "gl_compatibility" else "v"]
 
 
 # ------------------------------------------------------------------ états de la partie

@@ -32,6 +32,8 @@ var _dem: Array = []                  # demandes : [entrée, en grand ?]
 var _pret: Array = []                 # réponses : [entrée, en grand ?, Image]
 var _fin := false
 var _q := -1
+var _un_sur_deux := false
+var _moy := 0.03
 var _vulkan := RenderingServer.get_current_rendering_method() != "gl_compatibility"
 var _dit := 2.0 if OS.has_environment("ZB_FLUX") else 0.0
 
@@ -179,6 +181,10 @@ func _process(_dt: float) -> void:
 	_distances(400 if menu else 80)
 	# envoyer à la carte graphique ce qui est prêt
 	var reste := 12_000_000 if menu else (4_000_000 if _vulkan else 1_500_000)
+	# en jeu : une grande texture toutes les deux images au plus, et jamais juste après une image déjà lente
+	_un_sur_deux = not _un_sur_deux
+	_moy = lerpf(_moy, _dt, 0.05)
+	if not menu and (_un_sur_deux or _dt > _moy * 1.8): reste = 0
 	while reste > 0:
 		_verrou.lock(); var r = _pret.pop_front(); _verrou.unlock()
 		if r == null: break
@@ -190,7 +196,7 @@ func _process(_dt: float) -> void:
 		RenderingServer.texture_replace(e.tex.get_rid(), neuf)
 		RenderingServer.texture_set_size_override(e.tex.get_rid(), e.tex.get_width(), e.tex.get_height())
 		e.hd = r[1]; octets += int(e.o) * (1 if r[1] else -1); envois += 1
-		reste -= r[2].get_data_size()
+		reste -= r[2].get_data_size() if menu else 1 << 30
 	_demander()
 
 func _distances(n: int) -> void:

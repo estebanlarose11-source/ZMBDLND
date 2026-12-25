@@ -125,7 +125,7 @@ static func veilleuses(racine: Node3D, ou: Vector3) -> void:
 			if not l is DirectionalLight3D: l.shadow_enabled = false
 
 ## Dessine tout, par paquets, dans chaque ambiance (dedans, dehors…). dire(part 0 → 1) : la barre du chargement.
-static func tout(racine: Node, ambiances: Array, dire: Callable) -> void:
+static func tout(racine: Node, ambiances: Array, dire: Callable, partout := false) -> void:
 	if DisplayServer.get_name() == "headless" or OS.has_environment("ZB_SANS_3D") or OS.has_environment("ZB_SANS_CHAUFFE"): return
 	var t0 := Time.get_ticks_msec()
 	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
@@ -167,7 +167,7 @@ static func tout(racine: Node, ambiances: Array, dire: Callable) -> void:
 		if c.material is ShaderMaterial and c.material.shader and not vus.has(c.material.shader):
 			vus[c.material.shader] = true
 			var r := ColorRect.new(); r.size = Vector2(4, 4); r.position = Vector2(vus.size() * 5, 0); r.material = c.material; r.mouse_filter = Control.MOUSE_FILTER_IGNORE; ecran.add_child(r)
-	var bas := gl and int(G.settings.quality) == 0        # BASSE : l'ambiance ne change que le ciel, quelques objets suffisent
+	var bas := gl and int(G.settings.quality) == 0 and not partout        # BASSE : l'ambiance ne change que le ciel, quelques objets suffisent
 	for a in ambiances.size():
 		(ambiances[a] as Callable).call()
 		var i := 0; var paquet := 24
@@ -181,7 +181,7 @@ static func tout(racine: Node, ambiances: Array, dire: Callable) -> void:
 				g.custom_aabb = AABB(bb.get_center() - Vector3.ONE * 2.0 / ech, Vector3.ONE * 4.0 / ech)      # jamais jugé hors de vue
 				scene.add_child(g); ici.append(g)
 			i += ici.size()
-			var mel := melanges if a == 0 else [tous]
+			var mel := melanges if a == 0 or partout else [tous]
 			if a == 0 and gl and l.slice(i - ici.size(), i).any(func(e): return e[6]): mel = mel + [[1, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 1]]
 			for q in mel:
 				if veille: veille.get_child(0).visible = q[4] == 1

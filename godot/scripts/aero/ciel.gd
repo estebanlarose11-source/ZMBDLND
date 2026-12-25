@@ -19,7 +19,13 @@ var ciel: ShaderMaterial
 var dedans := 0.0                # 0 = dehors, 1 = au fond d'un bâtiment (l'ambiance baisse)
 var sous_terre := false:          # au sous-sol, ni soleil ni lune
 	set(v):
-		if v != sous_terre: sous_terre = v; soleil.visible = soleil.light_energy > 0.01 and not v
+		if v != sous_terre: sous_terre = v; _eclairer()
+var _en := 0.0
+## Le soleil ne disparaît jamais tout à fait : l'enlever ou le remettre fait refaire toutes les matières (un gel en descendant au laboratoire).
+func _eclairer() -> void:
+	var on := _en > 0.01 and not sous_terre
+	soleil.light_energy = _en if on else 0.0; soleil.shadow_enabled = on
+	soleil.light_cull_mask = 0xFFFFFFFF if on or GL else 0
 var lieu := ""                    # niveau où l'on se trouve
 var expo := 1.0                  # réglage du joueur
 
@@ -51,7 +57,7 @@ func regler(heure: float) -> void:
 		if k < 0.5: el = lerpf(a[1], -3.0 if a[0] == 19.2 else a[1], k * 2); az = a[2]; en = lerpf(a[4], 0.0, k * 2)
 		else: el = c[1]; az = c[2]; en = lerpf(0.0, c[4], k * 2 - 1)
 	soleil.rotation = Vector3(-deg_to_rad(maxf(el, 0.5)), -deg_to_rad(az) + PI, 0)
-	soleil.light_color = q.call(3); soleil.light_energy = en * (1.0 - dedans * 0.0); soleil.visible = en > 0.01 and not sous_terre
+	soleil.light_color = q.call(3); _en = en; _eclairer()
 	for t in [["haut", 5], ["bas", 6], ["nuage", 7], ["ombre", 8], ["lueur", 9]]: ciel.set_shader_parameter(t[0], q.call(t[1]))
 	ciel.set_shader_parameter("lueur_k", f.call(10)); ciel.set_shader_parameter("etoiles", f.call(11))
 	ambiance()

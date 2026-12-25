@@ -152,7 +152,8 @@ func _build() -> void:
 	interact_cb = _interact
 	apply_settings()
 	await _ml("les réglages")
-	await _tout_pret([func(): pass])
+	await _tout_pret([func(): ci.sous_terre = false, func(): ci.sous_terre = true], true)
+	ci.sous_terre = false
 	_chrono_end()
 
 ## Armes, voiturettes, cabines d'ascenseur, feux.
@@ -391,7 +392,6 @@ func _visibles() -> void:
 		for k in M.groupes[nom]: M.groupes[nom][k].visible = pres.get(nom, {}).get(k, true)
 	var dessous := a.begins_with("sous")
 	var g = M.get_node_or_null("Avions"); if g: g.visible = not dessous or pres.ville.Gros
-	ci.soleil.shadow_enabled = not dessous
 	ci.soleil.directional_shadow_max_distance = 110.0 if a in ["hotel", "chambres", "vigie"] or a.begins_with("cabine") else 260.0
 	ci.sous_terre = dessous; ci.lieu = a; ci.ambiance()
 

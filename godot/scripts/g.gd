@@ -98,6 +98,7 @@ var mesure := ""                     # F3 : ce qui prend du temps (main.gd, _flu
 var settings := {
 	"sens_mouse": 1.0, "sens_pad": 1.0, "invert": false, "vol": 0.85, "music": 0.6, "bright": 1.0,
 	"quality": 2, "fullscreen": true, "fov": 75.0, "mode": "normal",
+	"cran": {},                                   # taille de calcul trouvée par la fluidité automatique (main.gd)
 	"auto": true, "reglage_v": 0,                 # fluidité automatique ; qualité choisie d'après la carte graphique
 	"subs": 1.0,                                  # taille des sous-titres (étape 14)
 	"pseudo": "", "duo_ip": "",                   # à deux : son nom, la dernière adresse tapée
