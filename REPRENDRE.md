@@ -54,6 +54,20 @@
    `epave.gd`, `lieux/quetes.gd` (décor ajouté, bâti en dernier : ne pas changer les tirages `M.alea` des autres lieux). Les sauvegardes de la
    version 19 sont converties (`sauvegarde_aero.gd`, `v: 2`). Essais : `--essai=quetes`, `boum`, `passage`, `histoire`.
 
+11. Version 21 : arrêt du chargement à 47 % (des textures de Lina n'étaient pas dans le paquet). `tools/presets.py` fait maintenant la liste
+   complète, et `tools/windows.sh` essaie le paquet exporté **depuis un dossier vide**, pour les deux chapitres.
+12. Version 22, les gels (« ça bloque quand on change d'arme, à la première porte, au laboratoire ») :
+   - Cause : la carte graphique préparait ses programmes au premier affichage de chaque matière et à chaque nouveau mélange de lumières.
+     `scripts/chauffe.gd` les fait tous préparer derrière l'écran de chargement, puis `veilleuses()` / `_veilleuse_loin()` gardent toujours le même
+     mélange de lumières. **Ne jamais cacher le soleil** (`visible = false`) : énergie à 0 et aucun calque (`act2.gd`, `aero/ciel.gd`).
+     Une nouvelle matière, arme ou créature apparue seulement pendant la partie doit être montrée dans `_tout_pret` (`main.gd`).
+   - Le ciel ne lit plus la lumière du soleil (`sky_out.gdshader` : `soleil`, `soleil_c`) et le soleil est en `SKY_MODE_LIGHT_ONLY` : sinon tous les
+     reflets sont recalculés à chaque changement.
+   - Fluidité automatique (`_fluidite`) : ne baisse qu'après deux mesures lentes, remonte rarement, et garde la taille trouvée (`G.settings.cran`).
+   - `flux.gd` : pendant la partie, une grande texture toutes les deux images au plus.
+   - Mesure : `-- --gels` (et `--chapitre=2`) fait le tour des armes et des lieux et compte les préparations (`tools/essai_gels.gd`).
+     PC léger : 372 → 8 au chapitre 1, 5 au chapitre 2. Mode normal : il ne reste que des versions refaites en arrière-plan, sans arrêter l'image.
+
 ## Les deux branches (23 décembre 2026, à sa demande)
 
 - `claude/cool-allen-rdsu7i` : **le jeu entier** (code, modèles, documents). C'est ici qu'on travaille. **Ne jamais la supprimer.**

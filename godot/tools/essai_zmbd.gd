@@ -46,7 +46,7 @@ func lancer() -> void:
 	for q in ["", "coureur", "hurleur", "gonfle", "rampant", "brute"]: Z._appel(q, 1); await pas(4)
 	dit("faire apparaître", G.zombies.size() == 6, str(G.zombies.size())); M.clear_zombies()
 	# saut, vol, 3e personne
-	Z.val.saut = 3.6; P.vy = 5.4 * G.zn("saut"); P.on_ground = false; var h := 0.0
+	G.bless.reset(); Z.val.saut = 3.6; P.vy = 5.4 * G.zn("saut"); P.on_ground = false; var h := 0.0
 	for i in 90: await pas(1); h = maxf(h, P.y)
 	dit("grand saut sans se casser la jambe", h > 7.0 and G.bless.leg == 0, "%.1f m" % h); Z.val.saut = 1.0
 	Z.basculer("vol"); P.x = 30.0; P.z = 40.0; await pas(3); Z.basculer("vol"); await pas(60)
