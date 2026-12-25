@@ -2081,7 +2081,13 @@ func new_objective() -> void:
 const MAP_K := 3
 var map_fond: Image
 
+var _map_tache := -1
+var _map_neuve: Image
+
+## Refaite dans un fil à part (0,03 à 0,1 s de calcul : c'était un gel à chaque porte ouverte) ; tout de suite la première fois.
 func refresh_map() -> void:
+	map_fini()
+	if _map_tache >= 0: return                      # une carte se dessine déjà : la suivante juste après
 	map_dirty = false
 	var Z := Quartiers.ZONE
 	if map_fond == null:
@@ -2092,14 +2098,36 @@ func refresh_map() -> void:
 		map_fond.convert(Image.FORMAT_RGBA8)
 		Club.dessine(map_fond, MAP_K)
 		Bowling.dessine(map_fond, MAP_K)
-	map_img = map_fond.duplicate()
+	var ouvert := {}
+	for z in G.D.ZONES: ouvert[z] = G.shop.zone_open(z)
+	if map_tex == null:
+		map_img = _dessine_carte(ouvert, Grid.solid.duplicate())
+		map_tex = ImageTexture.create_from_image(map_img)
+		map_mat.set_shader_parameter("map", map_tex)
+		map_mat.set_shader_parameter("origin", Z.position)
+		map_mat.set_shader_parameter("size", Z.size)
+	else:
+		var sol = Grid.solid.duplicate()
+		_map_tache = WorkerThreadPool.add_task(func(): _map_neuve = _dessine_carte(ouvert, sol))
+
+## La carte dessinée à côté est-elle prête ?
+func map_fini(attendre := false) -> void:
+	if _map_tache < 0 or not (attendre or WorkerThreadPool.is_task_completed(_map_tache)): return
+	WorkerThreadPool.wait_for_task_completion(_map_tache); _map_tache = -1
+	map_img = _map_neuve; _map_neuve = null
+	map_tex.update(map_img)
+
+func _exit_tree() -> void: map_fini(true)
+
+func _dessine_carte(ouvert: Dictionary, sol) -> Image:
+	var Z := Quartiers.ZONE
+	var img: Image = map_fond.duplicate()
 	var open_floor := Color(0.5, 0.51, 0.52, 0.97)
 	var shut_floor := Color(0.24, 0.25, 0.27, 0.75)
 	var house := Color(0.77, 0.74, 0.66, 1.0)
 	var obst := Color(0.36, 0.36, 0.36, 0.97)
 	var door := Color(0.95, 0.55, 0.12, 1.0)
 	var none := Color(0, 0, 0, 0)
-	var ouvert := {}
 	for j in Grid.NZ:
 		var z0 := Grid.OZ + j
 		if z0 < -85 or z0 >= 192: continue
@@ -2110,7 +2138,7 @@ func refresh_map() -> void:
 			if x < 132:
 				var c := Grid.idx(x - Grid.OX, j)
 				var z: String = Grid.zone_of[c]
-				var h: float = Grid.solid[c]
+				var h: float = sol[c]
 				if Grid.door_of[c] != null and h >= Grid.WALL: col = door
 				elif z == "": pass
 				elif z == "ville":
@@ -2119,25 +2147,19 @@ func refresh_map() -> void:
 				elif h >= Grid.WALL: pass
 				elif h >= 0.3: col = obst
 				else:
-					if not ouvert.has(z): ouvert[z] = G.shop.zone_open(z)
-					col = open_floor if ouvert[z] else shut_floor
+					col = open_floor if ouvert.get(z, false) else shut_floor
 			if col != rc:
 				if rc.a > 0.0:
-					map_img.fill_rect(Rect2i((run - int(Z.position.x)) * MAP_K, (z0 - int(Z.position.y)) * MAP_K, (x - run) * MAP_K, MAP_K), rc)
+					img.fill_rect(Rect2i((run - int(Z.position.x)) * MAP_K, (z0 - int(Z.position.y)) * MAP_K, (x - run) * MAP_K, MAP_K), rc)
 				run = x; rc = col
-	if map_tex == null:
-		map_tex = ImageTexture.create_from_image(map_img)
-		map_mat.set_shader_parameter("map", map_tex)
-		map_mat.set_shader_parameter("origin", Z.position)
-		map_mat.set_shader_parameter("size", Z.size)
-	else:
-		map_tex.update(map_img)
+	return img
 
 
 ## Une deuxième cible sur la carte (la quête suivie au chapitre 2 : hud_aero.gd).
 func cible_quete() -> Variant: return null
 
 func _paint_map(dt: float) -> void:
+	map_fini()
 	if map_dirty: refresh_map()
 	var P = G.player
 	var outside: bool = G.zone == "ville"

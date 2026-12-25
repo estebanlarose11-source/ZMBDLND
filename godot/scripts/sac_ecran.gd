@@ -377,6 +377,7 @@ func _key_rects() -> Array:
 # ------------------------------------------------------------------ onglets Carte et Quêtes
 func _paint_map() -> void:
 	if hud == null: return
+	hud.map_fini()
 	if hud.map_tex == null or hud.map_dirty: hud.refresh_map()
 	var P = G.player
 	map_mat.set_shader_parameter("map", hud.map_tex)

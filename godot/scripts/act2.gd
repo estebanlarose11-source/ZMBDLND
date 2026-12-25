@@ -1714,8 +1714,8 @@ func _ambience(dt: float, P, zone: String) -> void:
 		e.background_mode = Environment.BG_SKY if out else Environment.BG_COLOR
 		e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if out else Environment.AMBIENT_SOURCE_COLOR
 		e.reflected_light_source = Environment.REFLECTION_SOURCE_BG
-		e.fog_enabled = out or gl or q == 0
-		sun.visible = out
+		e.fog_enabled = true                         # toujours : l'allumer ou l'éteindre fait refaire toutes les matières (un gel à chaque passage)
+		sun.visible = out                            # pareil pour le soleil sans ombre de « PC léger » : dedans, il est là mais éteint
 		nature.visible = out
 		quartiers.visible = out
 		if horde:
@@ -1756,8 +1756,11 @@ func _ambience(dt: float, P, zone: String) -> void:
 		e.ambient_light_color = _base.amb_c
 		e.ambient_light_energy = _base.amb_e
 		e.tonemap_exposure = _base.exp
-		e.fog_enabled = gl or q == 0
-		if gl or q == 0:
+		e.fog_enabled = true
+		sun.light_energy = 0.0; sun.shadow_enabled = false; sun.visible = gl and q == 0
+		e.fog_sun_scatter = 0.05
+		if not (gl or q == 0): e.fog_mode = Environment.FOG_MODE_DEPTH; e.fog_density = 0.0; e.fog_aerial_perspective = 0.0; e.fog_sky_affect = 0.0
+		else:
 			# « PC léger » et BASSE, sans brouillard en volume : un brouillard de profondeur sombre. Le fond des couloirs
 			# se perd dans le noir, mais ce qui est proche reste net et lisible (il commence à 11 m).
 			e.fog_mode = Environment.FOG_MODE_DEPTH
@@ -1769,7 +1772,6 @@ func _ambience(dt: float, P, zone: String) -> void:
 			e.fog_density = 0.55
 			e.fog_aerial_perspective = 0.0
 			e.fog_sky_affect = 0.0
-			e.fog_sun_scatter = 0.0
 	e.volumetric_fog_density = lerpf(_base.vf, 0.0055, o)
 	e.volumetric_fog_albedo = _base.vf_alb.lerp(Color(0.84, 0.85, 0.87), o)
 
@@ -1787,5 +1789,4 @@ func settings_changed() -> void:
 	e.sky = sky_in
 	e.background_mode = Environment.BG_COLOR
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.fog_enabled = RenderingServer.get_current_rendering_method() == "gl_compatibility" or int(G.settings.quality) == 0
 	if sun: sun.visible = false

@@ -181,6 +181,16 @@ func _porter_boule(e: float) -> void:
 	_boule.position = Vector3(0.1, -0.8, -0.3).lerp(p, e); _boule.rotation = Vector3(0.9 - w * 1.4, 0.4, 0.2)
 
 ## L'arme de corps à corps, à sa place dans la vue, et les mains dessus.
+## Le sang sur l'arme de corps à corps.
+func sang() -> StandardMaterial3D:
+	if _sang == null:
+		_sang = StandardMaterial3D.new()
+		_sang.albedo_color = Color(0.22, 0.008, 0.006, 0.0); _sang.roughness = 0.2; _sang.metallic_specular = 0.8
+		_sang.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_sang.albedo_texture = _taches(); _sang.uv1_triplanar = true; _sang.uv1_scale = Vector3.ONE * 3.4
+		_sang.use_fov_override = true; _sang.fov_override = FOV; _sang.use_z_clip_scale = true; _sang.z_clip_scale = 0.15
+	return _sang
+
 func _tient_arme(e: float) -> void:
 	var M = G.melee
 	var a: String = M.coup.arme if M.coup != null else M.arme
@@ -191,13 +201,7 @@ func _tient_arme(e: float) -> void:
 		var m: Node3D = M.modele(a)
 		if m: _arme.add_child(m)
 		_objet(_arme)
-		if _sang == null:
-			_sang = StandardMaterial3D.new()
-			_sang.albedo_color = Color(0.22, 0.008, 0.006, 0.0); _sang.roughness = 0.2; _sang.metallic_specular = 0.8
-			_sang.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			_sang.albedo_texture = _taches(); _sang.uv1_triplanar = true; _sang.uv1_scale = Vector3.ONE * 3.4
-			_sang.use_fov_override = true; _sang.fov_override = FOV; _sang.use_z_clip_scale = true; _sang.z_clip_scale = 0.15
-		for g in _arme.find_children("*", "MeshInstance3D", true, false): g.material_overlay = _sang
+		for g in _arme.find_children("*", "MeshInstance3D", true, false): g.material_overlay = sang()
 	_sang.albedo_color.a = M.sang * 0.95
 	var r: Array = M.pose()
 	var B: Basis = r[1]

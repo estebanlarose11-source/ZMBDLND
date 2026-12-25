@@ -152,6 +152,7 @@ func _build() -> void:
 	interact_cb = _interact
 	apply_settings()
 	await _ml("les réglages")
+	await _tout_pret([func(): pass])
 	_chrono_end()
 
 ## Armes, voiturettes, cabines d'ascenseur, feux.

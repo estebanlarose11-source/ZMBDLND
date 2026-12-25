@@ -1,4 +1,6 @@
 extends Node3D
+
+const Chauffe = preload("res://scripts/chauffe.gd")
 ## THE LAST BREATH · chapitre 1, LA BRÈCHE — version PC (Godot). Relie les modules : construction, écran titre, boucle de jeu, pause,
 ## fin de partie, réglages (qualité graphique), mode démo. Même déroulé que src/main.js.
 ##
@@ -396,8 +398,41 @@ func _build() -> void:
 	interact_cb = _interact
 	apply_settings()
 	await _ml("apply_settings")
+	await _tout_pret([func(): G.act2._ambience(99.0, G.player, "sas"), func(): G.act2._ambience(99.0, G.player, "ville")])
+	G.act2._ambience(99.0, G.player, Grid.zone_at(G.player.x, G.player.z))
 	if not "--sans-tour" in OS.get_cmdline_user_args(): await _tour_du_monde()
 	_chrono_end()
+
+## Plus rien à fabriquer pendant la partie : toutes les armes, tous les infectés, la carte, puis toutes les matières dessinées une fois
+## (scripts/chauffe.gd). C'était la cause des gels : première fois qu'on prend une arme, qu'on passe une porte, qu'on arrive au labo.
+func _tout_pret(ambiances: Array) -> void:
+	hud.load_progress(0.97, "Les armes et les infectés")
+	await get_tree().process_frame
+	var t := Time.get_ticks_msec()
+	if DisplayServer.get_name() != "headless":
+		while Zombie.prepare_un():
+			if Time.get_ticks_msec() - t > 100: await get_tree().process_frame; t = Time.get_ticks_msec()
+		while not G.weapons._warm_q.is_empty():
+			G.weapons._process(0.0)
+			if Time.get_ticks_msec() - t > 100: await get_tree().process_frame; t = Time.get_ticks_msec()
+		hud.refresh_map()
+	Chauffe.veilleuses(self, Vector3(cam.global_position.x, 0, cam.global_position.z))
+	await _ml("_tout_pret")
+	# un de chaque infecté, de chaque arme de corps à corps et des morceaux : ils n'existent pas encore dans le monde
+	var ech := Node3D.new(); ech.visible = false; ech.process_mode = Node.PROCESS_MODE_DISABLED; add_child(ech)
+	if DisplayServer.get_name() != "headless":
+		for k in Zombie.SHARED: ech.add_child(Zombie.SHARED[k].scene.instantiate())
+		for a in G.melee.ARMES:
+			var n: Node3D = G.melee.modele(a)
+			if n == null: continue
+			ech.add_child(n)
+			G.mains._objet(n)                    # comme dans les mains de Julien, avec le sang par-dessus
+			for m in n.find_children("*", "MeshInstance3D", true, false): m.material_overlay = G.mains.sang()
+		for e in [[G.melee._sp, G.melee._chair], [G.melee._cy, G.melee._os]]:
+			var m := MeshInstance3D.new(); m.mesh = e[0]; m.material_override = e[1]; ech.add_child(m)
+	await Chauffe.tout(self, ambiances, func(k): hud.load_progress(0.97 + 0.03 * k, "La carte graphique se prépare · %d %%" % int(k * 100.0)))
+	ech.free()
+	await _ml("Chauffe.tout")
 
 ## Derrière l'écran de chargement, une image de chaque lieu : la carte graphique prépare tout ce qui n'a jamais été dessiné (matières,
 ## modèles, petites textures) maintenant, et plus au moment où on y entre (c'était l'à-coup des changements de zone).
