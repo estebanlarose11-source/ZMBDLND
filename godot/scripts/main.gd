@@ -107,7 +107,7 @@ func _ready() -> void:
 		set_process(false)
 		em.lancer()
 		return
-	for es in ["zmbd", "bowling", "fluide"]:
+	for es in ["zmbd", "bowling", "fluide", "gels"]:
 		if "--" + es in OS.get_cmdline_user_args():
 			var ez: Node = load("res://tools/essai_%s.gd" % es).new()
 			add_child(ez)

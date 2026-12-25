@@ -14,8 +14,8 @@ signal player_hurt(z)
 signal player_dead
 
 ## Numéro de la version PC (+1 à chaque installateur mis en ligne dans telechargement/, avec version.json).
-const BUILD := 20
-const BUILD_DATE := "24 décembre 2026"
+const BUILD := 21
+const BUILD_DATE := "25 décembre 2026"
 const UPDATE_URL := "https://raw.githubusercontent.com/estebanlarose11-source/ZMBDLND/main/telechargement/version.json"
 
 var D: Dictionary                     # données brutes
@@ -175,7 +175,14 @@ func chapitre_voulu() -> int:
 	var a := OS.get_cmdline_user_args()
 	for u in a: if u.begins_with("--chapitre="): return int(u.substr(11))
 	for u in a: if not u.begins_with("--quality="): return 1
+	if FileAccess.file_exists("user://chapitre2_en_cours.txt"): return 1          # la dernière fois, il ne s'est pas ouvert jusqu'au bout
 	return 2 if FileAccess.get_file_as_string("user://chapitre.txt").strip_edges() == "2" else 1
+
+## Pendant que le chapitre 2 se charge, un petit fichier le dit : si le jeu s'arrête là, il se rouvre ensuite sur le chapitre 1.
+func chapitre2_en_cours(oui: bool) -> void:
+	if not oui: DirAccess.remove_absolute("user://chapitre2_en_cours.txt"); return
+	var f := FileAccess.open("user://chapitre2_en_cours.txt", FileAccess.WRITE)
+	if f: f.store_string("1")
 
 func args_chapitre(n: int) -> PackedStringArray:
 	var a := PackedStringArray()

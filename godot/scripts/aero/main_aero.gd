@@ -38,7 +38,7 @@ func _ready() -> void:
 	hud = preload("res://scripts/aero/hud_aero.gd").new()
 	G.hud = hud
 	add_child(hud)
-	hud.show_screen("load")
+	hud.show_screen("load"); G.chapitre2_en_cours(true)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_chrono_start()
@@ -50,7 +50,7 @@ func _ready() -> void:
 	get_viewport().disable_3d = OS.has_environment("ZB_SANS_3D")
 	Precharge.finish()
 	get_tree().paused = false
-	ready_done = true
+	ready_done = true; G.chapitre2_en_cours(false)
 	if OS.has_environment("ZB_MATIERES"): add_child(load("res://tools/matieres.gd").new())
 	if "--check" in OS.get_cmdline_user_args(): _check_aero(); get_tree().quit(); return
 	if OS.get_environment("ZB_SANS_OPTIM") != "1": Occ.alleger(self, true)
@@ -59,6 +59,7 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--photos="): essai = load("res://tools/aero/photos_jeu.gd").new(); add_child(essai); essai.lancer(a.substr(9)); return
 		if a.begins_with("--essai="): essai = load("res://tools/aero/essai_aero.gd").new(); add_child(essai); essai.lancer(a.substr(8)); return
+	if "--gels" in OS.get_cmdline_user_args(): essai = load("res://tools/essai_gels.gd").new(); add_child(essai); essai.lancer(); return
 	if "--jouer" in OS.get_cmdline_user_args(): start_game("normal", false)
 
 ## tools/windows.sh : le chapitre 2 exporté se construit-il en entier ? (et la liste de ce qu'il lit, dans l'ordre)
