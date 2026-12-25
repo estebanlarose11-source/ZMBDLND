@@ -35,6 +35,7 @@ const ST_Z := [24.0, 84.0, 144.0]
 ## bouches d'égout : les zombies sortent de là, dehors
 const MANHOLES := [[-32, 58], [-32, 118], [28, 112], [58, 84], [88, 46], [88, 120], [0, 144], [60, 144], [-6, 84], [10, 24], [70, 24]]
 const LAYER_OUT := 1024                      # ce qui est dehors (éclairé par le soleil)
+const SOLEIL_SUR := LAYER_OUT | 4 | 2 | 8192          # ce que le soleil éclaire ; 8192 = la horde (horde.gd)
 
 var turbine := 0                  # 0 arrêtée, 1 monte en pression, 2 tourne
 var hold_t := 0.0
@@ -45,6 +46,7 @@ var outside := 0.0                # 0 dedans → 1 dehors
 var _o_applied := -1.0
 var dusk := 0.0                    # étape 14 bis f : le soir tombe pendant le combat final (les projecteurs du camp comptent)
 var _dusk_applied := 0.0
+var _sky_dusk := -1.0
 var _sky_e0 := -1.0
 var _sky_out := false
 var _spike_t := 0.0
@@ -1367,7 +1369,8 @@ func _weather() -> void:
 	sun.basis = Basis.looking_at(-SUN_DIR, Vector3.UP)
 	sun.light_color = Color(1.0, 0.93, 0.84)
 	sun.light_energy = 0.0
-	sun.light_cull_mask = LAYER_OUT | 4 | 2 | 8192          # 8192 = la horde (horde.gd)
+	sun.light_cull_mask = SOLEIL_SUR
+	sun.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY      # sinon chaque changement de force du soleil refait tous les reflets du ciel
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 160.0
@@ -1393,7 +1396,7 @@ func _make_sky() -> Sky:
 	sm.set_shader_parameter("energy", 2.2 if not gl else 1.85)
 	sm.set_shader_parameter("tint", Vector3(0.97, 0.98, 1.0))
 	# ciel couvert : pas de disque de soleil, un halo faible dans la trouée, brume grise à l'horizon
-	sm.set_shader_parameter("disc", 0.0)
+	sm.set_shader_parameter("soleil", SUN_DIR.normalized())
 	sm.set_shader_parameter("mie_k", 0.3)
 	sm.set_shader_parameter("haze", Color(0.8, 0.78, 0.74))
 	sm.set_shader_parameter("haze_mix", 0.35)
@@ -1715,7 +1718,7 @@ func _ambience(dt: float, P, zone: String) -> void:
 		e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if out else Environment.AMBIENT_SOURCE_COLOR
 		e.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 		e.fog_enabled = true                         # toujours : l'allumer ou l'éteindre fait refaire toutes les matières (un gel à chaque passage)
-		sun.visible = out                            # pareil pour le soleil sans ombre de « PC léger » : dedans, il est là mais éteint
+		sun.visible = true                           # pareil pour le soleil : dedans, il est toujours là, mais éteint et ne touchant rien
 		nature.visible = out
 		quartiers.visible = out
 		if horde:
@@ -1740,14 +1743,17 @@ func _ambience(dt: float, P, zone: String) -> void:
 		e.fog_aerial_perspective = 0.6
 		e.fog_sky_affect = 0.0
 		e.fog_sun_scatter = 0.05
-		sun.light_energy = 1.0 * o * (1.0 - 0.6 * dusk)
+		sun.light_energy = 1.0 * o * (1.0 - 0.6 * dusk); sun.light_cull_mask = SOLEIL_SUR
 		sun.light_color = Color(1.0, 0.93, 0.84).lerp(Color(1.0, 0.55, 0.32), dusk)
 		e.ambient_light_energy *= 1.0 - 0.6 * dusk
 		e.fog_light_color = e.fog_light_color.lerp(Color(0.2, 0.22, 0.3), dusk)
 		var sm := sky_out.sky_material as ShaderMaterial
 		if _sky_e0 < 0.0: _sky_e0 = float(sm.get_shader_parameter("energy"))
-		sm.set_shader_parameter("energy", _sky_e0 * (1.0 - 0.6 * dusk))
-		sm.set_shader_parameter("tint", Vector3(0.97, 0.98, 1.0).lerp(Vector3(1.0, 0.62, 0.48), dusk))
+		if absf(dusk - _sky_dusk) > 0.02 or dusk == 0.0 and _sky_dusk != 0.0:      # y toucher fait refaire tous les reflets du ciel : seulement si le jour baisse
+			_sky_dusk = dusk
+			sm.set_shader_parameter("energy", _sky_e0 * (1.0 - 0.6 * dusk))
+			sm.set_shader_parameter("soleil_c", sun.light_color)
+			sm.set_shader_parameter("tint", Vector3(0.97, 0.98, 1.0).lerp(Vector3(1.0, 0.62, 0.48), dusk))
 		sun.shadow_enabled = q >= 1 or not gl
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if q >= 2 and not gl else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		sun.directional_shadow_max_distance = 160.0 if q >= 2 else 90.0
@@ -1757,7 +1763,7 @@ func _ambience(dt: float, P, zone: String) -> void:
 		e.ambient_light_energy = _base.amb_e
 		e.tonemap_exposure = _base.exp
 		e.fog_enabled = true
-		sun.light_energy = 0.0; sun.shadow_enabled = false; sun.visible = gl and q == 0
+		sun.light_energy = 0.0; sun.shadow_enabled = false; sun.visible = not gl or q == 0; sun.light_cull_mask = SOLEIL_SUR if gl else 0
 		e.fog_sun_scatter = 0.05
 		if not (gl or q == 0): e.fog_mode = Environment.FOG_MODE_DEPTH; e.fog_density = 0.0; e.fog_aerial_perspective = 0.0; e.fog_sky_affect = 0.0
 		else:

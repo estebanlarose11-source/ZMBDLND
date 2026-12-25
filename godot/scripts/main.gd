@@ -565,6 +565,9 @@ func apply_settings() -> void:
 	env.glow_enabled = true
 	env.ssao_enabled = true            # V1 : aussi en BASSE (qualité très basse) : les objets ne flottent plus
 	env.ssr_enabled = q >= 2
+	# la lumière sous la peau change la façon de dessiner TOUTE l'image dès qu'une main ou un visage est à l'écran (70 programmes refaits
+	# d'un coup, une passe de plus) : en HAUTE seulement, où elle est toujours là
+	RenderingServer.sub_surface_scattering_set_quality(RenderingServer.SUB_SURFACE_SCATTERING_QUALITY_MEDIUM if q >= 2 else RenderingServer.SUB_SURFACE_SCATTERING_QUALITY_DISABLED)
 	env.volumetric_fog_enabled = q >= 1
 	## « PC léger » (OpenGL) : ni éclairage indirect ni brouillard en volume, on compense pour que les murs ne soient pas noirs
 	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"

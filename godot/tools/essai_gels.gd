@@ -30,9 +30,11 @@ func pas(nom: String, n: int, f := Callable()) -> void:
 		if DisplayServer.get_name() != "headless": await RenderingServer.frame_post_draw
 		await get_tree().process_frame
 		pire = maxi(pire, Time.get_ticks_usec() - t0)
+		if OS.has_environment("ZB_ATTENTE"): _postes()
 	var b := _n(); var d := []; var s := 0
 	for i in 5: d.append(b[i] - a[i]); s += b[i] - a[i]
 	var nf := _neufs(c, _cache()); tot += s + nf[0] + nf[1]
+	if OS.has_environment("ZB_ATTENTE"): print("DG soleil ", G.act2.sun.visible, G.act2.sun.shadow_enabled, " o ", G.act2._o_applied, " fog ", G.main.env.fog_mode, " ", G.main.env.background_mode, " far ", G.camera.far, " pos ", G.player.x, " ", G.player.z, " zone ", Grid.zone_at(G.player.x, G.player.z), " obj ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME))
 	print("GELS %-22s préparations %3d (écran %d, maillage %d, surface %d, dessin %d, REFAITES %d) · programmes +%d, versions +%d · calcul pire %d ms (image %d) · image pire %d ms" % [nom, s, d[0], d[1], d[2], d[3], d[4], nf[0], nf[1], calcul / 1000, qui, pire / 1000])
 	if s + nf[0] + nf[1] == 0: return
 	_dire_neuves()
@@ -67,6 +69,7 @@ func lancer() -> void:
 	for id in G.WEAPONS:
 		if not G.weapons.models.has(id): print("GELS arme pas prête : ", id)
 	var av: Array = G.player.guns
+	if OS.has_environment("ZB_ATTENTE"): for i in 20: await pas("attente %d" % i, 2)
 	for id in G.WEAPONS: await pas("arme " + id, 2, func(_i): G.player.guns = [G.weapons.new_gun(id)]; G.player.cur = 0)
 	G.player.guns = av
 	await pas("tir", 8, func(i): M.force_fire = i < 6)
@@ -89,3 +92,10 @@ func lancer() -> void:
 	await pas("infectés", 14, func(i): M.spawn_front(4.0 + i * 0.4, i - 7.0))
 	await pas("combat", 14, func(i): M.force_fire = true; G.player.gun().mag = 12; G.player.yaw = i * 0.1)
 	print("GELS FIN · %d préparations pendant la partie" % tot); get_tree().quit()
+
+## Ce que la carte graphique a fait de plus long dans la dernière image (ZB_ATTENTE=1).
+func _postes() -> void:
+	var rd := RenderingServer.get_rendering_device(); if rd == null: return
+	var n := rd.get_captured_timestamps_count(); var t := ""
+	for i in n: t += "%s g%.1f c%.1f · " % [rd.get_captured_timestamp_name(i), rd.get_captured_timestamp_gpu_time(i) / 1000000.0 - rd.get_captured_timestamp_gpu_time(0) / 1000000.0, (rd.get_captured_timestamp_cpu_time(i) - rd.get_captured_timestamp_cpu_time(0)) / 1000.0]
+	print("DG postes ", n, " ", t)

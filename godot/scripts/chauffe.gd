@@ -103,8 +103,19 @@ static func _objet(e: Array) -> GeometryInstance3D:
 
 ## « PC léger » : une lampe et un projecteur éteints qui couvrent toute la carte. Chaque objet a alors toujours « néon + torche » dans son
 ## calcul de lumière : une seule version de chaque programme au lieu de quatre, donc plus de gel quand la torche ou un néon l'atteint.
+##
+## Jeu normal (Vulkan) : chaque objet a une version de son programme selon qu'une lampe à image (la torche) ou à ombre douce le touche, et
+## la torche bouge tout le temps. Un pinceau de lumière éteint traverse le ciel en biais, loin de tout : sa boîte couvre la carte (donc
+## chaque objet garde toujours la même version), mais il n'éclaire aucun pixel (donc il ne coûte rien).
+static func _veilleuse_loin(racine: Node3D, ou: Vector3) -> void:
+	var s := SpotLight3D.new(); s.name = "Veilleuses"; s.light_energy = 0.0; s.light_specular = 0.0; s.light_volumetric_fog_energy = 0.0
+	s.light_size = 0.1; s.light_projector = G.player.torch.light_projector; s.spot_angle = 1.0; s.layers |= COUCHE
+	racine.add_child(s)
+	var a := ou + Vector3(-4000, 6000, -4000); var b := ou + Vector3(4000, -700, 4000)
+	s.spot_range = a.distance_to(b); s.look_at_from_position(a, b)
 static func veilleuses(racine: Node3D, ou: Vector3) -> void:
-	if RenderingServer.get_current_rendering_method() != "gl_compatibility" or racine.has_node("Veilleuses"): return
+	if racine.has_node("Veilleuses"): return
+	if RenderingServer.get_current_rendering_method() != "gl_compatibility": _veilleuse_loin(racine, ou); return
 	var n := Node3D.new(); n.name = "Veilleuses"; racine.add_child(n); n.global_position = ou
 	var o := OmniLight3D.new(); o.omni_range = 4000.0; o.light_energy = 0.0; o.light_specular = 0.0; o.layers |= COUCHE; n.add_child(o)
 	var s := SpotLight3D.new(); s.spot_range = 8000.0; s.spot_angle = 89.0; s.light_energy = 0.0; s.light_specular = 0.0; s.layers |= COUCHE; n.add_child(s)
@@ -142,7 +153,7 @@ static func tout(racine: Node, ambiances: Array, dire: Callable) -> void:
 	# [torche, son ombre, néon avec ombre, un deuxième, néon sans, taches]
 	var tous := [1, 1, 1, 1, 1, 1]
 	var melanges := [tous]
-	var veille := racine.get_node_or_null("Veilleuses")
+	var veille := racine.get_node_or_null("Veilleuses") if gl else null
 	if gl and int(G.settings.quality) == 0: tous = [1, 0, 0, 0, 1, 1]; melanges = [[1, 0, 0, 0, 1, 0], tous]
 	elif gl: melanges = [[1, 0, 0, 0, 1, 0], [1, 0, 0, 0, 1, 1], [1, 1, 0, 0, 1, 0], [1, 1, 0, 0, 1, 1], [1, 1, 1, 1, 1, 0], tous]
 	for n in [sp, om, om2, o2, ta]: n.layers = COUCHE           # la caméra ne voit que les lampes de son calque
