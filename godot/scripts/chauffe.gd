@@ -30,6 +30,7 @@ static func signature(m: Material) -> Variant:
 	return r
 
 ## Une ligne par sorte de dessin différente : [maillage ou multimesh, matières posées, matière globale, matière dessus, ombre, particules]
+static var faites := {}                   # celles qui ont été dessinées d'avance
 static var cles_vues := {}                # pour tools/essai_gels.gd : signature → où elle sert
 static func _liste(racine: Node) -> Array:
 	cles_vues = {}; var grands := {}
@@ -119,6 +120,7 @@ static func tout(racine: Node, ambiances: Array, dire: Callable) -> void:
 	var gl := RenderingServer.get_current_rendering_method() == "gl_compatibility"
 	var arbre := racine.get_tree(); var vue := racine.get_viewport(); var cam: Camera3D = vue.get_camera_3d()
 	var l := _liste(racine); var max_ms := int(OS.get_environment("ZB_CHAUFFE_MAX")) if OS.has_environment("ZB_CHAUFFE_MAX") else MAX_MS
+	faites = cles_vues
 	var sync := DisplayServer.window_get_vsync_mode()
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)      # aussi vite que la carte le peut
 	var fps := Engine.max_fps; Engine.max_fps = 0
@@ -165,6 +167,7 @@ static func tout(racine: Node, ambiances: Array, dire: Callable) -> void:
 				var bb: AABB = g.get_aabb(); var ech := 0.09 / maxf(0.001, bb.size.length())
 				var p := haut + Vector3((k % 10 - 4.5) * 0.12, (k / 10 % 8 - 3.5) * 0.12, -1.2)
 				g.transform = Transform3D(Basis().scaled(Vector3.ONE * ech), p - bb.get_center() * ech)
+				g.custom_aabb = AABB(bb.get_center() - Vector3.ONE * 2.0 / ech, Vector3.ONE * 4.0 / ech)      # jamais jugé hors de vue
 				scene.add_child(g); ici.append(g)
 			i += ici.size()
 			var mel := melanges if a == 0 else [tous]
@@ -187,7 +190,7 @@ static func tout(racine: Node, ambiances: Array, dire: Callable) -> void:
 			n = m
 			for _j in 3: await arbre.process_frame
 	if veille: veille.get_child(0).visible = true
-	scene.free(); _sig.clear()
+	scene.free()
 	vue.disable_3d = av[0]; cam.cull_mask = av[1]; cam.global_transform = av[2]; vue.use_occlusion_culling = av[3]
 	DisplayServer.window_set_vsync_mode(sync); Engine.max_fps = fps
 	print("CHARGEMENT matières dessinées d'avance : %d sortes, %d / %d, %d ms" % [l.size(), faits, l.size() * ambiances.size(), Time.get_ticks_msec() - t0])

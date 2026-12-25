@@ -35,11 +35,11 @@ func pas(nom: String, n: int, f := Callable()) -> void:
 	var nf := _neufs(c, _cache()); tot += s + nf[0] + nf[1]
 	print("GELS %-22s préparations %3d (écran %d, maillage %d, surface %d, dessin %d, REFAITES %d) · programmes +%d, versions +%d · calcul pire %d ms (image %d) · image pire %d ms" % [nom, s, d[0], d[1], d[2], d[3], d[4], nf[0], nf[1], calcul / 1000, qui, pire / 1000])
 	if s + nf[0] + nf[1] == 0: return
-	if nom.begins_with("arme "):
-		for m in G.weapons.cur_m.g.find_children("*", "", true, false): if m is GeometryInstance3D and m.is_visible_in_tree(): print("GELS      ", m.name, " ", m.get_class(), " ", Ch.signature(m.get_active_material(0)) if m is MeshInstance3D else "")
+	_dire_neuves()
+func _dire_neuves() -> void:
 	Ch._liste(M)
 	for k in Ch.cles_vues: if not connues.has(k):
-		connues[k] = true; var g: Node = Ch.cles_vues[k]; print("GELS      nouvelle : ", M.get_path_to(g), " ", k)
+		connues[k] = true; var g: Node = Ch.cles_vues[k]; print("GELS      nouvelle : ", M.get_path_to(g) if is_instance_valid(g) else "?", " ", k)
 const Ch = preload("res://scripts/chauffe.gd")
 var connues := {}
 func aller(x: float, z: float, yaw := 0.0) -> void:
@@ -48,7 +48,7 @@ func lancer() -> void:
 	M = G.main; M.set_process(false)
 	for i in 5: await get_tree().process_frame
 	print("GELS au menu : ", _n(), " programmes ", _cache().size(), " à ", Time.get_ticks_msec(), " ms")
-	Ch._liste(M); connues = Ch.cles_vues.duplicate()
+	Ch._liste(M); connues = Ch.faites.duplicate(); _dire_neuves()
 	M.start_game("normal", false); G.cheat.god = true; G.cheat.noz = true; G.demo = true
 	await pas("début de partie", 12)
 	var g := 0
