@@ -152,7 +152,7 @@ func _mince(x0: float, z0: float, x1: float, z1: float, h: float, m: int) -> voi
 			if c < 0: continue
 			if not minces.has(c): minces[c] = []
 			minces[c].append(e)
-			_mc[c] = 1
+			_mc[c] = 1; _touche[c] = true
 
 ## Une barricade : elle arrête les corps et (en partie) les balles, mais les morts croient pouvoir passer (ils cognent).
 func barrer(x0: float, z0: float, x1: float, z1: float, h: float, m := 0) -> Array:
@@ -163,7 +163,7 @@ func barrer(x0: float, z0: float, x1: float, z1: float, h: float, m := 0) -> Arr
 			if c < 0: continue
 			if not minces.has(c): minces[c] = []
 			minces[c].append(e)
-			_mc[c] = 1
+			_mc[c] = 1; _touche[c] = true
 	return e
 
 func debarrer(e: Array) -> void:
@@ -172,7 +172,7 @@ func debarrer(e: Array) -> void:
 			var c := cell_at(i + 0.5, j + 0.5)
 			if c < 0 or not minces.has(c): continue
 			for k in range(minces[c].size() - 1, -1, -1):
-				if is_same(minces[c][k], e): minces[c].remove_at(k)
+				if is_same(minces[c][k], e): minces[c].remove_at(k); _touche[c] = true
 
 func finir_minces() -> void:
 	for c in minces:
@@ -475,7 +475,9 @@ var _mask := PackedByteArray()         # pas permis depuis chaque case (8 bits, 
 var _off := PackedInt32Array()
 var _w := PackedInt32Array()
 var _mask_ok := false
-var _prev := PackedFloat32Array()      # les cases au dernier calcul des passages : on ne refait que les rangées changées
+var _prev := PackedFloat32Array()      # les cases au dernier calcul des passages : on ne refait que celles qui ont changé et leurs voisines
+var _prev_nav := PackedByteArray()
+var _touche := {}                      # cases où un obstacle exact est apparu ou parti
 var _building := false
 var _qh := 0
 var _qt := 0
@@ -501,7 +503,7 @@ func _passages(c: int) -> int:
 
 func _build_mask() -> void:
 	_mask_ok = true
-	if not _sale.is_empty(): return
+	if not _sale.is_empty(): _touche.clear(); return
 	var tout := _prev.size() != NX * NZ
 	if tout:
 		_mask.resize(NX * NZ)
@@ -509,13 +511,20 @@ func _build_mask() -> void:
 		for k in 8:
 			_off[k] = N8[k][1] * NX + N8[k][0]
 			_w[k] = N8[k][2]
-	var rows := {}
-	for j in NZ:
-		if tout or solid.slice(j * NX, (j + 1) * NX) != _prev.slice(j * NX, (j + 1) * NX):
-			for dj in [-1, 0, 1]:
-				if j + dj >= 0 and j + dj < NZ: rows[j + dj] = true
-	for j in rows: _mask_row(j)
-	_prev = solid.duplicate()
+		for j in NZ: _mask_row(j)
+	else:
+		var l := {}
+		for j in NZ:
+			var a := solid.slice(j * NX, (j + 1) * NX); var b := _prev.slice(j * NX, (j + 1) * NX)
+			var na := nav_no.slice(j * NX, (j + 1) * NX); var nb := _prev_nav.slice(j * NX, (j + 1) * NX)
+			if a == b and na == nb: continue
+			for i in NX: if a[i] != b[i] or na[i] != nb[i]: _touche[j * NX + i] = true
+		for c in _touche:
+			var i: int = c % NX; var j: int = c / NX
+			for dj in range(maxi(0, j - 1), mini(NZ, j + 2)):
+				for di in range(maxi(0, i - 1), mini(NX, i + 2)): l[dj * NX + di] = true
+		for c in l: _mask_case(c % NX, c / NX, c)
+	_prev = solid.duplicate(); _prev_nav = nav_no.duplicate(); _touche.clear()
 
 func _mask_row(j: int) -> void:
 	for i in NX: _mask_case(i, j, j * NX + i)

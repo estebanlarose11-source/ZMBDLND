@@ -21,14 +21,26 @@ func _neufs(a: Dictionary, b: Dictionary) -> Array:
 	for k in b: if not a.has(k): r[0] += 1
 	for k in b: if a.has(k) and a[k] != b[k]: r[1] += 1
 	return r
+## ZB_QUI=1 : qui prend plus de 12 ms, en dehors de main.gd ? (chaque script est appelé et chronométré d'ici)
+var _gens := {}
+func _qui() -> void:
+	for n in get_tree().root.find_children("*", "Node", true, false):
+		if n != M and n != self and n.is_processing() and n.get_script() and n.has_method("_process"): _gens[n] = true; n.set_process(false)
+	for n in _gens.keys():
+		if not is_instance_valid(n): _gens.erase(n); continue
+		if n.process_mode == Node.PROCESS_MODE_DISABLED: continue
+		var t := Time.get_ticks_usec(); n._process(1.0 / 30.0); t = Time.get_ticks_usec() - t
+		if t > 12000: print("GELS   lent : %s (%s) %d ms" % [n.name, n.get_script().resource_path.get_file(), t / 1000])
 func pas(nom: String, n: int, f := Callable()) -> void:
 	var a := _n(); var c := _cache(); var calcul := 0; var pire := 0; var qui := 0
 	for i in n:
 		if f.is_valid(): f.call(i)
 		var t0 := Time.get_ticks_usec(); M._process(1.0 / 30.0); var t1 := Time.get_ticks_usec() - t0
 		if t1 > calcul: calcul = t1; qui = i
+		if OS.has_environment("ZB_QUI"): _qui()
 		if DisplayServer.get_name() != "headless": await RenderingServer.frame_post_draw
-		await get_tree().process_frame
+		var tq := Time.get_ticks_usec(); await get_tree().process_frame; tq = Time.get_ticks_usec() - tq
+		if tq > 30000: print("GELS   hors du jeu (moteur, attentes « process_frame ») : %d ms, image %d" % [tq / 1000, i])
 		pire = maxi(pire, Time.get_ticks_usec() - t0)
 	var b := _n(); var d := []; var s := 0
 	for i in 5: d.append(b[i] - a[i]); s += b[i] - a[i]
@@ -49,7 +61,7 @@ func lancer() -> void:
 	for i in 5: await get_tree().process_frame
 	print("GELS au menu : ", _n(), " programmes ", _cache().size(), " à ", Time.get_ticks_msec(), " ms")
 	Ch._liste(M); connues = Ch.faites.duplicate(); _dire_neuves()
-	M.start_game("normal", false); G.cheat.god = true; G.cheat.noz = true; G.demo = true
+	var td := Time.get_ticks_msec(); M.start_game("normal", false); print("GELS nouvelle partie : %d ms" % (Time.get_ticks_msec() - td)); G.cheat.god = true; G.cheat.noz = true; G.demo = true
 	await pas("début de partie", 12)
 	var g := 0
 	while G.mode == "cine" and g < 400: g += 1; G.radio.skip(); M._process(1.0 / 10.0); if g % 40 == 0: await get_tree().process_frame

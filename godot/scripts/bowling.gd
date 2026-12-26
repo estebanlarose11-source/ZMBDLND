@@ -820,14 +820,14 @@ func fermer_passage() -> void:
 	if _verrou.is_empty():
 		_verrou = Grid.barrer(149.38, 75.9, 149.62, 77.5, HP)
 		_verrou.pop_back()                              # un vrai mur : les morts n'essaient pas de passer
-		Grid._prev.clear(); Grid.invalidate_nav()
+		Grid.invalidate_nav()
 
 func ouvrir_passage() -> void:
 	if ouvert: return
 	ouvert = true; cle = true
 	if not _verrou.is_empty():
 		Grid.debarrer(_verrou); _verrou = []
-		Grid._prev.clear(); Grid.invalidate_nav()
+		Grid.invalidate_nav()
 	Sfx.play3d("bow_biblio", Vector3(149.3, M + 1.0, 76.7), 0.0)
 
 func reset() -> void:

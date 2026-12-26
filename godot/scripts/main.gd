@@ -417,6 +417,7 @@ func _tout_pret(ambiances: Array, partout := false) -> void:
 			G.weapons._process(0.0)
 			if Time.get_ticks_msec() - t > 100: await get_tree().process_frame; t = Time.get_ticks_msec()
 		hud.refresh_map()
+	if not Grid._mask_ok: Grid._build_mask()        # les chemins des infectés : une seconde, ici plutôt qu'au début de la partie
 	Chauffe.veilleuses(self, Vector3(cam.global_position.x, 0, cam.global_position.z))
 	await _ml("_tout_pret")
 	# un de chaque infecté, de chaque arme de corps à corps et des morceaux : ils n'existent pas encore dans le monde

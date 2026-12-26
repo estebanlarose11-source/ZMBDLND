@@ -76,6 +76,10 @@
      couteau (RB) : passer sur le siège. Julien au volant : `_faire_pilote`, préparé au chargement.
    - Réglages dans les options : « Flou de mouvement », « Mouvement de l'arme en visant ». Essais : `-- --mouvement` et `--essai=mouvement` ;
      images : `-- --mvt` et `--essai=vues`.
+   - Optimisation de cette version : (1) la grille des chemins des infectés est préparée au chargement et refaite **case par case**
+     (`Grid._build_mask`, `_touche`) : 1 100 ms → 43 ms à la première image du chapitre 1, et plus d'arrêt à la porte du bowling ; ne plus
+     appeler `Grid._prev.clear()` pendant la partie. (2) les versions simplifiées des maillages se calculent sur d'autres fils
+     (`Occ.alleger`) : avant, 0,2 à 0,7 s d'arrêt quand on quittait vite le menu. `ZB_QUI=1` avec `-- --gels` dit quel script est lent.
 
 **À chaque version (demandé par le propriétaire) : refaire l'optimisation.** `-- --gels` dans les deux chapitres et les deux modes, temps de
 chargement comparé à la version d'avant, tous les essais, puis seulement publier.

@@ -33,5 +33,14 @@ func lancer() -> void:
 	for i in 25: P0(); await im(1); fl = maxf(fl, G.hud.mvt.dernier if i > 2 else 0.0)
 	I.f = {}
 	dit(fl < 0.002, "tirer ne floute pas l'image (%.4f)" % fl)
+	# les chemins des infectés, refaits case par case, sont les mêmes que refaits en entier ; et vite
+	var pire_ms := 0.0
+	var mesure := func(f: Callable): f.call(); var t := Time.get_ticks_usec(); Grid.update_flow(G.player.x, G.player.z); return (Time.get_ticks_usec() - t) / 1000.0
+	for d in G.D.DOORS: if not d.open: pire_ms = maxf(pire_ms, mesure.call(func(): G.shop.open_door(d)))
+	pire_ms = maxf(pire_ms, mesure.call(G.bowling.ouvrir_passage)); pire_ms = maxf(pire_ms, mesure.call(G.club._ouvrir))
+	pire_ms = maxf(pire_ms, mesure.call(G.bowling.fermer_passage)); m._open_doors(); Grid.update_flow(G.player.x, G.player.z)
+	var a1: PackedByteArray = Grid._mask.duplicate(); Grid._prev.clear(); Grid._mask_ok = false; Grid._build_mask(); var nb := 0
+	for i in a1.size(): if a1[i] != Grid._mask[i]: nb += 1
+	dit(nb == 0, "chemins : %d cases différentes" % nb); dit(pire_ms < 60.0, "chemins refaits en %.0f ms au pire" % pire_ms)
 	print("ESSAI mouvement : %d / %d" % [ok, ok + ko]); get_tree().quit(0 if ko == 0 else 1)
 func P0() -> void: G.player.hp = 100.0

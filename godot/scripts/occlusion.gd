@@ -65,9 +65,11 @@ static func cull_small(root: Node) -> int:
 
 ## Modèles très détaillés (glissières de béton à 60 000 triangles, lampadaires à 30 000…) : ils prennent plus tôt leur
 ## version simplifiée, faite à l'import, à l'écran comme dans les ombres. Pas les personnages.
+## Les versions simplifiées des maillages assemblés par le jeu se calculent sur d'autres fils (jusqu'à 0,2 s chacune : sur le fil du
+## jeu, c'était un arrêt de l'image quand on quittait vite le menu) ; ici on ne fait que lire et poser, un peu par image.
 static func alleger(root: Node, doux := false) -> int:
 	var n := 0
-	var faits := {}                      # maillage du jeu → le même avec ses versions simplifiées
+	var faits := {}                      # maillage du jeu → [tâche, ImporterMesh, objets qui s'en servent]
 	var t0 := Time.get_ticks_usec(); var arbre := root.get_tree()
 	for gi in root.find_children("*", "GeometryInstance3D", true, false):
 		if doux and Time.get_ticks_usec() - t0 > 2500:          # pendant le menu : un peu par image, rien n'attend
@@ -86,14 +88,10 @@ static func alleger(root: Node, doux := false) -> int:
 		if t < 600: continue
 		# les maillages assemblés par le jeu (jardins, façades, poteaux) n'avaient aucune version simplifiée
 		if not mesh.resource_path.begins_with("res://"):
-			if not faits.has(mesh): faits[mesh] = _simplifie(mesh)
-			if faits[mesh] != mesh:
-				if gi is MeshInstance3D:
-					var mats := []
-					for s in mesh.get_surface_count(): mats.append((gi as MeshInstance3D).get_surface_override_material(s))
-					(gi as MeshInstance3D).mesh = faits[mesh]
-					for s in mats.size(): (gi as MeshInstance3D).set_surface_override_material(s, mats[s])
-				else: (gi as MultiMeshInstance3D).multimesh.mesh = faits[mesh]
+			if not faits.has(mesh):
+				var im := _a_simplifier(mesh)
+				faits[mesh] = [WorkerThreadPool.add_task(im.generate_lods.bind(60.0, 25.0, []), false, "versions simplifiées"), im, []] if im else null
+			if faits[mesh] != null: faits[mesh][2].append(gi)
 		# feuillages : la simplification enlève des feuilles, on ne la prend qu'au loin
 		var m0 = mesh.surface_get_material(0)
 		if m0 is ShaderMaterial or m0 is BaseMaterial3D and (m0 as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
@@ -102,24 +100,39 @@ static func alleger(root: Node, doux := false) -> int:
 		if t < 5000: continue
 		gi.lod_bias = minf(gi.lod_bias, clampf(5000.0 / t, 0.1, 1.0))
 		n += 1
+	for m in faits:
+		if faits[m] == null: continue
+		while doux and not WorkerThreadPool.is_task_completed(faits[m][0]): await arbre.process_frame; t0 = Time.get_ticks_usec()
+		WorkerThreadPool.wait_for_task_completion(faits[m][0])
+		if doux and Time.get_ticks_usec() - t0 > 2500: await arbre.process_frame; t0 = Time.get_ticks_usec()
+		_poser(m, faits[m][1].get_mesh(), faits[m][2])
 	return n
 
-static func _simplifie(m: ArrayMesh) -> ArrayMesh:
-	if m.get_blend_shape_count() > 0: return m
+static func _poser(m: ArrayMesh, r: ArrayMesh, objets: Array) -> void:
+	if r == null: return
+	r.resource_name = m.resource_name
+	for k in m.get_meta_list(): r.set_meta(k, m.get_meta(k))
+	for gi in objets:
+		if not is_instance_valid(gi): continue
+		if gi is MeshInstance3D:
+			if (gi as MeshInstance3D).mesh != m: continue
+			var mats := []
+			for s in m.get_surface_count(): mats.append((gi as MeshInstance3D).get_surface_override_material(s))
+			(gi as MeshInstance3D).mesh = r
+			for s in mats.size(): (gi as MeshInstance3D).set_surface_override_material(s, mats[s])
+		elif (gi as MultiMeshInstance3D).multimesh and (gi as MultiMeshInstance3D).multimesh.mesh == m: (gi as MultiMeshInstance3D).multimesh.mesh = r
+
+static func _a_simplifier(m: ArrayMesh) -> ImporterMesh:
+	if m.get_blend_shape_count() > 0 or m.get_surface_count() == 0: return null
 	for s in m.get_surface_count():
-		if m.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES: return m
-		if m.surface_get_format(s) & (Mesh.ARRAY_FORMAT_CUSTOM0 | Mesh.ARRAY_FORMAT_CUSTOM1 | Mesh.ARRAY_FORMAT_BONES): return m
-		if m.surface_get_array_index_len(s) == 0: return m
-		if not RenderingServer.mesh_get_surface(m.get_rid(), s).get("lods", []).is_empty(): return m
+		if m.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES: return null
+		if m.surface_get_format(s) & (Mesh.ARRAY_FORMAT_CUSTOM0 | Mesh.ARRAY_FORMAT_CUSTOM1 | Mesh.ARRAY_FORMAT_BONES): return null
+		if m.surface_get_array_index_len(s) == 0: return null
+		if not RenderingServer.mesh_get_surface(m.get_rid(), s).get("lods", []).is_empty(): return null
 	var im := ImporterMesh.new()
 	for s in m.get_surface_count():
 		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, m.surface_get_arrays(s), [], {}, m.surface_get_material(s), m.surface_get_name(s))
-	im.generate_lods(60.0, 25.0, [])
-	var r := im.get_mesh()
-	if r == null: return m
-	r.resource_name = m.resource_name
-	for k in m.get_meta_list(): r.set_meta(k, m.get_meta(k))
-	return r
+	return im
 
 static func _glows(gi: GeometryInstance3D, mesh: Mesh) -> bool:
 	var mats: Array = [gi.material_override]
