@@ -109,12 +109,13 @@ func _ready() -> void:
 		set_process(false)
 		em.lancer()
 		return
-	for es in ["zmbd", "bowling", "fluide", "gels"]:
+	for es in ["zmbd", "bowling", "fluide", "gels", "mouvement"]:
 		if "--" + es in OS.get_cmdline_user_args():
 			var ez: Node = load("res://tools/essai_%s.gd" % es).new()
 			add_child(ez)
 			ez.lancer()
 			return
+	if "--mvt" in OS.get_cmdline_user_args(): var vm: Node = load("res://tools/vue_mouvement.gd").new(); add_child(vm); vm.lancer(); return
 	if "--club" in OS.get_cmdline_user_args():
 		var ec: Node = load("res://tools/essai_club.gd").new()
 		add_child(ec)

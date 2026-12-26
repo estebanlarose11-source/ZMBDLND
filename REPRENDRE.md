@@ -67,6 +67,18 @@
    - `flux.gd` : pendant la partie, une grande texture toutes les deux images au plus.
    - Mesure : `-- --gels` (et `--chapitre=2`) fait le tour des armes et des lieux et compte les préparations (`tools/essai_gels.gd`).
      PC léger : 372 → 8 au chapitre 1, 5 au chapitre 2. Mode normal : il ne reste que des versions refaites en arrière-plan, sans arrêter l'image.
+13. Version 23, le mouvement :
+   - `scripts/mouvement.gd` + `shaders/flou_mvt.gdshader` : flou de mouvement en un passage sur l'image finie (jeu normal et PC léger), caché
+     quand on ne bouge pas (aucun coût), peu en visant, jamais à cause du recul ; l'arme ou le véhicule vu de derrière reste net.
+   - `weapons.gd` `_tenir` : un ressort entraîne l'arme derrière le regard, le pas et le souffle. **La caméra, elle, ne tremble toujours pas.** En
+     visant, tout tourne autour de l'œil (les mires restent alignées) et la balle part là où elles pointent (`decalage`, `aim_basis`).
+   - `voiturette.gd` `camera` / `main_aero.gd` `_regard` : vue libre derrière le véhicule, elle revient derrière après 1,6 s en roulant ; touche du
+     couteau (RB) : passer sur le siège. Julien au volant : `_faire_pilote`, préparé au chargement.
+   - Réglages dans les options : « Flou de mouvement », « Mouvement de l'arme en visant ». Essais : `-- --mouvement` et `--essai=mouvement` ;
+     images : `-- --mvt` et `--essai=vues`.
+
+**À chaque version (demandé par le propriétaire) : refaire l'optimisation.** `-- --gels` dans les deux chapitres et les deux modes, temps de
+chargement comparé à la version d'avant, tous les essais, puis seulement publier.
 
 ## Les deux branches (23 décembre 2026, à sa demande)
 

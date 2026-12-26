@@ -14,7 +14,7 @@ signal player_hurt(z)
 signal player_dead
 
 ## Numéro de la version PC (+1 à chaque installateur mis en ligne dans telechargement/, avec version.json).
-const BUILD := 22
+const BUILD := 23
 const BUILD_DATE := "25 décembre 2026"
 const UPDATE_URL := "https://raw.githubusercontent.com/estebanlarose11-source/ZMBDLND/main/telechargement/version.json"
 
@@ -98,6 +98,7 @@ var mesure := ""                     # F3 : ce qui prend du temps (main.gd, _flu
 var settings := {
 	"sens_mouse": 1.0, "sens_pad": 1.0, "invert": false, "vol": 0.85, "music": 0.6, "bright": 1.0,
 	"quality": 2, "fullscreen": true, "fov": 75.0, "mode": "normal",
+	"flou": 0.6, "bouge": 1.0, "vue_voit": 1,      # flou de mouvement, arme qui vit en visant, voiturette vue de derrière (1) ou du siège (0)
 	"cran": {},                                   # taille de calcul trouvée par la fluidité automatique (main.gd)
 	"auto": true, "reglage_v": 0,                 # fluidité automatique ; qualité choisie d'après la carte graphique
 	"subs": 1.0,                                  # taille des sous-titres (étape 14)

@@ -12,6 +12,7 @@ var rayon := 0.68
 var cercles := [0.78, -0.78]
 var essieu := 0.8
 var voie := 0.5
+var gabarit := 1.75                    # rayon qui l'entoure (flou de mouvement)
 var largeur := 1.25                    # pour descendre à côté
 var nom := "la voiturette"
 var libre := false                     # pas besoin de la clé des navettes
@@ -149,6 +150,28 @@ func siege(i: int) -> Transform3D:
 	if i == 2: return (global_transform * Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3(0.62, 0.3, 0.0))).orthonormalized()
 	var t := global_transform * Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(0.16, 0.32, 0.33 if i == 0 else -0.33))
 	return t.orthonormalized()
+
+## Conduit-on depuis le siège, ou vu de derrière ? (touche du couteau : changer de vue)
+func dedans() -> bool: return int(G.settings.get("vue_voit", 1)) == 0
+func recul() -> float: return 4.3
+func pivot() -> Vector3: return Vector3(0, 1.45, 0)
+var _loin := 0.0
+var _pv := Vector3.INF
+## Vu de derrière : on tourne librement autour avec la souris ou le stick droit ; un mur derrière la rapproche, le sol la relève.
+func camera(cam: Camera3D, dt := 0.0) -> void:
+	var P = G.player; var b := Basis(Vector3.UP, P.yaw) * Basis(Vector3.RIGHT, clampf(P.pitch - 0.12, -1.25, 0.3))
+	var o := position + pivot()
+	# elle prend un peu de retard dans l'élan et au freinage : on sent la vitesse
+	if dt <= 0.0 or _pv == Vector3.INF or _pv.distance_to(o) > 4.0: _pv = o
+	else: _pv = _pv.lerp(o, 1.0 - exp(-16.0 * dt));
+	var d := b * Vector3(0, 0, 1)
+	var vk := clampf(absf(v) / vmax, 0.0, 1.0)
+	var l: float = clampf(Grid.ray_t(o, d, recul() * 1.35) - 0.35, 1.2, recul() * (1.0 + 0.18 * vk))
+	_loin = l if dt <= 0.0 or l < _loin or _loin <= 0.0 else G.damp(_loin, l, 3.0, dt)      # vite devant un mur, doucement en s'éloignant
+	var c := _pv + d * _loin
+	c.y = maxf(c.y, Rues.floor_y(c.x, c.z) + 0.35)
+	cam.global_transform = Transform3D(b, c)
+	cam.fov = float(G.settings.fov) * (1.0 + 0.09 * vk * vk)
 
 ## Un endroit libre à côté pour descendre.
 func a_cote() -> Vector2:

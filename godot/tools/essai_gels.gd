@@ -84,6 +84,16 @@ func lancer() -> void:
 				if ch2: var r: Dictionary = M.M.reperes[v[0]]; r.n.entrer(); aller(r.x, r.z)
 				else: aller(v[1], v[2])
 			G.player.yaw = i * PI / 2)
+	await pas("flou de mouvement", 6, func(_i): G.player.yaw += 0.3)
+	if ch2:                                     # la voiturette : vue de derrière, du siège, le tour, puis le camion
+		M.histoire.va(4)
+		var r: Dictionary = M.M.reperes["voiturettes"]; r.n.entrer(); aller(r.x, r.z)
+		var v = M.voitures.filter(func(w): return w.batterie > 0.0 and not w is AeroCamion)[0]
+		G.settings.vue_voit = 1
+		await pas("voiturette", 8, func(i): if i == 0: M.monter(v); aller(v.x, v.z, v.cap); v.v = 7.0; G.player.yaw += 0.3)
+		await pas("voiturette, siège", 4, func(_i): G.settings.vue_voit = 0; v.v = 7.0)
+		G.settings.vue_voit = 1; M.descendre()
+		if M.final.camion: await pas("camion", 6, func(i): if i == 0: aller(M.final.camion.x, M.final.camion.z); M.monter(M.final.camion); G.player.yaw += 0.3); M.descendre()
 	G.cheat.noz = false
 	if not ch2: aller(20.0, 60.0)
 	await pas("infectés", 14, func(i): M.spawn_front(4.0 + i * 0.4, i - 7.0))

@@ -9,7 +9,7 @@ var _st := 0.0
 var pousse := 0.0                      # secondes depuis la dernière épave poussée
 
 func _carrosserie(c: Node3D) -> void:
-	vmax = 14.5; arriere = 4.5; empat = 4.6; rayon = 1.32; cercles = [2.9, 0.97, -0.97, -2.9]; essieu = 2.3; voie = 1.0; largeur = 2.25; nom = "le camion"; libre = true
+	vmax = 14.5; arriere = 4.5; empat = 4.6; rayon = 1.32; cercles = [2.9, 0.97, -0.97, -2.9]; essieu = 2.3; voie = 1.0; largeur = 2.25; gabarit = 5.0; nom = "le camion"; libre = true
 	var t := M.modele("ville/pompiers"); t.rotation.y = PI / 2.0; c.add_child(t)
 	for s in [-0.95, 0.95]:
 		var l := SpotLight3D.new(); l.position = Vector3(-4.2, 0.95, s); l.rotation = Vector3(-0.07, PI / 2.0, 0); l.spot_range = 60.0; l.spot_angle = 32.0; l.light_energy = 12.0; l.light_color = Color(1.0, 0.96, 0.86); l.visible = false; l.shadow_enabled = false
@@ -32,12 +32,9 @@ func remettre() -> void:
 func siege(i: int) -> Transform3D:
 	return (global_transform * Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(-2.9 if i < 2 else -1.9, 0.75, 0.55 if i != 1 else -0.55))).orthonormalized()
 
-## Vu de derrière, un peu de haut ; un mur derrière lui rapproche la caméra.
-func camera(cam: Camera3D) -> void:
-	var P = G.player; var b := Basis(Vector3.UP, P.yaw) * Basis(Vector3.RIGHT, clampf(P.pitch - 0.14, -0.9, 0.12))
-	var o := position + Vector3(0, 3.3, 0); var d := b * Vector3(0, 0, 1)
-	var l: float = clampf(Grid.ray_t(o, d, 11.0) - 0.4, 3.0, 10.6)
-	cam.global_transform = Transform3D(b, o + d * l)
+func dedans() -> bool: return false
+func recul() -> float: return 10.2
+func pivot() -> Vector3: return Vector3(0, 3.3, 0)
 
 func alarme() -> void:
 	sirene = not sirene; _st = 0.0

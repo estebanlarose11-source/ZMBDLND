@@ -176,7 +176,7 @@ func _histoire() -> void:
 	await pose("carburant"); await agit("vanne"); await im(1900); etape(16)
 	var c = m.final.camion; await _pres_de(c, 2.6); await agit("Conduire le camion"); await im(3); etape(17)
 	for e in m.final.epaves: await _pousser(e)
-	etape(18); await agit("Descendre")
+	etape(18); c.v = 0.0; await im(2); await agit("Descendre")
 	for i in 3: await pose("balise%d" % i); await agit("balisage")
 	await im(100); etape(19); dit(m.final._feux[1][0].multimesh.visible_instance_count > 50, "la piste brille")
 	await pose("petit_avion"); await agit("plein"); await im(30)
@@ -571,3 +571,103 @@ func _objets() -> void:
 		print("  objet %s %.2f x %.2f x %.2f bas %.2f" % [id, a.size.x, a.size.y, a.size.z, a.position.y]); i.queue_free()
 	dit(true, "vu")
 
+
+# ------------------------------------------------------------------ la vue au volant, le flou de mouvement, l'arme qui vit (--essai=mouvement)
+## Des mains qui obéissent au test : ce qu'il met dans f remplace la souris et les touches.
+class Faux extends "res://scripts/inp.gd":
+	var f := {}
+	func poll() -> void:
+		super()
+		for k in f: set(k, f[k])
+static func faux():
+	if not G.inp is Faux: G.inp = Faux.new(); G.main.add_child(G.inp)
+	return G.inp
+
+func _mouvement() -> void:
+	var P = G.player; var I = faux(); var cam: Camera3D = G.camera
+	m.histoire.va(4); await im(3)
+	var v = null
+	for w in m.voitures: if w.batterie > 0.0 and not w is AeroCamion and (v == null or Vector2(w.x + 875, w.z - 345).length() < Vector2(v.x + 875, v.z - 345).length()): v = w
+	P.x = v.x; P.z = v.z; await im(2)
+	G.settings.vue_voit = 1; m.monter(v); P.yaw = v.cap; P.pitch = -0.1; await im(20)
+	var d0: float = cam.global_position.distance_to(v.position)
+	dit(d0 > 2.0 and d0 < 7.5, "la voiturette est vue de derrière (%.1f m)" % d0)
+	dit(m._pilote != null and m._pilote.visible, "Julien est assis au volant")
+	dit(cam.is_position_in_frustum(v.position + Vector3(0, 1, 0)), "elle est dans l'image")
+	# la souris tourne autour, sans tourner la voiturette
+	var c0: float = v.cap
+	for i in 12: I.f.mouse_x = 60.0; await im(1)
+	I.f.erase("mouse_x")
+	var e0 := absf(wrapf(P.yaw - v.cap, -PI, PI))
+	dit(e0 > 0.3 and absf(wrapf(v.cap - c0, -PI, PI)) < 0.01, "la souris fait le tour (%.2f rad), la voiturette ne tourne pas" % e0)
+	dit(cam.is_position_in_frustum(v.position + Vector3(0, 1, 0)), "elle reste dans l'image")
+	await im(75)
+	dit(absf(absf(wrapf(P.yaw - v.cap, -PI, PI)) - e0) < 0.05, "à l'arrêt, la vue reste où on l'a mise")
+	for i in 150: v.v = 7.0; await im(1)
+	dit(absf(wrapf(P.yaw - v.cap, -PI, PI)) < 0.12, "en roulant, elle revient derrière (%.2f rad)" % absf(wrapf(P.yaw - v.cap, -PI, PI)))
+	var fl := 0.0
+	for i in 12: v.v = 8.0; await im(1); fl = maxf(fl, G.hud.mvt.dernier)
+	dit(fl > 0.0016 and G.hud.mvt.r.visible, "à pleine vitesse, les bords filent (%.4f)" % fl)
+	v.v = 0.0; await im(40)
+	dit(not G.hud.mvt.r.visible, "à l'arrêt, image nette et rien à calculer")
+	I.f.knife_p = true; await im(1); I.f.erase("knife_p"); await im(3)
+	dit(v.dedans() and not m._pilote.visible and cam.global_position.distance_to(v.position) < 2.6, "la touche du couteau passe sur le siège")
+	I.f.knife_p = true; await im(1); I.f.erase("knife_p"); await im(3)
+	dit(not v.dedans(), "et revient derrière")
+	m.descendre(); await im(20)
+	dit(m.voit == null and not m._pilote.visible and absf(cam.global_position.y - P.y - 1.62) < 0.25, "à pied, la vue revient aux yeux")
+	# le camion
+	var c = m.final.camion
+	if c:
+		m.monter(c); await im(20)
+		dit(m.voit == c and cam.global_position.distance_to(c.position) > 4.0, "le camion est vu de derrière (%.1f m)" % cam.global_position.distance_to(c.position))
+		m.descendre(); await im(5)
+	await _arme_vit(self, cam)
+
+## Commun aux deux chapitres : en visant, l'arme suit avec du retard, revient, et la balle part où pointent les mires.
+static func _arme_vit(t, cam: Camera3D) -> void:
+	var P = G.player; var I = faux(); var W = G.weapons
+	P.sprint = false; P.pitch = 0.0; P.vx = 0.0; P.vz = 0.0
+	I.f.ads = true
+	for i in 40: await t.im(1)
+	t.dit(P.ads > 0.95, "il vise")
+	t.dit(W.tenue.length() < 0.012, "sans bouger, l'arme respire à peine (%.4f)" % W.tenue.length())
+	var mx := 0.0; var fl := 0.0
+	I.f.ads = true
+	for i in 10: I.f.mouse_x = 40.0; await t.im(1); mx = maxf(mx, absf(W.tenue.x)); fl = maxf(fl, G.hud.mvt.dernier)
+	I.f.erase("mouse_x")
+	t.dit(mx > 0.006 and mx < 0.045, "en tournant, elle traîne derrière le regard (%.4f rad)" % mx)
+	var b: Dictionary = W.aim_basis(); var axe: Vector3 = -cam.global_transform.basis.z
+	t.dit(b.d.angle_to(axe) < 0.09, "la balle part où pointent les mires (%.4f rad du centre)" % b.d.angle_to(axe))
+	I.f.ads = true
+	for i in 40: await t.im(1)
+	t.dit(W.tenue.length() < 0.012, "puis elle revient au centre (%.4f)" % W.tenue.length())
+	I.f.erase("ads")
+	for i in 20: await t.im(1)
+	for i in 10: I.f.mouse_x = 160.0; await t.im(1); fl = maxf(fl, G.hud.mvt.dernier)
+	I.f.erase("mouse_x")
+	t.dit(fl > 0.0016, "se retourner vite fait un flou (%.4f)" % fl)
+	await t.im(30)
+	t.dit(not G.hud.mvt.r.visible, "immobile, l'image est nette")
+	var av: float = G.settings.flou; G.settings.flou = 0.0
+	for i in 10: I.f.mouse_x = 160.0; await t.im(1)
+	I.f.erase("mouse_x")
+	t.dit(not G.hud.mvt.r.visible, "réglage à 0 : pas de flou"); G.settings.flou = av
+
+## Images de la conduite (--essai=vues) : à l'arrêt, en tournant autour, à pleine vitesse, du siège, le camion.
+func _vues() -> void:
+	RenderingServer.render_loop_enabled = false
+	var V = load("res://tools/vue_mouvement.gd").new(); add_child(V)
+	var P = G.player; m.histoire.va(4); await im(3)
+	var v = null
+	for w in m.voitures: if w.batterie > 0.0 and not w is AeroCamion and (v == null or Vector2(w.x + 875, w.z - 345).length() < Vector2(v.x + 875, v.z - 345).length()): v = w
+	P.x = v.x; P.z = v.z; await im(2); G.settings.vue_voit = 1; m.monter(v); P.yaw = v.cap; P.pitch = -0.1; await im(20)
+	await V.clic("2_arret")
+	P.yaw = v.cap + 2.4; await im(6); await V.clic("2_autour"); P.yaw = v.cap
+	for i in 20: v.v = 8.5; await im(1)
+	v.v = 8.5; await V.clic("2_vite", 2)
+	G.settings.vue_voit = 0; for i in 12: v.v = 8.5; await im(1)
+	v.v = 8.5; await V.clic("2_siege", 2); G.settings.vue_voit = 1; v.v = 0.0; m.descendre(); await im(5)
+	var c = m.final.camion
+	if c: m.monter(c); P.yaw = c.cap; await im(20); await V.clic("2_camion"); m.descendre()
+	RenderingServer.render_loop_enabled = true

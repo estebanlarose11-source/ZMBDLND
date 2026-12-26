@@ -22,6 +22,7 @@ var cur_screen := ""
 
 # HUD
 var fx_rect: ColorRect
+var mvt: Mouvement                    # le flou de mouvement
 var fx_mat: ShaderMaterial
 var cross: Cross
 var scope_rect: ColorRect
@@ -327,6 +328,7 @@ func _build_hud() -> void:
 	fx_mat.shader = load("res://shaders/hud_fx.gdshader")
 	fx_rect.material = fx_mat
 	hud.add_child(fx_rect)
+	mvt = Mouvement.new(); mvt.name = "Mouvement"; add_child(mvt)
 	# lunette du fusil de précision (par-dessus l'image, sous le reste de l'écran)
 	scope_rect = ColorRect.new()
 	_full(scope_rect)
@@ -1097,6 +1099,8 @@ func _build_pause() -> void:
 	_slider(g, "bright", "Luminosité", 0.6, 1.8, 0.05, "%")
 	_slider(g, "vol", "Volume", 0.0, 1.0, 0.05, "%")
 	_slider(g, "music", "Musique et ambiance", 0.0, 1.0, 0.05, "%")
+	_slider(g, "flou", "Flou de mouvement", 0.0, 1.0, 0.05, "%")
+	_slider(g, "bouge", "Mouvement de l'arme en visant", 0.0, 1.5, 0.05, "%")
 	_slider(g, "subs", "Taille des sous-titres", 0.8, 1.6, 0.05, "x")
 	_label(g, "Qualité graphique", _ls("inter_s", 17, Color("#dddddd"), 1))
 	# une liste (demande du propriétaire : avant, chaque clic passait au cran suivant et rechargeait tout)
@@ -1908,7 +1912,7 @@ func tick(dt: float, prompt) -> void:
 	cond_l.label_settings.font_color = Color("#ff7a50") if g.get("jam", false) else SAND
 	var spread: float = G.weapons.spread_now(w, G.time - G.weapons.last_fire)
 	cross.s = 4.0 + spread * 650.0
-	var hide_x: bool = P.ads > 0.5 or P.sprinting or P.reload > 0.0 or G.mode != "play"
+	var hide_x: bool = P.ads > 0.5 or P.sprinting or P.reload > 0.0 or G.mode != "play" or G.main.get("voit") != null
 	cross.a = move_toward(cross.a, 0.0 if hide_x else 1.0, dt * 8.0)
 	cross.hit_t = maxf(0.0, cross.hit_t - dt)
 	cross.pop = maxf(0.0, cross.pop - dt * 9.0)
@@ -1916,7 +1920,7 @@ func tick(dt: float, prompt) -> void:
 	var sk := 0.0
 	if w.get("zoom", 0) and P.reload <= 0.0 and G.mode == "play": sk = smoothstep(0.82, 0.96, P.ads)
 	scope_rect.visible = sk > 0.01
-	if scope_rect.visible: scope_mat.set_shader_parameter("a", sk)
+	if scope_rect.visible: scope_mat.set_shader_parameter("a", sk); scope_mat.set_shader_parameter("dec", Vector2(-G.weapons.tenue.x, -G.weapons.tenue.y) * 1.6)
 	# vie
 	var hpk: float = P.hp / P.hp_max
 	hp_back.modulate.a = move_toward(hp_back.modulate.a, 1.0 if P.hp < P.hp_max - 1.0 else 0.72, dt * 2.5)

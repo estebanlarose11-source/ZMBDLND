@@ -71,6 +71,15 @@ var sprint_k := 0.0                 # R3 : pose de course (0 → 1, en douceur)
 var kick_r := 0.0
 var flash_t := 0.0
 var sway := Vector2.ZERO
+## L'arme vit dans les mains : un ressort l'entraîne derrière le regard, le pas et le souffle (angles autour de l'œil, radians). En visant, les
+## deux mires bougent ensemble et la balle part là où elles pointent (aim_basis).
+var tenue := Vector3.ZERO           # x : gauche-droite, y : haut-bas, z : penché
+var _tenue_v := Vector3.ZERO
+var _elan := Vector3.ZERO           # recul du corps quand on démarre, s'arrête, saute, retombe (mètres)
+var _elan_v := Vector3.ZERO
+var _av_v := Vector3.ZERO           # vitesse du joueur à l'image d'avant, dans son repère
+var _pas_k := 0.0
+var _vm_pos := Vector3.ZERO
 var last_yaw := INF
 var last_pitch := INF
 var muzzle_light: OmniLight3D
@@ -1013,9 +1022,44 @@ func tick(dt: float, I, fwd: Vector3) -> void:
 
 # ------------------------------------------------------------------ visée : là où partent les balles
 ## Direction du regard au moment du tir (centre de l'écran, recul compris).
+## De combien les mires s'écartent du centre de l'écran, en angle du monde (l'arme est dessinée avec son propre champ de vision).
+func decalage() -> Vector2:
+	if P.ads < 0.5 or cur_m == null or W[P.gun().id].get("zoom", 0): return Vector2.ZERO
+	var fov: float = float(cur_m.cfg.get("fov", VM_FOV)) if cur_m.get("pack", false) else VM_FOV
+	var k: float = tan(deg_to_rad(G.camera.fov) * 0.5) / tan(deg_to_rad(fov) * 0.5) * smoothstep(0.5, 0.95, P.ads)
+	return Vector2(tenue.x, tenue.y) * k
+
+## Le ressort de l'arme : calculé par petits pas, pareil à 30 et à 144 images par seconde.
+func _tenir(dt: float, look_x: float, look_y: float) -> void:
+	var bg: float = float(G.settings.get("bouge", 1.0)); var a: float = P.ads
+	var vl := Vector3(P.vx * P.right.x + P.vz * P.right.z, P.vy, P.vx * P.fwd.x + P.vz * P.fwd.z)
+	var hs := Vector2(vl.x, vl.z).length()
+	_pas_k = G.damp(_pas_k, clampf(hs / 4.2, 0.0, 1.0) if P.on_ground else 0.0, 8.0, dt)
+	var tir := 0.35 if G.time - last_fire < 0.25 else 1.0                  # en tirant, on serre l'arme
+	var souffle: float = 0.12 if P.held_b > 0.0 else 1.0 + 1.6 * P.puff
+	var t := G.time
+	# en visant : elle traîne derrière le regard, suit le pas (un huit couché) et respire
+	var bx: float = -look_x * 0.0095 + cos(P.bob) * 0.0042 * _pas_k - vl.x * 0.0011 + (sin(t * 0.83) + 0.45 * sin(t * 1.9 + 1.3)) * 0.0011 * souffle
+	var by: float = -look_y * 0.0085 - absf(sin(P.bob)) * 0.0050 * _pas_k + 0.0025 * _pas_k + (sin(t * 1.35 + 0.5) + 0.35 * sin(t * 2.7)) * 0.0016 * souffle
+	var bz: float = -vl.x * 0.008 + look_x * 0.010 + cos(P.bob) * 0.006 * _pas_k
+	var but := Vector3(clampf(bx, -0.024, 0.024) * tir, clampf(by, -0.019, 0.019) * tir, clampf(bz, -0.07, 0.07)) * a
+	# à la hanche : plus ample, l'arme a du poids
+	but += Vector3(clampf(-look_x * 0.013, -0.075, 0.075) - vl.x * 0.002, clampf(-look_y * 0.011, -0.055, 0.055) + sin(t * 1.35) * 0.002, clampf(look_x * 0.022 - vl.x * 0.012, -0.12, 0.12)) * (1.0 - a)
+	but *= bg
+	# démarrer, s'arrêter, sauter, retomber : le corps part, l'arme suit
+	var dv := (vl - _av_v); _av_v = vl
+	if dv.length() < 9.0: _elan_v += Vector3(-dv.x * 0.030, -clampf(dv.y, -4.0, 9.0) * 0.045, dv.z * 0.032) * bg * lerpf(1.0, 0.3, a)
+	var n := maxi(1, ceili(dt / 0.008)); var h := dt / n
+	var kr := lerpf(150.0, 260.0, a); var am := lerpf(16.0, 23.0, a)      # un peu moins que l'amorti parfait : elle dépasse à peine et revient
+	for _i in n:
+		_tenue_v += ((but - tenue) * kr - _tenue_v * am) * h; tenue += _tenue_v * h
+		_elan_v += (-_elan * 130.0 - _elan_v * 15.0) * h; _elan += _elan_v * h
+	_elan = _elan.limit_length(0.05)
+
 func aim_basis() -> Dictionary:
-	var pt: float = P.pitch + P.recoil
-	var yw: float = P.yaw + P.recoil_h
+	var de := decalage()
+	var pt: float = P.pitch + P.recoil + de.y
+	var yw: float = P.yaw + P.recoil_h + de.x
 	var cp := cos(pt)
 	var d := Vector3(-sin(yw) * cp, sin(pt), -cos(yw) * cp)
 	var rgt := Vector3(cos(yw), 0, -sin(yw))
@@ -1338,6 +1382,7 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 	var look_x: float = (P.yaw - last_yaw) / maxf(dt, 1e-3)
 	var look_y: float = (P.pitch - last_pitch) / maxf(dt, 1e-3)
 	last_yaw = P.yaw; last_pitch = P.pitch
+	_tenir(dt, look_x, look_y)
 	sway.x = G.damp(sway.x, clampf(look_x, -6, 6), 10.0, dt); sway.y = G.damp(sway.y, clampf(look_y, -6, 6), 10.0, dt)
 	var pistol: bool = w.get("pistol", 0) == 1
 	var zoom: bool = w.get("zoom", 0) == 1
@@ -1360,9 +1405,9 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 	var kk: float = kick * (0.45 if pk else 1.0)     # packs : le recul est aussi dans l'animation de tir
 	# en visée le recul pousse l'arme vers l'arrière (la mire reste au centre) ; la visée qui monte, c'est la caméra
 	pos.z += kk * (0.08 if heavy else 0.045) * (1.0 - P.ads * 0.3); pos.y += kk * 0.008 * (1.0 - P.ads * 0.8)
-	var rx: float = kk * (0.16 if heavy else 0.06) * (1.0 - P.ads * 0.85) - sway.y * 0.012 * am
-	var ry: float = (0.0 if pk else 0.035) * (1.0 - P.ads) + sway.x * 0.02 * am
-	var rz: float = kick_r * kk * 0.03 - (0.0 if pk else 0.03) * (1.0 - P.ads) + sway.x * 0.03 * am
+	var rx: float = kk * (0.16 if heavy else 0.06) * (1.0 - P.ads * 0.85)
+	var ry: float = (0.0 if pk else 0.035) * (1.0 - P.ads)
+	var rz: float = kick_r * kk * 0.03 - (0.0 if pk else 0.03) * (1.0 - P.ads)
 	# course sans geste dans le pack : l'arme se baisse et pivote en douceur, et bat la mesure des pas (R3)
 	sprint_k = G.damp(sprint_k, 1.0 if (P.sprinting and not (pk and m.clips.has("run"))) else 0.0, 9.0 if P.sprinting else G.reg("visee", "pose"), dt)
 	if sprint_k > 0.001:
@@ -1385,8 +1430,15 @@ func update_viewmodel(dt: float, bob_x: float, bob_y: float) -> Dictionary:
 		var a4: float = 0.9 * k4 / 0.4 if k4 < 0.4 else (lerpf(0.9, -0.8, (k4 - 0.4) / 0.2) if k4 < 0.6 else lerpf(-0.8, 0.0, (k4 - 0.6) / 0.4))
 		rx += a4; rz -= a4 * 0.5; pos.x -= a4 * 0.08; pos.y += a4 * 0.06
 	if G.mode == "dead": pos.y -= 0.6
-	vm_root.position = Vector3(G.damp(vm_root.position.x, pos.x, 25, dt), G.damp(vm_root.position.y, pos.y, 25, dt), G.damp(vm_root.position.z, pos.z, 25, dt))
-	vm_root.rotation = Vector3(rx, ry, rz)
+	# lever ou baisser l'arme : un petit arc, pas une ligne droite
+	var arc: float = sin(clampf(P.ads, 0.0, 1.0) * PI)
+	rz -= arc * 0.05; pos.y -= arc * 0.010
+	# en visant, seul le recul du corps vers l'avant ou l'arrière déplace l'arme : les mires restent alignées entre elles
+	pos += _elan * Vector3(1.0 - P.ads, 1.0 - P.ads, 1.0)
+	_vm_pos = Vector3(G.damp(_vm_pos.x, pos.x, 25, dt), G.damp(_vm_pos.y, pos.y, 25, dt), G.damp(_vm_pos.z, pos.z, 25, dt))
+	# tout tourne autour de l'œil : le cran et le guidon restent l'un derrière l'autre
+	vm_root.transform = Transform3D(Basis.from_euler(Vector3(tenue.y, tenue.x, tenue.z))) * Transform3D(Basis.from_euler(Vector3(rx, ry, rz)), _vm_pos)
+	G.mains.rotation = Vector3(tenue.y, tenue.x, tenue.z) * 0.8            # les mains et les armes de corps à corps aussi
 	vm_root.visible = G.mains.k < 0.97 and not G.za("vue3")
 	flash_t -= dt
 	var on := flash_t > 0.0

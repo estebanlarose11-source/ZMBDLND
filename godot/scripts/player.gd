@@ -560,6 +560,7 @@ func add_battery(pct: float) -> bool:
 	battery = minf(100.0, battery + pct)
 	return true
 
+var _course_k := 0.0
 func update_camera(dt: float) -> void:
 	var bob_y := absf(sin(bob)) * 0.045 * (1.0 if on_ground else 0.0)
 	var bob_x := cos(bob) * 0.025
@@ -588,7 +589,8 @@ func update_camera(dt: float) -> void:
 	if G.zmbd: G.zmbd.reculer(cam)
 	var W: Dictionary = G.weapons.update_viewmodel(dt, bob_x, bob_y)
 	var fov := HIP_FOV - ads * (55.0 if W.get("zoom", 0) else 16.0)
-	cam.fov = fov * G.settings.fov / HIP_FOV
+	_course_k = G.damp(_course_k, 1.0 if sprinting and G.mode == "play" else 0.0, 5.0, dt)      # courir ouvre un peu la vue
+	cam.fov = fov * G.settings.fov / HIP_FOV * (1.0 + 0.05 * _course_k)
 	# R3 : flou de profondeur en visée (HAUTE et ULTRA) : l'arrière de l'arme et les mains se brouillent un peu,
 	# l'œil est sur les mires et la cible
 	var ca := cam.attributes as CameraAttributesPractical

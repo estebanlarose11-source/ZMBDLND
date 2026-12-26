@@ -3,15 +3,17 @@ shader_type canvas_item;
 // bord du verre un peu sombre et bleuté, petit reflet.
 uniform float a = 0.0;
 uniform float t = 0.0;
+uniform vec2 dec = vec2(0.0);      // l'œil n'est jamais pile dans l'axe : le bord noir glisse un peu quand l'arme bouge, le réticule reste vrai
 
 void fragment() {
 	vec2 sz = 1.0 / SCREEN_PIXEL_SIZE;
 	vec2 p = (FRAGCOORD.xy - sz * 0.5) / sz.y;   // hauteur de l'écran = 1
 	float r = length(p);
+	float rb = length(p - dec);
 	float R = 0.47;
 	float px = 1.0 / sz.y;
-	float outside = smoothstep(R - 1.5 * px, R + 1.5 * px, r);
-	float rim = smoothstep(R * 0.62, R, r);           // le verre s'assombrit vers le bord
+	float outside = smoothstep(R - 1.5 * px, R + 1.5 * px, rb);
+	float rim = smoothstep(R * 0.62, R, rb);           // le verre s'assombrit vers le bord
 	// réticule : fil fin au centre, gros traits vers le bord
 	float thin = 1.1 * px;
 	float thick = 3.2 * px;

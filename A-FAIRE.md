@@ -9,6 +9,8 @@ neige en ville ; modèles CC BY, CC0 ou MIT seulement, crédités dans `CREDITS.
 est un homme ; pas d'arme à impulsion, à acide ni de lance-scie (la tronçonneuse, oui) ; la caméra ne tremble jamais : seuls le recul et la
 chute à la mort la font bouger ; la vue reste nette et dégagée quand on tire ; pas de quadrillage sur la carte ;
 personnages aux vrais visages ; plusieurs voix, et la voix de Julien quand il réagit.
+**À chaque mise à jour, refaire l'optimisation en même temps** (26 décembre 2026) : chargement rapide, aucun gel, aucun petit bug. Donc avant
+de publier : `-- --gels` dans les deux chapitres et dans les deux modes, temps de chargement comparé, et tous les essais.
 
 ## Chapitre 1
 
@@ -42,4 +44,7 @@ personnages aux vrais visages ; plusieurs voix, et la voix de Julien quand il r�
 - [x] Version 19 (23 décembre 2026) : le chapitre 2 est dans le jeu (menu, raccourci, suite du chapitre 1) ; fichiers Unreal supprimés
 - [x] Version 20 (24 décembre 2026), à sa demande : dix quêtes au chapitre 2, journal (J) et repères à l'écran, voiturette près du crash,
   défense de l'hôtel, camion de pompiers, piste à dégager et à rallumer ; rayonnages du fret et bornes du dépôt en vrais modèles
+- [x] Version 22 (25 décembre 2026) : l'arrêt du chargement à 47 % et les gels (arme, première porte, laboratoire)
+- [x] Version 23 (26 décembre 2026), à sa demande : flou de mouvement (`mouvement.gd`, réglable), vue libre derrière la voiturette et le
+  camion, l'arme vit quand on vise ou qu'on tourne (`_tenir` de `weapons.gd`, réglable), et l'optimisation refaite
 - [ ] Chapitre 2 (`CHAPITRE-2.md`) : ses retours, les voix, la vitesse sur sa GTX 1050 Ti. À l'origine : le crash à l'aéroport

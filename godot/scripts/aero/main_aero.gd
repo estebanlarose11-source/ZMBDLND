@@ -152,6 +152,7 @@ func _build() -> void:
 	interact_cb = _interact
 	apply_settings()
 	await _ml("les réglages")
+	_faire_pilote()
 	await _tout_pret([func(): ci.sous_terre = false, func(): ci.sous_terre = true], true)
 	ci.sous_terre = false
 	_chrono_end()
@@ -249,7 +250,7 @@ func attract(dt: float) -> void:
 	histoire.heure = 18.6
 
 func _interact() -> Variant:
-	if voit or passager: return {"text": func(): return G.shop.key() + "  Descendre" + (" · Tir : la sirène" if voit is AeroCamion else " de la voiturette"), "use": descendre}
+	if voit or passager: return {"text": func(): return "" if voit and absf(voit.v) > 1.2 else G.shop.key() + "  Descendre" + (" · Tir : la sirène" if voit is AeroCamion else " de la voiturette"), "use": descendre}
 	if not asc.is_empty(): return null
 	var P = G.player
 	for q in M.ascenseurs:
@@ -291,7 +292,8 @@ func voiturette_proche(toutes: bool, r: float, navettes := false) -> Variant:
 func monter(v: AeroVoiturette) -> void:
 	voit = v; v.monter()
 	G.player.yaw = v.cap; G.player.pitch = -0.04; G.player.vx = 0.0; G.player.vz = 0.0
-	G.hud.lieu("Avancer, reculer, tourner : les touches de marche")
+	v._pv = Vector3.INF; _regard_t = 0.0
+	G.hud.lieu("Tourne la vue avec la souris" + ("" if v is AeroCamion else " · %s : changer de vue" % ("RB" if G.inp.dev == "pad" else G.key_name("couteau"))))
 
 func monter_passager(v: AeroVoiturette) -> void:
 	passager = v; _pcap = v.cap
@@ -317,7 +319,9 @@ func commandes_aero(I, dt: float) -> void:
 		var av := voit.cap
 		if voit is AeroCamion and I.fire_p: voit.alarme()
 		voit.rouler(dt, clampf(I.mz, -1.0, 1.0), clampf(I.mx, -1.0, 1.0))
-		G.player.yaw += wrapf(voit.cap - av, -PI, PI)
+		if I.knife_p and not voit is AeroCamion:
+			G.settings.vue_voit = 1 if voit.dedans() else 0; G.save_settings(); voit._pv = Vector3.INF; Sfx.play("ads", -10.0)
+		_regard(I, dt, wrapf(voit.cap - av, -PI, PI))
 		_asseoir()
 		I.mx = 0.0; I.mz = 0.0
 		for k in ["jump_p", "sprint_p", "sprint_k", "fire", "fire_p", "ads", "reload_p", "swap_p", "knife_p", "melee_p", "throw_p"]: I.set(k, false)
@@ -329,6 +333,33 @@ func commandes_aero(I, dt: float) -> void:
 		for k in ["jump_p", "sprint_p", "sprint_k", "knife_p", "melee_p"] + (["fire", "fire_p", "ads", "throw_p"] if passager is AeroCamion else []): I.set(k, false)
 	elif missions.commandes(I, dt): pass
 	elif not asc.is_empty(): I.jump_p = false; I.sprint_k = false
+
+## La vue au volant : la souris ou le stick droit la tourne librement ; quand on n'y touche plus et qu'on roule, elle revient derrière.
+var _regard_t := 0.0                   # secondes de vue libre qui restent
+func _regard(I, dt: float, tourne: float) -> void:
+	if absf(I.mouse_x) + absf(I.mouse_y) > 0.5 or absf(I.pad_lx) + absf(I.pad_ly) > 0.02: _regard_t = 1.6
+	else: _regard_t = maxf(0.0, _regard_t - dt)
+	var P = G.player
+	if voit.dedans(): P.yaw += tourne                       # assis dedans, la tête tourne avec elle
+	else: P.yaw += tourne * (1.0 if _regard_t > 0.0 else 0.35)  # de derrière, on la voit s'inscrire dans le virage
+	if _regard_t > 0.0 or absf(voit.v) < 0.8: _ret = 0.0; return
+	_ret = minf(1.0, _ret + dt * 1.2)
+	P.yaw += wrapf(voit.cap - P.yaw, -PI, PI) * (1.0 - exp(-4.2 * _ret * dt))
+	P.pitch = G.damp(P.pitch, -0.04 if voit.dedans() else -0.1, 2.0 * _ret, dt)
+var _ret := 0.0
+
+## Julien au volant, quand on voit la voiturette de derrière (préparé au chargement : rien à lire en montant).
+var _pilote: Humain = null
+func _faire_pilote() -> void:
+	if _pilote or not Humain.existe("julien"): return
+	_pilote = Humain.creer("julien"); add_child(_pilote); _pilote.visible = false; _pilote.process_mode = Node.PROCESS_MODE_DISABLED
+func _au_volant() -> void:
+	if _pilote == null: return
+	var on: bool = voit != null and not voit is AeroCamion and not voit.dedans() and G.mode == "play"
+	if on != _pilote.visible: _pilote.visible = on; _pilote.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	if not on: return
+	_pilote.global_transform = voit.siege(0)
+	_pilote.jouer("assis", 0.0)
 
 func _asseoir() -> void:
 	var v := voit if voit else passager
@@ -492,9 +523,12 @@ func _process(delta: float) -> void:
 		elif _rangee: G.weapons.vm_root.visible = true; _rangee = false
 		if passager:
 			_asseoir(); P.update_camera(0.0); cam.position.y -= 0.2
-			if passager is AeroCamion: passager.camera(cam); G.weapons.vm_root.visible = false; P.torch.visible = false
+			if passager is AeroCamion: passager.camera(cam, dt); G.weapons.vm_root.visible = false; P.torch.visible = false
 			else: G.weapons.vm_root.visible = true
-		elif voit: _asseoir(); P.update_camera(0.0); cam.position.y -= 0.2; G.weapons.vm_root.visible = false; P.torch.visible = false; if voit is AeroCamion: voit.camera(cam)
+		elif voit:
+			_asseoir(); P.update_camera(0.0); cam.position.y -= 0.2; G.weapons.vm_root.visible = false; P.torch.visible = false
+			if not voit.dedans(): voit.camera(cam, dt)
+			else: cam.fov = float(G.settings.fov) * (1.0 + 0.06 * clampf(absf(voit.v) / voit.vmax, 0.0, 1.0))
 		else:
 			for v in voitures:
 				var pr := 6.0 if v is AeroCamion else 3.0
@@ -504,6 +538,7 @@ func _process(delta: float) -> void:
 		_pt -= dt
 		if _pt <= 0.0: _pt = 0.35; _peupler(); _visibles()
 	elif G.mode == "cine": histoire.tick(0.0)
+	_au_volant()
 	_ct -= dt
 	if _ct <= 0.0:
 		_ct = 0.12; _cadavres()
